@@ -1,7 +1,7 @@
 {
-  "_comment": "Working hypothesis for game code (docs/COMPILER_FORENSICS.md X7-X9): mwccps2 3.0.1 build b198/b205/b210 (identical output on every probe so far); optimisation -O4,s (== -O4 == -O3,s == -O3 for all functions tested). Speed mode (,p) is ruled out by func_002C3EF0. Not a confirmed configuration for every translation unit.",
+  "_comment": "Working hypothesis for game code (docs/COMPILER_FORENSICS.md): mwccps2 3.0.1 b198/b205/b210 (identical so far), -O4,s; -inline level=8 (boost families need >=5 or bottomup); -Cpp_exceptions off (boost::shared_ptr creation needs it); all 49 hand matches also hold with these flags.",
   "default_compiler": "mwcps2-3.0.1b210-060308",
-  "default_flags": "-O4,s",
+  "default_flags": "-O4,s -inline level=8 -Cpp_exceptions off",
   "sweep_flags": [
     "-O2,p",
     "-O3,p",

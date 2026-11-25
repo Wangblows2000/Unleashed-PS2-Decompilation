@@ -274,7 +274,9 @@ class FamilyRegressionTests(unittest.TestCase):
                     addr = int(it["function"], 16)
                     orig = M.original_bytes(REPO / "orig" / it["module"], addr, it["size"])
                     self.assertEqual(M.sha256(orig), it["original_bytes_sha256"])
-                    r = M.compare(orig, M.read_object(obj, it["symbol"]), addr, symmap)
+                    image = REPO / "orig" / it["module"]
+                    r = M.compare(orig, M.read_object(obj, it["symbol"]), addr, symmap,
+                                  read_mem=lambda a, n, image=image: M.read_image(image, a, n))
                     self.assertTrue(r.is_match, f"{ev.name} {it['module']}@{it['function']}: {r.category} {r.reasons}")
 
 

@@ -64,6 +64,13 @@ VTABLE_ADDR_RE = re.compile(r"^__vt__10C_([0-9A-Fa-f]{8})$")
 # A placeholder class known only by its out-of-line destructor is named CD_<destructor address>; its MW
 # destructor symbol __dt__11CD_XXXXXXXXFv verifies against XXXXXXXX.
 DTOR_ADDR_RE = re.compile(r"^__dt__11CD_([0-9A-Fa-f]{8})Fv$")
+# A placeholder class known only by its out-of-line default constructor is named CC_<constructor address>.
+CTOR_ADDR_RE = re.compile(r"^__ct__11CC_([0-9A-Fa-f]{8})F.*$")
+# A placeholder class known by both its constructor and destructor is named CO_<ctor address>_<dtor address>
+# (e.g. global objects built and registered for destruction by a static initialiser). Constructor arguments
+# only change the mangled parameter suffix.
+CO_CTOR_RE = re.compile(r"^__ct__20CO_([0-9A-Fa-f]{8})_[0-9A-Fa-f]{8}F.*$")
+CO_DTOR_RE = re.compile(r"^__dt__20CO_[0-9A-Fa-f]{8}_([0-9A-Fa-f]{8})Fv$")
 
 EXACT, NORMALIZED, MISMATCH, UNSUPPORTED, INSUFFICIENT = "EXACT", "NORMALIZED", "MISMATCH", "UNSUPPORTED", \
     "INSUFFICIENT"
@@ -156,6 +163,7 @@ def read_object(path: Path, func_name: str | None = None) -> CompiledFunction:
     local = {}
     datasecs = {i for i, s in enumerate(secs) if s[1] == 1 and i != fsec and names[i].lstrip(".").split(".")[0]
                 in ("rodata", "data", "sdata", "rdata", "sdata2", "lit4", "lit8")}
+    bsssecs = {i for i, s in enumerate(secs) if s[1] == 8 and names[i].lstrip(".").split(".")[0] in ("bss", "sbss")}
     secrel: dict[int, list[tuple[int, str, int]]] = {i: [] for i in datasecs}
     for rs in secs:
         if rs[1] == 9 and rs[7] in datasecs:
@@ -172,6 +180,10 @@ def read_object(path: Path, func_name: str | None = None) -> CompiledFunction:
             s = secs[shndx]
             rl = [(o - val, sy, a) for o, sy, a in secrel[shndx] if val <= o < val + size]
             local[name] = LocalSection(f"{names[shndx]}:{name}", d[s[4] + val: s[4] + val + size], rl)
+        elif shndx in bsssecs and name.startswith("@") and size > 0 and typ in (0, 1):
+            # compiler-local zero-initialised objects (e.g. the destructor-chain node of a global object):
+            # content is all zero; verified against the original's zero-filled (memsz > filesz) region.
+            local[name] = LocalSection(f"{names[shndx]}:{name}", bytes(size), [])
     return CompiledFunction(fname, code, relocs, fval, "<" + names[fsec] + ">", local)
 
 
@@ -189,6 +201,8 @@ def original_bytes(elf_path: Path, addr: int, size: int) -> bytes:
         _t, off, vaddr, _p, filesz, _m, _f, _a = struct.unpack_from("<8I", d, phoff + i * phentsize)
         if vaddr <= addr and addr + size <= vaddr + filesz:
             return d[off + addr - vaddr: off + addr - vaddr + size]
+        if vaddr + filesz <= addr and addr + size <= vaddr + _m:     # zero-filled part of the segment (.bss)
+            return bytes(size)
     raise ValueError(f"0x{addr:08X}+{size} is not inside a file-backed segment of {elf_path.name}")
 
 
@@ -218,7 +232,8 @@ def load_symbol_map(path: Path) -> dict[str, int]:
 def expected_address(symbol: str, symmap: dict[str, int]) -> int | None:
     if symbol in symmap:
         return symmap[symbol]
-    m = NAME_ADDR_RE.match(symbol) or VTABLE_ADDR_RE.match(symbol) or DTOR_ADDR_RE.match(symbol)
+    m = (NAME_ADDR_RE.match(symbol) or VTABLE_ADDR_RE.match(symbol) or DTOR_ADDR_RE.match(symbol)
+         or CTOR_ADDR_RE.match(symbol) or CO_CTOR_RE.match(symbol) or CO_DTOR_RE.match(symbol))
     return int(m.group(1), 16) if m else None
 
 
