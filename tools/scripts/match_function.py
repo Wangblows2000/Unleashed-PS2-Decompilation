@@ -7,6 +7,7 @@ Usage:
 
   SRC        C or C++ file (extension selects the language). It may contain several functions.
   ADDR SIZE  original entry address and byte size (hex or decimal).
+  --module   SLUS_218.46 (default) or an overlay, e.g. PS2ROOT/BIN/ENM_DAY.BIN (path under orig/).
   --symbol   FUNC symbol to compare (default: func_<ADDR> if present, else the only function).
   --compiler mwcps2 build directory name (default from config/compiler.json).
   --flags    compiler flags, e.g. --flags="-O4,p -sdatathreshold 8" (default from config/compiler.json).
@@ -33,7 +34,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mwmatch  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
-ELF = REPO / "orig" / "SLUS_218.46"
 LOCAL = REPO / "tools" / "local"
 CONFIG = json.loads((REPO / "config" / "compiler.json").read_text())
 SYMBOLS = REPO / "config" / "symbols.txt"
@@ -73,8 +73,9 @@ def pick_symbol(obj: Path, addr: int, symbol: str | None) -> str | None:
 
 
 def run_one(src: Path, addr: int, size: int, build: str, flags: str, symbol: str | None, verbose: bool,
-            record: bool) -> mwmatch.CompareResult | None:
-    orig = mwmatch.original_bytes(ELF, addr, size)
+            record: bool, module: str = "SLUS_218.46") -> mwmatch.CompareResult | None:
+    image = REPO / "orig" / module
+    orig = mwmatch.original_bytes(image, addr, size)
     with tempfile.TemporaryDirectory() as td:
         obj = Path(td) / "out.o"
         ok, log = compile_to_object(src.resolve(), build, flags, obj)
@@ -87,7 +88,7 @@ def run_one(src: Path, addr: int, size: int, build: str, flags: str, symbol: str
         if record:
             cexe = compiler_dir(build) / "mwccps2.exe"
             ev = {
-                "function": f"0x{addr:08X}", "size": size, "symbol": comp.name,
+                "function": f"0x{addr:08X}", "module": module, "size": size, "symbol": comp.name,
                 "category": res.category, "symbols_verified": res.symbols_verified,
                 "counts_as_match": res.is_match, "words_equal": res.words_equal, "words_total": res.words_total,
                 "reasons": res.reasons,
@@ -97,7 +98,7 @@ def run_one(src: Path, addr: int, size: int, build: str, flags: str, symbol: str
                 "word_diffs": [{"offset": f"0x{w.offset:x}", "reloc": w.reloc, "verdict": w.verdict}
                                for w in res.word_diffs],
                 "inputs": {
-                    "executable": ELF.name, "executable_sha256": mwmatch.sha256(ELF.read_bytes()),
+                    "executable": module, "executable_sha256": mwmatch.sha256(image.read_bytes()),
                     "original_bytes_sha256": mwmatch.sha256(orig),
                     "source": str(src.resolve().relative_to(REPO)), "source_sha256": mwmatch.sha256(src.read_bytes()),
                     "compiler": build, "compiler_sha256": mwmatch.sha256(cexe.read_bytes()), "flags": flags,
@@ -107,7 +108,8 @@ def run_one(src: Path, addr: int, size: int, build: str, flags: str, symbol: str
                 "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
                 "date": dt.date.today().isoformat(),
             }
-            out = REPO / "analysis" / "matches" / f"0x{addr:08X}.json"
+            tag = "" if module == "SLUS_218.46" else Path(module).stem + "_"
+            out = REPO / "analysis" / "matches" / f"{tag}0x{addr:08X}.json"
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(json.dumps(ev, indent=2) + "\n")
             print(f"evidence: {out.relative_to(REPO)}")
@@ -120,6 +122,7 @@ def main() -> int:
     ap.add_argument("addr")
     ap.add_argument("size")
     ap.add_argument("--symbol")
+    ap.add_argument("--module", default="SLUS_218.46")
     ap.add_argument("--compiler", default=CONFIG["default_compiler"])
     ap.add_argument("--flags", default=CONFIG["default_flags"])
     ap.add_argument("--sweep", action="store_true")
@@ -134,7 +137,7 @@ def main() -> int:
         combos = [(n, f) for n in names for f in CONFIG["sweep_flags"]]
     last = None
     for build, flags in combos:
-        last = run_one(a.src, addr, size, build, flags, a.symbol, a.verbose, a.record and not a.sweep)
+        last = run_one(a.src, addr, size, build, flags, a.symbol, a.verbose, a.record and not a.sweep, a.module)
     return 0 if last is not None and last.is_match else 1
 
 

@@ -47,3 +47,35 @@
   `func_006FF170` stays EXACT at `-O4,p`; `-O2,p` stays MISMATCH (size 36 vs 32).
 - Tests: `python3 -m unittest discover -s tests` → 21 tests OK (16 rule tests, 5 regression tests).
 - Conclusion: second verified match `0x002392E0` (NORMALIZED, symbols verified). Confidence: CONFIRMED.
+
+## 2026-11-25 — X6: Overlays loaded into Ghidra
+- Objective: bring all 11 MWo3 overlays into the analysis workflow.
+- Method: `tools/ghidra/LoadMWo3Overlays.java` on the analysed program: one Ghidra overlay block per file
+  (`ovlNN_<NAME>`) at its header load address, header mapped (as the ELF segment memsz implies), bss appended;
+  function seeds = first text word, `addiu $sp,-N` after `jr $ra`/padding, data pointers to such boundaries;
+  then `analyzeChanges`.
+- Command: `analyzeHeadless ghidra_projects SonicUnleashedPS2 -process SLUS_218.46 -noanalysis -scriptPath tools/ghidra
+  -postScript LoadMWo3Overlays.java orig/PS2ROOT/BIN -postScript ExportFunctions.java analysis/exports/functions_with_overlays.tsv`
+  (1 min 54 s).
+- Results: 6,433 overlay functions (ENM_DAY 1,675, ENM_NIGH 2,263, MORAY 446, LANCER 354, GAIA_2ND 343,
+  DRAGOON 322, BEETLE 287, PHOENIX 259, KEEPER 220, GAIA_1ST 168, RAYBIRD 96). Main executable gained 86
+  functions reached only from overlays; one old main function (0x000D9720, 340 bytes) was correctly split into a
+  24-byte tail-jump wrapper and 0x000D9740.
+- Conclusion: CONFIRMED loading; boundaries TENTATIVE (auto-analysis).
+
+## 2026-11-25 — X7: C++ virtual-destructor family; compiler build narrowed
+- Objective: match a large masked-duplicate family (864 × 96 bytes, seed 0x000F6C90).
+- Observation: code = MW deleting destructor: `if (this) { vptr@+0x10 = derived vtbl; vptr = base vtbl
+  0x0084A720; if ((short)flags > 0) operator delete(this) /*0x000D6BF0*/; } return this;`.
+- Tests: (a) C reconstruction: no build/flag gives a match (beql/delay-slot differences). (b) Same body as C++
+  (`extern "C"`): NORMALIZED only with mwcps2-3.0.1b198-051011, 3.0.1b205-051227, 3.0.1b210-060308 at
+  -O3,p/-O4,p/-O4,s; MISMATCH for the other 19 builds (incl. all 3.0.0–3.0.1b151). (c) A real class pair
+  (`Base` with 0x10 bytes of members + inline virtual dtor; `Derived : Base` with out-of-line dtor) compiled by
+  b210 gives byte-identical code (relocations aside); symbols `__vt__7Derived`, `__vt__4Base`, `__dl__FPv`.
+- Family run: `python3 tools/scripts/match_family.py src/templates/dtor_vptr10_base1.cpp 0x000F6C90
+  --compiler mwcps2-3.0.1b210-060308 --out src/families/dtor_vptr10_base1.cpp --record` → 864/864
+  NORMALIZED with symbols verified (470 main, 394 overlays). Each derived vtable holds the destructor's own
+  address at slot 2 (864/864), independent confirmation of the class interpretation.
+- Finding: vtables of overlay classes are in the main executable's data (e.g. 0x0086C1C0 → BEETLE 0x00990480).
+- Conclusion: game C++ code compiled by mwccps2 3.0.1 build ≥ b198 (Oct 2005), at -O3 or higher. STRONG
+  HYPOTHESIS (one code shape; b198/b205/b210 and -O3/-O4 not yet separated).

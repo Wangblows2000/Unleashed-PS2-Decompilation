@@ -189,9 +189,37 @@ class RegressionTests(unittest.TestCase):
             i = e["inputs"]
             with self.subTest(function=e["function"]):
                 rc, out = run_match(i["source"], e["function"], str(e["size"]), "--compiler", i["compiler"],
-                                    f"--flags={i['flags']}", "--symbol", e["symbol"])
+                                    f"--flags={i['flags']}", "--symbol", e["symbol"],
+                                    "--module", e.get("module", "SLUS_218.46"))
                 self.assertEqual(rc, 0, out)
                 self.assertIn(e["category"], out)
+
+
+@unittest.skipUnless(_env_ready(), "needs orig/, wibo and mwcps2 builds")
+class FamilyRegressionTests(unittest.TestCase):
+    """Recompile each committed generated family source and re-verify every recorded member."""
+
+    def test_recorded_families(self):
+        import json
+        import tempfile
+        import match_function as mf
+        for ev in sorted((REPO / "analysis" / "matches").glob("family_*.json")):
+            e = json.loads(ev.read_text())
+            src = REPO / e["generated_source"]
+            self.assertEqual(M.sha256(src.read_bytes()), e["generated_source_sha256"], f"{src} changed")
+            with tempfile.TemporaryDirectory() as td:
+                obj = Path(td) / "f.o"
+                ok, log = mf.compile_to_object(src, e["compiler"], e["flags"], obj)
+                self.assertTrue(ok, log)
+                symmap = M.load_symbol_map(REPO / "config" / "symbols.txt")
+                for it in e["results"]:
+                    if not it["counts_as_match"]:
+                        continue
+                    addr = int(it["function"], 16)
+                    orig = M.original_bytes(REPO / "orig" / it["module"], addr, it["size"])
+                    self.assertEqual(M.sha256(orig), it["original_bytes_sha256"])
+                    r = M.compare(orig, M.read_object(obj, it["symbol"]), addr, symmap)
+                    self.assertTrue(r.is_match, f"{ev.name} {it['module']}@{it['function']}: {r.category} {r.reasons}")
 
 
 if __name__ == "__main__":

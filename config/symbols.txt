@@ -1,3 +1,4 @@
 // Known symbol addresses for SLUS_218.46 (splat-style: name = 0xADDR;).
 // Address-based names (func_XXXXXXXX, D_XXXXXXXX, sym_XXXXXXXX) are verified automatically and need no entry.
 // Only add a name here when it is backed by evidence; note the evidence in a comment.
+__dl__FPv = 0x000D6BF0; // operator delete(void*). Evidence: MW 3.0.1b210 compiles `Derived::~Derived()` to a call of __dl__FPv at exactly the position where the original destructor family (e.g. 0x000F6C90) calls 0x000D6BF0 (experiment X7). STRONG HYPOTHESIS.

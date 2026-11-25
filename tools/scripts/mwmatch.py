@@ -32,6 +32,8 @@ NORMALISATION RULES (MIPS REL, as emitted by mwccps2 3.0.x; observed in experime
   R4 R_MIPS_32   (type 2):  whole word. S = orig_word - obj_word.
   R5 Consistency: all references to one symbol (section symbols keyed by section name) must give one S.
   R6 Expectation: if the symbol's address is known (symbol map or name convention), S must equal it.
+     Name conventions: func_/D_/sym_/jtbl_/lbl_XXXXXXXX, and MW vtables __vt__10C_XXXXXXXX of placeholder
+     classes named C_<vtable address>.
   Words not covered by a relocation must be identical. Nothing else is ever masked.
 """
 from __future__ import annotations
@@ -49,6 +51,9 @@ RELOC_NAMES = {R_MIPS_32: "R_MIPS_32", R_MIPS_26: "R_MIPS_26", R_MIPS_HI16: "R_M
 FIELD_MASK = {R_MIPS_32: 0xFFFFFFFF, R_MIPS_26: 0x03FFFFFF, R_MIPS_HI16: 0xFFFF, R_MIPS_LO16: 0xFFFF,
               R_MIPS_GPREL16: 0xFFFF}
 NAME_ADDR_RE = re.compile(r"^(?:func|D|sym|jtbl|lbl)_([0-9A-Fa-f]{8})$")
+# Placeholder C++ classes are named after their vtable address: class C_XXXXXXXX -> MW vtable symbol
+# __vt__10C_XXXXXXXX, which therefore verifies against address XXXXXXXX.
+VTABLE_ADDR_RE = re.compile(r"^__vt__10C_([0-9A-Fa-f]{8})$")
 
 EXACT, NORMALIZED, MISMATCH, UNSUPPORTED, INSUFFICIENT = "EXACT", "NORMALIZED", "MISMATCH", "UNSUPPORTED", \
     "INSUFFICIENT"
@@ -130,7 +135,13 @@ def read_object(path: Path, func_name: str | None = None) -> CompiledFunction:
 
 
 def original_bytes(elf_path: Path, addr: int, size: int) -> bytes:
+    """Bytes at runtime address ADDR from the main ELF or from an MWo3 overlay file (header mapped at load)."""
     d = elf_path.read_bytes()
+    if d[:4] == b"MWo3":
+        load, text, data = struct.unpack_from("<III", d, 8)
+        if load <= addr and addr + size <= load + 0x40 + text + data:
+            return d[addr - load: addr - load + size]
+        raise ValueError(f"0x{addr:08X}+{size} is outside overlay {elf_path.name}")
     phoff, = struct.unpack_from("<I", d, 0x1C)
     phentsize, phnum = struct.unpack_from("<HH", d, 0x2A)
     for i in range(phnum):
@@ -156,7 +167,7 @@ def load_symbol_map(path: Path) -> dict[str, int]:
 def expected_address(symbol: str, symmap: dict[str, int]) -> int | None:
     if symbol in symmap:
         return symmap[symbol]
-    m = NAME_ADDR_RE.match(symbol)
+    m = NAME_ADDR_RE.match(symbol) or VTABLE_ADDR_RE.match(symbol)
     return int(m.group(1), 16) if m else None
 
 

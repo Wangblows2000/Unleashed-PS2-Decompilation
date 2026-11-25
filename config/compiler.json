@@ -1,6 +1,11 @@
 {
-  "_comment": "Working hypothesis for game code (docs/COMPILER_FORENSICS.md). Not a confirmed configuration.",
-  "default_compiler": "mwcps2-3.0.3-020716",
+  "_comment": "Working hypothesis for game code (docs/COMPILER_FORENSICS.md X7): only mwcps2 3.0.1b198/b205/b210 reproduce the C++ destructor family; -O3,p/-O4,p/-O4,s not yet distinguished. Not a confirmed configuration.",
+  "default_compiler": "mwcps2-3.0.1b210-060308",
   "default_flags": "-O4,p",
-  "sweep_flags": ["-O2,p", "-O3,p", "-O4,p", "-O4,s"]
+  "sweep_flags": [
+    "-O2,p",
+    "-O3,p",
+    "-O4,p",
+    "-O4,s"
+  ]
 }
