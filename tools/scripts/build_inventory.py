@@ -22,7 +22,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 INV = REPO / "analysis" / "functions" / "inventory.tsv"
 COLS = ["module", "address", "size", "ranges", "ghidra_label", "callers", "callees", "original_symbol",
-        "inferred_name", "source_file", "status", "confidence", "notes"]
+        "inferred_name", "source_file", "status", "confidence", "notes", "category", "category_confidence",
+        "category_evidence"]
 STATUSES = {"UNDISCOVERED", "DISCOVERED", "ANALYSED", "DECOMPILED", "IMPLEMENTED", "COMPILING", "MATCHING",
             "MATCHED", "BLOCKED", "LIBRARY_CODE", "EXCLUDED"}
 
@@ -75,6 +76,8 @@ def main() -> None:
             row.update(module=module, address=addr, size=e["size_bytes"], ranges=e["ranges"],
                        ghidra_label=e["name"], callers=e["callers"], callees=e["callees"])
             row["status"] = row["status"] or "DISCOVERED"
+            if row["status"] == "LIBRARY_CODE":
+                row["status"] = "DISCOVERED"          # classify.py re-derives it
             row["confidence"] = row["confidence"] or "TENTATIVE"
             assert row["status"] in STATUSES, row
             rows.append(row)
