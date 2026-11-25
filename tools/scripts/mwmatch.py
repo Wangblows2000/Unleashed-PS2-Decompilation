@@ -58,6 +58,9 @@ RELOC_NAMES = {R_MIPS_32: "R_MIPS_32", R_MIPS_26: "R_MIPS_26", R_MIPS_HI16: "R_M
 FIELD_MASK = {R_MIPS_32: 0xFFFFFFFF, R_MIPS_26: 0x03FFFFFF, R_MIPS_HI16: 0xFFFF, R_MIPS_LO16: 0xFFFF,
               R_MIPS_GPREL16: 0xFFFF, R_MIPS_LITERAL: 0xFFFF}
 NAME_ADDR_RE = re.compile(r"^(?:func|D|sym|jtbl|lbl)_([0-9A-Fa-f]{8})$")
+# Member functions named after their address: MW mangles `func_XXXXXXXX` inside a class as
+# func_XXXXXXXX__<len><class>F<params>; the address is the name's.
+MEMBER_ADDR_RE = re.compile(r"^func_([0-9A-Fa-f]{8})__\d+\w*F.*$")
 # Placeholder C++ classes are named after their vtable address: class C_XXXXXXXX -> MW vtable symbol
 # __vt__10C_XXXXXXXX, which therefore verifies against address XXXXXXXX.
 VTABLE_ADDR_RE = re.compile(r"^__vt__10C_([0-9A-Fa-f]{8})$")
@@ -232,7 +235,7 @@ def load_symbol_map(path: Path) -> dict[str, int]:
 def expected_address(symbol: str, symmap: dict[str, int]) -> int | None:
     if symbol in symmap:
         return symmap[symbol]
-    m = (NAME_ADDR_RE.match(symbol) or VTABLE_ADDR_RE.match(symbol) or DTOR_ADDR_RE.match(symbol)
+    m = (NAME_ADDR_RE.match(symbol) or MEMBER_ADDR_RE.match(symbol) or VTABLE_ADDR_RE.match(symbol) or DTOR_ADDR_RE.match(symbol)
          or CTOR_ADDR_RE.match(symbol) or CO_CTOR_RE.match(symbol) or CO_DTOR_RE.match(symbol))
     return int(m.group(1), 16) if m else None
 
@@ -274,7 +277,7 @@ class CompareResult:
 
 
 def verify_local_section(sec: "LocalSection", base: int, comp: CompiledFunction, func_addr: int,
-                         read_mem) -> tuple[bool, str]:
+                         read_mem, symmap: dict[str, int] | None = None) -> tuple[bool, str]:
     """Rule R7: a compiler-local data section referenced through its section symbol is verified by content.
     Its bytes must equal original memory at the resolved base; each R_MIPS_32 entry pointing into the function's
     own section must equal func_addr + (addend - function offset) (jump-table targets). Any other relocation
@@ -292,6 +295,8 @@ def verify_local_section(sec: "LocalSection", base: int, comp: CompiledFunction,
                 want = (func_addr + add - comp.func_offset) & 0xFFFFFFFF
             elif add >= 0 and sym == comp.name:
                 want = (func_addr + add) & 0xFFFFFFFF
+            elif add >= 0 and (exp := expected_address(sym, symmap or {})) is not None:
+                want = (exp + add) & 0xFFFFFFFF        # e.g. pointer-to-member constants naming func_XXXXXXXX
             else:
                 return False, f"{sec.name}+0x{off:x}: relocation to {sym} not verifiable"
             if o != want:
@@ -399,7 +404,7 @@ def compare(orig: bytes, comp: CompiledFunction, func_addr: int, symmap: dict[st
     for sym, addr in res.symbols.items():
         exp = expected_address(sym, symmap)
         if exp is None and sym in comp.local_sections and read_mem is not None:
-            ok, why = verify_local_section(comp.local_sections[sym], addr, comp, func_addr, read_mem)
+            ok, why = verify_local_section(comp.local_sections[sym], addr, comp, func_addr, read_mem, symmap)
             res.reasons.append(("R7 " if ok else "R7 failed: ") + why)
             if ok:
                 continue
