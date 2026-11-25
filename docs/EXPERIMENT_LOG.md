@@ -1,0 +1,32 @@
+# Experiment log
+
+## 2026-11-25 — X1: MW prologue probe across compiler builds
+- Objective: find which Metrowerks PS2 builds emit the game's prologue/move shape.
+- Hypothesis: game code comes from one MW family; 2.x and 3.x differ in callee-save/move idioms.
+- Inputs: 4-call probe function (`docs/COMPILER_FORENSICS.md` X1), 22 `mwcps2-*` builds, wibo 1.0.1.
+- Commands: `MWCIncludes=. wibo mwccps2.exe -O2,p|-O4,p -c probe.c -o o.o`; rabbitizer disassembly.
+- Results: 2.3.3/2.4 → `sq $ra` + `paddub` moves; all 3.0.x → `sd $ra` + `sq $s*` + `daddu` moves.
+  Game census: `sd $ra` 21,174 / `sq $s*` 34,007 / `daddu` moves 157,141 / `paddub` moves 5.
+- Conclusion: game code is MW 3.0.x-family output. Confidence: STRONG HYPOTHESIS.
+- Next: discriminate 3.0.x builds with real functions (scheduling at `-O4,p` differs from 3.0.1b74 on).
+
+## 2026-11-25 — X2: first match, `func_006FF170`
+- Objective: first end-to-end compile-and-compare.
+- Hypothesis: a relocation-free leaf can be matched byte-for-byte by MW at some optimisation level.
+- Inputs: `src/unsorted/func_006FF170.c`; original bytes `0x006FF170`+32 of `SLUS_218.46`.
+- Tool versions: wibo 1.0.1; mwcps2 2.3.3-000906, 2.4-001213, and all 3.0.x listed in TOOLCHAIN.
+- Commands: `python3 tools/scripts/match_function.py src/unsorted/func_006FF170.c 0x006FF170 32 --sweep`
+  (equivalent loop run manually first).
+- Results: MATCH 8/8 words for every build at `-O3,p`, `-O4,p`, `-O4,s`; `-O2`/`-O2,p` give 9 words
+  (`sltu` before `jr`, `nop` delay slot).
+- Conclusion: function MATCHED; project optimisation level ≥ 3 (STRONG HYPOTHESIS for the project, CONFIRMED
+  for this function). Build not discriminated.
+- Next: match framed functions with ≥ 4 saved registers and float code to pin the build.
+
+## 2026-11-25 — X3: Ghidra auto-analysis of `SLUS_218.46`
+- Objective: prove Ghidra + EER analyse the real executable.
+- Inputs: `orig/SLUS_218.46`; Ghidra 12.2 (source build) + EER `4c787f8`; language `r5900:LE:32:default`.
+- Command: see `GHIDRA_SETUP.md` (analyzeHeadless … -postScript ExportFunctions.java).
+- Results: 369 s, 24,957 functions; warnings: `rom0` block conflict; one `VarnodeContext … vf7` error.
+- Conclusion: analysis pipeline works. Confidence: CONFIRMED.
+- Next: load MWo3 overlays; review function boundaries in VU0/inline-asm areas.

@@ -1,0 +1,30 @@
+# --- Proprietary game data: NEVER commit ---
+/orig/
+*.iso
+*.ISO
+*.BIN
+*.IRX
+*.IMG
+*.AFS
+*.ADX
+*.AIX
+*.SFD
+SLUS_*
+SYSTEM.CNF
+
+# --- Generated / local ---
+/build/
+/expected/
+/ghidra_projects/
+/tools/local/
+*.gpr
+*.rep/
+*.lock
+*.lock~
+__pycache__/
+*.pyc
+.venv/
+
+# Bulk Ghidra exports regenerate from the ELF and contain decompiled game code at scale.
+# Only small, curated per-function samples under analysis/functions/ are committed.
+/analysis/exports/

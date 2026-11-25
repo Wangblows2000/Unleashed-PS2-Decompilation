@@ -1,0 +1,621 @@
+{
+  "game": "Sonic Unleashed",
+  "platform": "PlayStation 2",
+  "revision": {
+    "serial": "SLUS-21846",
+    "region": "NTSC-U (USA)",
+    "languages": "En,Ja,Fr,De,Es,It",
+    "system_cnf": [
+      "BOOT2 =cdrom0:\\SLUS_218.46;1",
+      "VER =1.01",
+      "VMODE =NTSC"
+    ]
+  },
+  "main": {
+    "filename": "SLUS_218.46",
+    "size": 8008040,
+    "sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "format": "ELF32 LE MIPS (R5900/EABI64)",
+    "e_type": "0x2",
+    "e_machine": 8,
+    "e_flags": "0x20924000",
+    "entry": "0xd0008",
+    "segments": [
+      {
+        "index": 0,
+        "type": 1,
+        "offset": "0x200",
+        "vaddr": "0xd0000",
+        "filesz": "0x7a2c00",
+        "memsz": "0x7fea00",
+        "flags": 7,
+        "align": "0x80"
+      },
+      {
+        "index": 1,
+        "type": 1,
+        "offset": "0x7a2e00",
+        "vaddr": "0x8cea00",
+        "filesz": "0x0",
+        "memsz": "0x7a300",
+        "flags": 7,
+        "align": "0x80"
+      },
+      {
+        "index": 2,
+        "type": 1,
+        "offset": "0x7a2e00",
+        "vaddr": "0x8cea00",
+        "filesz": "0x0",
+        "memsz": "0xb5100",
+        "flags": 7,
+        "align": "0x80"
+      },
+      {
+        "index": 3,
+        "type": 1,
+        "offset": "0x7a2e00",
+        "vaddr": "0x983b00",
+        "filesz": "0x0",
+        "memsz": "0x1c700",
+        "flags": 7,
+        "align": "0x80"
+      },
+      {
+        "index": 4,
+        "type": 1,
+        "offset": "0x7a2e00",
+        "vaddr": "0x983b00",
+        "filesz": "0x0",
+        "memsz": "0x16280",
+        "flags": 7,
+        "align": "0x80"
+      },
+      {
+        "index": 5,
+        "type": 1,
+        "offset": "0x7a2e00",
+        "vaddr": "0x983b00",
+        "filesz": "0x0",
+        "memsz": "0x22e80",
+        "flags": 7,
+        "align": "0x80"
+      },
+      {
+        "index": 6,
+        "type": 1,
+        "offset": "0x7a2e00",
+        "vaddr": "0x983b00",
+        "filesz": "0x0",
+        "memsz": "0xa200",
+        "flags": 7,
+        "align": "0x80"
+      },
+      {
+        "index": 7,
+        "type": 1,
+        "offset": "0x7a2e00",
+        "vaddr": "0x983b00",
+        "filesz": "0x0",
+        "memsz": "0x1c680",
+        "flags": 7,
+        "align": "0x80"
+      },
+      {
+        "index": 8,
+        "type": 1,
+        "offset": "0x7a2e00",
+        "vaddr": "0x983b00",
+        "filesz": "0x0",
+        "memsz": "0x19c80",
+        "flags": 7,
+        "align": "0x80"
+      },
+      {
+        "index": 9,
+        "type": 1,
+        "offset": "0x7a2e00",
+        "vaddr": "0x983b00",
+        "filesz": "0x0",
+        "memsz": "0x1c900",
+        "flags": 7,
+        "align": "0x80"
+      },
+      {
+        "index": 10,
+        "type": 1,
+        "offset": "0x7a2e00",
+        "vaddr": "0x983b00",
+        "filesz": "0x0",
+        "memsz": "0xc200",
+        "flags": 7,
+        "align": "0x80"
+      },
+      {
+        "index": 11,
+        "type": 1,
+        "offset": "0x7a2e00",
+        "vaddr": "0x983b00",
+        "filesz": "0x0",
+        "memsz": "0x1bd80",
+        "flags": 7,
+        "align": "0x80"
+      },
+      {
+        "index": 12,
+        "type": 1,
+        "offset": "0x7a2e00",
+        "vaddr": "0x9a6980",
+        "filesz": "0x0",
+        "memsz": "0x0",
+        "flags": 6,
+        "align": "0x10"
+      }
+    ],
+    "sections": [
+      {
+        "index": 0,
+        "name": "",
+        "type": 0,
+        "flags": 0,
+        "addr": "0x0",
+        "offset": "0x0",
+        "size": "0x0"
+      },
+      {
+        "index": 1,
+        "name": ".shstrtab",
+        "type": 3,
+        "flags": 0,
+        "addr": "0x0",
+        "offset": "0x7a2e00",
+        "size": "0x2d"
+      },
+      {
+        "index": 2,
+        "name": ".strtab",
+        "type": 3,
+        "flags": 0,
+        "addr": "0x0",
+        "offset": "0x0",
+        "size": "0x0"
+      },
+      {
+        "index": 3,
+        "name": ".symtab",
+        "type": 2,
+        "flags": 0,
+        "addr": "0x0",
+        "offset": "0x0",
+        "size": "0x0"
+      },
+      {
+        "index": 4,
+        "name": "",
+        "type": 1,
+        "flags": 7,
+        "addr": "0xd0000",
+        "offset": "0x200",
+        "size": "0x7a2c00"
+      },
+      {
+        "index": 5,
+        "name": "",
+        "type": 1,
+        "flags": 7,
+        "addr": "0x8cea00",
+        "offset": "0x7a2e00",
+        "size": "0x0"
+      },
+      {
+        "index": 6,
+        "name": "",
+        "type": 1,
+        "flags": 7,
+        "addr": "0x8cea00",
+        "offset": "0x7a2e00",
+        "size": "0x0"
+      },
+      {
+        "index": 7,
+        "name": "",
+        "type": 1,
+        "flags": 7,
+        "addr": "0x983b00",
+        "offset": "0x7a2e00",
+        "size": "0x0"
+      },
+      {
+        "index": 8,
+        "name": "",
+        "type": 1,
+        "flags": 7,
+        "addr": "0x983b00",
+        "offset": "0x7a2e00",
+        "size": "0x0"
+      },
+      {
+        "index": 9,
+        "name": "",
+        "type": 1,
+        "flags": 7,
+        "addr": "0x983b00",
+        "offset": "0x7a2e00",
+        "size": "0x0"
+      },
+      {
+        "index": 10,
+        "name": "",
+        "type": 1,
+        "flags": 7,
+        "addr": "0x983b00",
+        "offset": "0x7a2e00",
+        "size": "0x0"
+      },
+      {
+        "index": 11,
+        "name": "",
+        "type": 1,
+        "flags": 7,
+        "addr": "0x983b00",
+        "offset": "0x7a2e00",
+        "size": "0x0"
+      },
+      {
+        "index": 12,
+        "name": "",
+        "type": 1,
+        "flags": 7,
+        "addr": "0x983b00",
+        "offset": "0x7a2e00",
+        "size": "0x0"
+      },
+      {
+        "index": 13,
+        "name": "",
+        "type": 1,
+        "flags": 7,
+        "addr": "0x983b00",
+        "offset": "0x7a2e00",
+        "size": "0x0"
+      },
+      {
+        "index": 14,
+        "name": "",
+        "type": 1,
+        "flags": 7,
+        "addr": "0x983b00",
+        "offset": "0x7a2e00",
+        "size": "0x0"
+      },
+      {
+        "index": 15,
+        "name": "",
+        "type": 1,
+        "flags": 7,
+        "addr": "0x983b00",
+        "offset": "0x7a2e00",
+        "size": "0x0"
+      },
+      {
+        "index": 16,
+        "name": "",
+        "type": 1,
+        "flags": 3,
+        "addr": "0x9a6980",
+        "offset": "0x7a2e00",
+        "size": "0x0"
+      },
+      {
+        "index": 17,
+        "name": ".comment",
+        "type": 1,
+        "flags": 0,
+        "addr": "0x0",
+        "offset": "0x7a2e2d",
+        "size": "0x2b"
+      },
+      {
+        "index": 18,
+        "name": ".reginfo",
+        "type": 1879048198,
+        "flags": 0,
+        "addr": "0x0",
+        "offset": "0x7a2e58",
+        "size": "0x18"
+      }
+    ],
+    "comment": [
+      "MW MIPS C Compiler (2.4.1.01)",
+      "PlayStation2"
+    ],
+    "reginfo": {
+      "gprmask": "0xf7fffffe",
+      "cprmask": [
+        "0xffffffff",
+        "0x0",
+        "0x0"
+      ],
+      "gp_value": "0x877f70"
+    }
+  },
+  "overlays": [
+    {
+      "filename": "PS2ROOT/BIN/ENM_DAY.BIN",
+      "size": 497408,
+      "sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
+      "format": "Metrowerks MWo3 overlay",
+      "magic": "MWo3",
+      "overlay_id": 1,
+      "load_addr": "0x8cea00",
+      "text_size": "0x6cdc0",
+      "data_size": "0xc900",
+      "bss_size": "0xc00",
+      "word6": "0x948010",
+      "word7": "0x948088",
+      "name": "ENM_DAY.BIN",
+      "header_plus_text_plus_data_equals_file": true,
+      "mem_size": "0x7a300",
+      "elf_segment": 1,
+      "elf_segment_matches": true
+    },
+    {
+      "filename": "PS2ROOT/BIN/ENM_NIGH.BIN",
+      "size": 739328,
+      "sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
+      "format": "Metrowerks MWo3 overlay",
+      "magic": "MWo3",
+      "overlay_id": 2,
+      "load_addr": "0x8cea00",
+      "text_size": "0xa2e40",
+      "data_size": "0x11980",
+      "bss_size": "0x900",
+      "word6": "0x9831a0",
+      "word7": "0x9831e8",
+      "name": "ENM_NIGH.BIN",
+      "header_plus_text_plus_data_equals_file": true,
+      "mem_size": "0xb5100",
+      "elf_segment": 2,
+      "elf_segment_matches": true
+    },
+    {
+      "filename": "PS2ROOT/BIN/PHOENIX.BIN",
+      "size": 115456,
+      "sha256": "d2de0284bc1783e04b1fa55aff130d5ae72cc461acc9fbf7bf5e640e323e45fa",
+      "format": "Metrowerks MWo3 overlay",
+      "magic": "MWo3",
+      "overlay_id": 3,
+      "load_addr": "0x983b00",
+      "text_size": "0x195c0",
+      "data_size": "0x2d00",
+      "bss_size": "0x400",
+      "word6": "0x99fdf0",
+      "word7": "0x99fe00",
+      "name": "PHOENIX.BIN",
+      "header_plus_text_plus_data_equals_file": true,
+      "mem_size": "0x1c700",
+      "elf_segment": 3,
+      "elf_segment_matches": true
+    },
+    {
+      "filename": "PS2ROOT/BIN/BEETLE.BIN",
+      "size": 89728,
+      "sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
+      "format": "Metrowerks MWo3 overlay",
+      "magic": "MWo3",
+      "overlay_id": 4,
+      "load_addr": "0x983b00",
+      "text_size": "0x138c0",
+      "data_size": "0x2580",
+      "bss_size": "0x400",
+      "word6": "0x999910",
+      "word7": "0x99991c",
+      "name": "BEETLE.BIN",
+      "header_plus_text_plus_data_equals_file": true,
+      "mem_size": "0x16280",
+      "elf_segment": 4,
+      "elf_segment_matches": true
+    },
+    {
+      "filename": "PS2ROOT/BIN/MORAY.BIN",
+      "size": 141568,
+      "sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
+      "format": "Metrowerks MWo3 overlay",
+      "magic": "MWo3",
+      "overlay_id": 5,
+      "load_addr": "0x983b00",
+      "text_size": "0x1f5c0",
+      "data_size": "0x3300",
+      "bss_size": "0x580",
+      "word6": "0x9a63d0",
+      "word7": "0x9a63f0",
+      "name": "MORAY.BIN",
+      "header_plus_text_plus_data_equals_file": true,
+      "mem_size": "0x22e80",
+      "elf_segment": 5,
+      "elf_segment_matches": true
+    },
+    {
+      "filename": "PS2ROOT/BIN/RAYBIRD.BIN",
+      "size": 40704,
+      "sha256": "e8e05e01f6202febae7f7c9b18c97f0f7bada5190aeb033ad1e24ba3a24fdf55",
+      "format": "Metrowerks MWo3 overlay",
+      "magic": "MWo3",
+      "overlay_id": 6,
+      "load_addr": "0x983b00",
+      "text_size": "0x9240",
+      "data_size": "0xc80",
+      "bss_size": "0x300",
+      "word6": "0x98d9d0",
+      "word7": "0x98d9d4",
+      "name": "RAYBIRD.BIN",
+      "header_plus_text_plus_data_equals_file": true,
+      "mem_size": "0xa200",
+      "elf_segment": 6,
+      "elf_segment_matches": true
+    },
+    {
+      "filename": "PS2ROOT/BIN/LANCER.BIN",
+      "size": 115200,
+      "sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
+      "format": "Metrowerks MWo3 overlay",
+      "magic": "MWo3",
+      "overlay_id": 7,
+      "load_addr": "0x983b00",
+      "text_size": "0x192c0",
+      "data_size": "0x2f00",
+      "bss_size": "0x480",
+      "word6": "0x99fcf0",
+      "word7": "0x99fcfc",
+      "name": "LANCER.BIN",
+      "header_plus_text_plus_data_equals_file": true,
+      "mem_size": "0x1c680",
+      "elf_segment": 7,
+      "elf_segment_matches": true
+    },
+    {
+      "filename": "PS2ROOT/BIN/DRAGOON.BIN",
+      "size": 100992,
+      "sha256": "d92b121e4d49570d3cc3b7d21c2e06268f9212e3dd815dee132cea03956b9988",
+      "format": "Metrowerks MWo3 overlay",
+      "magic": "MWo3",
+      "overlay_id": 8,
+      "load_addr": "0x983b00",
+      "text_size": "0x15440",
+      "data_size": "0x3600",
+      "bss_size": "0x1200",
+      "word6": "0x99c540",
+      "word7": "0x99c560",
+      "name": "DRAGOON.BIN",
+      "header_plus_text_plus_data_equals_file": true,
+      "mem_size": "0x19c80",
+      "elf_segment": 8,
+      "elf_segment_matches": true
+    },
+    {
+      "filename": "PS2ROOT/BIN/GAIA_2ND.BIN",
+      "size": 115968,
+      "sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
+      "format": "Metrowerks MWo3 overlay",
+      "magic": "MWo3",
+      "overlay_id": 9,
+      "load_addr": "0x983b00",
+      "text_size": "0x194c0",
+      "data_size": "0x3000",
+      "bss_size": "0x400",
+      "word6": "0x99ffc0",
+      "word7": "0x99ffd0",
+      "name": "GAIA_2ND.BIN",
+      "header_plus_text_plus_data_equals_file": true,
+      "mem_size": "0x1c900",
+      "elf_segment": 9,
+      "elf_segment_matches": true
+    },
+    {
+      "filename": "PS2ROOT/BIN/GAIA_1ST.BIN",
+      "size": 48768,
+      "sha256": "c9b99debdd3f8bba8598335eb992057ce8e3bd040849d8a72ec51078dfbcdeed",
+      "format": "Metrowerks MWo3 overlay",
+      "magic": "MWo3",
+      "overlay_id": 10,
+      "load_addr": "0x983b00",
+      "text_size": "0xa240",
+      "data_size": "0x1c00",
+      "bss_size": "0x380",
+      "word6": "0x98f970",
+      "word7": "0x98f974",
+      "name": "GAIA_1ST.BIN",
+      "header_plus_text_plus_data_equals_file": true,
+      "mem_size": "0xc200",
+      "elf_segment": 10,
+      "elf_segment_matches": true
+    },
+    {
+      "filename": "PS2ROOT/BIN/KEEPER.BIN",
+      "size": 113152,
+      "sha256": "fb0287538e53a2031a4c67eed7608f3a9f7383c1be63c0caacc3e4be23cfbd95",
+      "format": "Metrowerks MWo3 overlay",
+      "magic": "MWo3",
+      "overlay_id": 11,
+      "load_addr": "0x983b00",
+      "text_size": "0x198c0",
+      "data_size": "0x2100",
+      "bss_size": "0x380",
+      "word6": "0x99f4f0",
+      "word7": "0x99f4fc",
+      "name": "KEEPER.BIN",
+      "header_plus_text_plus_data_equals_file": true,
+      "mem_size": "0x1bd80",
+      "elf_segment": 11,
+      "elf_segment_matches": true
+    }
+  ],
+  "iop_modules": [
+    {
+      "filename": "PS2ROOT/MODULES/CDVDSTM.IRX",
+      "size": 33521,
+      "sha256": "613840a0e4d69a9cd4ff380be7c9d920bc977b65148842d16045b426906cf6f8",
+      "format": "IOP ELF module"
+    },
+    {
+      "filename": "PS2ROOT/MODULES/CRI_ADXI.IRX",
+      "size": 78245,
+      "sha256": "25011b752936295f364d5ef89766bf98ec946388e34546031b9c4fb22cc0b9fc",
+      "format": "IOP ELF module"
+    },
+    {
+      "filename": "PS2ROOT/MODULES/IOPRP310.IMG",
+      "size": 278353,
+      "sha256": "1cf5475f533f04d161bbb4b08179df156afeb7b400f207c88dcf1e39466679b6",
+      "format": "IOPRP image"
+    },
+    {
+      "filename": "PS2ROOT/MODULES/LIBSD.IRX",
+      "size": 30085,
+      "sha256": "7f22ebd0a7f36458ba1f82b1d26f36266e63372173f8cd72bfc32e5b8a465dd8",
+      "format": "IOP ELF module"
+    },
+    {
+      "filename": "PS2ROOT/MODULES/MCMAN.IRX",
+      "size": 103677,
+      "sha256": "52b189205f25e914ef5ea913429af14815c773b24d27ee733a4e708c00306e46",
+      "format": "IOP ELF module"
+    },
+    {
+      "filename": "PS2ROOT/MODULES/MCSERV.IRX",
+      "size": 7713,
+      "sha256": "cc85019b02b2a5b1a87e743085c8140cb8bc8a155576745139a521dc503f1699",
+      "format": "IOP ELF module"
+    },
+    {
+      "filename": "PS2ROOT/MODULES/PADMAN.IRX",
+      "size": 45925,
+      "sha256": "1e3f3673818a5ddbf58de404cf4dda3de41a634687717bc9117331df71d2bcee",
+      "format": "IOP ELF module"
+    },
+    {
+      "filename": "PS2ROOT/MODULES/PFS.IRX",
+      "size": 50537,
+      "sha256": "1c245bc2c5c2f5917ca8c31a1bcc842a058670fd53b54c1e6a474bda2456138b",
+      "format": "IOP ELF module"
+    },
+    {
+      "filename": "PS2ROOT/MODULES/SDRDRV.IRX",
+      "size": 9161,
+      "sha256": "9ad50b10f781e9637a5f308abafb14df67be0e016ab15b645b239044b608f2a8",
+      "format": "IOP ELF module"
+    },
+    {
+      "filename": "PS2ROOT/MODULES/SIO2MAN.IRX",
+      "size": 5217,
+      "sha256": "7c5116436fd09cbdb3c64ca4b044b86f1cb4c8864fd3e25ce75fa7e8bf89d842",
+      "format": "IOP ELF module"
+    },
+    {
+      "filename": "PS2ROOT/MODULES/SNDFI.IRX",
+      "size": 104720,
+      "sha256": "694a5cd85bec4d7df8fca478e5795f6014b77aab8c8685fb36e678216f8db0da",
+      "format": "IOP ELF module"
+    }
+  ]
+}
