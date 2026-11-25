@@ -1,0 +1,66 @@
+{
+ "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w5_hk_156_008415D0.cpp",
+ "template_sha256": "7863ee0f7a4e2ae4ca544277b104ee7e186601422478598cdd028999acf9a46e",
+ "generated_source": "src/families/w5_hk_156_008415D0.cpp",
+ "generated_source_sha256": "5153803e63d74b25363db68c14abd2d715303096a25bc3ec8f0bc6e722721083",
+ "compiler": "mwcps2-3.0b52-030722",
+ "compiler_sha256": "4a9d1289d2b444e240d79dd7f579eb2c0179f15d191fe51c0ac7d387e6de646c",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x008415D0",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x008415D0",
+   "size": 156,
+   "symbol": null,
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00771D50": "0x00771D50",
+    "D_00819C30": "0x00819C30",
+    "D_0081E3E0": "0x0081E3E0",
+    "D_0081E3F0": "0x0081E3F0",
+    "D_0081E420": "0x0081E420",
+    "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
+    "func_00592100": "0x00592100",
+    "func_00592150": "0x00592150",
+    "func_00592180": "0x00592180"
+   },
+   "original_bytes_sha256": "e2d1596c068d1bffdf3e272d4d25593833ef283034ac8a5f6cdcad39d2096863",
+   "compiled_function_sha256": "b28833d0972b15b7c8adf4d10550e14fac22b673db713a274a9da42fbf747819",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x008424B0",
+   "size": 156,
+   "symbol": null,
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00772D60": "0x00772D60",
+    "D_0081F310": "0x0081F310",
+    "D_0081F8C0": "0x0081F8C0",
+    "D_0081F8D0": "0x0081F8D0",
+    "D_0081F950": "0x0081F950",
+    "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
+    "func_005A6910": "0x005A6910",
+    "func_005A69A0": "0x005A69A0",
+    "func_005A69D0": "0x005A69D0"
+   },
+   "original_bytes_sha256": "aacc938696e8b6c62a40610dacae37fdafd4b0cd181b3113e8eac8ffa806690f",
+   "compiled_function_sha256": "9128a3f5f72d109acf48cc6492db1610df84e64e0a97b9062aae5c4590c8cfe5",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

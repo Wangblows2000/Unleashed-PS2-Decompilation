@@ -1,0 +1,16 @@
+// Family template (generated from the parsed shape w1_auto_v_c1_e_92): MW C++ virtual destructor.
+// Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
+// line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
+// Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
+// SYMBOL: __dt__10C_@A0@Fv
+#include "common.h"
+extern "C" void func_@A1@(void* self);
+struct C_@A0@ {
+#if @N0@ > 0
+    u8 unk0[@N0@];
+#endif
+    virtual ~C_@A0@();
+};
+C_@A0@::~C_@A0@() {
+    func_@A1@(this);
+}

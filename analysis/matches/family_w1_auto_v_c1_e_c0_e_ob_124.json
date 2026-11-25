@@ -1,0 +1,485 @@
+{
+ "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_auto_v_c1_e_c0_e_ob_124.cpp",
+ "template_sha256": "3d3ab937fe0fed56790aafc66bab5c36d7ce7d7aa31068e84651696e0addf395",
+ "generated_source": "src/families/w1_auto_v_c1_e_c0_e_ob_124.cpp",
+ "generated_source_sha256": "9a2af800c2f3eccfcd00666029ad996e0c5006d25e40d8ede7b186cfa66efc1b",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x1A23E0",
+ "members_in_group": 73,
+ "members_source": "/tmp/w1/mem_w1_auto_v_c1_e_c0_e_ob_124.txt",
+ "skipped": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000D4650",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000FC700",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00160400",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001F23C0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001F3610",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001FB810",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0028D4E0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0030A500",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003CEBB0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003F8CC0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00428930",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00428F90",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00429FC0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00485430",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004C6510",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004CD3A0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004CDAB0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004CDEB0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0053C3B0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0053C810",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0053CAF0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0053CE20",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00541A60",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0054A6A0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00551C30",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00551D90",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00553280",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x005535E0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00553A00",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00555F20",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x005575A0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00557F10",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00558020",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00558320",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0055A3F0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x005734B0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00585C20",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x005A8F70",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x005B84E0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x005B91D0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x005BBCE0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x005BC6D0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x005C6810",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x005CE3F0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x005D0030",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x005DCAA0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x005DD170",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00622EC0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0062A330",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0062A9E0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0062B9D0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00635250",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0064BCC0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0064D440",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00650810",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00653270",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00654240",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00655B60",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "PS2ROOT/BIN/BEETLE.BIN",
+   "function": "0x009913C0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "PS2ROOT/BIN/DRAGOON.BIN",
+   "function": "0x0098E430",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008D4C50",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x008D8010",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
+   "function": "0x0098A5B0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
+   "function": "0x0098D300",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
+   "function": "0x00996500",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "PS2ROOT/BIN/KEEPER.BIN",
+   "function": "0x009936A0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "PS2ROOT/BIN/LANCER.BIN",
+   "function": "0x00998D40",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "PS2ROOT/BIN/LANCER.BIN",
+   "function": "0x0099C760",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "PS2ROOT/BIN/MORAY.BIN",
+   "function": "0x00992E50",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "PS2ROOT/BIN/PHOENIX.BIN",
+   "function": "0x00986170",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "PS2ROOT/BIN/RAYBIRD.BIN",
+   "function": "0x0098CCB0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  }
+ ],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001A23E0",
+   "size": 124,
+   "symbol": "__dt__10C_0084E040Fv",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dl__FPv": "0x000D6BF0",
+    "__dt__11CD_00176100Fv": "0x00176100",
+    "__vt__10C_0084BF10": "0x0084BF10",
+    "__vt__10C_0084E040": "0x0084E040",
+    "func_001B6940": "0x001B6940"
+   },
+   "original_bytes_sha256": "a826294f709717c0a3ae8eebf7a1c8b795ca112a13fdc55ae789c4bc339f0320",
+   "compiled_function_sha256": "b9fc227ef0b49f1b52c70e2c1e36f652ee3b4e168a5514c42fe54389c7a2daa1",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001A65C0",
+   "size": 124,
+   "symbol": "__dt__10C_0084E250Fv",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dl__FPv": "0x000D6BF0",
+    "__dt__11CD_00169AF0Fv": "0x00169AF0",
+    "__vt__10C_0084BD20": "0x0084BD20",
+    "__vt__10C_0084E250": "0x0084E250",
+    "func_001BB1C0": "0x001BB1C0"
+   },
+   "original_bytes_sha256": "36f22a1fad20e16a3690c9ef6674767b889b8447dd606a0cc5bbd872da836767",
+   "compiled_function_sha256": "b9fc227ef0b49f1b52c70e2c1e36f652ee3b4e168a5514c42fe54389c7a2daa1",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

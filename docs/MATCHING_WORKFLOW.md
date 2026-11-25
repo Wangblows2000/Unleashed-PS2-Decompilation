@@ -78,6 +78,17 @@ For many functions that share code except relocated addresses (C++ template inst
    `-DFAMILY_INSTANCE=k`) and verifies each instance with `mwmatch.compare` and symbol verification.
 4. `--record` writes `src/families/<name>.cpp` (generated, committed) and `analysis/matches/family_<name>.json`.
    `tests/` recompiles every committed family source and re-verifies every member.
+5. `--scan` (X19) replaces the member list with every unmatched inventory function of the probe's size whose
+   non-relocated, non-placeholder bits equal the probe (any module). `@N0@..@N9@` are integer placeholders
+   (16-bit immediates such as field offsets or `sizeof`); probe values are multiples of 16.
+6. `// SYMBOL: *` selects the only function of the object (compiler-named functions such as `__sinit_<file>`;
+   needs `--separate`). Symbols containing two placeholders (`CO_<ctor>_<dtor>`) are attributed through the
+   naming convention.
+
+Naming conventions that verify (mwmatch `expected_address`): `func_/D_/sym_/jtbl_/lbl_XXXXXXXX`;
+`C_<vtable>` (`__vt__10C_X`); `CD_<dtor>` (`__dt__11CD_XFv`); `CC_<ctor>` (`__ct__11CC_XF…`, any arguments);
+`CO_<ctor>_<dtor>` (both); runtime names in `config/symbols.txt`. Default flags
+`-O4,s -inline level=8 -Cpp_exceptions off`; Havok static initialisers need `mwcps2-3.0b52-030722` (X20).
 Templates encode an interpretation (e.g. "virtual destructor of a class chain"); each is backed by an
 experiment in EXPERIMENT_LOG (X7, X10, X12). Families count as matches like any other function, and progress
 reports them separately (hand vs family).

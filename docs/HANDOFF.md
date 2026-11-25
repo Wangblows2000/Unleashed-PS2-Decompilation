@@ -1,6 +1,7 @@
 # HANDOFF — authoritative session-to-session record
 
-Last updated: 2026-11-25, end of session 3. Next session: say `Continue` and start at §17 task 1.
+Last updated: 2026-11-25, session 4 (25 % milestone reached: 36.9 % of in-scope functions). Next session: say
+`Continue` and start at §17 task 1.
 
 ## Confidence labels
 CONFIRMED (direct evidence / reproducible test) · STRONG HYPOTHESIS (several independent observations) ·
@@ -16,7 +17,7 @@ Branch `main` (pushed). Key paths:
 |---|---|
 | `tools/scripts/mwmatch.py` | comparison core: EXACT / NORMALIZED / MISMATCH / UNSUPPORTED / INSUFFICIENT, rules R1–R6 |
 | `tools/scripts/match_function.py` | compile one source + compare one function (`--module`, `--record`, `--side`, `--sweep`) |
-| `tools/scripts/match_family.py` | template-driven family matching (`--members`, `--separate`, `--record`) |
+| `tools/scripts/match_family.py` | template-driven family matching (`--scan`, `--members`, `--separate`, `--record`, `@N@` integers, `SYMBOL: *`) |
 | `tools/scripts/scan_dtors.py` | strict parser for inline-chain destructors → templates + member lists |
 | `tools/scripts/find_duplicates.py` | exact/masked duplicate groups across all modules |
 | `tools/scripts/fingerprint.py`, `classify.py` | compiler fingerprint; ownership category per function |
@@ -24,7 +25,8 @@ Branch `main` (pushed). Key paths:
 | `tools/scripts/show_asm.py`, `inspect_exe.py` | disassembly view; executable manifest |
 | `tools/ghidra/*.java` | ExportFunctions, DecompileFunctions, LoadMWo3Overlays, ExportStringRefs |
 | `src/unsorted/` | 4 hand-written matched functions |
-| `src/templates/`, `src/families/` | family templates and their generated sources (12 families) |
+| `src/templates/`, `src/families/` | family templates and their generated sources (365 families) |
+| `src/gameplay/`, `src/overlays/`, `src/sinit/`, `src/unsorted/` | hand-written matched functions (218) |
 | `analysis/matches/*.json` | evidence for every match (the only source of MATCHED) |
 | `analysis/functions/inventory.tsv` | 31,476 functions (main + overlays) with status and category |
 | `analysis/reports/` | progress.md, classification.md, duplicates.tsv, fingerprints.tsv, dtor_shapes.tsv |
@@ -40,6 +42,10 @@ Branch `main` (pushed). Key paths:
   constants verified by content); `-O4` (not `-O3`) and `-sdatathreshold` 8–19 established; progress by code
   kind with an explicit in-scope denominator; 46 gameplay functions; jump-table bodies repaired;
   R_MIPS_LITERAL support. **3,950 verified matches.**
+- Session 4 (25 % milestone): `-Cpp_exceptions off` + `-inline level=8` default (X19); `--scan` and integer
+  placeholders; static initialisers (X20: `__register_global_object`, `CO_` classes, R7 for `.bss` locals);
+  Havok initialisers built with MW 3.0 b52; six parallel workers (X21). **9,494 verified matches; in-scope
+  9,077 / 24,610 = 36.88 %** (target was 6,208 of the then 24,829). Every evidence file re-verified locally.
 
 ## 4. Work in session 2 (commits `df98697` … HEAD)
 1. Matcher v1: relocation normalisation (R_MIPS_26, HI16/LO16, GPREL16, R_MIPS_32), symbol verification by
@@ -83,19 +89,18 @@ $f12–$f19 are independent sequences; the source order of ints vs floats is not
 Ghidra drops some stores it considers dead (e.g. inline temporary destructors) — always read the `.s`.
 
 ## 11. Verified results
-| Kind | Count | Source |
-|---|---|---|
 | Kind (config/match_kinds.json) | Matched |
 |---|---|
-| gameplay (hand-written: `src/gameplay/` 16, `src/overlays/` 30, … see kinds) | 46 |
-| engine (pointer-to-member delegate family) | 453 |
-| library-template (boost::function family + representative) | 546 |
-| compiler-boilerplate (destructor/delete families, ctor) | 2,904 |
-| unknown (`0x006FF170`) | 1 |
-| **Total** | **3,950** (EXACT 584, NORMALIZED 3,366) |
-In-scope denominator = categories GAME + STATIC_INIT = 24,829 functions; matched 3,949 (15.90 %), bytes 6.23 %;
-unmatched in-scope 20,880. Excluded (tracked): CRI 3,095, HAVOK 2,636, SDK 803; unclassified 113; SDK/middleware
-matches 0. Details: `analysis/reports/progress.md`. Regression `0x006FF170` EXACT and its `-O2,p` control pass.
+| compiler-boilerplate (destructors, delete-member, static initialisers) | 4,277 |
+| unknown (generic leaf families: empty, getters/setters, forwarders; `0x006FF170`) | 1,663 |
+| gameplay (hand-written main + overlays, overlay families) | 1,249 |
+| engine (ptmf delegates, masked engine families) | 1,180 |
+| library-template (boost::function / shared_ptr, MSL containers) | 1,125 |
+| **Total** | **9,494** (EXACT 2,334, NORMALIZED 7,160; hand 218, family 9,276) |
+In-scope denominator = GAME + STATIC_INIT = 24,610 functions (classifier rules C5b/C7 moved 219 functions to
+HAVOK this session); **matched 9,077 (36.88 %)**, bytes 12.68 %; unmatched in-scope 15,533. Excluded scope:
+CRI 3,095 (134 matched, all generic leaf code), HAVOK 2,857 (278), SDK 803 (4); unclassified 111.
+Byte coverage is low because matches are mostly short functions. Details: `analysis/reports/progress.md`.
 
 ## 12. Compiler findings (`docs/COMPILER_FORENSICS.md`)
 - CONFIRMED: Metrowerks toolchain (`.comment`, MWo3).
@@ -108,16 +113,21 @@ matches 0. Details: `analysis/reports/progress.md`. Regression `0x006FF170` EXAC
 - STRONG HYPOTHESIS: Sony SDK and CRI = ee-gcc (prologue shape, `break 7` zero checks, `GCC2096 SCE3100`).
 - Havok is MW-compiled (prologue shape) — compiler build/flags for Havok UNKNOWN.
 - b198/b205/b210 identical on every input so far (31 hand matches, 3 families) — unresolved, low impact.
+- STRONG HYPOTHESIS (X19): `-inline level=8 -Cpp_exceptions off` — required by shared_ptr creation; every other
+  match holds with it. Now the default.
+- STRONG HYPOTHESIS (X20): Havok compiled with `mwcps2-3.0b52-030722` (222 Havok static initialisers match
+  only with b52).
+- MW emits tail calls (`j`) — X21.
 
 ## 13. Matching infrastructure
 v1 single-function and family matching are working and tested. Relocation rules and categories:
 `tools/scripts/mwmatch.py` docstring and `docs/MATCHING_WORKFLOW.md`. Naming conventions used for verification:
 `func_/D_/sym_XXXXXXXX`; placeholder classes `C_<vtable addr>` (vtable `__vt__10C_X`), `CD_<dtor addr>`
-(destructor `__dt__11CD_XFv`); runtime symbols `__dl__FPv` (operator delete, `0x000D6BF0`) and `__ptmf_scall`
-(`0x0053A030`) in `config/symbols.txt`. objdiff not integrated (needs per-object builds; see §17 task 4).
+(destructor `__dt__11CD_XFv`), `CC_<ctor addr>`, `CO_<ctor>_<dtor>`; runtime symbols `__dl__FPv`, `__nw__FUi`,
+`__ptmf_scall`, `__register_global_object` in `config/symbols.txt`. Rule R7 also covers compiler-local `.bss`. objdiff not integrated (needs per-object builds; see §17 task 4).
 
 ## 14. Experiments
-X1–X12 in `docs/EXPERIMENT_LOG.md`.
+X1–X21 in `docs/EXPERIMENT_LOG.md`.
 
 ## 15. Known problems / blockers
 - Ghidra source build: SBOM step fails (worked around in the script); EER zip lacks `r5900.sla` (script compiles it).
@@ -135,18 +145,18 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
 
-## 17. Next tasks (ranked) — session 3 view
-1. **Sustained gameplay matching** in main + overlays: pick GAME/mw-fingerprint functions 60–300 bytes, prefer
-   overlays (enemy/boss logic, already 5/5 quick wins) and `gm_*.cpp`-referencing functions. Use the idioms in
-   `docs/MATCHING_WORKFLOW.md`. Parallel workers: give each a disjoint address range or module; they may only
-   write `src/gameplay|overlays/` + `--record` evidence.
-2. **Jump-table boundaries**: DONE in session 3 (`FixMWJumpTables.java`, X17: 251 tables, 25 bodies fixed).
-   Remaining: 6 tables in code without a Ghidra function (create those functions, re-export).
-3. **shared_ptr factory family** (518 `Create<T>` functions such as 0x000F7610: `boost::shared_ptr<Base>(new T)`
-   with `sp_counted_impl_p`, bad_alloc path, `sp_enable_shared_from_this` 0x000E9D30): needs integer placeholders
-   (`new` size) in `match_family.py`.
-4. Destructor synthesiser for the ~1,600 remaining destructors (old task 1) — boilerplate, lower priority.
-5. splat + mwldps2 rebuild, objdiff (unchanged).
+## 17. Next tasks (ranked) — session 4 view
+1. **Next coverage milestone** with the same worker split (all tooling in place): remaining destructors
+   (~1,000; bucket by shape, `--scan`), shared_ptr assign/reset variants that inline `sp_counted_base::release()`
+   (~1,100 functions, partly destructors), overlays (ENM_NIGH ~1,450, ENM_DAY ~1,100 unmatched), main gameplay.
+2. Large unmatched groups: `0x000D3C60` (131 × 344, Lua-binding glue), `0x000F9970` (11, MSL list erase of
+   shared_ptr), map recursive-erase behind `0x000FC2A0` (27 sizes), `0x0015E440` (4, bind function0 assign).
+3. Inventory gaps: ~137 `sp_counted_impl_p<T>::get_deleter` stubs and invoker `0x000F74E0` (+ overlay copies) are
+   missing from the Ghidra export — create functions, re-export, rebuild inventory.
+4. Remaining static initialisers (102 in scope; 26 unmatched) and Havok b52 follow-up (does b52 fit other
+   Havok code?).
+5. Byte coverage: prefer larger gameplay functions now that leaf code is mostly done.
+6. splat + mwldps2 rebuild, objdiff (unchanged).
 
 ## 17b. Previous next-task list (session 2, kept for reference)
 1. **General destructor synthesiser** (~1,600 unmatched destructors, 30+ shapes): read each destructor

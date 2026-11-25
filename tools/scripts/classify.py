@@ -15,13 +15,15 @@ Rules, first match wins (layout facts: docs/EXECUTABLE_LAYOUT.md):
   C3 main ELF, inside the ee-gcc run that holds the CRI strings (ADXPS2, PS2RNA, PL2ENC, ADXT, CRW, (c)CRI)
                                                       -> CRI         STRONG HYPOTHESIS
   C4 main ELF, 0x0077C000-0x0077E000 (small ee-gcc code area after .rodata) -> SDK TENTATIVE
+  C5b main ELF, >= 0x00830000, calls code in the Havok span (Havok TU initialiser) -> HAVOK TENTATIVE
   C5 main ELF, >= 0x00830000 (static-initialiser area)  -> STATIC_INIT  STRONG HYPOTHESIS (per-TU __sinit-style
                                                                      functions; owner TU unknown)
   C6 function inside the Havok block references a Havok string (hk*/hka*/hkp*, Havok .cpp/.cxx/.inl)
                                                       -> HAVOK  STRONG HYPOTHESIS
      Havok block = first Havok-string function above the last game-file-string function, .. last Havok-string
      function (isolated Havok names inside game code are references to Havok, not Havok code)
-  C7 function references a game source name (gm_*.cpp, csd*.cpp) or matched in a game-class family
+  C7 function references a game source name (gm_*.cpp, csd*.cpp) or matched in a game-class family (family
+     membership does not override the Havok span: generic leaf families also cover Havok code)
                                                       -> GAME        STRONG HYPOTHESIS
   C8 main ELF, MW code between the first and last Havok-string function      -> HAVOK  TENTATIVE (range)
   C9 main ELF, 0x000D0000 .. first Havok-string function, MW-compiled or leaf -> GAME  TENTATIVE (range bounded
@@ -67,6 +69,30 @@ def gcc_runs(fp_rows):
     if cur:
         runs.append(tuple(cur))
     return runs
+
+
+_ELF = None
+
+
+def havok_callee(addr: int, size: int, hk_lo: int, hk_hi: int) -> int | None:
+    """First direct `jal` target of the original function that lies in the Havok span (None if none)."""
+    import struct
+    global _ELF
+    if _ELF is None:
+        import sys
+        sys.path.insert(0, str(REPO / "tools" / "scripts"))
+        import mwmatch
+        _ELF = mwmatch
+    try:
+        code = _ELF.original_bytes(REPO / "orig" / MAIN, addr, size)
+    except ValueError:
+        return None
+    for (w,) in struct.iter_unpack("<I", code[: size // 4 * 4]):
+        if w >> 26 == 3:
+            t = (w & 0x03FFFFFF) << 2
+            if hk_lo <= t <= hk_hi:
+                return t
+    return None
 
 
 def main() -> None:
@@ -117,11 +143,14 @@ def main() -> None:
             cat = ("CRI", "STRONG HYPOTHESIS", f"C3 ee-gcc run 0x{cri[0]:08X}-0x{cri[1]:08X} with CRI strings")
         elif 0x0077C000 <= a < 0x0077E000:
             cat = ("SDK", "TENTATIVE", "C4 ee-gcc code area 0x0077C000")
+        elif a >= 0x00830000 and (hkc := havok_callee(a, int(r["size"]), hk_lo, hk_hi)):
+            cat = ("HAVOK", "TENTATIVE", f"C5b static initialiser calling Havok-span code 0x{hkc:08X}")
         elif a >= 0x00830000:
             cat = ("STATIC_INIT", "STRONG HYPOTHESIS", "C5 static-initialiser area")
         elif hk_lo <= a <= hk_hi and any(HAVOK_RX.search(s) for s in ss):
             cat = ("HAVOK", "STRONG HYPOTHESIS", "C6 references " + next(s for s in ss if HAVOK_RX.search(s))[:60])
-        elif any(GAME_RX.search(s) for s in ss) or (mod, r["address"]) in family_members:
+        elif any(GAME_RX.search(s) for s in ss) or ((mod, r["address"]) in family_members
+                                                    and not hk_lo <= a <= hk_hi):
             ev = next((s for s in ss if GAME_RX.search(s)), "member of a matched game-class family")
             cat = ("GAME", "STRONG HYPOTHESIS", "C7 " + ev[:60])
         elif hk_lo <= a <= hk_hi and k != "gcc":

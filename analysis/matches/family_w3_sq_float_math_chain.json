@@ -1,0 +1,1291 @@
+{
+ "template": "src/templates/w3_sq_float_math_chain.cpp",
+ "template_sha256": "5fa8cef5c921ab53e7de826839b64e327dac37571f5b112e66394c352e645e76",
+ "generated_source": "src/families/w3_sq_float_math_chain.cpp",
+ "generated_source_sha256": "94dca4eb6bbd3924bc90558f3b9161e652fb4f4e68ad3de099f061737576db0e",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x00159B50",
+ "members_in_group": 184,
+ "members_source": "/tmp/members_w3_sq_float_math_chain.txt",
+ "skipped": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000D04C0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000D2990",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000D34A0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000DCDC0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000DF240",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000E5AE0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000E6300",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000E8770",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00100930",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00110340",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00121A00",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00121C40",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00148C40",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0014F5E0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00150980",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00154A30",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00160B20",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001658A0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0016C5C0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00176770",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00177F20",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001784F0",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00182D20",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00183250",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00183720",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001842C0",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00185840",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00185DC0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001866D0",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00190340",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001B6B60",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001BB2C0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001BBDC0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001E55A0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001F48E0",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001F5020",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001FE1E0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00209540",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00214680",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00216350",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00216E00",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00224630",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00224790",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002325A0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00240D20",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0024A610",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0024C580",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0024F030",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00274450",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00278710",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0027D0E0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00281490",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002816E0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002817F0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00282600",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0028DF60",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0028F5D0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0028F630",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00298800",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002A5D60",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002AB3B0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002ADAF0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002B08A0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002B3D90",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002BD600",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002C2D80",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002C5670",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002DBB50",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002F32C0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002F8DB0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002FABE0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00305810",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00309FD0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0030AFD0",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00312490",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0031B510",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0031CD70",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0031CDD0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00324EB0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00337060",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00337880",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00338010",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0035AEA0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0035AF00",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00364430",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00365380",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00365480",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00380660",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003BEC10",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003BFE80",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003C1410",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003D0FE0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003D3BC0",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003D42D0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003E9CF0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003EC6C0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003EF970",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003EFD30",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003EFD90",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003F13A0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003F1770",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003F8D40",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003FF960",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0040D8C0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0040E1F0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00413B60",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00426CB0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00431260",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00434770",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00434D90",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0043C630",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0044A7C0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0045F1B0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0045F920",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00473340",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00478CF0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00481590",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00482280",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00484A70",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004851A0",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004C3B70",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004C58C0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004C7B50",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004CD5A0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004D9DC0",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004DE730",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004F74B0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004F7690",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004F9350",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00504790",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00509850",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00513A00",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00538340",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00539F20",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0068E220",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00695F80",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x006FF080",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x006FF190",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0083F5D0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0083F630",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x008408E0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00840A20",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00840A80",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00842800",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/BEETLE.BIN",
+   "function": "0x00992230",
+   "category": "MISMATCH",
+   "reason": "+0x4: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008D25A0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008F1ED0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x0090E340",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x009195C0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x0092A600",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x00931BA0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x009324D0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x008D1100",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x008D3650",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x008DE0D0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x008EA160",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x009003E0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x00943AB0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
+   "function": "0x0098BCA0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/KEEPER.BIN",
+   "function": "0x0099A7E0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/MORAY.BIN",
+   "function": "0x0098CB20",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/MORAY.BIN",
+   "function": "0x0098CB80",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/MORAY.BIN",
+   "function": "0x0098CBE0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/MORAY.BIN",
+   "function": "0x0098CC40",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/MORAY.BIN",
+   "function": "0x0098CCA0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/MORAY.BIN",
+   "function": "0x0098D1F0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/MORAY.BIN",
+   "function": "0x0098D290",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/MORAY.BIN",
+   "function": "0x00997970",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/PHOENIX.BIN",
+   "function": "0x00988AF0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/PHOENIX.BIN",
+   "function": "0x00993E50",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/PHOENIX.BIN",
+   "function": "0x009943A0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "PS2ROOT/BIN/PHOENIX.BIN",
+   "function": "0x0099CC90",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  }
+ ],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00159B50",
+   "size": 84,
+   "symbol": "func_00159B50",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_00116D90": "0x00116D90",
+    "func_001191F0": "0x001191F0",
+    "func_0067A730": "0x0067A730",
+    "func_00688688": "0x00688688",
+    "func_00689188": "0x00689188"
+   },
+   "original_bytes_sha256": "68dec5fa358677f2dcf5c132250fee3f84ef7e390d1bb65ecc999895d6249269",
+   "compiled_function_sha256": "d7bdb2cb77318b07703f2b53d59ba5a63aa9bf80ed257bdb576e8b9e5f93896d",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00159BB0",
+   "size": 84,
+   "symbol": "func_00159BB0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_00116D90": "0x00116D90",
+    "func_001191F0": "0x001191F0",
+    "func_0067AB60": "0x0067AB60",
+    "func_00688688": "0x00688688",
+    "func_00689188": "0x00689188"
+   },
+   "original_bytes_sha256": "09877c4042d28aa2452b4295aa5e4cf1329a0f45ae8448f0ffa9712ad0d2d98e",
+   "compiled_function_sha256": "d7bdb2cb77318b07703f2b53d59ba5a63aa9bf80ed257bdb576e8b9e5f93896d",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00159C10",
+   "size": 84,
+   "symbol": "func_00159C10",
+   "instance": 2,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_00116D90": "0x00116D90",
+    "func_001191F0": "0x001191F0",
+    "func_0067A650": "0x0067A650",
+    "func_00688688": "0x00688688",
+    "func_00689188": "0x00689188"
+   },
+   "original_bytes_sha256": "c619037dfe8f884034f9cb1516e45023fd976da891d99ac26f33bb0076fe093f",
+   "compiled_function_sha256": "d7bdb2cb77318b07703f2b53d59ba5a63aa9bf80ed257bdb576e8b9e5f93896d",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00159C70",
+   "size": 84,
+   "symbol": "func_00159C70",
+   "instance": 3,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_00116D90": "0x00116D90",
+    "func_001191F0": "0x001191F0",
+    "func_0067B3E0": "0x0067B3E0",
+    "func_00688688": "0x00688688",
+    "func_00689188": "0x00689188"
+   },
+   "original_bytes_sha256": "0bc946b7bc3880323ae90a69f07e571bf7df44ac84d8097cdbfd2a49ea64f586",
+   "compiled_function_sha256": "d7bdb2cb77318b07703f2b53d59ba5a63aa9bf80ed257bdb576e8b9e5f93896d",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00159CD0",
+   "size": 84,
+   "symbol": "func_00159CD0",
+   "instance": 4,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_00116D90": "0x00116D90",
+    "func_001191F0": "0x001191F0",
+    "func_0067B3C8": "0x0067B3C8",
+    "func_00688688": "0x00688688",
+    "func_00689188": "0x00689188"
+   },
+   "original_bytes_sha256": "6fdae035cc0d4264015b6f718796eb68cf65b90bc1161dd8ecedd3276b556273",
+   "compiled_function_sha256": "d7bdb2cb77318b07703f2b53d59ba5a63aa9bf80ed257bdb576e8b9e5f93896d",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00159D30",
+   "size": 84,
+   "symbol": "func_00159D30",
+   "instance": 5,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_00116D90": "0x00116D90",
+    "func_001191F0": "0x001191F0",
+    "func_0067B440": "0x0067B440",
+    "func_00688688": "0x00688688",
+    "func_00689188": "0x00689188"
+   },
+   "original_bytes_sha256": "03343783409f9db743e026f79de150fe368b2b0ae84f02702150e7fc6febbe10",
+   "compiled_function_sha256": "d7bdb2cb77318b07703f2b53d59ba5a63aa9bf80ed257bdb576e8b9e5f93896d",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00159D90",
+   "size": 84,
+   "symbol": "func_00159D90",
+   "instance": 6,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_00116D90": "0x00116D90",
+    "func_001191F0": "0x001191F0",
+    "func_0067B458": "0x0067B458",
+    "func_00688688": "0x00688688",
+    "func_00689188": "0x00689188"
+   },
+   "original_bytes_sha256": "cb9f8402d61deba25956fdf2b0282bddaefcb9d73129d8ded160570bef59075d",
+   "compiled_function_sha256": "d7bdb2cb77318b07703f2b53d59ba5a63aa9bf80ed257bdb576e8b9e5f93896d",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00159DF0",
+   "size": 84,
+   "symbol": "func_00159DF0",
+   "instance": 7,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_00116D90": "0x00116D90",
+    "func_001191F0": "0x001191F0",
+    "func_0067AC40": "0x0067AC40",
+    "func_00688688": "0x00688688",
+    "func_00689188": "0x00689188"
+   },
+   "original_bytes_sha256": "6da0665985fd76205e9fe0d39e5c52c7e03b0f7e193a14f86ac205a09232c041",
+   "compiled_function_sha256": "d7bdb2cb77318b07703f2b53d59ba5a63aa9bf80ed257bdb576e8b9e5f93896d",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00159E50",
+   "size": 84,
+   "symbol": "func_00159E50",
+   "instance": 8,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_00116D90": "0x00116D90",
+    "func_001191F0": "0x001191F0",
+    "func_0067A068": "0x0067A068",
+    "func_00688688": "0x00688688",
+    "func_00689188": "0x00689188"
+   },
+   "original_bytes_sha256": "3841a46432e7f87b95034c170bcb94d72d113b2a0743f8d601bf4e4fa477a2e8",
+   "compiled_function_sha256": "d7bdb2cb77318b07703f2b53d59ba5a63aa9bf80ed257bdb576e8b9e5f93896d",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00159FB0",
+   "size": 84,
+   "symbol": "func_00159FB0",
+   "instance": 9,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_00116D90": "0x00116D90",
+    "func_001191F0": "0x001191F0",
+    "func_0067A780": "0x0067A780",
+    "func_00688688": "0x00688688",
+    "func_00689188": "0x00689188"
+   },
+   "original_bytes_sha256": "792b1421e58f3db8c33858df9f4912972b259b9a5fccaea6d571b07d8dea9b6a",
+   "compiled_function_sha256": "d7bdb2cb77318b07703f2b53d59ba5a63aa9bf80ed257bdb576e8b9e5f93896d",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0015A010",
+   "size": 84,
+   "symbol": "func_0015A010",
+   "instance": 10,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_00116D90": "0x00116D90",
+    "func_001191F0": "0x001191F0",
+    "func_0067A448": "0x0067A448",
+    "func_00688688": "0x00688688",
+    "func_00689188": "0x00689188"
+   },
+   "original_bytes_sha256": "f56b9986c8a74a48c0f91c53609be536eccce5080a729bcb21825eb2db86dbb7",
+   "compiled_function_sha256": "d7bdb2cb77318b07703f2b53d59ba5a63aa9bf80ed257bdb576e8b9e5f93896d",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0015A070",
+   "size": 84,
+   "symbol": "func_0015A070",
+   "instance": 11,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_00116D90": "0x00116D90",
+    "func_001191F0": "0x001191F0",
+    "func_0067B410": "0x0067B410",
+    "func_00688688": "0x00688688",
+    "func_00689188": "0x00689188"
+   },
+   "original_bytes_sha256": "96374965a9ee9edc10dcc9706eb22b2c54dc9688341728c91b06c6d14091268c",
+   "compiled_function_sha256": "d7bdb2cb77318b07703f2b53d59ba5a63aa9bf80ed257bdb576e8b9e5f93896d",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

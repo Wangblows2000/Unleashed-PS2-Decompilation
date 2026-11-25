@@ -204,3 +204,38 @@
 - sdatathreshold caveat: the 8-byte overlay table D_00972CC0 is reached with lui/addiu; it matches with an
   unsized extern declaration (or threshold 4), so the [8,19] bound holds only if declarations carry sizes
   (TENTATIVE refinement: original externs may be unsized).
+
+## 2026-11-25 — X19: `-Cpp_exceptions off` and deep inlining (shared_ptr creation family)
+- `boost::shared_ptr<Base>(new T)` at 0x000F7610 (220 bytes) matches only with `-inline level=8 -Cpp_exceptions off`;
+  with exceptions on, MW does not take the constructor's return value (`daddu s0,v0` missing) and the frame differs.
+- All 49 hand matches recorded at the time also match with `-O4,s -inline level=8 -Cpp_exceptions off`; this is
+  now the default in `config/compiler.json` (STRONG HYPOTHESIS for game code).
+- MW mangles `operator new(size_t)` as `__nw__FUi` (0x000D6BD0, symbols.txt).
+- Family `boost_shared_ptr_new`: 134/134 verified (new `--scan` member discovery + integer placeholder @N0@ = sizeof(T)).
+
+## 2026-11-25 — X20: Static initialisers
+- 0x00539F80 body = MW runtime `__register_global_object(obj, dtor, node)` (links the 12-byte node onto the chain
+  head at 0x008A4610). STRONG HYPOTHESIS; added to symbols.txt.
+- Static initialisers are reproduced from global definitions (`CO_<ctor>_<dtor> D_X = CO_...(args);`); MW emits
+  `__sinit_<file>`. New tool support: `// SYMBOL: *` (only function in the object), `CO_` class convention,
+  R7 for compiler-local `.bss` objects (the destructor-chain node `@N` is verified against the zero-filled part of
+  the original segment). Empty tag arguments need a user-written empty ctor, otherwise MW zero-stores them.
+- Family `sinit_global_ctor2ref`: 62/62. Worker w5: 15 families + 84 single initialisers.
+- Finding: 222 initialisers (those registering objects through Havok-span code 0x00553B30 / 0x0053EF90) match only
+  with `mwcps2-3.0b52-030722`, not b210 (e.g. 0x0083E5D0: b210 MISMATCH). They are Havok TU initialisers built
+  with an older compiler → STRONG HYPOTHESIS: Havok was compiled with MW 3.0 b52. Classifier rule C5b moves
+  initialisers that call Havok-span code to HAVOK (excluded scope).
+
+## 2026-11-25 — X21: Parallel family batch (25 % milestone)
+- Six workers (destructors w1, boost/MSL/leaf w2, masked families w3, main gameplay w4, initialisers w5,
+  overlays w6) produced 352 families + singles. Every evidence file was re-verified independently afterwards
+  (families: 9,325/9,325 instances recompiled and compared; singles: 218/218 with their recorded compiler).
+- Unique verified matches by source: w1 821, w2 2,022, w3 957, w4 949, w5 151, w6 279, earlier/lead families
+  4,097, singles 218 (59 functions claimed by two evidence files are counted once).
+- MW does emit tail calls (`j func`) — 85 MSL deallocate instances, 201 forwarders. This withdraws the X16 argument
+  against 0x002C5520 being MW code.
+- Generic leaf families (empty functions, `return this`, getters/setters, forwarders: ~1,500 matches) also cover
+  byte-identical functions in CRI/SDK (ee-gcc) and Havok ranges. Such matches say nothing about the compiler or
+  owner; they are kind `unknown`. Classifier rule C7 no longer lets family membership move Havok-span code to GAME.
+- Overlays carry their own copies of the sp_counted_base / exception / bad_alloc vtables and of
+  `sp_enable_shared_from_this`, so shared_ptr templates need `_ovl` variants.

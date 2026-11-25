@@ -1,0 +1,104 @@
+{
+ "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_f9a3f968_132.cpp",
+ "template_sha256": "a81a793ef198d83d695a1f8eed1725d64c42aa982e07a2463ce5d50b09c3cd5d",
+ "generated_source": "src/families/w1_a2_f9a3f968_132.cpp",
+ "generated_source_sha256": "1eb7e9be09ac7c5ed5c9228be02fda84596658287714ebc24b406cd1e188b7b8",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x6FDC50",
+ "members_in_group": 12,
+ "members_source": "/tmp/w1/mem_w1_a2_f9a3f968_132.txt",
+ "skipped": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001EF9C0",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001FF550",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0023AA00",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002DAB90",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002E5210",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002E6290",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002FBD60",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00341E70",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003FB840",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00426D10",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004F6D60",
+   "category": "UNRESOLVED",
+   "reason": "integer placeholder differs between its uses"
+  }
+ ],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x006FDC50",
+   "size": 132,
+   "symbol": "__dt__10C_00862070Fv",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dl__FPv": "0x000D6BF0",
+    "__dt__11CD_000D85F0Fv": "0x000D85F0",
+    "__vt__10C_00862070": "0x00862070",
+    "func_000D6700": "0x000D6700"
+   },
+   "original_bytes_sha256": "e76470cab37b079433d443d51b78612402abc50ff6e42f6d28c9f550d0bb2ef2",
+   "compiled_function_sha256": "ca6bc3eb3699b70c4911d59a9a01e28ea50f9a2ebb43978a9efd1c1c709cc54c",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

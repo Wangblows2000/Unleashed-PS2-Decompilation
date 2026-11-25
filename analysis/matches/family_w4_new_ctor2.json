@@ -1,0 +1,35 @@
+{
+ "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_new_ctor2.cpp",
+ "template_sha256": "a870b27a847cb12189b1bc0ee906cb1b9796d7c973328bbb32a10e601b2d51f9",
+ "generated_source": "src/families/w4_new_ctor2.cpp",
+ "generated_source_sha256": "ce8af299f02502e636eeee79e56a47ccd303662541844b75c62f5450f276ebc6",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x00325E50",
+ "members_in_group": 1,
+ "members_source": "/tmp/w4/members.txt",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
+   "function": "0x0099B4D0",
+   "size": 76,
+   "symbol": "func_0099B4D0",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__nw__FUi": "0x000D6BD0",
+    "func_0099B280": "0x0099B280"
+   },
+   "original_bytes_sha256": "2a22cbdf0fd304cc26fefe87b7c14d26d19d4f2af389de7cf4219fa610d14efe",
+   "compiled_function_sha256": "9727c1ffe0bae2efa03af1668508d29ebbe6eae3e2fcbb760400ce80acac79f8",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

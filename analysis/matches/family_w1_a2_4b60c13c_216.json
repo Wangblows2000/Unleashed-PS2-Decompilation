@@ -1,0 +1,86 @@
+{
+ "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_4b60c13c_216.cpp",
+ "template_sha256": "d02d79d482f953f3154a748796a400ec8e7840765dd2db93f0fae995d6f18467",
+ "generated_source": "src/families/w1_a2_4b60c13c_216.cpp",
+ "generated_source_sha256": "9789cf4bddb1da64fbbc92f19bd5789b5bea8b81ba03de3b78991c08f36f2320",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x2AC820",
+ "members_in_group": 9,
+ "members_source": "/tmp/w1/mem_w1_a2_4b60c13c_216.txt",
+ "skipped": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000FA8C0",
+   "category": "MISMATCH",
+   "reason": "inconsistent symbol: __vt__10C_PH02ZZZZ: resolves to 0x00140000 and 0xFFFF000D"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00121370",
+   "category": "MISMATCH",
+   "reason": "inconsistent symbol: __vt__10C_PH02ZZZZ: resolves to 0x1024000B and 0x00060004"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00179EE0",
+   "category": "MISMATCH",
+   "reason": "inconsistent symbol: __vt__10C_PH02ZZZZ: resolves to 0x0048001C and 0x000D202D"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001F0950",
+   "category": "MISMATCH",
+   "reason": "inconsistent symbol: __vt__10C_PH02ZZZZ: resolves to 0x0084A2C0 and 0x001C0001"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0032BCF0",
+   "category": "MISMATCH",
+   "reason": "inconsistent symbol: __vt__10C_PH02ZZZZ: resolves to 0xB0400048 and 0x01D7B3E0"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0032DC10",
+   "category": "MISMATCH",
+   "reason": "inconsistent symbol: __vt__10C_PH02ZZZZ: resolves to 0xB8780048 and 0x02100005"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003EDDE0",
+   "category": "MISMATCH",
+   "reason": "inconsistent symbol: __vt__10C_PH02ZZZZ: resolves to 0x00040008 and 0x0007F809"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x0090EAA0",
+   "category": "MISMATCH",
+   "reason": "inconsistent symbol: __vt__10C_PH02ZZZZ: resolves to 0x004805A0 and 0x000BF809"
+  }
+ ],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002AC820",
+   "size": 216,
+   "symbol": "__dt__10C_00852840Fv",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dl__FPv": "0x000D6BF0",
+    "__dt__11CD_002BD140Fv": "0x002BD140",
+    "__vt__10C_0084A2C0": "0x0084A2C0",
+    "__vt__10C_00852840": "0x00852840"
+   },
+   "original_bytes_sha256": "4eaf2395fe1ca9149a07208c0a647bb7937af71a7db105c8064a65c3359ec445",
+   "compiled_function_sha256": "cb877e0c07e85574e4c7ac102b045ef5e0ddb690f07c0e0396db239cffc59505",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

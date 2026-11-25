@@ -1,6 +1,11 @@
 {
-  "_comment": "Kind of code each match represents, for progress reporting. Keys are glob patterns on the evidence's source (hand matches) or on the family template stem. Kinds: gameplay, engine, library-template (third-party template code instantiated in game TUs, e.g. boost), compiler-boilerplate (compiler-generated or trivial C++ glue such as destructors), unknown.",
+  "_comment": "Kind of code each match represents, for progress reporting. Keys are glob patterns on the evidence's source (hand matches) or on the family template stem. Kinds: gameplay, engine, library-template (third-party template code instantiated in game TUs, e.g. boost), compiler-boilerplate (compiler-generated or trivial C++ glue such as destructors), unknown. Static initialisers (__sinit) count as compiler-boilerplate. w2_* leaf families outside boost/MSL (empty functions, getters, forwarders) are 'unknown': byte-identical code with no owner.",
   "families": {
+    "w2_boost*": "library-template",
+    "w2_msl*": "library-template",
+    "w2_sp_*": "library-template",
+    "w2_iter*": "library-template",
+    "w2_*": "unknown",
     "w3_delete*": "compiler-boilerplate",
     "w4_delete*": "compiler-boilerplate",
     "w1_*": "compiler-boilerplate",
@@ -9,9 +14,11 @@
     "ptmf_invoke*": "engine",
     "boost_function0*": "library-template",
     "boost_*": "library-template",
-    "w2_*": "library-template",
     "w4_*": "gameplay",
-    "w3_*": "engine"
+    "w3_*": "engine",
+    "sinit_*": "compiler-boilerplate",
+    "w5_*": "compiler-boilerplate",
+    "w6_*": "gameplay"
   },
   "sources": {
     "src/gameplay/*": "gameplay",
@@ -22,6 +29,7 @@
     "src/unsorted/func_002C3EF0.cpp": "gameplay",
     "src/unsorted/func_000F7580.cpp": "library-template",
     "src/overlays/*": "gameplay",
-    "src/library/*": "library-template"
+    "src/library/*": "library-template",
+    "src/sinit/*": "compiler-boilerplate"
   }
 }

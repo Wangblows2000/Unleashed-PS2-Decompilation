@@ -1,0 +1,247 @@
+{
+ "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_auto_v_c0_oo_100.cpp",
+ "template_sha256": "006b85642f25f1ead992cb24c755ed70ae49343a05a0061f739d142ee8e65e7b",
+ "generated_source": "src/families/w1_auto_v_c0_oo_100.cpp",
+ "generated_source_sha256": "dedb987743970c07bae45c70d9cbefe210c8c3f04d5d1fdfa6501973b51696de",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x201B80",
+ "members_in_group": 34,
+ "members_source": "/tmp/w1/mem_w1_auto_v_c0_oo_100.txt",
+ "skipped": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000D2760",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000DC640",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000E0BC0",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000E4CE0",
+   "category": "MISMATCH",
+   "reason": "+0x20: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0012D420",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0014A060",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00158320",
+   "category": "MISMATCH",
+   "reason": "+0x20: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0027A340",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0027A3B0",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0027A420",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0029BEA0",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002BD000",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002CD560",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002FD3C0",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002FDF20",
+   "category": "MISMATCH",
+   "reason": "+0x0: differs, no relocation"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0034F410",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00399C40",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00405780",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004408D0",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "PS2ROOT/BIN/BEETLE.BIN",
+   "function": "0x0098F3A0",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "PS2ROOT/BIN/DRAGOON.BIN",
+   "function": "0x0098C4C0",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "PS2ROOT/BIN/DRAGOON.BIN",
+   "function": "0x0098CFA0",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "PS2ROOT/BIN/DRAGOON.BIN",
+   "function": "0x0098D020",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008D3660",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x008D7720",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
+   "function": "0x009890F0",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
+   "function": "0x00994490",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "PS2ROOT/BIN/KEEPER.BIN",
+   "function": "0x00992D50",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "PS2ROOT/BIN/LANCER.BIN",
+   "function": "0x009968C0",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "PS2ROOT/BIN/MORAY.BIN",
+   "function": "0x00991A50",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "PS2ROOT/BIN/PHOENIX.BIN",
+   "function": "0x00985AF0",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  },
+  {
+   "module": "PS2ROOT/BIN/RAYBIRD.BIN",
+   "function": "0x0098C4B0",
+   "category": "MISMATCH",
+   "reason": "+0x1c: differs outside relocated field"
+  }
+ ],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00201B80",
+   "size": 100,
+   "symbol": "__dt__10C_0084F690Fv",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dl__FPv": "0x000D6BF0",
+    "__dt__11CD_000D2760Fv": "0x000D2760",
+    "__vt__10C_0084F690": "0x0084F690"
+   },
+   "original_bytes_sha256": "2ff52319ebd7e8d43800e82d1bb4a468bf0a5b143c796e052cd01d57a0113502",
+   "compiled_function_sha256": "d143968d4f4ea3329daa271f566f77dd6a40fe7c4d94823793adfc4610bc6ce3",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00222BA0",
+   "size": 100,
+   "symbol": "__dt__10C_00850440Fv",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dl__FPv": "0x000D6BF0",
+    "__dt__11CD_000D2760Fv": "0x000D2760",
+    "__vt__10C_00850440": "0x00850440"
+   },
+   "original_bytes_sha256": "3710ca9c0b9449a740d0a59722211530545b0f2f79bbbc958e1b873fbd467224",
+   "compiled_function_sha256": "4ce11f77fd92361e9d59464be17d5dbc4ec4716a6051cf3df0053b0b36ee1259",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

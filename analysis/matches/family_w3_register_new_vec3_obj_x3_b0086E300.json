@@ -1,0 +1,187 @@
+{
+ "template": "src/templates/w3_register_new_vec3_obj_x3_b0086E300.cpp",
+ "template_sha256": "2f349f9790138eb190e1bbf237d4ad4471db36e6b9e04c57e245836633e513cf",
+ "generated_source": "src/families/w3_register_new_vec3_obj_x3_b0086E300.cpp",
+ "generated_source_sha256": "dc992b32936da2ee8dba42450a440b7b3b90f18e0bbfd33c5b8baa1c67a96403",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x003C0020",
+ "members_in_group": 21,
+ "members_source": "structural scan of the inventory",
+ "skipped": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003C0020",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x0084A930"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003D9D90",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x0084A930"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004018A0",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x0084A930"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00410C00",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x0084A930"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0041D1A0",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x0084A930"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004D2FF0",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x0084A930"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004F3690",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x0084A930"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008CEBF0",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x00862240"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008D4E60",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x00862240"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008F03B0",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x00862240"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x00902290",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x00862240"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x00927BF0",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x00862240"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x00928FF0",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x00862240"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x008E9360",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x00866670"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x008FF5A0",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x00866670"
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x00935D10",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x00866670"
+  },
+  {
+   "module": "PS2ROOT/BIN/MORAY.BIN",
+   "function": "0x00999BC0",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x0086CB30"
+  },
+  {
+   "module": "PS2ROOT/BIN/PHOENIX.BIN",
+   "function": "0x00983CB0",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x0086BAC0"
+  },
+  {
+   "module": "PS2ROOT/BIN/PHOENIX.BIN",
+   "function": "0x0099B020",
+   "category": "MISMATCH",
+   "reason": "wrong symbol address: __vt__10C_0086E300: expected 0x0086E300, original code uses 0x0086BAC0"
+  }
+ ],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/DRAGOON.BIN",
+   "function": "0x00995140",
+   "size": 400,
+   "symbol": "func_00995140",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_009990C0": "0x009990C0",
+    "D_009990D0": "0x009990D0",
+    "D_009990E0": "0x009990E0",
+    "D_0099A178": "0x0099A178",
+    "D_0099A1E8": "0x0099A1E8",
+    "D_0099AB28": "0x0099AB28",
+    "__nw__FUi": "0x000D6BD0",
+    "__vt__10C_0086E300": "0x0086E300",
+    "__vt__10C_0086E8B0": "0x0086E8B0",
+    "__vt__10C_0086E8C0": "0x0086E8C0",
+    "__vt__10C_0086E8D0": "0x0086E8D0",
+    "func_0010C250": "0x0010C250"
+   },
+   "original_bytes_sha256": "8307c010d8f83b0f1c3e2436de4537797a852dcb794e5055943b5899a03372c5",
+   "compiled_function_sha256": "071fc5815840ab783d15dda6d43268974bd1f1f4a4b5927100e15a98d7b4c760",
+   "reasons": []
+  },
+  {
+   "module": "PS2ROOT/BIN/DRAGOON.BIN",
+   "function": "0x00997300",
+   "size": 400,
+   "symbol": "func_00997300",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00999100": "0x00999100",
+    "D_00999110": "0x00999110",
+    "D_00999120": "0x00999120",
+    "D_0099A178": "0x0099A178",
+    "D_0099A1E8": "0x0099A1E8",
+    "D_0099AB28": "0x0099AB28",
+    "__nw__FUi": "0x000D6BD0",
+    "__vt__10C_0086E300": "0x0086E300",
+    "__vt__10C_0086EA70": "0x0086EA70",
+    "__vt__10C_0086EA80": "0x0086EA80",
+    "__vt__10C_0086EA90": "0x0086EA90",
+    "func_0010C250": "0x0010C250"
+   },
+   "original_bytes_sha256": "6d12a5ae7a9d35cd64b8268fcff17ab28b13036444290a73d1b8263afbdaad4c",
+   "compiled_function_sha256": "071fc5815840ab783d15dda6d43268974bd1f1f4a4b5927100e15a98d7b4c760",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}
