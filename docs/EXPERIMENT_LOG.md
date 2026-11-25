@@ -127,3 +127,29 @@
 - Results: fetch exit 0; setup exit 0 (865 Gradle tasks, SBOM failure handled, `r5900.sla` compiled);
   smoke test exit 0; `func_006FF170.c` body identical to the committed session-1 output.
 - Conclusion: toolchain reproducible from the repository (CONFIRMED in this sandbox type).
+
+## 2026-11-25 — X14: The 546-member family at 0x000F7580 (boost::function from a function pointer)
+- Phase 1 (characterisation): 546 members, all 144 bytes (main 218; ENM_NIGH 163, ENM_DAY 97, BEETLE 17,
+  LANCER 14, GAIA_2ND 13, DRAGOON 12, MORAY 7, GAIA_1ST 5). Across members only 12 word positions vary, all
+  relocated fields: gp-relative guard/static (48 distinct statics, all in the main ELF small-data area even for
+  overlay members), helper pair `lui/addiu` (9 distinct = one invoker/manager pair per module) and the stored
+  function pointer (518 distinct). One structural variant. 1–3 callers each; category GAME.
+- Identification: helper `0x000F74F0` is boost's `functor_manager<F>::manage` for function pointers (op 3 → typeid
+  `0x007A85C8`; 0 clone; 1 destroy; 2 check type via `strcmp` `0x00681890`); `0x000F74E0` is the invoker
+  (`lw v0,0(a1); jr v0`). Callers do `p = operator new(0x18)` (`0x000D6BD0`), call the member with a stack
+  temporary, then `0x000F3E00(p, name, &temp)` — factory registration. The stored pointers (e.g. `0x000F7610`) are
+  `Create<T>` functions (`operator new(0xD0)` + construction).
+- Source construct (STRONG HYPOTHESIS): `boost::function<Base*()> GetFactory<T>() { return &Create<T>; }`, boost
+  1.34-style function0 inlined: `vtable = 0`; guarded local static `stored_vtable{manager, invoker}`;
+  `assign_to(f, functor, function_ptr_tag())` → `clear()` (manager op 1) + store; `vtable = &stored_vtable`.
+- Phase 2: reconstruction steps (all `mwcps2-3.0.1b210-060308`): straight C-like body → 22/36 (frame 0x20 vs 0x30);
+  boost-shaped inline methods at `-O4,s` → not inlined (0/36); `-inline level=8` → 22/36; function-local static
+  → same code (MW symbols `@GUARD@…@stored_vtable` 4 bytes before `@LOCAL@…@stored_vtable`, as in the original);
+  const-ref / aggregate / copy-ctor / named-return variants → worse; **empty `function_ptr_tag` objects passed by
+  value** (boost's tag dispatch) → NORMALIZED (symbols verified), frame 0x30 explained.
+- Flags: needs `-inline level>=5` (levels 3–4 fail) or `-inline bottomup`; both keep the 4 earlier hand matches.
+  Build sweep at `-O4,s -inline level=8`: only b198/b205/b210 match (third independent discriminating shape).
+- Phase 3: template `src/templates/boost_function0_from_fnptr.cpp` (placeholders: guard, static vtable, invoker,
+  manager, stored function), `--separate`; 546/546 verified individually, 0 rejected. Hand-written representative
+  `src/unsorted/func_000F7580.cpp` recorded separately.
+- Confidence: construct STRONG HYPOTHESIS; matches CONFIRMED. Kind: library-template (boost) used by game code.

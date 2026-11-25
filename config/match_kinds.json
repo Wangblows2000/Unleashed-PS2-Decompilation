@@ -1,0 +1,18 @@
+{
+  "_comment": "Kind of code each match represents, for progress reporting. Keys are glob patterns on the evidence's source (hand matches) or on the family template stem. Kinds: gameplay, engine, library-template (third-party template code instantiated in game TUs, e.g. boost), compiler-boilerplate (compiler-generated or trivial C++ glue such as destructors), unknown.",
+  "families": {
+    "dtor_*": "compiler-boilerplate",
+    "delete_member*": "compiler-boilerplate",
+    "ptmf_invoke*": "engine",
+    "boost_function0*": "library-template"
+  },
+  "sources": {
+    "src/gameplay/*": "gameplay",
+    "src/engine/*": "engine",
+    "src/unsorted/func_006FF170.c": "unknown",
+    "src/unsorted/func_002392E0.c": "compiler-boilerplate",
+    "src/unsorted/func_00206EC0.cpp": "gameplay",
+    "src/unsorted/func_002C3EF0.cpp": "gameplay",
+    "src/unsorted/func_000F7580.cpp": "library-template"
+  }
+}
