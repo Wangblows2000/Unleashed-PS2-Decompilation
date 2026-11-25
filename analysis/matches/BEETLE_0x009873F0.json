@@ -1,0 +1,29 @@
+{
+  "function": "0x009873F0",
+  "module": "PS2ROOT/BIN/BEETLE.BIN",
+  "size": 64,
+  "symbol": "func_009873F0",
+  "category": "EXACT",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 16,
+  "words_total": 16,
+  "reasons": [],
+  "symbols": {},
+  "relocations": [],
+  "word_diffs": [],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/BEETLE.BIN",
+    "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
+    "original_bytes_sha256": "54a8d66404db3620f4b32ee3b8e7898199e580317a92eb34ebcbdbd7b1e084c3",
+    "source": "src/overlays/BEETLE/func_009873F0.cpp",
+    "source_sha256": "6dd00f28280e21c320cef8d45d176a3c84cfb3c24c789a0a576bef60ccb14be1",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s",
+    "object_sha256": "4e5bcd094896ee0e828379bd03e66bd4d46270cb8c0f45fb1e9815aa778965d9",
+    "compiled_function_sha256": "54a8d66404db3620f4b32ee3b8e7898199e580317a92eb34ebcbdbd7b1e084c3"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-25"
+}

@@ -13,6 +13,7 @@
     "src/unsorted/func_002392E0.c": "compiler-boilerplate",
     "src/unsorted/func_00206EC0.cpp": "gameplay",
     "src/unsorted/func_002C3EF0.cpp": "gameplay",
-    "src/unsorted/func_000F7580.cpp": "library-template"
+    "src/unsorted/func_000F7580.cpp": "library-template",
+    "src/overlays/*": "gameplay"
   }
 }

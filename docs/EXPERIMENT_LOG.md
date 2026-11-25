@@ -153,3 +153,18 @@
   manager, stored function), `--separate`; 546/546 verified individually, 0 rejected. Hand-written representative
   `src/unsorted/func_000F7580.cpp` recorded separately.
 - Confidence: construct STRONG HYPOTHESIS; matches CONFIRMED. Kind: library-template (boost) used by game code.
+
+## 2026-11-25 — X15: Overlay gameplay functions; -sdatathreshold bounds; R7
+- Hand matches in enemy/boss overlays (all first or second attempt, `mwcps2-3.0.1b210-060308 -O4,s`):
+  `ENM_DAY 0x008DDBC0` (float fused msub + clamp, EXACT), `ENM_NIGH 0x008D59C0` (search loop, EXACT),
+  `BEETLE 0x009873F0` (pointer-array loop, EXACT), `ENM_DAY 0x00915CE0` (loop + nested condition, EXACT),
+  `ENM_NIGH 0x008D48D0` (loop over global array, NORMALIZED verified). `ENM_DAY 0x008DDBC0` reproduces with
+  exactly 3 builds (b198/b205/b210). Failed (time-boxed): `ENM_DAY 0x008EFA00` 17/20 — boolean result built as
+  0/1 + `andi 0xFF` not reproduced by `!(a<b)`, `>=`, ternary, flag variable or u8 return.
+- `-sdatathreshold`: `func_008D48D0` addresses its 20-byte array with lui/addiu; thresholds 8/16/19 match, 20/32
+  fail. With X14 (≥ 8): threshold in [8, 19] (MW default 8 fits). CONFIRMED for these units.
+- Matcher rule R7: compiler-local data (`@nn` jump tables, `.rodata` constants) verified by content against
+  original memory; jump-table entries must equal the original case addresses. 4 synthetic tests. MW emits jump
+  tables as local `@nn` objects whose R_MIPS_32 entries are relative to the function symbol.
+- Defect found: Ghidra does not follow these jump tables in overlays; such functions appear with 2 ranges and
+  truncated size (e.g. `LANCER 0x00989E50`, ~1 KB).

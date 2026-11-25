@@ -31,6 +31,10 @@ NORMALISATION RULES (MIPS REL, as emitted by mwccps2 3.0.x; observed in experime
                             GP = 0x00877F70 (.reginfo of SLUS_218.46).
   R4 R_MIPS_32   (type 2):  whole word. S = orig_word - obj_word.
   R5 Consistency: all references to one symbol (section symbols keyed by section name) must give one S.
+  R7 Compiler-local data (jump tables, constants) referenced through a section symbol (e.g. "<.rodata>"):
+     verified by content -- the compiled section must equal original memory at the resolved address, and
+     every R_MIPS_32 entry into the function's own section must hold the corresponding original code
+     address (verify_local_section). A failed R7 check is a MISMATCH.
   R6 Expectation: if the symbol's address is known (symbol map or name convention), S must equal it.
      Name conventions: func_/D_/sym_/jtbl_/lbl_XXXXXXXX, and MW vtables __vt__10C_XXXXXXXX of placeholder
      classes named C_<vtable address>, and MW destructors __dt__11CD_XXXXXXXXFv of placeholder classes
@@ -85,10 +89,22 @@ class Reloc:
 
 
 @dataclass
+class LocalSection:
+    """A data section of the compiled object referenced through its section symbol (e.g. jump tables,
+    float constants): raw bytes plus its R_MIPS_32 relocations (offset, target symbol, in-place addend)."""
+    name: str
+    data: bytes
+    relocs: list[tuple[int, str, int]]
+
+
+@dataclass
 class CompiledFunction:
     name: str
     code: bytes
     relocs: list[Reloc]
+    func_offset: int = 0                                     # st_value of the function in its section
+    text_symbol: str = ""                                    # "<.text...>" name of the function's section
+    local_sections: dict = field(default_factory=dict)       # "<.rodata>" -> LocalSection
 
 
 def _sections(d: bytes):
@@ -135,7 +151,26 @@ def read_object(path: Path, func_name: str | None = None) -> CompiledFunction:
                     relocs.append(Reloc(r_off - fval, r_info & 0xFF, syms[r_info >> 8][0]))
         if s[1] == 4 and s[7] == fsec:                          # SHT_RELA: not emitted by mwccps2 3.0.x
             raise ValueError("RELA relocations are not supported")
-    return CompiledFunction(fname, code, relocs)
+    local = {}
+    datasecs = {i for i, s in enumerate(secs) if s[1] == 1 and i != fsec and names[i].lstrip(".").split(".")[0]
+                in ("rodata", "data", "sdata", "rdata", "sdata2")}
+    secrel: dict[int, list[tuple[int, str, int]]] = {i: [] for i in datasecs}
+    for rs in secs:
+        if rs[1] == 9 and rs[7] in datasecs:
+            base = secs[rs[7]][4]
+            for k in range(rs[5] // 8):
+                r_off, r_info = struct.unpack_from("<II", d, rs[4] + k * 8)
+                add = struct.unpack_from("<I", d, base + r_off)[0] if (r_info & 0xFF) == R_MIPS_32 else -1
+                secrel[rs[7]].append((r_off, syms[r_info >> 8][0], add))
+    for i in datasecs:                                       # whole sections via their section symbol
+        s = secs[i]
+        local["<" + names[i] + ">"] = LocalSection(names[i], d[s[4]: s[4] + s[5]], secrel[i])
+    for name, val, size, typ, shndx in syms:                 # compiler-local objects such as @14 (jump tables)
+        if shndx in datasecs and name and not name.startswith("<") and size > 0 and typ in (0, 1):
+            s = secs[shndx]
+            rl = [(o - val, sy, a) for o, sy, a in secrel[shndx] if val <= o < val + size]
+            local[name] = LocalSection(f"{names[shndx]}:{name}", d[s[4] + val: s[4] + val + size], rl)
+    return CompiledFunction(fname, code, relocs, fval, "<" + names[fsec] + ">", local)
 
 
 def original_bytes(elf_path: Path, addr: int, size: int) -> bytes:
@@ -153,6 +188,16 @@ def original_bytes(elf_path: Path, addr: int, size: int) -> bytes:
         if vaddr <= addr and addr + size <= vaddr + filesz:
             return d[off + addr - vaddr: off + addr - vaddr + size]
     raise ValueError(f"0x{addr:08X}+{size} is not inside a file-backed segment of {elf_path.name}")
+
+
+def read_image(image: Path, addr: int, size: int) -> bytes:
+    """Original bytes at ADDR from the given module; overlay modules fall back to the main ELF for addresses
+    outside the overlay (overlays reference main-ELF data)."""
+    try:
+        return original_bytes(image, addr, size)
+    except ValueError:
+        main = image.parent.parent.parent / "SLUS_218.46" if image.name != "SLUS_218.46" else image
+        return original_bytes(main, addr, size)
 
 
 def load_symbol_map(path: Path) -> dict[str, int]:
@@ -211,8 +256,39 @@ class CompareResult:
         return self.category == EXACT or (self.category == NORMALIZED and self.symbols_verified)
 
 
+def verify_local_section(sec: "LocalSection", base: int, comp: CompiledFunction, func_addr: int,
+                         read_mem) -> tuple[bool, str]:
+    """Rule R7: a compiler-local data section referenced through its section symbol is verified by content.
+    Its bytes must equal original memory at the resolved base; each R_MIPS_32 entry pointing into the function's
+    own section must equal func_addr + (addend - function offset) (jump-table targets). Any other relocation
+    inside the section makes it unverifiable here."""
+    try:
+        mem = read_mem(base, len(sec.data))
+    except Exception as e:                                    # outside the image
+        return False, f"cannot read original memory at 0x{base:08X}: {e}"
+    reloc_at = {off: (sym, add) for off, sym, add in sec.relocs}
+    for off in range(0, len(sec.data) - len(sec.data) % 4, 4):
+        o = struct.unpack_from("<I", mem, off)[0]
+        if off in reloc_at:
+            sym, add = reloc_at[off]
+            if add >= 0 and sym == comp.text_symbol:
+                want = (func_addr + add - comp.func_offset) & 0xFFFFFFFF
+            elif add >= 0 and sym == comp.name:
+                want = (func_addr + add) & 0xFFFFFFFF
+            else:
+                return False, f"{sec.name}+0x{off:x}: relocation to {sym} not verifiable"
+            if o != want:
+                return False, f"{sec.name}+0x{off:x}: original 0x{o:08X}, expected code address 0x{want:08X}"
+        elif mem[off:off + 4] != sec.data[off:off + 4]:
+            return False, f"{sec.name}+0x{off:x}: content differs (original {mem[off:off+4].hex()}, " \
+                          f"compiled {sec.data[off:off+4].hex()})"
+    if mem[len(sec.data) - len(sec.data) % 4:] != sec.data[len(sec.data) - len(sec.data) % 4:]:
+        return False, f"{sec.name}: trailing bytes differ"
+    return True, f"{sec.name} ({len(sec.data)} bytes) content verified at 0x{base:08X}"
+
+
 def compare(orig: bytes, comp: CompiledFunction, func_addr: int, symmap: dict[str, int] | None = None,
-            gp: int = GP_VALUE) -> CompareResult:
+            gp: int = GP_VALUE, read_mem=None) -> CompareResult:
     symmap = symmap or {}
     code = comp.code
     n = len(orig) // 4
@@ -305,6 +381,13 @@ def compare(orig: bytes, comp: CompiledFunction, func_addr: int, symmap: dict[st
     unverified = []
     for sym, addr in res.symbols.items():
         exp = expected_address(sym, symmap)
+        if exp is None and sym in comp.local_sections and read_mem is not None:
+            ok, why = verify_local_section(comp.local_sections[sym], addr, comp, func_addr, read_mem)
+            res.reasons.append(("R7 " if ok else "R7 failed: ") + why)
+            if ok:
+                continue
+            wrong.append(f"{sym}: {why}")
+            continue
         if exp is None:
             unverified.append(sym)
         elif exp != addr:

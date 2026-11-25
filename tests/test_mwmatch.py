@@ -140,6 +140,38 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(r.category, M.UNSUPPORTED)
         self.assertFalse(r.is_match)
 
+    def _jtbl_case(self, table_words, const=b"\x00\x00\x80\x3f"):
+        # lui at,%hi(@1); lw at,%lo(@1)(at); jr at; nop  + table @1 at 0x00500000 with 2 entries
+        orig = words(0x3C010050, 0x8C210000, 0x00200008, NOP, JR_RA, NOP)
+        comp = CompiledFunction("f", words(0x3C010000, 0x8C210000, 0x00200008, NOP, JR_RA, NOP),
+                                [Reloc(0, M.R_MIPS_HI16, "@1"), Reloc(4, M.R_MIPS_LO16, "@1")],
+                                0, "<.text>",
+                                {"@1": M.LocalSection(".rodata:@1", words(0x10, 0x14) + const,
+                                                      [(0, "f", 0x10), (4, "f", 0x14)])})
+        mem = struct.pack("<2I", *table_words) + b"\x00\x00\x80\x3f"
+        return M.compare(orig, comp, ADDR, {}, read_mem=lambda a, n: mem[a - 0x00500000:a - 0x00500000 + n])
+
+    def test_r7_jump_table_verified(self):
+        r = self._jtbl_case((ADDR + 0x10, ADDR + 0x14))
+        self.assertTrue(r.is_match, r.reasons)
+        self.assertTrue(any(x.startswith("R7 ") for x in r.reasons))
+
+    def test_r7_jump_table_wrong_target_is_mismatch(self):
+        r = self._jtbl_case((ADDR + 0x10, ADDR + 0x18))
+        self.assertEqual(r.category, M.MISMATCH)
+
+    def test_r7_constant_content_mismatch(self):
+        r = self._jtbl_case((ADDR + 0x10, ADDR + 0x14), const=b"\x00\x00\x00\x40")
+        self.assertEqual(r.category, M.MISMATCH)
+
+    def test_r7_without_memory_stays_unverified(self):
+        orig = words(0x3C010050, 0x8C210000, JR_RA, NOP)
+        comp = CompiledFunction("f", words(0x3C010000, 0x8C210000, JR_RA, NOP),
+                                [Reloc(0, M.R_MIPS_HI16, "@1"), Reloc(4, M.R_MIPS_LO16, "@1")])
+        r = M.compare(orig, comp, ADDR)
+        self.assertEqual(r.category, M.NORMALIZED)
+        self.assertFalse(r.is_match)
+
     def test_mismatch_outranks_unsupported(self):
         orig = words(0x3C020085, 0x24020001, JR_RA, NOP)
         comp = cf(words(0x3C020000, 0x24020002, JR_RA, NOP), (0, 37, "x"))

@@ -84,7 +84,8 @@ def run_one(src: Path, addr: int, size: int, build: str, flags: str, symbol: str
             print(f"COMPILE_ERROR {build} {flags}\n{log}")
             return None
         comp = mwmatch.read_object(obj, pick_symbol(obj, addr, symbol))
-        res = mwmatch.compare(orig, comp, addr, mwmatch.load_symbol_map(SYMBOLS))
+        res = mwmatch.compare(orig, comp, addr, mwmatch.load_symbol_map(SYMBOLS),
+                              read_mem=lambda a, n: mwmatch.read_image(image, a, n))
         print(f"{build:28} {flags:24} " + mwmatch.format_report(res, addr, verbose))
         if SIDE_BY_SIDE:
             print(mwmatch.side_by_side(orig, comp.code, addr))

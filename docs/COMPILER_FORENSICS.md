@@ -19,8 +19,18 @@ STRONG HYPOTHESIS, TENTATIVE, UNKNOWN.
 b151 and 3.0.3 for the destructor family (X7) — 3.0.3 and some 3.0b builds still match `func_00206EC0`, which is
 not a discriminator. Speed mode `,p` for `func_002C3EF0` (negative test in `tests/`).
 
-Open: `-sdatathreshold` (GP-relative small data is used; the default 8 has not been contradicted); whether all
-TUs share the same flags; Havok's compiler.
+Session 3 additions:
+- **Inlining**: the boost::function family (X14) needs `-inline level>=5` or `-inline bottomup`; MW's default
+  (`-inline on`, smart) leaves the boost chain out of line. Both options keep every earlier hand match. STRONG
+  HYPOTHESIS that game TUs were built with deeper-than-default inlining; level vs bottomup not yet separated.
+- **Build**: `func_000F7580` is a third independent code shape that only b198/b205/b210 reproduce.
+- **Small data**: `-sdatathreshold` ≥ 8 is CONFIRMED for the `0x000F7580` unit (thresholds 0 and 4 move its
+  8-byte static out of `$gp` range and fail; 8/16/32 match). Upper bound UNKNOWN (no >8-byte `$gp` object
+  identified yet). MW local statics: guard byte `@GUARD@<fn>@<var>` placed 4 bytes before `@LOCAL@<fn>@<var>`,
+  matching the original layout.
+
+Open: upper bound of `-sdatathreshold`; inline level vs bottomup; whether all TUs share the same flags;
+Havok's compiler.
 
 ## Evidence log
 
