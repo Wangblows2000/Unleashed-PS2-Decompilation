@@ -33,7 +33,8 @@ NORMALISATION RULES (MIPS REL, as emitted by mwccps2 3.0.x; observed in experime
   R5 Consistency: all references to one symbol (section symbols keyed by section name) must give one S.
   R6 Expectation: if the symbol's address is known (symbol map or name convention), S must equal it.
      Name conventions: func_/D_/sym_/jtbl_/lbl_XXXXXXXX, and MW vtables __vt__10C_XXXXXXXX of placeholder
-     classes named C_<vtable address>.
+     classes named C_<vtable address>, and MW destructors __dt__11CD_XXXXXXXXFv of placeholder classes
+     named CD_<destructor address>.
   Words not covered by a relocation must be identical. Nothing else is ever masked.
 """
 from __future__ import annotations
@@ -54,6 +55,9 @@ NAME_ADDR_RE = re.compile(r"^(?:func|D|sym|jtbl|lbl)_([0-9A-Fa-f]{8})$")
 # Placeholder C++ classes are named after their vtable address: class C_XXXXXXXX -> MW vtable symbol
 # __vt__10C_XXXXXXXX, which therefore verifies against address XXXXXXXX.
 VTABLE_ADDR_RE = re.compile(r"^__vt__10C_([0-9A-Fa-f]{8})$")
+# A placeholder class known only by its out-of-line destructor is named CD_<destructor address>; its MW
+# destructor symbol __dt__11CD_XXXXXXXXFv verifies against XXXXXXXX.
+DTOR_ADDR_RE = re.compile(r"^__dt__11CD_([0-9A-Fa-f]{8})Fv$")
 
 EXACT, NORMALIZED, MISMATCH, UNSUPPORTED, INSUFFICIENT = "EXACT", "NORMALIZED", "MISMATCH", "UNSUPPORTED", \
     "INSUFFICIENT"
@@ -167,7 +171,7 @@ def load_symbol_map(path: Path) -> dict[str, int]:
 def expected_address(symbol: str, symmap: dict[str, int]) -> int | None:
     if symbol in symmap:
         return symmap[symbol]
-    m = NAME_ADDR_RE.match(symbol) or VTABLE_ADDR_RE.match(symbol)
+    m = NAME_ADDR_RE.match(symbol) or VTABLE_ADDR_RE.match(symbol) or DTOR_ADDR_RE.match(symbol)
     return int(m.group(1), 16) if m else None
 
 

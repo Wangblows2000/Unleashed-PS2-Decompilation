@@ -209,12 +209,17 @@ class FamilyRegressionTests(unittest.TestCase):
             self.assertEqual(M.sha256(src.read_bytes()), e["generated_source_sha256"], f"{src} changed")
             with tempfile.TemporaryDirectory() as td:
                 obj = Path(td) / "f.o"
-                ok, log = mf.compile_to_object(src, e["compiler"], e["flags"], obj)
-                self.assertTrue(ok, log)
+                if not e.get("separate_tu"):
+                    ok, log = mf.compile_to_object(src, e["compiler"], e["flags"], obj)
+                    self.assertTrue(ok, log)
                 symmap = M.load_symbol_map(REPO / "config" / "symbols.txt")
                 for it in e["results"]:
                     if not it["counts_as_match"]:
                         continue
+                    if e.get("separate_tu"):
+                        ok, log = mf.compile_to_object(src, e["compiler"],
+                                                       f"{e['flags']} -DFAMILY_INSTANCE={it['instance']}", obj)
+                        self.assertTrue(ok, log)
                     addr = int(it["function"], 16)
                     orig = M.original_bytes(REPO / "orig" / it["module"], addr, it["size"])
                     self.assertEqual(M.sha256(orig), it["original_bytes_sha256"])
