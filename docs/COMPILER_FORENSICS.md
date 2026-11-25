@@ -9,7 +9,7 @@ STRONG HYPOTHESIS, TENTATIVE, UNKNOWN.
 |---|---|---|---|
 | Linker / final image | `.comment` = `MW MIPS C Compiler (2.4.1.01)`; 11 MWo3 overlays matching the empty ELF segments | Metrowerks CodeWarrior for PS2 toolchain | **CONFIRMED** (Metrowerks); linker build UNKNOWN |
 | Game code (C++) | prologue/move census (X1); 3,360 verified matches; destructor family and `func_002C3EF0` reproduce **only** with 3.0.1 b198/b205/b210 (X7, X9) | `mwccps2` **3.0.1 b198 / b205 / b210**, C++ front end | **STRONG HYPOTHESIS** (the three builds are indistinguishable so far, X8) |
-| Game optimisation | `func_002C3EF0`: constant division stays hardware `div` → only `-O3`/`-O4` without `,p` match; all other matches also hold at `-O4,s` | `-O4,s` (≡ `-O4` ≡ `-O3,s` ≡ `-O3` on everything tested) | STRONG HYPOTHESIS |
+| Game optimisation | speed `,p` fails on 3 units; `-O3` fails on 2 units; all 31 hand matches hold at `-O4,s` | `-O4,s` (≡ `-O4`) | STRONG HYPOTHESIS (multiple independent units) |
 | Havok | MW prologue shape in `0x0053CEA0–0x00658827` | Metrowerks (build/flags UNKNOWN) | TENTATIVE |
 | Sony SDK | ee-gcc prologues; `Append: GCC2096 SCE3100` ×10; SDK strings | SCE ee-gcc 2.96, SDK 3.1.0 | STRONG HYPOTHESIS |
 | CRI middleware | ee-gcc prologues; banners built Nov 14 2007 | ee-gcc (version UNKNOWN) | STRONG HYPOTHESIS |
@@ -29,8 +29,19 @@ Session 3 additions:
   identified yet). MW local statics: guard byte `@GUARD@<fn>@<var>` placed 4 bytes before `@LOCAL@<fn>@<var>`,
   matching the original layout.
 
-Open: upper bound of `-sdatathreshold`; inline level vs bottomup; whether all TUs share the same flags;
-Havok's compiler.
+- **Optimisation level**: `-O4` CONFIRMED over `-O3` by two units (0x0027F610, 0x0027F690 fail at every `-O3`
+  variant). Speed mode `,p` ruled out by three units (0x002C3EF0, 0x00105F70, 0x0014B080). Working setting:
+  **`-O4,s`** (≡ `-O4`), supported by every one of the 31 hand matches.
+- **Small data**: `-sdatathreshold` in **[8, 19]**: ≥ 8 from 0x000F7580 (8-byte static via $gp); < 20 from
+  ENM_NIGH 0x008D48D0 (20-byte array via lui/addiu). MW default 8 fits; no $gp object > 8 bytes seen.
+  0x00274C50 reaches two words at 0x0087F7B0/4 with HI/LO although inside $gp range (TENTATIVE: one >8-byte object).
+- **Build**: across 31 hand matches and 3 template families, b198 / b205 / b210 always behave identically;
+  no discriminating input found. Recorded as an unresolved but practically irrelevant uncertainty.
+- **Tail calls**: MW never emitted a tail call in tests; game-range code ending in `j <function>` (e.g.
+  0x002C5520 → CRI 0x006998B8) is probably not MW-compiled.
+
+Open: exact `-sdatathreshold` within 8–19; inline level vs bottomup; whether all TUs share the same flags;
+Havok's compiler; b198/b205/b210.
 
 ## Evidence log
 

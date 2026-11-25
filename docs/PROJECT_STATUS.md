@@ -1,16 +1,17 @@
 # Project status
 
-Updated 2026-11-25 (end of session 2). Authoritative details: `docs/HANDOFF.md`; live numbers:
+Updated 2026-11-25 (end of session 3). Authoritative details: `docs/HANDOFF.md`; live numbers:
 `analysis/reports/progress.md` (regenerate with `tools/scripts/progress.py`).
 
 ## Progress
 | Metric | Value |
 |---|---|
 | Functions in inventory (main ELF + 11 overlays) | 31,476 (25,043 + 6,433) |
-| Verified matches (EXACT or NORMALIZED with verified symbols) | **3,360** (10.67 % of functions, 3.81 % of bytes) |
-| — of which EXACT / NORMALIZED | 568 / 2,792 |
-| — hand-written / template families | 4 / 3,356 (12 families) |
-| Matched in overlays | 1,463 |
+| Verified matches (EXACT or NORMALIZED with verified symbols) | **3,925** |
+| — of which EXACT / NORMALIZED | 575 / 3,350 |
+| — by kind | gameplay 21, engine 453, library-template 546, compiler-boilerplate 2,904, unknown 1 |
+| In-scope (GAME + STATIC_INIT: 24,829 functions) | 3,924 matched (15.80 %), 6.19 % of bytes |
+| Excluded libraries (tracked) | CRI 3,095, HAVOK 2,636, SDK 803 — 0 matched |
 | Classified functions | 31,476 (GAME 24,506, HAVOK 2,636, CRI 3,095, SDK 803, STATIC_INIT 323, UNKNOWN 113) |
 | Overlays integrated in Ghidra | 11 / 11 |
 

@@ -168,3 +168,18 @@
   tables as local `@nn` objects whose R_MIPS_32 entries are relative to the function symbol.
 - Defect found: Ghidra does not follow these jump tables in overlays; such functions appear with 2 ranges and
   truncated size (e.g. `LANCER 0x00989E50`, ~1 KB).
+
+## 2026-11-25 — X16: Main-executable gameplay hand matches (worker, verified locally)
+- 14 functions matched with `mwcps2-3.0.1b210-060308 -O4,s` (sources `src/gameplay/`): 0x00101590, 0x00105F70,
+  0x00448F40 (EXACT); 0x0014B080, 0x00167510, 0x001D9B50, 0x00224210, 0x00274EA0, 0x0027F610, 0x0027F690,
+  0x002F7B60, 0x004D1660, 0x00274C50 (switch), 0x00451ED0 (switch) (NORMALIZED, symbols verified; the two switch
+  tables verified by rule R7 at 0x007CA8D0 / 0x007FB8D0). Features: nested loops, nested conditionals, float
+  div/mul/madd, mixed int/float args, 5th int arg in $t0, varargs, struct return via hidden pointer, temporaries
+  with inline virtual destructors, virtual calls, placement new, u32<->f32 conversions, $gp globals.
+- Re-verified by the main session: full test suite (re-runs every evidence file) OK; switch tables via R7.
+- Sweep: b198 = b205 = b210 on all 14; no match on 3.0.3 or 2.x; `-O2,p` never; `,p` fails on 0x00105F70 and
+  0x0014B080; **0x0027F610 and 0x0027F690 fail at every `-O3` variant and match at `-O4`** (reconfirmed:
+  `-O3,s` MISMATCH, `-O4,s` NORMALIZED).
+- Not matched (time-boxed): 0x002C5520 (ends in a tail call `j 0x006998B8` into CRI code; MW never emits tail
+  calls in tests → probably not MW code, category suspect), 0x0016AB30 42/48 (gp store scheduling),
+  0x0039B390 34/47 (spline, mula ordering), 0x00694170 24/40 (s0/s1 swap), 0x0036ADB0 (local array initialiser).

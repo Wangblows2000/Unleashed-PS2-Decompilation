@@ -31,6 +31,8 @@ Three separate things — never conflate them:
   supported relocation (`R_MIPS_26`, `HI16`/`LO16`, `GPREL16`, `R_MIPS_32`) may differ; every other bit must be
   identical; each reference resolves to an original address; one symbol must resolve to one address; known
   addresses (name convention / symbol map) must agree. GP = `0x00877F70`.
+- R7: compiler-local data (`@nn` jump tables, `.rodata` constants) is verified by content against original memory
+  (jump-table entries must equal the original case addresses).
 - Never masked: branch offsets (PC-relative, no relocation), register fields, opcodes, immediates without a
   relocation, function size.
 - Diagnostics: per-word table with disassembly of both sides, the relocation type and the verdict (`-v` shows
@@ -44,6 +46,20 @@ Three separate things — never conflate them:
 addresses (pairs can interleave between symbols; several LO16 may share one HI16), `R_MIPS_GPREL16` for small
 data (objects of known size ≤ `-sdatathreshold`, default 8), `R_MIPS_32` in the `.mwcats` metadata section.
 With `-sdatathreshold 0` all data uses HI16/LO16.
+
+## MW code-generation idioms seen in matched game code (for writing sources)
+- Switch: `sltiu` + local jump table `@nn` in `.rodata` (verified by R7); case blocks in source label order;
+  `default:` merges into its case group; an empty `case: break;` merges with the exit unless it assigns.
+- `if (!x) return 0;` and `if (x) {...} return 0;` produce inverted block layouts — pick by the branch.
+- Struct return: `T q = f();` elides the copy, `T q; q = f();` keeps it; passing `f()` to `const T&` avoids it.
+- `long` is 8 bytes (ld/sd, dsll32/dsra32 sign extension); pointers and int are 4.
+- `c + a*b` → `mtc1 $zero` + `adda.s` + `madd.s`; `a - b*c` → `adda.s` + `msub.s`; `x*y + z*w` uses `mula`.
+- u32→f32: bltz/srl/or/cvt.s.w/add.s; f32→u32 compares with 0x4F000000.
+- Loops are rotated (jump to the test first) with branch-likely increments.
+- Empty tag objects passed by value (boost tag dispatch) still reserve stack (frame size evidence).
+- Reassigning a parameter (vs a new local) changes register allocation (`func_002C3EF0`).
+- Varargs: `va_start` must expand to `__builtin_next_arg`/`__builtin_args_info(2)` arithmetic (see 0x0027F610).
+- Function-local statics: guard `@GUARD@fn@var` 4 bytes before `@LOCAL@fn@var`.
 
 ## Family matching (`tools/scripts/match_family.py`)
 For many functions that share code except relocated addresses (C++ template instances, destructors):

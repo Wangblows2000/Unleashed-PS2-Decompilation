@@ -1,6 +1,6 @@
 # HANDOFF — authoritative session-to-session record
 
-Last updated: 2026-11-25, end of session 2. Next session: say `Continue` and start at §17 task 1.
+Last updated: 2026-11-25, end of session 3. Next session: say `Continue` and start at §17 task 1.
 
 ## Confidence labels
 CONFIRMED (direct evidence / reproducible test) · STRONG HYPOTHESIS (several independent observations) ·
@@ -34,7 +34,11 @@ Branch `main` (pushed). Key paths:
 ## 3. Completed milestones
 - Session 1: executable identified; Ghidra 12.2 + EER; 24,957 functions; first match `0x006FF170`.
 - Session 2: relocation-aware matcher with tests; overlays in Ghidra (+6,433 functions); compiler narrowed to
-  MW 3.0.1 b198–b210 at `-O4,s`; code classification; family matching; **3,360 verified matches**.
+  MW 3.0.1 b198–b210 at `-O4,s`; code classification; family matching; 3,360 verified matches.
+- Session 3: 546-member family identified (boost::function factories) and matched; **21 gameplay functions**
+  hand-matched (16 main, 5 overlays: switches, loops, floats, varargs, virtual calls); rule R7 (jump tables and
+  constants verified by content); `-O4` (not `-O3`) and `-sdatathreshold` 8–19 established; progress by code
+  kind with an explicit in-scope denominator. **3,925 verified matches.**
 
 ## 4. Work in session 2 (commits `df98697` … HEAD)
 1. Matcher v1: relocation normalisation (R_MIPS_26, HI16/LO16, GPREL16, R_MIPS_32), symbol verification by
@@ -80,20 +84,29 @@ Ghidra drops some stores it considers dead (e.g. inline temporary destructors) �
 ## 11. Verified results
 | Kind | Count | Source |
 |---|---|---|
-| Hand-written | 4 | `0x006FF170` (EXACT), `0x002392E0`, `0x00206EC0`, `0x002C3EF0` (NORMALIZED, verified) |
-| Families | 3,356 | `analysis/matches/family_*.json` (12 families) |
-| Total MATCHED | **3,360** | 10.67 % of 31,476 functions, 3.81 % of bytes; 568 EXACT, 2,792 NORMALIZED |
-By module: main ELF 1,897; overlays 1,463 (ENM_NIGH 608, ENM_DAY 407, …). By category: GAME 3,359,
-UNKNOWN 1. Details: `analysis/reports/progress.md`. Original regression `0x006FF170` EXACT still passes.
+| Kind (config/match_kinds.json) | Matched |
+|---|---|
+| gameplay (hand-written: `src/gameplay/` 16, `src/overlays/` 5, `src/unsorted/` 2… see kinds) | 21 |
+| engine (pointer-to-member delegate family) | 453 |
+| library-template (boost::function family + representative) | 546 |
+| compiler-boilerplate (destructor/delete families, ctor) | 2,904 |
+| unknown (`0x006FF170`) | 1 |
+| **Total** | **3,925** (EXACT 575, NORMALIZED 3,350) |
+In-scope denominator = categories GAME + STATIC_INIT = 24,829 functions / 6,083,466 bytes; matched 3,924
+(15.80 %), bytes 6.19 %. Excluded (tracked): CRI 3,095, HAVOK 2,636, SDK 803; unclassified 113; SDK/middleware
+matches 0. Details: `analysis/reports/progress.md`. Regression `0x006FF170` EXACT and its `-O2,p` control pass.
 
 ## 12. Compiler findings (`docs/COMPILER_FORENSICS.md`)
 - CONFIRMED: Metrowerks toolchain (`.comment`, MWo3).
 - STRONG HYPOTHESIS: game code = `mwccps2` **3.0.1 build b198/b205/b210** (only these reproduce the C++
   destructor family and `func_002C3EF0`; they are byte-identical on all probes so far), C++ front end.
-- STRONG HYPOTHESIS: optimisation `-O4,s` (≡ `-O4` ≡ `-O3,s` ≡ `-O3`); `,p` ruled out for `func_002C3EF0`.
+- STRONG HYPOTHESIS (multiple units): optimisation **`-O4,s`** — `,p` fails on 3 units, `-O3` fails on 2 units.
+- `-sdatathreshold` in [8, 19] (two bounding units; MW default 8 fits).
+- Inlining deeper than default (`-inline level>=5` or `bottomup`) needed by the boost family only; whether it
+  is project-wide is open (all other matches work either way).
 - STRONG HYPOTHESIS: Sony SDK and CRI = ee-gcc (prologue shape, `break 7` zero checks, `GCC2096 SCE3100`).
 - Havok is MW-compiled (prologue shape) — compiler build/flags for Havok UNKNOWN.
-- UNKNOWN: `-sdatathreshold` (small data via `$gp` is used; default 8 not yet contradicted), other flags.
+- b198/b205/b210 identical on every input so far (31 hand matches, 3 families) — unresolved, low impact.
 
 ## 13. Matching infrastructure
 v1 single-function and family matching are working and tested. Relocation rules and categories:
@@ -121,7 +134,21 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
 
-## 17. Next tasks (ranked)
+## 17. Next tasks (ranked) — session 3 view
+1. **Sustained gameplay matching** in main + overlays: pick GAME/mw-fingerprint functions 60–300 bytes, prefer
+   overlays (enemy/boss logic, already 5/5 quick wins) and `gm_*.cpp`-referencing functions. Use the idioms in
+   `docs/MATCHING_WORKFLOW.md`. Parallel workers: give each a disjoint address range or module; they may only
+   write `src/gameplay|overlays/` + `--record` evidence.
+2. **Fix jump-table function boundaries**: Ghidra splits functions whose MW jump tables it does not follow
+   (`ranges=2`, truncated size, e.g. LANCER 0x00989E50). Add a Ghidra script (or post-pass) that reads `@nn`
+   tables (lui/addiu + sltiu + jr) and extends bodies; rebuild the inventory.
+3. **shared_ptr factory family** (518 `Create<T>` functions such as 0x000F7610: `boost::shared_ptr<Base>(new T)`
+   with `sp_counted_impl_p`, bad_alloc path, `sp_enable_shared_from_this` 0x000E9D30): needs integer placeholders
+   (`new` size) in `match_family.py`.
+4. Destructor synthesiser for the ~1,600 remaining destructors (old task 1) — boilerplate, lower priority.
+5. splat + mwldps2 rebuild, objdiff (unchanged).
+
+## 17b. Previous next-task list (session 2, kept for reference)
 1. **General destructor synthesiser** (~1,600 unmatched destructors, 30+ shapes): read each destructor
    (vptr stores per level, inline vs out-of-line bases, member-destructor calls with `a1=-1` at member offsets,
    delete path) and emit the class chain with padded members; verify with `match_family.py --members --separate`.
