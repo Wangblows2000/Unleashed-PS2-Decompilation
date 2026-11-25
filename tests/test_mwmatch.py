@@ -172,6 +172,19 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(r.category, M.NORMALIZED)
         self.assertFalse(r.is_match)
 
+    def test_literal_gp_constant_verified_by_content(self):
+        # lwc1 $f0, -0x7FF0($gp) -> literal 0.2f at GP-0x7FF0
+        orig = words(0xC7808010, JR_RA, NOP)
+        comp = CompiledFunction("f", words(0xC7800000, JR_RA, NOP), [Reloc(0, M.R_MIPS_LITERAL, "@2")], 0, "<.text>",
+                                {"@2": M.LocalSection(".lit4:@2", struct.pack("<f", 0.2), [])})
+        base = M.GP_VALUE - 0x7FF0
+        good = struct.pack("<f", 0.2)
+        r = M.compare(orig, comp, ADDR, {}, read_mem=lambda a, n: good[a - base:a - base + n])
+        self.assertTrue(r.is_match, r.reasons)
+        bad = struct.pack("<f", 0.25)
+        r = M.compare(orig, comp, ADDR, {}, read_mem=lambda a, n: bad[a - base:a - base + n])
+        self.assertEqual(r.category, M.MISMATCH)
+
     def test_mismatch_outranks_unsupported(self):
         orig = words(0x3C020085, 0x24020001, JR_RA, NOP)
         comp = cf(words(0x3C020000, 0x24020002, JR_RA, NOP), (0, 37, "x"))

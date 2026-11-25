@@ -29,6 +29,8 @@ NORMALISATION RULES (MIPS REL, as emitted by mwccps2 3.0.x; observed in experime
                             S = orig - AHL. A HI16 with no LO16 of its symbol => INSUFFICIENT.
   R3 R_MIPS_GPREL16 (type 7): field = low 16 bits. S = GP + sext(orig_field) - sext(obj_field).
                             GP = 0x00877F70 (.reginfo of SLUS_218.46).
+  R3b R_MIPS_LITERAL (type 8): $gp-relative reference to a compiler-local literal (.lit4/.lit8), resolved as R3;
+                            the literal itself is then verified by content under R7.
   R4 R_MIPS_32   (type 2):  whole word. S = orig_word - obj_word.
   R5 Consistency: all references to one symbol (section symbols keyed by section name) must give one S.
   R7 Compiler-local data (jump tables, constants) referenced through a section symbol (e.g. "<.rodata>"):
@@ -50,11 +52,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 GP_VALUE = 0x00877F70
-R_MIPS_32, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16 = 2, 4, 5, 6, 7
+R_MIPS_32, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16, R_MIPS_LITERAL = 2, 4, 5, 6, 7, 8
 RELOC_NAMES = {R_MIPS_32: "R_MIPS_32", R_MIPS_26: "R_MIPS_26", R_MIPS_HI16: "R_MIPS_HI16",
-               R_MIPS_LO16: "R_MIPS_LO16", R_MIPS_GPREL16: "R_MIPS_GPREL16"}
+               R_MIPS_LO16: "R_MIPS_LO16", R_MIPS_GPREL16: "R_MIPS_GPREL16", R_MIPS_LITERAL: "R_MIPS_LITERAL"}
 FIELD_MASK = {R_MIPS_32: 0xFFFFFFFF, R_MIPS_26: 0x03FFFFFF, R_MIPS_HI16: 0xFFFF, R_MIPS_LO16: 0xFFFF,
-              R_MIPS_GPREL16: 0xFFFF}
+              R_MIPS_GPREL16: 0xFFFF, R_MIPS_LITERAL: 0xFFFF}
 NAME_ADDR_RE = re.compile(r"^(?:func|D|sym|jtbl|lbl)_([0-9A-Fa-f]{8})$")
 # Placeholder C++ classes are named after their vtable address: class C_XXXXXXXX -> MW vtable symbol
 # __vt__10C_XXXXXXXX, which therefore verifies against address XXXXXXXX.
@@ -153,7 +155,7 @@ def read_object(path: Path, func_name: str | None = None) -> CompiledFunction:
             raise ValueError("RELA relocations are not supported")
     local = {}
     datasecs = {i for i, s in enumerate(secs) if s[1] == 1 and i != fsec and names[i].lstrip(".").split(".")[0]
-                in ("rodata", "data", "sdata", "rdata", "sdata2")}
+                in ("rodata", "data", "sdata", "rdata", "sdata2", "lit4", "lit8")}
     secrel: dict[int, list[tuple[int, str, int]]] = {i: [] for i in datasecs}
     for rs in secs:
         if rs[1] == 9 and rs[7] in datasecs:
@@ -358,7 +360,7 @@ def compare(orig: bytes, comp: CompiledFunction, func_addr: int, symmap: dict[st
                 res.resolutions.append(Resolution(r.symbol, "HI16/LO16", r.offset, s,
                                                   f"HI16 at +0x{h.offset:x}"))
                 h.__dict__["paired"] = True
-            elif r.rtype == R_MIPS_GPREL16:
+            elif r.rtype in (R_MIPS_GPREL16, R_MIPS_LITERAL):
                 s = (gp + sext16(o) - sext16(c)) & 0xFFFFFFFF
                 res.resolutions.append(Resolution(r.symbol, r.type_name, r.offset, s))
             elif r.rtype == R_MIPS_32:

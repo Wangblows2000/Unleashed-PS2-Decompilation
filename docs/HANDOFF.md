@@ -38,7 +38,8 @@ Branch `main` (pushed). Key paths:
 - Session 3: 546-member family identified (boost::function factories) and matched; **21 gameplay functions**
   hand-matched (16 main, 5 overlays: switches, loops, floats, varargs, virtual calls); rule R7 (jump tables and
   constants verified by content); `-O4` (not `-O3`) and `-sdatathreshold` 8–19 established; progress by code
-  kind with an explicit in-scope denominator. **3,925 verified matches.**
+  kind with an explicit in-scope denominator; 46 gameplay functions; jump-table bodies repaired;
+  R_MIPS_LITERAL support. **3,950 verified matches.**
 
 ## 4. Work in session 2 (commits `df98697` … HEAD)
 1. Matcher v1: relocation normalisation (R_MIPS_26, HI16/LO16, GPREL16, R_MIPS_32), symbol verification by
@@ -86,14 +87,14 @@ Ghidra drops some stores it considers dead (e.g. inline temporary destructors) �
 |---|---|---|
 | Kind (config/match_kinds.json) | Matched |
 |---|---|
-| gameplay (hand-written: `src/gameplay/` 16, `src/overlays/` 5, `src/unsorted/` 2… see kinds) | 21 |
+| gameplay (hand-written: `src/gameplay/` 16, `src/overlays/` 30, … see kinds) | 46 |
 | engine (pointer-to-member delegate family) | 453 |
 | library-template (boost::function family + representative) | 546 |
 | compiler-boilerplate (destructor/delete families, ctor) | 2,904 |
 | unknown (`0x006FF170`) | 1 |
-| **Total** | **3,925** (EXACT 575, NORMALIZED 3,350) |
-In-scope denominator = categories GAME + STATIC_INIT = 24,829 functions / 6,083,466 bytes; matched 3,924
-(15.80 %), bytes 6.19 %. Excluded (tracked): CRI 3,095, HAVOK 2,636, SDK 803; unclassified 113; SDK/middleware
+| **Total** | **3,950** (EXACT 584, NORMALIZED 3,366) |
+In-scope denominator = categories GAME + STATIC_INIT = 24,829 functions; matched 3,949 (15.90 %), bytes 6.23 %;
+unmatched in-scope 20,880. Excluded (tracked): CRI 3,095, HAVOK 2,636, SDK 803; unclassified 113; SDK/middleware
 matches 0. Details: `analysis/reports/progress.md`. Regression `0x006FF170` EXACT and its `-O2,p` control pass.
 
 ## 12. Compiler findings (`docs/COMPILER_FORENSICS.md`)

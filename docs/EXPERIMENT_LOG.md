@@ -190,3 +190,17 @@
   1,040 bytes; 0x000D8640 520 → 1,828), 20 of them went from 2 ranges to 1. 6 tables are in code that belongs
   to no Ghidra function (e.g. jr at 0x001C5B8C, 0x001C8FD4, 0x002C2AF4) — missing functions, next to fix.
 - Inventory rebuilt from the new export; match counts unchanged; tests OK.
+
+## 2026-11-25 — X18: Overlay gameplay batch (worker 2, verified locally) + R_MIPS_LITERAL
+- 24 overlay functions matched (8 EXACT, 16 NORMALIZED verified) at `-O4,s`: DRAGOON 0x009959A0, 0x009876E0,
+  0x00994690, 0x009968C0; ENM_DAY 0x008D1A40, 0x008D5970, 0x008D1410, 0x0092CFF0 (switch, R7), 0x009306C0,
+  0x00931C00, 0x008EC040, 0x0092C0E0, 0x00928100; ENM_NIGH 0x008D47B0, 0x008D2040, 0x008D4A50, 0x00909710;
+  BEETLE 0x00986FE0, 0x00986F50, 0x00995550; GAIA_1ST 0x00985170; LANCER 0x009885E0; MORAY 0x009A1740;
+  PHOENIX 0x00986D10. Full suite re-verified every evidence file.
+- Tool gap fixed: MW loads float literals via `$gp` with `R_MIPS_LITERAL` (type 8) against `.lit4` `@nn`; now
+  resolved like GPREL16 and verified by content (R7). ENM_NIGH 0x008DB920 (11-case switch + 0.2f literal at
+  0x00870468 in main-ELF small data) → NORMALIZED verified; unit test added.
+- Not matched: ENM_NIGH 0x008DFF80 (c.eq.s operand order, duplicated dead store), 0x0090CB90 ($f0/$f1 swap).
+- sdatathreshold caveat: the 8-byte overlay table D_00972CC0 is reached with lui/addiu; it matches with an
+  unsized extern declaration (or threshold 4), so the [8,19] bound holds only if declarations carry sizes
+  (TENTATIVE refinement: original externs may be unsized).

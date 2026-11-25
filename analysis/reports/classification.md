@@ -17,7 +17,7 @@ SDK ee-gcc run: 0x00658828-0x0068E218; CRI ee-gcc run: 0x006969C0-0x006FD7E8; Ha
 | category | functions | bytes | matched |
 |---|---|---|---|
 | CRI | 3095 | 382076 | 0 |
-| GAME | 24506 | 6041046 | 3924 |
+| GAME | 24506 | 6041046 | 3949 |
 | HAVOK | 2636 | 1084191 | 0 |
 | SDK | 803 | 208436 | 0 |
 | STATIC_INIT | 323 | 54052 | 0 |

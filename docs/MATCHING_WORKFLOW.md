@@ -60,6 +60,12 @@ With `-sdatathreshold 0` all data uses HI16/LO16.
 - Reassigning a parameter (vs a new local) changes register allocation (`func_002C3EF0`).
 - Varargs: `va_start` must expand to `__builtin_next_arg`/`__builtin_args_info(2)` arithmetic (see 0x0027F610).
 - Function-local statics: guard `@GUARD@fn@var` 4 bytes before `@LOCAL@fn@var`.
+- Virtual calls go through `$t9` (`lw/lw/jalr $t9`) only with real C++ classes; slot = (offset − 8) / 4.
+- Float compares: `a<b` → c.lt+bc1f; `a>b` → c.le+bc1t; `a>=b` → c.lt+bc1t (operand order matters).
+- Float literals: `$gp`-relative `.lit4` constants (R_MIPS_LITERAL), reloaded at each use; `extern` globals are not.
+- Constant-trip-count loops are not rotated; variable-bound loops jump to the test first.
+- A `u8` parameter adds `andi 0xFF`; `f32 v[3]` copies with ld+lwc1, named x/y/z with three lwc1/swc1.
+- Local array initialisers: 3 words via FPU registers, 5 words via a lw/sw loop (source data in `.data`, R7).
 
 ## Family matching (`tools/scripts/match_family.py`)
 For many functions that share code except relocated addresses (C++ template instances, destructors):

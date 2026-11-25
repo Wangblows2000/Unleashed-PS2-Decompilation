@@ -7,10 +7,10 @@ Updated 2026-11-25 (end of session 3). Authoritative details: `docs/HANDOFF.md`;
 | Metric | Value |
 |---|---|
 | Functions in inventory (main ELF + 11 overlays) | 31,476 (25,043 + 6,433) |
-| Verified matches (EXACT or NORMALIZED with verified symbols) | **3,925** |
-| — of which EXACT / NORMALIZED | 575 / 3,350 |
-| — by kind | gameplay 21, engine 453, library-template 546, compiler-boilerplate 2,904, unknown 1 |
-| In-scope (GAME + STATIC_INIT: 24,829 functions) | 3,924 matched (15.80 %), 6.19 % of bytes |
+| Verified matches (EXACT or NORMALIZED with verified symbols) | **3,950** |
+| — of which EXACT / NORMALIZED | 584 / 3,366 |
+| — by kind | gameplay 46, engine 453, library-template 546, compiler-boilerplate 2,904, unknown 1 |
+| In-scope (GAME + STATIC_INIT: 24,829 functions) | 3,949 matched (15.90 %), 6.23 % of bytes |
 | Excluded libraries (tracked) | CRI 3,095, HAVOK 2,636, SDK 803 — 0 matched |
 | Classified functions | 31,476 (GAME 24,506, HAVOK 2,636, CRI 3,095, SDK 803, STATIC_INIT 323, UNKNOWN 113) |
 | Overlays integrated in Ghidra | 11 / 11 |

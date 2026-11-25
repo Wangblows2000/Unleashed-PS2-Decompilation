@@ -1,0 +1,97 @@
+{
+  "function": "0x00986F50",
+  "module": "PS2ROOT/BIN/BEETLE.BIN",
+  "size": 132,
+  "symbol": "func_00986F50",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 27,
+  "words_total": 33,
+  "reasons": [],
+  "symbols": {
+    "func_001FA0D0": "0x001FA0D0",
+    "func_0023B040": "0x0023B040",
+    "func_0039CCB0": "0x0039CCB0",
+    "func_0039CD50": "0x0039CD50",
+    "func_00986FE0": "0x00986FE0"
+  },
+  "relocations": [
+    {
+      "offset": "0x14",
+      "type": "R_MIPS_26",
+      "symbol": "func_00986FE0"
+    },
+    {
+      "offset": "0x20",
+      "type": "R_MIPS_26",
+      "symbol": "func_00986FE0"
+    },
+    {
+      "offset": "0x2c",
+      "type": "R_MIPS_26",
+      "symbol": "func_0039CD50"
+    },
+    {
+      "offset": "0x44",
+      "type": "R_MIPS_26",
+      "symbol": "func_0039CCB0"
+    },
+    {
+      "offset": "0x58",
+      "type": "R_MIPS_26",
+      "symbol": "func_001FA0D0"
+    },
+    {
+      "offset": "0x68",
+      "type": "R_MIPS_26",
+      "symbol": "func_0023B040"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x14",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x20",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x2c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x44",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x58",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x68",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/BEETLE.BIN",
+    "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
+    "original_bytes_sha256": "d0be70d2e976bd6bf3eab6c67712425bfbd32293724fa808800ad7305bccb52b",
+    "source": "src/overlays/BEETLE/func_00986F50.cpp",
+    "source_sha256": "3cbaf308001d2297ad3a9e4fe951667115b1b08516f60ae558aba6b1e53cd81b",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s",
+    "object_sha256": "07502abc73bca3dc7cf69e02accb0a0cfa2891d4e6cf017f19a4d50f6265c754",
+    "compiled_function_sha256": "fb840fcb0e7daf67dfdd366d242a8e65e2e1958f129fc728f9665b1614626558"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-25"
+}
