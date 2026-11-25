@@ -98,3 +98,24 @@
 - All earlier matches (2 singles + 4 families, 2,619 functions) re-verified and re-recorded at `-O4,s`.
 - Conclusion: project default `mwcps2-3.0.1b210-060308 -O4,s`. Speed mode ruled out for at least one TU;
   STRONG HYPOTHESIS for the game code as a whole.
+
+## 2026-11-25 — X10: Pointer-to-member delegate family
+- Seed `0x000F7190` (453 members, 76 bytes) calls `0x0053A030`, whose body (load delta, vtable offset, function
+  from `$t9`; branch on vtable offset sign; `jr $t9`) is MW's pointer-to-member call routine.
+- C++ reconstruction (static_cast with −0x20 adjustment, stored PMF at +4, flag at +0x10) compiles to a
+  `jal __ptmf_scall` at exactly those positions → `__ptmf_scall = 0x0053A030` added to `config/symbols.txt`.
+- `match_family.py src/templates/ptmf_invoke_base20.cpp 0x000F7190 --record` → 453/453 (NORMALIZED, verified).
+
+## 2026-11-25 — X11: Code classification
+- `fingerprint.py` (prologue shape, `break 7`) + `ExportStringRefs.java` (18,660 string references) +
+  `classify.py` (rules C1–C11). Result: GAME 24,506 (8,002 STRONG), HAVOK 2,636, CRI 3,095, SDK 803,
+  STATIC_INIT 323, UNKNOWN 113. Ranges in `docs/EXECUTABLE_LAYOUT.md`.
+- Correction during the experiment: one isolated Havok name inside game code (`0x001F0E10`) first stretched the
+  Havok range over most game code; the Havok block is now bounded by the last game-file reference below it.
+
+## 2026-11-25 — X12: Generated destructor shapes
+- `scan_dtors.py` (strict word-by-word parser, branch targets checked) found 233 unmatched shape-A destructors
+  in three (vptr offset, depth) shapes; generated templates matched 211 + 18 + 4 = 233/233.
+- Hand templates for two further shapes: trivial non-virtual destructor (39/39), non-virtual destructor with an
+  inline intermediate and out-of-line base (12/12).
+- About 1,600 destructor-like functions (short flags + operator delete) remain in 30+ shapes → next task.

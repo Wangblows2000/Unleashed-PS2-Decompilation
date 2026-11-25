@@ -4,9 +4,9 @@ Only functions with an evidence file in `analysis/matches/` that counts as a mat
 
 | scope | functions | matched | % fn | bytes | matched bytes | % bytes | EXACT | NORMALIZED | hand | family |
 |---|---|---|---|---|---|---|---|---|---|---|
-| all: all | 31476 | 3309 | 10.51 | 7769497 | 292104 | 3.76 | 568 | 2741 | 4 | 3305 |
+| all: all | 31476 | 3360 | 10.67 | 7769497 | 295860 | 3.81 | 568 | 2792 | 4 | 3356 |
 | category: CRI | 3095 | 0 | 0.00 | 382076 | 0 | 0.00 | 0 | 0 | 0 | 0 |
-| category: GAME | 24506 | 3308 | 13.50 | 6029414 | 292072 | 4.84 | 567 | 2741 | 3 | 3305 |
+| category: GAME | 24506 | 3359 | 13.71 | 6029414 | 295828 | 4.91 | 567 | 2792 | 3 | 3356 |
 | category: HAVOK | 2636 | 0 | 0.00 | 1084191 | 0 | 0.00 | 0 | 0 | 0 | 0 |
 | category: SDK | 803 | 0 | 0.00 | 204352 | 0 | 0.00 | 0 | 0 | 0 | 0 |
 | category: STATIC_INIT | 323 | 0 | 0.00 | 54052 | 0 | 0.00 | 0 | 0 | 0 | 0 |
@@ -22,4 +22,4 @@ Only functions with an evidence file in `analysis/matches/` that counts as a mat
 | module: PS2ROOT/BIN/MORAY.BIN | 446 | 68 | 15.25 | 101152 | 6208 | 6.14 | 7 | 61 | 0 | 68 |
 | module: PS2ROOT/BIN/PHOENIX.BIN | 259 | 30 | 11.58 | 86752 | 2864 | 3.30 | 0 | 30 | 0 | 30 |
 | module: PS2ROOT/BIN/RAYBIRD.BIN | 96 | 14 | 14.58 | 33864 | 1372 | 4.05 | 0 | 14 | 0 | 14 |
-| module: SLUS_218.46 | 25043 | 1846 | 7.37 | 6160993 | 163656 | 2.66 | 240 | 1606 | 4 | 1842 |
+| module: SLUS_218.46 | 25043 | 1897 | 7.57 | 6160993 | 167412 | 2.72 | 240 | 1657 | 4 | 1893 |

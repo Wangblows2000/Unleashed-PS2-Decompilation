@@ -3,21 +3,24 @@
 Target: `SLUS_218.46` (sha256 `7caf9b16…bf3d`), plus 11 `MWo3` overlays. Confidence labels: CONFIRMED,
 STRONG HYPOTHESIS, TENTATIVE, UNKNOWN.
 
-## Current conclusion
+## Current conclusion (end of session 2)
 
 | Population | Evidence | Candidate | Confidence |
 |---|---|---|---|
-| Linker / final image | `.comment` = `MW MIPS C Compiler (2.4.1.01)` + `PlayStation2`; 11 overlays in Metrowerks `MWo3` format matching the ELF's empty overlay segments | Metrowerks CodeWarrior for PS2 toolchain | **CONFIRMED** (Metrowerks); build UNKNOWN |
-| Game code (~14k prologues) | `sd $ra` then `sq $s*` saves at 16-byte slots; register moves via `daddu rd,rs,$zero` (157,141×) | Metrowerks `mwccps2` **3.0.x family** (3.0b22 … 3.0.1b210) | **STRONG HYPOTHESIS** (shape identical to every 3.0.x build tested; no function matched yet) |
-| Sony SDK libs (~2k prologues) | `sd $s*` … `sd $ra` (ee-gcc order/stride); `Append: GCC2096 SCE3100` ×10 | SCE ee-gcc 2.96, SDK 3.1.0 | STRONG HYPOTHESIS |
-| Middleware | `(c)CRI` (ADX/Sofdec), Havok (`hkVersionRegistry`), Squirrel VM (`SqCtor`, `__SqTypes`) | unknown | UNKNOWN |
+| Linker / final image | `.comment` = `MW MIPS C Compiler (2.4.1.01)`; 11 MWo3 overlays matching the empty ELF segments | Metrowerks CodeWarrior for PS2 toolchain | **CONFIRMED** (Metrowerks); linker build UNKNOWN |
+| Game code (C++) | prologue/move census (X1); 3,360 verified matches; destructor family and `func_002C3EF0` reproduce **only** with 3.0.1 b198/b205/b210 (X7, X9) | `mwccps2` **3.0.1 b198 / b205 / b210**, C++ front end | **STRONG HYPOTHESIS** (the three builds are indistinguishable so far, X8) |
+| Game optimisation | `func_002C3EF0`: constant division stays hardware `div` → only `-O3`/`-O4` without `,p` match; all other matches also hold at `-O4,s` | `-O4,s` (≡ `-O4` ≡ `-O3,s` ≡ `-O3` on everything tested) | STRONG HYPOTHESIS |
+| Havok | MW prologue shape in `0x0053CEA0–0x00658827` | Metrowerks (build/flags UNKNOWN) | TENTATIVE |
+| Sony SDK | ee-gcc prologues; `Append: GCC2096 SCE3100` ×10; SDK strings | SCE ee-gcc 2.96, SDK 3.1.0 | STRONG HYPOTHESIS |
+| CRI middleware | ee-gcc prologues; banners built Nov 14 2007 | ee-gcc (version UNKNOWN) | STRONG HYPOTHESIS |
+| Other ee-gcc code | `0x0069AB58` divides with a `break 7` zero check (gcc idiom) | ee-gcc | TENTATIVE |
 
-**Excluded (CONFIRMED by experiment X1):** `mwcps2-2.3.3-000906` and `mwcps2-2.4-001213` — they save `$ra` with
-`sq` and move registers with `paddub`; the game does neither (`paddub rd,rs,$zero` occurs 5× vs 157,141 `daddu`).
-`mwcps2-2.3-991202` would not run under wibo 1.0.1 (not evaluated).
+**Excluded (CONFIRMED by experiment):** 2.3.3 and 2.4 (`sq $ra` + `paddub`, X1); every 3.0 / 3.0.1 build up to
+b151 and 3.0.3 for the destructor family (X7) — 3.0.3 and some 3.0b builds still match `func_00206EC0`, which is
+not a discriminator. Speed mode `,p` for `func_002C3EF0` (negative test in `tests/`).
 
-The `2.4.1.01` label is a constant string across CodeWarrior PS2 builds (decomp-compat-kit notes, TENTATIVE;
-consistent with our finding that a 3.0.x compiler produced the code while the label says 2.4.1.01).
+Open: `-sdatathreshold` (GP-relative small data is used; the default 8 has not been contradicted); whether all
+TUs share the same flags; Havok's compiler.
 
 ## Evidence log
 

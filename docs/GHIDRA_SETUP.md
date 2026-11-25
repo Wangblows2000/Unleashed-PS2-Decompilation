@@ -53,16 +53,28 @@ tools/local/ghidra/support/analyzeHeadless ghidra_projects SonicUnleashedPS2 \
   -postScript DecompileFunctions.java analysis/functions 0x<addr> [0x<addr> ...]
 ```
 
+Load the 11 overlays and export everything (session 2):
+```sh
+tools/local/ghidra/support/analyzeHeadless ghidra_projects SonicUnleashedPS2 -process SLUS_218.46 -noanalysis \
+  -scriptPath tools/ghidra -postScript LoadMWo3Overlays.java orig/PS2ROOT/BIN \
+  -postScript ExportFunctions.java analysis/exports/functions_with_overlays.tsv
+tools/local/ghidra/support/analyzeHeadless ghidra_projects SonicUnleashedPS2 -process SLUS_218.46 -noanalysis \
+  -readOnly -scriptPath tools/ghidra -postScript ExportStringRefs.java analysis/exports/string_refs.tsv
+```
+
 ## Scripts (`tools/ghidra/`)
 - `ExportFunctions.java` — TSV: entry, size, body range(s), name + source, thunk flag, caller/callee counts, block.
+- `LoadMWo3Overlays.java` — overlay blocks `ovlNN_<NAME>` at the MWo3 load address (header mapped, bss
+  appended), function seeding (first text word, `addiu $sp` after `jr $ra`/padding, data pointers), analysis.
+- `ExportStringRefs.java` — string literals referenced by each function (classification, naming).
 - `DecompileFunctions.java` — per-function `func_<ADDR>.c` (decompiler output with provenance header) and
   `func_<ADDR>.s` (instruction listing with bytes).
 
 ## Known limitations / warnings seen
 - Loader: `Failed to add language defined memory block due to conflict: rom0 0x1FC00000 len 0x4000000` —
   EER's pspec BIOS block overlaps something the ELF loader created; harmless for EE RAM analysis. TENTATIVE.
-- Loader skips the 11 zero-size overlay sections; overlay code (MWo3 files) is **not** loaded yet. Plan: load
-  each `.BIN` as an overlay memory block at its header load address (header is part of the image).
+- The ELF loader skips the 11 zero-size overlay sections; overlays are added by `LoadMWo3Overlays.java`
+  (6,433 functions; boundaries from auto-analysis, TENTATIVE).
 - Analysis: `VarnodeContext: out of address spaces … vf7-…` errors — constant propagation does not model VU0
   vector registers; affects only VU0-macro code paths.
 - The ELF is stripped: all names are Ghidra-generated (`FUN_xxxxxxxx`).

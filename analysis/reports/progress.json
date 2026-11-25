@@ -2,12 +2,12 @@
  "all:all": {
   "bytes": 7769497,
   "functions": 31476,
-  "matched": 3309,
-  "matched_bytes": 292104,
+  "matched": 3360,
+  "matched_bytes": 295860,
   "matched_exact": 568,
-  "matched_family": 3305,
+  "matched_family": 3356,
   "matched_hand": 4,
-  "matched_normalized": 2741
+  "matched_normalized": 2792
  },
  "category:CRI": {
   "bytes": 382076,
@@ -16,12 +16,12 @@
  "category:GAME": {
   "bytes": 6029414,
   "functions": 24506,
-  "matched": 3308,
-  "matched_bytes": 292072,
+  "matched": 3359,
+  "matched_bytes": 295828,
   "matched_exact": 567,
-  "matched_family": 3305,
+  "matched_family": 3356,
   "matched_hand": 3,
-  "matched_normalized": 2741
+  "matched_normalized": 2792
  },
  "category:HAVOK": {
   "bytes": 1084191,
@@ -142,11 +142,11 @@
  "module:SLUS_218.46": {
   "bytes": 6160993,
   "functions": 25043,
-  "matched": 1846,
-  "matched_bytes": 163656,
+  "matched": 1897,
+  "matched_bytes": 167412,
   "matched_exact": 240,
-  "matched_family": 1842,
+  "matched_family": 1893,
   "matched_hand": 4,
-  "matched_normalized": 1606
+  "matched_normalized": 1657
  }
 }
