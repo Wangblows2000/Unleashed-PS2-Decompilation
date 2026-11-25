@@ -1,0 +1,3 @@
+// Known symbol addresses for SLUS_218.46 (splat-style: name = 0xADDR;).
+// Address-based names (func_XXXXXXXX, D_XXXXXXXX, sym_XXXXXXXX) are verified automatically and need no entry.
+// Only add a name here when it is backed by evidence; note the evidence in a comment.

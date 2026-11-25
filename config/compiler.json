@@ -1,0 +1,6 @@
+{
+  "_comment": "Working hypothesis for game code (docs/COMPILER_FORENSICS.md). Not a confirmed configuration.",
+  "default_compiler": "mwcps2-3.0.3-020716",
+  "default_flags": "-O4,p",
+  "sweep_flags": ["-O2,p", "-O3,p", "-O4,p", "-O4,s"]
+}

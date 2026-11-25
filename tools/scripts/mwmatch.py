@@ -1,0 +1,346 @@
+"""Relocation-aware function comparison for Metrowerks PS2 objects against SLUS_218.46.
+
+Library used by match_function.py and tests/test_mwmatch.py. Pure Python + stdlib; rabbitizer is used for
+diagnostic disassembly only when installed.
+
+RESULT CATEGORIES (exactly one per comparison)
+  EXACT        compiled function bytes == original bytes. Independent of any normalisation.
+  NORMALIZED   bytes differ, and every differing word is fully explained by a supported relocation:
+               bits outside the relocated field are identical, and the field resolves to a consistent
+               original target for its symbol (rules R1-R6 below).
+  MISMATCH     a differing word has no relocation, differs outside a relocated field, sizes differ,
+               a symbol resolves to two different original targets, or a symbol resolves to an address
+               that contradicts the expected address (symbol map / address-based name).
+  UNSUPPORTED  the function carries a relocation type this tool does not model (it is listed).
+  INSUFFICIENT a relocation cannot be resolved from the available evidence (e.g. HI16 without a LO16 of
+               the same symbol inside the function), and no other rule already gave MISMATCH.
+
+A NORMALIZED result also reports `symbols_verified`: True only if every relocated symbol's resolved
+address equals an independently known address (config/symbols.txt or the address-based naming
+convention func_XXXXXXXX / D_XXXXXXXX / sym_XXXXXXXX). Project rule: inventory status MATCHED requires
+EXACT, or NORMALIZED with symbols_verified=True.
+
+NORMALISATION RULES (MIPS REL, as emitted by mwccps2 3.0.x; observed in experiment X4)
+  R1 R_MIPS_26   (type 4):  field = low 26 bits. Original target T = ((P+4) & 0xF0000000) | field<<2.
+                            Object addend A = obj_field<<2. Resolved S = T - A.
+  R2 R_MIPS_HI16 (type 5) + R_MIPS_LO16 (type 6): fields = low 16 bits. Each LO16 is paired with the
+                            nearest preceding (in reloc order) HI16 of the same symbol; pairs may interleave
+                            with other symbols. Original address = (hi<<16) + sext(lo); object AHL likewise;
+                            S = orig - AHL. A HI16 with no LO16 of its symbol => INSUFFICIENT.
+  R3 R_MIPS_GPREL16 (type 7): field = low 16 bits. S = GP + sext(orig_field) - sext(obj_field).
+                            GP = 0x00877F70 (.reginfo of SLUS_218.46).
+  R4 R_MIPS_32   (type 2):  whole word. S = orig_word - obj_word.
+  R5 Consistency: all references to one symbol (section symbols keyed by section name) must give one S.
+  R6 Expectation: if the symbol's address is known (symbol map or name convention), S must equal it.
+  Words not covered by a relocation must be identical. Nothing else is ever masked.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+import struct
+from dataclasses import dataclass, field
+from pathlib import Path
+
+GP_VALUE = 0x00877F70
+R_MIPS_32, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16 = 2, 4, 5, 6, 7
+RELOC_NAMES = {R_MIPS_32: "R_MIPS_32", R_MIPS_26: "R_MIPS_26", R_MIPS_HI16: "R_MIPS_HI16",
+               R_MIPS_LO16: "R_MIPS_LO16", R_MIPS_GPREL16: "R_MIPS_GPREL16"}
+FIELD_MASK = {R_MIPS_32: 0xFFFFFFFF, R_MIPS_26: 0x03FFFFFF, R_MIPS_HI16: 0xFFFF, R_MIPS_LO16: 0xFFFF,
+              R_MIPS_GPREL16: 0xFFFF}
+NAME_ADDR_RE = re.compile(r"^(?:func|D|sym|jtbl|lbl)_([0-9A-Fa-f]{8})$")
+
+EXACT, NORMALIZED, MISMATCH, UNSUPPORTED, INSUFFICIENT = "EXACT", "NORMALIZED", "MISMATCH", "UNSUPPORTED", \
+    "INSUFFICIENT"
+
+
+def sext16(v: int) -> int:
+    v &= 0xFFFF
+    return v - 0x10000 if v & 0x8000 else v
+
+
+def sha256(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+# --------------------------------------------------------------------------------------------- ELF input
+@dataclass
+class Reloc:
+    offset: int          # byte offset relative to the start of the function
+    rtype: int
+    symbol: str          # symbol name; section symbols are "<section name>"
+
+    @property
+    def type_name(self) -> str:
+        return RELOC_NAMES.get(self.rtype, f"type{self.rtype}")
+
+
+@dataclass
+class CompiledFunction:
+    name: str
+    code: bytes
+    relocs: list[Reloc]
+
+
+def _sections(d: bytes):
+    shoff, = struct.unpack_from("<I", d, 0x20)
+    shentsize, shnum, shstrndx = struct.unpack_from("<HHH", d, 0x2E)
+    secs = [struct.unpack_from("<10I", d, shoff + i * shentsize) for i in range(shnum)]
+    stro = secs[shstrndx][4]
+
+    def nm(off: int, base: int) -> str:
+        return d[base + off: d.index(b"\0", base + off)].decode("latin1")
+    names = [nm(s[0], stro) for s in secs]
+    return secs, names, nm
+
+
+def read_object(path: Path, func_name: str | None = None) -> CompiledFunction:
+    """Extract one FUNC symbol's bytes and the relocations that fall inside it."""
+    d = path.read_bytes()
+    secs, names, nm = _sections(d)
+    symtab_i = next(i for i, s in enumerate(secs) if s[1] == 2)
+    st = secs[symtab_i]
+    strtab = secs[st[6]][4]
+    syms = []
+    for i in range(st[5] // 16):
+        st_name, st_value, st_size, st_info, _other, st_shndx = struct.unpack_from("<IIIBBH", d, st[4] + i * 16)
+        name = nm(st_name, strtab) if st_name else ""
+        if (st_info & 0xF) == 3 and st_shndx < len(names):      # STT_SECTION
+            name = "<" + names[st_shndx] + ">"
+        syms.append((name, st_value, st_size, st_info & 0xF, st_shndx))
+    funcs = [s for s in syms if s[3] == 2 and s[2] > 0]
+    if func_name:
+        funcs = [s for s in funcs if s[0] == func_name]
+    if len(funcs) != 1:
+        raise ValueError(f"expected exactly one FUNC symbol{' named ' + func_name if func_name else ''} in {path}, "
+                         f"found {[s[0] for s in funcs]}")
+    fname, fval, fsize, _t, fsec = funcs[0]
+    sec = secs[fsec]
+    code = d[sec[4] + fval: sec[4] + fval + fsize]
+    relocs = []
+    for i, s in enumerate(secs):
+        if s[1] == 9 and s[7] == fsec:                          # SHT_REL applying to the function's section
+            for j in range(s[5] // 8):
+                r_off, r_info = struct.unpack_from("<II", d, s[4] + j * 8)
+                if fval <= r_off < fval + fsize:
+                    relocs.append(Reloc(r_off - fval, r_info & 0xFF, syms[r_info >> 8][0]))
+        if s[1] == 4 and s[7] == fsec:                          # SHT_RELA: not emitted by mwccps2 3.0.x
+            raise ValueError("RELA relocations are not supported")
+    return CompiledFunction(fname, code, relocs)
+
+
+def original_bytes(elf_path: Path, addr: int, size: int) -> bytes:
+    d = elf_path.read_bytes()
+    phoff, = struct.unpack_from("<I", d, 0x1C)
+    phentsize, phnum = struct.unpack_from("<HH", d, 0x2A)
+    for i in range(phnum):
+        _t, off, vaddr, _p, filesz, _m, _f, _a = struct.unpack_from("<8I", d, phoff + i * phentsize)
+        if vaddr <= addr and addr + size <= vaddr + filesz:
+            return d[off + addr - vaddr: off + addr - vaddr + size]
+    raise ValueError(f"0x{addr:08X}+{size} is not inside a file-backed segment of {elf_path.name}")
+
+
+def load_symbol_map(path: Path) -> dict[str, int]:
+    """config/symbols.txt: `name = 0xADDR;` per line, `//` comments (splat-compatible subset)."""
+    out: dict[str, int] = {}
+    if not path.exists():
+        return out
+    for line in path.read_text().splitlines():
+        line = line.split("//", 1)[0].strip()
+        m = re.match(r"^([A-Za-z_][\w$.]*)\s*=\s*(0x[0-9A-Fa-f]+)\s*;?", line)
+        if m:
+            out[m.group(1)] = int(m.group(2), 16)
+    return out
+
+
+def expected_address(symbol: str, symmap: dict[str, int]) -> int | None:
+    if symbol in symmap:
+        return symmap[symbol]
+    m = NAME_ADDR_RE.match(symbol)
+    return int(m.group(1), 16) if m else None
+
+
+# --------------------------------------------------------------------------------------------- compare
+@dataclass
+class WordDiff:
+    offset: int
+    original: int
+    compiled: int
+    reloc: str | None
+    verdict: str
+
+
+@dataclass
+class Resolution:
+    symbol: str
+    rtype: str
+    offset: int
+    resolved: int | None
+    note: str = ""
+
+
+@dataclass
+class CompareResult:
+    category: str
+    reasons: list[str] = field(default_factory=list)
+    word_diffs: list[WordDiff] = field(default_factory=list)
+    resolutions: list[Resolution] = field(default_factory=list)
+    symbols: dict[str, int] = field(default_factory=dict)
+    symbols_verified: bool = False
+    unverified_symbols: list[str] = field(default_factory=list)
+    words_equal: int = 0
+    words_total: int = 0
+
+    @property
+    def is_match(self) -> bool:
+        return self.category == EXACT or (self.category == NORMALIZED and self.symbols_verified)
+
+
+def compare(orig: bytes, comp: CompiledFunction, func_addr: int, symmap: dict[str, int] | None = None,
+            gp: int = GP_VALUE) -> CompareResult:
+    symmap = symmap or {}
+    code = comp.code
+    n = len(orig) // 4
+    res = CompareResult(category=EXACT, words_total=n)
+    if len(code) != len(orig):
+        res.category = MISMATCH
+        res.reasons.append(f"size differs: compiled {len(code)} bytes, original {len(orig)} bytes")
+    ow = list(struct.unpack(f"<{len(orig) // 4}I", orig[: len(orig) // 4 * 4]))
+    cw = list(struct.unpack(f"<{len(code) // 4}I", code[: len(code) // 4 * 4]))
+    res.words_equal = sum(1 for a, b in zip(ow, cw) if a == b)
+    if code == orig:
+        # Still resolve relocations (evidence + R5/R6 checks) but the category stays EXACT unless R6 fails.
+        pass
+
+    by_off: dict[int, Reloc] = {}
+    unsupported = []
+    for r in comp.relocs:
+        if r.rtype not in FIELD_MASK:
+            unsupported.append(r)
+        if r.offset % 4 or r.offset in by_off:
+            res.reasons.append(f"unexpected relocation layout at +0x{r.offset:x} ({r.type_name})")
+        by_off[r.offset] = r
+
+    # 1. Per-word comparison: only relocated fields may differ.
+    hard_mismatch = res.category == MISMATCH
+    for i in range(min(len(ow), len(cw))):
+        o, c = ow[i], cw[i]
+        r = by_off.get(i * 4)
+        if o == c:
+            continue
+        if r is None:
+            res.word_diffs.append(WordDiff(i * 4, o, c, None, "differs, no relocation"))
+            hard_mismatch = True
+        elif r.rtype not in FIELD_MASK:
+            res.word_diffs.append(WordDiff(i * 4, o, c, r.type_name, "unsupported relocation"))
+        elif (o & ~FIELD_MASK[r.rtype]) != (c & ~FIELD_MASK[r.rtype]) & 0xFFFFFFFF:
+            res.word_diffs.append(WordDiff(i * 4, o, c, r.type_name, "differs outside relocated field"))
+            hard_mismatch = True
+        else:
+            res.word_diffs.append(WordDiff(i * 4, o, c, r.type_name, "relocated field only"))
+
+    # 2. Resolve every supported relocation against the original bytes (R1-R4).
+    insufficient = []
+    if len(ow) == len(cw):
+        his: dict[str, list[Reloc]] = {}
+        for r in comp.relocs:                                  # reloc order, as R_MIPS ABI pairs them
+            i = r.offset // 4
+            o, c = ow[i], cw[i]
+            p = func_addr + r.offset
+            if r.rtype == R_MIPS_26:
+                t = ((p + 4) & 0xF0000000) | ((o & 0x03FFFFFF) << 2)
+                s = t - ((c & 0x03FFFFFF) << 2)
+                res.resolutions.append(Resolution(r.symbol, r.type_name, r.offset, s & 0xFFFFFFFF))
+            elif r.rtype == R_MIPS_HI16:
+                his.setdefault(r.symbol, []).append(r)
+            elif r.rtype == R_MIPS_LO16:
+                cand = [h for h in his.get(r.symbol, [])]
+                if not cand:
+                    res.resolutions.append(Resolution(r.symbol, r.type_name, r.offset, None, "LO16 without HI16"))
+                    insufficient.append(f"LO16 at +0x{r.offset:x} ({r.symbol}) has no preceding HI16")
+                    continue
+                h = cand[-1]
+                hi_o, hi_c = ow[h.offset // 4] & 0xFFFF, cw[h.offset // 4] & 0xFFFF
+                orig_addr = ((hi_o << 16) + sext16(o)) & 0xFFFFFFFF
+                ahl = ((hi_c << 16) + sext16(c)) & 0xFFFFFFFF
+                s = (orig_addr - ahl) & 0xFFFFFFFF
+                res.resolutions.append(Resolution(r.symbol, "HI16/LO16", r.offset, s,
+                                                  f"HI16 at +0x{h.offset:x}"))
+                h.__dict__["paired"] = True
+            elif r.rtype == R_MIPS_GPREL16:
+                s = (gp + sext16(o) - sext16(c)) & 0xFFFFFFFF
+                res.resolutions.append(Resolution(r.symbol, r.type_name, r.offset, s))
+            elif r.rtype == R_MIPS_32:
+                res.resolutions.append(Resolution(r.symbol, r.type_name, r.offset, (o - c) & 0xFFFFFFFF))
+        for sym, hs in his.items():
+            for h in hs:
+                if not h.__dict__.get("paired"):
+                    insufficient.append(f"HI16 at +0x{h.offset:x} ({sym}) has no LO16 in this function")
+
+    # 3. Consistency (R5) and expectation (R6).
+    conflict = []
+    for rz in res.resolutions:
+        if rz.resolved is None:
+            continue
+        prev = res.symbols.get(rz.symbol)
+        if prev is not None and prev != rz.resolved:
+            conflict.append(f"{rz.symbol}: resolves to 0x{prev:08X} and 0x{rz.resolved:08X}")
+        res.symbols.setdefault(rz.symbol, rz.resolved)
+    wrong = []
+    unverified = []
+    for sym, addr in res.symbols.items():
+        exp = expected_address(sym, symmap)
+        if exp is None:
+            unverified.append(sym)
+        elif exp != addr:
+            wrong.append(f"{sym}: expected 0x{exp:08X}, original code uses 0x{addr:08X}")
+    res.unverified_symbols = sorted(unverified)
+    res.symbols_verified = not unverified and not insufficient
+
+    # 4. Category.
+    if conflict:
+        res.reasons += ["inconsistent symbol: " + x for x in conflict]
+    if wrong:
+        res.reasons += ["wrong symbol address: " + x for x in wrong]
+    if hard_mismatch or conflict or wrong:
+        res.category = MISMATCH
+        for wd in res.word_diffs:
+            if wd.verdict in ("differs, no relocation", "differs outside relocated field"):
+                res.reasons.append(f"+0x{wd.offset:x}: {wd.verdict}")
+    elif unsupported:
+        res.category = UNSUPPORTED
+        res.reasons += [f"unsupported relocation {r.type_name} at +0x{r.offset:x} ({r.symbol})" for r in unsupported]
+    elif insufficient:
+        res.category = INSUFFICIENT
+        res.reasons += insufficient
+    elif code == orig:
+        res.category = EXACT
+    else:
+        res.category = NORMALIZED
+        if unverified:
+            res.reasons.append("symbol addresses inferred, not independently verified: " + ", ".join(unverified))
+    return res
+
+
+# --------------------------------------------------------------------------------------------- report
+def disasm(word: int, vram: int) -> str:
+    try:
+        import rabbitizer
+        return rabbitizer.Instruction(word, vram=vram, category=rabbitizer.InstrCategory.R5900).disassemble()
+    except Exception:                                          # rabbitizer optional
+        return ""
+
+
+def format_report(res: CompareResult, func_addr: int, verbose: bool = False) -> str:
+    lines = [f"{res.category}{' (symbols verified)' if res.category == NORMALIZED and res.symbols_verified else ''}"
+             f"  words equal {res.words_equal}/{res.words_total}"]
+    for r in res.reasons:
+        lines.append(f"  reason: {r}")
+    for sym, addr in sorted(res.symbols.items()):
+        lines.append(f"  symbol {sym} -> 0x{addr:08X}")
+    shown = res.word_diffs if verbose else [w for w in res.word_diffs if w.verdict != "relocated field only"]
+    for wd in shown[:40]:
+        a = func_addr + wd.offset
+        lines.append(f"  +0x{wd.offset:03x} {a:08X}  orig {wd.original:08x} {disasm(wd.original, a):34}"
+                     f" comp {wd.compiled:08x} {disasm(wd.compiled, a):34} [{wd.reloc or '-'}] {wd.verdict}")
+    return "\n".join(lines)

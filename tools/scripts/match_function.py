@@ -1,78 +1,117 @@
 #!/usr/bin/env python3
-"""Compile one C/C++ file with a Metrowerks PS2 compiler and byte-compare a function against the original.
+"""Compile one source file with a Metrowerks PS2 compiler and compare one function against SLUS_218.46.
 
 Usage:
-    python3 tools/scripts/match_function.py SRC ADDR SIZE [--compiler mwcps2-3.0.3-020716] [--flags=-O4,p]
-            [--sweep]
+    python3 tools/scripts/match_function.py SRC ADDR SIZE [--symbol NAME] [--compiler BUILD] [--flags=FLAGS]
+                                            [--sweep] [--record] [-v]
 
-* SRC must define exactly the one function under test (first .text section of the object is compared).
-* ADDR/SIZE: original function entry and byte size (hex or decimal), read from orig/SLUS_218.46.
-* --sweep: try every installed mwcps2 build x a fixed set of flags and print one line per combination.
+  SRC        C or C++ file (extension selects the language). It may contain several functions.
+  ADDR SIZE  original entry address and byte size (hex or decimal).
+  --symbol   FUNC symbol to compare (default: func_<ADDR> if present, else the only function).
+  --compiler mwcps2 build directory name (default from config/compiler.json).
+  --flags    compiler flags, e.g. --flags="-O4,p -sdatathreshold 8" (default from config/compiler.json).
+  --sweep    every installed build x config sweep flags; one line each.
+  --record   write evidence JSON to analysis/matches/<ADDR>.json (single comparison only).
 
-Limitations (deliberate, first version): no relocation handling -- functions that reference symbols
-(jal, lui/addiu pairs) will differ in those fields. Use only on relocation-free functions until the
-splat/objdiff pipeline exists. Exit status 0 iff the (last) comparison matched.
+Comparison semantics, categories and every normalisation rule: tools/scripts/mwmatch.py docstring and
+docs/MATCHING_WORKFLOW.md. Exit status 0 iff the result counts as a match (EXACT, or NORMALIZED with all
+symbol addresses verified).
 """
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import json
 import os
 import shutil
-import struct
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mwmatch  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
 ELF = REPO / "orig" / "SLUS_218.46"
 LOCAL = REPO / "tools" / "local"
-SWEEP_FLAGS = ["-O2,p", "-O3,p", "-O4,p", "-O4,s"]
+CONFIG = json.loads((REPO / "config" / "compiler.json").read_text())
+SYMBOLS = REPO / "config" / "symbols.txt"
 
 
-def orig_bytes(addr: int, size: int) -> bytes:
-    d = ELF.read_bytes()
-    phoff, = struct.unpack_from("<I", d, 0x1C)
-    phentsize, phnum = struct.unpack_from("<HH", d, 0x2A)
-    for i in range(phnum):
-        _t, off, vaddr, _p, filesz, _m, _f, _a = struct.unpack_from("<8I", d, phoff + i * phentsize)
-        if vaddr <= addr and addr + size <= vaddr + filesz:
-            return d[off + addr - vaddr: off + addr - vaddr + size]
-    raise SystemExit(f"0x{addr:x}+{size} is not inside a file-backed segment of {ELF.name}")
+def compiler_dir(build: str) -> Path:
+    for d in (LOCAL / "mwcps2" / build, LOCAL / "mwcps2" / "ps2_compilers" / build):
+        if (d / "mwccps2.exe").exists():
+            return d
+    raise SystemExit(f"compiler {build} not installed (run tools/scripts/fetch_mw_compilers.sh)")
 
 
-def text_bytes(obj: Path) -> bytes:
-    d = obj.read_bytes()
-    shoff, = struct.unpack_from("<I", d, 0x20)
-    shentsize, shnum, shstrndx = struct.unpack_from("<HHH", d, 0x2E)
-    secs = [struct.unpack_from("<10I", d, shoff + i * shentsize) for i in range(shnum)]
-    stro = secs[shstrndx][4]
-    for s in secs:
-        name = d[stro + s[0]: d.index(b"\0", stro + s[0])]
-        if name.startswith(b".text") and s[5]:
-            return d[s[4]: s[4] + s[5]]
-    return b""
-
-
-def compile_one(src: Path, compiler: str, flags: str) -> bytes | None:
-    cdir = LOCAL / "mwcps2" / compiler
-    if not cdir.is_dir():
-        cdir = LOCAL / "mwcps2" / "ps2_compilers" / compiler
-    if not cdir.is_dir():
-        raise SystemExit(f"compiler {compiler} not installed (run tools/scripts/fetch_mw_compilers.sh)")
+def compile_to_object(src: Path, build: str, flags: str, out_obj: Path) -> tuple[bool, str]:
+    cdir = compiler_dir(build)
     with tempfile.TemporaryDirectory() as td:
         t = Path(td)
         for f in cdir.iterdir():
             shutil.copy(f, t / f.name)
-        shutil.copy(src, t / src.name)
-        env = dict(os.environ, MWCIncludes=str(src.parent))
-        r = subprocess.run([str(LOCAL / "wibo"), "./mwccps2.exe", *flags.split(), "-c", src.name, "-o", "out.o"],
-                           cwd=t, env=env, capture_output=True, text=True, timeout=120)
-        out = t / "out.o"
-        if r.returncode != 0 or not out.exists():
-            sys.stderr.write(r.stdout + r.stderr)
+        env = dict(os.environ, MWCIncludes=str(REPO / "include"))
+        r = subprocess.run([str(LOCAL / "wibo"), "./mwccps2.exe", *flags.split(), "-c", str(src), "-o", "out.o"],
+                           cwd=t, env=env, capture_output=True, text=True, timeout=300)
+        log = (r.stdout + r.stderr).strip()
+        if r.returncode != 0 or not (t / "out.o").exists():
+            return False, log
+        shutil.copy(t / "out.o", out_obj)
+        return True, log
+
+
+def pick_symbol(obj: Path, addr: int, symbol: str | None) -> str | None:
+    if symbol:
+        return symbol
+    want = f"func_{addr:08X}"
+    try:
+        return mwmatch.read_object(obj, want).name
+    except ValueError:
+        return None
+
+
+def run_one(src: Path, addr: int, size: int, build: str, flags: str, symbol: str | None, verbose: bool,
+            record: bool) -> mwmatch.CompareResult | None:
+    orig = mwmatch.original_bytes(ELF, addr, size)
+    with tempfile.TemporaryDirectory() as td:
+        obj = Path(td) / "out.o"
+        ok, log = compile_to_object(src.resolve(), build, flags, obj)
+        if not ok:
+            print(f"COMPILE_ERROR {build} {flags}\n{log}")
             return None
-        return text_bytes(out)
+        comp = mwmatch.read_object(obj, pick_symbol(obj, addr, symbol))
+        res = mwmatch.compare(orig, comp, addr, mwmatch.load_symbol_map(SYMBOLS))
+        print(f"{build:28} {flags:24} " + mwmatch.format_report(res, addr, verbose))
+        if record:
+            cexe = compiler_dir(build) / "mwccps2.exe"
+            ev = {
+                "function": f"0x{addr:08X}", "size": size, "symbol": comp.name,
+                "category": res.category, "symbols_verified": res.symbols_verified,
+                "counts_as_match": res.is_match, "words_equal": res.words_equal, "words_total": res.words_total,
+                "reasons": res.reasons,
+                "symbols": {k: f"0x{v:08X}" for k, v in sorted(res.symbols.items())},
+                "relocations": [{"offset": f"0x{r.offset:x}", "type": r.type_name, "symbol": r.symbol}
+                                for r in comp.relocs],
+                "word_diffs": [{"offset": f"0x{w.offset:x}", "reloc": w.reloc, "verdict": w.verdict}
+                               for w in res.word_diffs],
+                "inputs": {
+                    "executable": ELF.name, "executable_sha256": mwmatch.sha256(ELF.read_bytes()),
+                    "original_bytes_sha256": mwmatch.sha256(orig),
+                    "source": str(src.resolve().relative_to(REPO)), "source_sha256": mwmatch.sha256(src.read_bytes()),
+                    "compiler": build, "compiler_sha256": mwmatch.sha256(cexe.read_bytes()), "flags": flags,
+                    "object_sha256": mwmatch.sha256(obj.read_bytes()),
+                    "compiled_function_sha256": mwmatch.sha256(comp.code),
+                },
+                "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+                "date": dt.date.today().isoformat(),
+            }
+            out = REPO / "analysis" / "matches" / f"0x{addr:08X}.json"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(ev, indent=2) + "\n")
+            print(f"evidence: {out.relative_to(REPO)}")
+        return res
 
 
 def main() -> int:
@@ -80,29 +119,23 @@ def main() -> int:
     ap.add_argument("src", type=Path)
     ap.add_argument("addr")
     ap.add_argument("size")
-    ap.add_argument("--compiler", default="mwcps2-3.0.3-020716")
-    ap.add_argument("--flags", default="-O4,p")
+    ap.add_argument("--symbol")
+    ap.add_argument("--compiler", default=CONFIG["default_compiler"])
+    ap.add_argument("--flags", default=CONFIG["default_flags"])
     ap.add_argument("--sweep", action="store_true")
+    ap.add_argument("--record", action="store_true")
+    ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
     addr, size = int(a.addr, 0), int(a.size, 0)
-    want = orig_bytes(addr, size)
     combos = [(a.compiler, a.flags)]
     if a.sweep:
-        names = sorted(p.name for p in (LOCAL / "mwcps2").glob("mwcps2-*") if p.is_dir())
-        names += sorted(p.name for p in (LOCAL / "mwcps2" / "ps2_compilers").glob("mwcps2-*") if p.is_dir())
-        combos = [(n, f) for n in names for f in SWEEP_FLAGS]
-    ok = False
-    for comp, flags in combos:
-        got = compile_one(a.src.resolve(), comp, flags)
-        if got is None:
-            print(f"ERROR    {comp:28} {flags:7} compile failed")
-            ok = False
-            continue
-        ok = got == want
-        same = sum(1 for i in range(0, min(len(got), len(want)), 4) if got[i:i + 4] == want[i:i + 4])
-        print(f"{'MATCH' if ok else 'DIFF':8} {comp:28} {flags:7} words {same}/{len(want) // 4}"
-              f"{'' if len(got) == len(want) else f' (size {len(got)} vs {len(want)})'}")
-    return 0 if ok else 1
+        names = sorted(p.parent.name for p in (LOCAL / "mwcps2").glob("mwcps2-*/mwccps2.exe"))
+        names += sorted(p.parent.name for p in (LOCAL / "mwcps2" / "ps2_compilers").glob("mwcps2-*/mwccps2.exe"))
+        combos = [(n, f) for n in names for f in CONFIG["sweep_flags"]]
+    last = None
+    for build, flags in combos:
+        last = run_one(a.src, addr, size, build, flags, a.symbol, a.verbose, a.record and not a.sweep)
+    return 0 if last is not None and last.is_match else 1
 
 
 if __name__ == "__main__":

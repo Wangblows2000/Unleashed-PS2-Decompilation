@@ -30,3 +30,20 @@
 - Results: 369 s, 24,957 functions; warnings: `rom0` block conflict; one `VarnodeContext … vf7` error.
 - Conclusion: analysis pipeline works. Confidence: CONFIRMED.
 - Next: load MWo3 overlays; review function boundaries in VU0/inline-asm areas.
+
+## 2026-11-25 — X4: Metrowerks relocation encoding
+- Objective: learn how `mwccps2` 3.0.3 encodes calls, absolute addresses and small data in objects.
+- Input: `/tmp/reloc/r.c` (extern call, extern int, extern array, global, static) at `-O4,p`,
+  `-O4,p -sdatathreshold 0`, `-O4,p -sdatathreshold 8`; `readelf -r`.
+- Results: REL only. `R_MIPS_26` (jal), `R_MIPS_HI16`/`LO16` (arrays of unknown size; everything at
+  `-sdatathreshold 0`), `R_MIPS_GPREL16` (known-size objects ≤ threshold, default 8), `R_MIPS_32` in `.mwcats`.
+  HI16/LO16 pairs interleave between symbols. Object fields hold the addend (0 for externs).
+- Conclusion: CONFIRMED for 3.0.3; rules R1–R6 implemented in `tools/scripts/mwmatch.py`.
+
+## 2026-11-25 — X5: relocation-aware matcher validation
+- Objective: show the matcher separates true matches, wrong symbols and unverifiable symbols.
+- Inputs: `func_002392E0` with `D_00850DA8` (correct), `D_00850DB0` (wrong), `some_vtable` (unnamed).
+- Results: NORMALIZED (symbols verified) / MISMATCH ("wrong symbol address") / NORMALIZED (unverified).
+  `func_006FF170` stays EXACT at `-O4,p`; `-O2,p` stays MISMATCH (size 36 vs 32).
+- Tests: `python3 -m unittest discover -s tests` → 21 tests OK (16 rule tests, 5 regression tests).
+- Conclusion: second verified match `0x002392E0` (NORMALIZED, symbols verified). Confidence: CONFIRMED.
