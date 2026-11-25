@@ -44,7 +44,7 @@
     "source_sha256": "c6cc50e0717d4f319e4fc25a41f57ddf8b4caf07300c9f730daa4c45dc0229c0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
-    "flags": "-O4,p",
+    "flags": "-O4,s",
     "object_sha256": "a1cf269f17612e54516561212cb864f792e35e9fb1265760359d3b4830bdd0c4",
     "compiled_function_sha256": "3c8602f8de1e6e7139e12572262f3c61ee24925f5c599831ef039bff05800228"
   },

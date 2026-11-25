@@ -20,7 +20,7 @@
     "source_sha256": "27c0357474e1a9c9788dd4d1f938e587d8a08a6b6c90dcef4506d22ddde74c6b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
-    "flags": "-O4,p",
+    "flags": "-O4,s",
     "object_sha256": "5aa8baad701c722aab855968821fb31f0c589a531e2d552f363335d40ea8704f",
     "compiled_function_sha256": "7754cb60d4b226a6983c386df64bddf0188edd67d5a55afa351ca1f83dce83c6"
   },

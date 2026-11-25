@@ -175,6 +175,12 @@ class RegressionTests(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("NORMALIZED (symbols verified)", out)
 
+    def test_002C3EF0_speed_mode_negative_control(self):
+        # Evidence that the game is not built with ,p: the constant division by 30 becomes a magic multiply.
+        rc, out = run_match("src/unsorted/func_002C3EF0.cpp", "0x002C3EF0", "168", "--flags=-O4,p")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("MISMATCH", out)
+
     def test_002392E0_wrong_symbol_negative_control(self):
         rc, out = run_match("tests/fixtures/func_002392E0_wrong_symbol.c", "0x002392E0", "24")
         self.assertEqual(rc, 1, out)

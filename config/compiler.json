@@ -1,11 +1,14 @@
 {
-  "_comment": "Working hypothesis for game code (docs/COMPILER_FORENSICS.md X7): only mwcps2 3.0.1b198/b205/b210 reproduce the C++ destructor family; -O3,p/-O4,p/-O4,s not yet distinguished. Not a confirmed configuration.",
+  "_comment": "Working hypothesis for game code (docs/COMPILER_FORENSICS.md X7-X9): mwccps2 3.0.1 build b198/b205/b210 (identical output on every probe so far); optimisation -O4,s (== -O4 == -O3,s == -O3 for all functions tested). Speed mode (,p) is ruled out by func_002C3EF0. Not a confirmed configuration for every translation unit.",
   "default_compiler": "mwcps2-3.0.1b210-060308",
-  "default_flags": "-O4,p",
+  "default_flags": "-O4,s",
   "sweep_flags": [
     "-O2,p",
     "-O3,p",
     "-O4,p",
-    "-O4,s"
+    "-O3,s",
+    "-O4,s",
+    "-O3",
+    "-O4"
   ]
 }

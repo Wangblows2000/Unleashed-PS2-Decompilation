@@ -1,0 +1,75 @@
+{
+  "function": "0x002C3EF0",
+  "module": "SLUS_218.46",
+  "size": 168,
+  "symbol": "func_002C3EF0",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 38,
+  "words_total": 42,
+  "reasons": [],
+  "symbols": {
+    "D_0087C320": "0x0087C320",
+    "func_000E6890": "0x000E6890",
+    "func_002C3480": "0x002C3480"
+  },
+  "relocations": [
+    {
+      "offset": "0x18",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_0087C320"
+    },
+    {
+      "offset": "0x20",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_0087C320"
+    },
+    {
+      "offset": "0x1c",
+      "type": "R_MIPS_26",
+      "symbol": "func_000E6890"
+    },
+    {
+      "offset": "0x68",
+      "type": "R_MIPS_26",
+      "symbol": "func_002C3480"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x18",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x20",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x68",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "ff005ece2ca37c200092e21d26f8b1dd4ec0729738696ecb9c4cf5e885927509",
+    "source": "src/unsorted/func_002C3EF0.cpp",
+    "source_sha256": "b7bfd85b46c69df6a01516f7cec44ecd1bb62ecd612489fe8f0c9839e56a2317",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s",
+    "object_sha256": "c6b767b909a01ae07d4f434539dfb058523356572c47b6f13bbb0169d9b5738c",
+    "compiled_function_sha256": "5058335fdec66d6489d931968fb0b048fca6994f45bcdacde1e52d23b4acb55b"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-25"
+}

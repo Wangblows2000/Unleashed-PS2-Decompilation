@@ -37,6 +37,7 @@ REPO = Path(__file__).resolve().parents[2]
 LOCAL = REPO / "tools" / "local"
 CONFIG = json.loads((REPO / "config" / "compiler.json").read_text())
 SYMBOLS = REPO / "config" / "symbols.txt"
+SIDE_BY_SIDE = False
 
 
 def compiler_dir(build: str) -> Path:
@@ -85,6 +86,8 @@ def run_one(src: Path, addr: int, size: int, build: str, flags: str, symbol: str
         comp = mwmatch.read_object(obj, pick_symbol(obj, addr, symbol))
         res = mwmatch.compare(orig, comp, addr, mwmatch.load_symbol_map(SYMBOLS))
         print(f"{build:28} {flags:24} " + mwmatch.format_report(res, addr, verbose))
+        if SIDE_BY_SIDE:
+            print(mwmatch.side_by_side(orig, comp.code, addr))
         if record:
             cexe = compiler_dir(build) / "mwccps2.exe"
             ev = {
@@ -128,7 +131,10 @@ def main() -> int:
     ap.add_argument("--sweep", action="store_true")
     ap.add_argument("--record", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true")
+    ap.add_argument("--side", action="store_true", help="print full original and compiled listings side by side")
     a = ap.parse_args()
+    global SIDE_BY_SIDE
+    SIDE_BY_SIDE = a.side
     addr, size = int(a.addr, 0), int(a.size, 0)
     combos = [(a.compiler, a.flags)]
     if a.sweep:

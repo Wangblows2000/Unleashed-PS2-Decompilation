@@ -359,3 +359,17 @@ def format_report(res: CompareResult, func_addr: int, verbose: bool = False) -> 
         lines.append(f"  +0x{wd.offset:03x} {a:08X}  orig {wd.original:08x} {disasm(wd.original, a):34}"
                      f" comp {wd.compiled:08x} {disasm(wd.compiled, a):34} [{wd.reloc or '-'}] {wd.verdict}")
     return "\n".join(lines)
+
+
+def side_by_side(orig: bytes, code: bytes, func_addr: int) -> str:
+    """Full listings, original left and compiled right; '*' marks differing words."""
+    n = max(len(orig), len(code)) // 4
+    out = []
+    for i in range(n):
+        o = struct.unpack_from("<I", orig, i * 4)[0] if i * 4 < len(orig) else None
+        c = struct.unpack_from("<I", code, i * 4)[0] if i * 4 < len(code) else None
+        a = func_addr + i * 4
+        ls = f"{o:08x} {disasm(o, a)}" if o is not None else ""
+        rs = f"{c:08x} {disasm(c, a)}" if c is not None else ""
+        out.append(f"{'*' if o != c else ' '} +0x{i * 4:03x}  {ls:46} {rs}")
+    return "\n".join(out)

@@ -79,3 +79,22 @@
 - Finding: vtables of overlay classes are in the main executable's data (e.g. 0x0086C1C0 → BEETLE 0x00990480).
 - Conclusion: game C++ code compiled by mwccps2 3.0.1 build ≥ b198 (Oct 2005), at -O3 or higher. STRONG
   HYPOTHESIS (one code shape; b198/b205/b210 and -O3/-O4 not yet separated).
+
+## 2026-11-25 — X8: Differential probes across the three candidate builds
+- Objective: find code where mwcps2 3.0.1b198, b205 and b210, and `-O3,p`/`-O4,p`/`-O4,s`, differ.
+- Input: 15 synthetic functions (loops, switch, float math/calls/compares, mixed int/float args, unrolling,
+  strlen loop, 64-bit multiply, constant division, unsigned division, C++ virtual call) — `/tmp/diff/probe.cpp`.
+- Results: b198 = b205 = b210 for every function at every flag. `-O3,p` = `-O4,p` everywhere. `,s` differs from
+  `,p` in 6 functions (loops not unrolled; constant division by hardware `div` instead of magic multiply).
+- Conclusion: the three builds are indistinguishable so far (TENTATIVE: they may be identical code generators);
+  speed vs space is the relevant open choice.
+
+## 2026-11-25 — X9: Space mode, from func_002C3EF0
+- Census: in main-ELF code, constant quotients by hardware `div` 58×, `lui`+`mult` magic constants 13×.
+  `0x0069AB58` divides by 0x600 with a `break 7` zero-check — an ee-gcc idiom (library code).
+- `func_002C3EF0` (MW-shaped, divides by 30 with `div`) reconstructed in C++: NORMALIZED (symbols verified) with
+  b198/b205/b210 at `-O3`, `-O4`, `-O3,s`, `-O4,s`; MISMATCH at `-O3,p`/`-O4,p` (6/42 words) and with every
+  other build. `func_00206EC0` (float args, by-value class return, inline temporary destructor) also matched.
+- All earlier matches (2 singles + 4 families, 2,619 functions) re-verified and re-recorded at `-O4,s`.
+- Conclusion: project default `mwcps2-3.0.1b210-060308 -O4,s`. Speed mode ruled out for at least one TU;
+  STRONG HYPOTHESIS for the game code as a whole.
