@@ -62,10 +62,19 @@ tools/local/ghidra/support/analyzeHeadless ghidra_projects SonicUnleashedPS2 -pr
   -readOnly -scriptPath tools/ghidra -postScript ExportStringRefs.java analysis/exports/string_refs.tsv
 ```
 
+Repair MW jump-table functions (after overlays are loaded):
+```sh
+tools/local/ghidra/support/analyzeHeadless ghidra_projects SonicUnleashedPS2 -process SLUS_218.46 -noanalysis \
+  -scriptPath tools/ghidra -postScript FixMWJumpTables.java analysis/exports/jumptables.tsv \
+  -postScript ExportFunctions.java analysis/exports/functions_with_overlays.tsv
+```
+
 ## Scripts (`tools/ghidra/`)
 - `ExportFunctions.java` — TSV: entry, size, body range(s), name + source, thunk flag, caller/callee counts, block.
 - `LoadMWo3Overlays.java` — overlay blocks `ovlNN_<NAME>` at the MWo3 load address (header mapped, bss
   appended), function seeding (first text word, `addiu $sp` after `jr $ra`/padding, data pointers), analysis.
+- `FixMWJumpTables.java` — resolves MW `sltiu`/`lui+addiu`/`jr` jump tables, adds computed-jump references,
+  repairs function bodies; report TSV.
 - `ExportStringRefs.java` — string literals referenced by each function (classification, naming).
 - `DecompileFunctions.java` — per-function `func_<ADDR>.c` (decompiler output with provenance header) and
   `func_<ADDR>.s` (instruction listing with bytes).

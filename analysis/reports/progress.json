@@ -1,6 +1,6 @@
 {
  "all:all": {
-  "bytes": 7769497,
+  "bytes": 7785213,
   "functions": 31476,
   "kind_compiler-boilerplate": 2904,
   "kind_engine": 453,
@@ -19,7 +19,7 @@
   "functions": 3095
  },
  "category:GAME": {
-  "bytes": 6029414,
+  "bytes": 6041046,
   "functions": 24506,
   "kind_compiler-boilerplate": 2904,
   "kind_engine": 453,
@@ -37,7 +37,7 @@
   "functions": 2636
  },
  "category:SDK": {
-  "bytes": 204352,
+  "bytes": 208436,
   "functions": 803
  },
  "category:STATIC_INIT": {
@@ -129,7 +129,7 @@
   "matched_normalized": 61
  },
  "module:PS2ROOT/BIN/ENM_DAY.BIN": {
-  "bytes": 382012,
+  "bytes": 385160,
   "functions": 1675,
   "kind_compiler-boilerplate": 380,
   "kind_engine": 27,
@@ -143,7 +143,7 @@
   "matched_normalized": 407
  },
  "module:PS2ROOT/BIN/ENM_NIGH.BIN": {
-  "bytes": 567660,
+  "bytes": 568264,
   "functions": 2263,
   "kind_compiler-boilerplate": 590,
   "kind_engine": 18,
@@ -191,7 +191,7 @@
   "matched_normalized": 24
  },
  "module:PS2ROOT/BIN/LANCER.BIN": {
-  "bytes": 82724,
+  "bytes": 83692,
   "functions": 354,
   "kind_compiler-boilerplate": 67,
   "kind_engine": 3,
@@ -203,7 +203,7 @@
   "matched_normalized": 70
  },
  "module:PS2ROOT/BIN/MORAY.BIN": {
-  "bytes": 101152,
+  "bytes": 104872,
   "functions": 446,
   "kind_compiler-boilerplate": 60,
   "kind_engine": 8,
@@ -235,7 +235,7 @@
   "matched_normalized": 14
  },
  "module:SLUS_218.46": {
-  "bytes": 6160993,
+  "bytes": 6168269,
   "functions": 25043,
   "kind_compiler-boilerplate": 1517,
   "kind_engine": 377,
@@ -250,11 +250,11 @@
   "matched_normalized": 1886
  },
  "scope:excluded-library": {
-  "bytes": 1670619,
+  "bytes": 1674703,
   "functions": 6534
  },
  "scope:in-scope": {
-  "bytes": 6083466,
+  "bytes": 6095098,
   "functions": 24829,
   "kind_compiler-boilerplate": 2904,
   "kind_engine": 453,

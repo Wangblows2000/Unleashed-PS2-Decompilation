@@ -183,3 +183,10 @@
 - Not matched (time-boxed): 0x002C5520 (ends in a tail call `j 0x006998B8` into CRI code; MW never emits tail
   calls in tests → probably not MW code, category suspect), 0x0016AB30 42/48 (gp store scheduling),
   0x0039B390 34/47 (spline, mula ordering), 0x00694170 24/40 (s0/s1 swap), 0x0036ADB0 (local array initialiser).
+
+## 2026-11-25 — X17: Jump-table function boundaries repaired
+- `tools/ghidra/FixMWJumpTables.java` (sltiu bound + lui/addiu table + `jr` non-ra): 251 tables resolved,
+  COMPUTED_JUMP references added, bodies recomputed. 25 functions changed size (e.g. LANCER 0x00989E50 72 →
+  1,040 bytes; 0x000D8640 520 → 1,828), 20 of them went from 2 ranges to 1. 6 tables are in code that belongs
+  to no Ghidra function (e.g. jr at 0x001C5B8C, 0x001C8FD4, 0x002C2AF4) — missing functions, next to fix.
+- Inventory rebuilt from the new export; match counts unchanged; tests OK.

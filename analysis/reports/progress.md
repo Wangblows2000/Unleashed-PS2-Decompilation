@@ -4,11 +4,11 @@ Only functions with an evidence file in `analysis/matches/` that counts as a mat
 
 | scope | functions | matched | % fn | bytes | matched bytes | % bytes | EXACT | NORMALIZED | hand | family |
 |---|---|---|---|---|---|---|---|---|---|---|
-| all: all | 31476 | 3925 | 12.47 | 7769497 | 376724 | 4.85 | 575 | 3350 | 24 | 3901 |
+| all: all | 31476 | 3925 | 12.47 | 7785213 | 376724 | 4.84 | 575 | 3350 | 24 | 3901 |
 | category: CRI | 3095 | 0 | 0.00 | 382076 | 0 | 0.00 | 0 | 0 | 0 | 0 |
-| category: GAME | 24506 | 3924 | 16.01 | 6029414 | 376692 | 6.25 | 574 | 3350 | 23 | 3901 |
+| category: GAME | 24506 | 3924 | 16.01 | 6041046 | 376692 | 6.24 | 574 | 3350 | 23 | 3901 |
 | category: HAVOK | 2636 | 0 | 0.00 | 1084191 | 0 | 0.00 | 0 | 0 | 0 | 0 |
-| category: SDK | 803 | 0 | 0.00 | 204352 | 0 | 0.00 | 0 | 0 | 0 | 0 |
+| category: SDK | 803 | 0 | 0.00 | 208436 | 0 | 0.00 | 0 | 0 | 0 | 0 |
 | category: STATIC_INIT | 323 | 0 | 0.00 | 54052 | 0 | 0.00 | 0 | 0 | 0 | 0 |
 | category: UNKNOWN | 113 | 1 | 0.88 | 15412 | 32 | 0.21 | 1 | 0 | 1 | 0 |
 | kind: compiler-boilerplate | 2904 | 2904 | 100.00 | 261108 | 261108 | 100.00 | 567 | 2337 | 1 | 2903 |
@@ -18,18 +18,18 @@ Only functions with an evidence file in `analysis/matches/` that counts as a mat
 | kind: unknown | 1 | 1 | 100.00 | 32 | 32 | 100.00 | 1 | 0 | 1 | 0 |
 | module: PS2ROOT/BIN/BEETLE.BIN | 287 | 94 | 32.75 | 67364 | 9332 | 13.85 | 18 | 76 | 1 | 93 |
 | module: PS2ROOT/BIN/DRAGOON.BIN | 322 | 73 | 22.67 | 73928 | 7132 | 9.65 | 12 | 61 | 0 | 73 |
-| module: PS2ROOT/BIN/ENM_DAY.BIN | 1675 | 506 | 30.21 | 382012 | 49564 | 12.97 | 99 | 407 | 2 | 504 |
-| module: PS2ROOT/BIN/ENM_NIGH.BIN | 2263 | 773 | 34.16 | 567660 | 75632 | 13.32 | 164 | 609 | 2 | 771 |
+| module: PS2ROOT/BIN/ENM_DAY.BIN | 1675 | 506 | 30.21 | 385160 | 49564 | 12.87 | 99 | 407 | 2 | 504 |
+| module: PS2ROOT/BIN/ENM_NIGH.BIN | 2263 | 773 | 34.16 | 568264 | 75632 | 13.31 | 164 | 609 | 2 | 771 |
 | module: PS2ROOT/BIN/GAIA_1ST.BIN | 168 | 31 | 18.45 | 29908 | 3068 | 10.26 | 5 | 26 | 0 | 31 |
 | module: PS2ROOT/BIN/GAIA_2ND.BIN | 343 | 92 | 26.82 | 92580 | 9188 | 9.92 | 13 | 79 | 0 | 92 |
 | module: PS2ROOT/BIN/KEEPER.BIN | 220 | 24 | 10.91 | 90560 | 2276 | 2.51 | 0 | 24 | 0 | 24 |
-| module: PS2ROOT/BIN/LANCER.BIN | 354 | 84 | 23.73 | 82724 | 8356 | 10.10 | 14 | 70 | 0 | 84 |
-| module: PS2ROOT/BIN/MORAY.BIN | 446 | 75 | 16.82 | 101152 | 7216 | 7.13 | 7 | 68 | 0 | 75 |
+| module: PS2ROOT/BIN/LANCER.BIN | 354 | 84 | 23.73 | 83692 | 8356 | 9.98 | 14 | 70 | 0 | 84 |
+| module: PS2ROOT/BIN/MORAY.BIN | 446 | 75 | 16.82 | 104872 | 7216 | 6.88 | 7 | 68 | 0 | 75 |
 | module: PS2ROOT/BIN/PHOENIX.BIN | 259 | 30 | 11.58 | 86752 | 2864 | 3.30 | 0 | 30 | 0 | 30 |
 | module: PS2ROOT/BIN/RAYBIRD.BIN | 96 | 14 | 14.58 | 33864 | 1372 | 4.05 | 0 | 14 | 0 | 14 |
-| module: SLUS_218.46 | 25043 | 2129 | 8.50 | 6160993 | 200724 | 3.26 | 243 | 1886 | 19 | 2110 |
-| scope: excluded-library | 6534 | 0 | 0.00 | 1670619 | 0 | 0.00 | 0 | 0 | 0 | 0 |
-| scope: in-scope | 24829 | 3924 | 15.80 | 6083466 | 376692 | 6.19 | 574 | 3350 | 23 | 3901 |
+| module: SLUS_218.46 | 25043 | 2129 | 8.50 | 6168269 | 200724 | 3.25 | 243 | 1886 | 19 | 2110 |
+| scope: excluded-library | 6534 | 0 | 0.00 | 1674703 | 0 | 0.00 | 0 | 0 | 0 | 0 |
+| scope: in-scope | 24829 | 3924 | 15.80 | 6095098 | 376692 | 6.18 | 574 | 3350 | 23 | 3901 |
 | scope: unclassified | 113 | 1 | 0.88 | 15412 | 32 | 0.21 | 1 | 0 | 1 | 0 |
 
 ## Headline metrics
@@ -39,8 +39,8 @@ Only functions with an evidence file in `analysis/matches/` that counts as a mat
 - By kind: compiler-boilerplate 2904, engine 453, gameplay 21, library-template 546, unknown 1
 - SDK/middleware/Havok matches (excluded scope): 0
 - Unclassified functions: 113
-- In-scope denominator (categories ['GAME', 'STATIC_INIT']): 24829 functions, 6083466 bytes
-- In-scope matched: 3924 (15.80 %), bytes 376692 (6.19 %)
+- In-scope denominator (categories ['GAME', 'STATIC_INIT']): 24829 functions, 6095098 bytes
+- In-scope matched: 3924 (15.80 %), bytes 376692 (6.18 %)
 - Unmatched in-scope functions: 20905
 - Excluded (tracked, not in denominator): CRI 3095, HAVOK 2636, SDK 803
 

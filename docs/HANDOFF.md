@@ -139,9 +139,8 @@ TENTATIVE: class interpretations beyond destructors; source parameter order wher
    overlays (enemy/boss logic, already 5/5 quick wins) and `gm_*.cpp`-referencing functions. Use the idioms in
    `docs/MATCHING_WORKFLOW.md`. Parallel workers: give each a disjoint address range or module; they may only
    write `src/gameplay|overlays/` + `--record` evidence.
-2. **Fix jump-table function boundaries**: Ghidra splits functions whose MW jump tables it does not follow
-   (`ranges=2`, truncated size, e.g. LANCER 0x00989E50). Add a Ghidra script (or post-pass) that reads `@nn`
-   tables (lui/addiu + sltiu + jr) and extends bodies; rebuild the inventory.
+2. **Jump-table boundaries**: DONE in session 3 (`FixMWJumpTables.java`, X17: 251 tables, 25 bodies fixed).
+   Remaining: 6 tables in code without a Ghidra function (create those functions, re-export).
 3. **shared_ptr factory family** (518 `Create<T>` functions such as 0x000F7610: `boost::shared_ptr<Base>(new T)`
    with `sp_counted_impl_p`, bad_alloc path, `sp_enable_shared_from_this` 0x000E9D30): needs integer placeholders
    (`new` size) in `match_family.py`.
@@ -178,6 +177,8 @@ $G ghidra_projects SonicUnleashedPS2 -import orig/SLUS_218.46 -overwrite -proces
    -cspec default -scriptPath tools/ghidra -postScript ExportFunctions.java analysis/exports/functions_SLUS_218.46.tsv
 $G ghidra_projects SonicUnleashedPS2 -process SLUS_218.46 -noanalysis -scriptPath tools/ghidra \
    -postScript LoadMWo3Overlays.java orig/PS2ROOT/BIN -postScript ExportFunctions.java analysis/exports/functions_with_overlays.tsv
+$G ghidra_projects SonicUnleashedPS2 -process SLUS_218.46 -noanalysis -scriptPath tools/ghidra \
+   -postScript FixMWJumpTables.java analysis/exports/jumptables.tsv -postScript ExportFunctions.java analysis/exports/functions_with_overlays.tsv
 $G ghidra_projects SonicUnleashedPS2 -process SLUS_218.46 -noanalysis -readOnly -scriptPath tools/ghidra \
    -postScript ExportStringRefs.java analysis/exports/string_refs.tsv
 # inventory, reports
