@@ -109,6 +109,21 @@ def symbol_line(tpl: str) -> str:
     return m.group(1)
 
 
+def claimed_functions() -> set[tuple[str, str]]:
+    """(module, "0xADDR") of every function already matched by any evidence file (read live, so parallel
+    workers do not re-match each other's functions before the inventory is rebuilt)."""
+    out = set()
+    for p in (REPO / "analysis" / "matches").glob("*.json"):
+        try:
+            e = json.loads(p.read_text())
+        except ValueError:                      # being written by another process
+            continue
+        for it in e.get("results", [e]):
+            if it.get("counts_as_match"):
+                out.add((it.get("module", "SLUS_218.46"), it["function"]))
+    return out
+
+
 def sym_or_only(name: str) -> str | None:
     """`// SYMBOL: *` selects the object's only function (compiler-named functions such as __sinit_<file>;
     requires --separate)."""
@@ -178,9 +193,11 @@ def main() -> int:
 
         if a.scan:
             n = len(probe.code)
+            claimed = claimed_functions()
             with (REPO / "analysis" / "functions" / "inventory.tsv").open() as f:
                 for r in csv.DictReader(f, delimiter="\t"):
-                    if r["status"] == "MATCHED" or r["ranges"] != "1" or int(r["size"]) != n:
+                    if r["status"] == "MATCHED" or r["ranges"] != "1" or int(r["size"]) != n \
+                            or (r["module"], r["address"]) in claimed:
                         continue
                     b = orig_bytes(r["module"], int(r["address"], 16), n)
                     if len(b) == n and fixed_equal(list(struct.unpack(f"<{n // 4}I", b))):

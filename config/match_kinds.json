@@ -18,7 +18,14 @@
     "w3_*": "engine",
     "sinit_*": "compiler-boilerplate",
     "w5_*": "compiler-boilerplate",
-    "w6_*": "gameplay"
+    "w6_*": "gameplay",
+    "w7_*": "compiler-boilerplate",
+    "w8_*": "library-template",
+    "w9_*": "gameplay",
+    "w10_*": "gameplay",
+    "w11_*": "gameplay",
+    "w12_*": "unknown",
+    "w13_*": "unknown"
   },
   "sources": {
     "src/gameplay/*": "gameplay",
