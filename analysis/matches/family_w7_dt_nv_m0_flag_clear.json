@@ -1,0 +1,34 @@
+{
+ "template": "src/templates/w7_dt_nv_m0_flag_clear.cpp",
+ "template_sha256": "3dbfff1ce16c4fdf2f7e3f4750d04ddce016eb5f522594a400684cec4f4f0b80",
+ "generated_source": "src/families/w7_dt_nv_m0_flag_clear.cpp",
+ "generated_source_sha256": "5dad3878ac2252e27c12ad51463d85513224e6bde04ddedd953df29e82eacb3b",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x002CA7B0",
+ "members_in_group": 1,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002CA7B0",
+   "size": 92,
+   "symbol": "__dt__11CD_002CA7B0Fv",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dl__FPv": "0x000D6BF0"
+   },
+   "original_bytes_sha256": "77d10b329b759ee4af0a921d40172958c95904dfaf767858e59d9ba14b1bcd82",
+   "compiled_function_sha256": "bd959d4011dbde33cec9fd90cfdfb7a0dc9285753f5e5325577a05ea74c79c90",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

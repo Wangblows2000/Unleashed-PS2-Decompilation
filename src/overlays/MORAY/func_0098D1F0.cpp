@@ -1,0 +1,21 @@
+// Returns a float chosen by a three-state mode word at +0xA50 (0, 1, 2); 0.0f otherwise.
+#include "common.h"
+struct Unk_0098D1F0 {
+    u8 unk0[0xA50];
+    s32 unkA50;
+};
+extern "C" f32 func_0098D1F0(Unk_0098D1F0* self) {
+    f32 r = 0.0f;
+    switch (self->unkA50) {
+    case 0:
+        r = 1.0f;
+        break;
+    case 1:
+        r = 1.5f;
+        break;
+    case 2:
+        r = 2.0f;
+        break;
+    }
+    return r;
+}

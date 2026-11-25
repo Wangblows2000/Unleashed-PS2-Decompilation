@@ -1,0 +1,8 @@
+// Family template: stores b at +@N0@, then tail call func_@A0@(this, @N1@). Real names unknown.
+// SYMBOL: func_@SELF@
+#include "common.h"
+extern "C" void func_@A0@(void* p, s32 k);
+extern "C" void func_@SELF@(u8* self, u32 b) {
+    *(u32*)(self + @N0@) = b;
+    func_@A0@(self, @N1@);
+}

@@ -1,0 +1,60 @@
+{
+ "template": "src/templates/w12_delete_ptr_vptrC.cpp",
+ "template_sha256": "35310ba284e877b83060d0f305cc39b9078b4ee87d0b506322ab0c499bb814d1",
+ "generated_source": "src/families/w12_delete_ptr_vptrC.cpp",
+ "generated_source_sha256": "0427ba78f249a60ba11c4a1288e344eade47c5c26e6522e6979259ae664bba5b",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x000F1450",
+ "members_in_group": 3,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000F1450",
+   "size": 40,
+   "symbol": "func_000F1450",
+   "instance": 0,
+   "category": "EXACT",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {},
+   "original_bytes_sha256": "a2bc053cf9b6163b8702c74775c97049a0d4aeca020207637bc83c960417d69f",
+   "compiled_function_sha256": "a2bc053cf9b6163b8702c74775c97049a0d4aeca020207637bc83c960417d69f",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000F16C0",
+   "size": 40,
+   "symbol": "func_000F16C0",
+   "instance": 1,
+   "category": "EXACT",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {},
+   "original_bytes_sha256": "a2bc053cf9b6163b8702c74775c97049a0d4aeca020207637bc83c960417d69f",
+   "compiled_function_sha256": "a2bc053cf9b6163b8702c74775c97049a0d4aeca020207637bc83c960417d69f",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000F1940",
+   "size": 40,
+   "symbol": "func_000F1940",
+   "instance": 2,
+   "category": "EXACT",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {},
+   "original_bytes_sha256": "a2bc053cf9b6163b8702c74775c97049a0d4aeca020207637bc83c960417d69f",
+   "compiled_function_sha256": "a2bc053cf9b6163b8702c74775c97049a0d4aeca020207637bc83c960417d69f",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

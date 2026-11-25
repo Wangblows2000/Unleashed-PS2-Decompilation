@@ -1,0 +1,56 @@
+{
+ "template": "src/templates/w9_owner_clear2_set_vec_const.cpp",
+ "template_sha256": "3dec5112cf38f1a28fee0773781ec5c85430c676d2ae8c88034c37487c31621e",
+ "generated_source": "src/families/w9_owner_clear2_set_vec_const.cpp",
+ "generated_source_sha256": "60c5b26db99ea4a76072f5f618dc65e0970839e3d9294bc0586e7d063ddaf617",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/ENM_NIGH.BIN@0x008ED870",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x008ED870",
+   "size": 68,
+   "symbol": "func_008ED870",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_007A7090": "0x007A7090",
+    "__vt__10C_00866548": "0x00866548",
+    "func_00164070": "0x00164070",
+    "func_008D0250": "0x008D0250"
+   },
+   "original_bytes_sha256": "5906aa0eb4dffcd23dea9187f3749937819734756ae0908ed9117c85810810a2",
+   "compiled_function_sha256": "71d5186468b6484208cf14d91beeedb645903374034b87c843183d3da70198e2",
+   "reasons": []
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x009037A0",
+   "size": 68,
+   "symbol": "func_009037A0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_007A7090": "0x007A7090",
+    "__vt__10C_00866548": "0x00866548",
+    "func_00164070": "0x00164070",
+    "func_008D0250": "0x008D0250"
+   },
+   "original_bytes_sha256": "5906aa0eb4dffcd23dea9187f3749937819734756ae0908ed9117c85810810a2",
+   "compiled_function_sha256": "71d5186468b6484208cf14d91beeedb645903374034b87c843183d3da70198e2",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

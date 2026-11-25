@@ -1,0 +1,54 @@
+{
+  "function": "0x009886B0",
+  "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
+  "size": 80,
+  "symbol": "func_009886B0",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 18,
+  "words_total": 20,
+  "reasons": [],
+  "symbols": {
+    "func_000D9530": "0x000D9530",
+    "func_000D9BE0": "0x000D9BE0"
+  },
+  "relocations": [
+    {
+      "offset": "0x18",
+      "type": "R_MIPS_26",
+      "symbol": "func_000D9530"
+    },
+    {
+      "offset": "0x38",
+      "type": "R_MIPS_26",
+      "symbol": "func_000D9BE0"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x18",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x38",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/GAIA_2ND.BIN",
+    "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
+    "original_bytes_sha256": "00aaca3a37343ca236df748c0a05bf5cbd1beeb48b0ab7059aea1d167e61b6ab",
+    "source": "src/overlays/GAIA_2ND/func_009886B0.cpp",
+    "source_sha256": "595d75ae9bfaed1ecc5aa9441381bf1cbc911e0acf3606ef4ad3335b9df2c66a",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "1038995e2105d9ae58fb942b9227745892926e4d3242ae6015343f342d8dc784",
+    "compiled_function_sha256": "56616124921f9e4cc5ad434b0c530a7a7147d3665bf70bcd9df3a43c92767d0c"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-25"
+}

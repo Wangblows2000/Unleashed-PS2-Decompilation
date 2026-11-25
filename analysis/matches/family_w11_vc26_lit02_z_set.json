@@ -1,0 +1,36 @@
+{
+ "template": "src/templates/w11_vc26_lit02_z_set.cpp",
+ "template_sha256": "e41e9da79ce1fa9d854e127bd10589e85e62d8f8ce3fad3e53cc0d45455a486f",
+ "generated_source": "src/families/w11_vc26_lit02_z_set.cpp",
+ "generated_source_sha256": "5d0fd9a17dbff2aca27bc5b8a93e975963d9bc98679ede20462dc248a13bec01",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0",
+ "members_in_group": 1,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/MORAY.BIN",
+   "function": "0x0098BF50",
+   "size": 68,
+   "symbol": "func_0098BF50",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@6": "0x00870468"
+   },
+   "original_bytes_sha256": "b9d0ebcf49a8b1b298782eaa02761d45ee8c8b37e1914b0b3d4d57cd2642693a",
+   "compiled_function_sha256": "841b03118ecf9f3d6a401847dbff84cf57dab0b8b8321f7b1481abd03866e846",
+   "reasons": [
+    "R7 .lit4:@6 (4 bytes) content verified at 0x00870468"
+   ]
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

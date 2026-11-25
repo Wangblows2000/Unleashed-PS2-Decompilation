@@ -1,0 +1,29 @@
+{
+  "function": "0x00988E10",
+  "module": "PS2ROOT/BIN/PHOENIX.BIN",
+  "size": 56,
+  "symbol": "func_00988E10",
+  "category": "EXACT",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 14,
+  "words_total": 14,
+  "reasons": [],
+  "symbols": {},
+  "relocations": [],
+  "word_diffs": [],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/PHOENIX.BIN",
+    "executable_sha256": "d2de0284bc1783e04b1fa55aff130d5ae72cc461acc9fbf7bf5e640e323e45fa",
+    "original_bytes_sha256": "f4fb1151e91a5e5a9cd9b912f852613cb0fc5925f6f9e28695555c083715e581",
+    "source": "src/overlays/PHOENIX/func_00988E10.cpp",
+    "source_sha256": "441465161160d1db8f365687bb7e933e0ff054cf8681b618a1035216e292bb41",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "61008158122942a20f1f24b42a4f3e926bd9728e60bbff739c9b054ab460d840",
+    "compiled_function_sha256": "f4fb1151e91a5e5a9cd9b912f852613cb0fc5925f6f9e28695555c083715e581"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-25"
+}

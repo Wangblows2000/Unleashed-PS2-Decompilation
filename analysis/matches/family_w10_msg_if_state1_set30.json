@@ -1,0 +1,46 @@
+{
+ "template": "src/templates/w10_msg_if_state1_set30.cpp",
+ "template_sha256": "188f751d229d221d8f5dd299f229199a090a7ca741ac11025e554da72ffb654c",
+ "generated_source": "src/families/w10_msg_if_state1_set30.cpp",
+ "generated_source_sha256": "439d03b79736dc14a698ad04210ccec1f4f603940c7d0c4bbfc96ac897ee1d99",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/ENM_DAY.BIN@0x008D7010",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008D7010",
+   "size": 36,
+   "symbol": "func_008D7010",
+   "instance": 0,
+   "category": "EXACT",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {},
+   "original_bytes_sha256": "beec7419ea8912e5c3735ea6f563abf4aa47093f0bb50831c9ca77e90e8473d6",
+   "compiled_function_sha256": "beec7419ea8912e5c3735ea6f563abf4aa47093f0bb50831c9ca77e90e8473d6",
+   "reasons": []
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008EBED0",
+   "size": 36,
+   "symbol": "func_008EBED0",
+   "instance": 1,
+   "category": "EXACT",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {},
+   "original_bytes_sha256": "451465bf0674ce621024c2cfe9529a445182e4879973b57fd269fe826e48e741",
+   "compiled_function_sha256": "451465bf0674ce621024c2cfe9529a445182e4879973b57fd269fe826e48e741",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

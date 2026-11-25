@@ -239,3 +239,24 @@
   owner; they are kind `unknown`. Classifier rule C7 no longer lets family membership move Havok-span code to GAME.
 - Overlays carry their own copies of the sp_counted_base / exception / bad_alloc vtables and of
   `sp_enable_shared_from_this`, so shared_ptr templates need `_ovl` variants.
+
+## 2026-11-25 — X22: 50 % push (session 5, stopped at 47.69 % when usage ran out)
+- Seven workers: w7 destructors, w8 shared_ptr users, w9 ENM_NIGH, w10 ENM_DAY, w11 boss overlays, w12 main
+  0x000D0000-0x0027FFFF, w13 main 0x00280000+. In-scope matched 9,077 → 11,737 (+2,660). Unique in-scope
+  matches by family prefix: w7 244, w8 130, w9 335, w10 614, w11 86, w12 352, w13 724; plus ~175 new overlay
+  singles (src/overlays/) and w8 singles (src/library/). All evidence re-verified at the end: 11,782/11,782
+  family instances, 453/453 singles. One empty family evidence and 3 unrecorded templates removed.
+- Tools: `--scan` skips functions already claimed by any evidence (parallel workers); R7 accepts data
+  relocations to symbols with verifiable addresses (pointer-to-member tables in .rodata); member functions named
+  `func_XXXXXXXX` verify by name. Symbols: `__destroy_arr` 0x005396D0, `__destroy_new_array` 0x00539630,
+  `__dla__FPv` 0x000D6C10 (bodies match MW runtime; STRONG HYPOTHESIS).
+- Codegen notes from workers (STRONG HYPOTHESIS): a load scheduled before `sd $ra` means a by-value class
+  parameter; a 4-byte iterator with a user copy ctor is passed by pointer; `fabsf` → `abs.s`; 12-byte union copy
+  → lwc1/swc1; temporary bad_alloc stores its vtable then exception's at destruction; `(u8)` compare with u32
+  return gives `andi 0xFF`; switch nested in if/else drops the trailing `b`.
+- Family recording caveat: re-recording an existing family name with `--scan` overwrites its evidence with only
+  the new members (claimed ones are skipped) — always record follow-ups under a new name.
+- Open (see HANDOFF §17): MSL red-black-tree recursive erase groups (0x000FC2A0 family, 692/676/840/660/928-byte
+  groups, ~60 functions) — the original inlines the recursion exactly 2 levels, `-inline level=8` gives 8,
+  level=2 gives 628 vs 676 bytes; controlling setting unknown. Pointer-to-member table group 0x008DC620
+  (59 × 148) now verifiable but not yet matched.

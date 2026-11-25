@@ -1,0 +1,72 @@
+{
+ "template": "src/templates/w12_call_sdata_then_call_arg.cpp",
+ "template_sha256": "c2101ccd7a0735e7caa981c7c0fc7882e543ee11abcd1cdbe554d306cf3c6bd8",
+ "generated_source": "src/families/w12_call_sdata_then_call_arg.cpp",
+ "generated_source_sha256": "4c7f928694d709bf345c4e476116fe5ffe4d1d3dc33a18cf6323cee6260ef450",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x001F7D20",
+ "members_in_group": 3,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001F7D20",
+   "size": 52,
+   "symbol": "func_001F7D20",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00872CE8": "0x00872CE8",
+    "func_000EFF00": "0x000EFF00",
+    "func_000FDA10": "0x000FDA10"
+   },
+   "original_bytes_sha256": "9991f372c473dac42b175f58bbcaf9b1afc505b8cbaa2b75c187c40fc3b39aad",
+   "compiled_function_sha256": "b3ec95b2326040a5cd39c65ad3036491136a003d1c647b9a9832fcb928e89890",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001F7D60",
+   "size": 52,
+   "symbol": "func_001F7D60",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00872CE8": "0x00872CE8",
+    "func_000EFFB0": "0x000EFFB0",
+    "func_000FDA10": "0x000FDA10"
+   },
+   "original_bytes_sha256": "896b3a592814ccdf855bd2bd7666192f96e1df5c995dc45faf03e9853905ac37",
+   "compiled_function_sha256": "b3ec95b2326040a5cd39c65ad3036491136a003d1c647b9a9832fcb928e89890",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001F7DA0",
+   "size": 52,
+   "symbol": "func_001F7DA0",
+   "instance": 2,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00872CE8": "0x00872CE8",
+    "func_000F0060": "0x000F0060",
+    "func_000FDA10": "0x000FDA10"
+   },
+   "original_bytes_sha256": "c9f37c478c80382de6d32905558ce44179369fc9dfff7a0609e88ce81dbaed59",
+   "compiled_function_sha256": "b3ec95b2326040a5cd39c65ad3036491136a003d1c647b9a9832fcb928e89890",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

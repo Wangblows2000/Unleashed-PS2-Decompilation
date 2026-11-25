@@ -1,0 +1,42 @@
+{
+ "template": "src/templates/w11_mgr_release_array.cpp",
+ "template_sha256": "dcec00b39c2d2762b386b4be0fbe7ce6886c5a412680df068bb5abf55e25f8d5",
+ "generated_source": "src/families/w11_mgr_release_array.cpp",
+ "generated_source_sha256": "9388a33628be1c98b4e0002e92b6b2f4f38e2c3b3d34982bc370273358c3a989",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0",
+ "members_in_group": 1,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/PHOENIX.BIN",
+   "function": "0x009908A0",
+   "size": 188,
+   "symbol": "func_009908A0",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00873234": "0x00873234",
+    "D_008742D4": "0x008742D4",
+    "D_0099FE70": "0x0099FE70",
+    "D_009A0140": "0x009A0140",
+    "__dla__FPv": "0x000D6C10",
+    "__register_global_object": "0x00539F80",
+    "func_002AF3C0": "0x002AF3C0",
+    "func_002AF400": "0x002AF400",
+    "func_002AFBD0": "0x002AFBD0"
+   },
+   "original_bytes_sha256": "5b68474e3c8e0b015bad4d428218caecb84b2936883d25cd33451c2ce02c6066",
+   "compiled_function_sha256": "754e82e7d335216bdd8c9d6974e95b70736ce1d94509e8b59b0b9fb46f2899c8",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

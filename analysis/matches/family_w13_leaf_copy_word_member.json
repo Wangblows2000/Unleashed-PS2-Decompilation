@@ -1,0 +1,60 @@
+{
+ "template": "src/templates/w13_leaf_copy_word_member.cpp",
+ "template_sha256": "fd7a10c21b32fcd9fbd9a41f663141a5e33ee81c937c22a9d275da1b732c7242",
+ "generated_source": "src/families/w13_leaf_copy_word_member.cpp",
+ "generated_source_sha256": "5f4592f1435cbb96eae3b954e89f74a9db6045fe71041173855dd027134d7607",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x0029BCA0",
+ "members_in_group": 3,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0029BCA0",
+   "size": 12,
+   "symbol": "func_0029BCA0",
+   "instance": 0,
+   "category": "EXACT",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {},
+   "original_bytes_sha256": "1a2bd94af065d4c2d826f8838d464185020e93f779188315f4a80a10d31a7f11",
+   "compiled_function_sha256": "1a2bd94af065d4c2d826f8838d464185020e93f779188315f4a80a10d31a7f11",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0044C480",
+   "size": 12,
+   "symbol": "func_0044C480",
+   "instance": 1,
+   "category": "EXACT",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {},
+   "original_bytes_sha256": "d60309988eb4dca79f8799da4f6db245c3fa84546d8589c5c59f7c8ee71e0e54",
+   "compiled_function_sha256": "d60309988eb4dca79f8799da4f6db245c3fa84546d8589c5c59f7c8ee71e0e54",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00553010",
+   "size": 12,
+   "symbol": "func_00553010",
+   "instance": 2,
+   "category": "EXACT",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {},
+   "original_bytes_sha256": "1a2bd94af065d4c2d826f8838d464185020e93f779188315f4a80a10d31a7f11",
+   "compiled_function_sha256": "1a2bd94af065d4c2d826f8838d464185020e93f779188315f4a80a10d31a7f11",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

@@ -1,0 +1,29 @@
+{
+  "function": "0x00991C00",
+  "module": "PS2ROOT/BIN/LANCER.BIN",
+  "size": 24,
+  "symbol": "func_00991C00",
+  "category": "EXACT",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 6,
+  "words_total": 6,
+  "reasons": [],
+  "symbols": {},
+  "relocations": [],
+  "word_diffs": [],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/LANCER.BIN",
+    "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
+    "original_bytes_sha256": "a6439be1b2d4859808865cf62e0c51e47b7a013cc45b2f2e49be9b3864f7d70c",
+    "source": "src/overlays/LANCER/func_00991C00.cpp",
+    "source_sha256": "8e01f643af3a1f04712c0a95de8f0783a480e201f1654f4ed9d0f46d890b1975",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "2c61ac7f4771f1f7c6c63ae1094b0f38f3375e8d84a22c5df0408255428bbf08",
+    "compiled_function_sha256": "a6439be1b2d4859808865cf62e0c51e47b7a013cc45b2f2e49be9b3864f7d70c"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-25"
+}

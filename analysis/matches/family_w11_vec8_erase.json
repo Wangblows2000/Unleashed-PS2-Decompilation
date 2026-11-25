@@ -1,0 +1,32 @@
+{
+ "template": "src/templates/w11_vec8_erase.cpp",
+ "template_sha256": "66e0be6902382e79904f344d7549fa1d6af96c8e9fee44f1ce023ab8daa496ca",
+ "generated_source": "src/families/w11_vec8_erase.cpp",
+ "generated_source_sha256": "cd46d4810fc0cc70061a76cb9899e6399ea618c9555e28f11bc1ddba164fd563",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0",
+ "members_in_group": 1,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/DRAGOON.BIN",
+   "function": "0x0098CB50",
+   "size": 112,
+   "symbol": "func_0098CB50",
+   "instance": 0,
+   "category": "EXACT",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {},
+   "original_bytes_sha256": "c520aab3b72abfc867bd7f9d9c08f3f5a1eeb3335e0a11807de5ffa554c35f73",
+   "compiled_function_sha256": "c520aab3b72abfc867bd7f9d9c08f3f5a1eeb3335e0a11807de5ffa554c35f73",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

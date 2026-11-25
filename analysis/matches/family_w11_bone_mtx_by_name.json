@@ -1,0 +1,75 @@
+{
+ "template": "src/templates/w11_bone_mtx_by_name.cpp",
+ "template_sha256": "4272e6eb13c8307715b1f251ec95519ef988397f6315dee35dc7e7841f5ca618",
+ "generated_source": "src/families/w11_bone_mtx_by_name.cpp",
+ "generated_source_sha256": "e110ae246c68cbe9077fbbe7cf35b95bda5f7064fbb5628b13024fe41716b1f0",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0",
+ "members_in_group": 3,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/DRAGOON.BIN",
+   "function": "0x009859D0",
+   "size": 140,
+   "symbol": "func_009859D0",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_0099A2C0": "0x0099A2C0",
+    "func_001FA490": "0x001FA490",
+    "func_0039CCF0": "0x0039CCF0",
+    "func_00681890": "0x00681890"
+   },
+   "original_bytes_sha256": "733494c3651df47aeaf7fac0e13b40879270963c2d467c9a94506034301b9abe",
+   "compiled_function_sha256": "35a6ca21c019b81eca34c027aed766c2f6125c123e82a6772808e68956130889",
+   "reasons": []
+  },
+  {
+   "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
+   "function": "0x00984FB0",
+   "size": 140,
+   "symbol": "func_00984FB0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_0098E240": "0x0098E240",
+    "func_001FA490": "0x001FA490",
+    "func_0039CCF0": "0x0039CCF0",
+    "func_00681890": "0x00681890"
+   },
+   "original_bytes_sha256": "47b703f8bd9b610cc26a5ac53b102680b9e379cbb6aa1f597c8d317bd196e71f",
+   "compiled_function_sha256": "35a6ca21c019b81eca34c027aed766c2f6125c123e82a6772808e68956130889",
+   "reasons": []
+  },
+  {
+   "module": "PS2ROOT/BIN/MORAY.BIN",
+   "function": "0x00987980",
+   "size": 140,
+   "symbol": "func_00987980",
+   "instance": 2,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_009A3A68": "0x009A3A68",
+    "func_001FA490": "0x001FA490",
+    "func_0039CCF0": "0x0039CCF0",
+    "func_00681890": "0x00681890"
+   },
+   "original_bytes_sha256": "209822915fbe54e1092b8bfc1c86014aa6624f5de88cad069183e040e91de8e7",
+   "compiled_function_sha256": "35a6ca21c019b81eca34c027aed766c2f6125c123e82a6772808e68956130889",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

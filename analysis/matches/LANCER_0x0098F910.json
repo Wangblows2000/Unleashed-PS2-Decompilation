@@ -1,0 +1,54 @@
+{
+  "function": "0x0098F910",
+  "module": "PS2ROOT/BIN/LANCER.BIN",
+  "size": 44,
+  "symbol": "func_0098F910",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 9,
+  "words_total": 11,
+  "reasons": [],
+  "symbols": {
+    "func_00164070": "0x00164070",
+    "func_00447B60": "0x00447B60"
+  },
+  "relocations": [
+    {
+      "offset": "0xc",
+      "type": "R_MIPS_26",
+      "symbol": "func_00164070"
+    },
+    {
+      "offset": "0x14",
+      "type": "R_MIPS_26",
+      "symbol": "func_00447B60"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0xc",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x14",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/LANCER.BIN",
+    "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
+    "original_bytes_sha256": "ffd7630e8f9d6a799acfa90a123097b9bf65e14cc3b25a082a640ea7d622b30a",
+    "source": "src/overlays/LANCER/func_0098F910.cpp",
+    "source_sha256": "b050f6dc3ed93ce9e6b615ac372892cd486a785586eb5957f730261117bbd587",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "a0afa8ebbf2f9f978105d13a12a36d22aba02bcbfdc60f324d2a1c9757f14fb5",
+    "compiled_function_sha256": "f77be0d98dbadd8617d9f3905b3377cb2afa29812a8921427a3d2ef6c5875ff6"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-25"
+}

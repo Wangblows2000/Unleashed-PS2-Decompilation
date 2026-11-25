@@ -4,8 +4,24 @@ A work-in-progress **matching decompilation** of the PlayStation 2 version of *S
 (USA, `SLUS-21846`, executable `SLUS_218.46`). The goal is source code that the original compiler
 turns back into the original machine code, byte for byte.
 
-**Status:** foundation stage. Executable identified, Ghidra + Emotion Engine analysis working, first
-functions decompiled with Ghidra. **No function is matched yet.** See `docs/PROJECT_STATUS.md`.
+## Progress
+
+**47.69 % of in-scope functions matched** — 11,737 of 24,610 game functions (main executable + 11 code
+overlays) have C/C++ source in `src/` that Metrowerks `mwccps2` compiles back to the original machine code.
+By size that is 19.10 % of in-scope code bytes (1,155,716 of 6,051,690), because many matched functions are short.
+
+| Measure | Value |
+|---|---|
+| Verified matches, all code | 12,186 (EXACT 2,799 · NORMALIZED 9,387) |
+| In scope (game code + static initialisers) | 11,737 / 24,610 functions (47.69 %) |
+| In-scope bytes | 19.10 % |
+| By kind | compiler boilerplate 4,521 · gameplay 2,460 · unknown-owner leaf code 2,770 · library templates 1,255 · engine 1,180 |
+| Excluded scope (tracked, not counted) | Sony SDK 803 · CRI 3,095 · Havok 2,857 functions |
+
+A function counts as matched only when a recorded byte comparison passes: **EXACT** (identical bytes) or
+**NORMALIZED** (identical apart from relocated address fields, with every referenced symbol's address
+independently verified). Evidence for every match is in `analysis/matches/`; `python3 -m unittest discover -s tests`
+recompiles and re-checks all of them. Full breakdown: `analysis/reports/progress.md`. Handoff: `docs/HANDOFF.md`.
 
 This repository contains **no game data**. You need your own legally obtained copy of the game.
 
@@ -27,8 +43,10 @@ SHA-256 values with the committed copy — `SLUS_218.46` must be
 |---|---|
 | `docs/` | Handoff, status, toolchain, Ghidra setup, compiler forensics, research, experiments |
 | `config/executables.json` | Executable/overlay/module manifest (hashes, segments, headers) |
-| `tools/scripts/` | Manifest builder, toolchain setup scripts |
+| `tools/scripts/` | Matcher (`mwmatch.py`, `match_function.py`, `match_family.py`), inventory, classification, progress |
 | `tools/ghidra/` | Headless Ghidra scripts (function export, decompile) |
+| `src/` | Matched sources: hand-written (`gameplay/`, `overlays/`, `engine/`, `library/`, `sinit/`, `unsorted/`) and family templates (`templates/`) with generated instances (`families/`) |
+| `analysis/matches/` | Match evidence (one JSON per function or family) |
 | `tools/build/` | Build helpers |
 | `analysis/functions/` | Function inventory + curated per-function Ghidra outputs |
 | `orig/`, `tools/local/`, `ghidra_projects/` | Local only, git-ignored |

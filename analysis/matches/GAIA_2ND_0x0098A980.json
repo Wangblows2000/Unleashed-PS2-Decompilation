@@ -1,0 +1,29 @@
+{
+  "function": "0x0098A980",
+  "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
+  "size": 44,
+  "symbol": "func_0098A980",
+  "category": "EXACT",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 11,
+  "words_total": 11,
+  "reasons": [],
+  "symbols": {},
+  "relocations": [],
+  "word_diffs": [],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/GAIA_2ND.BIN",
+    "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
+    "original_bytes_sha256": "29c53c62df5da3fb93c3d931504b574d970718bcb7e9f2b7a3c3a8175b12d8df",
+    "source": "src/overlays/GAIA_2ND/func_0098A980.cpp",
+    "source_sha256": "22598e140c6041b08e573ddb75e2325ad81296a30c7c3f2de693d752687b7ac5",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "2aef012f3411bd2f715683aba2660228ca4b2a67af86dc8a5b0dde2bfefda3e1",
+    "compiled_function_sha256": "29c53c62df5da3fb93c3d931504b574d970718bcb7e9f2b7a3c3a8175b12d8df"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-25"
+}

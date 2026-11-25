@@ -1,0 +1,125 @@
+// Family template: state dispatch through a local table of two pointers to member functions
+// (distinct targets), `void (C::*tbl[2])() = { &C::T1, &C::T2 };` copied from compiler-local .rodata (one 16-byte
+// aligned PMF constant per entry), then (this->*tbl[byte at +@N0@])() through MW's __ptmf_scall. The member
+// targets live only in .rodata relocations, which match_family does not use for placeholder resolution, so they
+// come from the per-function table below (read from each member's .rodata PMF constants; mangled names
+// func_XXXXXXXX__9W10PmfObjFv verify by name, mwmatch 9f82b4a). Class and state names UNKNOWN.
+// SYMBOL: func_@SELF@
+#include "common.h"
+#ifndef DEF_W10PMF_TABLE
+#define DEF_W10PMF_TABLE
+#define W10PMF_CAT2(a, b) a##b
+#define W10PMF_CAT(a, b) W10PMF_CAT2(a, b)
+#define W10PMF_T1_00326810 func_003268B0
+#define W10PMF_T2_00326810 func_00326930
+#define W10PMF_T1_0032C1F0 func_0032C290
+#define W10PMF_T2_0032C1F0 func_0032C2F0
+#define W10PMF_T1_0032C340 func_0032C3E0
+#define W10PMF_T2_0032C340 func_0032C460
+#define W10PMF_T1_0032C4C0 func_0032C560
+#define W10PMF_T2_0032C4C0 func_0032C5E0
+#define W10PMF_T1_003C0B10 func_003C0BB0
+#define W10PMF_T2_003C0B10 func_003C0C00
+#define W10PMF_T1_003C1370 func_003C1410
+#define W10PMF_T2_003C1370 func_003C1470
+#define W10PMF_T1_003C1480 func_003C1520
+#define W10PMF_T2_003C1480 func_003C15E0
+#define W10PMF_T1_003C5340 func_003C53E0
+#define W10PMF_T2_003C5340 func_003C5480
+#define W10PMF_T1_003C54D0 func_003C5570
+#define W10PMF_T2_003C54D0 func_003C5680
+#define W10PMF_T1_003C56D0 func_003C5770
+#define W10PMF_T2_003C56D0 func_003C5850
+#define W10PMF_T1_003C5890 func_003C5930
+#define W10PMF_T2_003C5890 func_003C59B0
+#define W10PMF_T1_003DAE60 func_003DAF00
+#define W10PMF_T2_003DAE60 func_003DAF20
+#define W10PMF_T1_003F1E30 func_003F1ED0
+#define W10PMF_T2_003F1E30 func_003F1F40
+#define W10PMF_T1_0040A080 func_0040A120
+#define W10PMF_T2_0040A080 func_0040A170
+#define W10PMF_T1_0040A1B0 func_0040A250
+#define W10PMF_T2_0040A1B0 func_0040A290
+#define W10PMF_T1_0040A310 func_0040A3B0
+#define W10PMF_T2_0040A310 func_0040A400
+#define W10PMF_T1_0040A440 func_0040A4E0
+#define W10PMF_T2_0040A440 func_0040A520
+#define W10PMF_T1_00413BD0 func_00413C70
+#define W10PMF_T2_00413BD0 func_00413D20
+#define W10PMF_T1_00416220 func_004162C0
+#define W10PMF_T2_00416220 func_004162E0
+#define W10PMF_T1_00416390 func_00416430
+#define W10PMF_T2_00416390 func_00416450
+#define W10PMF_T1_0042A370 func_0042A410
+#define W10PMF_T2_0042A370 func_0042A450
+#define W10PMF_T1_0042B190 func_0042B230
+#define W10PMF_T2_0042B190 func_0042B270
+#define W10PMF_T1_0042B340 func_0042B3E0
+#define W10PMF_T2_0042B340 func_0042B400
+#define W10PMF_T1_0042B430 func_0042B4D0
+#define W10PMF_T2_0042B430 func_0042B4E0
+#define W10PMF_T1_00430F60 func_00431000
+#define W10PMF_T2_00430F60 func_004310B0
+#define W10PMF_T1_0044D280 func_0044D320
+#define W10PMF_T2_0044D280 func_0044D340
+#define W10PMF_T1_0044D3F0 func_0044D490
+#define W10PMF_T2_0044D3F0 func_0044D4B0
+#define W10PMF_T1_0045F880 func_0045F7C0
+#define W10PMF_T2_0045F880 func_0045F840
+#define W10PMF_T1_00460030 func_0045FF30
+#define W10PMF_T2_00460030 func_0045FFB0
+#define W10PMF_T1_00460830 func_00460700
+#define W10PMF_T2_00460830 func_00460790
+#define W10PMF_T1_00460FF0 func_00460F10
+#define W10PMF_T2_00460FF0 func_00460F90
+#define W10PMF_T1_00485670 func_00485710
+#define W10PMF_T2_00485670 func_004857B0
+#define W10PMF_T1_00486BC0 func_00486C60
+#define W10PMF_T2_00486BC0 func_00486CD0
+#define W10PMF_T1_00488610 func_004886B0
+#define W10PMF_T2_00488610 func_004886D0
+#define W10PMF_T1_004C35D0 func_004C3670
+#define W10PMF_T2_004C35D0 func_004C36E0
+#define W10PMF_T1_004C48D0 func_004C4970
+#define W10PMF_T2_004C48D0 func_004C4AD0
+#define W10PMF_T1_004C5AC0 func_004C5B60
+#define W10PMF_T2_004C5AC0 func_004C5C70
+#define W10PMF_T1_004C5C80 func_004C5D20
+#define W10PMF_T2_004C5C80 func_004C5D60
+#define W10PMF_T1_004C5E60 func_004C5F00
+#define W10PMF_T2_004C5E60 func_004C5F60
+#define W10PMF_T1_004CFC50 func_004CFCF0
+#define W10PMF_T2_004CFC50 func_004CFE60
+#define W10PMF_T1_004D0440 func_004D04E0
+#define W10PMF_T2_004D0440 func_004D05A0
+#define W10PMF_T1_004D06A0 func_004D0740
+#define W10PMF_T2_004D06A0 func_004D07B0
+#define W10PMF_T1_004DE690 func_004DE730
+#define W10PMF_T2_004DE690 func_004DE790
+#define W10PMF_T1_004DE7E0 func_004DE880
+#define W10PMF_T2_004DE7E0 func_004DE8C0
+#define W10PMF_T1_004DF940 func_004DF9E0
+#define W10PMF_T2_004DF940 func_004DF9F0
+#define W10PMF_T1_004DFBD0 func_004DFC70
+#define W10PMF_T2_004DFBD0 func_004DFCE0
+#define W10PMF_T1_004DFD50 func_004DFDF0
+#define W10PMF_T2_004DFD50 func_004DFE40
+#define W10PMF_T1_00691C30 func_00691CD0
+#define W10PMF_T2_00691C30 func_00691CE0
+#define W10PMF_T1_00692220 func_006922C0
+#define W10PMF_T2_00692220 func_006922D0
+#define W10PMF_T1_00692370 func_00692410
+#define W10PMF_T2_00692370 func_00692420
+#define W10PMF_T1_008DD820 func_008DD8C0
+#define W10PMF_T2_008DD820 func_008DD930
+#define W10PMF_T1_00936890 func_00936930
+#define W10PMF_T2_00936890 func_00936990
+#endif
+struct W10PmfObj {
+    void W10PMF_CAT(W10PMF_T1_, @SELF@)();
+    void W10PMF_CAT(W10PMF_T2_, @SELF@)();
+};
+extern "C" void func_@SELF@(W10PmfObj* self) {
+    void (W10PmfObj::*tbl[2])() = { &W10PmfObj::W10PMF_CAT(W10PMF_T1_, @SELF@), &W10PmfObj::W10PMF_CAT(W10PMF_T2_, @SELF@) };
+    (self->*tbl[*((u8*)self + @N0@)])();
+}

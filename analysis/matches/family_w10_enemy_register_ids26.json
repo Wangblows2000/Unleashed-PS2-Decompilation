@@ -1,0 +1,58 @@
+{
+ "template": "src/templates/w10_enemy_register_ids26.cpp",
+ "template_sha256": "61497e7ee0c8bf8845dbfa4c685bbdf06e86531e52c9fa4f692756c7d2a5f97b",
+ "generated_source": "src/families/w10_enemy_register_ids26.cpp",
+ "generated_source_sha256": "bfdd08a5031434ca9ec2380e2dddbabb1efda329cea7010ccd11111966bb9c31",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/ENM_DAY.BIN@0x008FAF30",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008FAF30",
+   "size": 128,
+   "symbol": "func_008FAF30",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@7": "0x0093BDD0",
+    "D_00940CB0": "0x00940CB0",
+    "func_001F7C90": "0x001F7C90"
+   },
+   "original_bytes_sha256": "69add824dcb79b356dca57c423c2876202ee10cb8eadb0363758ca242e0597bf",
+   "compiled_function_sha256": "c1dbe552cf8dbedf95a477f1cb83f363a3a747e98691dfd55a3dc395952c8051",
+   "reasons": [
+    "R7 .data:@7 (104 bytes) content verified at 0x0093BDD0"
+   ]
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x009029D0",
+   "size": 128,
+   "symbol": "func_009029D0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@7": "0x0093BE70",
+    "D_00941EB0": "0x00941EB0",
+    "func_001F7C90": "0x001F7C90"
+   },
+   "original_bytes_sha256": "7e9fd1d127c1e9f77407f381b96a17828fa097712fe5076163bf3c08d9cab708",
+   "compiled_function_sha256": "c1dbe552cf8dbedf95a477f1cb83f363a3a747e98691dfd55a3dc395952c8051",
+   "reasons": [
+    "R7 .data:@7 (104 bytes) content verified at 0x0093BE70"
+   ]
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

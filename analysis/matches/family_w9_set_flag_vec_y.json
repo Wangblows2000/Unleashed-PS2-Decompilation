@@ -1,0 +1,72 @@
+{
+ "template": "src/templates/w9_set_flag_vec_y.cpp",
+ "template_sha256": "99af1acbda0e61eda4ca477e3d49358b6ef3fb41f5da2e4adb6ea97885b44557",
+ "generated_source": "src/families/w9_set_flag_vec_y.cpp",
+ "generated_source_sha256": "560b847b98a36840a16f03641e1c7c5749005d861c473075cf7f172d57f955a4",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/ENM_NIGH.BIN@0x008E01E0",
+ "members_in_group": 3,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x008E01E0",
+   "size": 120,
+   "symbol": "func_008E01E0",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_007A7090": "0x007A7090",
+    "__vt__10C_00866548": "0x00866548",
+    "func_008D0250": "0x008D0250"
+   },
+   "original_bytes_sha256": "aaf4f474e2e7084db1d6980f9cd4c09d85da7777faa8ea100157be708072b51f",
+   "compiled_function_sha256": "eae93e515d41cefd4333fb437cea3c8ae38232498197b9e5e5dd80ae2a333b0b",
+   "reasons": []
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x00922870",
+   "size": 120,
+   "symbol": "func_00922870",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_007A7090": "0x007A7090",
+    "__vt__10C_00866548": "0x00866548",
+    "func_008D0250": "0x008D0250"
+   },
+   "original_bytes_sha256": "ca3d08ea9b69460e48feeb82de44e9a4dbad930499cfddc78a29d49d700a86ff",
+   "compiled_function_sha256": "9474a7f94d8a156b9e6901aa645a0a800e510b97abaf040d57c8441c004e4e66",
+   "reasons": []
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x00942760",
+   "size": 120,
+   "symbol": "func_00942760",
+   "instance": 2,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_007A7090": "0x007A7090",
+    "__vt__10C_00866548": "0x00866548",
+    "func_008D0250": "0x008D0250"
+   },
+   "original_bytes_sha256": "d23cebfd2f8bb33d53a093b73a8a5759300e04625cdf174f15d4f3625d85facb",
+   "compiled_function_sha256": "b9b12d83ddaeef6761e01d67b7efd2e87a7488337bb6a6e9329b7903d32ff84a",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

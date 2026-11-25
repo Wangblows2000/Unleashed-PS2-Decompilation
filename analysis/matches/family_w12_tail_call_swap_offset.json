@@ -1,0 +1,66 @@
+{
+ "template": "src/templates/w12_tail_call_swap_offset.cpp",
+ "template_sha256": "2d419adcf1a4d1c68fcdcaea96b0dd1da3cbc2a3d2ef65c7b9faa32d628103f8",
+ "generated_source": "src/families/w12_tail_call_swap_offset.cpp",
+ "generated_source_sha256": "7f9c7e002fdbbfbb0d626c81611400f21d66151c95d8d9943754f3344c473273",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x001EDF90",
+ "members_in_group": 3,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001EDF90",
+   "size": 16,
+   "symbol": "func_001EDF90",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_001FA490": "0x001FA490"
+   },
+   "original_bytes_sha256": "702fe024d23c33afc9f1d8902f9c02c0c087f52c9ce2cca60b06ed7a1317bc8d",
+   "compiled_function_sha256": "bd9146df972c16b348bf258a1b3e0680af4bbba08c95de1010d687578cda93a5",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001EF3D0",
+   "size": 16,
+   "symbol": "func_001EF3D0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_005182E0": "0x005182E0"
+   },
+   "original_bytes_sha256": "c4264be4af54970bbed42af5d16b735490a997686ac9581357c6d6b6fc075f17",
+   "compiled_function_sha256": "f93d28bb0a4908d315784d22067d2d84f71788d58ce90e38594c2ab676ba8d48",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001F7560",
+   "size": 16,
+   "symbol": "func_001F7560",
+   "instance": 2,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_001FA490": "0x001FA490"
+   },
+   "original_bytes_sha256": "79edb6d2cdbcccb70a12d8706be647f95a403f34fd5bf875a635a8014ddfd238",
+   "compiled_function_sha256": "804e6550e4ac3cd5a7dcf51e75c5ba2737a0d92ecf38d0c8906989d17f95b9a1",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

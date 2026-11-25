@@ -5,8 +5,8 @@ SDK ee-gcc run: 0x00658828-0x0068E218; CRI ee-gcc run: 0x006969C0-0x006FD7E8; Ha
 | category | confidence | functions |
 |---|---|---|
 | CRI | STRONG HYPOTHESIS | 3095 |
-| GAME | STRONG HYPOTHESIS | 12430 |
-| GAME | TENTATIVE | 12078 |
+| GAME | STRONG HYPOTHESIS | 13918 |
+| GAME | TENTATIVE | 10590 |
 | HAVOK | STRONG HYPOTHESIS | 31 |
 | HAVOK | TENTATIVE | 2826 |
 | SDK | STRONG HYPOTHESIS | 794 |
@@ -16,9 +16,9 @@ SDK ee-gcc run: 0x00658828-0x0068E218; CRI ee-gcc run: 0x006969C0-0x006FD7E8; Ha
 
 | category | functions | bytes | matched |
 |---|---|---|---|
-| CRI | 3095 | 382076 | 0 |
-| GAME | 24508 | 6041254 | 3949 |
-| HAVOK | 2857 | 1127807 | 0 |
-| SDK | 803 | 208436 | 0 |
-| STATIC_INIT | 102 | 10436 | 0 |
+| CRI | 3095 | 382076 | 150 |
+| GAME | 24508 | 6041254 | 11661 |
+| HAVOK | 2857 | 1127807 | 288 |
+| SDK | 803 | 208436 | 10 |
+| STATIC_INIT | 102 | 10436 | 76 |
 | UNKNOWN | 111 | 15204 | 1 |

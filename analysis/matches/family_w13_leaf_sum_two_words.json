@@ -1,0 +1,32 @@
+{
+ "template": "src/templates/w13_leaf_sum_two_words.cpp",
+ "template_sha256": "25444a6f473e29edddd2e1c72f1fc6eb20d87d9f948a6537928b8c2fc529ee03",
+ "generated_source": "src/families/w13_leaf_sum_two_words.cpp",
+ "generated_source_sha256": "5585b08b556b9cb8a5329487716f48ac62980965bb508b0fa5442f5a1b1cf58c",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x002B8280",
+ "members_in_group": 1,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002B8280",
+   "size": 16,
+   "symbol": "func_002B8280",
+   "instance": 0,
+   "category": "EXACT",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {},
+   "original_bytes_sha256": "77ec0f9d0955a79060501c32ddfd48143b0cd8d0024ad74174b5bbda1efe1e32",
+   "compiled_function_sha256": "77ec0f9d0955a79060501c32ddfd48143b0cd8d0024ad74174b5bbda1efe1e32",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

@@ -1,0 +1,69 @@
+{
+ "template": "src/templates/w9_node_child_vcall_xform.cpp",
+ "template_sha256": "6735e02f58f72871285e6d15e3b8230e49eb6e96e8add6c05c047f834d5c652d",
+ "generated_source": "src/families/w9_node_child_vcall_xform.cpp",
+ "generated_source_sha256": "aad08f4b2892dd145878b84e9fd22243523485a62cabcc532c60b5eed1880e65",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/ENM_NIGH.BIN@0x0093F3D0",
+ "members_in_group": 3,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00473F10",
+   "size": 116,
+   "symbol": "func_00473F10",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_000DA520": "0x000DA520",
+    "func_000FDA10": "0x000FDA10"
+   },
+   "original_bytes_sha256": "e2b6ef123a4b9560152149242e2b862d6c0100e5b52dfe19fed8eb5301cc5ec3",
+   "compiled_function_sha256": "e14773107e76149de2af7adbebdfdcf710666c87014477e66ea2380f03b822cf",
+   "reasons": []
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008CF2F0",
+   "size": 116,
+   "symbol": "func_008CF2F0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_000DA520": "0x000DA520",
+    "func_000FDA10": "0x000FDA10"
+   },
+   "original_bytes_sha256": "baf07179abcecbe8486536ceee18f2586bc125b883b06447d09de4b62a56c5d3",
+   "compiled_function_sha256": "b8142fca76f9b3df210f369b70a9ddbe68e67fcc58a3fd0d66410029d6d004bf",
+   "reasons": []
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x0093F3D0",
+   "size": 116,
+   "symbol": "func_0093F3D0",
+   "instance": 2,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_000DA520": "0x000DA520",
+    "func_000FDA10": "0x000FDA10"
+   },
+   "original_bytes_sha256": "baf07179abcecbe8486536ceee18f2586bc125b883b06447d09de4b62a56c5d3",
+   "compiled_function_sha256": "b8142fca76f9b3df210f369b70a9ddbe68e67fcc58a3fd0d66410029d6d004bf",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

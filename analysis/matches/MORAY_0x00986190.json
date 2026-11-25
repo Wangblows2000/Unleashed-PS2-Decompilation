@@ -1,0 +1,29 @@
+{
+  "function": "0x00986190",
+  "module": "PS2ROOT/BIN/MORAY.BIN",
+  "size": 44,
+  "symbol": "func_00986190",
+  "category": "EXACT",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 11,
+  "words_total": 11,
+  "reasons": [],
+  "symbols": {},
+  "relocations": [],
+  "word_diffs": [],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/MORAY.BIN",
+    "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
+    "original_bytes_sha256": "4688c86061d647b416c0a522007050d2788503a34f55885769af62633181341d",
+    "source": "src/overlays/MORAY/func_00986190.cpp",
+    "source_sha256": "e8c864c95ab10bcb7445ad25ab8691594060bd69938a5da7aa3d80bb220600e0",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "f381f8891a7253518cb23a27bfd6bbc47247989dcbaa023a4d8ec80f6eaf69e7",
+    "compiled_function_sha256": "4688c86061d647b416c0a522007050d2788503a34f55885769af62633181341d"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-25"
+}

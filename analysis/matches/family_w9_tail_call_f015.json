@@ -1,0 +1,76 @@
+{
+ "template": "src/templates/w9_tail_call_f015.cpp",
+ "template_sha256": "e27ec3a49888638d93f5b9f877f44c3911666d57550493d4dbcb3493e73dd299",
+ "generated_source": "src/families/w9_tail_call_f015.cpp",
+ "generated_source_sha256": "fbf851f73aa7e38df39c8f94b96e6d7d33ca94ea7c5e12a5d5560627c5abaf51",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/ENM_NIGH.BIN@0x00942520",
+ "members_in_group": 3,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00218430",
+   "size": 8,
+   "symbol": "func_00218430",
+   "instance": 0,
+   "category": "MISMATCH",
+   "symbols_verified": true,
+   "counts_as_match": false,
+   "symbols": {
+    "@6": "0x008709B0",
+    "func_00218440": "0x00218440"
+   },
+   "original_bytes_sha256": "4fbe4d3a543724cd6b3d7daa33a5360eea5609e0f9afcc1bb08cc856a429358f",
+   "compiled_function_sha256": "a49003186f4eb82685b1ee8f3d0a580c19ea5e285f85b3a11cbc9aa72a2f08e0",
+   "reasons": [
+    "R7 failed: .lit4:@6+0x0: content differs (original 0000803f, compiled 9a99193e)",
+    "wrong symbol address: @6: .lit4:@6+0x0: content differs (original 0000803f, compiled 9a99193e)"
+   ]
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008D1320",
+   "size": 8,
+   "symbol": "func_008D1320",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@6": "0x008707D0",
+    "func_008D1230": "0x008D1230"
+   },
+   "original_bytes_sha256": "d8d393c3b0eef5fb5ac32a0074859f32bc93bc2a7e8cfb079224e8306cf1a194",
+   "compiled_function_sha256": "a49003186f4eb82685b1ee8f3d0a580c19ea5e285f85b3a11cbc9aa72a2f08e0",
+   "reasons": [
+    "R7 .lit4:@6 (4 bytes) content verified at 0x008707D0"
+   ]
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+   "function": "0x00942520",
+   "size": 8,
+   "symbol": "func_00942520",
+   "instance": 2,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@6": "0x00870730",
+    "func_00942430": "0x00942430"
+   },
+   "original_bytes_sha256": "e90a2722f900a3ede2214672a89a4bc15e89be1a053671abcddeb6dfd134f2fd",
+   "compiled_function_sha256": "a49003186f4eb82685b1ee8f3d0a580c19ea5e285f85b3a11cbc9aa72a2f08e0",
+   "reasons": [
+    "R7 .lit4:@6 (4 bytes) content verified at 0x00870730"
+   ]
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

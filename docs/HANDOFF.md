@@ -1,7 +1,7 @@
 # HANDOFF — authoritative session-to-session record
 
-Last updated: 2026-11-25, session 4 (25 % milestone reached: 36.9 % of in-scope functions). Next session: say
-`Continue` and start at §17 task 1.
+Last updated: 2026-11-25, end of session 5 (stopped at **47.69 %** of in-scope functions when usage ran out;
+target was 50 % = 12,305). Next session: say `Continue` and start at §17 task 1 — 568 matches to 50 %.
 
 ## Confidence labels
 CONFIRMED (direct evidence / reproducible test) · STRONG HYPOTHESIS (several independent observations) ·
@@ -46,6 +46,8 @@ Branch `main` (pushed). Key paths:
   placeholders; static initialisers (X20: `__register_global_object`, `CO_` classes, R7 for `.bss` locals);
   Havok initialisers built with MW 3.0 b52; six parallel workers (X21). **9,494 verified matches; in-scope
   9,077 / 24,610 = 36.88 %** (target was 6,208 of the then 24,829). Every evidence file re-verified locally.
+- Session 5 (50 % push, interrupted): seven workers (X22). **12,186 verified matches; in-scope 11,737 / 24,610 =
+  47.69 %** (bytes 19.10 %). All 11,782 family instances and 453 singles re-verified before the final commit.
 
 ## 4. Work in session 2 (commits `df98697` … HEAD)
 1. Matcher v1: relocation normalisation (R_MIPS_26, HI16/LO16, GPREL16, R_MIPS_32), symbol verification by
@@ -91,16 +93,16 @@ Ghidra drops some stores it considers dead (e.g. inline temporary destructors) �
 ## 11. Verified results
 | Kind (config/match_kinds.json) | Matched |
 |---|---|
-| compiler-boilerplate (destructors, delete-member, static initialisers) | 4,277 |
-| unknown (generic leaf families: empty, getters/setters, forwarders; `0x006FF170`) | 1,663 |
-| gameplay (hand-written main + overlays, overlay families) | 1,249 |
-| engine (ptmf delegates, masked engine families) | 1,180 |
-| library-template (boost::function / shared_ptr, MSL containers) | 1,125 |
-| **Total** | **9,494** (EXACT 2,334, NORMALIZED 7,160; hand 218, family 9,276) |
-In-scope denominator = GAME + STATIC_INIT = 24,610 functions (classifier rules C5b/C7 moved 219 functions to
-HAVOK this session); **matched 9,077 (36.88 %)**, bytes 12.68 %; unmatched in-scope 15,533. Excluded scope:
-CRI 3,095 (134 matched, all generic leaf code), HAVOK 2,857 (278), SDK 803 (4); unclassified 111.
-Byte coverage is low because matches are mostly short functions. Details: `analysis/reports/progress.md`.
+| compiler-boilerplate (destructors, delete-member, static initialisers) | 4,521 |
+| unknown (generic leaf families, w12/w13 families of unclear owner) | 2,770 |
+| gameplay (hand-written main + overlays, overlay families) | 2,460 |
+| library-template (boost::function / shared_ptr, MSL containers) | 1,255 |
+| engine | 1,180 |
+| **Total** | **12,186** (EXACT 2,799, NORMALIZED 9,387) |
+In-scope denominator = GAME + STATIC_INIT = 24,610 (unchanged in session 5); **matched 11,737 (47.69 %)**, bytes
+19.10 %; unmatched in-scope 12,873. Excluded scope: CRI 3,095, HAVOK 2,857, SDK 803 (448 matches there, all
+generic leaf code or Havok initialisers); unclassified 111. Details: `analysis/reports/progress.md`; README has
+the headline figure (update it with progress.md).
 
 ## 12. Compiler findings (`docs/COMPILER_FORENSICS.md`)
 - CONFIRMED: Metrowerks toolchain (`.comment`, MWo3).
@@ -127,14 +129,20 @@ v1 single-function and family matching are working and tested. Relocation rules 
 `__ptmf_scall`, `__register_global_object` in `config/symbols.txt`. Rule R7 also covers compiler-local `.bss`. objdiff not integrated (needs per-object builds; see §17 task 4).
 
 ## 14. Experiments
-X1–X21 in `docs/EXPERIMENT_LOG.md`.
+X1–X22 in `docs/EXPERIMENT_LOG.md`.
 
 ## 15. Known problems / blockers
 - Ghidra source build: SBOM step fails (worked around in the script); EER zip lacks `r5900.sla` (script compiles it).
 - Overlay function boundaries are auto-analysis results (TENTATIVE). Overlay word6/word7 meaning UNKNOWN.
 - Havok lower boundary (`0x004F68D0`–`0x0053CEA0`) UNKNOWN; MW runtime routines (e.g. `__ptmf_scall`) sit inside
   the "Havok" range, so that range is MW-compiled library code, not purely Havok.
-- 113 functions UNKNOWN category; the MW block `0x006FD7E8–0x006FF1E3` (contains `0x006FF170`) is unidentified.
+- Inventory boundary errors found by workers (not fixed): `0x000EA000` and `0x000F1C20` start with a thunk
+  (`j func; li a1,±1`) + padding before the real destructor (`0x000EA010`, `0x000F1C30`); GAIA_1ST `0x009859C0`
+  is listed as 88 bytes but contains a jump-table switch reaching far beyond.
+- Scope note (not assessed): IOP side has 10 IRX modules + `IOPRP310.IMG`; `SNDFI.IRX` and `SDRDRV.IRX` are not
+  standard Sony names and may be game-specific IOP sound drivers (R3000, separate CPU; outside the inventory).
+  No other EE code modules found beyond the main ELF and the 11 MWo3 overlays.
+- 111 functions UNKNOWN category; the MW block `0x006FD7E8–0x006FF1E3` (contains `0x006FF170`) is unidentified.
 - The auto-mode classifier blocked running third-party scripts/binaries early in session 1; the user then
   approved running wibo/mwccps2 and old/unlicensed tools. Third-party Python (decomp-compat-kit) was not
   re-attempted; its useful logic was re-implemented and checked against our data.
@@ -145,18 +153,29 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
 
-## 17. Next tasks (ranked) — session 4 view
-1. **Next coverage milestone** with the same worker split (all tooling in place): remaining destructors
-   (~1,000; bucket by shape, `--scan`), shared_ptr assign/reset variants that inline `sp_counted_base::release()`
-   (~1,100 functions, partly destructors), overlays (ENM_NIGH ~1,450, ENM_DAY ~1,100 unmatched), main gameplay.
-2. Large unmatched groups: `0x000D3C60` (131 × 344, Lua-binding glue), `0x000F9970` (11, MSL list erase of
-   shared_ptr), map recursive-erase behind `0x000FC2A0` (27 sizes), `0x0015E440` (4, bind function0 assign).
-3. Inventory gaps: ~137 `sp_counted_impl_p<T>::get_deleter` stubs and invoker `0x000F74E0` (+ overlay copies) are
-   missing from the Ghidra export — create functions, re-export, rebuild inventory.
-4. Remaining static initialisers (102 in scope; 26 unmatched) and Havok b52 follow-up (does b52 fit other
-   Havok code?).
-5. Byte coverage: prefer larger gameplay functions now that leaf code is mostly done.
-6. splat + mwldps2 rebuild, objdiff (unchanged).
+## 17. Next tasks (ranked) — session 5 view
+Immediate goal: 50 % = 12,305 in-scope matches (568 more). Same worker split works; each worker finished its
+first pass in ~25 min, so give follow-up targets rather than broad domains. Use new family names for follow-ups
+(re-recording a name with `--scan` drops earlier members, X22).
+1. **Destructors using the new runtime symbols** (`__destroy_arr`, `__destroy_new_array`, `__dla__FPv`): ~80
+   functions; start with template idea `w7_dt_nv_body_call_memarr` (0x000E16E0, 0x001F77C0). ~415 unmatched
+   destructors remain, mostly singletons (343 main, 72 overlays).
+2. **Pointer-to-member table group `0x008DC620`** (59 × 148 bytes, ENM_DAY/ENM_NIGH + main): local
+   `void (C::*tbl[2])()` copied from .rodata (16-byte entry stride) then `__ptmf_scall`; now verifiable (X22 tool
+   change). Declare targets as members `void func_XXXXXXXX();`.
+3. **MSL tree recursive erase** groups (~60 functions; X22 open item) — find what limits recursive inlining to
+   2 levels (try `#pragma inline_depth`, `inline_max_size`, explicit 2-level unrolling).
+4. Overlays: ENM_NIGH and ENM_DAY remaining singletons (owner/state API: `func_00164070` owner getter, vptr at
+   +0x1C, vslot 26; `func_008CF260` name assign; `func_001F7C90`/`func_000FDA10` param-node lookups); boss
+   overlay near-misses listed by w11 (LANCER 0x009922A0, 0x00989BA0, 0x009877C0, 0x00987820; BEETLE
+   0x00992290; DRAGOON 0x0098CB50; GAIA_2ND 0x009859C0, 0x00985C50).
+5. shared_ptr users (~800 left, mostly ≥240-byte singletons of the `func_00163F10/001620C0(this, CO(arg), 0.0f)`
+   state-change style); near-misses 0x002DF720, 0x0010BEE0.
+6. Main gameplay/engine singletons 40–400 bytes in both halves of the main ELF (`0x000D3C60`, 131 × 344 Lua
+   glue, is done: `family_w12_lua_dispatch`).
+   Note: `build_inventory.py` needs the export path argument (`analysis/exports/functions_with_overlays.tsv`);
+   without it it exits with an error and leaves statuses stale (happened in session 4 when output was discarded).
+7. Fix the inventory boundary errors in §15; splat + mwldps2 rebuild, objdiff (unchanged).
 
 ## 17b. Previous next-task list (session 2, kept for reference)
 1. **General destructor synthesiser** (~1,600 unmatched destructors, 30+ shapes): read each destructor

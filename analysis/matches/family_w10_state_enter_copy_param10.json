@@ -1,0 +1,60 @@
+{
+ "template": "src/templates/w10_state_enter_copy_param10.cpp",
+ "template_sha256": "ea3e9ce4050d9fd95ecd8f36c18343c0e55bcff01a9a206d56c954734e94ab6a",
+ "generated_source": "src/families/w10_state_enter_copy_param10.cpp",
+ "generated_source_sha256": "925d9d8223bd34c495b5535604564e63362640d3af69e7ab3bef906b7776e1e5",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/ENM_DAY.BIN@0x00903900",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x00903900",
+   "size": 140,
+   "symbol": "func_00903900",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@19": "0x0087082C",
+    "__vt__10C_008621F8": "0x008621F8",
+    "func_00164070": "0x00164070",
+    "func_008CF260": "0x008CF260"
+   },
+   "original_bytes_sha256": "42eb198bcdf3e069a9c211cb2e49c08b10e6ece6380426dba3e4edc9514fcc36",
+   "compiled_function_sha256": "be53227ee8e6940c1e79bc7cfbb961770dbc4aa738048fd58b9a88c001d05eca",
+   "reasons": [
+    "R7 .lit4:@19 (4 bytes) content verified at 0x0087082C"
+   ]
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x00908C40",
+   "size": 140,
+   "symbol": "func_00908C40",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@19": "0x0087082C",
+    "__vt__10C_008621F8": "0x008621F8",
+    "func_00164070": "0x00164070",
+    "func_008CF260": "0x008CF260"
+   },
+   "original_bytes_sha256": "370d7df76e224a53af916ac784ea47f04e0657b0dfc0b52e3483c88254d8da8f",
+   "compiled_function_sha256": "0ac02d09ead4ca5f2687876338c60cda6c533fda044a419830f3ae6b68abed63",
+   "reasons": [
+    "R7 .lit4:@19 (4 bytes) content verified at 0x0087082C"
+   ]
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

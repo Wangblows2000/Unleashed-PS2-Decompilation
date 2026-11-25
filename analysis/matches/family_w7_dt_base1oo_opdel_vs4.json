@@ -1,0 +1,198 @@
+{
+ "template": "src/templates/w7_dt_base1oo_opdel_vs4.cpp",
+ "template_sha256": "c0dac3db46f6292c879520f021e01deab171949a97ab5f762f2a1a4ff9990550",
+ "generated_source": "src/families/w7_dt_base1oo_opdel_vs4.cpp",
+ "generated_source_sha256": "28cd2c3fc94ec2c755bac08de434e966dcb4139f484d2870338410b3138ff7c5",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x000D18D0",
+ "members_in_group": 10,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000D18D0",
+   "size": 116,
+   "symbol": "__dt__10C_0084A130Fv",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dt__11CD_00286430Fv": "0x00286430",
+    "__vt__10C_0084A130": "0x0084A130",
+    "func_0028DEE0": "0x0028DEE0"
+   },
+   "original_bytes_sha256": "58948934303373de4046a24f0a7026f1850179a581b64e7782cb6e5078d56089",
+   "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x000D2360",
+   "size": 116,
+   "symbol": "__dt__10C_0084A120Fv",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dt__11CD_00286430Fv": "0x00286430",
+    "__vt__10C_0084A120": "0x0084A120",
+    "func_0028DEE0": "0x0028DEE0"
+   },
+   "original_bytes_sha256": "264fdfe7a94ad98549a567094c484ec7225f8f4b6257e1bb57b4347c45784019",
+   "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00216F50",
+   "size": 116,
+   "symbol": "__dt__10C_008503A0Fv",
+   "instance": 2,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dt__11CD_00286430Fv": "0x00286430",
+    "__vt__10C_008503A0": "0x008503A0",
+    "func_0028DEE0": "0x0028DEE0"
+   },
+   "original_bytes_sha256": "a1a87c131ec0d96c5f646c9106153a7e68164a08bace17ea4d61fb13ad1285b5",
+   "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002170C0",
+   "size": 116,
+   "symbol": "__dt__10C_00850390Fv",
+   "instance": 3,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dt__11CD_00286430Fv": "0x00286430",
+    "__vt__10C_00850390": "0x00850390",
+    "func_0028DEE0": "0x0028DEE0"
+   },
+   "original_bytes_sha256": "4ccb27225d43b847a5a7076be65d167f78395fba741a3f31503293108f76dd70",
+   "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00217830",
+   "size": 116,
+   "symbol": "__dt__10C_00850380Fv",
+   "instance": 4,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dt__11CD_00286430Fv": "0x00286430",
+    "__vt__10C_00850380": "0x00850380",
+    "func_0028DEE0": "0x0028DEE0"
+   },
+   "original_bytes_sha256": "436f27c9379f5967b737a8731b4202d8a25fc607a870ccc0dd51c81c02ce6896",
+   "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00219AC0",
+   "size": 116,
+   "symbol": "__dt__10C_00850370Fv",
+   "instance": 5,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dt__11CD_00286430Fv": "0x00286430",
+    "__vt__10C_00850370": "0x00850370",
+    "func_0028DEE0": "0x0028DEE0"
+   },
+   "original_bytes_sha256": "022deef391b0607e394e15e069b6886371145bb548a09adbcfc0d82e6e31b97b",
+   "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00219B40",
+   "size": 116,
+   "symbol": "__dt__10C_00851FE0Fv",
+   "instance": 6,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dt__11CD_00288C80Fv": "0x00288C80",
+    "__vt__10C_00851FE0": "0x00851FE0",
+    "func_0028DEE0": "0x0028DEE0"
+   },
+   "original_bytes_sha256": "f0a8d6359ebf8c400afc08dfc6c31ba242d45cc2a590b2e779003d25b9f98f15",
+   "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00222370",
+   "size": 116,
+   "symbol": "__dt__10C_00850400Fv",
+   "instance": 7,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dt__11CD_00286430Fv": "0x00286430",
+    "__vt__10C_00850400": "0x00850400",
+    "func_0028DEE0": "0x0028DEE0"
+   },
+   "original_bytes_sha256": "cef76196e521c8c2578d74ebad0b8dd68de8dd0c6cbc1c1cc71fa399d94091ea",
+   "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00280820",
+   "size": 116,
+   "symbol": "__dt__10C_00851EA0Fv",
+   "instance": 8,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dt__11CD_00286430Fv": "0x00286430",
+    "__vt__10C_00851EA0": "0x00851EA0",
+    "func_0028DEE0": "0x0028DEE0"
+   },
+   "original_bytes_sha256": "8b940fa3024da033c4adb342d7560c39b726db72f0e6cd772f3bf5c9687c282b",
+   "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00283920",
+   "size": 116,
+   "symbol": "__dt__10C_00851F70Fv",
+   "instance": 9,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__dt__11CD_00286430Fv": "0x00286430",
+    "__vt__10C_00851F70": "0x00851F70",
+    "func_0028DEE0": "0x0028DEE0"
+   },
+   "original_bytes_sha256": "2d058db5562b5285e14cb699d39b7418e8bc81d2c3dc65b47f5275d10388a96c",
+   "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-25",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}
