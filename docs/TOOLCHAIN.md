@@ -14,7 +14,7 @@ Status as of 2026-11-25. "Installed" means present in the cloud workspace used f
 | rabbitizer | 1.16.2 (pip) | R5900-aware disassembly in scripts | installed | used for census + sanity checks |
 | spimdisasm | 1.42.4 (pip) | Disassembly backend for splat | installed | future splat use |
 | wibo | 1.0.1 (`decompals/wibo` release `wibo-x86_64`) | Run Win32 MW tools on Linux | installed at `tools/local/wibo` | used by memory-of-alessa; no Wine needed |
-| Metrowerks `mwccps2`/`mwldps2` | all 22 `mwcps2-*` archives listed in `decompme/compilers` `values.yaml` | Compiler forensics + future matching | installed at `tools/local/mwcps2/` (git-ignored) | build not yet pinned; 3.0.x family favoured (COMPILER_FORENSICS X1) |
+| Metrowerks `mwccps2`/`mwldps2` | all 22 `mwcps2-*` archives listed in `decompme/compilers` `values.yaml` | Matching | installed at `tools/local/mwcps2/` (git-ignored) | project default `mwcps2-3.0.1b210-060308 -O4,s` (COMPILER_FORENSICS) |
 | Python | 3.13 | scripts | present | |
 
 ### Deferred (have a purpose, not yet needed)
@@ -47,3 +47,12 @@ for 12.2, then install EER via *File → Install Extensions*.
   `releases/latest` HTML page are not. decomp.me itself is not reachable (Cloudflare 403).
 
 Fetch compilers + wibo again with `tools/scripts/fetch_mw_compilers.sh`.
+
+## Reproducibility (tested 2026-11-25, session 2)
+In a fresh clone (`git clone` of the repo into `/tmp/fresh`, empty `tools/local/`):
+- `tools/scripts/fetch_mw_compilers.sh` → exit 0; wibo + 22 mwcps2 builds + `ps2_compilers` bundle (~30 s).
+- `tools/scripts/setup_ghidra.sh` → exit 0 (~35 min on 2 cores): conda-forge JDK 25 + Gradle 9.3.1, Ghidra
+  `Ghidra_12.2_build` from source (865 Gradle tasks; SBOM failure handled; natives copied), EER `4c787f8`
+  built and installed, `r5900.sla` compiled. Smoke test (headless import of `SLUS_218.46` with
+  `r5900:LE:32:default` + `DecompileFunctions.java 0x006ff170`): see EXPERIMENT_LOG X13.
+- Remaining manual steps: supply `orig/` (README); `pip install rabbitizer` for diagnostics/show_asm.

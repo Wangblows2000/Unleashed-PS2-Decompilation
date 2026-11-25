@@ -57,7 +57,8 @@ JDK 25.0.5.1 + Gradle 9.3.1 (`/home/claude/tools/`), Ghidra 12.2 source build + 
 `/home/claude/nationalsecurityagency/ghidra/build/dist/ghidra_12.2_DEV`), wibo 1.0.1 + 22 mwcps2 builds
 (`tools/local/`), pip: rabbitizer 1.16.2, spimdisasm 1.42.4, zstandard.
 Fresh sandbox: `tools/scripts/fetch_mw_compilers.sh` (verified in a fresh clone) and
-`tools/scripts/setup_ghidra.sh` (test status: `docs/TOOLCHAIN.md` §Reproducibility). Then re-import (§18).
+`tools/scripts/setup_ghidra.sh` (both verified end-to-end in a fresh clone, see `docs/TOOLCHAIN.md`
+§Reproducibility; Ghidra build ≈ 35 min). Then re-import (§18).
 
 ## 8. Tool configuration
 `JAVA_HOME=<jdk25>/lib/jvm`, `GHIDRA_HEADLESS_MAXMEM=5G`. Ghidra project `ghidra_projects/SonicUnleashedPS2`,
@@ -133,8 +134,12 @@ TENTATIVE: class interpretations beyond destructors; source parameter order wher
    `analysis/reports/duplicates.tsv`.
 4. **Executable reconstruction**: splat config (R5900, MW) for the main ELF + MWo3 overlays; a byte-identical
    rebuild from asm with `mwldps2` (model: dreamingmoths/memory-of-alessa); then objdiff for progress.
-5. **Static initialisers** (`0x0083A0E0+`, ~323): match them and use their order to recover translation-unit
-   boundaries / link order.
+5. **Static initialisers** (`0x0083A0E0+`, ~323): e.g. 62 × 68-byte functions construct a global object with
+   two empty by-reference default arguments (std::map/set-like ctor at e.g. `0x000FC6E0`) and register its
+   destructor (`0x000FC700`) through `0x00539F80` (MW global-destructor registration) with a compiler-generated
+   record. Those records are anonymous TU-local symbols: define and document a verification rule for
+   compiler-local symbols (e.g. consistency + placement next to the object) before counting them. Their order
+   gives translation-unit link order.
 
 ## 18. Reproduce key results
 ```sh

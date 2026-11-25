@@ -119,3 +119,11 @@
 - Hand templates for two further shapes: trivial non-virtual destructor (39/39), non-virtual destructor with an
   inline intermediate and out-of-line base (12/12).
 - About 1,600 destructor-like functions (short flags + operator delete) remain in 30+ shapes → next task.
+
+## 2026-11-25 — X13: Fresh-workspace setup test
+- Objective: prove the setup scripts work without the session's hand-built state.
+- Method: `git clone` into `/tmp/fresh`; `tools/scripts/fetch_mw_compilers.sh`; `tools/scripts/setup_ghidra.sh`;
+  headless import of `SLUS_218.46` (`r5900:LE:32:default`, full analysis) + `DecompileFunctions.java 0x006ff170`.
+- Results: fetch exit 0; setup exit 0 (865 Gradle tasks, SBOM failure handled, `r5900.sla` compiled);
+  smoke test exit 0; `func_006FF170.c` body identical to the committed session-1 output.
+- Conclusion: toolchain reproducible from the repository (CONFIRMED in this sandbox type).

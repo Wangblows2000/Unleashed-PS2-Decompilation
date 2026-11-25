@@ -66,3 +66,10 @@ tools/scripts/setup_ghidra.sh                            # Ghidra 12.2 + EER (or
 tools/scripts/fetch_mw_compilers.sh                      # wibo + mwcps2 builds
 python3 tools/scripts/match_function.py src/unsorted/func_006FF170.c 0x006FF170 32 --flags=-O4,p
 ```
+
+## 6. Later notes (session 2)
+- `0x006FF170` lies in the small Metrowerks block `0x006FD7E8–0x006FF1E3` after the CRI libraries, whose owner
+  is UNKNOWN (`docs/EXECUTABLE_LAYOUT.md`). It is still a verified match (EXACT, re-recorded with
+  `mwcps2-3.0.1b210-060308 -O4,s`), and it remains a regression test.
+- `0x002392E0` and `0x00206EC0` were matched in session 2; `0x00206EC0` needed the EABI register analysis
+  (Ghidra's parameter order and its dropped temporary-destructor store were both wrong).
