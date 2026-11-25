@@ -49,6 +49,24 @@ DUPS = REPO / "analysis" / "reports" / "duplicates.tsv"
 PH_RE = re.compile(r"PH(\d\d)ZZZZ")   # dummy tokens are 8 chars, like an address
 
 
+def inventory_size(module: str, addr: int) -> int:
+    with (REPO / "analysis" / "functions" / "inventory.tsv").open() as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            if r["module"] == module and int(r["address"], 16) == addr:
+                return int(r["size"])
+    raise SystemExit(f"{module}@0x{addr:08X} is not in the inventory")
+
+
+def members_from_file(path: Path) -> list[tuple[str, int, int]]:
+    """Lines: module<TAB>0xADDR (size taken from the inventory)."""
+    out = []
+    for line in path.read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            mod, a = line.split("\t")[:2]
+            out.append((mod, int(a, 16), inventory_size(mod, int(a, 16))))
+    return out
+
+
 def family_of(module: str, addr: int) -> list[tuple[str, int, int]]:
     key = f"{module}@0x{addr:08X}"
     with DUPS.open() as f:
@@ -59,7 +77,7 @@ def family_of(module: str, addr: int) -> list[tuple[str, int, int]]:
                     mod, a = m.split("@")
                     out.append((mod, int(a, 16), int(r["size"])))
                 return out
-    return [(module, addr, 0)]
+    return [(module, addr, inventory_size(module, addr))]
 
 
 def render(tpl: str, self_addr: str, values: dict[int, str]) -> str:
@@ -85,11 +103,13 @@ def main() -> int:
     ap.add_argument("--record", action="store_true")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--separate", action="store_true", help="one translation unit per instance")
+    ap.add_argument("--members", type=Path, help="explicit member list (module<TAB>0xADDR per line) "
+                    "instead of the masked-duplicate group of ADDR")
     a = ap.parse_args()
     tpl = a.template.read_text()
     sym_tpl = symbol_line(tpl)
     nph = len(set(re.findall(r"@A(\d)@", tpl)))
-    members = family_of(a.module, int(a.addr, 0))
+    members = members_from_file(a.members) if a.members else family_of(a.module, int(a.addr, 0))
     if a.limit:
         members = members[: a.limit]
     print(f"family of {a.module}@{a.addr}: {len(members)} members, {nph} placeholders")
@@ -110,7 +130,7 @@ def main() -> int:
         # 3. resolve each member
         cands, skipped = [], []
         for mod, addr, size in members:
-            orig = mwmatch.original_bytes(REPO / "orig" / mod, addr, size or len(probe.code))
+            orig = mwmatch.original_bytes(REPO / "orig" / mod, addr, size)
             r = mwmatch.compare(orig, probe, addr, {})
             if r.category not in (mwmatch.EXACT, mwmatch.NORMALIZED):
                 skipped.append((mod, addr, r.category, (r.reasons or [""])[0]))
@@ -195,6 +215,7 @@ def main() -> int:
                   "compiler": a.compiler, "compiler_sha256": mwmatch.sha256(cexe.read_bytes()), "flags": a.flags,
                   "separate_tu": a.separate,
                   "family_seed": f"{a.module}@{a.addr}", "members_in_group": len(members),
+                  "members_source": str(a.members) if a.members else "masked duplicate group",
                   "skipped": [{"module": s[0], "function": f"0x{s[1]:08X}", "category": s[2], "reason": s[3]}
                               for s in skipped],
                   "results": results, "date": dt.date.today().isoformat(),

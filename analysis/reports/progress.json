@@ -1,0 +1,152 @@
+{
+ "all:all": {
+  "bytes": 7769497,
+  "functions": 31476,
+  "matched": 3309,
+  "matched_bytes": 292104,
+  "matched_exact": 568,
+  "matched_family": 3305,
+  "matched_hand": 4,
+  "matched_normalized": 2741
+ },
+ "category:CRI": {
+  "bytes": 382076,
+  "functions": 3095
+ },
+ "category:GAME": {
+  "bytes": 6029414,
+  "functions": 24506,
+  "matched": 3308,
+  "matched_bytes": 292072,
+  "matched_exact": 567,
+  "matched_family": 3305,
+  "matched_hand": 3,
+  "matched_normalized": 2741
+ },
+ "category:HAVOK": {
+  "bytes": 1084191,
+  "functions": 2636
+ },
+ "category:SDK": {
+  "bytes": 204352,
+  "functions": 803
+ },
+ "category:STATIC_INIT": {
+  "bytes": 54052,
+  "functions": 323
+ },
+ "category:UNKNOWN": {
+  "bytes": 15412,
+  "functions": 113,
+  "matched": 1,
+  "matched_bytes": 32,
+  "matched_exact": 1,
+  "matched_hand": 1
+ },
+ "module:PS2ROOT/BIN/BEETLE.BIN": {
+  "bytes": 67364,
+  "functions": 287,
+  "matched": 76,
+  "matched_bytes": 6820,
+  "matched_exact": 17,
+  "matched_family": 76,
+  "matched_normalized": 59
+ },
+ "module:PS2ROOT/BIN/DRAGOON.BIN": {
+  "bytes": 73928,
+  "functions": 322,
+  "matched": 61,
+  "matched_bytes": 5404,
+  "matched_exact": 12,
+  "matched_family": 61,
+  "matched_normalized": 49
+ },
+ "module:PS2ROOT/BIN/ENM_DAY.BIN": {
+  "bytes": 382012,
+  "functions": 1675,
+  "matched": 407,
+  "matched_bytes": 35460,
+  "matched_exact": 97,
+  "matched_family": 407,
+  "matched_normalized": 310
+ },
+ "module:PS2ROOT/BIN/ENM_NIGH.BIN": {
+  "bytes": 567660,
+  "functions": 2263,
+  "matched": 608,
+  "matched_bytes": 52040,
+  "matched_exact": 163,
+  "matched_family": 608,
+  "matched_normalized": 445
+ },
+ "module:PS2ROOT/BIN/GAIA_1ST.BIN": {
+  "bytes": 29908,
+  "functions": 168,
+  "matched": 26,
+  "matched_bytes": 2348,
+  "matched_exact": 5,
+  "matched_family": 26,
+  "matched_normalized": 21
+ },
+ "module:PS2ROOT/BIN/GAIA_2ND.BIN": {
+  "bytes": 92580,
+  "functions": 343,
+  "matched": 79,
+  "matched_bytes": 7316,
+  "matched_exact": 13,
+  "matched_family": 79,
+  "matched_normalized": 66
+ },
+ "module:PS2ROOT/BIN/KEEPER.BIN": {
+  "bytes": 90560,
+  "functions": 220,
+  "matched": 24,
+  "matched_bytes": 2276,
+  "matched_family": 24,
+  "matched_normalized": 24
+ },
+ "module:PS2ROOT/BIN/LANCER.BIN": {
+  "bytes": 82724,
+  "functions": 354,
+  "matched": 70,
+  "matched_bytes": 6340,
+  "matched_exact": 14,
+  "matched_family": 70,
+  "matched_normalized": 56
+ },
+ "module:PS2ROOT/BIN/MORAY.BIN": {
+  "bytes": 101152,
+  "functions": 446,
+  "matched": 68,
+  "matched_bytes": 6208,
+  "matched_exact": 7,
+  "matched_family": 68,
+  "matched_normalized": 61
+ },
+ "module:PS2ROOT/BIN/PHOENIX.BIN": {
+  "bytes": 86752,
+  "functions": 259,
+  "matched": 30,
+  "matched_bytes": 2864,
+  "matched_family": 30,
+  "matched_normalized": 30
+ },
+ "module:PS2ROOT/BIN/RAYBIRD.BIN": {
+  "bytes": 33864,
+  "functions": 96,
+  "matched": 14,
+  "matched_bytes": 1372,
+  "matched_family": 14,
+  "matched_normalized": 14
+ },
+ "module:SLUS_218.46": {
+  "bytes": 6160993,
+  "functions": 25043,
+  "matched": 1846,
+  "matched_bytes": 163656,
+  "matched_exact": 240,
+  "matched_family": 1842,
+  "matched_hand": 4,
+  "matched_normalized": 1606
+ }
+}
