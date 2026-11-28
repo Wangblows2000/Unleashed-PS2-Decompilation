@@ -1,0 +1,76 @@
+{
+  "function": "0x0041FB80",
+  "module": "SLUS_218.46",
+  "size": 120,
+  "symbol": "func_0041FB80",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 26,
+  "words_total": 30,
+  "reasons": [],
+  "symbols": {
+    "func_0041FC00": "0x0041FC00",
+    "func_0041FC70": "0x0041FC70",
+    "func_0041FCE0": "0x0041FCE0",
+    "func_0041FD50": "0x0041FD50"
+  },
+  "relocations": [
+    {
+      "offset": "0x14",
+      "type": "R_MIPS_26",
+      "symbol": "func_0041FC00"
+    },
+    {
+      "offset": "0x20",
+      "type": "R_MIPS_26",
+      "symbol": "func_0041FC70"
+    },
+    {
+      "offset": "0x2c",
+      "type": "R_MIPS_26",
+      "symbol": "func_0041FCE0"
+    },
+    {
+      "offset": "0x38",
+      "type": "R_MIPS_26",
+      "symbol": "func_0041FD50"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x14",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x20",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x2c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x38",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "52c8c4a1297decea76c5185a9d3988943dd23f5a6854607c11ecfe698703fd25",
+    "source": "src/gameplay/s41_func_0041FB80.cpp",
+    "source_sha256": "c1d80057649ea32650a03b5e0fc667525e6aa395a01d93ad04a84fec4d4d9b61",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "0c8f35ea87b4610343f92c667f0f6751364b000cd8fc93acade95d08c3f92659",
+    "compiled_function_sha256": "81c2565a8fdcb8e0f0fc2c9b99ba67c4e59e3c66480b9fbaa356d265dbb08268"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-28"
+}

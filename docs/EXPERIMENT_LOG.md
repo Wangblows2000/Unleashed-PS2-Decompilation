@@ -321,3 +321,35 @@
 - Takeaway: Haiku handles small singles reliably with a compact prompt. Next: batches of ~20-30 addresses per
   Haiku worker (amortises skill/prompt overhead), include gp = 0x00877F70 and the D_ naming rule, escalate the
   skipped/failed list to sonnet.
+
+## 2026-11-28 — X26: Session 8, Haiku-first then sonnet-first bulk singles (75 % push)
+- Setup: compact shared prompt `/home/claude/vtool/h/tmpl.txt` (not in git; idiom list grows as workers report),
+  explicit address lists sorted by address from untried unmatched main-executable singles (pools: 32-96 bytes,
+  97-160 bytes, 161-260 bytes), one source prefix per worker, every match independently re-run before commit.
+- Measured (reported subagent tokens per batch; see X25 caveat):
+  - Haiku, 25-30 small functions per batch: 5-21 matches (median ~11), 140-330k tokens, 4-19 min.
+    Overall 246/555 of the 32-96-byte pool on first pass (44 %); ~15-25k tokens per verified match.
+  - Sonnet on Haiku failures (35 per batch): 10-26 matches, ~185-280k tokens (~8-18k per match).
+  - Sonnet first pass, 40 functions of 97-160 bytes: 17-37 matches (typically 25-34), ~200-260k tokens,
+    ~7-10k tokens per verified match. 30 functions of 161-260 bytes: 18-22 matches, ~240-330k tokens.
+  - Conclusion: for this codebase sonnet first-pass yields more verified matches per token than Haiku
+    (Haiku skips most functions that need an MW idiom). Haiku stopped after h18.
+- Fixes found while scaling:
+  - Haiku wrote 6-digit callee names (`func_0ED300`, copied from show_asm); 8 digits are required. Six h13 matches
+    recovered by renaming.
+  - `/home/claude/vtool/verify_single.py` did not pass `--symbol`; it held 10 valid member/ctor matches
+    (e.g. 0x001B4F10, 0x000D27D0). Fixed; 3 older held singles still fail (sources changed).
+  - -O0 code continues past 0x00343700 (0x00343A60.., 0x003459F0, 0x003479A0) and appears in 0x0043CDxx and
+    0x0034AF80-0x0034C4xx: functions that spill $a0-$a3 right after the prologue need
+    `-O0 -inline level=8 -Cpp_exceptions off`.
+  - `__ptmf_scall4` = 0x0053A070 (struct-returning PMF call; this in $a1): compiler emits it, body matches
+    (STRONG HYPOTHESIS), added to config/symbols.txt; unblocks ~7 functions at 0x0030FFC0/0x0031B1B0...
+- Idioms confirmed (each backed by a recorded match): vptr after the data members of the first class declaring
+  virtuals (m_func_000E17D0); by-value temporary with inline virtual dtor stores its vtable last (m_func_0024F670);
+  local built by out-of-line base ctor + vptr store + explicit dtor(…,0) (m_func_003F5640); C_0084A2C0 is a
+  3-float vector with vptr at +0xC; derived ctor via `CC_<base ctor>` + `--symbol __ct__10C_<vt>…`
+  (s5_func_000D27D0); rotated loops via `goto test`; 16-byte lq/sq copies need an aligned(16) char[16] struct;
+  `bool` constants emit daddiu; `*(volatile T*)` for hoisted double reads; function-local statics as plain
+  guard/pointer externs + `func_00539F80`.
+- Not functions (boundary fragments reading unset registers): 0x001F3100, 0x001F3180, 0x0048DA40, 0x000E4BEC,
+  0x00113EA0.
