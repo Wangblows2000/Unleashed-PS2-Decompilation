@@ -93,17 +93,11 @@ Ghidra's parameter order is wrong for mixed int/float EABI signatures — derive
 $f12–$f19 are independent sequences; the source order of ints vs floats is not recoverable from codegen).
 Ghidra drops some stores it considers dead (e.g. inline temporary destructors) — always read the `.s`.
 
-## 11. Verified results (end of session 7, commit after b1d71f5)
-| Kind | Matched |
-|---|---|
-| compiler-boilerplate | 4,648 |
-| unknown (leaf families, main-range families of unclear owner) | 5,031 |
-| gameplay | 3,399 |
-| library-template | 1,517 |
-| engine | 1,180 |
-| **Total** | **15,775** (EXACT 3,279, NORMALIZED 12,496) |
-In-scope (GAME + STATIC_INIT) 24,610; **matched 15,286 (62.11 %)**, bytes 27.08 %; unmatched 9,325.
-Session history: s5 47.69 %, s6 58.36 %, s7 62.11 %. Details: `analysis/reports/progress.md`; README headline.
+## 11. Verified results (end of session 8)
+Verified matches 17,298 (EXACT 3,509, NORMALIZED 13,789). In-scope (GAME + STATIC_INIT) 24,611;
+**matched 16,809 (68.30 %)**, bytes 29.94 %. Every single and family instance re-verified at the last commit
+(singles 3,259/3,259, families 1,412 + 980 instances). Session history: s5 47.69 %, s6 58.36 %, s7 62.11 %,
+s8 68.30 %. Details: `analysis/reports/progress.md`; README headline. 75 % needs 18,459 (+1,650).
 
 ## 12. Compiler findings (`docs/COMPILER_FORENSICS.md`)
 - CONFIRMED: Metrowerks toolchain (`.comment`, MWo3).
@@ -154,7 +148,30 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
 
-## 17. Next tasks (ranked) — session 7 view
+## 17. Next tasks (ranked) — session 8 view
+**Allocation (measured, X26):** sonnet first pass on explicit lists of 40 unmatched singles (97-160 bytes) or
+30 (161-260 bytes) gives ~25-35 / ~20 verified matches per worker at ~200-260k reported tokens (~7-10k per
+match), better than Haiku (~15-25k per match, 44 % first-pass yield on 32-96-byte functions). Use Haiku only for
+tiny/mechanical lists; default model only for compiler problems.
+**Procedure (tools/session/, copy of the out-of-repo helpers):**
+1. `python3 -I tools/session/build_pools.py 97 160` (and 161 260, 32 96) -> pools of unmatched singles.
+2. Prompt = `tools/session/singles_prompt_template.txt` with `__TARGETS__` (40 `0xADDR size` entries),
+   `__P__` (unique source prefix, e.g. s43) and `__DEADLINE__`; `mks.sh` does this (adjust its paths). Spawn
+   sonnet workers with "Read <prompt file> and follow it"; ~7 in parallel is fine on 2 cores.
+3. Commit with `tools/session/commit_inc.sh "msg"` (verify every untracked evidence file — singles now pass
+   `--symbol` — hold failures, stage evidence + referenced sources, rebuild inventory/classification/README, push).
+   Before stopping, delete untracked sources without evidence and untracked MISMATCH evidence.
+**Remaining work (session-8 end):** 97-160-byte pool: addresses from 0x003BF000 up were only partly done
+(workers s37-s41 stopped mid-list); 161-260-byte pool: done up to ~0x00110E50 (first 180 entries); 32-96-byte
+pool: first pass complete, failures partly escalated. Rebuild pools rather than reusing old lists.
+Known open shapes: beqz+nop vs beql/bnel store placement (BLOCKED, X24); `bc1t` vs `bc1tl` on float-compare
+bool returns; refcount-copy load order (0x00164940 family); vec3 third-triple split; void functions with a
+non-tail call and 0x10 frame (0x00539ED0, 0x0053C240, 0x00845B90); PMF call + zero tag arg (0x003170E0,
+0x0031B370, 0x0031B400). Not functions: 0x001F3100, 0x001F3180, 0x0048DA40, 0x000E4BEC, 0x00113EA0.
+Still valid from session 7: ENM_DAY/ENM_NIGH singles (w17 list), boss overlays (X24), destructors generator,
+thunk+padding inventory rows.
+
+## 17a. Next tasks (ranked) — session 7 view
 **Model allocation (Haiku-first, X25):** Haiku for small/straightforward singles, getters/setters, wrappers and
 template adaptations (trial: 4/5 matched, 1-2 attempts each); sonnet for functions Haiku skips or fails and for
 moderate control flow; default model only for compiler-behaviour problems and generators. Give Haiku bounded
