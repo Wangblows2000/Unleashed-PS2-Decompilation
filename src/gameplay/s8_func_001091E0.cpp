@@ -1,0 +1,22 @@
+#include "common.h"
+extern "C" void* func_000D6BD0(int);
+void* operator new(unsigned int n) { return func_000D6BD0(n); }
+struct CC_001FD0A0 {
+    CC_001FD0A0(int a, int b);
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(int);
+    char pad[0x40];
+};
+struct It { int a; };
+extern "C" void func_001ECFB0(int, CC_001FD0A0*);
+extern "C" void func_00109BB0(It*, char*, char**, CC_001FD0A0**);
+extern int D_00872F94;
+extern int D_00872F48;
+extern "C" int func_001091E0(char* self, int a) {
+    CC_001FD0A0* p = new CC_001FD0A0(a, 0);
+    It out;
+    p->v3(D_00872F94);
+    func_001ECFB0(D_00872F48, p);
+    char* e = self + 0x134;
+    func_00109BB0(&out, self + 0x130, &e, &p);
+    return 1;
+}

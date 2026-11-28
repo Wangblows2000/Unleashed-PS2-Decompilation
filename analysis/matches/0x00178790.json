@@ -1,0 +1,65 @@
+{
+  "function": "0x00178790",
+  "module": "SLUS_218.46",
+  "size": 144,
+  "symbol": "func_00178790",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 33,
+  "words_total": 36,
+  "reasons": [],
+  "symbols": {
+    "func_001789B0": "0x001789B0",
+    "func_001789E0": "0x001789E0",
+    "func_00178A10": "0x00178A10"
+  },
+  "relocations": [
+    {
+      "offset": "0x20",
+      "type": "R_MIPS_26",
+      "symbol": "func_001789B0"
+    },
+    {
+      "offset": "0x30",
+      "type": "R_MIPS_26",
+      "symbol": "func_001789E0"
+    },
+    {
+      "offset": "0x4c",
+      "type": "R_MIPS_26",
+      "symbol": "func_00178A10"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x20",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x30",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x4c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "05df6f36be44c0ab1d23b4b5ba4adcca15577dda8409793ea9d8edbdb2662fc4",
+    "source": "src/gameplay/s11_func_00178790.cpp",
+    "source_sha256": "e5d92e69b4797edb34adb8f2d622200d89d3ecdc3ba2c381810df9cf789d610d",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "a7bced256fe37a810e50bebfb64fef64ba5a024c200ffa44eaf22bf063598bd9",
+    "compiled_function_sha256": "7c30694d7e1af4bded214d978af397f3cfd3ce5524fe9daeb1a36acc75e37b21"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-28"
+}
