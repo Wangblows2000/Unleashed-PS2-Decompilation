@@ -1,0 +1,29 @@
+{
+  "function": "0x008F3330",
+  "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+  "size": 144,
+  "symbol": "func_008F3330",
+  "category": "EXACT",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 36,
+  "words_total": 36,
+  "reasons": [],
+  "symbols": {},
+  "relocations": [],
+  "word_diffs": [],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
+    "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
+    "original_bytes_sha256": "c5c662803554114477a0ffbdd1dcae4c59f73ead777f7fc0dab80068e73121c8",
+    "source": "src/overlays/ENM_DAY/w22_008F3330.cpp",
+    "source_sha256": "fdc78515efacb1f0ff1c37b1fcd09b63f1eb60fe4756e894615937aa3da90f03",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "9a1e4f86ebc41f1a2f125e49a8bebb647d4e42a989cb44639e15a51474a9de9b",
+    "compiled_function_sha256": "c5c662803554114477a0ffbdd1dcae4c59f73ead777f7fc0dab80068e73121c8"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-28"
+}

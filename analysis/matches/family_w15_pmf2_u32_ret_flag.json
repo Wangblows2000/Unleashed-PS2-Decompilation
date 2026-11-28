@@ -1,0 +1,39 @@
+{
+ "template": "src/templates/w15_pmf2_u32_ret_flag.cpp",
+ "template_sha256": "e738cee45db3aa1f1381b855d1c9301b3b7783e8e36ee8f696fcdc0fb0fbe086",
+ "generated_source": "src/families/w15_pmf2_u32_ret_flag.cpp",
+ "generated_source_sha256": "698f14dae650571b5671fa9eb123d807f87de005c821398dc604e0e9db76e9e8",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/PHOENIX.BIN@0x0098BF10",
+ "members_in_group": 1,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/PHOENIX.BIN",
+   "function": "0x0098BF10",
+   "size": 172,
+   "symbol": "func_0098BF10",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@7": "0x0099DAA0",
+    "@9": "0x0099DAB0",
+    "__ptmf_scall": "0x0053A030"
+   },
+   "original_bytes_sha256": "d4157289ecadc42669d7d6be1215f4996948d0d553337fe1e029f9363d92af6b",
+   "compiled_function_sha256": "3cc5d276b464bec3346428bc399f46dbf2062e38be2d4c436a5cde93468b9705",
+   "reasons": [
+    "R7 .data:@7 (12 bytes) content verified at 0x0099DAA0",
+    "R7 .data:@9 (12 bytes) content verified at 0x0099DAB0"
+   ]
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

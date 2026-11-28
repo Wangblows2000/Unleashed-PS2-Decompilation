@@ -1,0 +1,39 @@
+{
+ "template": "src/templates/w22_name_assign_member_clear_owner_vslot26.cpp",
+ "template_sha256": "8c819b3a773188702d9874e357bb92e09a6b93279951de70b0567d10564a7842",
+ "generated_source": "src/families/w22_name_assign_member_clear_owner_vslot26.cpp",
+ "generated_source_sha256": "42242528b436d4d8b5ec574e01565beec41682349809314edf9b333380642d45",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/ENM_DAY.BIN@0x008FC930",
+ "members_in_group": 1,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008FC930",
+   "size": 152,
+   "symbol": "func_008FC930",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@23": "0x0087082C",
+    "__vt__10C_008621F8": "0x008621F8",
+    "func_00164070": "0x00164070",
+    "func_008CF260": "0x008CF260"
+   },
+   "original_bytes_sha256": "fdcd1f2de261723a6b3740e69b9168372594f866957471f5912b481c7a58e263",
+   "compiled_function_sha256": "32a2a248f14598ea08313a5ffd1cf95974e9ebc43819f5c3a367da8dea639038",
+   "reasons": [
+    "R7 .lit4:@23 (4 bytes) content verified at 0x0087082C"
+   ]
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

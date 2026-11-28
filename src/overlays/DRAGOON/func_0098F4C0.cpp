@@ -1,0 +1,56 @@
+#include "common.h"
+struct M_B { u8 unk0[0x1c]; };
+struct M : M_B {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26(f32 f, u32 a, s32 b, s32 c);
+ u8 p0[0x990 - 0x20]; s32 w990; u8 p1[0xF24 - 0x994]; s32 wF24; u8 p2[0xF84 - 0xF28]; f32 fF84; u8 p3[4]; s32 wF8C; };
+struct O { u8 p[0x5C]; s32 w5C; s32 w60; };
+extern u32 D_0099ADA0[];
+extern f32 D_00872B58;
+extern f32 D_00872B5C;
+extern f32 D_0099A0B8[];
+extern "C" M* func_00164070();
+extern "C" void func_00989770(M*, s32);
+extern "C" void func_00989590(M*, s32, s32, s32, void*);
+extern "C" void func_0098F4C0(O* s) {
+    M* m = func_00164070();
+    s->w5C = 0;
+    if (m->w990 == 0) m->w990 = (m->wF8C & 1) + 1;
+    s->w60 = 0;
+    m->wF24 = 1;
+    f32 f = 0.2f;
+    u32 a = D_0099ADA0[m->w990 == 2];
+    m->v26(f, a, 0, 0);
+    func_00989770(m, 0);
+    func_00989770(m, 1);
+    f32 arr[2];
+    arr[0] = D_00872B58;
+    arr[1] = D_00872B5C;
+    func_00989590(m, *(s32*)&arr[m->fF84 <= D_0099A0B8[0]], 1, 0, 0);
+    func_00989590(m, 0x1124AE, 1, 1, 0);
+}

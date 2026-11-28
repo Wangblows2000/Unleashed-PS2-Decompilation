@@ -1,0 +1,69 @@
+{
+ "template": "src/templates/w19_two_tmp_ctor_calls_vptr.cpp",
+ "template_sha256": "e1494dc923e7cd66aef73f27e7565c35fab0ca5f93dc522a4d8b9a032ff58bba",
+ "generated_source": "src/families/w19_two_tmp_ctor_calls_vptr.cpp",
+ "generated_source_sha256": "52d4520b2aebbbd6b137fc6a2f8863b0b02b6c117a4eb8ee524f468826abff9d",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x0018BC10",
+ "members_in_group": 3,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0018BC10",
+   "size": 100,
+   "symbol": "func_0018BC10",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_0084A2C0": "0x0084A2C0",
+    "func_000DB420": "0x000DB420"
+   },
+   "original_bytes_sha256": "895bb64b2ba33e74979417f4102e535301120f107eddf6cb3f24edfb799df912",
+   "compiled_function_sha256": "751d0e02813e7b68e567ab9fc946ab0092d67c2e23786afddf15308d66ca7a20",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0018F430",
+   "size": 100,
+   "symbol": "func_0018F430",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_0084A2C0": "0x0084A2C0",
+    "func_000DB420": "0x000DB420"
+   },
+   "original_bytes_sha256": "4e969ee1482ba51f654add2a87e4309f85631a9d3deab232a3b658852d48d97d",
+   "compiled_function_sha256": "1624075582c1d75809918d0e6e938a4628b7d005a4459a557ae3df0e2b7aa054",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0018FCC0",
+   "size": 100,
+   "symbol": "func_0018FCC0",
+   "instance": 2,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_0084A2C0": "0x0084A2C0",
+    "func_000DB420": "0x000DB420"
+   },
+   "original_bytes_sha256": "c90b0258771a2bf2fbb2ffdd0b2196bfb97bc6501cfcbbdf12fe883aafb07ac9",
+   "compiled_function_sha256": "ee6f59d69feb07d73d6ea78aa9f1671c397b14166c613426942e4d69068f58b8",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

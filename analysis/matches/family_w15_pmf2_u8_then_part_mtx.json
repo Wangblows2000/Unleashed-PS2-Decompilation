@@ -1,0 +1,66 @@
+{
+ "template": "src/templates/w15_pmf2_u8_then_part_mtx.cpp",
+ "template_sha256": "a3f36441e90db7924c9e24af042f856478e865d2c489500b83276ed836650f35",
+ "generated_source": "src/families/w15_pmf2_u8_then_part_mtx.cpp",
+ "generated_source_sha256": "c5bdae7274dca98200159604e2d0813706f6be4fec89136c4419c4a3808c3599",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x00416140",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00416140",
+   "size": 212,
+   "symbol": "func_00416140",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@7": "0x00763CF0",
+    "@9": "0x00763D00",
+    "__ptmf_scall": "0x0053A030",
+    "func_001090D0": "0x001090D0",
+    "func_002152F0": "0x002152F0",
+    "func_00416950": "0x00416950"
+   },
+   "original_bytes_sha256": "837a9e38d41350da048abbb1eafb334b90d8072bd93ff66e4c2602bcbb59c3c7",
+   "compiled_function_sha256": "b3d5828ae1dd7e7aaf41717b60d053ddf05caf57f6260edd25ff90ababbd78a9",
+   "reasons": [
+    "R7 .data:@7 (12 bytes) content verified at 0x00763CF0",
+    "R7 .data:@9 (12 bytes) content verified at 0x00763D00"
+   ]
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0044D1A0",
+   "size": 212,
+   "symbol": "func_0044D1A0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@7": "0x007654A0",
+    "@9": "0x007654B0",
+    "__ptmf_scall": "0x0053A030",
+    "func_001090D0": "0x001090D0",
+    "func_002152F0": "0x002152F0",
+    "func_00416950": "0x00416950"
+   },
+   "original_bytes_sha256": "ad59a0c33e19da727ee980c82709b456df242f1adf5c10253a9f3f4c0978f15d",
+   "compiled_function_sha256": "b3d5828ae1dd7e7aaf41717b60d053ddf05caf57f6260edd25ff90ababbd78a9",
+   "reasons": [
+    "R7 .data:@7 (12 bytes) content verified at 0x007654A0",
+    "R7 .data:@9 (12 bytes) content verified at 0x007654B0"
+   ]
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

@@ -1,0 +1,36 @@
+{
+ "template": "src/templates/w18_lookup_vcall_set_chain.cpp",
+ "template_sha256": "1e648f350f83494cab03b6fb8c2717c1f4341c33684d7a05d4de7fa8eb9cb576",
+ "generated_source": "src/families/w18_lookup_vcall_set_chain.cpp",
+ "generated_source_sha256": "373d08addd477fd45c2f37bdc8bc8dc3950f5987708db56f6ad5fa5d6aad6142",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/GAIA_2ND.BIN@0x00987250",
+ "members_in_group": 1,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
+   "function": "0x00987250",
+   "size": 200,
+   "symbol": "func_00987250",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_000DA520": "0x000DA520",
+    "func_000FDA10": "0x000FDA10",
+    "func_0020EE60": "0x0020EE60"
+   },
+   "original_bytes_sha256": "836cf10170c26df6cd863e6422ef27f4c89881e86122a7483a94ef16aaca414b",
+   "compiled_function_sha256": "d8312a63b41e505a5b3136e94ea44e481e8017cd3fd1bebf6c67a1a3c3514fc4",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

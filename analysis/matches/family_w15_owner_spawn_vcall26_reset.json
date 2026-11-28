@@ -1,0 +1,82 @@
+{
+ "template": "src/templates/w15_owner_spawn_vcall26_reset.cpp",
+ "template_sha256": "15583683a2e7de96292cc30657635d25f49a4e27dc30554098a225e94a4068a2",
+ "generated_source": "src/families/w15_owner_spawn_vcall26_reset.cpp",
+ "generated_source_sha256": "95be4255409eaf1af0263b2253be0080e11ae5834de0582fff6e2fa554d01dc8",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/ENM_DAY.BIN@0x008F6140",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008F6140",
+   "size": 264,
+   "symbol": "func_008F6140",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@21": "0x0087082C",
+    "D_00873234": "0x00873234",
+    "D_00873F90": "0x00873F90",
+    "D_0093FB70": "0x0093FB70",
+    "D_00948170": "0x00948170",
+    "D_009487C0": "0x009487C0",
+    "__register_global_object": "0x00539F80",
+    "func_00164070": "0x00164070",
+    "func_001FA0B0": "0x001FA0B0",
+    "func_001FA490": "0x001FA490",
+    "func_002AF3C0": "0x002AF3C0",
+    "func_002AF400": "0x002AF400",
+    "func_002AF780": "0x002AF780",
+    "func_008F2490": "0x008F2490",
+    "func_008F2D70": "0x008F2D70"
+   },
+   "original_bytes_sha256": "ad6fe9d99d9a7a5211e9eb95edd802e80c59d202d65d3ea0c24d34d6e86aad23",
+   "compiled_function_sha256": "c728ab941b7a15fffa53c845ef27103a49c97c8cce38c5190cf49a71d43c3e9f",
+   "reasons": [
+    "R7 .lit4:@21 (4 bytes) content verified at 0x0087082C"
+   ]
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x00903BA0",
+   "size": 264,
+   "symbol": "func_00903BA0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@21": "0x0087082C",
+    "D_00873234": "0x00873234",
+    "D_00873F90": "0x00873F90",
+    "D_0093FB70": "0x0093FB70",
+    "D_00948170": "0x00948170",
+    "D_00948820": "0x00948820",
+    "__register_global_object": "0x00539F80",
+    "func_00164070": "0x00164070",
+    "func_001FA0B0": "0x001FA0B0",
+    "func_001FA490": "0x001FA490",
+    "func_002AF3C0": "0x002AF3C0",
+    "func_002AF400": "0x002AF400",
+    "func_002AF780": "0x002AF780",
+    "func_008F2490": "0x008F2490",
+    "func_008F2D70": "0x008F2D70"
+   },
+   "original_bytes_sha256": "26d04ff2a76989ed248c5c3e6ed33122705f06fedb302373a65ceb32e0ac9161",
+   "compiled_function_sha256": "d1112d26722251f26e5cdb30c89233068232dc490b6bd12a7e46cab4968dadad",
+   "reasons": [
+    "R7 .lit4:@21 (4 bytes) content verified at 0x0087082C"
+   ]
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

@@ -1,0 +1,64 @@
+{
+ "template": "src/templates/w15_owner_state_vec_call_set.cpp",
+ "template_sha256": "b0392ea35c7e4429688cb9711d5a2ef6348f38a9e6d95a1b22192f61f563a7cf",
+ "generated_source": "src/families/w15_owner_state_vec_call_set.cpp",
+ "generated_source_sha256": "da0428058a6ec5b784e95e57afe062cb33f72567c983df1d3c119557c6a31a39",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/ENM_DAY.BIN@0x008F7560",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008F7560",
+   "size": 140,
+   "symbol": "func_008F7560",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@18": "0x0087082C",
+    "D_007C2DD0": "0x007C2DD0",
+    "__vt__10C_008621F8": "0x008621F8",
+    "func_00164070": "0x00164070",
+    "func_008CF260": "0x008CF260",
+    "func_008F1F80": "0x008F1F80"
+   },
+   "original_bytes_sha256": "faca4d7298e37fdfc4f186d3b2156280a2ca5b01cd510d60b2bcf6f3c359f2c6",
+   "compiled_function_sha256": "f43701fd5cd38bedf1b7773ed3bc34772202753e9b837dcfa2c9879e1c6fb627",
+   "reasons": [
+    "R7 .lit4:@18 (4 bytes) content verified at 0x0087082C"
+   ]
+  },
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x008FDE60",
+   "size": 140,
+   "symbol": "func_008FDE60",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@18": "0x0087082C",
+    "D_007C2DD0": "0x007C2DD0",
+    "__vt__10C_008621F8": "0x008621F8",
+    "func_00164070": "0x00164070",
+    "func_008CF260": "0x008CF260",
+    "func_008F1F80": "0x008F1F80"
+   },
+   "original_bytes_sha256": "faca4d7298e37fdfc4f186d3b2156280a2ca5b01cd510d60b2bcf6f3c359f2c6",
+   "compiled_function_sha256": "f43701fd5cd38bedf1b7773ed3bc34772202753e9b837dcfa2c9879e1c6fb627",
+   "reasons": [
+    "R7 .lit4:@18 (4 bytes) content verified at 0x0087082C"
+   ]
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

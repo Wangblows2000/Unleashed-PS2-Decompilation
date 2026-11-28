@@ -1,0 +1,112 @@
+#include "common.h"
+#ifndef DEF_W8_SP
+#define DEF_W8_SP
+struct UnkSpCountedBase {
+    long use_count_;
+    long weak_count_;
+    virtual ~UnkSpCountedBase();
+    virtual void dispose() = 0;
+    virtual void destroy();
+    void add_ref_copy() { ++use_count_; }
+    void release() {
+        if (--use_count_ == 0) {
+            dispose();
+            weak_release();
+        }
+    }
+    void weak_add_ref() { ++weak_count_; }
+    void weak_release() {
+        if (--weak_count_ == 0) destroy();
+    }
+};
+struct UnkSharedCount {
+    UnkSpCountedBase* pi_;
+    UnkSharedCount() : pi_(0) {}
+    UnkSharedCount(const UnkSharedCount& r) : pi_(r.pi_) {
+        if (pi_ != 0) pi_->add_ref_copy();
+    }
+    ~UnkSharedCount() {
+        if (pi_ != 0) pi_->release();
+    }
+    UnkSharedCount& operator=(const UnkSharedCount& r) {
+        UnkSpCountedBase* tmp = r.pi_;
+        if (tmp != pi_) {
+            if (tmp != 0) tmp->add_ref_copy();
+            if (pi_ != 0) pi_->release();
+            pi_ = tmp;
+        }
+        return *this;
+    }
+    void swap(UnkSharedCount& r) {
+        UnkSpCountedBase* tmp = r.pi_;
+        r.pi_ = pi_;
+        pi_ = tmp;
+    }
+};
+template <class T> inline void unk_swap(T& a, T& b) {
+    T tmp = a;
+    a = b;
+    b = tmp;
+}
+struct UnkSharedPtr {
+    void* px;
+    UnkSharedCount pn;
+    UnkSharedPtr() : px(0), pn() {}
+    UnkSharedPtr(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {}
+    UnkSharedPtr(void* p, const UnkSharedCount& c) : px(p), pn(c) {}
+    UnkSharedPtr& operator=(const UnkSharedPtr& r) {
+        px = r.px;
+        pn = r.pn;
+        return *this;
+    }
+    void swap(UnkSharedPtr& o) {
+        unk_swap(px, o.px);
+        pn.swap(o.pn);
+    }
+    void reset() { UnkSharedPtr().swap(*this); }
+};
+#endif
+struct CO_00237410_00237430 {
+    u32 unk0[6];
+    CO_00237410_00237430();
+    ~CO_00237410_00237430();
+};
+typedef CO_00237410_00237430 UnkObj;
+struct C_0084A720 {
+    long use_count_;
+    long weak_count_;
+    C_0084A720() : use_count_(1), weak_count_(1) {}
+    virtual ~C_0084A720() {}
+};
+struct C_00850D90 : C_0084A720 {
+    UnkObj* px_;
+    C_00850D90(UnkObj* p) : px_(p) {}
+    virtual ~C_00850D90();
+};
+struct C_0084A6A0 {
+    virtual ~C_0084A6A0() {}
+};
+struct C_0084A6B0 : C_0084A6A0 {
+};
+extern "C" {
+void func_000D15C0(const C_0084A6A0& e);
+void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
+void func_00237B80(UnkObj* p, u32 a, u32 b);
+}
+struct UnkSharedPtr2 : UnkSharedPtr {
+    UnkSharedPtr2(UnkObj* p) {
+        px = p;
+        pn.pi_ = 0;
+        pn.pi_ = (UnkSpCountedBase*)new C_00850D90(p);
+        if (pn.pi_ == 0) {
+            delete p;
+            func_000D15C0(C_0084A6B0());
+        }
+        func_000E9D30(&pn, p, p);
+    }
+};
+extern "C" UnkSharedPtr func_00237290(u32 a, u32 b) {
+    UnkSharedPtr2 t(new UnkObj());
+    func_00237B80((UnkObj*)t.px, a, b);
+    return t;
+}

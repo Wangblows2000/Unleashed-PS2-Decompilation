@@ -1,0 +1,29 @@
+{
+  "function": "0x00987F80",
+  "module": "PS2ROOT/BIN/RAYBIRD.BIN",
+  "size": 200,
+  "symbol": "func_00987F80",
+  "category": "EXACT",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 50,
+  "words_total": 50,
+  "reasons": [],
+  "symbols": {},
+  "relocations": [],
+  "word_diffs": [],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/RAYBIRD.BIN",
+    "executable_sha256": "e8e05e01f6202febae7f7c9b18c97f0f7bada5190aeb033ad1e24ba3a24fdf55",
+    "original_bytes_sha256": "0bea6172c1f93f0d54e550da3ddbde2807246699a7dc9c173914803edd3be8c9",
+    "source": "src/overlays/RAYBIRD/func_00987F80.cpp",
+    "source_sha256": "d08779040e427473b0bb019fcc5672b73e9a6b2c6b1f18975560b5e64431be6b",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "2ab7e2cee08ce07fe405827a74543ad0e84d31d84ba9b53faa1aa2c76cf5972d",
+    "compiled_function_sha256": "0bea6172c1f93f0d54e550da3ddbde2807246699a7dc9c173914803edd3be8c9"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-28"
+}

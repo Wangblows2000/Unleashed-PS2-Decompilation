@@ -1,0 +1,53 @@
+#include "common.h"
+struct M_B { u8 unk0[0x1c]; };
+struct M : M_B {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26(f32 f, s32 a, s32 b, s32 c);
+ u8 p0[0x994 - 0x20]; void* w994; u8 p1[0xD78 - 0x998]; f32 fD78; f32 fD7C; u8 p2[0xD94 - 0xD80]; s32 wD94; };
+extern "C" void func_001F9760(void*, const void*);
+struct C_0086C1D8 { f32 x, y, z; C_0086C1D8() {} C_0086C1D8(const C_0086C1D8& o) { func_001F9760(this, &o); } virtual ~C_0086C1D8() {} };
+struct W { u8 p[0x20]; C_0086C1D8 c; };
+struct O { u8 p[0x5C]; M* w5C; W* w60; };
+extern f32 D_00870468;
+extern "C" M* func_00164070();
+extern "C" void func_00447FE0(void*, s32, s32, f32);
+extern "C" void func_00987A10(M*, s32);
+extern "C" void func_0098A9E0(O* s) {
+    M* m = func_00164070();
+    s->w5C = m;
+    void* g = m->w994;
+    s->w60 = (W*)g;
+    func_00447FE0(g, 6, 0, 0.0f);
+    if (s->w5C->wD94 <= 0) s->w5C->wD94 = 30;
+    s->w5C->v26(D_00870468, 0, 1, 0);
+    C_0086C1D8 c(s->w60->c);
+    if (!(c.x < -20.0f)) s->w5C->fD7C = -0.5f;
+    else s->w5C->fD7C = 0.5f;
+    func_00987A10(s->w5C, 0);
+    s->w5C->fD78 = -20.0f;
+}

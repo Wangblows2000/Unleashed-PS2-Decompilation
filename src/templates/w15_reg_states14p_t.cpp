@@ -1,0 +1,160 @@
+// Family template: registers 14 named entries on the member at +@N0@ (generalises w15_reg_states7 to 14
+// entries; ids and factories come from the table below, read from each member's lui/lw and jal fields and
+// verified by the relocation compare): virtual call (slot 2) on it with `this`, then 14 x
+// func_00161CB0(member, CO(name string), factory()) with a CO_<ctor>_<dtor> temporary built from a string and a
+// 32-byte boost::function0-like object returned by value (destroyed inline: manager op 1, vtable = 0);
+// finally func_00163B50(member). Interpretation (TENTATIVE): state registration by name. Names UNKNOWN.
+// SYMBOL: func_@SELF@
+#include "common.h"
+#ifndef DEF_W15RS14P_TABLE
+#define DEF_W15RS14P_TABLE
+#define W15RS14P_CAT2(a, b) a##b
+#define W15RS14P_CAT(a, b) W15RS14P_CAT2(a, b)
+#define W15RS14P_ID0_0091BC40 D_00979F58
+#define W15RS14P_F0_0091BC40 func_0091E180
+#define W15RS14P_ID1_0091BC40 D_00979F60
+#define W15RS14P_F1_0091BC40 func_0091E420
+#define W15RS14P_ID2_0091BC40 D_00979F68
+#define W15RS14P_F2_0091BC40 func_0091E680
+#define W15RS14P_ID3_0091BC40 D_00979F70
+#define W15RS14P_F3_0091BC40 func_0091E8B0
+#define W15RS14P_ID4_0091BC40 D_00979F78
+#define W15RS14P_F4_0091BC40 func_0091EAA0
+#define W15RS14P_ID5_0091BC40 D_00979F80
+#define W15RS14P_F5_0091BC40 func_0091EC90
+#define W15RS14P_ID6_0091BC40 D_00979F88
+#define W15RS14P_F6_0091BC40 func_0091EE80
+#define W15RS14P_ID7_0091BC40 D_00979F90
+#define W15RS14P_F7_0091BC40 func_0091F070
+#define W15RS14P_ID8_0091BC40 D_00979F98
+#define W15RS14P_F8_0091BC40 func_0091F2A0
+#define W15RS14P_ID9_0091BC40 D_00979FA0
+#define W15RS14P_F9_0091BC40 func_0091F490
+#define W15RS14P_ID10_0091BC40 D_00979FA8
+#define W15RS14P_F10_0091BC40 func_0091F680
+#define W15RS14P_ID11_0091BC40 D_00979FB0
+#define W15RS14P_F11_0091BC40 func_0091F870
+#define W15RS14P_ID12_0091BC40 D_00979FC0
+#define W15RS14P_F12_0091BC40 func_0091FA60
+#define W15RS14P_ID13_0091BC40 D_00979FC8
+#define W15RS14P_F13_0091BC40 func_0091FCC0
+#define W15RS14P_ID0_00924170 D_0097ADB8
+#define W15RS14P_F0_00924170 func_009263B0
+#define W15RS14P_ID1_00924170 D_0097ADC0
+#define W15RS14P_F1_00924170 func_00926650
+#define W15RS14P_ID2_00924170 D_0097ADC8
+#define W15RS14P_F2_00924170 func_009268B0
+#define W15RS14P_ID3_00924170 D_0097ADD0
+#define W15RS14P_F3_00924170 func_00926AE0
+#define W15RS14P_ID4_00924170 D_0097ADD8
+#define W15RS14P_F4_00924170 func_00926CD0
+#define W15RS14P_ID5_00924170 D_0097ADE0
+#define W15RS14P_F5_00924170 func_00926EC0
+#define W15RS14P_ID6_00924170 D_0097ADE8
+#define W15RS14P_F6_00924170 func_009270B0
+#define W15RS14P_ID7_00924170 D_0097ADF0
+#define W15RS14P_F7_00924170 func_009272E0
+#define W15RS14P_ID8_00924170 D_0097ADF8
+#define W15RS14P_F8_00924170 func_009274D0
+#define W15RS14P_ID9_00924170 D_0097AE00
+#define W15RS14P_F9_00924170 func_009276C0
+#define W15RS14P_ID10_00924170 D_0097AE08
+#define W15RS14P_F10_00924170 func_009278B0
+#define W15RS14P_ID11_00924170 D_0097AE18
+#define W15RS14P_F11_00924170 func_00927AA0
+#define W15RS14P_ID12_00924170 D_0097AE20
+#define W15RS14P_F12_00924170 func_00927D00
+#define W15RS14P_ID13_00924170 D_0097AE28
+#define W15RS14P_F13_00924170 func_00927EF0
+#define W15RS14P_ID0_009306C0 D_0097CAC8
+#define W15RS14P_F0_009306C0 func_00932AE0
+#define W15RS14P_ID1_009306C0 D_0097CAD0
+#define W15RS14P_F1_009306C0 func_00932D80
+#define W15RS14P_ID2_009306C0 D_0097CAD8
+#define W15RS14P_F2_009306C0 func_00932FE0
+#define W15RS14P_ID3_009306C0 D_0097CAE0
+#define W15RS14P_F3_009306C0 func_00933210
+#define W15RS14P_ID4_009306C0 D_0097CAE8
+#define W15RS14P_F4_009306C0 func_00933400
+#define W15RS14P_ID5_009306C0 D_0097CAF0
+#define W15RS14P_F5_009306C0 func_009335F0
+#define W15RS14P_ID6_009306C0 D_0097CAF8
+#define W15RS14P_F6_009306C0 func_009337E0
+#define W15RS14P_ID7_009306C0 D_0097CB00
+#define W15RS14P_F7_009306C0 func_009339D0
+#define W15RS14P_ID8_009306C0 D_0097CB08
+#define W15RS14P_F8_009306C0 func_00933C00
+#define W15RS14P_ID9_009306C0 D_0097CB10
+#define W15RS14P_F9_009306C0 func_00933DF0
+#define W15RS14P_ID10_009306C0 D_0097CB18
+#define W15RS14P_F10_009306C0 func_00933FE0
+#define W15RS14P_ID11_009306C0 D_0097CB20
+#define W15RS14P_F11_009306C0 func_009341D0
+#define W15RS14P_ID12_009306C0 D_0097CB30
+#define W15RS14P_F12_009306C0 func_009343C0
+#define W15RS14P_ID13_009306C0 D_0097CB38
+#define W15RS14P_F13_009306C0 func_00934620
+#endif
+#ifndef DEF_W15RS_@A0@_@A1@
+#define DEF_W15RS_@A0@_@A1@
+struct CO_@A0@_@A1@ { u32 unk0, unk4, unk8; CO_@A0@_@A1@(const char* a); ~CO_@A0@_@A1@(); };
+#endif
+#ifndef DEF_W15RS_COMMON
+#define DEF_W15RS_COMMON
+union W15RsAny { void* obj_ptr; void (*func_ptr)(); };
+typedef void (*W15RsManager)(W15RsAny& in, W15RsAny& out, s32 op);
+struct W15RsVtable { W15RsManager manager; void* invoker; };
+struct W15RsFunction {
+    W15RsVtable* vtable;
+    W15RsAny functor;
+    u8 unk8[0x18];
+    ~W15RsFunction() {
+        if (vtable) {
+            if (vtable->manager) vtable->manager(functor, functor, 1);
+            vtable = 0;
+        }
+    }
+};
+struct W15RsMachine {
+    virtual void v0();
+    virtual void v1();
+    virtual void begin(void* owner);
+};
+extern "C" void func_00163B50(W15RsMachine* m);
+#endif
+extern "C" {
+extern char W15RS14P_CAT(W15RS14P_ID0_, @SELF@)[]; W15RsFunction W15RS14P_CAT(W15RS14P_F0_, @SELF@)();
+extern char W15RS14P_CAT(W15RS14P_ID1_, @SELF@)[]; W15RsFunction W15RS14P_CAT(W15RS14P_F1_, @SELF@)();
+extern char W15RS14P_CAT(W15RS14P_ID2_, @SELF@)[]; W15RsFunction W15RS14P_CAT(W15RS14P_F2_, @SELF@)();
+extern char W15RS14P_CAT(W15RS14P_ID3_, @SELF@)[]; W15RsFunction W15RS14P_CAT(W15RS14P_F3_, @SELF@)();
+extern char W15RS14P_CAT(W15RS14P_ID4_, @SELF@)[]; W15RsFunction W15RS14P_CAT(W15RS14P_F4_, @SELF@)();
+extern char W15RS14P_CAT(W15RS14P_ID5_, @SELF@)[]; W15RsFunction W15RS14P_CAT(W15RS14P_F5_, @SELF@)();
+extern char W15RS14P_CAT(W15RS14P_ID6_, @SELF@)[]; W15RsFunction W15RS14P_CAT(W15RS14P_F6_, @SELF@)();
+extern char W15RS14P_CAT(W15RS14P_ID7_, @SELF@)[]; W15RsFunction W15RS14P_CAT(W15RS14P_F7_, @SELF@)();
+extern char W15RS14P_CAT(W15RS14P_ID8_, @SELF@)[]; W15RsFunction W15RS14P_CAT(W15RS14P_F8_, @SELF@)();
+extern char W15RS14P_CAT(W15RS14P_ID9_, @SELF@)[]; W15RsFunction W15RS14P_CAT(W15RS14P_F9_, @SELF@)();
+extern char W15RS14P_CAT(W15RS14P_ID10_, @SELF@)[]; W15RsFunction W15RS14P_CAT(W15RS14P_F10_, @SELF@)();
+extern char W15RS14P_CAT(W15RS14P_ID11_, @SELF@)[]; W15RsFunction W15RS14P_CAT(W15RS14P_F11_, @SELF@)();
+extern char W15RS14P_CAT(W15RS14P_ID12_, @SELF@)[]; W15RsFunction W15RS14P_CAT(W15RS14P_F12_, @SELF@)();
+extern char W15RS14P_CAT(W15RS14P_ID13_, @SELF@)[]; W15RsFunction W15RS14P_CAT(W15RS14P_F13_, @SELF@)();
+void func_00161CB0(W15RsMachine* m, const CO_@A0@_@A1@& name, const W15RsFunction& f);
+}
+struct W15RsObj_@SELF@ { u8 pad[@N0@]; W15RsMachine sm; };
+extern "C" void func_@SELF@(W15RsObj_@SELF@* self) {
+    self->sm.begin(self);
+    func_00161CB0(&self->sm, CO_@A0@_@A1@(W15RS14P_CAT(W15RS14P_ID0_, @SELF@)), W15RS14P_CAT(W15RS14P_F0_, @SELF@)());
+    func_00161CB0(&self->sm, CO_@A0@_@A1@(W15RS14P_CAT(W15RS14P_ID1_, @SELF@)), W15RS14P_CAT(W15RS14P_F1_, @SELF@)());
+    func_00161CB0(&self->sm, CO_@A0@_@A1@(W15RS14P_CAT(W15RS14P_ID2_, @SELF@)), W15RS14P_CAT(W15RS14P_F2_, @SELF@)());
+    func_00161CB0(&self->sm, CO_@A0@_@A1@(W15RS14P_CAT(W15RS14P_ID3_, @SELF@)), W15RS14P_CAT(W15RS14P_F3_, @SELF@)());
+    func_00161CB0(&self->sm, CO_@A0@_@A1@(W15RS14P_CAT(W15RS14P_ID4_, @SELF@)), W15RS14P_CAT(W15RS14P_F4_, @SELF@)());
+    func_00161CB0(&self->sm, CO_@A0@_@A1@(W15RS14P_CAT(W15RS14P_ID5_, @SELF@)), W15RS14P_CAT(W15RS14P_F5_, @SELF@)());
+    func_00161CB0(&self->sm, CO_@A0@_@A1@(W15RS14P_CAT(W15RS14P_ID6_, @SELF@)), W15RS14P_CAT(W15RS14P_F6_, @SELF@)());
+    func_00161CB0(&self->sm, CO_@A0@_@A1@(W15RS14P_CAT(W15RS14P_ID7_, @SELF@)), W15RS14P_CAT(W15RS14P_F7_, @SELF@)());
+    func_00161CB0(&self->sm, CO_@A0@_@A1@(W15RS14P_CAT(W15RS14P_ID8_, @SELF@)), W15RS14P_CAT(W15RS14P_F8_, @SELF@)());
+    func_00161CB0(&self->sm, CO_@A0@_@A1@(W15RS14P_CAT(W15RS14P_ID9_, @SELF@)), W15RS14P_CAT(W15RS14P_F9_, @SELF@)());
+    func_00161CB0(&self->sm, CO_@A0@_@A1@(W15RS14P_CAT(W15RS14P_ID10_, @SELF@)), W15RS14P_CAT(W15RS14P_F10_, @SELF@)());
+    func_00161CB0(&self->sm, CO_@A0@_@A1@(W15RS14P_CAT(W15RS14P_ID11_, @SELF@)), W15RS14P_CAT(W15RS14P_F11_, @SELF@)());
+    func_00161CB0(&self->sm, CO_@A0@_@A1@(W15RS14P_CAT(W15RS14P_ID12_, @SELF@)), W15RS14P_CAT(W15RS14P_F12_, @SELF@)());
+    func_00161CB0(&self->sm, CO_@A0@_@A1@(W15RS14P_CAT(W15RS14P_ID13_, @SELF@)), W15RS14P_CAT(W15RS14P_F13_, @SELF@)());
+    func_00163B50(&self->sm);
+}
