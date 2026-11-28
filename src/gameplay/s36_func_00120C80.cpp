@@ -1,0 +1,20 @@
+#include "common.h"
+struct S36A { char pad[0x34]; s32 n; };
+struct S36E { s32 a; void* p; };
+extern "C" S36E* func_00157790(S36A*, s32);
+extern "C" s32 func_001165E0(void*);
+extern "C" void func_00116C00(S36A*, const char*, s32);
+extern "C" s32 func_0011AB80(S36A*, const char*);
+extern "C" char D_007AB2A0[];
+extern "C" char D_007AB220[];
+extern "C" char D_007AB210[];
+extern "C" char D_007AB2B0[];
+extern "C" s32 func_00120C80(S36A* self) {
+    switch (func_001165E0(func_00157790(self, self->n)->p)) {
+    case 0: func_00116C00(self, D_007AB2A0, -1); break;
+    case 1: func_00116C00(self, D_007AB220, -1); break;
+    case 2: func_00116C00(self, D_007AB210, -1); break;
+    default: return func_0011AB80(self, D_007AB2B0);
+    }
+    return 1;
+}

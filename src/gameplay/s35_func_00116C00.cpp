@@ -1,0 +1,19 @@
+#include "common.h"
+class R { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); int rc; };
+struct E { int flags; union { f32 f; R* p; } u; };
+struct T { char pad[0x80]; int k; };
+extern "C" R* func_0013EB80(int k);
+extern "C" void func_001576B0(T* t, E* s);
+extern E D_00872DC0;
+extern "C" void func_00116C00(T* t, int a) {
+    if (a) {
+        E e;
+        e.u.p = func_0013EB80(t->k);
+        e.flags = 0x8000010;
+        if (e.flags & 0x8000000) e.u.p->rc++;
+        func_001576B0(t, &e);
+        if (e.flags & 0x8000000) { if (--e.u.p->rc == 0) e.u.p->v1(); }
+    } else {
+        func_001576B0(t, &D_00872DC0);
+    }
+}
