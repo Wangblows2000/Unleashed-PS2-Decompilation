@@ -1,0 +1,11 @@
+#include "common.h"
+extern "C" u8 func_00229910(void* p);
+extern "C" void func_00238F00(void* p, void* q);
+extern "C" void func_00238F60(void* p, void* q);
+extern "C" u8 func_002383A0(char* self, void* a, void* b, void* c) {
+    u8 r = func_00229910(*(void**)(self + 8));
+    func_00238F00(self, b);
+    func_00238F00(self, c);
+    func_00238F60(self, a);
+    return r;
+}

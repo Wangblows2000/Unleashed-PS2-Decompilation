@@ -1,0 +1,15 @@
+#include "common.h"
+extern "C" int func_001F52E0(int a, int b);
+extern "C" void func_001194F0(void* p, int a, int b, int c);
+extern "C" void func_00119B60(void* p, int v);
+extern void* D_00872F70;
+extern "C" int func_001F4F90(int a, int b, int c, int d) {
+    int ret = 0;
+    if (func_001F52E0(a, b)) {
+        func_001194F0(D_00872F70, -1, c, d);
+        func_00119B60(D_00872F70, 1);
+        ret = 1;
+    }
+    func_00119B60(D_00872F70, 1);
+    return ret;
+}

@@ -1,0 +1,37 @@
+#include "common.h"
+extern "C" void func_000D6480(int);
+extern "C" void func_000D64A0();
+extern "C" void* func_000D6BD0(unsigned int);
+extern "C" u8 D_0084A1E0[];
+extern "C" u8 D_0084A1C0[];
+extern "C" u8 D_007A63B0[];
+extern u32 D_00870990;
+extern "C" void func_000D3030(u32* self) {
+    func_000D6480(1);
+    u32 i = 0;
+    goto test;
+    body:
+    {
+        if (!self[i]) {
+            volatile u32* w = (volatile u32*)func_000D6BD0(0x24);
+            if (w) {
+                w[6] = (u32)D_0084A1E0;
+                w[0] = D_00870990;
+                w[1] = 0;
+                w[2] = 1000;
+                w[4] = 0;
+                w[3] = 0;
+                w[5] = 0;
+                w[6] = (u32)D_0084A1C0;
+                w[0] = (u32)D_007A63B0;
+                w[7] = 0;
+                w[8] = 0;
+            }
+            self[i] = (u32)w;
+        }
+        i++;
+    }
+    test:
+    if (i < 0x12) goto body;
+    func_000D64A0();
+}
