@@ -155,6 +155,12 @@ STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
 
 ## 17. Next tasks (ranked) — session 7 view
+**Model allocation (Haiku-first, X25):** Haiku for small/straightforward singles, getters/setters, wrappers and
+template adaptations (trial: 4/5 matched, 1-2 attempts each); sonnet for functions Haiku skips or fails and for
+moderate control flow; default model only for compiler-behaviour problems and generators. Give Haiku bounded
+address lists (~20-30), the compact prompt in `/home/claude/vtool/h1.txt` style (MW idioms section only, 2 examples,
+gp = 0x00877F70, D_/func_ address naming), 5 attempts per function, skip list returned for escalation.
+Measure verified matches per batch, tokens and wall clock per verified match, escalation rate.
 Use sonnet workers for bulk singles (≈70k tokens/pass, 30-100 matches); default model only for hard groups.
 Resume a worker rather than respawning (killed workers cannot be resumed). Give explicit addresses and a
 wall-clock end time (workers misjudge durations). Record follow-ups under NEW family names.

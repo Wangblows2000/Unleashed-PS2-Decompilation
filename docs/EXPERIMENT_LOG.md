@@ -307,3 +307,17 @@
   below; a 0x30 frame gap is usually a 0x40-byte matrix temp; ascending `case 0..N` jump tables give descending
   beq tests; `d >= r` float return gives bc1f, `!(d<r)` adds xori; gp float constants must be bit-exact
   (read the word; 0x870550 = 182.04444885f); --scan placeholders must not appear in array-size arithmetic.
+
+## 2026-11-28 — X25: Haiku trial (5 functions)
+- Batch: random sample of unmatched, unclaimed main-ELF GAME singles 32-72 bytes (non-destructor, outside -O0):
+  0x0025AD10, 0x00536A10, 0x00183ED0, 0x00286E50, 0x003D82C0. Compact prompt (only the MW idioms section + 2
+  examples), 5 attempts per function.
+- Result: 4/5 matched and independently re-verified (0x0025AD10, 0x00183ED0, 0x00286E50 NORMALIZED with symbols
+  verified; 0x003D82C0 EXACT), 1-2 attempts each. 0x00536A10 skipped: needs a gp-relative global and the prompt
+  did not give gp (0x00877F70) — prompt defect, not a model limit.
+- Cost: 14 tool calls, 77 s wall clock, 90.9k subagent tokens (reported context size, includes ~2 skill loads and
+  prompt; not directly comparable with the cumulative-looking figures of long sonnet passes in X24, which report
+  64-77k for 200+ tool calls). Per verified match: ~23k tokens, ~19 s.
+- Takeaway: Haiku handles small singles reliably with a compact prompt. Next: batches of ~20-30 addresses per
+  Haiku worker (amortises skill/prompt overhead), include gp = 0x00877F70 and the D_ naming rule, escalate the
+  skipped/failed list to sonnet.
