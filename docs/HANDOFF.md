@@ -1,6 +1,6 @@
 # HANDOFF — authoritative session-to-session record
 
-Last updated: 2026-11-28, end of session 7 (see §11 for the figure; usage ran out).
+Last updated: 2026-11-28, end of session 7 (stopped at **62.11 %** of in-scope functions; usage ran out).
 Next session: say `Continue` and start at §17 task 1. Long-run target: 100 % of in-scope functions.
 
 ## Confidence labels
@@ -93,17 +93,17 @@ Ghidra's parameter order is wrong for mixed int/float EABI signatures — derive
 $f12–$f19 are independent sequences; the source order of ints vs floats is not recoverable from codegen).
 Ghidra drops some stores it considers dead (e.g. inline temporary destructors) — always read the `.s`.
 
-## 11. Verified results
+## 11. Verified results (end of session 7, commit after b1d71f5)
 | Kind | Matched |
 |---|---|
-| compiler-boilerplate | 4,615 |
-| unknown (leaf families, w12/w13/w19/w20 families) | 4,740 |
-| gameplay | 2,885 |
-| library-template | 1,432 |
+| compiler-boilerplate | 4,648 |
+| unknown (leaf families, main-range families of unclear owner) | 5,031 |
+| gameplay | 3,399 |
+| library-template | 1,517 |
 | engine | 1,180 |
-| **Total** | **14,852** (EXACT 3,215, NORMALIZED 11,637) |
-In-scope (GAME + STATIC_INIT) 24,610; **matched 14,363 (58.36 %)**, bytes 23.87 %; unmatched 10,247.
-Excluded scope 488 matches (CRI/Havok/SDK leaf code). Details: `analysis/reports/progress.md`; README headline.
+| **Total** | **15,775** (EXACT 3,279, NORMALIZED 12,496) |
+In-scope (GAME + STATIC_INIT) 24,610; **matched 15,286 (62.11 %)**, bytes 27.08 %; unmatched 9,325.
+Session history: s5 47.69 %, s6 58.36 %, s7 62.11 %. Details: `analysis/reports/progress.md`; README headline.
 
 ## 12. Compiler findings (`docs/COMPILER_FORENSICS.md`)
 - CONFIRMED: Metrowerks toolchain (`.comment`, MWo3).
