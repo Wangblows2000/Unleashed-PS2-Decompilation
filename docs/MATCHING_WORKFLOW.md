@@ -79,7 +79,7 @@ For many functions that share code except relocated addresses (C++ template inst
 4. `--record` writes `src/families/<name>.cpp` (generated, committed) and `analysis/matches/family_<name>.json`.
    `tests/` recompiles every committed family source and re-verifies every member.
 5. `--scan` (X19) replaces the member list with every unmatched inventory function of the probe's size whose
-   non-relocated, non-placeholder bits equal the probe (any module). `@N0@..@N9@` are integer placeholders
+   non-relocated, non-placeholder bits equal the probe (any module). `@N0@..@N19@` are integer placeholders
    (16-bit immediates such as field offsets or `sizeof`); probe values are multiples of 16.
 6. `// SYMBOL: *` selects the only function of the object (compiler-named functions such as `__sinit_<file>`;
    needs `--separate`). Symbols containing two placeholders (`CO_<ctor>_<dtor>`) are attributed through the

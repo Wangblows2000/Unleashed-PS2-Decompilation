@@ -81,7 +81,7 @@ def family_of(module: str, addr: int) -> list[tuple[str, int, int]]:
     return [(module, addr, inventory_size(module, addr))]
 
 
-NDUMMY = {k: 0x6A40 + 0x100 * k for k in range(10)}  # multiples of 16 survive alignment   # integer-placeholder probe values (16-bit immediates)
+NDUMMY = {k: 0x6A40 + 0x100 * k for k in range(20)}  # multiples of 16 survive alignment   # integer-placeholder probe values (16-bit immediates)
 _IMG: dict[str, bytes] = {}
 
 
@@ -98,8 +98,8 @@ def orig_bytes(mod: str, addr: int, size: int) -> bytes:
 
 def render(tpl: str, self_addr: str, values: dict[int, str], ints: dict[int, int] | None = None) -> str:
     s = tpl.replace("@SELF@", self_addr)
-    s = re.sub(r"@A(\d)@", lambda m: values[int(m.group(1))], s)
-    return re.sub(r"@N(\d)@", lambda m: str((ints or NDUMMY)[int(m.group(1))]), s)
+    s = re.sub(r"@A(\d+)@", lambda m: values[int(m.group(1))], s)
+    return re.sub(r"@N(\d+)@", lambda m: str((ints or NDUMMY)[int(m.group(1))]), s)
 
 
 def symbol_line(tpl: str) -> str:
@@ -148,8 +148,8 @@ def main() -> int:
     a = ap.parse_args()
     tpl = a.template.read_text()
     sym_tpl = symbol_line(tpl)
-    nph = len(set(re.findall(r"@A(\d)@", tpl)))
-    nint = sorted({int(x) for x in re.findall(r"@N(\d)@", tpl)})
+    nph = len(set(re.findall(r"@A(\d+)@", tpl)))
+    nint = sorted({int(x) for x in re.findall(r"@N(\d+)@", tpl)})
     members = [] if a.scan else (members_from_file(a.members) if a.members else family_of(a.module, int(a.addr, 0)))
     if a.limit:
         members = members[: a.limit]
@@ -160,7 +160,7 @@ def main() -> int:
         td = Path(td)
         # 2. probe
         probe_src = td / ("probe" + a.template.suffix)
-        dummy = {k: f"PH{k:02d}ZZZZ" for k in range(10)}
+        dummy = {k: f"PH{k:02d}ZZZZ" for k in range(20)}
         probe_src.write_text(render(tpl, "ZZSELFZZ", dummy))
         ok, log = mf.compile_to_object(probe_src, a.compiler, a.flags, td / "probe.o")
         if not ok:
