@@ -1,0 +1,28 @@
+// func_00324100 (SLUS_218.46, 128 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
+// inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
+// roles UNKNOWN.
+#include "common.h"
+extern "C" u8 D_0084AC40[];
+extern "C" u8 D_0084AC70[];
+extern "C" u8 D_00854290[];
+extern "C" void func_00163E30(void*);
+extern "C" u8* func_00324100(u8* p0) {
+    func_00163E30(p0);
+    *(void**)p0 = D_0084AC40;
+    *(void**)p0 = D_0084AC70;
+    *(void**)p0 = D_00854290;
+    *(u32*)(p0 + 0x5C) = 0;
+    *(u32*)(p0 + 0x60) = 0;
+    *(u32*)(p0 + 0x64) = 0;
+    *(u32*)(p0 + 0x68) = 0;
+    *(u32*)(p0 + 0x6C) = 0;
+    *(u32*)(p0 + 0x70) = 0;
+    *(u32*)(p0 + 0x74) = 0;
+    *(u32*)(p0 + 0x78) = 0;
+    *(u32*)(p0 + 0x7C) = 0;
+    *(u32*)(p0 + 0x80) = 0;
+    *(u32*)(p0 + 0x84) = 0x3F800000;
+    *(u32*)(p0 + 0x88) = 0;
+    return p0;
+}

@@ -1,0 +1,38 @@
+{
+ "template": "src/templates/w21_sp_byval_bbf0_u8arg1.cpp",
+ "template_sha256": "48bda948618203242d539a60cc46e4e85404872763c72c5b75d52fa4415d6f30",
+ "generated_source": "src/families/w21_sp_byval_bbf0_u8arg1.cpp",
+ "generated_source_sha256": "60da1f8305eea4aa00311792a1025a0f70ce37924418b18b1c635b4d87163c9c",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/LANCER.BIN@0x0098A810",
+ "members_in_group": 1,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/LANCER.BIN",
+   "function": "0x0098A810",
+   "size": 288,
+   "symbol": "func_0098A810",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00872F48": "0x00872F48",
+    "D_0099D460": "0x0099D460",
+    "func_0010BBF0": "0x0010BBF0",
+    "func_001ED750": "0x001ED750",
+    "func_00994200": "0x00994200"
+   },
+   "original_bytes_sha256": "5a64be9dcd89dc3a5a7172ac1d1f468bb63fed420847b2f080f894023dabec43",
+   "compiled_function_sha256": "44b4e42b342b48feed6847114569e549a1a170a548d461f1a285b304ed283506",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

@@ -1,0 +1,62 @@
+{
+ "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w15_ad_00332870.cpp",
+ "template_sha256": "998c788d1dae5163fe426d99dfd6d354b3d7f6fd5b14e2fc8574cb3737684cf5",
+ "generated_source": "src/families/w15_ad_00332870.cpp",
+ "generated_source_sha256": "64f10c236cb471e49079c345115d7fa0d674c7e093c56492dc71037ccd52eec1",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x00332870",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00332870",
+   "size": 124,
+   "symbol": "func_00332870",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_007D4FD8": "0x007D4FD8",
+    "D_007D4FE0": "0x007D4FE0",
+    "func_000D2760": "0x000D2760",
+    "func_000DCC90": "0x000DCC90",
+    "func_000F98C0": "0x000F98C0",
+    "func_00232C20": "0x00232C20",
+    "func_00312420": "0x00312420"
+   },
+   "original_bytes_sha256": "fc2691166dfa5f7a9f13172dfff3ee22e2c8822b06712eec1e5cd2d9ec585f49",
+   "compiled_function_sha256": "8279b1f04de39cf283c4f07c1f1bc8a311bbf3f4c9fd711eccbc0181bab82b6b",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0039D020",
+   "size": 124,
+   "symbol": "func_0039D020",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_007EF9E8": "0x007EF9E8",
+    "D_007EF9F0": "0x007EF9F0",
+    "func_000D2760": "0x000D2760",
+    "func_000DCC90": "0x000DCC90",
+    "func_000F98C0": "0x000F98C0",
+    "func_00232C20": "0x00232C20",
+    "func_00312420": "0x00312420"
+   },
+   "original_bytes_sha256": "0a0bad81ab72575b5f112a3dd681673a925b5e22c458155f8e37da2ca05c3332",
+   "compiled_function_sha256": "8279b1f04de39cf283c4f07c1f1bc8a311bbf3f4c9fd711eccbc0181bab82b6b",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

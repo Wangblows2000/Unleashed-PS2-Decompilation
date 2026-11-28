@@ -1,0 +1,37 @@
+{
+ "template": "src/templates/w18_rot_axis_quat_mat_out_mid.cpp",
+ "template_sha256": "91f34bcb2987c762495e0bd5e1100a00cc8f9db2d57882dae2c98d8418846532",
+ "generated_source": "src/families/w18_rot_axis_quat_mat_out_mid.cpp",
+ "generated_source_sha256": "6968ce81b6f3efcf925d04976fd33bf0fcb710db1a2cd77c0d26553d9f273098",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/RAYBIRD.BIN@0x00986320",
+ "members_in_group": 1,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/RAYBIRD.BIN",
+   "function": "0x00986320",
+   "size": 152,
+   "symbol": "func_00986320",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "__vt__10C_0086D618": "0x0086D618",
+    "func_001F90B0": "0x001F90B0",
+    "func_001FA1B0": "0x001FA1B0",
+    "func_001FA620": "0x001FA620"
+   },
+   "original_bytes_sha256": "42b923326673f22c0809b6eeb0a818aa5754f6abd2922c94e54ec618687bc2c7",
+   "compiled_function_sha256": "73add54242e576356e8fee2684f39386bd28d5f96608e0df8d3e1c173300f67a",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

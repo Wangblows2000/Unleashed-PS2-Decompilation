@@ -1,0 +1,70 @@
+{
+ "template": "src/templates/w18_pmf3_call_dispatch_236.cpp",
+ "template_sha256": "613754f294816c6dda721de6db2308491146b45a58842f7b6beaa481bb32e315",
+ "generated_source": "src/families/w18_pmf3_call_dispatch_236.cpp",
+ "generated_source_sha256": "64057b87538ba4aaddce144245984da9ee30891304e7cf64e19843f397923674",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/PHOENIX.BIN@0x0098C720",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/PHOENIX.BIN",
+   "function": "0x0098C720",
+   "size": 236,
+   "symbol": "func_0098C720",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@11": "0x0099DAF0",
+    "@7": "0x0099DAD0",
+    "@9": "0x0099DAE0",
+    "D_007C2DD0": "0x007C2DD0",
+    "D_008705CC": "0x008705CC",
+    "__ptmf_scall": "0x0053A030",
+    "func_00987130": "0x00987130"
+   },
+   "original_bytes_sha256": "26c7275341040056df58ed04266ae79d325042820776e1366164610c5b9e12a9",
+   "compiled_function_sha256": "1094bd66d41add966264102ab5353f4dd2fdfe2f1bde386c3dba77f04234027f",
+   "reasons": [
+    "R7 .data:@7 (12 bytes) content verified at 0x0099DAD0",
+    "R7 .data:@9 (12 bytes) content verified at 0x0099DAE0",
+    "R7 .data:@11 (12 bytes) content verified at 0x0099DAF0"
+   ]
+  },
+  {
+   "module": "PS2ROOT/BIN/PHOENIX.BIN",
+   "function": "0x0098CD90",
+   "size": 236,
+   "symbol": "func_0098CD90",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "@11": "0x0099DB30",
+    "@7": "0x0099DB10",
+    "@9": "0x0099DB20",
+    "D_007C2DD0": "0x007C2DD0",
+    "D_008705CC": "0x008705CC",
+    "__ptmf_scall": "0x0053A030",
+    "func_00987130": "0x00987130"
+   },
+   "original_bytes_sha256": "b05ca4bafc3b2b2e88a86e59f0d66b2635c55a5a053c91a95fccbb8fa5601a4c",
+   "compiled_function_sha256": "1094bd66d41add966264102ab5353f4dd2fdfe2f1bde386c3dba77f04234027f",
+   "reasons": [
+    "R7 .data:@7 (12 bytes) content verified at 0x0099DB10",
+    "R7 .data:@9 (12 bytes) content verified at 0x0099DB20",
+    "R7 .data:@11 (12 bytes) content verified at 0x0099DB30"
+   ]
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

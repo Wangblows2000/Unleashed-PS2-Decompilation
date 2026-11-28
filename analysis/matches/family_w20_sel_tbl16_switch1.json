@@ -1,0 +1,48 @@
+{
+ "template": "src/templates/w20_sel_tbl16_switch1.cpp",
+ "template_sha256": "8bffffcc4d1ed134b60cd9477658ee5574b9cc65d17d59cfb6fda17ec5353d2c",
+ "generated_source": "src/families/w20_sel_tbl16_switch1.cpp",
+ "generated_source_sha256": "ace0f7a8f325ce3cfa0e888730313490414c4d4a591def11225e5073897ea299",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x693770",
+ "members_in_group": 3,
+ "members_source": "structural scan of the inventory",
+ "skipped": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x006937A0",
+   "category": "MISMATCH",
+   "reason": "inconsistent symbol: D_PH01ZZZZ: resolves to 0x0082F160 and 0x0082F140"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x006937D0",
+   "category": "MISMATCH",
+   "reason": "inconsistent symbol: D_PH01ZZZZ: resolves to 0x0082F170 and 0x0082F150"
+  }
+ ],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00693770",
+   "size": 48,
+   "symbol": "func_00693770",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_0082F0B0": "0x0082F0B0",
+    "D_0087F7B0": "0x0087F7B0"
+   },
+   "original_bytes_sha256": "f888391a20a7294c18e7d15eac711ffecfceb9d52f76ce518a4c873fa6305983",
+   "compiled_function_sha256": "8be5466f144b17c2e1da489245f162a06bdf9b2d1935d1391225332d49e8e7da",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

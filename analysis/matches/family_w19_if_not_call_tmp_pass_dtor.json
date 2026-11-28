@@ -1,0 +1,58 @@
+{
+ "template": "src/templates/w19_if_not_call_tmp_pass_dtor.cpp",
+ "template_sha256": "bae3625cf57929b065eaf473caf55d90029d5744125dfb4b1cb2b797d395fdfc",
+ "generated_source": "src/families/w19_if_not_call_tmp_pass_dtor.cpp",
+ "generated_source_sha256": "0985a31516a94fce3f2a01a18758dff717f80be172684e7791f2476f150b8ad2",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x1DC420",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001DC420",
+   "size": 80,
+   "symbol": "func_001DC420",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00871104": "0x00871104",
+    "func_000D2760": "0x000D2760",
+    "func_000DCC90": "0x000DCC90",
+    "func_0016E560": "0x0016E560",
+    "func_001DC4D0": "0x001DC4D0"
+   },
+   "original_bytes_sha256": "7a527483bb2865463ca21e9ab5d4b0e93078c92291ada44d383758e7ca2cca1d",
+   "compiled_function_sha256": "6e53c57b229cab37605df3693ddefa0c03290b2d96fe680064dc0934e77fc14f",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001E84B0",
+   "size": 80,
+   "symbol": "func_001E84B0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00871114": "0x00871114",
+    "func_000D2760": "0x000D2760",
+    "func_000DCC90": "0x000DCC90",
+    "func_0016E560": "0x0016E560",
+    "func_001E8500": "0x001E8500"
+   },
+   "original_bytes_sha256": "8002294683ba3af8259a5ac50939fd4a1b37cd51e01adcfab06c063b1afd11d2",
+   "compiled_function_sha256": "6e53c57b229cab37605df3693ddefa0c03290b2d96fe680064dc0934e77fc14f",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

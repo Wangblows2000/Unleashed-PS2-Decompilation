@@ -4,44 +4,44 @@ Only functions with an evidence file in `analysis/matches/` that counts as a mat
 
 | scope | functions | matched | % fn | bytes | matched bytes | % bytes | EXACT | NORMALIZED | hand | family |
 |---|---|---|---|---|---|---|---|---|---|---|
-| all: all | 31476 | 12186 | 38.72 | 7785213 | 1201688 | 15.44 | 2799 | 9387 | 453 | 11733 |
-| category: CRI | 3095 | 150 | 4.85 | 382076 | 1572 | 0.41 | 131 | 19 | 0 | 150 |
-| category: GAME | 24508 | 11661 | 47.58 | 6041254 | 1150660 | 19.05 | 2602 | 9059 | 368 | 11293 |
-| category: HAVOK | 2857 | 288 | 10.08 | 1127807 | 44272 | 3.93 | 62 | 226 | 84 | 204 |
-| category: SDK | 803 | 10 | 1.25 | 208436 | 96 | 0.05 | 3 | 7 | 0 | 10 |
-| category: STATIC_INIT | 102 | 76 | 74.51 | 10436 | 5056 | 48.45 | 0 | 76 | 0 | 76 |
+| all: all | 31476 | 14851 | 47.18 | 7785213 | 1491344 | 19.16 | 3215 | 11636 | 1352 | 13499 |
+| category: CRI | 3095 | 156 | 5.04 | 382076 | 1684 | 0.44 | 136 | 20 | 0 | 156 |
+| category: GAME | 24508 | 14282 | 58.27 | 6041254 | 1438816 | 23.82 | 3007 | 11275 | 1267 | 13015 |
+| category: HAVOK | 2857 | 319 | 11.17 | 1127807 | 45308 | 4.02 | 68 | 251 | 84 | 235 |
+| category: SDK | 803 | 13 | 1.62 | 208436 | 180 | 0.09 | 3 | 10 | 0 | 13 |
+| category: STATIC_INIT | 102 | 80 | 78.43 | 10436 | 5324 | 51.02 | 0 | 80 | 0 | 80 |
 | category: UNKNOWN | 111 | 1 | 0.90 | 15204 | 32 | 0.21 | 1 | 0 | 1 | 0 |
-| kind: compiler-boilerplate | 4521 | 4521 | 100.00 | 467556 | 467556 | 100.00 | 811 | 3710 | 85 | 4436 |
+| kind: compiler-boilerplate | 4615 | 4615 | 100.00 | 486688 | 486688 | 100.00 | 811 | 3804 | 85 | 4530 |
 | kind: engine | 1180 | 1180 | 100.00 | 104268 | 104268 | 100.00 | 35 | 1145 | 0 | 1180 |
-| kind: gameplay | 2460 | 2460 | 100.00 | 285380 | 285380 | 100.00 | 287 | 2173 | 221 | 2239 |
-| kind: library-template | 1255 | 1255 | 100.00 | 187212 | 187212 | 100.00 | 220 | 1035 | 61 | 1194 |
-| kind: unknown | 2770 | 2770 | 100.00 | 157272 | 157272 | 100.00 | 1446 | 1324 | 86 | 2684 |
-| module: PS2ROOT/BIN/BEETLE.BIN | 287 | 226 | 78.75 | 67364 | 26348 | 39.11 | 50 | 176 | 12 | 214 |
-| module: PS2ROOT/BIN/DRAGOON.BIN | 322 | 253 | 78.57 | 73928 | 26688 | 36.10 | 62 | 191 | 32 | 221 |
-| module: PS2ROOT/BIN/ENM_DAY.BIN | 1675 | 1116 | 66.63 | 385160 | 135376 | 35.15 | 176 | 940 | 24 | 1092 |
-| module: PS2ROOT/BIN/ENM_NIGH.BIN | 2263 | 1515 | 66.95 | 568264 | 177744 | 31.28 | 260 | 1255 | 10 | 1505 |
-| module: PS2ROOT/BIN/GAIA_1ST.BIN | 168 | 136 | 80.95 | 29908 | 15644 | 52.31 | 37 | 99 | 15 | 121 |
-| module: PS2ROOT/BIN/GAIA_2ND.BIN | 343 | 236 | 68.80 | 92580 | 24944 | 26.94 | 52 | 184 | 24 | 212 |
-| module: PS2ROOT/BIN/KEEPER.BIN | 220 | 113 | 51.36 | 90560 | 11956 | 13.20 | 28 | 85 | 20 | 93 |
-| module: PS2ROOT/BIN/LANCER.BIN | 354 | 234 | 66.10 | 83692 | 26308 | 31.43 | 56 | 178 | 20 | 214 |
-| module: PS2ROOT/BIN/MORAY.BIN | 446 | 282 | 63.23 | 104872 | 31172 | 29.72 | 69 | 213 | 57 | 225 |
-| module: PS2ROOT/BIN/PHOENIX.BIN | 259 | 137 | 52.90 | 86752 | 13940 | 16.07 | 38 | 99 | 25 | 112 |
-| module: PS2ROOT/BIN/RAYBIRD.BIN | 96 | 56 | 58.33 | 33864 | 5740 | 16.95 | 12 | 44 | 3 | 53 |
-| module: SLUS_218.46 | 25043 | 7882 | 31.47 | 6168269 | 705828 | 11.44 | 1959 | 5923 | 211 | 7671 |
-| scope: excluded-library | 6755 | 448 | 6.63 | 1718319 | 45940 | 2.67 | 196 | 252 | 84 | 364 |
-| scope: in-scope | 24610 | 11737 | 47.69 | 6051690 | 1155716 | 19.10 | 2602 | 9135 | 368 | 11369 |
+| kind: gameplay | 2885 | 2885 | 100.00 | 353796 | 353796 | 100.00 | 302 | 2583 | 404 | 2481 |
+| kind: library-template | 1431 | 1431 | 100.00 | 254948 | 254948 | 100.00 | 220 | 1211 | 92 | 1339 |
+| kind: unknown | 4740 | 4740 | 100.00 | 291644 | 291644 | 100.00 | 1847 | 2893 | 771 | 3969 |
+| module: PS2ROOT/BIN/BEETLE.BIN | 287 | 240 | 83.62 | 67364 | 31228 | 46.36 | 50 | 190 | 18 | 222 |
+| module: PS2ROOT/BIN/DRAGOON.BIN | 322 | 262 | 81.37 | 73928 | 29732 | 40.22 | 62 | 200 | 37 | 225 |
+| module: PS2ROOT/BIN/ENM_DAY.BIN | 1675 | 1187 | 70.87 | 385160 | 150340 | 39.03 | 183 | 1004 | 62 | 1125 |
+| module: PS2ROOT/BIN/ENM_NIGH.BIN | 2263 | 1634 | 72.21 | 568264 | 200324 | 35.25 | 264 | 1370 | 47 | 1587 |
+| module: PS2ROOT/BIN/GAIA_1ST.BIN | 168 | 142 | 84.52 | 29908 | 17864 | 59.73 | 37 | 105 | 20 | 122 |
+| module: PS2ROOT/BIN/GAIA_2ND.BIN | 343 | 253 | 73.76 | 92580 | 29500 | 31.86 | 52 | 201 | 34 | 219 |
+| module: PS2ROOT/BIN/KEEPER.BIN | 220 | 131 | 59.55 | 90560 | 15924 | 17.58 | 28 | 103 | 32 | 99 |
+| module: PS2ROOT/BIN/LANCER.BIN | 354 | 263 | 74.29 | 83692 | 31900 | 38.12 | 56 | 207 | 38 | 225 |
+| module: PS2ROOT/BIN/MORAY.BIN | 446 | 329 | 73.77 | 104872 | 40724 | 38.83 | 72 | 257 | 91 | 238 |
+| module: PS2ROOT/BIN/PHOENIX.BIN | 259 | 176 | 67.95 | 86752 | 21444 | 24.72 | 39 | 137 | 48 | 128 |
+| module: PS2ROOT/BIN/RAYBIRD.BIN | 96 | 63 | 65.62 | 33864 | 6816 | 20.13 | 12 | 51 | 6 | 57 |
+| module: SLUS_218.46 | 25043 | 10171 | 40.61 | 6168269 | 915548 | 14.84 | 2360 | 7811 | 919 | 9252 |
+| scope: excluded-library | 6755 | 488 | 7.22 | 1718319 | 47172 | 2.75 | 207 | 281 | 84 | 404 |
+| scope: in-scope | 24610 | 14362 | 58.36 | 6051690 | 1444140 | 23.86 | 3007 | 11355 | 1267 | 13095 |
 | scope: unclassified | 111 | 1 | 0.90 | 15204 | 32 | 0.21 | 1 | 0 | 1 | 0 |
 
 ## Headline metrics
 
 - Total inventoried functions: 31476
-- Verified matches: 12186 (EXACT 2799, NORMALIZED 9387)
-- By kind: compiler-boilerplate 4521, engine 1180, gameplay 2460, library-template 1255, unknown 2770
-- SDK/middleware/Havok matches (excluded scope): 448
+- Verified matches: 14851 (EXACT 3215, NORMALIZED 11636)
+- By kind: compiler-boilerplate 4615, engine 1180, gameplay 2885, library-template 1431, unknown 4740
+- SDK/middleware/Havok matches (excluded scope): 488
 - Unclassified functions: 111
 - In-scope denominator (categories ['GAME', 'STATIC_INIT']): 24610 functions, 6051690 bytes
-- In-scope matched: 11737 (47.69 %), bytes 1155716 (19.10 %)
-- Unmatched in-scope functions: 12873
+- In-scope matched: 14362 (58.36 %), bytes 1444140 (23.86 %)
+- Unmatched in-scope functions: 10248
 - Excluded (tracked, not in denominator): CRI 3095, HAVOK 2857, SDK 803
 
 Byte coverage uses inventory sizes (Ghidra boundaries, TENTATIVE for unreviewed functions).

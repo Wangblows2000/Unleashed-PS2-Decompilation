@@ -1,0 +1,97 @@
+{
+  "function": "0x0099A0C0",
+  "module": "PS2ROOT/BIN/PHOENIX.BIN",
+  "size": 136,
+  "symbol": "func_0099A0C0",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 28,
+  "words_total": 34,
+  "reasons": [],
+  "symbols": {
+    "D_008733FC": "0x008733FC",
+    "func_0010BB70": "0x0010BB70",
+    "func_00389E90": "0x00389E90",
+    "func_0038A000": "0x0038A000",
+    "func_0038AF20": "0x0038AF20"
+  },
+  "relocations": [
+    {
+      "offset": "0x28",
+      "type": "R_MIPS_26",
+      "symbol": "func_00389E90"
+    },
+    {
+      "offset": "0x34",
+      "type": "R_MIPS_GPREL16",
+      "symbol": "D_008733FC"
+    },
+    {
+      "offset": "0x48",
+      "type": "R_MIPS_26",
+      "symbol": "func_0038A000"
+    },
+    {
+      "offset": "0x50",
+      "type": "R_MIPS_GPREL16",
+      "symbol": "D_008733FC"
+    },
+    {
+      "offset": "0x54",
+      "type": "R_MIPS_26",
+      "symbol": "func_0010BB70"
+    },
+    {
+      "offset": "0x64",
+      "type": "R_MIPS_26",
+      "symbol": "func_0038AF20"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x28",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x34",
+      "reloc": "R_MIPS_GPREL16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x48",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x50",
+      "reloc": "R_MIPS_GPREL16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x54",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x64",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/PHOENIX.BIN",
+    "executable_sha256": "d2de0284bc1783e04b1fa55aff130d5ae72cc461acc9fbf7bf5e640e323e45fa",
+    "original_bytes_sha256": "e9f80c4c974adc976e1410fe447e2b687bb7de7ec7ef6e1e38523654f150b40e",
+    "source": "src/overlays/PHOENIX/func_0099A0C0.cpp",
+    "source_sha256": "90c5e084b4906d8d51a0fe11efffbd91533b2c1211074a1c73bc7843db9b8f01",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "c074e0e889459366d6dd69f22b2ae1453f3a5cf8acc1e83b1d9152f7ba346a79",
+    "compiled_function_sha256": "cb57ff2fbdd737ebdae034031fc3a9a03fe6808b7c7bfe53ee8f6849dc453258"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-28"
+}

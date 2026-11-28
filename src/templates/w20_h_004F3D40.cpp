@@ -1,0 +1,21 @@
+// Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
+// SYMBOL: func_@SELF@
+#include "common.h"
+extern "C" void* func_@A0@(void*);
+extern "C" void* func_@A1@(void*);
+extern "C" void* func_@A2@(void*);
+extern "C" void* func_@A3@(void*);
+extern "C" void* func_@A4@(void*);
+extern "C" void* func_@A5@(void*);
+extern "C" void func_@SELF@(void* p0) {
+    void* t1 = *(void**)((u8*)p0 + 528);
+    if (t1) {
+        void* r1 = func_@A0@(p0);
+        void* r2 = func_@A1@(p0);
+        void* r3 = func_@A2@(p0);
+        void* r4 = func_@A3@(p0);
+        void* r5 = func_@A4@(p0);
+        void* r6 = func_@A5@(p0);
+    }
+    return;
+}

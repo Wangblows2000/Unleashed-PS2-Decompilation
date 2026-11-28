@@ -1,0 +1,34 @@
+{
+ "template": "src/templates/w18_loop3_call2_s32arg_u8param.cpp",
+ "template_sha256": "c5c9cdb6356b52ceca558f4f83be14774c12f2cde207fc197c43ce53fd05942e",
+ "generated_source": "src/families/w18_loop3_call2_s32arg_u8param.cpp",
+ "generated_source_sha256": "49d04c73fbc211a655eab78d50becae8999f58a49dde0f4b7efc93003636d264",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/BEETLE.BIN@0x0098C600",
+ "members_in_group": 1,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/BEETLE.BIN",
+   "function": "0x0098C600",
+   "size": 128,
+   "symbol": "func_0098C600",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_0023B100": "0x0023B100"
+   },
+   "original_bytes_sha256": "132acb5bb57e8a201f57d7687e8e926c5142d8ea96bfbbc9158b776b7cd45007",
+   "compiled_function_sha256": "f99f2611a9000f024be66997925f99cc5e61165a995343c47f4a841f87b65c08",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

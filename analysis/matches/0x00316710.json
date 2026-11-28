@@ -1,0 +1,75 @@
+{
+  "function": "0x00316710",
+  "module": "SLUS_218.46",
+  "size": 96,
+  "symbol": "func_00316710",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 20,
+  "words_total": 24,
+  "reasons": [],
+  "symbols": {
+    "func_00312490": "0x00312490",
+    "func_003124F0": "0x003124F0",
+    "func_00316770": "0x00316770"
+  },
+  "relocations": [
+    {
+      "offset": "0x20",
+      "type": "R_MIPS_26",
+      "symbol": "func_003124F0"
+    },
+    {
+      "offset": "0x2c",
+      "type": "R_MIPS_26",
+      "symbol": "func_00316770"
+    },
+    {
+      "offset": "0x38",
+      "type": "R_MIPS_26",
+      "symbol": "func_00312490"
+    },
+    {
+      "offset": "0x44",
+      "type": "R_MIPS_26",
+      "symbol": "func_00312490"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x20",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x2c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x38",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x44",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "70af8ffa619e0257a2bfa310c849332dc6a14179244cc1dd6389694620fc3147",
+    "source": "src/unsorted/w15_func_00316710.cpp",
+    "source_sha256": "c519af9ea1f499fb955d35ac16edf416a674f67f1741e0145edeaeadabbfacc6",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "231afb04df2bf8488850d4184cdb6f794b4ec7b103c9cbd1438dd37c0d480ee8",
+    "compiled_function_sha256": "6580d4931e8e0c8e86e4b12af04dc3809950b05274a48d660dae18c81630f081"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-28"
+}

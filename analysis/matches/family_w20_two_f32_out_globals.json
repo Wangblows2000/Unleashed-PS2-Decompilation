@@ -1,0 +1,69 @@
+{
+ "template": "src/templates/w20_two_f32_out_globals.cpp",
+ "template_sha256": "169ad3420c9699d26d049ecc03556b774c53c564887d4787cb3e61212db59767",
+ "generated_source": "src/families/w20_two_f32_out_globals.cpp",
+ "generated_source_sha256": "fd3b991d5261a3a5d0e56cb8b23c744fab396a94054cdf6cfcd0e62ca4699d87",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x28f690",
+ "members_in_group": 3,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0028F690",
+   "size": 28,
+   "symbol": "func_0028F690",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_008813C0": "0x008813C0",
+    "D_008813C4": "0x008813C4"
+   },
+   "original_bytes_sha256": "6d682cc37a6b5ca82ee97ef9a9140d6aa87ce29b0d722a8f242dc2a6eebb7380",
+   "compiled_function_sha256": "fd55b71f41246523d472fac7ee5708546384f37930850beac8fcf8b3c4571389",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0028F6B0",
+   "size": 28,
+   "symbol": "func_0028F6B0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_008813E0": "0x008813E0",
+    "D_008813E4": "0x008813E4"
+   },
+   "original_bytes_sha256": "4ad3c326e55a2e8d28dc556ad1b2776a0ec105a6461c9d95a6d48937c68bc7e6",
+   "compiled_function_sha256": "fd55b71f41246523d472fac7ee5708546384f37930850beac8fcf8b3c4571389",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0028F710",
+   "size": 28,
+   "symbol": "func_0028F710",
+   "instance": 2,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_008813D0": "0x008813D0",
+    "D_008813D4": "0x008813D4"
+   },
+   "original_bytes_sha256": "8485613b6f94fadc28871d0a58dde05a521452e3448bc2d439b0907b539da30b",
+   "compiled_function_sha256": "fd55b71f41246523d472fac7ee5708546384f37930850beac8fcf8b3c4571389",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

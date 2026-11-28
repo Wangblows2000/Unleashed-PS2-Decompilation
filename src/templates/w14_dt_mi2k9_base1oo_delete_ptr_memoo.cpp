@@ -1,0 +1,56 @@
+// Family template: MW C++ virtual destructor of C_@A0@ (vtable @A0@) : CD_@A3@ (out of line, flags 0; two
+// polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: if the owning
+// pointer at +@N0@ is set, delete it (class CD_@A1@, non-virtual destructor out of line) and clear it. Member at
+// +@N1@ of class CD_@A2@ (out of line, flags -1). Class names are placeholders.
+// SYMBOL: __dt__10C_@A0@Fv
+#include "common.h"
+#ifndef DEF_CD_@A1@
+#define DEF_CD_@A1@
+struct CD_@A1@ {
+    u32 unk0;
+    ~CD_@A1@();
+};
+#endif
+#ifndef DEF_CD_@A2@
+#define DEF_CD_@A2@
+struct CD_@A2@ {
+    u32 unk0;
+    ~CD_@A2@();
+};
+#endif
+struct UnkP_@SELF@ {
+    u8 unk0[0x1C];
+    virtual ~UnkP_@SELF@();
+    virtual void unk_v1();
+    virtual void unk_v2();
+    virtual void unk_v3();
+    virtual void unk_v4();
+    virtual void unk_v5();
+    virtual void unk_v6();
+    virtual void unk_v7();
+    virtual void unk_v8();
+    virtual void unk_v9();
+    u8 unk1[0x28];
+};
+struct UnkQ_@SELF@ {
+    virtual ~UnkQ_@SELF@();
+};
+#ifndef DEF_CD_@A3@
+#define DEF_CD_@A3@
+struct CD_@A3@ : UnkP_@SELF@, UnkQ_@SELF@ {
+    virtual ~CD_@A3@();
+};
+#endif
+struct C_@A0@ : CD_@A3@ {
+    u8 pad0[@N0@ - 0x4C];
+    CD_@A1@* p;
+    u8 pad1[@N1@ - @N0@ - 4];
+    CD_@A2@ m;
+    virtual ~C_@A0@();
+};
+C_@A0@::~C_@A0@() {
+    if (p) {
+        delete p;
+        p = 0;
+    }
+}

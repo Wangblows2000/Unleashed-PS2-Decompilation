@@ -1,0 +1,58 @@
+{
+ "template": "src/templates/w20_str_gp_then_owner_call.cpp",
+ "template_sha256": "537fe2f83a946b2ffdd5b3f6808f27ddcfa772b087af5749c01afd1536b54f4c",
+ "generated_source": "src/families/w20_str_gp_then_owner_call.cpp",
+ "generated_source_sha256": "5c0f228c4cf30fb34c790a82ba48382202d76dffc98d15d4a22f88d84eb76fc2",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x35d9a0",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0017B050",
+   "size": 76,
+   "symbol": "func_0017B050",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00870B8C": "0x00870B8C",
+    "func_000D2760": "0x000D2760",
+    "func_000DCC90": "0x000DCC90",
+    "func_0016C030": "0x0016C030",
+    "func_0016E760": "0x0016E760"
+   },
+   "original_bytes_sha256": "840651cd593be89ff305cb568545398d569319e527549881c91cdedaf700a23f",
+   "compiled_function_sha256": "452f46bc7e800427cc6f2367b56270033a32b157b2c8ba03bb80eee29e95ac52",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0035D9A0",
+   "size": 76,
+   "symbol": "func_0035D9A0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00871AF4": "0x00871AF4",
+    "func_000D2760": "0x000D2760",
+    "func_000DCC90": "0x000DCC90",
+    "func_00164070": "0x00164070",
+    "func_0016E5A0": "0x0016E5A0"
+   },
+   "original_bytes_sha256": "70e7bfb7b0e6774ad5ed0b7db0dde2812ca2f9e75450cbd654f0c23b8dd60295",
+   "compiled_function_sha256": "452f46bc7e800427cc6f2367b56270033a32b157b2c8ba03bb80eee29e95ac52",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

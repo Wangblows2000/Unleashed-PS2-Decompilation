@@ -1,0 +1,34 @@
+{
+ "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_h_002BD3D0.cpp",
+ "template_sha256": "e44846e7e2ab16e2d2f24cd6f9e23d06ca9b5d42b019b99ae6c641e0a7bc56d4",
+ "generated_source": "src/families/w20_h_002BD3D0.cpp",
+ "generated_source_sha256": "10b90e366f41ed9c007dfe496a13048b39de8c6cdbbb4239a88862b8e9157461",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x2bd3d0",
+ "members_in_group": 1,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x002BD3D0",
+   "size": 16,
+   "symbol": "func_002BD3D0",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_008701CC": "0x008701CC"
+   },
+   "original_bytes_sha256": "e0113fc63ef8922f0cfeebd77ac96f7ac80a0ef24b276040ab8ee83a882ad9d9",
+   "compiled_function_sha256": "f7b687e23f99677f9a33e0675dcedca6abd9b988306ccde347caba8ae1b15b1a",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

@@ -1,0 +1,32 @@
+{
+ "template": "src/templates/w19_find_u16_pair4.cpp",
+ "template_sha256": "5341dbbcc9486a5ee497ba1ed990396b37f217463c316a0c703c40e40b413cd3",
+ "generated_source": "src/families/w19_find_u16_pair4.cpp",
+ "generated_source_sha256": "01fd7c79af4d2f0f9507aa221b2b244dc28498c9bb491602b5f81d34246acefd",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x1EE120",
+ "members_in_group": 1,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001EE120",
+   "size": 76,
+   "symbol": "func_001EE120",
+   "instance": 0,
+   "category": "EXACT",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {},
+   "original_bytes_sha256": "e98b83b076a3be3837ca34a062aa66fa53a02b806de88f8212c7f77086c3e488",
+   "compiled_function_sha256": "e98b83b076a3be3837ca34a062aa66fa53a02b806de88f8212c7f77086c3e488",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

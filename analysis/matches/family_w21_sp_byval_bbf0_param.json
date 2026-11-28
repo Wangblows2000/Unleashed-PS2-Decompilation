@@ -1,0 +1,58 @@
+{
+ "template": "src/templates/w21_sp_byval_bbf0_param.cpp",
+ "template_sha256": "2cfc697307905886769ae95456a9711146296fd6e8e8758560f21801d33c2e6d",
+ "generated_source": "src/families/w21_sp_byval_bbf0_param.cpp",
+ "generated_source_sha256": "dd79984a58577d5c14a7ca46a0579b9a42c29f7df8c5f178ff660621223071f7",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x00279210",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00279210",
+   "size": 280,
+   "symbol": "func_00279210",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_007CAC30": "0x007CAC30",
+    "D_00872F48": "0x00872F48",
+    "func_0010BBF0": "0x0010BBF0",
+    "func_001ED750": "0x001ED750",
+    "func_002793E0": "0x002793E0"
+   },
+   "original_bytes_sha256": "fc0b38de90fa18265ee2fe6cf4fd636b4419ae53c6ec3ee8464030a0b6c18811",
+   "compiled_function_sha256": "d2c86841835855ca7eb70b19a217a0b9dc8d2762a714a766da47f00b25cb3b85",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x004C6BD0",
+   "size": 280,
+   "symbol": "func_004C6BD0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_008038F0": "0x008038F0",
+    "D_00872F48": "0x00872F48",
+    "func_0010BBF0": "0x0010BBF0",
+    "func_001ED750": "0x001ED750",
+    "func_002793E0": "0x002793E0"
+   },
+   "original_bytes_sha256": "0d69f37d4c8878e8bfd0f143efc674572d327324ed0f2e08afd0db843bc88e3b",
+   "compiled_function_sha256": "1111e7e5ddae3d5d77a2a261fde89dff84fd2fa3833d741a48afa577c0e2de65",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

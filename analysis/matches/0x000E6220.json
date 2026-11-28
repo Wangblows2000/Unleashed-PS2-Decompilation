@@ -1,0 +1,29 @@
+{
+  "function": "0x000E6220",
+  "module": "SLUS_218.46",
+  "size": 64,
+  "symbol": "func_000E6220",
+  "category": "EXACT",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 16,
+  "words_total": 16,
+  "reasons": [],
+  "symbols": {},
+  "relocations": [],
+  "word_diffs": [],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "9a4a24cd072b8b383d724f16a7ed8f486a78a96cf78835ce79004c5f3539ca39",
+    "source": "src/unsorted/w15_func_000E6220.cpp",
+    "source_sha256": "8ebb20cf6c3807e4310318877e32c0a8988cf5c6d77c303245699fed900b9433",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "748044d1dd3907364a04a526bbc66c4e3b1550afa40eeaa68a34357a9893ba07",
+    "compiled_function_sha256": "9a4a24cd072b8b383d724f16a7ed8f486a78a96cf78835ce79004c5f3539ca39"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-28"
+}

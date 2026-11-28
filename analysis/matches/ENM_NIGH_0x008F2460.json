@@ -1,0 +1,43 @@
+{
+  "function": "0x008F2460",
+  "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
+  "size": 32,
+  "symbol": "func_008F2460",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 7,
+  "words_total": 8,
+  "reasons": [],
+  "symbols": {
+    "func_00278880": "0x00278880"
+  },
+  "relocations": [
+    {
+      "offset": "0x8",
+      "type": "R_MIPS_26",
+      "symbol": "func_00278880"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
+    "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
+    "original_bytes_sha256": "98080e76c5440ebb6395bcd48285cf2e346f89ed71ff719b5cf14c80ba18db84",
+    "source": "src/overlays/ENM_NIGH/w15_func_008F2460.cpp",
+    "source_sha256": "f6bf6ae9a0c2f95e8b4c35ce7629ffb304190ed5b44b79b5887a927258eb2fca",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "28dc959cf4198bdb71ec3aa2f674d7e08d8bc738bf21d0ffdf33e0efd8e2680f",
+    "compiled_function_sha256": "beebb150d9b49459789fd71e8dbb937d17f093f42a2d198f5ee1ef3285934178"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-28"
+}

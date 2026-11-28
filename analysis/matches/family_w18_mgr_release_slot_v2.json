@@ -1,0 +1,72 @@
+{
+ "template": "src/templates/w18_mgr_release_slot_v2.cpp",
+ "template_sha256": "3af6fe6f05b01b00ca4e35fd3f9b5238460be2c8cb5313ec8d5fd9689d85aba8",
+ "generated_source": "src/families/w18_mgr_release_slot_v2.cpp",
+ "generated_source_sha256": "bf17b14e96a8d2c53b72a9e9a376f9e5edc6c1f4c6da427872f6581e4cdb1b6e",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "PS2ROOT/BIN/LANCER.BIN@0x0098CBC0",
+ "members_in_group": 3,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+   "function": "0x00921890",
+   "size": 116,
+   "symbol": "func_00921890",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00872CE8": "0x00872CE8",
+    "func_00298C50": "0x00298C50",
+    "func_00298E00": "0x00298E00"
+   },
+   "original_bytes_sha256": "23d2723f738e8f9f11b311c4acae60baf4617e2eecee05d3bc2926ae720b5783",
+   "compiled_function_sha256": "6fd36c7b0863939541e34a9927a38dfa500134adb40b0c48f34fb8df28222998",
+   "reasons": []
+  },
+  {
+   "module": "PS2ROOT/BIN/LANCER.BIN",
+   "function": "0x0098CBC0",
+   "size": 116,
+   "symbol": "func_0098CBC0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00872CE8": "0x00872CE8",
+    "func_00298C50": "0x00298C50",
+    "func_00298E00": "0x00298E00"
+   },
+   "original_bytes_sha256": "694c106afa6b130d6452acc1cffabdded933bfae71545a6f1defdeed81ff4964",
+   "compiled_function_sha256": "9a13d141e661a38de4faa7e3aacb26f75a9ae8eb907df81f847090fbcee9b13e",
+   "reasons": []
+  },
+  {
+   "module": "PS2ROOT/BIN/RAYBIRD.BIN",
+   "function": "0x00986CC0",
+   "size": 116,
+   "symbol": "func_00986CC0",
+   "instance": 2,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00872CE8": "0x00872CE8",
+    "func_00298C50": "0x00298C50",
+    "func_00298E00": "0x00298E00"
+   },
+   "original_bytes_sha256": "cae24b9c51a9904443b81f20d12d92ba0eb96d3e76de07d298313a69b790f449",
+   "compiled_function_sha256": "ab934fed03bc551b8eae272832561cce9d688664fff339a70eb97bf2588ef1fe",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

@@ -1,0 +1,58 @@
+{
+ "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w15_ad_0045F7C0.cpp",
+ "template_sha256": "87e4113c563d82c115e11d234698b6146d6a7909a229deae1a613283e4741ef4",
+ "generated_source": "src/families/w15_ad_0045F7C0.cpp",
+ "generated_source_sha256": "2d53b6ad6b3105883843803cd42ae76cb8a340aafa6d3e8f8e120250f1f705a8",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x0045F7C0",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0045F7C0",
+   "size": 120,
+   "symbol": "func_0045F7C0",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_003D82B0": "0x003D82B0",
+    "func_003D82C0": "0x003D82C0",
+    "func_003D82F0": "0x003D82F0",
+    "func_003D83D0": "0x003D83D0",
+    "func_0045F840": "0x0045F840"
+   },
+   "original_bytes_sha256": "9363f689f03f594f96421b51a2626baa5f52b00e809973a1096bf05b094cb9e8",
+   "compiled_function_sha256": "bc46664b8528e0806fa0300d5641fa42c016a74dfd3828a81a38430ae9b9da85",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0045FF30",
+   "size": 120,
+   "symbol": "func_0045FF30",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_003D82B0": "0x003D82B0",
+    "func_003D82C0": "0x003D82C0",
+    "func_003D82F0": "0x003D82F0",
+    "func_003D83D0": "0x003D83D0",
+    "func_0045FFB0": "0x0045FFB0"
+   },
+   "original_bytes_sha256": "8422ff279a76fc35245b8758e7662b4c119c6f660648d24b848cfd78b1151e43",
+   "compiled_function_sha256": "bc46664b8528e0806fa0300d5641fa42c016a74dfd3828a81a38430ae9b9da85",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

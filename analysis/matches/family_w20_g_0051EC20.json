@@ -1,0 +1,36 @@
+{
+ "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_g_0051EC20.cpp",
+ "template_sha256": "a95af25d11eefd44a1f71f62436083faa6457e2878cf0cab00029dc56b0050d0",
+ "generated_source": "src/families/w20_g_0051EC20.cpp",
+ "generated_source_sha256": "958b3f07678ed8f17b1dc23fa8d650fb6fda163a02775f173c157300fa077900",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x51ec20",
+ "members_in_group": 1,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x0051EC20",
+   "size": 44,
+   "symbol": "func_0051EC20",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_0089C0E0": "0x0089C0E0",
+    "D_0089C110": "0x0089C110",
+    "func_00535680": "0x00535680"
+   },
+   "original_bytes_sha256": "a11a32aed60d1a3967756d582a4b0058982ffe6cda1572835a27568430881565",
+   "compiled_function_sha256": "17c24f3e14f180a50e467b1b26ee91c768a9570cfb31892e6a7b2ea4084a0f2d",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}

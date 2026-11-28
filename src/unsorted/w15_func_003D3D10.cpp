@@ -1,0 +1,29 @@
+// func_003D3D10 (SLUS_218.46, 152 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
+// inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
+// roles UNKNOWN.
+#include "common.h"
+extern "C" void func_000EBD60();
+extern "C" void func_000DB3D0();
+extern "C" u8 D_0084A2C0[];
+extern "C" void func_00539740(void*, void*, void*, s32, s32);
+extern "C" void func_001F94C0(void*);
+extern "C" u8* func_003D3D10(u8* p0) {
+    func_00539740(p0, (u8*)func_000EBD60, (u8*)func_000DB3D0, 0x10, 0x10);
+    *(void**)(p0 + 0x16C) = D_0084A2C0;
+    func_001F94C0(p0 + 0x160);
+    *(void**)(p0 + 0x17C) = D_0084A2C0;
+    func_001F94C0(p0 + 0x170);
+    *(u8*)(p0 + 0x1C9) = 0;
+    *(u8*)(p0 + 0x1C8) = 0;
+    *(u32*)(p0 + 0x1C0) = 0;
+    *(u32*)(p0 + 0x114) = 0;
+    *(u32*)(p0 + 0x110) = 0;
+    *(u32*)(p0 + 0x128) = 0x3F800000;
+    *(u32*)(p0 + 0x12C) = 0;
+    *(u32*)(p0 + 0x140) = 0;
+    *(u32*)(p0 + 0x144) = 0x3F800000;
+    *(u32*)(p0 + 0x158) = 0x3F800000;
+    *(u32*)(p0 + 0x15C) = 0x3F800000;
+    return p0;
+}

@@ -1,0 +1,16 @@
+// func_00365380 (SLUS_218.46, 84 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
+// inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
+// roles UNKNOWN.
+#include "common.h"
+extern "C" void func_000F98C0(void*);
+extern "C" void func_00365E60(void*, void*, void*);
+extern "C" void func_000D2760(void*, s32);
+extern "C" void func_00365380(u8* p0) {
+    u32 l2C;
+    u32 l20[3];
+    func_000F98C0((u8*)&l20);
+    func_00365E60(p0, (u8*)&l20, (u8*)&l2C);
+    func_000D2760((u8*)&l20, -1);
+    *(u32*)((p0 + 0x10000) + -0x5FF0) = l2C;
+}

@@ -1,0 +1,56 @@
+{
+  "function": "0x0098B5B0",
+  "module": "PS2ROOT/BIN/PHOENIX.BIN",
+  "size": 76,
+  "symbol": "func_0098B5B0",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 17,
+  "words_total": 19,
+  "reasons": [
+    "R7 .lit4:@6 (4 bytes) content verified at 0x00870468"
+  ],
+  "symbols": {
+    "@6": "0x00870468",
+    "func_0098E5D0": "0x0098E5D0"
+  },
+  "relocations": [
+    {
+      "offset": "0xc",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@6"
+    },
+    {
+      "offset": "0x2c",
+      "type": "R_MIPS_26",
+      "symbol": "func_0098E5D0"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0xc",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x2c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/PHOENIX.BIN",
+    "executable_sha256": "d2de0284bc1783e04b1fa55aff130d5ae72cc461acc9fbf7bf5e640e323e45fa",
+    "original_bytes_sha256": "bffd88255e88986e2d610cf7401568048b12af211c9cc5a83eae37202362b76e",
+    "source": "src/overlays/PHOENIX/func_0098B5B0.cpp",
+    "source_sha256": "10bb1358f0673f72e0d8fb27ea4cecc6939234a501705471d399c8ee65cd16ab",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "aff9cc5b5006fc6890ec7428c7a45e8528d855ca4565179a6de4e7f600069220",
+    "compiled_function_sha256": "83181d0d85fd5327f43a0feb8378157c2f79aa378cd928b5af0cf40fe68f3904"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-28"
+}

@@ -1,0 +1,75 @@
+{
+  "function": "0x004A3CB0",
+  "module": "SLUS_218.46",
+  "size": 132,
+  "symbol": "func_004A3CB0",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 29,
+  "words_total": 33,
+  "reasons": [],
+  "symbols": {
+    "func_000FD090": "0x000FD090",
+    "func_00216C70": "0x00216C70",
+    "func_00222DC0": "0x00222DC0"
+  },
+  "relocations": [
+    {
+      "offset": "0xc",
+      "type": "R_MIPS_26",
+      "symbol": "func_00222DC0"
+    },
+    {
+      "offset": "0x14",
+      "type": "R_MIPS_26",
+      "symbol": "func_000FD090"
+    },
+    {
+      "offset": "0x1c",
+      "type": "R_MIPS_26",
+      "symbol": "func_000FD090"
+    },
+    {
+      "offset": "0x24",
+      "type": "R_MIPS_26",
+      "symbol": "func_00216C70"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0xc",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x14",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x24",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "2880ce10ccb78fa1a7e0903381570741e3ccda743d7117ab2f37507289d04f77",
+    "source": "src/unsorted/w15_func_004A3CB0.cpp",
+    "source_sha256": "328f7e897f343d5961c3e35c25d2b9e6e0339c1559f969ef63a391e307c9d89f",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "2d1a5de9e298d52a15ba42ce16e3bd8ca7a7ecc2280048976938f2161000fb6d",
+    "compiled_function_sha256": "092c17a70e8e9d262d52ae13786f3bc1c4865d38789f8115527c3955d3bb0012"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-28"
+}

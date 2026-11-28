@@ -1,0 +1,58 @@
+{
+ "template": "src/templates/w19_if_call_k1_tmp_pass_dtor_ret1.cpp",
+ "template_sha256": "464a7629b2d4645115aa71b371162972d89c153b789be2eb139d8fa695343cd6",
+ "generated_source": "src/families/w19_if_call_k1_tmp_pass_dtor_ret1.cpp",
+ "generated_source_sha256": "a95c2cfc2de4eb89efb303556640e3b34a60350bbc13a3ee54352a472bdf3534",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x1DD5D0",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001858A0",
+   "size": 88,
+   "symbol": "func_001858A0",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00870B94": "0x00870B94",
+    "func_000D2760": "0x000D2760",
+    "func_000DCC90": "0x000DCC90",
+    "func_0016DF70": "0x0016DF70",
+    "func_00183060": "0x00183060"
+   },
+   "original_bytes_sha256": "2b7caaa8015881f261a7155d8d9452d8f3190b4034f1e26c8761ae7e6dcdcd39",
+   "compiled_function_sha256": "e7ba10abaeb2f19b016775ee52cd2a04443247f90e019bb8de00a0a41e2d2f01",
+   "reasons": []
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x001DD5D0",
+   "size": 88,
+   "symbol": "func_001DD5D0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "D_00871094": "0x00871094",
+    "func_000D2760": "0x000D2760",
+    "func_000DCC90": "0x000DCC90",
+    "func_0016DF70": "0x0016DF70",
+    "func_001DD630": "0x001DD630"
+   },
+   "original_bytes_sha256": "1b3c0942236cfda04e505235a375b5425c695eee2a4815f01d86b10299107721",
+   "compiled_function_sha256": "e7ba10abaeb2f19b016775ee52cd2a04443247f90e019bb8de00a0a41e2d2f01",
+   "reasons": []
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+}
