@@ -1,6 +1,6 @@
 # HANDOFF — authoritative session-to-session record
 
-Last updated: 2026-11-28, end of session 6 (stopped at **58.36 %** of in-scope functions when usage ran out).
+Last updated: 2026-11-28, end of session 7 (see §11 for the figure; usage ran out).
 Next session: say `Continue` and start at §17 task 1. Long-run target: 100 % of in-scope functions.
 
 ## Confidence labels
@@ -154,30 +154,28 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
 
-## 17. Next tasks (ranked) — session 6 view
-Workers finish first passes in 25-60 min; resume each with concrete leads (their reports listed them, X23).
-Record follow-ups under NEW family names. Remaining work is mostly singletons; keep making every single a
-`--scan` template (copies across overlays come for free).
-1. Main executable singles, both halves (bulk of the 10,247): include the **-O0 regions** 0x0033F5A0-0x00343700
-   and 0x0043C690+ (flags `-O0 -inline level=8 -Cpp_exceptions off`, X23).
-2. Remaining destructors (~270): `CD_001089E0`-base shapes calling 0x2C2510/0x539F80/0x2C5000 statics
-   (0x003CF6B0, 0x003D0DA0, 0x004098D0, 0x0047EDF0, 0x003584B0, 0x00396C30, 0x00463D30, 0x003C0410); large
-   overlay destructors (ENM_NIGH 0x0095D1C0, 0x008EEDE0, 0x00967750, 0x00907E80; ENM_DAY 0x008CFCF0,
-   0x009314D0, 0x0092B710); GAIA_1ST 0x984880 (bnel near miss).
-3. Pointer-to-member table group 0x008DC620 (59 × 148) — w15 was mid-way (check `family_w15_*` claims first);
-   PHOENIX 0x0098BF10 PMF table.
-4. ENM_NIGH: rand×2^-31 float functions (0x009175D0, 0x0090CB90, 0x0094CD10, 0x008F5790, 0x008EC530 + ~7 more);
-   parameter-block factories (0x00938550, 0x0093BDE0, 0x0093EF50, 0x0090F8F0, 0x0095CC40); near misses listed
-   in X23 worker reports (0x008F1B30, 0x008D4420, 0x008D3BD0, 0x009413C0, ...).
-5. Boss overlays: untried LANCER 0x0099C6A0, 0x0098A750, 0x0099C960, 0x0098B6E0, 0x009923E0; RAYBIRD
-   0x0098B200, 0x00986A00; KEEPER 0x00987C30; BEETLE 0x009870B0; GAIA_1ST 0x009863E0; near misses (frame-size,
-   bc1t vs bc1tl, delay-slot) — max 3 tries each.
-6. MSL: 0xDCE20 string replace n1 slot (unblocks ~16); 0x2CFA30 virtual-base stream dtor; game helpers
-   0x2CC100/0x2CC3A0/0x2CC640 (664 bytes each).
-7. Inventory: split thunk+padding multi-range rows (~20) — needs per-range data from Ghidra.
-Commit procedure used: verify session evidence (recompile + compare every member/single), drop failures, stage
-only evidence + referenced sources, `build_inventory.py analysis/exports/functions_with_overlays.tsv`,
-`classify.py`, `progress.py`, update README Progress, commit, push.
+## 17. Next tasks (ranked) — session 7 view
+Use sonnet workers for bulk singles (≈70k tokens/pass, 30-100 matches); default model only for hard groups.
+Resume a worker rather than respawning (killed workers cannot be resumed). Give explicit addresses and a
+wall-clock end time (workers misjudge durations). Record follow-ups under NEW family names.
+Commit procedure: `/home/claude/vtool`-style verify→stage→rebuild (see X22/X23): recompile every new family
+instance + re-run every new single, drop failures, stage evidence + referenced sources only, then
+`build_inventory.py analysis/exports/functions_with_overlays.tsv`, `classify.py`, `progress.py`, README Progress.
+1. Main executable singles (bulk of what remains), both halves; -O0 code at ~0x00436000-0x0043D6xx and
+   0x0033F5A0-0x00343700 (`-O0 -inline level=8 -Cpp_exceptions off`). w20 leads: 0x004EDCB0 group (~8, now
+   unblocked by `__ptmf_test`), 0x004EF010, 0x004EF7D0, 0x004EF9E0.
+2. ENM_DAY and ENM_NIGH singles (w22 started ENM_DAY; w17 list: 0x008DC540, 0x00912720, 0x00963110,
+   0x00908C80, 0x00922D30, 0x00922DC0, 0x00944130, 0x008D2D30, 0x009026A0, 0x00937DA0, 0x00960710).
+3. MSL string area (w16): 0xDCE20 callers 0x2CDE00, 0x4D65B0, 0x2CCBA0, 0x2A3140, 0x2E7860, 0x236FE0,
+   0x2D32A0, 0x2E1A40, 0x2DF3C0, 0x176330, 0x165A60, 0x168D50, 0x2FD8E0, 0x232140, 0x2D23B0, 0x2CDA70;
+   stream TU 0x2CF310, 0x2D0120, 0x2D1F10, 0x2D1FA0; num_get 0x2D1160, 0x2D2180, 0x2D2240, 0x2D2300.
+4. Boss overlays: w18 lead list in X24 report summary (LANCER 0x0098D390, 0x0098F100, 0x00989420; MORAY
+   0x0098D4D0, 0x0098CD00; GAIA_2ND 0x00986240 untried) plus older near misses.
+5. PMF tables: seed 0x008DC620 group already done (w10); PHOENIX 0x0098BF10 next; MI ctors ENM_DAY 0x008E17D0,
+   0x008DAFF0.
+6. Destructors (~228): branch-following generator (both paths) for static-manager/handle-holder shapes.
+7. BLOCKED: beqz+nop vs beql / bnel store placement (X24) — skip such functions.
+8. Inventory: thunk+padding multi-range rows (~20) need per-range Ghidra data.
 
 ## 17b. Previous next-task list (session 2, kept for reference)
 1. **General destructor synthesiser** (~1,600 unmatched destructors, 30+ shapes): read each destructor

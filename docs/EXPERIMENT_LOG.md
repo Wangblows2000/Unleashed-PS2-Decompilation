@@ -282,3 +282,28 @@
   beqz+nop vs beql delay-slot pattern (0x000D2C20, 0x00158BD0, 0x00378480; not a compiler-build issue: b87-b210 fail);
   multi-range inventory rows (264 in scope; ~20 are thunk+padding splits: KEEPER 0x00988D80, 0x00989CD0,
   0x0098AAC0, 0x0098AF10, 0x00987230, main 0x000EA000, 0x000F1C20 ...).
+
+## 2026-11-28 — X24: Session 7 (100 % push, stopped for usage)
+- Workers w14-w22 (8 resumed/respawned + w22 ENM_DAY). In-scope 14,363 → see HANDOFF §11 (62 %+ at the 17:01
+  increment `92b40d1`). Every commit re-verified all session evidence (families recompiled per instance, singles
+  re-run); 4 singles whose sources changed after recording were held out (w21 0x00164AF0, 0x00237A00, 0x002FDC40;
+  w17 ENM_NIGH 0x008DD990) — re-record if their sources still match.
+- Symbol: `__ptmf_test` 0x0053A0B0 (body ORs the 3 PMF words; STRONG HYPOTHESIS).
+- **MSL string replace 0xDCE20 cracked** (w16): replace takes a trailing iterator-category tag by value (callers
+  pass an uninitialised byte in $t1; tag type needs a user-written empty ctor) → n1 lands at sp+0xD8. Family
+  `w16_msl_str_replace_range_tag` 12/12, plus append/assign/replace wrappers, pair copies, tree copies.
+- MW virtual-base layout (w16, 0x2CFA30): vbase pointer is the first word of the subobject with the virtual base;
+  derived vptr after its bases; virtual base 8-aligned with a displacement word at its end.
+- **beqz+nop vs beql blocker: no per-function source lever in b210** (w16). Tried every lower-case identifier in
+  mwccps2.exe (1,707) as `#pragma X on/off`; only `no_branch_likely`, `schedule off`, `opt_repositioncode`,
+  `interrupt` change that branch and each breaks the function. Same class: GAIA_1ST 0x984880, ENM_DAY 0x009314D0
+  (bnel loop store placement), 0x003BF9E0, 0x003F4EF0. Treat as BLOCKED unless a different compiler build appears.
+- -O0 region (w20): about 0x00436000-0x0043D6xx is -O0 (plus 0x0033F5A0-0x00343700); from 0x0043EE90 code is -O4.
+- Destructors (w14): generator-based approach (single top-to-bottom pass) exhausted at ~228 remaining; next lever
+  is following both branch paths (static-manager / handle-holder dtors, ~40). Diminishing returns at high cost.
+- Worker economics this session: sonnet workers ~70k tokens/pass for 30-100 matches; default-model workers
+  580-690k tokens/pass for 8-25 matches (hard groups). Put bulk singles on sonnet.
+- Other worker idioms (boss overlays w18): named locals allocate top-down in declaration order, statement temps
+  below; a 0x30 frame gap is usually a 0x40-byte matrix temp; ascending `case 0..N` jump tables give descending
+  beq tests; `d >= r` float return gives bc1f, `!(d<r)` adds xori; gp float constants must be bit-exact
+  (read the word; 0x870550 = 182.04444885f); --scan placeholders must not appear in array-size arithmetic.
