@@ -25,7 +25,15 @@
     "w10_*": "gameplay",
     "w11_*": "gameplay",
     "w12_*": "unknown",
-    "w13_*": "unknown"
+    "w13_*": "unknown",
+    "w14_*": "compiler-boilerplate",
+    "w15_*": "gameplay",
+    "w16_*": "library-template",
+    "w17_*": "gameplay",
+    "w18_*": "gameplay",
+    "w19_*": "unknown",
+    "w20_*": "unknown",
+    "w21_*": "library-template"
   },
   "sources": {
     "src/gameplay/*": "gameplay",
