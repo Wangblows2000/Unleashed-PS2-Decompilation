@@ -260,3 +260,25 @@
   groups, ~60 functions) — the original inlines the recursion exactly 2 levels, `-inline level=8` gives 8,
   level=2 gives 628 vs 676 bytes; controlling setting unknown. Pointer-to-member table group 0x008DC620
   (59 × 148) now verifiable but not yet matched.
+
+## 2026-11-28 — X23: Session 6 (100 % push, stopped at 58.36 % when usage ran out)
+- Eight workers w14-w21 (destructors, ptmf tables, MSL trees/strings, ENM_NIGH, boss overlays, main low/high,
+  shared_ptr users). In-scope 11,737 → 14,363 (58.36 %, bytes 23.87 %); unmatched in-scope 10,247.
+  All session evidence re-verified before commit (1,849 family instances, 1,353 singles); 3 evidence files whose
+  sources had vanished (w15 `ad_0047A6D0`, `ad_004A3C30`, w21 `owner_ov_flag_vcall_fire`) were dropped.
+- Tool: `match_family` takes up to 20 address and 20 integer placeholders.
+- Findings (STRONG HYPOTHESIS, each backed by matches):
+  - Some code is MW **-O0** output: 0x0033F5A0-0x00343700 and 0x0043C690+ match with `-O0 -inline level=8
+    -Cpp_exceptions off` (frames spill a0/a1; inline member/base dtors get null checks).
+  - MSL tree recursive erase: no setting reproduces the 2-level recursion inlining; writing the two levels out with
+    inline helpers `erase1`/`erase2` matches every value type (reconstruction device, noted in templates).
+  - A word-wide 1-bit bitfield store (`lw/and/or/sw`) needs the bitfield inside a class template; plain struct
+    bitfields narrow to `lbu/sb`.
+  - Qualified `e->T::~T()` gives non-virtual inline destruction; arrays of classes with inline dtors make MW call
+    `__destroy_arr` (declare separate members to inline them); inline accessors block load reuse.
+  - gp float literals must be bit-exact (182.0444336f = 0x43360B60).
+  - `@N@` cannot express N+constant offsets (shared_ptr px/pn at N, N+4): use separate placeholders or fixed layouts.
+- Open: 0xDCE20 MSL string replace (198/232 words; n1 stack slot 4 bytes off; ~13 copies + 3 tree copies blocked);
+  beqz+nop vs beql delay-slot pattern (0x000D2C20, 0x00158BD0, 0x00378480; not a compiler-build issue: b87-b210 fail);
+  multi-range inventory rows (264 in scope; ~20 are thunk+padding splits: KEEPER 0x00988D80, 0x00989CD0,
+  0x0098AAC0, 0x0098AF10, 0x00987230, main 0x000EA000, 0x000F1C20 ...).

@@ -1,7 +1,7 @@
 # HANDOFF — authoritative session-to-session record
 
-Last updated: 2026-11-25, end of session 5 (stopped at **47.69 %** of in-scope functions when usage ran out;
-target was 50 % = 12,305). Next session: say `Continue` and start at §17 task 1 — 568 matches to 50 %.
+Last updated: 2026-11-28, end of session 6 (stopped at **58.36 %** of in-scope functions when usage ran out).
+Next session: say `Continue` and start at §17 task 1. Long-run target: 100 % of in-scope functions.
 
 ## Confidence labels
 CONFIRMED (direct evidence / reproducible test) · STRONG HYPOTHESIS (several independent observations) ·
@@ -48,6 +48,9 @@ Branch `main` (pushed). Key paths:
   9,077 / 24,610 = 36.88 %** (target was 6,208 of the then 24,829). Every evidence file re-verified locally.
 - Session 5 (50 % push, interrupted): seven workers (X22). **12,186 verified matches; in-scope 11,737 / 24,610 =
   47.69 %** (bytes 19.10 %). All 11,782 family instances and 453 singles re-verified before the final commit.
+- Session 6 (100 % push, interrupted): eight workers w14-w21 (X23). **14,852 verified matches; in-scope 14,363 /
+  24,610 = 58.36 %** (bytes 23.87 %); unmatched in-scope 10,247. Increments committed with
+  `/home/claude/vtool`-style verify→stage→rebuild (see §17 note).
 
 ## 4. Work in session 2 (commits `df98697` … HEAD)
 1. Matcher v1: relocation normalisation (R_MIPS_26, HI16/LO16, GPREL16, R_MIPS_32), symbol verification by
@@ -91,18 +94,16 @@ $f12–$f19 are independent sequences; the source order of ints vs floats is not
 Ghidra drops some stores it considers dead (e.g. inline temporary destructors) — always read the `.s`.
 
 ## 11. Verified results
-| Kind (config/match_kinds.json) | Matched |
+| Kind | Matched |
 |---|---|
-| compiler-boilerplate (destructors, delete-member, static initialisers) | 4,521 |
-| unknown (generic leaf families, w12/w13 families of unclear owner) | 2,770 |
-| gameplay (hand-written main + overlays, overlay families) | 2,460 |
-| library-template (boost::function / shared_ptr, MSL containers) | 1,255 |
+| compiler-boilerplate | 4,615 |
+| unknown (leaf families, w12/w13/w19/w20 families) | 4,740 |
+| gameplay | 2,885 |
+| library-template | 1,432 |
 | engine | 1,180 |
-| **Total** | **12,186** (EXACT 2,799, NORMALIZED 9,387) |
-In-scope denominator = GAME + STATIC_INIT = 24,610 (unchanged in session 5); **matched 11,737 (47.69 %)**, bytes
-19.10 %; unmatched in-scope 12,873. Excluded scope: CRI 3,095, HAVOK 2,857, SDK 803 (448 matches there, all
-generic leaf code or Havok initialisers); unclassified 111. Details: `analysis/reports/progress.md`; README has
-the headline figure (update it with progress.md).
+| **Total** | **14,852** (EXACT 3,215, NORMALIZED 11,637) |
+In-scope (GAME + STATIC_INIT) 24,610; **matched 14,363 (58.36 %)**, bytes 23.87 %; unmatched 10,247.
+Excluded scope 488 matches (CRI/Havok/SDK leaf code). Details: `analysis/reports/progress.md`; README headline.
 
 ## 12. Compiler findings (`docs/COMPILER_FORENSICS.md`)
 - CONFIRMED: Metrowerks toolchain (`.comment`, MWo3).
@@ -153,29 +154,30 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
 
-## 17. Next tasks (ranked) — session 5 view
-Immediate goal: 50 % = 12,305 in-scope matches (568 more). Same worker split works; each worker finished its
-first pass in ~25 min, so give follow-up targets rather than broad domains. Use new family names for follow-ups
-(re-recording a name with `--scan` drops earlier members, X22).
-1. **Destructors using the new runtime symbols** (`__destroy_arr`, `__destroy_new_array`, `__dla__FPv`): ~80
-   functions; start with template idea `w7_dt_nv_body_call_memarr` (0x000E16E0, 0x001F77C0). ~415 unmatched
-   destructors remain, mostly singletons (343 main, 72 overlays).
-2. **Pointer-to-member table group `0x008DC620`** (59 × 148 bytes, ENM_DAY/ENM_NIGH + main): local
-   `void (C::*tbl[2])()` copied from .rodata (16-byte entry stride) then `__ptmf_scall`; now verifiable (X22 tool
-   change). Declare targets as members `void func_XXXXXXXX();`.
-3. **MSL tree recursive erase** groups (~60 functions; X22 open item) — find what limits recursive inlining to
-   2 levels (try `#pragma inline_depth`, `inline_max_size`, explicit 2-level unrolling).
-4. Overlays: ENM_NIGH and ENM_DAY remaining singletons (owner/state API: `func_00164070` owner getter, vptr at
-   +0x1C, vslot 26; `func_008CF260` name assign; `func_001F7C90`/`func_000FDA10` param-node lookups); boss
-   overlay near-misses listed by w11 (LANCER 0x009922A0, 0x00989BA0, 0x009877C0, 0x00987820; BEETLE
-   0x00992290; DRAGOON 0x0098CB50; GAIA_2ND 0x009859C0, 0x00985C50).
-5. shared_ptr users (~800 left, mostly ≥240-byte singletons of the `func_00163F10/001620C0(this, CO(arg), 0.0f)`
-   state-change style); near-misses 0x002DF720, 0x0010BEE0.
-6. Main gameplay/engine singletons 40–400 bytes in both halves of the main ELF (`0x000D3C60`, 131 × 344 Lua
-   glue, is done: `family_w12_lua_dispatch`).
-   Note: `build_inventory.py` needs the export path argument (`analysis/exports/functions_with_overlays.tsv`);
-   without it it exits with an error and leaves statuses stale (happened in session 4 when output was discarded).
-7. Fix the inventory boundary errors in §15; splat + mwldps2 rebuild, objdiff (unchanged).
+## 17. Next tasks (ranked) — session 6 view
+Workers finish first passes in 25-60 min; resume each with concrete leads (their reports listed them, X23).
+Record follow-ups under NEW family names. Remaining work is mostly singletons; keep making every single a
+`--scan` template (copies across overlays come for free).
+1. Main executable singles, both halves (bulk of the 10,247): include the **-O0 regions** 0x0033F5A0-0x00343700
+   and 0x0043C690+ (flags `-O0 -inline level=8 -Cpp_exceptions off`, X23).
+2. Remaining destructors (~270): `CD_001089E0`-base shapes calling 0x2C2510/0x539F80/0x2C5000 statics
+   (0x003CF6B0, 0x003D0DA0, 0x004098D0, 0x0047EDF0, 0x003584B0, 0x00396C30, 0x00463D30, 0x003C0410); large
+   overlay destructors (ENM_NIGH 0x0095D1C0, 0x008EEDE0, 0x00967750, 0x00907E80; ENM_DAY 0x008CFCF0,
+   0x009314D0, 0x0092B710); GAIA_1ST 0x984880 (bnel near miss).
+3. Pointer-to-member table group 0x008DC620 (59 × 148) — w15 was mid-way (check `family_w15_*` claims first);
+   PHOENIX 0x0098BF10 PMF table.
+4. ENM_NIGH: rand×2^-31 float functions (0x009175D0, 0x0090CB90, 0x0094CD10, 0x008F5790, 0x008EC530 + ~7 more);
+   parameter-block factories (0x00938550, 0x0093BDE0, 0x0093EF50, 0x0090F8F0, 0x0095CC40); near misses listed
+   in X23 worker reports (0x008F1B30, 0x008D4420, 0x008D3BD0, 0x009413C0, ...).
+5. Boss overlays: untried LANCER 0x0099C6A0, 0x0098A750, 0x0099C960, 0x0098B6E0, 0x009923E0; RAYBIRD
+   0x0098B200, 0x00986A00; KEEPER 0x00987C30; BEETLE 0x009870B0; GAIA_1ST 0x009863E0; near misses (frame-size,
+   bc1t vs bc1tl, delay-slot) — max 3 tries each.
+6. MSL: 0xDCE20 string replace n1 slot (unblocks ~16); 0x2CFA30 virtual-base stream dtor; game helpers
+   0x2CC100/0x2CC3A0/0x2CC640 (664 bytes each).
+7. Inventory: split thunk+padding multi-range rows (~20) — needs per-range data from Ghidra.
+Commit procedure used: verify session evidence (recompile + compare every member/single), drop failures, stage
+only evidence + referenced sources, `build_inventory.py analysis/exports/functions_with_overlays.tsv`,
+`classify.py`, `progress.py`, update README Progress, commit, push.
 
 ## 17b. Previous next-task list (session 2, kept for reference)
 1. **General destructor synthesiser** (~1,600 unmatched destructors, 30+ shapes): read each destructor
