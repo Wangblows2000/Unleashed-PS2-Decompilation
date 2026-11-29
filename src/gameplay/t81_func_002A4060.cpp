@@ -1,0 +1,33 @@
+#include "common.h"
+struct S8 { s32 x, y; };
+class CD_001F4700 { public: s32 a; S8 b; CD_001F4700(const CD_001F4700&); ~CD_001F4700(); };
+typedef CD_001F4700 P;
+struct Z { s8 v; };
+extern "C" {
+extern void* D_00872F70;
+void func_0011AAD0(void* g, S8 b);
+f32 func_001F4520(Z f, void* g, s32 n);
+void func_00119B70(void* g);
+}
+extern "C" s32 func_001F4B60(const P& a);
+extern "C" s32 func_001F5230(const P& a, const P& b);
+extern "C" P func_001F5080(const P& a, s32 i);
+extern "C" P func_001F5340(const P& a, const P& b);
+extern "C" f32 func_002A4060(void* self, const P& a, s32 i, const P& c, f32 def) {
+    if (i < func_001F4B60(a)) {
+        s32 r;
+        {
+            P t = func_001F5080(a, i);
+            r = func_001F5230(t, c);
+        }
+        if (r) {
+            P t1 = func_001F5080(a, i);
+            P t2 = func_001F5340(t1, c);
+            func_0011AAD0(D_00872F70, t2.b);
+            f32 v = func_001F4520(Z(), D_00872F70, -1);
+            func_00119B70(D_00872F70);
+            return v;
+        }
+    }
+    return def;
+}

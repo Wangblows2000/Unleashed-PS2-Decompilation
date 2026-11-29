@@ -1,0 +1,38 @@
+#include "common.h"
+class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+struct P004A96E0 { s32 w[16]; };
+extern "C" u8 D_0085BBB0[];
+extern "C" u8 D_0085BBE0[];
+extern "C" {
+extern void* D_00872CD8;
+extern s8 D_00872C48;
+extern u8 D_00877120[];
+extern u8 D_008983B0[];
+void func_000E4C90(void* p);
+void func_000E4CE0(void* p, s32 f);
+void func_00539F80(void* obj, void* dtor, void* chain);
+void* func_000E5540(void*, s32);
+void func_00108940(u8*, P004A96E0*, void*);
+C_0084A2C0 func_001F9D00(const void*);
+void func_001F80F0(u8*, const C_0084A2C0&);
+}
+inline void* GetMgr() {
+    if (!D_00872CD8) {
+        if (!D_00872C48) {
+            func_000E4C90(D_00877120);
+            func_00539F80(D_00877120, (void*)func_000E4CE0, D_008983B0);
+            D_00872C48 = 1;
+        }
+        D_00872CD8 = D_00877120;
+    }
+    return D_00872CD8;
+}
+extern "C" u8* func_004A96E0(u8* p, P004A96E0* a) {
+    func_00108940(p, a, func_000E5540(GetMgr(), 8));
+    *(void**)(p + 0x1C) = D_0085BBB0;
+    *(void**)(p + 0x48) = D_0085BBE0;
+    *(P004A96E0*)(p + 0x170) = *a;
+    p[0x1B0] = 0;
+    func_001F80F0(p, func_001F9D00(p + 0xC0));
+    return p;
+}

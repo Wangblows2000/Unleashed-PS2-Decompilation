@@ -1,0 +1,33 @@
+#include "common.h"
+class UnkVirt_0015C2F0 {
+public:
+    virtual s32 v0(s32 b, s32 n);
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual s32 v4();
+    virtual void v5();
+    virtual s32 v6();
+};
+extern "C" s32 func_001199F0(void*, s32, UnkVirt_0015C2F0**, u32);
+extern "C" s32 func_0011AB80(void*, void*);
+extern "C" void func_00119170(void*, s32, s32*);
+extern "C" s32 func_0011B900(void*, s32);
+extern "C" void* func_00158720(void*, s32);
+extern "C" void func_0067EB10(void*, s32, s32);
+extern char D_007ACE00[];
+extern char D_007ACE20[];
+extern char D_007ACE40[];
+extern "C" s32 func_0015C2F0(void* L) {
+    UnkVirt_0015C2F0* o = 0;
+    s32 n;
+    if (func_001199F0(L, 1, &o, 0x80000000) < 0) return func_0011AB80(L, D_007ACE00);
+    if (!o->v6()) return func_0011AB80(L, D_007ACE20);
+    func_00119170(L, 2, &n);
+    if (n > o->v4()) n = o->v4();
+    s32 b = func_0011B900(L, n);
+    s32 r = o->v0(b, n);
+    if (r <= 0) return func_0011AB80(L, D_007ACE40);
+    func_0067EB10(func_00158720(L, r), b, r);
+    return 1;
+}

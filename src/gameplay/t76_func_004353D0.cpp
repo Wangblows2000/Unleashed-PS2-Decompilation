@@ -1,0 +1,144 @@
+#include "common.h"
+class C_0084A630 {
+public:
+    s32 a;
+    char pad4[8];
+    C_0084A630() : a(0) {}
+    virtual ~C_0084A630() {}
+};
+class C_0084AF70 : public C_0084A630 {
+public:
+    u8 b;
+    C_0084AF70() : b(0) {}
+    virtual ~C_0084AF70() {}
+};
+class C_00859300 : public C_0084A630 {
+public:
+    f32 f;
+    virtual ~C_00859300() {}
+};
+class C_00856D78 : public C_0084A630 {
+public:
+    f32 f;
+    virtual ~C_00856D78() {}
+};
+class UnkVirt_004353D0 {
+public:
+    char pad0[0x1C];
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42(class C_0084AF70* q);
+    virtual void v43();
+    virtual void v44();
+    virtual void v45();
+    virtual void v46();
+    virtual void v47();
+    virtual void v48();
+    virtual void v49();
+    virtual void v50();
+    virtual void v51();
+    virtual void v52();
+    virtual void v53();
+    virtual void v54();
+    virtual void v55();
+    virtual void v56(class C_00856D78* q);
+    virtual void v57();
+    virtual void v58();
+    virtual void v59();
+    virtual void v60();
+    virtual void v61();
+    virtual void v62();
+    virtual void v63();
+    virtual void v64();
+    virtual void v65();
+    virtual void v66();
+    virtual void v67();
+    virtual void v68();
+    virtual void v69();
+    virtual void v70();
+    virtual void v71();
+    virtual void v72();
+    virtual void v73();
+    virtual void v74();
+    virtual void v75();
+    virtual void v76();
+    virtual void v77();
+    virtual void v78();
+    virtual void v79();
+    virtual void v80();
+    virtual void v81();
+    virtual void v82();
+    virtual void v83();
+    virtual void v84();
+    virtual void v85();
+    virtual void v86();
+    virtual void v87();
+    virtual void v88();
+    virtual void v89();
+    virtual void v90();
+    virtual void v91();
+    virtual void v92();
+    virtual void v93();
+    virtual void v94();
+    virtual void v95();
+    virtual void v96(class C_00859300* q);
+};
+extern "C" s32 D_00872F48;
+extern "C" UnkVirt_004353D0* func_001ED790(s32 a, s32 b, s32 c);
+extern "C" f32 func_004353D0() {
+    UnkVirt_004353D0* o = func_001ED790(D_00872F48, 0, 0);
+    if (o) {
+        C_0084AF70 q;
+        o->v42(&q);
+        if (q.b) {
+            C_00859300 r;
+            o->v96(&r);
+            return r.f;
+        } else {
+            C_00856D78 t;
+            o->v56(&t);
+            return t.f;
+        }
+    }
+    return 0.0f;
+}

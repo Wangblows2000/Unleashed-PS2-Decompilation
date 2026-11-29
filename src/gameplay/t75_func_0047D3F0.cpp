@@ -1,0 +1,29 @@
+#include "common.h"
+extern "C" char D_007FE240[];
+extern "C" s32 func_00119AD0(void* L);
+extern "C" s32 func_0011AB80(void* L, char* m);
+extern "C" s32 func_002A2720(void* L, s32 n);
+extern "C" void* func_00224C90(void* L, s32 i);
+extern "C" void* func_002E2A80(void* o);
+extern "C" char D_007FE078[];
+extern "C" void func_00223130(void* a, void* b);
+extern "C" void* func_00222FE0(void* a, char* b);
+extern "C" void func_00216E00(void* a, void* b);
+extern "C" void func_00217220(void* a);
+struct Z {};
+inline bool get(void* p, void*& v, Z) {
+    if (func_002A2720(p, 2)) {
+        v = func_00224C90(p, 2);
+        return true;
+    }
+    return false;
+}
+extern "C" s32 func_0047D3F0(char* self, void* L) {
+    if (func_00119AD0(L) != 2) return func_0011AB80(L, D_007FE240);
+    void* o;
+    if (!get(L, o, Z())) return func_0011AB80(L, D_007FE240);
+    func_00223130(self + 0x144, func_002E2A80(o));
+    func_00216E00(self + 0x5EC, func_00222FE0(self + 0x144, D_007FE078));
+    func_00217220(self + 0x5EC);
+    return 0;
+}

@@ -1,0 +1,109 @@
+{
+  "function": "0x00530D40",
+  "module": "SLUS_218.46",
+  "size": 316,
+  "symbol": "func_00530D40",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 72,
+  "words_total": 79,
+  "reasons": [],
+  "symbols": {
+    "func_0051A4F0": "0x0051A4F0",
+    "func_0051A7E0": "0x0051A7E0",
+    "func_0051B010": "0x0051B010",
+    "func_0051C500": "0x0051C500",
+    "func_0051C890": "0x0051C890",
+    "func_0051C900": "0x0051C900",
+    "func_0051CA60": "0x0051CA60"
+  },
+  "relocations": [
+    {
+      "offset": "0x64",
+      "type": "R_MIPS_26",
+      "symbol": "func_0051C900"
+    },
+    {
+      "offset": "0x74",
+      "type": "R_MIPS_26",
+      "symbol": "func_0051C890"
+    },
+    {
+      "offset": "0x84",
+      "type": "R_MIPS_26",
+      "symbol": "func_0051CA60"
+    },
+    {
+      "offset": "0xf8",
+      "type": "R_MIPS_26",
+      "symbol": "func_0051A7E0"
+    },
+    {
+      "offset": "0x108",
+      "type": "R_MIPS_26",
+      "symbol": "func_0051A4F0"
+    },
+    {
+      "offset": "0x118",
+      "type": "R_MIPS_26",
+      "symbol": "func_0051B010"
+    },
+    {
+      "offset": "0x128",
+      "type": "R_MIPS_26",
+      "symbol": "func_0051C500"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x64",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x74",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x84",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x108",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x118",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x128",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "e439f820a3e11fb77979817cba0f2e38cd720b019906c437fc51ecb0e73698e6",
+    "source": "src/gameplay/t88_func_00530D40.cpp",
+    "source_sha256": "edf6c166d976d463500977768a4fb904a810c962a6ec0da6a5b282d5dad3dd4f",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "58271cc90582e18aff407aaf1391746e18089c50c10ac728bfcf6876ffe6ae66",
+    "compiled_function_sha256": "5d01d30d2605e89e0bbc8b48eef0c831fa92ce9a179056f22185568178f2c4df"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-29"
+}

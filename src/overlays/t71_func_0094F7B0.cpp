@@ -1,0 +1,118 @@
+#include "common.h"
+class C_00866548 {
+public:
+    f32 x, y, z;
+    virtual ~C_00866548() {}
+};
+struct M40 { char b[0x40]; };
+class UnkVirt_0094F7B0 {
+public:
+    char pad[0x1C];
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
+    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
+    virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void* v24();
+};
+struct SndMgr { u8 u0; u8 pad[3]; void* u4; };
+extern "C" {
+extern void* D_00873234;
+extern s8 D_00874144;
+extern u8 D_00983290[];
+extern u8 D_009839A0[];
+extern SndMgr* D_00873264;
+extern s8 D_0087414C;
+extern u8 D_009832E0[];
+extern u8 D_009839B0[];
+extern u8 D_0097FB78[];
+extern u8 D_0097FB80[];
+extern u8 D_0097FB88[];
+void func_002AF3C0(void* p);
+void func_002AF400(void* p, s32 f);
+void func_002C2510(void* p);
+void func_002C2570(void* p, s32 f);
+void func_00539F80(void* obj, void* dtor, void* chain);
+s32 func_002AF860(void* m, s32 id);
+void func_002AFA30(void* m, s32 id, M40* mtx);
+void func_002AFC50(void* m, s32 id);
+void func_002C5000(void* p, s32 a, s32 id, s32 b);
+UnkVirt_0094F7B0* func_00164070(void* p);
+f32* func_00164090(void* p);
+u8* func_002EF640();
+void func_001FA490(M40* d, const void* s);
+C_00866548 func_001F9D00(const M40* m);
+C_00866548 func_001F9CF0(const M40* m);
+C_00866548 func_008D29B0(const C_00866548& a, f32 k);
+C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
+void func_001F9D70(M40* m, const C_00866548& v);
+void func_0092C160(void* p, s32 a, s32 b, s32 c, s32 d, f32 k);
+s32 func_00922910(void* p);
+s32 func_00921960(void* p, void* q, f32 k);
+s32 func_00922850(void* p, f32 k);
+void func_0092AC70(void* p, void* q);
+}
+inline void* GetMgr() {
+    if (!D_00873234) {
+        if (!D_00874144) {
+            func_002AF3C0(D_00983290);
+            func_00539F80(D_00983290, (void*)func_002AF400, D_009839A0);
+            D_00874144 = 1;
+        }
+        D_00873234 = D_00983290;
+    }
+    return D_00873234;
+}
+static inline SndMgr* Mgr3() {
+    if (!D_00873264) {
+        if (!D_0087414C) {
+            func_002C2510(D_009832E0);
+            func_00539F80(D_009832E0, (void*)func_002C2570, D_009839B0);
+            D_0087414C = 1;
+        }
+        D_00873264 = (SndMgr*)D_009832E0;
+    }
+    return D_00873264;
+}
+static inline void StopSnd(s32 id, u8* self) {
+    if (id != -1) {
+        SndMgr* m = Mgr3();
+        if (m && m->u0 && m->u4) func_002C5000(m->u4, id, -1, -1);
+        *(s32*)(self + 0x68) = -1;
+    }
+}
+extern "C" void func_0094F7B0(u8* self) {
+    UnkVirt_0094F7B0* o = func_00164070(self);
+    s32 st = *(s32*)(self + 0x60);
+    if (st == 0) {
+        if (func_002AF860(GetMgr(), *(s32*)(self + 0x64))) {
+            M40 m;
+            func_001FA490(&m, o->v24());
+            func_001F9D70(&m, func_008D1D10(func_001F9D00(&m), func_008D29B0(func_001F9CF0(&m), 2.0f)));
+            func_002AFA30(GetMgr(), *(s32*)(self + 0x64), &m);
+        }
+        *(f32*)(self + 0x5C) += 0.016666668f * *func_00164090(self);
+        if (*(f32*)(self + 0x5C) > *(f32*)(func_002EF640() + 0x3C)) {
+            if (func_002AF860(GetMgr(), *(s32*)(self + 0x64))) {
+                func_002AFC50(GetMgr(), *(s32*)(self + 0x64));
+            }
+            func_0092C160(o, 0x22, 0, 0, 0, 0.2f);
+            *(s32*)(self + 0x60) = 1;
+            return;
+        }
+        if (*(f32*)(self + 0x5C) > *(f32*)(func_002EF640() + 0x3C) / 2.0f) {
+            s32 id = *(s32*)(self + 0x68);
+            if (id != -1) StopSnd(id, self);
+        }
+    } else if (st == 1) {
+        if (func_00922910(o)) {
+            if (func_00921960(o, (u8*)o + 0xCC0, *(f32*)(func_002EF640() + 0x1C)) == 1) {
+                func_0092AC70(o, D_0097FB88);
+            } else if (func_00922850(o, *(f32*)((u8*)o + 0x9EC))) {
+                func_0092AC70(o, D_0097FB80);
+            } else {
+                func_0092AC70(o, D_0097FB78);
+            }
+        }
+    }
+}

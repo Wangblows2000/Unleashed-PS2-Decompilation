@@ -1,0 +1,44 @@
+#include "common.h"
+struct B48 { int w[12]; };
+extern "C" void func_002C7FA0(char* d, char* s);
+extern "C" void func_002C7F90(char* d, char* s);
+extern "C" void func_001F4810(char* d, char* s);
+extern "C" void func_002C7F40(char* d, char* s);
+extern "C" void func_0029F7F0(char* d, char* s);
+extern "C" void func_002C7E90(char* d, char* s);
+extern "C" void func_002C7E40(char* d, char* s);
+extern "C" void func_0029F720(char* d, char* s);
+extern "C" void func_002C7DF0(char* d, char* s);
+extern "C" void func_002C7DC0(char* d, char* s);
+extern "C" void func_0031B600(char* d, char* s);
+extern "C" void func_00305900(char* d, char* s);
+extern "C" void func_002E1F60(char* d, char* s);
+extern "C" void func_002C7C60(char* d, char* s) {
+    *(int*)d = *(int*)s;
+    func_002C7FA0(d + 4, s + 4);
+    *(s16*)(d + 0x3C) = *(s16*)(s + 0x3C);
+    func_002C7F90(d + 0x40, s + 0x40);
+    func_001F4810(d + 0x44, s + 0x44);
+    *(int*)(d + 0x50) = *(int*)(s + 0x50);
+    *(B48*)(d + 0x54) = *(B48*)(s + 0x54);
+    func_002C7F40(d + 0x84, s + 0x84);
+    func_0029F7F0(d + 0x9C, s + 0x9C);
+    func_002C7E90(d + 0xC8, s + 0xC8);
+    *(int*)(d + 0xD0) = *(int*)(s + 0xD0);
+    func_002C7E40(d + 0xD4, s + 0xD4);
+    *(int*)(d + 0xE0) = *(int*)(s + 0xE0);
+    *(int*)(d + 0xE4) = *(int*)(s + 0xE4);
+    *(int*)(d + 0xE8) = *(int*)(s + 0xE8);
+    *(u8*)(d + 0xEC) = *(u8*)(s + 0xEC);
+    func_0029F720(d + 0xF0, s + 0xF0);
+    func_002C7DF0(d + 0xFC, s + 0xFC);
+    func_002C7DC0(d + 0x108, s + 0x108);
+    func_0029F720(d + 0x118, s + 0x118);
+    *(f32*)(d + 0x124) = *(f32*)(s + 0x124);
+    func_0031B600(d + 0x128, s + 0x128);
+    func_00305900(d + 0x12C, s + 0x12C);
+    *(u8*)(d + 0x130) = *(u8*)(s + 0x130);
+    *(u8*)(d + 0x131) = *(u8*)(s + 0x131);
+    *(u8*)(d + 0x132) = *(u8*)(s + 0x132);
+    func_002E1F60(d + 0x134, s + 0x134);
+}
