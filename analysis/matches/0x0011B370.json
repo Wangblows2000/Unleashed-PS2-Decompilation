@@ -1,0 +1,98 @@
+{
+  "function": "0x0011B370",
+  "module": "SLUS_218.46",
+  "size": 556,
+  "symbol": "func_0011B370",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 133,
+  "words_total": 139,
+  "reasons": [],
+  "symbols": {
+    "func_00135B70": "0x00135B70",
+    "func_00135D70": "0x00135D70",
+    "func_0013EB80": "0x0013EB80",
+    "func_00140280": "0x00140280",
+    "func_0014DF20": "0x0014DF20",
+    "func_00157770": "0x00157770"
+  },
+  "relocations": [
+    {
+      "offset": "0x24",
+      "type": "R_MIPS_26",
+      "symbol": "func_00157770"
+    },
+    {
+      "offset": "0x48",
+      "type": "R_MIPS_26",
+      "symbol": "func_00135D70"
+    },
+    {
+      "offset": "0x78",
+      "type": "R_MIPS_26",
+      "symbol": "func_0014DF20"
+    },
+    {
+      "offset": "0x94",
+      "type": "R_MIPS_26",
+      "symbol": "func_00135B70"
+    },
+    {
+      "offset": "0x114",
+      "type": "R_MIPS_26",
+      "symbol": "func_0013EB80"
+    },
+    {
+      "offset": "0x1f8",
+      "type": "R_MIPS_26",
+      "symbol": "func_00140280"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x24",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x48",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x78",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x94",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x114",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1f8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "8cb2efed0e2a517733afc4bda5b8a166883ff3087824add21771bd64d0e17a25",
+    "source": "src/asm/asm_func_0011B370.cpp",
+    "source_sha256": "ec784310554cffd2afb5ee51cbf545eb2d5df304b10e8dfe71282f473d7a5b01",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "997b496b66bb1ac19c0f1febe9cf4eec33116edee11136536e4d67f6134ad670",
+    "compiled_function_sha256": "90846c16bc7116de6fc281c851f9688f4bdae0f292df27884e8c871656dcd284"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-29"
+}

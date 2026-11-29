@@ -6,14 +6,13 @@ f = [l for l in open(pf).read().split('\n') if l]
 try: c = int(open(cf).read())
 except FileNotFoundError: c = 0
 sel = f[c:c + n]; open(cf, 'w').write(str(c + n))
-t = open('tools/session/singles_prompt_template.txt').read().replace('__DEADLINE__', dl).replace('max 4 attempts', 'max 5 attempts').replace('after 4 attempts', 'after 5 attempts')
+t = open('tools/session/singles_prompt_template.txt').read().replace('__DEADLINE__', dl)
 t = t.replace('src/gameplay/h1_func_003D82C0.cpp.', 'src/gameplay/h1_func_003D82C0.cpp, src/gameplay/m_func_000E17D0.cpp, src/gameplay/m_func_0024F670.cpp, src/gameplay/m_func_003F5640.cpp. A ctor storing vtable address V verifies only if the class is named C_<V as 8 hex digits>; the matched function itself may be a C++ member/ctor if you pass --symbol <mangled name>. Where several targets share a shape, solve one and reuse.')
 t = t.replace("list skipped as `0xADDR reason(<=6 words)`.", "list skipped addresses only; at most 3 lines of new reusable patterns.")
 mods = {l.split()[0] for l in sel if len(l.split()) == 3}
 L = '; '.join(' '.join(l.split()[-2:]) for l in sel)
 t = t.replace('__TARGETS__', L)
 t = t.replace(' Near-miss example (9/12, only addu operand order left): /home/claude/vtool/h/hint_vec3_001F9C50.cpp.', '')
-t = t.replace('max 5 attempts per function', 'max 6 attempts per function').replace('after 5 attempts', 'after 6 attempts')
 if mods:
     m = mods.pop(); assert not mods
     t = t.replace('Per function:', 'All targets are in overlay module %s: add `--module %s` to every show_asm.py and match_function.py call (evidence is written as analysis/matches/%s_0xADDR.json). Overlay vtables live in main-ELF data. Name sources src/overlays/__P___func_XXXXXXXX.cpp instead of src/gameplay/.\n\nPer function:' % (m, m, m.split('/')[-1].split('.')[0]))
