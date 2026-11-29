@@ -93,10 +93,13 @@ Ghidra's parameter order is wrong for mixed int/float EABI signatures — derive
 $f12–$f19 are independent sequences; the source order of ints vs floats is not recoverable from codegen).
 Ghidra drops some stores it considers dead (e.g. inline temporary destructors) — always read the `.s`.
 
-## 11. Verified results (session 10, commit a8e22163)
-In-scope (GAME + STATIC_INIT) 24,611; **matched 22,164 (90.06 %)**, bytes 61.62 %. Every new single was compiled
-and compared by the worker (--record) and re-verified by `tools/session/verify_single.py` before its commit.
-Session history: s5 47.69 %, s6 58.36 %, s7 62.11 %, s8 68.30 %, s9 77.30 %, s10 90.06 %+ (see X28).
+## 11. Verified results (session 11, commit 519011ed)
+In-scope (GAME + STATIC_INIT) 24,611; **matched 23,958 (97.35 %)**, bytes 80.55 %. Every new match was compiled
+and compared (--record) and re-verified at commit (new or changed evidence only). 1,395 sources are ASM FALLBACK
+(asmgen: data addresses byte-checked, symbol names not); 54 of them had no C attempt (header says so).
+Matched functions outside the inventory (true boundaries inside multi-range rows): 6, listed in
+`tools/session/extra_functions_s11.txt`; denominator unchanged. Session history: s9 77.30 %, s10 94.32 %,
+s11 97.35 %.
 
 ## 12. Compiler findings (`docs/COMPILER_FORENSICS.md`)
 - CONFIRMED: Metrowerks toolchain (`.comment`, MWo3).
@@ -146,6 +149,23 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 `analysis/matches/` (reproducible via tests); overlay vtables live in main-ELF data (slot-2 check, 864/864).
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
+
+## 17-s11. Next tasks — session 11 view (start here)
+**Remaining: 653 in-scope functions, all single-range** (`tools/session/remaining_s11.txt`; multi-range rows are
+done). They are the untried large main singles: pools `/home/claude/vtool/pF1.txt` (<=1500 B, cursor 360 of 698),
+`pF2.txt` (1500-4000 B, cursor 84 of 226), `pF3.txt` (>4000 B, cursor 30 of 49); lists v14-v29 were stopped
+part-way, so rebuild from `remaining_s11.txt` (sorted by size) rather than trusting cursors.
+**Procedure:** `mks2.py PREFIX POOL CURSOR N "HH:MM UTC" [MULTIRANGE]` -> prompt; spawn general-purpose workers
+(Opus, effort high); `commit_inc.sh "msg"`, then confirm `git ls-remote origin main` equals HEAD (a push failed
+silently once). Template rule: >=1 genuine C attempt (skip only for code C cannot produce), <=4 (<=2 over
+1500 B, 1 over 4000 B), then `tools/session/asmgen.py ... --reason "<N> C attempts ..."`.
+**Yields (session 11, Opus):** <=1500 B lists 7-12 C + rest asm of 20; >1500 B mostly asm (0-8 C of 12).
+**Also open:** 13 functions found after tail-call wrappers but not in the inventory (0x000DA580, 0x000EA010,
+0x000F1C30, 0x001E69A0, 0x00369630, 0x0041BBB0; KEEPER 0x00987240, 0x00987E10, 0x00988500, 0x00988D90,
+0x00989CE0, 0x0098AAD0, 0x0098AF20) — match and add to the extras list; 8 retry singles where asmgen itself
+mismatches (`/tmp` log lost: rerun `asm_batch.py` on `remaining_s11.txt` after C passes to find them).
+**After 100 %:** convert ASM FALLBACK sources to C (`grep -rl "ASM FALLBACK" src`; the "no C attempt" ones
+first), then name functions by in-game role.
 
 ## 17-s10. Next tasks — session 10 view
 **Setup in a fresh sandbox:** stage `SLUS_218.46` + `PS2ROOT/BIN/*.BIN` from the user's PC into `orig/`;

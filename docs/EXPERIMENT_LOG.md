@@ -411,3 +411,17 @@
   in `a / (float)b`; parameter-block factory store scheduling (func_00265B20 callers); "non-tail call with a
   plain 0x10 frame" (0x00539ED0, 0x0053C240, 0x002C69A0); functions using `$at` directly (0x0053C100 group,
   likely not MW C); bitset<128> + shared_ptr spawn helpers in BEETLE (0x00984360 group).
+
+## 2026-11-29 — X29: Session 11, assembly fallback at scale (94.32 % -> 97.35 %)
+- asm_batch.py on 162 tried-and-failed singles: 154 matched, 8 asmgen mismatches.
+- Multi-range rows (264): 17 were tail-call wrappers/thunks whose second Ghidra range is the jump target's code;
+  matched in C at the true size (MW does emit `j` tail calls). 6 more rows held 2-3 functions (stub + leaf);
+  matched separately (6 extra evidence files outside the inventory). The rest were single functions split by
+  Ghidra around jump tables or out-of-line blocks; matched at the full contiguous span.
+- Workers (Opus high) on never-tried singles 716-22,348 B: C yield fell with size (<=1500 B: ~40-50 % C).
+  Library-style code in 0x0051xxxx-0x0053xxxx (nop-padded branch targets, unfilled delay slots, unrolled
+  loops) is not produced by the default flags; most went to asm.
+- asmgen fix: the R5900 COP1 sqrt word is now emitted as `sqrt.s` (rabbitizer printed `c1 0x...`).
+- Fallback headers were corrected where workers had made no C attempt (54 sources say so).
+- commit_inc.sh stages deleted sources (asm replaced by C); one push failed silently, so every commit is now
+  checked against `git ls-remote`.
