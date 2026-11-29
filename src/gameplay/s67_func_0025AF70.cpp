@@ -1,0 +1,31 @@
+#include "common.h"
+extern "C" void func_0023ABD0(void*);
+extern "C" void func_001F9760(void*, void*);
+extern "C" void func_001FA490(void*, void*);
+extern "C" u8 D_0084B520[];
+extern "C" u8 D_0084B550[];
+extern "C" u8 D_0084A2C0[];
+extern f32 D_007C2DC0[];
+extern char D_007C2DD0[];
+extern char D_007C2DE0[];
+extern "C" char* func_0025AF70(char* p) {
+    func_0023ABD0(p);
+    *(void**)(p + 0x1C) = D_0084B520;
+    *(void**)(p + 0x48) = D_0084B550;
+    *(void**)(p + 0x5C) = D_0084A2C0;
+    func_001F9760(p + 0x50, D_007C2DD0);
+    *(f32*)(p + 0x60) = D_007C2DC0[0];
+    *(f32*)(p + 0x64) = D_007C2DC0[1];
+    *(f32*)(p + 0x68) = D_007C2DC0[2];
+    *(f32*)(p + 0x6C) = D_007C2DC0[3];
+    *(void**)(p + 0x7C) = D_0084A2C0;
+    *(f32*)(p + 0x70) = 1.0f;
+    *(f32*)(p + 0x74) = 1.0f;
+    *(f32*)(p + 0x78) = 1.0f;
+    func_001FA490(p + 0xC0, D_007C2DE0);
+    *(f32*)(p + 0x100) = D_007C2DC0[0];
+    *(f32*)(p + 0x104) = D_007C2DC0[1];
+    *(f32*)(p + 0x108) = D_007C2DC0[2];
+    *(f32*)(p + 0x10C) = D_007C2DC0[3];
+    return p;
+}
