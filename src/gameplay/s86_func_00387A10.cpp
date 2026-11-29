@@ -1,0 +1,34 @@
+#include "common.h"
+extern "C" void func_000E4C90(void*);
+extern "C" void func_00539F80(void*, void*, void*);
+extern "C" void* func_000E5540(void*, int);
+extern "C" void func_000E4520(void*, void*);
+extern "C" void func_000E4CE0();
+extern char D_00877120[];
+extern char D_00890D20[];
+extern char D_00872C48;
+extern void* D_00872CD8;
+extern char D_00853060[], D_00855940[];
+static inline void* getS() {
+    if (D_00872CD8 == 0) {
+        if (D_00872C48 == 0) {
+            func_000E4C90(D_00877120);
+            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00890D20);
+            D_00872C48 = 1;
+        }
+        D_00872CD8 = D_00877120;
+    }
+    return func_000E5540(D_00872CD8, 0x11);
+}
+struct T { char p[4]; unsigned short h4; char q[0x16]; void* vt; int f20; int f24; char b28; char r[3]; int f2c; int f30; };
+extern "C" T* func_00387A10(T* t, int a) {
+    func_000E4520(t, getS());
+    t->vt = D_00853060;
+    t->f20 = a;
+    t->h4 |= 8;
+    t->vt = D_00855940;
+    t->b28 = 0;
+    t->f2c = -1;
+    t->f30 = 0;
+    return t;
+}

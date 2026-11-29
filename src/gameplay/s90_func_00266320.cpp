@@ -1,0 +1,43 @@
+#include "common.h"
+extern "C" void func_00266910(void* a, void* b);
+extern "C" void func_00266900(void* a, void* b);
+extern "C" void func_002668F0(void* a, void* b);
+extern "C" void func_00266870(void* a, void* b);
+extern "C" void func_00266860(void* a, void* b);
+extern "C" void func_002667F0(void* a, void* b);
+extern "C" void func_00266760(void* a, void* b);
+extern "C" void func_002666F0(void* a, void* b);
+extern "C" void func_002666B0(void* a, void* b);
+extern "C" void func_00266650(void* a, void* b);
+extern "C" void func_00266640(void* a, void* b);
+extern "C" void func_00266620(void* a, void* b);
+extern "C" void func_00266610(void* a, void* b);
+extern "C" void func_002665B0(void* a, void* b);
+extern "C" void func_00266560(void* a, void* b);
+extern "C" void func_002664F0(void* a, void* b);
+extern "C" void func_00266480(void* a, void* b);
+extern "C" void func_00266450(void* a, void* b);
+struct S90D { u32 a, b; char pad[8]; char m[1]; };
+extern "C" void func_00266320(S90D* dst, char* src) {
+    char* e = src + *(s32*)(src + 0x340) * 0x50 + 0x200;
+    dst->a = *(u32*)e;
+    dst->b = *(u32*)(e + 4);
+    func_00266910(&dst->m, e + 0x10);
+    func_00266900(&dst->m, e + 0x10);
+    func_002668F0(&dst->m, e + 0x10);
+    func_00266870(&dst->m, e + 0x10);
+    func_00266860(&dst->m, e + 0x10);
+    func_002667F0(&dst->m, e + 0x10);
+    func_00266760(&dst->m, e + 0x10);
+    func_002666F0(&dst->m, e + 0x10);
+    func_002666B0(&dst->m, e + 0x10);
+    func_00266650(&dst->m, e + 0x10);
+    func_00266640(&dst->m, e + 0x10);
+    func_00266620(&dst->m, e + 0x10);
+    func_00266610(&dst->m, e + 0x10);
+    func_002665B0(&dst->m, e + 0x10);
+    func_00266560(&dst->m, e + 0x10);
+    func_002664F0(&dst->m, e + 0x10);
+    func_00266480(&dst->m, e + 0x10);
+    func_00266450(&dst->m, e + 0x10);
+}
