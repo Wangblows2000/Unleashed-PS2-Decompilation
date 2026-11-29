@@ -1,13 +1,15 @@
 // Prefer Google's Maven Central mirror (Maven Central returned HTTP 429 in this sandbox).
-def mirror = { RepositoryHandler repos ->
-    repos.maven { name = 'GoogleCentralMirror'; url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+// Maven Central itself is removed: dynamic versions (e.g. gson:[2.9.1,3.0)) query every repository,
+// so a 429 from repo.maven.apache.org failed the build even with the mirror first (session 10).
+def MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def isCentral = { r -> r instanceof MavenArtifactRepository && (r.url.toString().contains('repo.maven.apache.org') || r.url.toString().contains('repo1.maven.org')) }
+def fix = { RepositoryHandler repos ->
+    def m = repos.findByName('GoogleCentralMirror') ?: repos.maven { name = 'GoogleCentralMirror'; url = MIRROR }
+    repos.remove(m); repos.add(0, m)
+    repos.removeAll(repos.findAll { isCentral(it) })
 }
-settingsEvaluated { s -> mirror(s.pluginManagement.repositories) }
+settingsEvaluated { s -> fix(s.pluginManagement.repositories) }
 allprojects {
-    buildscript { mirror(repositories) }
-    afterEvaluate { p -> 
-        def r = p.repositories
-        def m = r.findByName('GoogleCentralMirror') ?: r.maven { name = 'GoogleCentralMirror'; url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
-        r.remove(m); r.add(0, m)
-    }
+    buildscript { fix(repositories) }
+    afterEvaluate { p -> fix(p.repositories) }
 }
