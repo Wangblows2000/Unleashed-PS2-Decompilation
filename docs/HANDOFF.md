@@ -1,7 +1,7 @@
 # HANDOFF — authoritative session-to-session record
 
-Last updated: 2026-11-28, end of session 7 (stopped at **62.11 %** of in-scope functions; usage ran out).
-Next session: say `Continue` and start at §17 task 1. Long-run target: 100 % of in-scope functions.
+Last updated: 2026-11-29, session 10 (90.06 % verified at a8e22163; work continuing).
+Next session: say `Continue` and start at §17-s10. Long-run target: 100 % of in-scope functions.
 
 ## Confidence labels
 CONFIRMED (direct evidence / reproducible test) · STRONG HYPOTHESIS (several independent observations) ·
@@ -93,12 +93,10 @@ Ghidra's parameter order is wrong for mixed int/float EABI signatures — derive
 $f12–$f19 are independent sequences; the source order of ints vs floats is not recoverable from codegen).
 Ghidra drops some stores it considers dead (e.g. inline temporary destructors) — always read the `.s`.
 
-## 11. Verified results (end of session 9)
-Verified matches 19,513 (EXACT 3,648, NORMALIZED 15,865). In-scope (GAME + STATIC_INIT) 24,611;
-**matched 19,024 (77.30 %)**, bytes 38.05 %. Every new single was compiled and compared before its commit
-(commit-time verification now covers only new or changed evidence; committed evidence was verified when it was
-committed). Session history: s5 47.69 %, s6 58.36 %, s7 62.11 %, s8 68.30 %, s9 77.30 %.
-Details: `analysis/reports/progress.md`; README headline. 85 % needs 20,920 (+1,896).
+## 11. Verified results (session 10, commit a8e22163)
+In-scope (GAME + STATIC_INIT) 24,611; **matched 22,164 (90.06 %)**, bytes 61.62 %. Every new single was compiled
+and compared by the worker (--record) and re-verified by `tools/session/verify_single.py` before its commit.
+Session history: s5 47.69 %, s6 58.36 %, s7 62.11 %, s8 68.30 %, s9 77.30 %, s10 90.06 %+ (see X28).
 
 ## 12. Compiler findings (`docs/COMPILER_FORENSICS.md`)
 - CONFIRMED: Metrowerks toolchain (`.comment`, MWo3).
@@ -148,6 +146,25 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 `analysis/matches/` (reproducible via tests); overlay vtables live in main-ELF data (slot-2 check, 864/864).
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
+
+## 17-s10. Next tasks — session 10 view
+**Setup in a fresh sandbox:** stage `SLUS_218.46` + `PS2ROOT/BIN/*.BIN` from the user's PC into `orig/`;
+`fetch_mw_compilers.sh`; `setup_ghidra.sh` (Maven Central mirror fix in `tools/build/gradle-mirror-init.gradle`);
+re-import per §18; optional Ghidra hints: `DecompileFunctions.java` per module into `/home/claude/vtool/decomp/`.
+**Procedure:** copy `tools/session/*` to `/home/claude/vtool/` (scripts hard-code that path); `build_fresh.py` (pools of
+never-assigned unmatched singles per module) or a retry pool; `mks2.py PREFIX POOL CURSOR N "HH:MM UTC"` writes
+`/home/claude/vtool/h/PREFIX.txt`; spawn `general-purpose` workers (Opus, effort high) with "Read <prompt> and
+follow it exactly" — up to 20 at once (harness limit); commit with `commit_inc.sh "msg"` every few hundred matches.
+**Assembly policy (user instruction, session 10):** C/C++ first; after the C attempts fail, an inline-asm fragment
+or a whole-function `asm` body is allowed. Such sources start with `/* ASM FALLBACK: reason */` so they can be
+counted and revisited (`grep -l "ASM FALLBACK" src -r`). VU0/COP2, ldl/ldr, lq/sq, sqrt, crt0 bodies are asm anyway.
+**Remaining at a8e22163:** ~1,000 never-tried main singles (end of `fresh_SLUS_218.txt`, cursor ~2080 of 3101,
+largest functions last); ~940 tried-and-failed singles (`retry2_*.txt`, being retried with the asm fallback);
+229 multi-range main rows and ~40 overlay multi-range rows (boundary fixes needed first); functions > 3000 bytes.
+**Known blockers:** beqz+nop vs beql store placement (X24); x,y,z-ordered 3-float copy from a non-const source;
+soft-double helpers not in `config/symbols.txt` (fptodp/dpmul/dptofp: add with evidence to unlock ~5 functions);
+`__construct_new_array` / `__construct_array` (0x00539830 / 0x00539740) not in symbols.txt; code using `$at` or no
+branch-likely (likely other flags or hand asm: 0x0053C100 group, 0x005332D0, 0x005265A0, 0x00399FB0).
 
 ## 17. Next tasks (ranked) — session 9 view
 **Model (user instruction, session 9):** all workers on the default model (Opus 5.5, effort high); no Sonnet or
