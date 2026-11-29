@@ -1,0 +1,43 @@
+#include "common.h"
+extern "C" void* func_000D6BD0(u32 n);
+extern "C" void* func_004D5040(void*, void*);
+extern "C" void* func_003457F0(void*, void*);
+extern "C" void func_000E5580(void*, s32);
+extern "C" void func_003F5890(void*);
+extern "C" void func_000DCD20(void*, void*);
+extern "C" u8 D_007F5810[];
+extern "C" void func_003F37A0(u8* self, void* a1) {
+    void* p = func_000D6BD0(0x570);
+    if (p) p = func_004D5040(p, a1);
+    *(void**)(self + 0x88) = p;
+    void* q = func_000D6BD0(0xD0);
+    if (q) q = func_003457F0(q, a1);
+    *(void**)(self + 0x6C) = q;
+    ((u8*)q)[0xC4] = 0;
+    func_000E5580(self, 2);
+    self[0x8C] = 0;
+    *(s32*)(self + 0x90) = 0;
+    *(s32*)(self + 0x94) = 0;
+    *(s32*)(self + 0x98) = 0;
+    self[0x9C] = 0;
+    *(s32*)(self + 0xA0) = 0;
+    *(s32*)(self + 0xA4) = 0;
+    *(s32*)(self + 0xA8) = 0;
+    *(s32*)(self + 0xAC) = 0;
+    *(s32*)(self + 0xB0) = 0;
+    *(s32*)(self + 0xB4) = 0;
+    *(s32*)(self + 0xBC) = 0;
+    *(s32*)(self + 0xC0) = 0;
+    *(s32*)(self + 0xC4) = 0;
+    *(s32*)(self + 0xC8) = 0;
+    func_003F5890(self);
+    func_000DCD20(self + 0xF8, D_007F5810);
+    u8* r = *(u8**)(self + 0x6C);
+    *(s32*)(r + 0xC0) = 0;
+    r = *(u8**)(self + 0x6C);
+    r[0x94] = 0;
+    *(s32*)(r + 0xA4) = 0;
+    *(s32*)(self + 0xB8) = -1;
+    *(s32*)(self + 0x104) = 0;
+    *(s32*)(self + 0x108) = 0;
+}
