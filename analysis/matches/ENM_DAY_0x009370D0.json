@@ -1,0 +1,164 @@
+{
+  "function": "0x009370D0",
+  "module": "PS2ROOT/BIN/ENM_DAY.BIN",
+  "size": 232,
+  "symbol": "func_009370D0",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 46,
+  "words_total": 58,
+  "reasons": [
+    "R7 .lit4:@16 (4 bytes) content verified at 0x008707DC"
+  ],
+  "symbols": {
+    "@16": "0x008707DC",
+    "D_00946A80": "0x00946A80",
+    "D_00946AA0": "0x00946AA0",
+    "func_0023B040": "0x0023B040",
+    "func_002784C0": "0x002784C0",
+    "func_00279180": "0x00279180",
+    "func_00937380": "0x00937380",
+    "func_00937620": "0x00937620",
+    "func_00937730": "0x00937730",
+    "func_00937E40": "0x00937E40"
+  },
+  "relocations": [
+    {
+      "offset": "0x18",
+      "type": "R_MIPS_26",
+      "symbol": "func_00937E40"
+    },
+    {
+      "offset": "0x20",
+      "type": "R_MIPS_26",
+      "symbol": "func_00937380"
+    },
+    {
+      "offset": "0x28",
+      "type": "R_MIPS_26",
+      "symbol": "func_00279180"
+    },
+    {
+      "offset": "0x30",
+      "type": "R_MIPS_26",
+      "symbol": "func_00937620"
+    },
+    {
+      "offset": "0x38",
+      "type": "R_MIPS_26",
+      "symbol": "func_00937730"
+    },
+    {
+      "offset": "0x40",
+      "type": "R_MIPS_26",
+      "symbol": "func_002784C0"
+    },
+    {
+      "offset": "0x58",
+      "type": "R_MIPS_26",
+      "symbol": "func_0023B040"
+    },
+    {
+      "offset": "0x94",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_00946A80"
+    },
+    {
+      "offset": "0x98",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_00946A80"
+    },
+    {
+      "offset": "0xb4",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_00946AA0"
+    },
+    {
+      "offset": "0xb8",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_00946AA0"
+    },
+    {
+      "offset": "0xbc",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@16"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x18",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x20",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x28",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x30",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x38",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x40",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x58",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x94",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x98",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb4",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb8",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xbc",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
+    "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
+    "original_bytes_sha256": "a04bf71acfd36061e037ce722ade133880441ce748eae0ca3aa5d55a86e07e9c",
+    "source": "src/overlays/t18_func_009370D0.cpp",
+    "source_sha256": "200f3ee8b8ab5d935d44184655113bda470f95d8533340c50c404c2a5a187ea6",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "82a53458bae99a70108aed3a7335ec6d88618f77e024a665900f0e8372895f34",
+    "compiled_function_sha256": "558bf59c0e262016ec83ac2290fcb8a6dca49af9ea05d71cc9b1b94e3a562049"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-29"
+}

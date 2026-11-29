@@ -1,0 +1,65 @@
+#include "common.h"
+extern "C" void* D_00872CD8;
+extern "C" s8 D_0087436C;
+extern "C" u8 D_009A6740[];
+extern "C" u8 D_009A6950[];
+extern "C" u8 D_007C2DE0[];
+extern "C" char* const D_009A5F58[];
+extern "C" void func_000E4C90(void* p);
+extern "C" void func_000E4CE0(void* p, s32 f);
+extern "C" void func_00539F80(void* o, void* d, void* m);
+extern "C" void* func_000E5540(void* h, s32 n);
+extern "C" void func_001F9760(void* d, const void* s);
+extern "C" void func_001FA490(void* d, const void* s);
+extern "C" void func_001F9E80(void* d, const void* s);
+extern "C" void func_001FA0B0(void* d, const void* s);
+static inline void* Heap() {
+    if (!D_00872CD8) {
+        if (!D_0087436C) {
+            func_000E4C90(D_009A6740);
+            func_00539F80(D_009A6740, (void*)func_000E4CE0, D_009A6950);
+            D_0087436C = 1;
+        }
+        D_00872CD8 = D_009A6740;
+    }
+    return D_00872CD8;
+}
+struct C_0086CAC8 {
+    f32 x, y, z;
+    C_0086CAC8(const C_0086CAC8& o) { func_001F9760(this, &o); }
+    virtual ~C_0086CAC8() {}
+};
+struct Q { f32 x, y, z, w; Q(const Q& o) : x(o.x), y(o.y), z(o.z), w(o.w) {} };
+struct P { Q q; C_0086CAC8 v; f32 f20; f32 f24; };
+struct P2 { Q q; C_0086CAC8 v; s32 w20; s32 w24; f32 f28; P2(const P& s) : q(s.q), v(s.v), w20(0) { f28 = s.f24; } };
+extern "C" void func_000DBD60(void* p);
+extern "C" void func_000DBD90(void* p, s32 f);
+extern "C" void func_00539740(void* p, void* c, void* d, s32 sz, s32 n);
+struct Arr3 { u8 b[0x54]; Arr3() { func_00539740(this, (void*)func_000DBD60, (void*)func_000DBD90, 0x1C, 3); } };
+struct CO_000DA100_000DA130 { u8 b[0x18]; CO_000DA100_000DA130(); ~CO_000DA100_000DA130(); };
+struct CC_002F36C0 { u8 b[0x30]; CC_002F36C0(); };
+class B1 { public: u8 pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };
+class B2 { public: u8 pad[0x28]; virtual void w0(); };
+class CC_00108840 : public B1, public B2 { public: u8 p4C[0x170 - 0x4C]; CC_00108840(void* h); };
+class C_0086D460 : public CC_00108840 {
+public:
+    u8 u170; u8 p171[0x180 - 0x171];
+    P m180;
+    u8 p1A8[0x1B0 - 0x1A8];
+    Arr3 m1B0;
+    CO_000DA100_000DA130 m204;
+    s32 m21C; s32 m220; u8 p224[0x230 - 0x224];
+    Q m230;
+    C_0086CAC8 m240;
+    s32 m250; s32 m254; f32 m258; u8 p25C[0x260 - 0x25C];
+    CC_002F36C0 m260;
+    u8 m290;
+    C_0086D460(const P& s);
+};
+C_0086D460::C_0086D460(const P& s) : CC_00108840(func_000E5540(Heap(), 8)), u170(0), m180(s), m21C(0), m220(0), m230(s.q), m240(s.v), m250(0), m258(s.f24) {
+    m290 = 0;
+    *(char**)this = D_009A5F58[0];
+    func_001FA490((char*)this + 0xC0, D_007C2DE0);
+    func_001F9E80((char*)this + 0xC0, &m230);
+    func_001FA0B0((char*)this + 0xC0, &m240);
+}

@@ -1,0 +1,42 @@
+#include "common.h"
+extern "C" void func_001F94C0(void* v);
+class C_00866548 {
+public:
+    f32 x, y, z;
+    C_00866548() { func_001F94C0(this); }
+    virtual ~C_00866548() {}
+};
+class UnkVirt_00954130 {
+public:
+    char pad[0x1C];
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
+    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
+    virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void* v24();
+};
+extern "C" UnkVirt_00954130* func_00164070(void* a);
+extern "C" C_00866548 func_008D0250(C_00866548* a, const C_00866548& b);
+extern "C" C_00866548 func_001F9C90(void* m);
+extern "C" C_00866548 func_001F9CA0(void* m);
+extern "C" void func_001F9440(C_00866548* v);
+extern "C" void func_001F94D0(C_00866548* v, f32 k);
+extern "C" C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
+extern "C" char* func_002EF2E0();
+extern "C" void func_00954130(char* self, C_00866548* p) {
+    UnkVirt_00954130* s = func_00164070(self);
+    char* b = (char*)s;
+    C_00866548 v;
+    if (*(s32*)(self + 0x74) != 0) {
+        func_008D0250(&v, func_001F9C90(s->v24()));
+    } else {
+        func_008D0250(&v, func_001F9CA0(s->v24()));
+    }
+    func_001F9440(&v);
+    func_001F94D0(&v, 20.0f);
+    func_008D0250(p, func_008D1D10(*p, v));
+    func_001F9440(p);
+    f32 f = *(f32*)(func_002EF2E0() + 0xC);
+    *(f32*)(b + 0xCD0) = p->x * f;
+    *(f32*)(b + 0xCD8) = p->z * f;
+}

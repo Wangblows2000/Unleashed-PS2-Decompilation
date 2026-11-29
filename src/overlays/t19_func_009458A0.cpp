@@ -1,0 +1,60 @@
+#include "common.h"
+class C_00866548 {
+public:
+    f32 x, y, z;
+    virtual ~C_00866548() {}
+};
+extern "C" void func_001FA490(void* m, void* p);
+struct MD { char b[0x40]; MD(void* p) { func_001FA490(this, p); } };
+class UnkVirt_009458A0 {
+public:
+    char pad[0x1C];
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
+    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
+    virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void* v24();
+};
+extern "C" u8 D_007C2DD0[];
+extern "C" u8 D_00983290[];
+extern "C" u8 D_00983970[];
+extern "C" void* D_00873234;
+extern "C" s8 D_00874144;
+extern "C" UnkVirt_009458A0* func_00164070(void* a);
+extern "C" C_00866548 func_008D0250(void* a, void* b);
+extern "C" C_00866548 func_001F9D00(MD* m);
+extern "C" C_00866548 func_001F9CF0(MD* m);
+extern "C" C_00866548 func_008D29B0(const C_00866548& v, f32 k);
+extern "C" C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
+extern "C" void func_001F9D70(MD* m, const C_00866548& v);
+extern "C" void func_002AF3C0(void* p);
+extern "C" void func_002AF400(void* p, s32 a);
+extern "C" void func_00539F80(void* o, void* d, void* r);
+extern "C" s32 func_002AF780(void* m, s32 a, MD* b, s32 c, s32 d);
+extern "C" s32 func_00943280(void* s, s32 a, s32 b, s32 c);
+extern "C" void func_009431F0(void* s, s32 a, s32 b, s32 c, s32 d, f32 e);
+inline void* GetMgr() {
+    if (D_00873234 == 0) {
+        if (D_00874144 == 0) {
+            func_002AF3C0(D_00983290);
+            func_00539F80(D_00983290, (void*)func_002AF400, D_00983970);
+            D_00874144 = 1;
+        }
+        D_00873234 = D_00983290;
+    }
+    return D_00873234;
+}
+extern "C" void func_009458A0(char* self) {
+    UnkVirt_009458A0* s = func_00164070(self);
+    char* b = (char*)s;
+    *(s32*)(self + 0x5C) = 0;
+    *(s32*)(self + 0x60) = 0;
+    *(s32*)(b + 0xB90) = 1;
+    func_008D0250(b + 0xA90, D_007C2DD0);
+    MD m(s->v24());
+    func_001F9D70(&m, func_008D1D10(func_001F9D00(&m), func_008D29B0(func_001F9CF0(&m), 2.0f)));
+    *(s32*)(b + 0xB94) = func_002AF780(GetMgr(), 0x28, &m, 0, 1);
+    *(s32*)(b + 0xC88) = func_00943280(s, 0xC1CAE, 0, -1);
+    func_009431F0(s, 0xC, 1, 0, 0, 0.2f);
+    *(s32*)(b + 0xC34) = 1;
+}
