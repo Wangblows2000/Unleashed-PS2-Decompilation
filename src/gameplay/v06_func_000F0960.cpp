@@ -1,0 +1,66 @@
+#include "common.h"
+struct Ent { char pad[0x2C]; s32 n; };
+struct Obj { char pad0[0x48]; s32 kind; char pad1[0x17C - 0x4C]; Ent e[3]; Ent* tbl[1]; };
+extern "C" char D_0087F7B0[];
+extern "C" s32 func_000EBA80(void* p);
+extern "C" void func_000FD460(Ent* e, s32 id, s32 m, s32 a, s32 b);
+extern "C" void func_000F0960(Obj* self, s32 i, s32 n) {
+    s32 id = 0xB4E;
+    switch (self->kind) {
+    case 0x1: id = n + 0xB4E; break;
+    case 0xB: id = n + 0xB58; break;
+    case 0xC: id = n + 0xB66; break;
+    case 0xF: id = n + 0xB7B; break;
+    case 0x15: id = n + 0xB88; break;
+    case 0x16: id = n + 0xB9A; break;
+    case 0x1F: id = n + 0xBA6; break;
+    case 0x20: id = n + 0xBB8; break;
+    case 0x21: id = n + 0xBCA; break;
+    case 0x23: id = n + 0xBD6; break;
+    case 0x29: id = n + 0xBE3; break;
+    case 0x2A: id = n + 0xBF5; break;
+    case 0x2B: id = n + 0xC06; break;
+    case 0x2C: id = n + 0xC0F; break;
+    case 0x2D: id = n + 0xC1E; break;
+    case 0x33: id = n + 0xC28; break;
+    case 0x34: id = n + 0xC3B; break;
+    case 0x3D: id = n + 0xC4C; break;
+    case 0x3E: id = n + 0xC5C; break;
+    case 0x41: id = n + 0xC6E; break;
+    case 0x47: id = n + 0xC7B; break;
+    case 0x48: id = n + 0xC91; break;
+    case 0x6F: id = n + 0xCAF; break;
+    case 0x70: id = n + 0xCC2; break;
+    case 0x79: id = n + 0xCDF; break;
+    case 0x7A: id = n + 0xCF2; break;
+    case 0x7D: id = n + 0xD05; break;
+    case 0x83: id = n + 0xD1A; break;
+    case 0x8D: id = n + 0xD37; break;
+    case 0x8E: id = n + 0xD50; break;
+    case 0x91: id = n + 0xD69; break;
+    case 0x97: id = n + 0xD7E; break;
+    case 0x98: id = n + 0xD95; break;
+    case 0x9B: id = n + 0xDBE; break;
+    case 0xA1: id = n + 0xDD3; break;
+    case 0xA2: id = n + 0xDEB; break;
+    case 0xAB: id = n + 0xE0D; break;
+    case 0xAC: id = n + 0xE27; break;
+    case 0xAE: id = n + 0xE41; break;
+    case 0x74: id = n + 0xCD5; break;
+    case 0x7E: id = n + 0xD10; break;
+    case 0x88: id = n + 0xD2D; break;
+    case 0x92: id = n + 0xD74; break;
+    case 0x9C: id = n + 0xDC9; break;
+    case 0xA6: id = n + 0xE03; break;
+    case 0xB0: id = n + 0xE55; break;
+    case 0x4B: id = n + 0xC9B; break;
+    case 0xAF: id = n + 0xE4B; break;
+    }
+    s32 t[3] = {6, 7, 8};
+    s32 m;
+    if (func_000EBA80(D_0087F7B0)) m = 0xB; else m = t[i];
+    Ent* e = &self->e[i];
+    func_000FD460(e, id, m, 0, 0);
+    self->e[i].n = n;
+    self->tbl[n] = e;
+}

@@ -1,0 +1,4408 @@
+{
+  "function": "0x003D8890",
+  "module": "SLUS_218.46",
+  "size": 4320,
+  "symbol": "func_003D8890",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 659,
+  "words_total": 1080,
+  "reasons": [
+    "R7 .lit4:@116 (4 bytes) content verified at 0x00870170",
+    "R7 .lit4:@117 (4 bytes) content verified at 0x0087039C",
+    "R7 .lit4:@118 (4 bytes) content verified at 0x008703A0",
+    "R7 .lit4:@119 (4 bytes) content verified at 0x00870398",
+    "R7 .lit4:@120 (4 bytes) content verified at 0x00870190",
+    "R7 .lit4:@121 (4 bytes) content verified at 0x008702C0",
+    "R7 .lit4:@122 (4 bytes) content verified at 0x008703A4",
+    "R7 .lit4:@123 (4 bytes) content verified at 0x008702D4",
+    "R7 .lit4:@124 (4 bytes) content verified at 0x00870270",
+    "R7 .lit4:@125 (4 bytes) content verified at 0x00870388",
+    "R7 .lit4:@126 (4 bytes) content verified at 0x008703A8",
+    "R7 .lit4:@127 (4 bytes) content verified at 0x0087028C",
+    "R7 .lit4:@128 (4 bytes) content verified at 0x00870394",
+    "R7 .lit4:@129 (4 bytes) content verified at 0x008701B4",
+    "R7 .lit4:@130 (4 bytes) content verified at 0x008701C8",
+    "R7 .lit4:@131 (4 bytes) content verified at 0x00870074"
+  ],
+  "symbols": {
+    "@116": "0x00870170",
+    "@117": "0x0087039C",
+    "@118": "0x008703A0",
+    "@119": "0x00870398",
+    "@120": "0x00870190",
+    "@121": "0x008702C0",
+    "@122": "0x008703A4",
+    "@123": "0x008702D4",
+    "@124": "0x00870270",
+    "@125": "0x00870388",
+    "@126": "0x008703A8",
+    "@127": "0x0087028C",
+    "@128": "0x00870394",
+    "@129": "0x008701B4",
+    "@130": "0x008701C8",
+    "@131": "0x00870074",
+    "D_007F3618": "0x007F3618",
+    "D_007F3620": "0x007F3620",
+    "D_007F3640": "0x007F3640",
+    "D_007F3660": "0x007F3660",
+    "D_007F3680": "0x007F3680",
+    "D_007F36A0": "0x007F36A0",
+    "D_007F36C0": "0x007F36C0",
+    "D_007F36E0": "0x007F36E0",
+    "D_007F3700": "0x007F3700",
+    "D_007F3720": "0x007F3720",
+    "D_007F3740": "0x007F3740",
+    "D_007F3760": "0x007F3760",
+    "D_007F3780": "0x007F3780",
+    "D_007F37A0": "0x007F37A0",
+    "D_007F37C0": "0x007F37C0",
+    "D_007F37E0": "0x007F37E0",
+    "D_007F3800": "0x007F3800",
+    "D_007F3820": "0x007F3820",
+    "D_007F3838": "0x007F3838",
+    "D_007F3850": "0x007F3850",
+    "D_007F3870": "0x007F3870",
+    "D_007F3890": "0x007F3890",
+    "D_007F38B0": "0x007F38B0",
+    "D_007F38C8": "0x007F38C8",
+    "D_007F38E0": "0x007F38E0",
+    "D_007F3900": "0x007F3900",
+    "D_007F3920": "0x007F3920",
+    "D_007F3940": "0x007F3940",
+    "D_007F3960": "0x007F3960",
+    "D_007F3980": "0x007F3980",
+    "D_007F39A0": "0x007F39A0",
+    "D_007F39C0": "0x007F39C0",
+    "D_007F39E0": "0x007F39E0",
+    "D_007F39F8": "0x007F39F8",
+    "D_007F3A10": "0x007F3A10",
+    "D_007F3A20": "0x007F3A20",
+    "D_007F3A30": "0x007F3A30",
+    "D_007F3A40": "0x007F3A40",
+    "D_007F3A50": "0x007F3A50",
+    "D_007F3A68": "0x007F3A68",
+    "D_007F3A78": "0x007F3A78",
+    "D_007F3A88": "0x007F3A88",
+    "D_007F3AA0": "0x007F3AA0",
+    "D_007F3AB0": "0x007F3AB0",
+    "D_007F3AC0": "0x007F3AC0",
+    "D_007F3AD0": "0x007F3AD0",
+    "D_007F3AE0": "0x007F3AE0",
+    "D_007F3AF0": "0x007F3AF0",
+    "D_007F3B00": "0x007F3B00",
+    "D_007F3B10": "0x007F3B10",
+    "D_007F3B20": "0x007F3B20",
+    "D_007F3B38": "0x007F3B38",
+    "D_007F3B48": "0x007F3B48",
+    "D_007F3B58": "0x007F3B58",
+    "D_007F3B68": "0x007F3B68",
+    "D_007F3B80": "0x007F3B80",
+    "D_007F3BA0": "0x007F3BA0",
+    "D_007F3BC0": "0x007F3BC0",
+    "D_007F3BE0": "0x007F3BE0",
+    "D_007F3C00": "0x007F3C00",
+    "D_007F3C20": "0x007F3C20",
+    "D_007F3C40": "0x007F3C40",
+    "D_007F3C60": "0x007F3C60",
+    "D_007F3C80": "0x007F3C80",
+    "D_007F3CA0": "0x007F3CA0",
+    "D_007F3CC0": "0x007F3CC0",
+    "D_007F3CE0": "0x007F3CE0",
+    "D_007F3D00": "0x007F3D00",
+    "D_007F3D20": "0x007F3D20",
+    "D_007F3D38": "0x007F3D38",
+    "D_007F3D50": "0x007F3D50",
+    "D_007F3D70": "0x007F3D70",
+    "D_007F3D90": "0x007F3D90",
+    "D_007F3DB0": "0x007F3DB0",
+    "D_007F3DC8": "0x007F3DC8",
+    "D_007F3DE0": "0x007F3DE0",
+    "D_007F3E00": "0x007F3E00",
+    "D_007F3E10": "0x007F3E10",
+    "D_007F3E30": "0x007F3E30",
+    "D_007F3E40": "0x007F3E40",
+    "D_007F3E58": "0x007F3E58",
+    "D_007F3E70": "0x007F3E70",
+    "D_007F3E90": "0x007F3E90",
+    "D_007F3EB0": "0x007F3EB0",
+    "D_007F3ED0": "0x007F3ED0",
+    "D_007F3EF0": "0x007F3EF0",
+    "D_007F3F00": "0x007F3F00",
+    "D_007F3F10": "0x007F3F10",
+    "D_007F3F20": "0x007F3F20",
+    "D_007F3F30": "0x007F3F30",
+    "D_007F3F50": "0x007F3F50",
+    "D_007F3F68": "0x007F3F68",
+    "D_007F3F80": "0x007F3F80",
+    "D_007F3FA0": "0x007F3FA0",
+    "D_007F3FC0": "0x007F3FC0",
+    "D_007F3FE0": "0x007F3FE0",
+    "D_007F3FF0": "0x007F3FF0",
+    "D_007F4008": "0x007F4008",
+    "D_007F4020": "0x007F4020",
+    "D_007F4040": "0x007F4040",
+    "D_007F4060": "0x007F4060",
+    "D_007F4080": "0x007F4080",
+    "D_007F40A0": "0x007F40A0",
+    "D_007F40C0": "0x007F40C0",
+    "D_007F40E0": "0x007F40E0",
+    "D_007F4100": "0x007F4100",
+    "D_007F4118": "0x007F4118",
+    "D_007F4130": "0x007F4130",
+    "D_007F4148": "0x007F4148",
+    "D_007F4160": "0x007F4160",
+    "D_007F4180": "0x007F4180",
+    "D_007F41A0": "0x007F41A0",
+    "D_007F41C0": "0x007F41C0",
+    "D_007F41E0": "0x007F41E0",
+    "D_007F4200": "0x007F4200",
+    "D_007F4220": "0x007F4220",
+    "D_007F4240": "0x007F4240",
+    "D_007F4260": "0x007F4260",
+    "D_007F4280": "0x007F4280",
+    "D_007F42A0": "0x007F42A0",
+    "D_007F42C0": "0x007F42C0",
+    "D_007F42E0": "0x007F42E0",
+    "D_007F4300": "0x007F4300",
+    "D_007F4320": "0x007F4320",
+    "D_007F4340": "0x007F4340",
+    "D_007F4360": "0x007F4360",
+    "D_007F4380": "0x007F4380",
+    "D_007F43A0": "0x007F43A0",
+    "D_007F43C0": "0x007F43C0",
+    "D_007F43E0": "0x007F43E0",
+    "func_002A3640": "0x002A3640",
+    "func_002A4170": "0x002A4170",
+    "func_002A4650": "0x002A4650"
+  },
+  "relocations": [
+    {
+      "offset": "0x4",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3618"
+    },
+    {
+      "offset": "0x14",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3618"
+    },
+    {
+      "offset": "0xc",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@116"
+    },
+    {
+      "offset": "0x20",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x30",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3620"
+    },
+    {
+      "offset": "0x48",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3620"
+    },
+    {
+      "offset": "0x44",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x4c",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@117"
+    },
+    {
+      "offset": "0x50",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3640"
+    },
+    {
+      "offset": "0x64",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3640"
+    },
+    {
+      "offset": "0x60",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x6c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3660"
+    },
+    {
+      "offset": "0x84",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3660"
+    },
+    {
+      "offset": "0x80",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x88",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@117"
+    },
+    {
+      "offset": "0x8c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3680"
+    },
+    {
+      "offset": "0xa0",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3680"
+    },
+    {
+      "offset": "0x9c",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xa8",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F36A0"
+    },
+    {
+      "offset": "0xc0",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F36A0"
+    },
+    {
+      "offset": "0xbc",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xc4",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@118"
+    },
+    {
+      "offset": "0xc8",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F36C0"
+    },
+    {
+      "offset": "0xdc",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F36C0"
+    },
+    {
+      "offset": "0xd8",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xe4",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F36E0"
+    },
+    {
+      "offset": "0xfc",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F36E0"
+    },
+    {
+      "offset": "0xf8",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x100",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@117"
+    },
+    {
+      "offset": "0x104",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3700"
+    },
+    {
+      "offset": "0x118",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3700"
+    },
+    {
+      "offset": "0x114",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x120",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3720"
+    },
+    {
+      "offset": "0x138",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3720"
+    },
+    {
+      "offset": "0x134",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x140",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3740"
+    },
+    {
+      "offset": "0x158",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3740"
+    },
+    {
+      "offset": "0x154",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x160",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3760"
+    },
+    {
+      "offset": "0x178",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3760"
+    },
+    {
+      "offset": "0x174",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x180",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3780"
+    },
+    {
+      "offset": "0x198",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3780"
+    },
+    {
+      "offset": "0x194",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x1a0",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F37A0"
+    },
+    {
+      "offset": "0x1b8",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F37A0"
+    },
+    {
+      "offset": "0x1b4",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x1c0",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F37C0"
+    },
+    {
+      "offset": "0x1d8",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F37C0"
+    },
+    {
+      "offset": "0x1d4",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x1e0",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F37E0"
+    },
+    {
+      "offset": "0x1f8",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F37E0"
+    },
+    {
+      "offset": "0x1f4",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x200",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3800"
+    },
+    {
+      "offset": "0x218",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3800"
+    },
+    {
+      "offset": "0x214",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x220",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3820"
+    },
+    {
+      "offset": "0x238",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3820"
+    },
+    {
+      "offset": "0x234",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x240",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3838"
+    },
+    {
+      "offset": "0x258",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3838"
+    },
+    {
+      "offset": "0x254",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x260",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3850"
+    },
+    {
+      "offset": "0x278",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3850"
+    },
+    {
+      "offset": "0x274",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x280",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3870"
+    },
+    {
+      "offset": "0x29c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3870"
+    },
+    {
+      "offset": "0x2c0",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@119"
+    },
+    {
+      "offset": "0x2c4",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x2cc",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@120"
+    },
+    {
+      "offset": "0x2d0",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3890"
+    },
+    {
+      "offset": "0x2e4",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3890"
+    },
+    {
+      "offset": "0x2e0",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x2ec",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F38B0"
+    },
+    {
+      "offset": "0x304",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F38B0"
+    },
+    {
+      "offset": "0x300",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x30c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F38C8"
+    },
+    {
+      "offset": "0x324",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F38C8"
+    },
+    {
+      "offset": "0x320",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x328",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@121"
+    },
+    {
+      "offset": "0x32c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F38E0"
+    },
+    {
+      "offset": "0x340",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F38E0"
+    },
+    {
+      "offset": "0x33c",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x348",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3900"
+    },
+    {
+      "offset": "0x360",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3900"
+    },
+    {
+      "offset": "0x35c",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x368",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3920"
+    },
+    {
+      "offset": "0x380",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3920"
+    },
+    {
+      "offset": "0x37c",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x388",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3940"
+    },
+    {
+      "offset": "0x3a0",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3940"
+    },
+    {
+      "offset": "0x39c",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x3ac",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3960"
+    },
+    {
+      "offset": "0x3c4",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3960"
+    },
+    {
+      "offset": "0x3c0",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x3cc",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3980"
+    },
+    {
+      "offset": "0x3e4",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3980"
+    },
+    {
+      "offset": "0x3e0",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x3ec",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F39A0"
+    },
+    {
+      "offset": "0x404",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F39A0"
+    },
+    {
+      "offset": "0x400",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x40c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F39C0"
+    },
+    {
+      "offset": "0x424",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F39C0"
+    },
+    {
+      "offset": "0x420",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x42c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F39E0"
+    },
+    {
+      "offset": "0x444",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F39E0"
+    },
+    {
+      "offset": "0x440",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x448",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@122"
+    },
+    {
+      "offset": "0x44c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F39F8"
+    },
+    {
+      "offset": "0x464",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F39F8"
+    },
+    {
+      "offset": "0x460",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x46c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3A10"
+    },
+    {
+      "offset": "0x484",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3A10"
+    },
+    {
+      "offset": "0x480",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x488",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@123"
+    },
+    {
+      "offset": "0x48c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3A20"
+    },
+    {
+      "offset": "0x4a0",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3A20"
+    },
+    {
+      "offset": "0x49c",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x4a8",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3A30"
+    },
+    {
+      "offset": "0x4c0",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3A30"
+    },
+    {
+      "offset": "0x4bc",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x4c8",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3A40"
+    },
+    {
+      "offset": "0x4e0",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3A40"
+    },
+    {
+      "offset": "0x4dc",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x4e8",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3A50"
+    },
+    {
+      "offset": "0x500",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3A50"
+    },
+    {
+      "offset": "0x4fc",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x508",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3A68"
+    },
+    {
+      "offset": "0x520",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3A68"
+    },
+    {
+      "offset": "0x51c",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x524",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@124"
+    },
+    {
+      "offset": "0x528",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3A78"
+    },
+    {
+      "offset": "0x53c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3A78"
+    },
+    {
+      "offset": "0x538",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x544",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3A88"
+    },
+    {
+      "offset": "0x55c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3A88"
+    },
+    {
+      "offset": "0x558",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x564",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3AA0"
+    },
+    {
+      "offset": "0x57c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3AA0"
+    },
+    {
+      "offset": "0x578",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x584",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3AB0"
+    },
+    {
+      "offset": "0x59c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3AB0"
+    },
+    {
+      "offset": "0x598",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x5a4",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3AC0"
+    },
+    {
+      "offset": "0x5bc",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3AC0"
+    },
+    {
+      "offset": "0x5b8",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x5c4",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3AD0"
+    },
+    {
+      "offset": "0x5dc",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3AD0"
+    },
+    {
+      "offset": "0x5d8",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x5e4",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3AE0"
+    },
+    {
+      "offset": "0x5fc",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3AE0"
+    },
+    {
+      "offset": "0x5f8",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x604",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3AF0"
+    },
+    {
+      "offset": "0x61c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3AF0"
+    },
+    {
+      "offset": "0x618",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x624",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3B00"
+    },
+    {
+      "offset": "0x63c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3B00"
+    },
+    {
+      "offset": "0x638",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x644",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3B10"
+    },
+    {
+      "offset": "0x65c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3B10"
+    },
+    {
+      "offset": "0x658",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x664",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3B20"
+    },
+    {
+      "offset": "0x67c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3B20"
+    },
+    {
+      "offset": "0x678",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x680",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@125"
+    },
+    {
+      "offset": "0x684",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3B38"
+    },
+    {
+      "offset": "0x698",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3B38"
+    },
+    {
+      "offset": "0x694",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x6a0",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3B48"
+    },
+    {
+      "offset": "0x6b8",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3B48"
+    },
+    {
+      "offset": "0x6b4",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x6c0",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3B58"
+    },
+    {
+      "offset": "0x6dc",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3B58"
+    },
+    {
+      "offset": "0x6f8",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x704",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3B68"
+    },
+    {
+      "offset": "0x720",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3B68"
+    },
+    {
+      "offset": "0x73c",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x748",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3B80"
+    },
+    {
+      "offset": "0x764",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3B80"
+    },
+    {
+      "offset": "0x780",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x78c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3BA0"
+    },
+    {
+      "offset": "0x7a8",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3BA0"
+    },
+    {
+      "offset": "0x7c4",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x7cc",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@126"
+    },
+    {
+      "offset": "0x7d0",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3BC0"
+    },
+    {
+      "offset": "0x7e4",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3BC0"
+    },
+    {
+      "offset": "0x7e0",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x7e8",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@127"
+    },
+    {
+      "offset": "0x7ec",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3BE0"
+    },
+    {
+      "offset": "0x800",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3BE0"
+    },
+    {
+      "offset": "0x7fc",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x804",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@128"
+    },
+    {
+      "offset": "0x808",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3C00"
+    },
+    {
+      "offset": "0x81c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3C00"
+    },
+    {
+      "offset": "0x818",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x820",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@123"
+    },
+    {
+      "offset": "0x824",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3C20"
+    },
+    {
+      "offset": "0x838",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3C20"
+    },
+    {
+      "offset": "0x834",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x840",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3C40"
+    },
+    {
+      "offset": "0x858",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3C40"
+    },
+    {
+      "offset": "0x854",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x860",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3C60"
+    },
+    {
+      "offset": "0x878",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3C60"
+    },
+    {
+      "offset": "0x874",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x87c",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@120"
+    },
+    {
+      "offset": "0x880",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3C80"
+    },
+    {
+      "offset": "0x894",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3C80"
+    },
+    {
+      "offset": "0x890",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x89c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3CA0"
+    },
+    {
+      "offset": "0x8b4",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3CA0"
+    },
+    {
+      "offset": "0x8b0",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x8bc",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3CC0"
+    },
+    {
+      "offset": "0x8d4",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3CC0"
+    },
+    {
+      "offset": "0x8d0",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x8dc",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3CE0"
+    },
+    {
+      "offset": "0x8f4",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3CE0"
+    },
+    {
+      "offset": "0x8f0",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x8fc",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3D00"
+    },
+    {
+      "offset": "0x914",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3D00"
+    },
+    {
+      "offset": "0x910",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x91c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3D20"
+    },
+    {
+      "offset": "0x934",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3D20"
+    },
+    {
+      "offset": "0x930",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x93c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3D38"
+    },
+    {
+      "offset": "0x954",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3D38"
+    },
+    {
+      "offset": "0x96c",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@129"
+    },
+    {
+      "offset": "0x970",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x978",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3D50"
+    },
+    {
+      "offset": "0x988",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3D50"
+    },
+    {
+      "offset": "0x98c",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A4650"
+    },
+    {
+      "offset": "0x998",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3D70"
+    },
+    {
+      "offset": "0x9b0",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3D70"
+    },
+    {
+      "offset": "0x9ac",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x9b4",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@130"
+    },
+    {
+      "offset": "0x9b8",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3D90"
+    },
+    {
+      "offset": "0x9cc",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3D90"
+    },
+    {
+      "offset": "0x9c8",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x9d4",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3DB0"
+    },
+    {
+      "offset": "0x9ec",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3DB0"
+    },
+    {
+      "offset": "0x9e8",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x9f4",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3DC8"
+    },
+    {
+      "offset": "0xa0c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3DC8"
+    },
+    {
+      "offset": "0xa08",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xa14",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3DE0"
+    },
+    {
+      "offset": "0xa2c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3DE0"
+    },
+    {
+      "offset": "0xa28",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xa34",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3E00"
+    },
+    {
+      "offset": "0xa4c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3E00"
+    },
+    {
+      "offset": "0xa48",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xa54",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3E10"
+    },
+    {
+      "offset": "0xa6c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3E10"
+    },
+    {
+      "offset": "0xa68",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xa74",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3E30"
+    },
+    {
+      "offset": "0xa8c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3E30"
+    },
+    {
+      "offset": "0xa88",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xa90",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@125"
+    },
+    {
+      "offset": "0xa94",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3E40"
+    },
+    {
+      "offset": "0xaa8",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3E40"
+    },
+    {
+      "offset": "0xaa4",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xaac",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@119"
+    },
+    {
+      "offset": "0xadc",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3E58"
+    },
+    {
+      "offset": "0xae8",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3E58"
+    },
+    {
+      "offset": "0xaec",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A4650"
+    },
+    {
+      "offset": "0xaf8",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3E70"
+    },
+    {
+      "offset": "0xb0c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3E70"
+    },
+    {
+      "offset": "0xb14",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xb1c",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@123"
+    },
+    {
+      "offset": "0xb20",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3E90"
+    },
+    {
+      "offset": "0xb34",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3E90"
+    },
+    {
+      "offset": "0xb30",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xb38",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3EB0"
+    },
+    {
+      "offset": "0xb48",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3EB0"
+    },
+    {
+      "offset": "0xb4c",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A4650"
+    },
+    {
+      "offset": "0xb54",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3ED0"
+    },
+    {
+      "offset": "0xb64",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3ED0"
+    },
+    {
+      "offset": "0xb68",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A4650"
+    },
+    {
+      "offset": "0xb74",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3EF0"
+    },
+    {
+      "offset": "0xb8c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3EF0"
+    },
+    {
+      "offset": "0xb88",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xb94",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3F00"
+    },
+    {
+      "offset": "0xbac",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3F00"
+    },
+    {
+      "offset": "0xba8",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xbb4",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3F10"
+    },
+    {
+      "offset": "0xbcc",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3F10"
+    },
+    {
+      "offset": "0xbc8",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xbd4",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3F20"
+    },
+    {
+      "offset": "0xbec",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3F20"
+    },
+    {
+      "offset": "0xbe8",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xbf0",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@120"
+    },
+    {
+      "offset": "0xbf4",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3F30"
+    },
+    {
+      "offset": "0xc08",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3F30"
+    },
+    {
+      "offset": "0xc04",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xc0c",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@120"
+    },
+    {
+      "offset": "0xc10",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3F50"
+    },
+    {
+      "offset": "0xc24",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3F50"
+    },
+    {
+      "offset": "0xc20",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xc28",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@120"
+    },
+    {
+      "offset": "0xc2c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3F68"
+    },
+    {
+      "offset": "0xc40",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3F68"
+    },
+    {
+      "offset": "0xc3c",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xc44",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3F80"
+    },
+    {
+      "offset": "0xc54",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3F80"
+    },
+    {
+      "offset": "0xc58",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A4170"
+    },
+    {
+      "offset": "0xc64",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3FA0"
+    },
+    {
+      "offset": "0xc7c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3FA0"
+    },
+    {
+      "offset": "0xc78",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xc80",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@123"
+    },
+    {
+      "offset": "0xc84",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3FC0"
+    },
+    {
+      "offset": "0xc98",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3FC0"
+    },
+    {
+      "offset": "0xc94",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xc9c",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@120"
+    },
+    {
+      "offset": "0xca0",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3FE0"
+    },
+    {
+      "offset": "0xcb4",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3FE0"
+    },
+    {
+      "offset": "0xcb0",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xcb8",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@119"
+    },
+    {
+      "offset": "0xcbc",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F3FF0"
+    },
+    {
+      "offset": "0xcd0",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F3FF0"
+    },
+    {
+      "offset": "0xccc",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xcd8",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4008"
+    },
+    {
+      "offset": "0xcf0",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4008"
+    },
+    {
+      "offset": "0xcec",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xcf4",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@131"
+    },
+    {
+      "offset": "0xcf8",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4020"
+    },
+    {
+      "offset": "0xd0c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4020"
+    },
+    {
+      "offset": "0xd08",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xd18",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4040"
+    },
+    {
+      "offset": "0xd24",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4040"
+    },
+    {
+      "offset": "0xd2c",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xd34",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4060"
+    },
+    {
+      "offset": "0xd44",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4060"
+    },
+    {
+      "offset": "0xd48",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A4650"
+    },
+    {
+      "offset": "0xd50",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4080"
+    },
+    {
+      "offset": "0xd60",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4080"
+    },
+    {
+      "offset": "0xd64",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A4650"
+    },
+    {
+      "offset": "0xd70",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F40A0"
+    },
+    {
+      "offset": "0xd88",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F40A0"
+    },
+    {
+      "offset": "0xd84",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xd8c",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@123"
+    },
+    {
+      "offset": "0xd90",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F40C0"
+    },
+    {
+      "offset": "0xda4",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F40C0"
+    },
+    {
+      "offset": "0xda0",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xda8",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F40E0"
+    },
+    {
+      "offset": "0xdb8",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F40E0"
+    },
+    {
+      "offset": "0xdbc",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A4650"
+    },
+    {
+      "offset": "0xdc4",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4100"
+    },
+    {
+      "offset": "0xdd4",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4100"
+    },
+    {
+      "offset": "0xdd8",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A4650"
+    },
+    {
+      "offset": "0xde0",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4118"
+    },
+    {
+      "offset": "0xdf0",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4118"
+    },
+    {
+      "offset": "0xdf4",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A4650"
+    },
+    {
+      "offset": "0xdfc",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4130"
+    },
+    {
+      "offset": "0xe0c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4130"
+    },
+    {
+      "offset": "0xe10",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A4650"
+    },
+    {
+      "offset": "0xe18",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4148"
+    },
+    {
+      "offset": "0xe28",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4148"
+    },
+    {
+      "offset": "0xe2c",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A4650"
+    },
+    {
+      "offset": "0xe34",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4160"
+    },
+    {
+      "offset": "0xe44",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4160"
+    },
+    {
+      "offset": "0xe48",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A4650"
+    },
+    {
+      "offset": "0xe50",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4180"
+    },
+    {
+      "offset": "0xe60",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4180"
+    },
+    {
+      "offset": "0xe64",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A4650"
+    },
+    {
+      "offset": "0xe70",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F41A0"
+    },
+    {
+      "offset": "0xe88",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F41A0"
+    },
+    {
+      "offset": "0xe84",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xe90",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F41C0"
+    },
+    {
+      "offset": "0xea8",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F41C0"
+    },
+    {
+      "offset": "0xea4",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xeb0",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F41E0"
+    },
+    {
+      "offset": "0xec8",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F41E0"
+    },
+    {
+      "offset": "0xec4",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xed0",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4200"
+    },
+    {
+      "offset": "0xee8",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4200"
+    },
+    {
+      "offset": "0xee4",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xef0",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4220"
+    },
+    {
+      "offset": "0xf08",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4220"
+    },
+    {
+      "offset": "0xf04",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xf10",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4240"
+    },
+    {
+      "offset": "0xf28",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4240"
+    },
+    {
+      "offset": "0xf24",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xf2c",
+      "type": "R_MIPS_LITERAL",
+      "symbol": "@123"
+    },
+    {
+      "offset": "0xf30",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4260"
+    },
+    {
+      "offset": "0xf44",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4260"
+    },
+    {
+      "offset": "0xf40",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xf4c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4280"
+    },
+    {
+      "offset": "0xf64",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4280"
+    },
+    {
+      "offset": "0xf60",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xf6c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F42A0"
+    },
+    {
+      "offset": "0xf84",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F42A0"
+    },
+    {
+      "offset": "0xf80",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xf8c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F42C0"
+    },
+    {
+      "offset": "0xfa4",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F42C0"
+    },
+    {
+      "offset": "0xfa0",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xfac",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F42E0"
+    },
+    {
+      "offset": "0xfc4",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F42E0"
+    },
+    {
+      "offset": "0xfc0",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xfcc",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4300"
+    },
+    {
+      "offset": "0xfe4",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4300"
+    },
+    {
+      "offset": "0xfe0",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0xfec",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4320"
+    },
+    {
+      "offset": "0x1004",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4320"
+    },
+    {
+      "offset": "0x1000",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x100c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4340"
+    },
+    {
+      "offset": "0x1024",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4340"
+    },
+    {
+      "offset": "0x1020",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x102c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4360"
+    },
+    {
+      "offset": "0x1044",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4360"
+    },
+    {
+      "offset": "0x1040",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x104c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F4380"
+    },
+    {
+      "offset": "0x1064",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F4380"
+    },
+    {
+      "offset": "0x1060",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x106c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F43A0"
+    },
+    {
+      "offset": "0x1084",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F43A0"
+    },
+    {
+      "offset": "0x1080",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x108c",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F43C0"
+    },
+    {
+      "offset": "0x10a4",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F43C0"
+    },
+    {
+      "offset": "0x10a0",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    },
+    {
+      "offset": "0x10ac",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_007F43E0"
+    },
+    {
+      "offset": "0x10bc",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_007F43E0"
+    },
+    {
+      "offset": "0x10c0",
+      "type": "R_MIPS_26",
+      "symbol": "func_002A3640"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x4",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x14",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x20",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x30",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x44",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x48",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x4c",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x50",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x60",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x64",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x6c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x80",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x84",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x88",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x8c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x9c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa0",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa8",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xbc",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc0",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc4",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc8",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xdc",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe4",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xfc",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x100",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x104",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x114",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x118",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x120",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x134",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x138",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x140",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x154",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x158",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x160",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x174",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x178",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x180",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x194",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x198",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1a0",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1b4",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1b8",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1c0",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1d4",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1d8",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1e0",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1f4",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1f8",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x200",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x214",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x218",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x220",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x234",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x238",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x240",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x254",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x258",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x260",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x274",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x278",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x280",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x29c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x2c0",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x2c4",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x2cc",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x2d0",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x2e0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x2e4",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x2ec",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x300",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x304",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x30c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x320",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x324",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x328",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x32c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x33c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x340",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x348",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x35c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x360",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x368",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x37c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x380",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x388",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x39c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x3a0",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x3ac",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x3c0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x3c4",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x3cc",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x3e0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x3e4",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x3ec",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x400",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x404",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x40c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x420",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x424",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x42c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x440",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x444",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x448",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x44c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x460",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x464",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x46c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x480",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x484",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x488",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x48c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x49c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x4a0",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x4a8",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x4bc",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x4c0",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x4c8",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x4dc",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x4e0",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x4e8",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x4fc",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x500",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x508",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x51c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x520",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x524",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x528",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x538",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x53c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x544",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x558",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x55c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x564",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x578",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x57c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x584",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x598",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x59c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x5a4",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x5b8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x5bc",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x5c4",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x5d8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x5dc",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x5e4",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x5f8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x5fc",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x604",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x618",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x61c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x624",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x638",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x63c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x644",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x658",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x65c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x664",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x678",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x67c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x680",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x684",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x694",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x698",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x6a0",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x6b4",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x6b8",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x6c0",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x6dc",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x6f8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x704",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x720",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x73c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x748",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x764",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x780",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x78c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x7a8",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x7c4",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x7cc",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x7d0",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x7e0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x7e4",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x7e8",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x7ec",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x7fc",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x800",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x804",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x808",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x818",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x81c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x820",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x824",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x834",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x838",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x840",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x854",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x858",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x860",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x874",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x878",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x87c",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x880",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x890",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x894",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x89c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x8b0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x8b4",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x8bc",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x8d0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x8d4",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x8dc",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x8f0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x8f4",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x8fc",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x910",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x914",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x91c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x930",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x934",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x93c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x954",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x96c",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x970",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x978",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x988",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x98c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x998",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x9ac",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x9b0",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x9b4",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x9b8",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x9c8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x9cc",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x9d4",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x9e8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x9ec",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x9f4",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa08",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa0c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa14",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa28",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa2c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa34",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa48",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa4c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa54",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa68",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa6c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa74",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa88",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa8c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa90",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa94",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xaa4",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xaa8",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xaac",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xadc",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xae8",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xaec",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xaf8",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb0c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb14",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb1c",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb20",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb30",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb34",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb38",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb48",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb4c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb54",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb64",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb68",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb74",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb88",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb8c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xb94",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xba8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xbac",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xbb4",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xbc8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xbcc",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xbd4",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xbe8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xbec",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xbf0",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xbf4",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc04",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc08",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc0c",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc10",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc20",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc24",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc28",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc2c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc3c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc40",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc44",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc54",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc58",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc64",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc78",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc7c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc80",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc84",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc94",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc98",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xc9c",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xca0",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xcb0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xcb4",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xcb8",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xcbc",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xccc",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xcd0",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xcd8",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xcec",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xcf0",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xcf4",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xcf8",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd08",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd0c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd18",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd24",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd2c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd34",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd44",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd48",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd50",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd60",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd64",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd70",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd84",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd88",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd8c",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xd90",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xda0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xda4",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xda8",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xdb8",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xdbc",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xdc4",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xdd4",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xdd8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xde0",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xdf0",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xdf4",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xdfc",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe0c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe10",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe18",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe28",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe2c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe34",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe44",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe48",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe50",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe60",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe64",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe70",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe84",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe88",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xe90",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xea4",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xea8",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xeb0",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xec4",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xec8",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xed0",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xee4",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xee8",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xef0",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf04",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf08",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf10",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf24",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf28",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf2c",
+      "reloc": "R_MIPS_LITERAL",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf30",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf40",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf44",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf4c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf60",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf64",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf6c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf80",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf84",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf8c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xfa0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xfa4",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xfac",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xfc0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xfc4",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xfcc",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xfe0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xfe4",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xfec",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1000",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1004",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x100c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1020",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1024",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x102c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1040",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1044",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x104c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1060",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1064",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x106c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1080",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1084",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x108c",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x10a0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x10a4",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x10ac",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x10bc",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x10c0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "8b0f63ab2bfde4b772e0c1dd24ea9a06a15821f70c2f70f6d2b50e4defac0c72",
+    "source": "src/gameplay/v10_func_003D8890.cpp",
+    "source_sha256": "e026732ff5b3388b62d8f663ece7fba86bd0bea68be05a0d5e8e5eb13eaa3ced",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "4ff058987fe771daf09c438c62c289e52bb6ebd38ef1e9ab1fef0c56b44f40d5",
+    "compiled_function_sha256": "d4ee124ec2284e51ebca2bc78bb6eebbb63ba356f5baa1a70dd10b1d18b4c592"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-29"
+}

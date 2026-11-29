@@ -18,6 +18,8 @@ if mods:
     t = t.replace('Per function:', 'All targets are in overlay module %s: add `--module %s` to every show_asm.py and match_function.py call (evidence is written as analysis/matches/%s_0xADDR.json). Overlay vtables live in main-ELF data. Name sources src/overlays/__P___func_XXXXXXXX.cpp instead of src/gameplay/.\n\nPer function:' % (m, m, m.split('/')[-1].split('.')[0]))
     t = t.replace('src/gameplay/__P___', 'src/overlays/__P___')
     t = t.replace('Only create src/gameplay/', 'Only create src/overlays/')
+if len(sys.argv) > 6 and sys.argv[6] == 'MULTIRANGE':
+    t = t.replace('Per function:', 'These inventory rows span several Ghidra address ranges (jump tables or out-of-line blocks Ghidra did not join). SIZE below is the whole contiguous span from the entry address and was checked to contain no other function prologue: compare and record with that SIZE; the function is one C function including all its blocks.\n\nPer function:')
 t = t.replace('__P__', p)
 open('/home/claude/vtool/h/%s.txt' % p, 'w').write(t)
 print(p, c, c + len(sel), len(f))
