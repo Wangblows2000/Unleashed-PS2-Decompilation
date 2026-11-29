@@ -387,3 +387,27 @@
   order follows the jump-table block order; PMF constants {0,-1,func} are `&S::func_<ADDR>` member pointers.
 - Open: beqz+nop vs beql store placement (X24); bc1t+nop+b in keyframe binary search (0x0051B680 family); gp
   byte lbu hoisted above `sd $ra` (0x003A3DE0, 0x00453DA0, 0x00455D10).
+
+## 2026-11-29 — X28: Session 10, Opus singles on overlays and main (77.30 % -> 81.91 % at c32cd9fe, continuing)
+- Setup in a fresh sandbox: game files staged from the user's PC into `orig/`; compilers via
+  `fetch_mw_compilers.sh`; Ghidra 12.2 + EER rebuilt with `setup_ghidra.sh`. Maven Central returned HTTP 429,
+  so `tools/build/gradle-mirror-init.gradle` now removes Maven Central and uses only the Google mirror (a
+  dynamic version range queried every repository and failed the build). Project re-imported per HANDOFF §18;
+  the new export has 106 functions more than `inventory.tsv` (not merged, denominator kept at 24,611).
+- Ghidra decompiler output for every unmatched in-scope single (main + 11 overlays) was written with
+  `DecompileFunctions.java` to `/home/claude/vtool/decomp/<module>/` and offered to workers as a hint.
+- `tools/session/retarget.py` + `find_twins.py`: rewrite a matched single's source for a masked twin (same
+  code, other addresses) by mapping each relocation's resolved address; 47 twins matched, all re-verified.
+- `tools/session/mks2.py` makes worker prompts for main or overlay lists (`--module`), `build_fresh.py` builds
+  per-module pools excluding addresses already assigned this session, `refresh_inventory.py` refreshes the
+  inventory from evidence without a Ghidra export.
+- Measured yield (Opus 5.5, effort high, verified/targets): overlays 21-34 of 25-38 per list (ENM_DAY,
+  ENM_NIGH, KEEPER, MORAY, PHOENIX, DRAGOON ~85-100 %; LANCER, GAIA_2ND, RAYBIRD 59-77 %); main 32-260 bytes
+  17-29 of 30-45; main smallest-first fresh lists 13-31 of 40. ~250-500k reported tokens per list.
+- Policy added to the worker prompt: whole-function `asm` only for code C cannot produce (VU0/COP2, ldl/ldr,
+  lq/sq, sqrt, sp/fp context restore). Two asm sources for ordinary code (0x00536370, 0x00536A40) were deleted
+  before commit.
+- Recurring blockers reported by workers: beqz+nop vs beql store placement (X24); FPU operand register swaps
+  in `a / (float)b`; parameter-block factory store scheduling (func_00265B20 callers); "non-tail call with a
+  plain 0x10 frame" (0x00539ED0, 0x0053C240, 0x002C69A0); functions using `$at` directly (0x0053C100 group,
+  likely not MW C); bitset<128> + shared_ptr spawn helpers in BEETLE (0x00984360 group).
