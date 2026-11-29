@@ -1,0 +1,850 @@
+{
+  "function": "0x004AFEC0",
+  "module": "SLUS_218.46",
+  "size": 468,
+  "symbol": "func_004AFEC0",
+  "category": "MISMATCH",
+  "symbols_verified": true,
+  "counts_as_match": false,
+  "words_equal": 9,
+  "words_total": 117,
+  "reasons": [
+    "size differs: compiled 472 bytes, original 468 bytes",
+    "+0x14: differs, no relocation",
+    "+0x20: differs, no relocation",
+    "+0x30: differs outside relocated field",
+    "+0x34: differs, no relocation",
+    "+0x38: differs, no relocation",
+    "+0x3c: differs, no relocation",
+    "+0x40: differs, no relocation",
+    "+0x44: differs outside relocated field",
+    "+0x48: differs outside relocated field",
+    "+0x4c: differs, no relocation",
+    "+0x50: differs, no relocation",
+    "+0x54: differs outside relocated field",
+    "+0x58: differs, no relocation",
+    "+0x5c: differs outside relocated field",
+    "+0x60: differs, no relocation",
+    "+0x64: differs, no relocation",
+    "+0x68: differs, no relocation",
+    "+0x6c: differs, no relocation",
+    "+0x70: differs, no relocation",
+    "+0x74: differs, no relocation",
+    "+0x78: differs, no relocation",
+    "+0x7c: differs, no relocation",
+    "+0x80: differs, no relocation",
+    "+0x84: differs, no relocation",
+    "+0x88: differs, no relocation",
+    "+0x8c: differs outside relocated field",
+    "+0x90: differs, no relocation",
+    "+0x94: differs, no relocation",
+    "+0x98: differs, no relocation",
+    "+0x9c: differs outside relocated field",
+    "+0xa0: differs, no relocation",
+    "+0xa4: differs, no relocation",
+    "+0xa8: differs, no relocation",
+    "+0xac: differs, no relocation",
+    "+0xb0: differs, no relocation",
+    "+0xb4: differs, no relocation",
+    "+0xb8: differs, no relocation",
+    "+0xbc: differs outside relocated field",
+    "+0xc0: differs, no relocation",
+    "+0xc4: differs, no relocation",
+    "+0xc8: differs, no relocation",
+    "+0xcc: differs, no relocation",
+    "+0xd0: differs, no relocation",
+    "+0xd4: differs, no relocation",
+    "+0xd8: differs, no relocation",
+    "+0xdc: differs outside relocated field",
+    "+0xe0: differs, no relocation",
+    "+0xe4: differs, no relocation",
+    "+0xe8: differs, no relocation",
+    "+0xec: differs outside relocated field",
+    "+0xf0: differs, no relocation",
+    "+0xf4: differs outside relocated field",
+    "+0xf8: differs outside relocated field",
+    "+0xfc: differs, no relocation",
+    "+0x100: differs, no relocation",
+    "+0x104: differs outside relocated field",
+    "+0x108: differs outside relocated field",
+    "+0x10c: differs outside relocated field",
+    "+0x110: differs outside relocated field",
+    "+0x114: differs outside relocated field",
+    "+0x118: differs outside relocated field",
+    "+0x11c: differs outside relocated field",
+    "+0x120: differs outside relocated field",
+    "+0x124: differs outside relocated field",
+    "+0x128: differs outside relocated field",
+    "+0x12c: differs, no relocation",
+    "+0x130: differs outside relocated field",
+    "+0x134: differs outside relocated field",
+    "+0x138: differs outside relocated field",
+    "+0x13c: differs outside relocated field",
+    "+0x140: differs outside relocated field",
+    "+0x144: differs outside relocated field",
+    "+0x148: differs, no relocation",
+    "+0x14c: differs, no relocation",
+    "+0x150: differs, no relocation",
+    "+0x154: differs outside relocated field",
+    "+0x158: differs, no relocation",
+    "+0x15c: differs, no relocation",
+    "+0x160: differs, no relocation",
+    "+0x164: differs, no relocation",
+    "+0x168: differs, no relocation",
+    "+0x16c: differs outside relocated field",
+    "+0x170: differs, no relocation",
+    "+0x174: differs, no relocation",
+    "+0x178: differs outside relocated field",
+    "+0x17c: differs, no relocation",
+    "+0x180: differs, no relocation",
+    "+0x184: differs, no relocation",
+    "+0x188: differs, no relocation",
+    "+0x18c: differs, no relocation",
+    "+0x190: differs, no relocation",
+    "+0x194: differs, no relocation",
+    "+0x198: differs, no relocation",
+    "+0x19c: differs, no relocation",
+    "+0x1a0: differs, no relocation",
+    "+0x1a4: differs outside relocated field",
+    "+0x1a8: differs, no relocation",
+    "+0x1ac: differs, no relocation",
+    "+0x1b0: differs outside relocated field",
+    "+0x1b4: differs, no relocation",
+    "+0x1b8: differs, no relocation",
+    "+0x1bc: differs, no relocation",
+    "+0x1c0: differs, no relocation",
+    "+0x1c4: differs, no relocation",
+    "+0x1c8: differs, no relocation",
+    "+0x1cc: differs, no relocation",
+    "+0x1d0: differs, no relocation"
+  ],
+  "symbols": {},
+  "relocations": [
+    {
+      "offset": "0x28",
+      "type": "R_MIPS_GPREL16",
+      "symbol": "D_008738C0"
+    },
+    {
+      "offset": "0x30",
+      "type": "R_MIPS_GPREL16",
+      "symbol": "D_008738C0"
+    },
+    {
+      "offset": "0x48",
+      "type": "R_MIPS_GPREL16",
+      "symbol": "D_008738C0"
+    },
+    {
+      "offset": "0x44",
+      "type": "R_MIPS_26",
+      "symbol": "func_000FD610"
+    },
+    {
+      "offset": "0x54",
+      "type": "R_MIPS_26",
+      "symbol": "func_000FD190"
+    },
+    {
+      "offset": "0x5c",
+      "type": "R_MIPS_26",
+      "symbol": "func_000D6500"
+    },
+    {
+      "offset": "0x8c",
+      "type": "R_MIPS_26",
+      "symbol": "func_004AFD90"
+    },
+    {
+      "offset": "0x9c",
+      "type": "R_MIPS_26",
+      "symbol": "func_004AFD90"
+    },
+    {
+      "offset": "0xbc",
+      "type": "R_MIPS_26",
+      "symbol": "func_000FD610"
+    },
+    {
+      "offset": "0xdc",
+      "type": "R_MIPS_26",
+      "symbol": "func_000D6BD0"
+    },
+    {
+      "offset": "0xec",
+      "type": "R_MIPS_GPREL16",
+      "symbol": "D_00872CD8"
+    },
+    {
+      "offset": "0xf4",
+      "type": "R_MIPS_GPREL16",
+      "symbol": "D_00872CD8"
+    },
+    {
+      "offset": "0xf8",
+      "type": "R_MIPS_GPREL16",
+      "symbol": "D_00872C48"
+    },
+    {
+      "offset": "0x104",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_00877120"
+    },
+    {
+      "offset": "0x10c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_00877120"
+    },
+    {
+      "offset": "0x108",
+      "type": "R_MIPS_26",
+      "symbol": "func_000E4C90"
+    },
+    {
+      "offset": "0x110",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_00877120"
+    },
+    {
+      "offset": "0x11c",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_00877120"
+    },
+    {
+      "offset": "0x114",
+      "type": "R_MIPS_HI16",
+      "symbol": "func_000E4CE0"
+    },
+    {
+      "offset": "0x120",
+      "type": "R_MIPS_LO16",
+      "symbol": "func_000E4CE0"
+    },
+    {
+      "offset": "0x118",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_00898430"
+    },
+    {
+      "offset": "0x128",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_00898430"
+    },
+    {
+      "offset": "0x124",
+      "type": "R_MIPS_26",
+      "symbol": "func_00539F80"
+    },
+    {
+      "offset": "0x130",
+      "type": "R_MIPS_GPREL16",
+      "symbol": "D_00872C48"
+    },
+    {
+      "offset": "0x134",
+      "type": "R_MIPS_HI16",
+      "symbol": "D_00877120"
+    },
+    {
+      "offset": "0x138",
+      "type": "R_MIPS_LO16",
+      "symbol": "D_00877120"
+    },
+    {
+      "offset": "0x13c",
+      "type": "R_MIPS_GPREL16",
+      "symbol": "D_00872CD8"
+    },
+    {
+      "offset": "0x140",
+      "type": "R_MIPS_GPREL16",
+      "symbol": "D_00872CD8"
+    },
+    {
+      "offset": "0x144",
+      "type": "R_MIPS_26",
+      "symbol": "func_000E5540"
+    },
+    {
+      "offset": "0x154",
+      "type": "R_MIPS_26",
+      "symbol": "func_0033F5D0"
+    },
+    {
+      "offset": "0x16c",
+      "type": "R_MIPS_26",
+      "symbol": "func_00343A90"
+    },
+    {
+      "offset": "0x178",
+      "type": "R_MIPS_26",
+      "symbol": "func_00345A40"
+    },
+    {
+      "offset": "0x1a4",
+      "type": "R_MIPS_26",
+      "symbol": "func_004AFC70"
+    },
+    {
+      "offset": "0x1b0",
+      "type": "R_MIPS_26",
+      "symbol": "func_004B00A0"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x14",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x20",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x28",
+      "reloc": "R_MIPS_GPREL16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x30",
+      "reloc": "R_MIPS_GPREL16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x34",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x38",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x3c",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x40",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x44",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x48",
+      "reloc": "R_MIPS_GPREL16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x4c",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x50",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x54",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x58",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x5c",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x60",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x64",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x68",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x6c",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x70",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x74",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x78",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x7c",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x80",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x84",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x88",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x8c",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x90",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x94",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x98",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x9c",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0xa0",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xa4",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xa8",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xac",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xb0",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xb4",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xb8",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xbc",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0xc0",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xc4",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xc8",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xcc",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xd0",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xd4",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xd8",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xdc",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0xe0",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xe4",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xe8",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xec",
+      "reloc": "R_MIPS_GPREL16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0xf0",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0xf4",
+      "reloc": "R_MIPS_GPREL16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0xf8",
+      "reloc": "R_MIPS_GPREL16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0xfc",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x100",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x104",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x108",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x10c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x110",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x114",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x118",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x11c",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x120",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x124",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x128",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x12c",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x130",
+      "reloc": "R_MIPS_GPREL16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x134",
+      "reloc": "R_MIPS_HI16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x138",
+      "reloc": "R_MIPS_LO16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x13c",
+      "reloc": "R_MIPS_GPREL16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x140",
+      "reloc": "R_MIPS_GPREL16",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x144",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x148",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x14c",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x150",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x154",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x158",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x15c",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x160",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x164",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x168",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x16c",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x170",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x174",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x178",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x17c",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x180",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x184",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x188",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x18c",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x190",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x194",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x198",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x19c",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x1a0",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x1a4",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x1a8",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x1ac",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x1b0",
+      "reloc": "R_MIPS_26",
+      "verdict": "differs outside relocated field"
+    },
+    {
+      "offset": "0x1b4",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x1b8",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x1bc",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x1c0",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x1c4",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x1c8",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x1cc",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    },
+    {
+      "offset": "0x1d0",
+      "reloc": null,
+      "verdict": "differs, no relocation"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "ccd007f89f513bf810bcff576deb81985b1fc13b94f99ccb428d0b70587381f7",
+    "source": "src/gameplay/s162_func_004AFEC0.cpp",
+    "source_sha256": "4e11d4df55627aa6ebbae96da8aa9f32141a05ea271b745b34ac1b8e7fd5e115",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "c1ee7a25a29d6c7755eb2cf94b70acc9af5a618b4d909dbfcd8433954e1cddef",
+    "compiled_function_sha256": "f6c7bd73d4bd62d669b713ffcaf0b0c23e2881606fb74d9982b36dbf6fd225cb"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-29"
+}
