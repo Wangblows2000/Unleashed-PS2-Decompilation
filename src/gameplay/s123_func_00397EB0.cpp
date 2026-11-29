@@ -1,0 +1,82 @@
+#include "common.h"
+struct UnkSpCountedBase {
+    long use_count_;
+    long weak_count_;
+    virtual ~UnkSpCountedBase();
+    virtual void dispose() = 0;
+    virtual void destroy();
+    void add_ref_copy() { ++use_count_; }
+    void release() {
+        if (--use_count_ == 0) {
+            dispose();
+            weak_release();
+        }
+    }
+    void weak_add_ref() { ++weak_count_; }
+    void weak_release() {
+        if (--weak_count_ == 0) destroy();
+    }
+};
+struct UnkSharedCount {
+    UnkSpCountedBase* pi_;
+    UnkSharedCount() : pi_(0) {}
+    UnkSharedCount(const UnkSharedCount& r) : pi_(r.pi_) {
+        if (pi_ != 0) pi_->add_ref_copy();
+    }
+    ~UnkSharedCount() {
+        if (pi_ != 0) pi_->release();
+    }
+    UnkSharedCount& operator=(const UnkSharedCount& r) {
+        UnkSpCountedBase* tmp = r.pi_;
+        if (tmp != pi_) {
+            if (tmp != 0) tmp->add_ref_copy();
+            if (pi_ != 0) pi_->release();
+            pi_ = tmp;
+        }
+        return *this;
+    }
+    void swap(UnkSharedCount& r) {
+        UnkSpCountedBase* tmp = r.pi_;
+        r.pi_ = pi_;
+        pi_ = tmp;
+    }
+};
+template <class T> inline void unk_swap(T& a, T& b) {
+    T tmp = a;
+    a = b;
+    b = tmp;
+}
+struct UnkSharedPtr {
+    void* px;
+    UnkSharedCount pn;
+    UnkSharedPtr() : px(0), pn() {}
+    UnkSharedPtr(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {}
+    UnkSharedPtr(void* p, const UnkSharedCount& c) : px(p), pn(c) {}
+    UnkSharedPtr& operator=(const UnkSharedPtr& r) {
+        px = r.px;
+        pn = r.pn;
+        return *this;
+    }
+    void swap(UnkSharedPtr& o) {
+        unk_swap(px, o.px);
+        pn.swap(o.pn);
+    }
+    void reset() { UnkSharedPtr().swap(*this); }
+};
+extern "C" char D_007EF650[];
+extern "C" void* D_00872F48;
+extern "C" char* func_001ED750(void* a, int b, int c);
+class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+extern "C" C_0084A2C0 func_001F9CF0(void* a);
+extern "C" C_0084A2C0 func_001F93C0(const C_0084A2C0& a);
+extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0& a, f32 f);
+extern "C" UnkSharedPtr func_00398B10(const C_0084A2C0& a);
+extern "C" void func_0010BBF0(void* a, char* s, int n, char* v, UnkSharedPtr p);
+extern "C" void func_00397EB0(char* self) {
+    char* o = func_001ED750(D_00872F48, 0, 0);
+    C_0084A2C0 c = func_0016F6D0(func_001F93C0(func_001F9CF0(self + 0x1F0)), *(f32*)(self + 0x274));
+    {
+        UnkSharedPtr p = func_00398B10(c);
+        func_0010BBF0(self + 0x20, D_007EF650, 0x1CB, o, p);
+    }
+}

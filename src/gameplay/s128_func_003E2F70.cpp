@@ -1,0 +1,21 @@
+#include "common.h"
+extern "C" char D_007F4C28[];
+extern "C" char D_007F4C38[];
+extern "C" char D_007F4C48[];
+extern "C" char D_007F4C58[];
+extern "C" char D_007F4C68[];
+extern "C" char D_007F4BC0[];
+extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
+extern "C" void func_00286430(void* p, int f);
+struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
+class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+extern "C" void func_003432D0(int p);
+extern "C" void func_003E2F70(char* self) {
+    { C_00850390 a(self + 0x4FC, D_007F4C28, D_007F4BC0); func_00286430(&a, 0); }
+    { C_00850390 a(self + 0x4FC, D_007F4C38, D_007F4BC0); func_00286430(&a, 0); }
+    { C_00850390 a(self + 0x4FC, D_007F4C48, D_007F4BC0); func_00286430(&a, 0); }
+    { C_00850390 a(self + 0x4FC, D_007F4C58, D_007F4BC0); func_00286430(&a, 0); }
+    { C_00850390 a(self + 0x4FC, D_007F4C68, D_007F4BC0); func_00286430(&a, 0); }
+    func_003432D0(*(int*)(self + 0x31C));
+    func_003432D0(*(int*)(self + 0x34C));
+}
