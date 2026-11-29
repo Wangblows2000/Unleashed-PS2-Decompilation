@@ -1,0 +1,43 @@
+#include "common.h"
+struct S8 { s32 x, y; };
+class CD_001F4700 { public: s32 a; S8 b; s32 pad; CD_001F4700(const CD_001F4700&); ~CD_001F4700(); };
+struct Z { s8 v; };
+struct Str { u32 w0; u32 w4; char* p; const char* c_str() const { return (w0 & 1) ? p : (const char*)this + 1; } };
+extern "C" void* func_000D6BD0(unsigned int n);
+class C_0084ACF0 { public: virtual ~C_0084ACF0(); static void* operator new(unsigned int n) { return func_000D6BD0(n); } };
+class C_0084C4A0 : public C_0084ACF0 { public: f32 v; C_0084C4A0(f32 x) : v(x) {} };
+struct Slot { u32 key; C_0084ACF0* p; };
+extern "C" {
+extern void* D_00872F70;
+Slot* func_00193180(void* map, const u32* key);
+Str* func_002E1810(s32 a, s32 b);
+s32 func_002DDEC0(const void* o, const char* k);
+CD_001F4700 func_001F5340(const void* o, const char* k);
+void func_0011AAD0(void* g, S8 b);
+f32 func_001F4520(Z f, void* g, s32 n);
+void func_00119B70(void* g);
+}
+static inline void put(void* map, u32 key, f32 v) {
+    C_0084ACF0** s = &func_00193180(map, &key)->p;
+    C_0084ACF0* n = new C_0084C4A0(v);
+    C_0084ACF0* o = *s;
+    *s = n;
+    delete o;
+}
+static inline f32 get_int(const CD_001F4700& t) {
+    func_0011AAD0(D_00872F70, t.b);
+    f32 v = func_001F4520(Z(), D_00872F70, -1);
+    func_00119B70(D_00872F70);
+    return v;
+}
+extern "C" void func_001932B0(void* src, void* map, f32 v, u32 key, const Str* name, s32 a, s32 b) {
+    put(map, key, v);
+    Str* s = func_002E1810(a, b);
+    if (func_002DDEC0(src, s->c_str())) {
+        CD_001F4700 t = func_001F5340(src, s->c_str());
+        if (func_002DDEC0(&t, name->c_str())) {
+            CD_001F4700 t2 = func_001F5340(&t, name->c_str());
+            put(map, key, get_int(t2));
+        }
+    }
+}

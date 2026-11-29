@@ -1,0 +1,72 @@
+#include "common.h"
+extern "C" void* func_000D6BD0(unsigned int n);
+void* operator new(unsigned int n) { return func_000D6BD0(n); }
+struct Val { s32 a, b; };
+class C_00854D20 { public: virtual void v0(); };
+struct Arg { s32 a, b; Arg(const Val& x) { b = x.b; a = x.a; } };
+struct CO_001F47C0_001F4700;
+extern "C" void func_001F5B10(CO_001F47C0_001F4700* o);
+struct CO_001F47C0_001F4700 {
+    s32 a;
+    Val v;
+    CO_001F47C0_001F4700(Arg x);
+    CO_001F47C0_001F4700() { func_001F5B10(this); }
+    ~CO_001F47C0_001F4700();
+};
+typedef CO_001F47C0_001F4700 Obj;
+extern "C" s32 func_00119AD0(void* L);
+extern "C" void func_0011AB60(Val* v);
+extern "C" void func_0011A930(void* L, s32 n, Val* v);
+extern "C" void func_001F4D40(Obj* o, s32 f, void* h);
+extern "C" void func_001F4C90(Obj* o, const char* s, Obj* t);
+extern "C" Obj func_001F5340(Obj* o, const char* s);
+extern "C" s32 func_001F4B60(Obj* o);
+extern "C" Obj func_001F5080(Obj* o, s32 i);
+extern "C" void func_0011AAD0(void* L, Val v);
+extern "C" void func_00119760(void* L, s32 n, s32* r);
+extern "C" void func_00119B70(void* L);
+extern "C" void func_00119960(void* L, s32 n, void* h);
+extern "C" void func_0011B2B0(void* L, s32 n, void* f);
+extern "C" s32 func_0011AB80(void* L, const char* s);
+extern "C" char D_007EACC8[];
+extern "C" char D_007EACC0[];
+extern "C" char D_007EAC20[];
+extern "C" void func_0035F5C0();
+extern "C" void func_0035FCD0();
+static inline Val getv(void* L) {
+    Val v;
+    if (func_00119AD0(L) > 0) {
+        func_0011AB60(&v);
+        func_0011A930(L, 1, &v);
+    }
+    return v;
+}
+static inline void reg(void* L, Obj& o, C_00854D20* h, s32& r) {
+        Obj t;
+        func_001F4D40(&t, (s32)func_0035F5C0, h);
+        func_001F4C90(&o, D_007EACC8, &t);
+        Obj u = func_001F5340(&o, D_007EACC0);
+        s32 n = func_001F4B60(&u);
+        if (n > 1) {
+            for (s32 i = 0; i < n - 1; i++) {
+                Obj e = func_001F5080(&u, i);
+                func_0011AAD0(L, e.v);
+                func_00119760(L, -1, &r);
+                func_001F4D40(&t, r, h);
+                func_00119B70(L);
+            }
+        }
+}
+extern "C" s32 func_0035FAF0(void* L) {
+    if (func_00119AD0(L) == 1) {
+        s32 r;
+        C_00854D20* h = new C_00854D20();
+        Obj o(getv(L));
+        reg(L, o, h, r);
+        func_00119960(L, 1, h);
+        func_0011B2B0(L, 1, (void*)func_0035FCD0);
+        return 1;
+    }
+    return func_0011AB80(L, D_007EAC20);
+}
+

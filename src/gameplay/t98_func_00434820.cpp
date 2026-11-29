@@ -1,0 +1,65 @@
+#include "common.h"
+struct W19B { u32 d[4]; };
+struct S509 { u32 d[8]; };
+struct Cp { u32 d[13]; };
+extern "C" u8 D_00859310[];
+extern "C" u8 D_00859340[];
+extern S509 D_00877120;
+extern W19B D_008979A0;
+extern S509* D_00872CD8;
+extern s8 D_00872C48;
+extern "C" void func_000E4C90(S509*);
+extern "C" void func_000E4CE0();
+extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
+extern "C" int func_000E5540(S509*, int);
+extern "C" void func_00108940(void*, int, int);
+extern "C" void func_003D7AB0();
+extern "C" void func_003D7AE0();
+extern "C" void func_00539740(void* p, void (*a)(), void (*b)(), s32 c, s32 d);
+extern "C" void func_000DA100(void*);
+extern "C" void func_00434CD0(void*);
+extern "C" void func_00434DF0(void*);
+class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+extern "C" C_0084A2C0 func_001F9D00(void*);
+extern "C" void func_001F80F0(void*, const C_0084A2C0&);
+class C_00859310 {
+public:
+    char pad[0x1C];
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
+    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
+    virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18();
+    virtual void v19(s32, s32);
+};
+extern "C" void* func_00434820(char* t, char* s) {
+    if (!D_00872CD8) {
+        if (!D_00872C48) {
+            func_000E4C90(&D_00877120);
+            func_00539F80(&D_00877120, func_000E4CE0, &D_008979A0);
+            D_00872C48 = 1;
+        }
+        D_00872CD8 = &D_00877120;
+    }
+    func_00108940(t, (int)s, func_000E5540(D_00872CD8, 8));
+    *(void**)(t + 0x1C) = D_00859310;
+    *(void**)(t + 0x48) = D_00859340;
+    *(u8*)(t + 0x170) = 0;
+    *(Cp*)(t + 0x174) = *(Cp*)s;
+    func_00539740(t + 0x1A8, func_003D7AB0, func_003D7AE0, 0x20, 5);
+    func_000DA100(t + 0x248);
+    *(s32*)(t + 0x260) = 0;
+    *(s32*)(t + 0x264) = 2;
+    *(s32*)(t + 0x268) = 0;
+    *(s32*)(t + 0x26C) = 0;
+    *(s32*)(t + 0x270) = 0;
+    *(s32*)(t + 0x274) = 0;
+    *(s32*)(t + 0x27C) = 0;
+    *(s32*)(t + 0x278) = 1;
+    *(s32*)(t + 0x280) = -1;
+    *(s32*)(t + 0x284) = -1;
+    func_00434CD0(t);
+    func_00434DF0(t);
+    func_001F80F0(t, func_001F9D00(t + 0xC0));
+    ((C_00859310*)t)->v19(2, 2000);
+    return t;
+}

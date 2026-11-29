@@ -9,7 +9,7 @@ for p in sorted(glob.glob(str(R/'analysis/matches/*.json'))):
     e=json.load(open(p))
     if not e.get('counts_as_match'): continue
     n+=1; i=e['inputs']
-    r=subprocess.run([sys.executable,str(R/'tools/scripts/match_function.py'),i['source'],e['function'],str(e['size']),'--module',e.get('module','SLUS_218.46'),f"--flags={i.get('flags',e.get('flags'))}",'--compiler',i['compiler']]+(['--symbol',e['symbol']] if e.get('symbol') and not e['symbol'].startswith('func_') else []),capture_output=True,text=True,cwd=R)
+    r=subprocess.run([sys.executable,str(R/'tools/scripts/match_function.py'),i['source'],e['function'],str(e['size']),'--module',e.get('module','SLUS_218.46'),f"--flags={i.get('flags',e.get('flags'))}",'--compiler',i['compiler']]+(['--symbol',e['symbol']] if e.get('symbol') and e['symbol'] != 'func_'+e['function'][2:] else []),capture_output=True,text=True,cwd=R)
     if r.returncode==0: ok+=1
     else: bad.append((Path(p).name,(r.stdout or r.stderr).splitlines()[:2]))
 print('singles verified',ok,'/',n); [print(b) for b in bad[:20]]

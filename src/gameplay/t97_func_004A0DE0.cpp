@@ -1,0 +1,59 @@
+#include "common.h"
+extern "C" {
+void func_000E4C90(void* p);
+void func_000E4CE0(void* p);
+void func_00539F80(void* o, void* d, void* l);
+void* func_000E5540(void* p, s32 n);
+void func_000E4520(void* p, void* x);
+void func_000E2BC0(void* p);
+void func_000D2930(void* p);
+void func_000FD090(void* p);
+void func_001F46C0(void* p);
+void func_00539740(void* p, void* c, void* d, u32 sz, u32 n);
+void func_004A0FC0(void* p);
+void func_004A0F60(void* p);
+void func_004A3CB0(void* p);
+void func_004A0FF0(void* p);
+extern void* D_00872CD8;
+extern s8 D_00872C48;
+extern char D_00877120[];
+extern char D_008982A0[];
+extern u8 D_0085B6E0[];
+char* func_004A0DE0(char* self) {
+    if (D_00872CD8 == 0) {
+        if (!D_00872C48) {
+            func_000E4C90(D_00877120);
+            func_00539F80(D_00877120, (void*)func_000E4CE0, D_008982A0);
+            D_00872C48 = 1;
+        }
+        D_00872CD8 = D_00877120;
+    }
+    func_000E4520(self, func_000E5540(D_00872CD8, 0x11));
+    *(void**)(self + 0x1C) = D_0085B6E0;
+    func_000E2BC0(self + 0x20);
+    func_000D2930(self + 0x144);
+    func_000FD090(self + 0x17C);
+    func_001F46C0(self + 0x1A8);
+    {
+        s32* a = (s32*)(self + 0x1BC);
+        for (u32 i = 0; i < 3; i++) a[i] = 0;
+    }
+    func_001F46C0(self + 0x1C8);
+    func_001F46C0(self + 0x1E4);
+    {
+        s32* a = (s32*)(self + 0x1FC);
+        for (u32 i = 0; i < 3; i++) a[i] = 0;
+    }
+    func_001F46C0(self + 0x210);
+    func_001F46C0(self + 0x224);
+    func_001F46C0(self + 0x24C);
+    func_00539740(self + 0x264, (void*)func_004A0FC0, (void*)func_004A0F60, 0x40, 6);
+    {
+        s32* a = (s32*)(self + 0x3E4);
+        for (u32 i = 0; i < 3; i++) a[i] = 0;
+    }
+    func_004A3CB0(self + 0x3F0);
+    func_004A0FF0(self);
+    return self;
+}
+}

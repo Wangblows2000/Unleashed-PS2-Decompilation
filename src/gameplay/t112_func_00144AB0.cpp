@@ -1,0 +1,67 @@
+#include "common.h"
+class RC144AB0 { public: virtual void v0(); virtual void v1(); s32 rc; };
+struct E144AB0 {
+    u32 flags;
+    RC144AB0* o;
+    ~E144AB0() {
+        if (flags & 0x8000000) {
+            if (--o->rc == 0) o->v1();
+        }
+    }
+};
+extern "C" void func_0013EB70(void* p, u32 n);
+extern "C" void func_00149EA0(void* a, void* b);
+extern "C" void func_000D6BF0(void* p);
+struct VE144AB0 {
+    E144AB0* data;
+    u32 size;
+    u32 cap;
+    ~VE144AB0() {
+        if (cap) {
+            for (u32 i = 0; i < size; i++) (data + i)->~E144AB0();
+            func_0013EB70(data, cap << 3);
+        }
+    }
+};
+struct VP144AB0 {
+    void** data;
+    u32 size;
+    u32 cap;
+    ~VP144AB0() {
+        if (cap) func_0013EB70(data, cap << 2);
+    }
+};
+struct P8_144AB0 { char pad[0xC]; u32 c; u32 d; };
+class C_0084B1E0 {
+public:
+    virtual ~C_0084B1E0();
+    void operator delete(void* p) { func_000D6BF0(p); }
+};
+class C_0084B0A0 : public C_0084B1E0 {
+public:
+    u32 n4;
+    P8_144AB0* p8;
+    char padC[8];
+    char* p14;
+    char pad18[4];
+    virtual ~C_0084B0A0() {}
+};
+inline C_0084B1E0::~C_0084B1E0() {
+    C_0084B0A0* t = (C_0084B0A0*)this;
+    if (t->p8) {
+        t->p8->c = 0x1000001;
+        t->p8->d = 0;
+    }
+}
+class C_0084B130 : public C_0084B0A0 {
+public:
+    VP144AB0 v1C;
+    VE144AB0 v28;
+    E144AB0 e34;
+    char pad3C[4];
+    E144AB0 e40;
+    virtual ~C_0084B130();
+};
+C_0084B130::~C_0084B130() {
+    if (!(n4 & 0x80000000)) func_00149EA0(p14 + 0x3C, this);
+}

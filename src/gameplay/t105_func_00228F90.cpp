@@ -1,0 +1,85 @@
+#include "common.h"
+extern "C" void* func_000D6BD0(unsigned int n);
+struct M8 { char pad[0xC]; };
+extern "C" void func_002292E0(M8* m, void* const& o);
+extern "C" u8 D_00850528[];
+struct TR { void* vt; s32 x4; M8 m8; s32 x14, x18, x1C, x20; };
+static inline void* id(TR* p) { return p; }
+class C_00850528 {
+public:
+    virtual ~C_00850528();
+    s32 x4;
+    M8 m8;
+    s32 x14, x18, x1C, x20;
+};
+typedef C_00850528 T;
+class C_0084A720 {
+public:
+    s64 use_count_;
+    s64 weak_count_;
+    C_0084A720() : use_count_(1), weak_count_(1) {}
+    virtual ~C_0084A720();
+    virtual void dispose() = 0;
+    virtual void destroy();
+};
+class C_008504C0 : public C_0084A720 {
+public:
+    T* px_;
+    C_008504C0(T* p) : px_(p) {}
+    virtual void dispose();
+    static void* operator new(unsigned int n) { return func_000D6BD0(n); }
+};
+class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
+class C_0084A6B0 : public C_0084A6A0 { public: virtual ~C_0084A6B0() {} };
+extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000E9D30(void* pn, T* a, T* b);
+struct Cnt {
+    C_0084A720* pi_;
+    Cnt() : pi_(0) {}
+    Cnt(T* p) : pi_(0) {
+        pi_ = new C_008504C0(p);
+        if (pi_ == 0) {
+            delete p;
+            func_000D15C0(C_0084A6B0());
+        }
+    }
+};
+struct SPT {
+    T* px;
+    Cnt pn;
+    SPT() : px(0), pn() {}
+    SPT(T* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+};
+struct AP {
+    T* p;
+    AP(T* q) : p(q) {}
+    ~AP() { delete p; }
+    T* get() const { return p; }
+    T* operator->() const { return p; }
+    T* release() { T* t = p; p = 0; return t; }
+};
+static inline TR* make() {
+    TR* raw;
+    if ((raw = (TR*)func_000D6BD0(0x24)) != 0) {
+        void* const& h = id(raw);
+        raw->vt = D_00850528;
+        raw->x4 = 0;
+        func_002292E0(&raw->m8, h);
+        raw->x14 = 0;
+        raw->x18 = 0;
+        raw->x1C = 0;
+        raw->x20 = 0;
+    }
+    return raw;
+}
+struct X { s32 x0; char x4[4]; };
+extern "C" s32 func_00228680(T* p, void* a);
+extern "C" void func_00229440(void* a, void* b);
+extern "C" SPT func_00228F90(X* x, void* a) {
+    AP ap((T*)make());
+    if (!ap.get()) return SPT();
+    if (!func_00228680(ap.get(), a)) return SPT();
+    func_00229440(x->x4, &ap->m8);
+    ap->x4 = (s32)x;
+    return SPT(ap.release());
+}
