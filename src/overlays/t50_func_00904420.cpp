@@ -1,0 +1,80 @@
+#include "common.h"
+struct UnkVec3Arr { f32 v[3]; };
+struct UnkKeyFromAddr {
+    s32 v;
+    UnkKeyFromAddr(const void* p) : v((s32)p) {}
+};
+struct C_00866670 {
+    C_00866670() {}
+    virtual ~C_00866670();
+};
+extern "C" void func_0010C250(void* list, long key, C_00866670* obj);
+struct C_00867F10 : C_00866670 {
+    f32 x, y, z;
+    u8 unk10;
+    u8 pad[7];
+    C_00867F10(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~C_00867F10();
+};
+struct C_00867F00 : C_00866670 {
+    f32 x, y, z;
+    u8 unk10;
+    u8 pad[7];
+    C_00867F00(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~C_00867F00();
+};
+struct C_00867EF0 : C_00866670 {
+    f32 x, y, z;
+    u8 unk10;
+    u8 pad[7];
+    C_00867EF0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~C_00867EF0();
+};
+struct C_00867EE0 : C_00866670 {
+    f32 x, y, z;
+    u8 unk10;
+    u8 pad[7];
+    C_00867EE0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
+    virtual ~C_00867EE0();
+};
+struct C_00867ED0 : C_00866670 {
+    f32 x, y, z;
+    u8 unk10;
+    u8 pad[7];
+    C_00867ED0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~C_00867ED0();
+};
+extern "C" {
+extern UnkVec3Arr D_00971BD8;
+extern UnkVec3Arr D_00971BE8;
+extern UnkVec3Arr D_00971BF8;
+extern UnkVec3Arr D_00971C08;
+extern UnkVec3Arr D_00971C18;
+extern u8 D_00972778[];
+extern u8 D_00972988[];
+extern u8 D_009729C8[];
+extern u8 D_00974A38[];
+extern u8 D_00974A78[];
+}
+extern "C" void func_00904420(void* self, void* list) {
+    {
+        UnkKeyFromAddr k(D_009729C8);
+        func_0010C250(list, k.v, new C_00867F10(D_00971BD8));
+    }
+    {
+        UnkKeyFromAddr k(D_00972778);
+        func_0010C250(list, k.v, new C_00867F00(D_00971BE8));
+    }
+    {
+        UnkKeyFromAddr k(D_00974A38);
+        func_0010C250(list, k.v, new C_00867EF0(D_00971BF8));
+    }
+    {
+        UnkKeyFromAddr k(D_00974A78);
+        func_0010C250(list, k.v, new C_00867EE0(D_00971C08));
+    }
+    {
+        UnkKeyFromAddr k(D_00972988);
+        func_0010C250(list, k.v, new C_00867ED0(D_00971C18));
+    }
+}

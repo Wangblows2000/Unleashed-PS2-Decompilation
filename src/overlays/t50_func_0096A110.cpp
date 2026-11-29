@@ -1,0 +1,102 @@
+#include "common.h"
+extern "C" void func_001F9760(void* d, const void* s);
+struct C_00866548 {
+    f32 x; f32 y; f32 z;
+    C_00866548(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    C_00866548(const C_00866548& o) { func_001F9760(this, &o); }
+    virtual ~C_00866548() {}
+};
+struct MR { u8 b[0x40]; };
+extern "C" void func_001FA490(void* d, const void* s);
+struct Mtx {
+    u8 b[0x40];
+    Mtx() {}
+    Mtx(const MR& o) { func_001FA490(this, &o); }
+    Mtx(const void* o) { func_001FA490(this, o); }
+    Mtx& operator=(const MR& o) { func_001FA490(this, &o); return *this; }
+};
+class UnkVirt_0096A110 {
+public:
+    char pad[0x1C];
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
+    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
+    virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void* v24();
+};
+class O : public UnkVirt_0096A110 {
+public:
+    u8 p20[0x520 - 0x20]; C_00866548 v520;
+    u8 p530[0x594 - 0x530]; void* p594;
+    u8 p598[0xA70 - 0x598]; C_00866548 vA70;
+    u8 pA80[0xAEC - 0xA80]; u32 uAEC;
+    u8 pAF0[0xC50 - 0xAF0]; void* pC50;
+};
+struct R1 { u8 p[0x10]; f32 x, y, z; };
+struct R0 { R1* p; s32 n; };
+extern "C" {
+extern void* D_00873234;
+extern s8 D_00874144;
+extern u8 D_00983290[];
+extern u8 D_00983A90[];
+extern s32 D_008713BC;
+extern char D_00981CF0[];
+void func_002AF3C0(void* p);
+void func_002AF400(void* p, s32 f);
+void func_00539F80(void* obj, void* dtor, void* chain);
+s32 func_002AF780(void* mgr, s32, void*, s32, s32);
+}
+inline void* GetMgr2() {
+    if (!D_00873234) {
+        if (!D_00874144) {
+            func_002AF3C0(D_00983290);
+            func_00539F80(D_00983290, (void*)func_002AF400, D_00983A90);
+            D_00874144 = 1;
+        }
+        D_00873234 = D_00983290;
+    }
+    return D_00873234;
+}
+extern "C" R0* func_00212E80(void* p);
+extern "C" void func_001F94D0(C_00866548* v, f32 s);
+extern "C" s32 func_002C5D30(s32, C_00866548, f32, s32, s32);
+extern "C" void func_00278870(O* s, f32 f);
+extern "C" MR func_001FA3D0(f32, f32, f32);
+extern "C" MR func_001FA500(const Mtx*, const Mtx*);
+extern "C" s32 func_0039CCF0(void*, const char*, Mtx*, Mtx*);
+extern "C" f32 func_001F96E0(const C_00866548& a, const C_00866548& b);
+extern "C" C_00866548 func_008D29A0(const C_00866548& a, f32 s);
+extern "C" C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
+extern "C" C_00866548 func_008D0250(C_00866548* a, const C_00866548& b);
+inline void snd(const C_00866548& p) { func_002C5D30(0xA1CAE, p, 0.0f, 0, 0); }
+extern "C" s32 func_0096A110(O* s) {
+    if (func_00212E80(s->pC50)->n > 0) {
+    func_001F94D0(&s->vA70, 0.4f);
+    if (D_008713BC) {
+        snd(s->v520);
+    }
+    if (s->uAEC) {
+        func_00278870(s, (f32)s->uAEC);
+    } else {
+        func_00278870(s, 5.0f);
+    }
+    s->uAEC = 0;
+    Mtx m3;
+    Mtx m1(s->v24());
+    Mtx m2(func_001FA3D0(2.0f, 2.0f, 2.0f));
+    if (func_0039CCF0(s->p594, D_00981CF0, &m3, &m1)) {
+        m3 = func_001FA500(&m3, &m2);
+        func_002AF780(GetMgr2(), 3, &m3, 0, 1);
+    }
+    R1* r = func_00212E80(s->pC50)->p;
+    C_00866548 e(r->x, r->y, r->z);
+    f32 d = func_001F96E0(e, s->vA70);
+    if (d < 0.0f) {
+        C_00866548 t = func_008D2A00(s->vA70, func_008D29A0(e, 1.2f * d));
+        func_008D0250(&s->vA70, t);
+    }
+    return 1;
+    }
+    return 0;
+}

@@ -1,0 +1,91 @@
+#include "common.h"
+class C_00866548 {
+public:
+    f32 x, y, z;
+    virtual ~C_00866548() {}
+};
+struct Q { f32 x, y, z, w; };
+struct M { f32 m[16]; };
+struct Prm { u8 p0[0xC]; f32 fC; f32 f10; f32 f14; };
+struct T { u8 p0[0x5C]; s32 f5C; f32 f60; f32 f64; };
+extern "C" {
+extern f32 D_0087006C;
+extern u8 D_00880F30[];
+extern void* const D_00977608[];
+u8* func_00164070(void* p);
+f32* func_00164090(void* p);
+s32 func_002F9570();
+s32 func_008FBCE0(void* o);
+void func_008FBD00(void* o, void* a);
+Prm* func_002EEE00();
+C_00866548 func_008DFEF0(void* o);
+void func_008DF8C0(void* o, const C_00866548& v, s32 n);
+void func_00516E40(Q* out, void* p);
+M func_001F8A30(const Q* q);
+C_00866548 func_008D0240(const M& m, const void* v);
+s32 func_008DF940(void* o, C_00866548* d);
+s32 func_008DF980(void* o, s32 cur, s32 want, s32 lim);
+void func_008DF9D0(void* o);
+bool func_008DFA50(void* o, C_00866548* v, f32 thr, s32 flag);
+s32 func_00680488();
+void func_008DFF80(void* o);
+}
+#define F(o, x) (*(f32*)((o) + (x)))
+#define I(o, x) (*(s32*)((o) + (x)))
+inline void Leave(u8* o, void* str) { I(o, 0xC8C) = 0; func_008FBD00(o, str); }
+inline f32 GetDt(void* s) { return *func_00164090(s); }
+extern "C" void func_009023A0(T* self) {
+    u8* o = func_00164070(self);
+    if (func_002F9570()) {
+        I(o, 0xC80) = 0;
+        F(o, 0xBB4) = 8.5f;
+        F(o, 0xBB8) = 8.0f;
+    } else {
+        I(o, 0xC8C) = 1;
+        F(o, 0xBB4) = 4.0f;
+        F(o, 0xBB8) = 3.5f;
+    }
+    if (!func_008FBCE0(o)) {
+        Leave(o, D_00977608[0]);
+        return;
+    }
+    if (I(o, 0xC80) < 3) {
+        if (I(o, 0xBE8) == 0) {
+            s32 n = (s32)func_002EEE00()->f14;
+            func_008DF8C0(o, func_008DFEF0(o), n);
+        } else {
+            Q q;
+            func_00516E40(&q, o + 0x9B0);
+            C_00866548 d = func_008D0240(func_001F8A30(&q), D_00880F30);
+            s32 want = func_008DF940(o, &d);
+            I(o, 0xBBC) += func_008DF980(o, I(o, 0xBBC), want, (s32)func_002EEE00()->f14);
+            func_008DF9D0(o);
+        }
+    }
+    f32 k = func_002EEE00()->fC;
+    C_00866548 t = func_008DFEF0(o);
+    if (self->f5C == 0) {
+        if (func_008DFA50(o, &t, F(o, 0xBB4), 1)) {
+            F(o, 0xB10) = F(o, 0xAF0) * k;
+            F(o, 0xB18) = F(o, 0xAF8) * k;
+        } else {
+            F(o, 0xB10) *= 0.9f;
+            F(o, 0xB18) *= 0.9f;
+        }
+        if (!func_008DFA50(o, &t, 2.5f, 1)) self->f5C = 1;
+    } else if (self->f5C == 1) {
+        if (!func_008DFA50(o, &t, F(o, 0xBB8), 1)) {
+            f32 g = func_002EEE00()->f10;
+            F(o, 0xB10) = -F(o, 0xAF0) * g;
+            F(o, 0xB18) = -F(o, 0xAF8) * g;
+        } else {
+            self->f5C = 0;
+        }
+    }
+    self->f60 = self->f60 + D_0087006C * GetDt(self);
+    if (self->f64 < self->f60) {
+        self->f60 = 0.0f;
+        self->f64 = 1.0f + 3.0f * (4.656613e-10f * (f32)func_00680488());
+        func_008DFF80(o);
+    }
+}

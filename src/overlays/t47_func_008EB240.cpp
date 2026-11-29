@@ -1,0 +1,79 @@
+#include "common.h"
+class C_008621F8;
+extern "C" void func_00517E30(C_008621F8* v, const void* p);
+class C_008621F8 {
+public:
+    f32 x, y, z;
+    C_008621F8(const void* p) { func_00517E30(this, p); }
+    virtual ~C_008621F8() {}
+};
+struct Q8EB240 { f32 v[4]; };
+struct BA { char pad[0x20]; };
+struct BB { s32 x; };
+struct SS : BA, BB {};
+struct Prm8EB240 { s32 w[0x14]; };
+extern "C" u8 D_00863470[];
+extern "C" u8 D_008634A0[];
+extern "C" u8 D_00863520[];
+extern "C" u32 D_0093ED78[];
+extern "C" {
+extern void* D_00872D88;
+extern s8 D_00873F8C;
+extern u8 D_00948130[];
+extern u8 D_009486D0[];
+void func_00109CD0(void* p);
+void func_00109D60(void* p, s32 f);
+void func_00539F80(void* obj, void* dtor, void* chain);
+void func_00109F00(void* m, s32 a, BB* b);
+void func_00417440(void* p, s32 a, s32 b, f32 c, f32 d);
+void func_00161C20(void* p);
+void func_00388D30(void* p, s32 a, s32 b);
+void func_001FA0B0(void* m, const C_008621F8& v);
+Q8EB240 func_00516E40(const void* p);
+void func_001F9E80(void* m, const Q8EB240& q);
+void func_00278B20(void* p, void* q);
+void func_00278B80(void* p, void* q);
+void func_001F80F0(void* p, const C_008621F8& v);
+}
+inline void* GetMgr() {
+    if (!D_00872D88) {
+        if (!D_00873F8C) {
+            func_00109CD0(D_00948130);
+            func_00539F80(D_00948130, (void*)func_00109D60, D_009486D0);
+            D_00873F8C = 1;
+        }
+        D_00872D88 = D_00948130;
+    }
+    return D_00872D88;
+}
+extern "C" u8* func_008EB240(u8* p, Prm8EB240* a) {
+    func_00417440(p, 1, 0, ((volatile f32*)a)[12], ((volatile f32*)a)[13]);
+    *(void**)(p + 0x1C) = D_00863470;
+    *(void**)(p + 0x48) = D_008634A0;
+    p[0x990] = 0;
+    *(Prm8EB240*)(p + 0x994) = *a;
+    u8* m = p + 0x9E4;
+    func_00161C20(m);
+    *(void**)m = D_00863520;
+    *(s32*)(p + 0xA40) = a->w[0x10] == 1;
+    *(s32*)(p + 0xA48) = 1;
+    *(s32*)(p + 0xA4C) = 1;
+    *(s32*)(p + 0xA50) = 0;
+    *(s32*)(p + 0xA54) = 0;
+    *(s32*)(p + 0xA58) = 0;
+    p[0xA5C] = 0;
+    *(s32*)(p + 0xA60) = 0;
+    *(s32*)(p + 0xA64) = 0;
+    func_00388D30(p + 0xA68, 2, 1);
+    BB* bb = (BB*)(SS*)p;
+    func_00109F00(GetMgr(), 1, bb);
+    func_001FA0B0(p + 0x4D0, C_008621F8(p + 0x99C));
+    func_001F9E80(p + 0x4D0, func_00516E40(p + 0x9A8));
+    func_00278B20(p, p + 0x99C);
+    func_00278B80(p, p + 0x9A8);
+    if (*(f32*)(p + 0x9DC) == 0.0f) *(f32*)(p + 0x9DC) = 20.0f;
+    if (*(f32*)(p + 0x9E0) == 0.0f) *(f32*)(p + 0x9E0) = 180.0f;
+    *(u32*)p = D_0093ED78[0];
+    func_001F80F0(p, C_008621F8(p + 0x99C));
+    return p;
+}

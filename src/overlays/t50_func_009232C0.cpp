@@ -1,0 +1,43 @@
+#include "common.h"
+extern "C" u8 D_0097ABA0[];
+extern "C" u8 D_0097ABB0[];
+extern "C" u8 D_0097ABC0[];
+extern "C" u8 D_0097ABD0[];
+extern "C" u8 D_0097ABF0[];
+extern "C" u8 D_0097AC08[];
+extern "C" u8 D_0097AC10[];
+extern "C" u8 D_0097AC20[];
+extern "C" u8 D_0097AC30[];
+extern "C" u8 D_0097AC40[];
+extern "C" u8 D_0097AC50[];
+extern "C" u8 D_0097AC70[];
+extern "C" u8 D_0097AC80[];
+extern "C" u8 D_0097AC90[];
+extern "C" u8 D_0097ACB0[];
+extern "C" u8 D_0097ACD0[];
+extern "C" u8 D_0097ACF0[];
+extern "C" u8 D_0097AD10[];
+extern "C" u8 D_0097AD30[];
+extern "C" f32 func_002A3640(void*, s32, void*, f32);
+extern "C" void func_009232C0(u8* p, s32 a) {
+    *(f32*)(p + 0xC) = func_002A3640(p, a, D_0097ABA0, 3.0f);
+    *(f32*)(p + 0x10) = func_002A3640(p, a, D_0097ABB0, 1.5f);
+    *(f32*)(p + 0x14) = (f32)(s32)(182.04443f * func_002A3640(p, a, D_0097ABC0, 5.0f));
+    *(f32*)(p + 0x18) = func_002A3640(p, a, D_0097ABD0, 3.0f);
+    *(f32*)(p + 0x1C) = func_002A3640(p, a, D_0097ABF0, 6.0f);
+    *(f32*)(p + 0x2C) = func_002A3640(p, a, D_0097AC08, 5.0f);
+    *(f32*)(p + 0x20) = -func_002A3640(p, a, D_0097AC10, 7.0f);
+    if (*(f32*)(p + 0x20) > 0.0f) *(f32*)(p + 0x20) *= -1.0f;
+    *(f32*)(p + 0x24) = func_002A3640(p, a, D_0097AC20, 1.0f);
+    *(f32*)(p + 0x28) = func_002A3640(p, a, D_0097AC30, 4.0f);
+    *(f32*)(p + 0x30) = func_002A3640(p, a, D_0097AC40, 5.0f);
+    *(f32*)(p + 0x34) = func_002A3640(p, a, D_0097AC50, 1.0f);
+    *(f32*)(p + 0x38) = func_002A3640(p, a, D_0097AC70, 3.0f);
+    *(f32*)(p + 0x3C) = func_002A3640(p, a, D_0097AC80, 2.0f);
+    *(f32*)(p + 0x40) = func_002A3640(p, a, D_0097AC90, 0.0f);
+    *(f32*)(p + 0x44) = func_002A3640(p, a, D_0097ACB0, 0.0f);
+    *(f32*)(p + 0x48) = func_002A3640(p, a, D_0097ACD0, 0.0f);
+    *(f32*)(p + 0x4C) = func_002A3640(p, a, D_0097ACF0, 100.0f);
+    *(f32*)(p + 0x50) = func_002A3640(p, a, D_0097AD10, 100.0f);
+    *(f32*)(p + 0x54) = func_002A3640(p, a, D_0097AD30, 100.0f);
+}

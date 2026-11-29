@@ -1,0 +1,181 @@
+#include "common.h"
+struct V3 { u8 raw[0xC]; };
+struct Q4 { u8 raw[0x10]; };
+class C_00866548 {
+public:
+    f32 x, y, z;
+    C_00866548(const V3* in);
+    C_00866548(f32 s) : x(s), y(s), z(s) {}
+    virtual ~C_00866548() {}
+};
+extern "C" void func_00517E30(C_00866548* out, const V3* in);
+inline C_00866548::C_00866548(const V3* in) { func_00517E30(this, in); }
+struct Qt {
+    f32 x, y, z, w;
+    Qt(const Q4* in);
+};
+extern "C" void func_00516E40(Qt* out, const Q4* in);
+inline Qt::Qt(const Q4* in) { func_00516E40(this, in); }
+struct Mtx { f32 m[16]; };
+struct Q2 { f32 x, y, z, w; };
+struct It { void* p; It(void* q) : p(q) {} It(const It& o) : p(o.p) {} };
+struct Prm { u8 pad[0x24]; f32 f24; f32 f28; };
+struct S {
+    u8 pad0[0x4D0];
+    u8 m4D0[0x10];
+    u8 pad4E0[0x50];
+    u8 m530[0x10];
+    u8 pad540[0x45C];
+    V3 v99C;
+    Q4 q9A8;
+    u8 pad9B8[0x1C];
+    f32 f9D4;
+    u8 pad9D8[0x4];
+    s32 f9DC;
+    u8 pad9E0[0x20];
+    s32 fA00;
+    u8 padA04[0x10];
+    s32 fA14;
+    s32 fA18;
+    s32 fA1C;
+    s32 fA20;
+    s32 fA24;
+    s32 fA28;
+    s32 fA2C;
+    s32 fA30;
+    s32 fA34;
+    s32 fA38;
+    s32 fA3C;
+    s32 fA40;
+    s32 fA44;
+    s32 fA48;
+    s32 fA4C;
+    s32 fA50;
+    s32 fA54;
+    s32 fA58;
+    s32 fA5C;
+    s32 fA60;
+    u8 padA64[0xC];
+    u8 mA70[0x10];
+    u8 mA80[0x10];
+    u8 mA90[0x10];
+    u8 mAA0[0x10];
+    s32 fAB0;
+    f32 fAB4;
+    s32 fAB8;
+    u8 padABC[0x24];
+    u8 mAE0[0x10];
+    s32 fAF0;
+    s32 fAF4;
+    f32 fAF8;
+    s32 fAFC;
+    u8 fB00;
+    u8 padB01[0x3];
+    s32 fB04;
+    s32 fB08;
+    s32 fB0C;
+    u8 padB10[0x4];
+    u8 mB14[0x4];
+    u8 mB18[0x4];
+    void* fB1C;
+    s32 fB20;
+    s32 fB24;
+    u8 padB28[0xA8];
+    u8 mBD0[0x10];
+    u8 padBE0[0x54];
+    s32 fC34;
+    s32 fC38;
+    u8 padC3C[0x4];
+    s32 fC40;
+    s32 fC44;
+};
+
+extern "C" u8 D_00880F30[];
+extern "C" u8 D_00880F90[];
+extern "C" u8 D_007C2DD0[];
+extern "C" u8 D_007A7090[];
+extern "C" Prm* func_002EE230();
+extern "C" void func_0041BBA0(void* a, s32 b, s32 c, s32 d);
+extern "C" void func_00278A30(void* self, f32 k);
+extern "C" void func_001FA130(void* m, const C_00866548& t, const Qt& r, const C_00866548& s);
+extern "C" void func_00278B20(void* self, V3* v);
+extern "C" void func_00278B80(void* self, Q4* q);
+extern "C" void func_00278B10(void* self, f32 x, f32 y, f32 z);
+extern "C" Mtx func_001F8A30(void* p);
+extern "C" C_00866548 func_008D0240(const Mtx& m, void* v);
+extern "C" C_00866548 func_008D0250(void* a, const void* b);
+extern "C" s32 func_008F0C30(void* self, void* p);
+extern "C" Q2 func_001F8AC0(void* axis, s32 a);
+extern "C" void func_00278BB0(void* self, const Q2& q);
+extern "C" void func_00279180(void* self);
+extern "C" void func_008F1910(void* self);
+extern "C" C_00866548 func_008DEE50(void* a, void* b);
+extern "C" It func_008F49E0(void* l, It a, It b);
+extern "C" void func_008F1AA0(void* self, s32 a);
+extern "C" void func_008EF070(S* self) {
+    f32 k;
+    if (self->fA00 == 0) {
+        k = func_002EE230()->f24;
+        func_0041BBA0(self->mBD0, 7, self->f9DC, 0);
+    } else {
+        k = func_002EE230()->f28;
+        func_0041BBA0(self->mBD0, 8, self->f9DC, 0);
+    }
+    func_00278A30(self, k);
+    {
+        C_00866548 a(&self->v99C);
+        func_001FA130(self->m4D0, a, Qt(&self->q9A8), C_00866548(self->f9D4));
+    }
+    func_00278B20(self, &self->v99C);
+    func_00278B80(self, &self->q9A8);
+    func_00278B10(self, self->f9D4, self->f9D4, self->f9D4);
+    func_008D0250(self->mA70, &func_008D0240(func_001F8A30(self->m530), D_00880F30));
+    self->fA60 = func_008F0C30(self, self->mA70);
+    func_00278BB0(self, func_001F8AC0(D_00880F90, self->fA60));
+    func_00279180(self);
+    func_008F1910(self);
+    self->fA14 = 1;
+    self->fA18 = 0;
+    self->fA1C = 0;
+    self->fA20 = 0;
+    self->fA24 = 0;
+    self->fA28 = 0;
+    self->fA2C = 0;
+    self->fA30 = 0;
+    self->fA34 = 0;
+    self->fA38 = 0;
+    self->fA3C = 0;
+    self->fA40 = 0;
+    self->fA44 = 0;
+    self->fA4C = 0;
+    self->fA50 = 0;
+    self->fA54 = 0;
+    self->fA48 = 0;
+    self->fA58 = 0;
+    self->fA5C = 0;
+    self->fB00 = 0;
+    self->fA60 = 0;
+    func_008D0250(self->mA70, &func_008D0240(func_001F8A30(self->m530), D_00880F30));
+    func_008D0250(self->mA80, D_007C2DD0);
+    func_008D0250(self->mA90, D_007C2DD0);
+    func_008D0250(self->mAA0, D_007A7090);
+    self->fAB0 = 0;
+    self->fAB4 = 1.0f;
+    self->fAB8 = 0;
+    self->fAF0 = 0;
+    self->fAF4 = 0;
+    self->fAFC = 0;
+    self->fB04 = 0;
+    self->fB08 = self->f9DC;
+    self->fB0C = 0;
+    self->fB20 = 0;
+    self->fB24 = 0;
+    self->fAF8 = 0.8f;
+    func_008DEE50(self->mAE0, &self->v99C);
+    self->fC38 = 0;
+    self->fC40 = 0;
+    self->fC44 = 0;
+    self->fC34 = 0;
+    func_008F49E0(self->mB14, It(self->fB1C), It(self->mB18));
+    func_008F1AA0(self, 0);
+}

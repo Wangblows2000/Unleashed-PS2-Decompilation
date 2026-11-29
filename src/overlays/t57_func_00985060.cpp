@@ -1,0 +1,83 @@
+#include "common.h"
+extern "C" void func_000D6BF0(void*);
+extern "C" void func_00987A70(void*, s32);
+extern "C" void func_001EDFC0(void*, s32);
+extern "C" void func_00988E30(void*, void*, s32, s32);
+extern "C" void func_00446430(void*, s32);
+extern "C" void func_009868E0(void*);
+extern "C" void func_00997960(void*);
+extern "C" void func_00990D20(void*, s32);
+extern void* D_00872F48;
+extern s32 D_008743C4;
+extern s8 D_008743C0;
+extern "C" u8 D_0099FD20[];
+struct C_0086DC28 { f32 x, y, z; virtual ~C_0086DC28() {} };
+struct Y { char pad[0x10]; C_0086DC28 v; char pad2[0x20]; };
+struct X { char pad[0x40]; Y y; };
+struct CD_00984EC0 { virtual ~CD_00984EC0(); };
+struct C_0086DC40 : CD_00984EC0 { virtual ~C_0086DC40() {} };
+struct CD_0048CEE0 { char pad[0x10]; ~CD_0048CEE0(); };
+struct CD_0048FEF0 { char pad[0x10]; ~CD_0048FEF0(); };
+struct CD_0099C760 { char pad[0x10]; ~CD_0099C760(); };
+struct CD_00388DD0 { char pad[0x10]; ~CD_00388DD0(); };
+struct CD_00992800 { char pad[0x10]; ~CD_00992800(); };
+struct V5 { virtual void v0(); virtual void v1(); };
+struct H { char pad[4]; u16 h4; };
+struct B1 { char pad[0x1C];
+    virtual ~B1(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };
+struct B2 { char pad[0x28]; virtual void w0(); };
+struct CD_004174B0 : B1, B2 { ~CD_004174B0(); };
+class C_0086DB60 : public CD_004174B0 {
+public:
+    char p4C[0x5A0 - 0x4C];
+    char m5A0[0x990 - 0x5A0];
+    u8 b990; char p991[3]; void* w994;
+    char p998[0xA60 - 0x998];
+    C_0086DC40 mA60; char pA64[0xAD0 - 0xA64];
+    C_0086DC28 vAD0; char pAE0[0xB68 - 0xAE0];
+    CD_0048CEE0 mB68; char pB78[0xBB0 - 0xB78];
+    CD_0048FEF0 mBB0; char pBC0[0xC40 - 0xBC0];
+    CD_0099C760 mC40; char pC50[0xCF0 - 0xC50];
+    C_0086DC28 vCF0; char pD00[0xF70 - 0xD00];
+    CD_00388DD0 mF70;
+    X xF80; X x1000; X x1080;
+    void* w1100; char p1104[0x1114 - 0x1104];
+    char a1114[0x11A4 - 0x1114]; s32 w11A4; char p11A8[0x11BC - 0x11A8];
+    H* a11BC[6]; char p11D4[0x11E0 - 0x11D4];
+    CD_00992800 m11E0; char p11F0[0x1220 - 0x11F0];
+    H* p1220;
+    ~C_0086DB60();
+    void operator delete(void* p) { func_000D6BF0(p); }
+};
+C_0086DB60::~C_0086DB60() {
+    func_00987A70(this, 3);
+    for (s32 i = 0; i < 6; i++) {
+        if (a11BC[i]) {
+            a11BC[i]->h4 |= 1;
+            a11BC[i] = 0;
+        }
+    }
+    func_001EDFC0(D_00872F48, 0);
+    func_00988E30(this, a1114 + w11A4 * 12, 2, 0);
+    if (w994) {
+        func_00446430(w994, 1);
+        w994 = 0;
+    }
+    func_009868E0(this);
+    ((V5*)m5A0)->v1();
+    if (b990) {
+        if (D_008743C4 > 0) {
+            if (--D_008743C4 == 0) {
+                func_00997960(D_0099FD20);
+                D_008743C0 = 0;
+            }
+            b990 = 0;
+        }
+    }
+    if (p1220) p1220->h4 |= 1;
+    if (w1100) {
+        func_00990D20(w1100, 1);
+        w1100 = 0;
+    }
+}
