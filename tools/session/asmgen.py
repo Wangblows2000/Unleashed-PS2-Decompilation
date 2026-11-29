@@ -40,6 +40,9 @@ for i in ins:
     if txt.lstrip().startswith('.word') and '#' in txt:
         txt = txt.split('#')[1].strip()
     txt = re.sub(r'^(div|divu|div1|divu1)\s+\$zero,\s*', r'\1 ', txt.strip())
+    w = i.getRaw()
+    if (w & 0xFFE0003F) == 0x46000004:   # R5900 sqrt.s, which rabbitizer prints as 'c1 0x...'
+        txt = 'sqrt.s $f%d, $f%d' % ((w >> 6) & 31, (w >> 16) & 31)
     if (i.isBranch() or op == 'b') and v in () :
         pass
     if i.isBranch() or op == 'b':
