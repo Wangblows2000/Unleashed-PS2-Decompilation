@@ -1,0 +1,25 @@
+#include "common.h"
+extern "C" void func_000E4C90(void* o);
+extern "C" void func_00539F80(void* o, void* d, void* t);
+extern "C" void* func_000E5540(void* o, int n);
+extern "C" u8 D_00877120[];
+extern "C" u8 D_000E4CE0[];
+extern "C" u8 D_00885E00[];
+extern "C" void* D_00872CD8;
+extern "C" s8 D_00872C48;
+extern "C" void func_002E9330(void*, void*);
+static inline void* sobj() {
+    if (!D_00872CD8) {
+        if (!D_00872C48) {
+            func_000E4C90(D_00877120);
+            func_00539F80(D_00877120, D_000E4CE0, D_00885E00);
+            D_00872C48 = 1;
+        }
+        D_00872CD8 = D_00877120;
+    }
+    return func_000E5540(D_00872CD8, 0x11);
+}
+class CC_000E4520 { public: char pad0[4]; unsigned short flags; char pad[0x16]; virtual void v0() {} CC_000E4520(void* a); };
+class C_00853060 : public CC_000E4520 { public: int f20; int f24; C_00853060(void* a, int b) : CC_000E4520(a), f20(b) { flags |= 8; } virtual void v0() {} };
+class C_008537A0 : public C_00853060 { public: s8 a; char pb[3]; int c, d, e, f; C_008537A0(int x); virtual void v0() {} };
+C_008537A0::C_008537A0(int x) : C_00853060(sobj(), x), a(0), c(0), d(0), e(0), f(0) { func_002E9330((char*)this + 0x40, this); }

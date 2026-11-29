@@ -1,0 +1,24 @@
+#include "common.h"
+extern "C" void func_002843D0(void* d, void* a, void* b);
+extern "C" void func_00287870(void* d, void* a, void* b);
+extern "C" int func_00286520(void* p);
+extern "C" void* func_002864C0(void* p);
+extern "C" void func_00286430(void* p, int f);
+extern "C" void func_00282660(void*, f32, f32);
+extern "C" u8 D_00850390[];
+extern "C" u8 D_00850380[];
+struct A8 { char pad[8]; A8(void* a, void* b) { func_002843D0(this, a, b); } };
+struct B8 { char pad[8]; B8(void* a, void* b) { func_00287870(this, a, b); } };
+static inline void dtA(A8* a) { *(void**)a = D_00850390; func_00286430(a, 0); }
+static inline void dtB(B8* b) { *(void**)b = D_00850380; func_00286430(b, 0); }
+extern "C" void func_00217F80(void** p, void* q, void* r, f32 f, f32 g) {
+    if (*p) {
+        A8 a(*p, q);
+        if (!func_00286520(&a)) { dtA(&a); return; }
+        B8 b(func_002864C0(&a), r);
+        if (!func_00286520(&b)) { dtB(&b); dtA(&a); return; }
+        func_00282660(func_002864C0(&b), f, g);
+        dtB(&b);
+        dtA(&a);
+    }
+}

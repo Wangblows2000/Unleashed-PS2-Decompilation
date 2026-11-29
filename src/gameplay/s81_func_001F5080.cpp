@@ -1,0 +1,42 @@
+#include "common.h"
+extern "C" void* D_00872F70;
+struct P { int a, b; };
+extern "C" void func_0011AB60(void* p);
+extern "C" void func_0011AAD0(void* g, P p);
+extern "C" void func_00116CB0(void* g, int x);
+extern "C" int func_0011A500(void* g, int x);
+extern "C" void func_0011A930(void* g, int x, P* o);
+extern "C" void func_00116B70(void* g, void* p);
+extern "C" void func_00116BB0(void* g, void* p);
+extern "C" void func_00119B60(void* g, int x);
+extern "C" u8 D_0084F410[];
+class Bv { public: virtual void v0(); };
+class C_0084F410 : public Bv {
+public:
+    int a; f32 b;
+    C_0084F410() { func_0011AB60(&a); }
+    C_0084F410(const C_0084F410& o) : a(o.a), b(o.b) {}
+    virtual ~C_0084F410() { if (D_00872F70) func_00116BB0(D_00872F70, &a); }
+};
+struct In { int pad; P p; };
+extern "C" int func_001F5080(C_0084F410* out, In* in, int x) {
+    C_0084F410 obj;
+    func_0011AAD0(D_00872F70, in->p);
+    func_00116CB0(D_00872F70, x);
+    bool ok = func_0011A500(D_00872F70, -2) >= 0;
+    if (ok) {
+        P t;
+        func_0011A930(D_00872F70, -1, &t);
+        func_00116B70(D_00872F70, &t);
+        func_00116BB0(D_00872F70, &obj.a);
+        obj.a = t.a;
+        *(int*)&obj.b = t.b;
+        func_00119B60(D_00872F70, 1);
+    }
+    func_00119B60(D_00872F70, 1);
+    *(void**)out = D_0084F410;
+    out->a = obj.a;
+    out->b = obj.b;
+    func_00116B70(D_00872F70, &out->a);
+    return 0;
+}

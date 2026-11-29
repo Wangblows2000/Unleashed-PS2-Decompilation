@@ -1,0 +1,43 @@
+#include "common.h"
+extern "C" void* D_00872F70;
+extern "C" char D_007BFD08[];
+extern "C" char D_007BFD10[];
+extern "C" char D_007BFD40[];
+extern "C" char D_007BFD48[];
+extern "C" void func_00116C00(void* g, int a, int b);
+extern "C" void func_00117E60(void* g, int a, int b);
+extern "C" void func_001F46C0(void* p);
+extern "C" void func_001F48E0(void* p, int a);
+extern "C" void func_001F4700(void* p, int a);
+extern "C" void func_001F4770(void* d, void* s);
+extern "C" int func_00681140(char* b, int n, const char* f, ...);
+extern "C" void func_00680420(const char* s);
+extern "C" void func_001181E0(void* g, int a, char* s);
+extern "C" void func_00119B90(void* g, int a, int b);
+extern "C" int func_001F5C10(void* out, int a, int b, char* name) {
+    char tmp[16];
+    char buf[0x40];
+    func_00116C00(D_00872F70, b, -1);
+    func_00117E60(D_00872F70, a, 0);
+    func_001F46C0(tmp);
+    func_001F48E0(tmp, -1);
+    char* p = buf;
+    int c = 0xFFFE7961;
+    if (name) {
+        if (*name == '*') {
+            p = 0;
+            c = 0;
+        } else {
+            if (func_00681140(p, 0x40, D_007BFD08, name) < 0) {
+                func_00680420(D_007BFD10);
+            }
+        }
+    } else {
+        func_00681140(p, 0x40, D_007BFD40, D_007BFD48);
+    }
+    if (p) func_001181E0(D_00872F70, c, p);
+    func_00119B90(D_00872F70, -3, 0);
+    func_001F4770(out, tmp);
+    func_001F4700(tmp, -1);
+    return 0;
+}
