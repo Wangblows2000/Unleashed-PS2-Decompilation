@@ -1,0 +1,43 @@
+{
+  "function": "0x00243490",
+  "module": "SLUS_218.46",
+  "size": 184,
+  "symbol": "func_00243490",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 45,
+  "words_total": 46,
+  "reasons": [],
+  "symbols": {
+    "func_000D7A30": "0x000D7A30"
+  },
+  "relocations": [
+    {
+      "offset": "0x10",
+      "type": "R_MIPS_26",
+      "symbol": "func_000D7A30"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x10",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "79c87b2686121737a830b26a81b15394dff4904f8735807110870710ffb448cc",
+    "source": "src/gameplay/s62_func_00243490.cpp",
+    "source_sha256": "b3fce300f87aa900dbb4953b50daa9f21c913b30bebc7f4f82967e56256e1c26",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "cfa51dd7ee967aa9af9e43b8d8127e665c8432bd8342683ad1a9bd13c30b3b5f",
+    "compiled_function_sha256": "e64d04c4fa3ca4eb69ba7feb08eb58ba3bf14b60af0dc7972ed4ef08a49dc7d6"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-29"
+}

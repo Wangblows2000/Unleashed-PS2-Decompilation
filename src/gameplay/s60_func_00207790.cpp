@@ -1,0 +1,34 @@
+#include "common.h"
+extern "C" char D_0084B4B0[];
+extern "C" char D_0084BD20[];
+extern "C" char D_0084FD00[];
+extern "C" char D_0084D790[];
+extern "C" char D_0084A2C0[];
+extern "C" void func_00163E30(void*);
+extern "C" void func_001F94C0(void*);
+extern "C" void func_00161C20(void*);
+class Sub { public: virtual void v0(); virtual void v1(); virtual void v2(void* o); };
+struct P { char pad[0xC4]; Sub sub; };
+extern "C" void* func_00207790(char* p) {
+  func_00163E30(p);
+  *(void**)p = D_0084B4B0;
+  *(void**)p = D_0084BD20;
+  *(long long*)(p + 0x60) = 0;
+  *(void**)p = D_0084FD00;
+  *(int*)(p + 0x68) = 0;
+  *(int*)(p + 0x6C) = 0;
+  *(int*)(p + 0x70) = 0;
+  *(void**)(p + 0x8C) = D_0084A2C0;
+  func_001F94C0(p + 0x80);
+  *(void**)(p + 0x9C) = D_0084A2C0;
+  func_001F94C0(p + 0x90);
+  *(void**)(p + 0xAC) = D_0084A2C0;
+  func_001F94C0(p + 0xA0);
+  *(void**)(p + 0xBC) = D_0084A2C0;
+  func_001F94C0(p + 0xB0);
+  char* s = p + 0xC4;
+  func_00161C20(s);
+  *(void**)s = D_0084D790;
+  ((P*)p)->sub.v2(p);
+  return p;
+}
