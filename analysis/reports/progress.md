@@ -4,19 +4,19 @@ Only functions with an evidence file in `analysis/matches/` that counts as a mat
 
 | scope | functions | matched | % fn | bytes | matched bytes | % bytes | EXACT | NORMALIZED | hand | family |
 |---|---|---|---|---|---|---|---|---|---|---|
-| all: all | 31476 | 24154 | 76.74 | 7785213 | 4530932 | 58.20 | 3927 | 20227 | 10115 | 14039 |
+| all: all | 31476 | 24175 | 76.80 | 7785213 | 4551910 | 58.47 | 3928 | 20247 | 10136 | 14039 |
 | category: CRI | 3095 | 156 | 5.04 | 382076 | 1684 | 0.44 | 136 | 20 | 0 | 156 |
-| category: GAME | 24509 | 23564 | 96.14 | 6041374 | 4475208 | 74.08 | 3719 | 19845 | 10009 | 13555 |
+| category: GAME | 24509 | 23585 | 96.23 | 6041374 | 4496186 | 74.42 | 3720 | 19865 | 10030 | 13555 |
 | category: HAVOK | 2857 | 319 | 11.17 | 1127807 | 45308 | 4.02 | 68 | 251 | 84 | 235 |
 | category: SDK | 803 | 13 | 1.62 | 208436 | 180 | 0.09 | 3 | 10 | 0 | 13 |
 | category: STATIC_INIT | 102 | 101 | 99.02 | 10436 | 8520 | 81.64 | 0 | 101 | 21 | 80 |
 | category: UNKNOWN | 110 | 1 | 0.91 | 15084 | 32 | 0.21 | 1 | 0 | 1 | 0 |
 | kind: compiler-boilerplate | 4648 | 4648 | 100.00 | 499256 | 499256 | 100.00 | 811 | 3837 | 85 | 4563 |
 | kind: engine | 1180 | 1180 | 100.00 | 104268 | 104268 | 100.00 | 35 | 1145 | 0 | 1180 |
-| kind: gameplay | 10711 | 10711 | 100.00 | 2750956 | 2750956 | 100.00 | 892 | 9819 | 8097 | 2614 |
+| kind: gameplay | 10719 | 10719 | 100.00 | 2758082 | 2758082 | 100.00 | 892 | 9827 | 8105 | 2614 |
 | kind: library-template | 1517 | 1517 | 100.00 | 281404 | 281404 | 100.00 | 227 | 1290 | 95 | 1422 |
-| kind: unknown | 6098 | 6098 | 100.00 | 895048 | 895048 | 100.00 | 1962 | 4136 | 1838 | 4260 |
-| module: PS2ROOT/BIN/BEETLE.BIN | 287 | 286 | 99.65 | 67364 | 66668 | 98.97 | 50 | 236 | 63 | 223 |
+| kind: unknown | 6111 | 6111 | 100.00 | 908900 | 908900 | 100.00 | 1963 | 4148 | 1851 | 4260 |
+| module: PS2ROOT/BIN/BEETLE.BIN | 287 | 287 | 100.00 | 67364 | 67364 | 100.00 | 50 | 237 | 64 | 223 |
 | module: PS2ROOT/BIN/DRAGOON.BIN | 322 | 322 | 100.00 | 73928 | 73928 | 100.00 | 63 | 259 | 96 | 226 |
 | module: PS2ROOT/BIN/ENM_DAY.BIN | 1675 | 1675 | 100.00 | 385160 | 385160 | 100.00 | 196 | 1479 | 430 | 1245 |
 | module: PS2ROOT/BIN/ENM_NIGH.BIN | 2263 | 2263 | 100.00 | 568264 | 568264 | 100.00 | 278 | 1985 | 650 | 1613 |
@@ -27,21 +27,21 @@ Only functions with an evidence file in `analysis/matches/` that counts as a mat
 | module: PS2ROOT/BIN/MORAY.BIN | 446 | 445 | 99.78 | 104872 | 100416 | 95.75 | 74 | 371 | 205 | 240 |
 | module: PS2ROOT/BIN/PHOENIX.BIN | 259 | 259 | 100.00 | 86752 | 86752 | 100.00 | 39 | 220 | 129 | 130 |
 | module: PS2ROOT/BIN/RAYBIRD.BIN | 96 | 96 | 100.00 | 33864 | 33864 | 100.00 | 13 | 83 | 38 | 58 |
-| module: SLUS_218.46 | 25043 | 17726 | 70.78 | 6168269 | 2924796 | 47.42 | 3034 | 14692 | 8092 | 9634 |
+| module: SLUS_218.46 | 25043 | 17746 | 70.86 | 6168269 | 2945078 | 47.75 | 3035 | 14711 | 8112 | 9634 |
 | scope: excluded-library | 6755 | 488 | 7.22 | 1718319 | 47172 | 2.75 | 207 | 281 | 84 | 404 |
-| scope: in-scope | 24611 | 23665 | 96.16 | 6051810 | 4483728 | 74.09 | 3719 | 19946 | 10030 | 13635 |
+| scope: in-scope | 24611 | 23686 | 96.24 | 6051810 | 4504706 | 74.44 | 3720 | 19966 | 10051 | 13635 |
 | scope: unclassified | 110 | 1 | 0.91 | 15084 | 32 | 0.21 | 1 | 0 | 1 | 0 |
 
 ## Headline metrics
 
 - Total inventoried functions: 31476
-- Verified matches: 24154 (EXACT 3927, NORMALIZED 20227)
-- By kind: compiler-boilerplate 4648, engine 1180, gameplay 10711, library-template 1517, unknown 6098
+- Verified matches: 24175 (EXACT 3928, NORMALIZED 20247)
+- By kind: compiler-boilerplate 4648, engine 1180, gameplay 10719, library-template 1517, unknown 6111
 - SDK/middleware/Havok matches (excluded scope): 488
 - Unclassified functions: 110
 - In-scope denominator (categories ['GAME', 'STATIC_INIT']): 24611 functions, 6051810 bytes
-- In-scope matched: 23665 (96.16 %), bytes 4483728 (74.09 %)
-- Unmatched in-scope functions: 946
+- In-scope matched: 23686 (96.24 %), bytes 4504706 (74.44 %)
+- Unmatched in-scope functions: 925
 - Excluded (tracked, not in denominator): CRI 3095, HAVOK 2857, SDK 803
 
 Byte coverage uses inventory sizes (Ghidra boundaries, TENTATIVE for unreviewed functions).
