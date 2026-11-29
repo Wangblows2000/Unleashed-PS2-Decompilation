@@ -1,0 +1,20 @@
+Continue the Sonic Unleashed PS2 decompilation matching mission. The ultimate and non-negotiable objective is **100% verified matching of all 24,611 in-scope functions**.
+
+Current baseline: 19,024 / 24,611 (77.30%). Remaining: 5,587 functions.
+
+Latest commit: `ec0e0f62`. All verified work is pushed to `main`, the working tree is clean, and all workers have been stopped.
+
+1. Invoke `/caveman` and `/forward-implementation-first`.
+2. Read `docs/HANDOFF.md` and `docs/EXPERIMENT_LOG.md` X27, especially the session-9 procedure, remaining address lists, measured model results and open problems.
+3. Verify repository state, current progress and latest commit. Resume from the documented procedure without repeating completed investigations or matching work.
+4. Use **Opus at high effort exclusively** for all matching workers and tasks. X27 demonstrated substantially better results than Sonnet on small functions and 401–600-byte functions. Do not use Haiku or Sonnet.
+5. Prioritise remaining address lists and function-size pools according to measured yields. Give workers explicit, non-overlapping address lists, clear ownership and bounded objectives. Reuse existing tools, templates, compiler findings and matching idioms.
+6. Every agent/subagent must independently invoke `/caveman` and `/forward-implementation-first` before implementation. Keep prompts concise and token-efficient. Avoid unnecessary research, repeated documentation loads and unrelated infrastructure work.
+7. Every match must be independently recompiled and compared against the original before recording. Follow the updated verification and commit procedures. Never count unverified candidates.
+8. Preserve session-9 fixes: commit verification checks only new or changed matches; never pipe match-record commands into another tool; use the corrected 24,611-function denominator. Treat `__ptmf_null` at `0x008A4618` as a strong hypothesis, not a confirmed symbol.
+9. Continue matching autonomously. Track verified progress, worker yield and remaining addresses. Stop low-yield approaches, investigate blockers systematically and redirect effort towards the most productive outstanding work. Do not abandon difficult functions merely because easier matches are available.
+10. Commit and push verified batches incrementally. At usage limits, stop workers safely, remove unrecorded scratch work, update `README.md`, `docs/HANDOFF.md` and `docs/EXPERIMENT_LOG.md`, and leave a clean working tree with precise next-session instructions.
+
+Avoid routine status narration. Prioritise actual verified matches over planning, research and process. Improve tools and generators when they unlock substantial numbers of remaining functions, but avoid infrastructure work without a clear matching benefit.
+
+**100% completion means all 24,611 in-scope functions independently verified as matched.** No intermediate percentage is a stopping condition. Continue across sessions, preserving progress and handing off until every in-scope function is matched. Report genuine blockers honestly; never fabricate matches or weaken verification to claim completion.
