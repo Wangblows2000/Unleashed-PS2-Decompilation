@@ -19,7 +19,7 @@ if mods:
     t = t.replace('src/gameplay/__P___', 'src/overlays/__P___')
     t = t.replace('Only create src/gameplay/', 'Only create src/overlays/')
 if len(sys.argv) > 6 and sys.argv[6] == 'MULTIRANGE':
-    t = t.replace('Per function:', 'These inventory rows span several Ghidra address ranges (jump tables or out-of-line blocks Ghidra did not join). SIZE below is the whole contiguous span from the entry address and was checked to contain no other function prologue: compare and record with that SIZE; the function is one C function including all its blocks.\n\nPer function:')
+    t = t.replace('Per function:', 'These inventory rows span several Ghidra address ranges (jump tables or out-of-line blocks Ghidra did not join). SIZE below is the whole contiguous span from the entry address and was checked to contain no other function prologue. If the span is one function, compare and record with that SIZE. If it holds a tail-call `j` stub plus a separate leaf function after nop padding (leaf functions have no prologue), match each function on its own at its true size and say so in the report.\n\nPer function:')
 t = t.replace('__P__', p)
 open('/home/claude/vtool/h/%s.txt' % p, 'w').write(t)
 print(p, c, c + len(sel), len(f))
