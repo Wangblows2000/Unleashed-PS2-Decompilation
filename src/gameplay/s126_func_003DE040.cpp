@@ -1,0 +1,28 @@
+#include "common.h"
+extern "C" int func_002173B0(void*, void*);
+extern "C" int func_00217440(void*, void*, void*);
+extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
+extern "C" void func_00286430(void* p, int f);
+extern "C" u8 D_007F4960[];
+extern "C" u8 D_007F4980[];
+extern "C" u8 D_007F4A50[];
+extern "C" u8 D_007F4A60[];
+struct Bs { Bs(void* s, void* a) { func_002194A0(this, s, a, D_007F4960, 1); } };
+class C_00850390 : public Bs { public: C_00850390(void* s, void* a) : Bs(s, a) {} virtual void v0(); char pad[4]; };
+extern "C" void func_003DE040(char* t, void* a) {
+    if (func_002173B0(t + 0x4FC, a)) {
+        if (func_00217440(t + 0x4FC, a, D_007F4980)) {
+            C_00850390 o(t + 0x4FC, a);
+            func_00286430(&o, 0);
+        } else if (func_00217440(t + 0x4FC, a, D_007F4960)) {
+            C_00850390 o(t + 0x4FC, a);
+            func_00286430(&o, 0);
+        } else if (func_00217440(t + 0x4FC, a, D_007F4A60)) {
+            C_00850390 o(t + 0x4FC, a);
+            func_00286430(&o, 0);
+        } else if (func_00217440(t + 0x4FC, a, D_007F4A50)) {
+            C_00850390 o(t + 0x4FC, a);
+            func_00286430(&o, 0);
+        }
+    }
+}

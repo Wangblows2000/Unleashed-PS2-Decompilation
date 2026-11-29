@@ -1,0 +1,31 @@
+#include "common.h"
+extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
+extern "C" void func_00286430(void* p, int f);
+extern "C" void func_00217920(void* a, void* b);
+extern "C" char D_007F8708[];
+extern "C" char D_007F8780[];
+extern "C" char D_007F87B0[];
+struct In { char pad[0x68]; void* q; };
+struct T { char pad[0x18]; In* in; };
+struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
+class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[4]; };
+extern "C" void func_00423EE0(T* t) {
+    void* a[6] = { (void*)0x7F8760, (void*)0x7F8780, (void*)0x7F8710, (void*)0x7F8730, (void*)0x7F8720, 0 };
+    int i = 0;
+    void* s;
+    goto test;
+body:
+    {
+        C_00850390 x(t->in->q, s, D_007F8708);
+        func_00286430(&x, 0);
+    }
+    func_00217920(t->in->q, s);
+    i++;
+test:
+    s = a[i];
+    if (s) goto body;
+    {
+        C_00850390 y(t->in->q, D_007F8780, D_007F87B0);
+        func_00286430(&y, 0);
+    }
+}
