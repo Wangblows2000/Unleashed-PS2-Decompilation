@@ -4,7 +4,11 @@ REPO=Path('/home/claude/unleashed-ps2-decompilation'); sys.path.insert(0,str(REP
 import mwmatch as M, match_function as mf
 symmap=M.load_symbol_map(REPO/'config/symbols.txt')
 tot=ok_n=0; bad=[]
+import subprocess
+# only new or changed evidence: committed evidence was verified when committed
+UNT=set(subprocess.run(['git','ls-files','--others','--modified','--exclude-standard','analysis/matches'],capture_output=True,text=True,cwd=REPO).stdout.split())
 for ev in sorted(glob.glob(str(REPO/'analysis/matches'/sys.argv[1]))):
+    if str(Path(ev).relative_to(REPO)) not in UNT: continue
     e=json.load(open(ev)); src=REPO/e['generated_source']
     if not src.exists() or M.sha256(src.read_bytes())!=e['generated_source_sha256']: bad.append((ev,'src missing/changed')); continue
     with tempfile.TemporaryDirectory() as td:

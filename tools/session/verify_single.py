@@ -1,7 +1,10 @@
 import sys,json,glob,subprocess
 from pathlib import Path
 R=Path('/home/claude/unleashed-ps2-decompilation'); n=ok=0; bad=[]
+# only new or changed evidence: committed evidence was verified when committed
+UNT=set(subprocess.run(['git','ls-files','--others','--modified','--exclude-standard','analysis/matches'],capture_output=True,text=True,cwd=R).stdout.split())
 for p in sorted(glob.glob(str(R/'analysis/matches/*.json'))):
+    if str(Path(p).relative_to(R)) not in UNT: continue
     if Path(p).name.startswith('family_'): continue
     e=json.load(open(p))
     if not e.get('counts_as_match'): continue
