@@ -12,7 +12,7 @@ Per function:
 3. Compare: python3 tools/scripts/match_function.py src/gameplay/__P___func_XXXXXXXX.cpp 0xADDR SIZE --side
 4. EXACT or NORMALIZED (symbols verified): rerun with --record instead of --side. Never pipe a --record run into head/grep (a killed recorder writes no evidence); check that analysis/matches/0xADDR.json exists afterwards.
 5. ASM FALLBACK (user policy): make at least one genuine C/C++ attempt (skip it only for code C cannot produce: VU0/COP2, ldl/ldr, sync/ei, hand-scheduled asm) and at most 4 (at most 2 for functions over 1500 bytes, 1 for functions over 4000 bytes) without EXACT/NORMALIZED, stop spending tokens on C. Delete the C source, then run (output redirected to a file, never piped into head):
-   python3 -I tools/session/asmgen.py 0xADDR SIZE [--module M] --reason "C attempts did not reproduce the original" > src/asm/asm___P___func_XXXXXXXX.cpp
+   python3 -I tools/session/asmgen.py 0xADDR SIZE [--module M] --reason "N C attempts did not reproduce the original" (write the real N; use "no C attempt: <why>" if none) > src/asm/asm___P___func_XXXXXXXX.cpp
    python3 tools/scripts/match_function.py src/asm/asm___P___func_XXXXXXXX.cpp 0xADDR SIZE [--module M] --side
    If EXACT/NORMALIZED, rerun with --record. Keep the `/* ASM FALLBACK */` header. asmgen checks data addresses byte-for-byte but not their symbol names; do not claim more. If asmgen also mismatches, delete the file and skip.
 
