@@ -10,7 +10,7 @@ Per function:
 1. View: python3 tools/scripts/show_asm.py 0xADDR
 2. Write src/gameplay/__P___func_XXXXXXXX.cpp (`#include "common.h"`; externs named func_/D_ by address; extern "C").
 3. Compare: python3 tools/scripts/match_function.py src/gameplay/__P___func_XXXXXXXX.cpp 0xADDR SIZE --side
-4. EXACT or NORMALIZED (symbols verified): rerun with --record instead of --side.
+4. EXACT or NORMALIZED (symbols verified): rerun with --record instead of --side. Never pipe a --record run into head/grep (a killed recorder writes no evidence); check that analysis/matches/0xADDR.json exists afterwards.
 5. Failed after 4 attempts or blocked: delete that source, skip.
 
 Only create src/gameplay/__P___* files and evidence written by --record. Never record a mismatch. Never edit other files. No commits.

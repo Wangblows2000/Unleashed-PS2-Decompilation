@@ -1,0 +1,24 @@
+#include "common.h"
+extern "C" u8 D_00814410[];
+extern "C" u8 D_00814420[];
+extern "C" u8 D_00814920[];
+extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
+extern "C" void func_00286430(void* p, int f);
+extern "C" void func_00217920(void*, void*);
+struct Bs { Bs(void* s, void* a) { func_002194A0(this, s, a, D_00814920, 1); } };
+class C_00850390 : public Bs { public: C_00850390(void* s, void* a) : Bs(s, a) {} virtual void v0(); char pad[0x4]; };
+class O;
+typedef void (O::*PM)();
+extern PM D_00767E60;
+class O { public: char pad[0x6B0]; char sub[8]; char pad2[0x7B8 - 0x6B8]; PM pm; };
+extern "C" void func_004EC180(O* o) {
+    char* s = o->sub;
+    func_00217920(s, D_00814410);
+    C_00850390 a(s, D_00814410);
+    func_00286430(&a, 0);
+    func_00217920(s, D_00814420);
+    C_00850390 b(s, D_00814420);
+    func_00286430(&b, 0);
+    o->pm = D_00767E60;
+    if (o->pm) (o->*(o->pm))();
+}
