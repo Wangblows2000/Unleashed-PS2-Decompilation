@@ -4,15 +4,15 @@
   "functions": 31476,
   "kind_compiler-boilerplate": 4648,
   "kind_engine": 1180,
-  "kind_gameplay": 6686,
+  "kind_gameplay": 6719,
   "kind_library-template": 1517,
   "kind_unknown": 5031,
-  "matched": 19062,
-  "matched_bytes": 2276064,
-  "matched_exact": 3558,
+  "matched": 19095,
+  "matched_bytes": 2284612,
+  "matched_exact": 3562,
   "matched_family": 14039,
-  "matched_hand": 5023,
-  "matched_normalized": 15504
+  "matched_hand": 5056,
+  "matched_normalized": 15533
  },
  "category:CRI": {
   "bytes": 382076,
@@ -30,15 +30,15 @@
   "functions": 24509,
   "kind_compiler-boilerplate": 4351,
   "kind_engine": 1178,
-  "kind_gameplay": 6669,
+  "kind_gameplay": 6702,
   "kind_library-template": 1517,
   "kind_unknown": 4762,
-  "matched": 18477,
-  "matched_bytes": 2221084,
-  "matched_exact": 3350,
+  "matched": 18510,
+  "matched_bytes": 2229632,
+  "matched_exact": 3354,
   "matched_family": 13555,
-  "matched_hand": 4922,
-  "matched_normalized": 15127
+  "matched_hand": 4955,
+  "matched_normalized": 15156
  },
  "category:HAVOK": {
   "bytes": 1127807,
@@ -106,15 +106,15 @@
   "matched_normalized": 1145
  },
  "kind:gameplay": {
-  "bytes": 1062816,
-  "functions": 6686,
-  "kind_gameplay": 6686,
-  "matched": 6686,
-  "matched_bytes": 1062816,
-  "matched_exact": 618,
+  "bytes": 1071364,
+  "functions": 6719,
+  "kind_gameplay": 6719,
+  "matched": 6719,
+  "matched_bytes": 1071364,
+  "matched_exact": 622,
   "matched_family": 2614,
-  "matched_hand": 4072,
-  "matched_normalized": 6068
+  "matched_hand": 4105,
+  "matched_normalized": 6097
  },
  "kind:library-template": {
   "bytes": 281404,
@@ -308,15 +308,15 @@
   "functions": 25043,
   "kind_compiler-boilerplate": 2786,
   "kind_engine": 888,
-  "kind_gameplay": 4713,
+  "kind_gameplay": 4746,
   "kind_library-template": 897,
   "kind_unknown": 4731,
-  "matched": 14015,
-  "matched_bytes": 1595540,
-  "matched_exact": 2690,
+  "matched": 14048,
+  "matched_bytes": 1604088,
+  "matched_exact": 2694,
   "matched_family": 9634,
-  "matched_hand": 4381,
-  "matched_normalized": 11325
+  "matched_hand": 4414,
+  "matched_normalized": 11354
  },
  "scope:excluded-library": {
   "bytes": 1718319,
@@ -337,15 +337,15 @@
   "functions": 24611,
   "kind_compiler-boilerplate": 4427,
   "kind_engine": 1178,
-  "kind_gameplay": 6685,
+  "kind_gameplay": 6718,
   "kind_library-template": 1517,
   "kind_unknown": 4766,
-  "matched": 18573,
-  "matched_bytes": 2228860,
-  "matched_exact": 3350,
+  "matched": 18606,
+  "matched_bytes": 2237408,
+  "matched_exact": 3354,
   "matched_family": 13635,
-  "matched_hand": 4938,
-  "matched_normalized": 15223
+  "matched_hand": 4971,
+  "matched_normalized": 15252
  },
  "scope:unclassified": {
   "bytes": 15084,
