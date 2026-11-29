@@ -20,5 +20,5 @@ for p in glob.glob('analysis/matches/*.json'):
     else: out.add(e['inputs']['source'])
 print('\n'.join(sorted(x for x in out if x and os.path.exists(x))))
 P
-python3 tools/scripts/build_inventory.py analysis/exports/functions_with_overlays.tsv | tail -2 | head -1
-python3 tools/scripts/classify.py >/dev/null; python3 tools/scripts/progress.py | grep -E "Verified|In-scope matched|Unmatched"
+python3 -I tools/session/refresh_inventory.py
+git checkout -q analysis/reports/classification.md 2>/dev/null; python3 tools/scripts/progress.py | grep -E "Verified|In-scope matched|Unmatched"

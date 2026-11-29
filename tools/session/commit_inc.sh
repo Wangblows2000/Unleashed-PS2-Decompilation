@@ -8,5 +8,5 @@ git add analysis/functions analysis/reports README.md docs config tools 2>/dev/n
 git commit -q -m "$1
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01CJyDhZcJNjvkFnSG9zMeS9" && git push -q origin main 2>&1 | grep -v "moved\|location\|^remote: *$\|Unleashed-PS2"
+Claude-Session: https://claude.ai/code/session_01C159bp8GSZR6EXk2bwXzgt" && git push -q origin main 2>&1 | grep -v "moved\|location\|^remote: *$\|Unleashed-PS2"
 git log --oneline -1
