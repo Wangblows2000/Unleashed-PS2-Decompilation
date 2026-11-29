@@ -353,3 +353,37 @@
   guard/pointer externs + `func_00539F80`.
 - Not functions (boundary fragments reading unset registers): 0x001F3100, 0x001F3180, 0x0048DA40, 0x000E4BEC,
   0x00113EA0.
+
+## 2026-11-29 — X27: Session 9, bulk singles to 77 % (Sonnet, then Opus)
+- Result: in-scope matched 16,809 -> 19,024 (68.30 % -> 77.30 %), +2,215 verified singles. 75 % (18,459) was
+  passed at commit be781457. Every new single was compiled and compared (match_function.py) before commit.
+- Workers s42-s160 used Sonnet; from s161 on, at the user's instruction, the default model (Opus 5.5, effort
+  high). Two usage-limit stops (04:40 and 11:59 UTC); stopped workers were resumed with SendMessage or their
+  unmatched addresses re-queued.
+- Measured yield per worker list (verified matches / targets):
+  - Sonnet, 97-160 bytes from 0x003BF000 (fresh): 16-35 of 40 (typically 25-31).
+  - Sonnet, 161-260 bytes: 8-27 of 30; poor in STL-heavy 0x0011-0x0016xxxx (10-12) and 0x002A-0x002Bxxxx (8),
+    good from 0x0036xxxx up (19-27).
+  - Sonnet, 261-400 bytes: 0-3 of 25 at 0x0010-0x0015xxxx, 0x0022-0x0027xxxx, 0x0034-0x0036xxxx (-O0 STL),
+    0x0043xxxx (-O0) and 0x0050C-0x0052Axxxx (keyframe search, VU0); 10-21 of 25 elsewhere above 0x00370000.
+  - Sonnet, 401-600 bytes: 0 of 20 at 0x0017-0x0019xxxx; 5-17 of 20 from 0x003A0000.
+  - Sonnet, 32-96-byte Haiku failures: 15-24 of 40.
+  - Opus (high), 32-96-byte Haiku failures: 28-36 of 40 (s161, s163, s165-s169); 401-600 bytes: 17-18 of 20
+    (s162, s164). Reported tokens per worker ~160-340k for both models.
+- Missing evidence: 18 sources that compared NORMALIZED had no evidence file. Cause: workers piped
+  `match_function.py --record` into `head`, which killed the recorder before it wrote the JSON. All were
+  re-run and recorded; the worker prompt now forbids piping --record.
+- Commit-time verification re-ran every single of the session (>4,000 compiles, >10 min). It now checks only
+  untracked or modified evidence (`verify_single.py`, `verify_fam.py`); committed evidence was verified at commit.
+- Runtime symbol `__ptmf_null` = 0x008A4618 (STRONG HYPOTHESIS): b210 loads the null pointer-to-member from it
+  for `pm = 0`; func_004ECEC0 loads the same three words there. `__ptmf_scall4` callers (func_0053A070, `$t9` =
+  PMF address) are written `(o->*f)(...)` (6 matched, s100).
+- Two VU0 leaf functions, 0x005184C0 and 0x00520C60, are matched as MW `asm` functions (whole-function inline
+  assembly; 0x00520C60 needs `#pragma schedule off`). They count as byte-verified matches.
+- Idioms confirmed by recorded matches (sources named in worker reports): `if ((p = alloc(n)) != 0)` gives
+  beqz+move delay slot where `p = alloc(n); if (p)` gives beql; `x > K` (not `x >= K+1`) gives `slt $at`;
+  local array initialisers are copied from .data and verified against the original bytes; function-local
+  singleton getters as inline `if(!P){if(!G){ctor; func_00539F80(obj,dtor,node); G=1;} P=obj;}`; switch case
+  order follows the jump-table block order; PMF constants {0,-1,func} are `&S::func_<ADDR>` member pointers.
+- Open: beqz+nop vs beql store placement (X24); bc1t+nop+b in keyframe binary search (0x0051B680 family); gp
+  byte lbu hoisted above `sd $ra` (0x003A3DE0, 0x00453DA0, 0x00455D10).

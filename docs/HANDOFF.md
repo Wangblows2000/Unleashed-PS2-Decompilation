@@ -93,11 +93,12 @@ Ghidra's parameter order is wrong for mixed int/float EABI signatures — derive
 $f12–$f19 are independent sequences; the source order of ints vs floats is not recoverable from codegen).
 Ghidra drops some stores it considers dead (e.g. inline temporary destructors) — always read the `.s`.
 
-## 11. Verified results (end of session 8)
-Verified matches 17,298 (EXACT 3,509, NORMALIZED 13,789). In-scope (GAME + STATIC_INIT) 24,611;
-**matched 16,809 (68.30 %)**, bytes 29.94 %. Every single and family instance re-verified at the last commit
-(singles 3,259/3,259, families 1,412 + 980 instances). Session history: s5 47.69 %, s6 58.36 %, s7 62.11 %,
-s8 68.30 %. Details: `analysis/reports/progress.md`; README headline. 75 % needs 18,459 (+1,650).
+## 11. Verified results (end of session 9)
+Verified matches 19,513 (EXACT 3,648, NORMALIZED 15,865). In-scope (GAME + STATIC_INIT) 24,611;
+**matched 19,024 (77.30 %)**, bytes 38.05 %. Every new single was compiled and compared before its commit
+(commit-time verification now covers only new or changed evidence; committed evidence was verified when it was
+committed). Session history: s5 47.69 %, s6 58.36 %, s7 62.11 %, s8 68.30 %, s9 77.30 %.
+Details: `analysis/reports/progress.md`; README headline. 85 % needs 20,920 (+1,896).
 
 ## 12. Compiler findings (`docs/COMPILER_FORENSICS.md`)
 - CONFIRMED: Metrowerks toolchain (`.comment`, MWo3).
@@ -148,7 +149,29 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
 
-## 17. Next tasks (ranked) — session 8 view
+## 17. Next tasks (ranked) — session 9 view
+**Model (user instruction, session 9):** all workers on the default model (Opus 5.5, effort high); no Sonnet or
+Haiku workers. Measured in session 9 (X27): Opus matched 28-36 of 40 on Haiku/Sonnet failures of 32-96 bytes
+(Sonnet 15-24 of 40 on the same lists) and 17-18 of 20 on 401-600-byte functions (Sonnet 5-12 of 20).
+**Procedure:** as session 8 (`tools/session/`): `build_pools.py LO HI`, `mks.sh PREFIX POOL CURSOR N "HH:MM UTC"`
+(5th arg = deadline), spawn `general-purpose` workers with effort high and the prompt "Read <prompt> and follow
+it exactly", commit with `commit_inc.sh "msg"` (verifies only untracked/modified evidence). Before stopping:
+TaskStop workers, test every untracked source without evidence (default flags, then -O0), record matches,
+delete the rest and any untracked MISMATCH evidence. Never pipe `--record` into head/grep (lost evidence, X27).
+**Remaining pools (session-9 end; rebuild before use, worker lists are in /home/claude/vtool/h/ if present):**
+1. 97-160 bytes: 368 unmatched (Sonnet failures). Opus lists s172-s176 covered entries 0-160 of that pool but
+   were stopped part-way; rebuild the pool (matched entries drop out) and start from entry 0.
+2. 161-260 bytes: 564 unmatched (Sonnet failures, untouched by Opus).
+3. 32-96 bytes: pool entries from 440 onward (about 20) plus whatever s171 left.
+4. 401-600 bytes from 0x00479160 excluding 0x00430000-0x00444000 and 0x00515000-0x0052A000: about 30 left
+   (list pJ entries 120-150); 401-600 below 0x003A0000 untried by Opus (Sonnet: 0/20 at 0x0017-0x0019).
+5. 261-400 bytes: low-yield ranges for Sonnet (0x00220000-0x00280000, 0x00340000-0x00370000 -O0 STL,
+   0x00430000-0x00444000 -O0, 0x0050C000-0x0052A000 keyframe/VU0) are untried by Opus; also 601-1000 bytes.
+**Known open shapes:** beqz+nop vs beql/bnel store placement (BLOCKED, X24); bc1t+nop+b keyframe binary search
+(0x0051B680 family); gp byte `lbu` hoisted above `sd $ra` in the prologue (0x003A3DE0, 0x00453DA0); `$t9`
+struct-by-value is `__ptmf_scall4` (solved); boundary fragments listed in §17a.
+
+## 17a. Next tasks (ranked) — session 8 view
 **Allocation (measured, X26):** sonnet first pass on explicit lists of 40 unmatched singles (97-160 bytes) or
 30 (161-260 bytes) gives ~25-35 / ~20 verified matches per worker at ~200-260k reported tokens (~7-10k per
 match), better than Haiku (~15-25k per match, 44 % first-pass yield on 32-96-byte functions). Use Haiku only for
@@ -171,7 +194,7 @@ non-tail call and 0x10 frame (0x00539ED0, 0x0053C240, 0x00845B90); PMF call + ze
 Still valid from session 7: ENM_DAY/ENM_NIGH singles (w17 list), boss overlays (X24), destructors generator,
 thunk+padding inventory rows.
 
-## 17a. Next tasks (ranked) — session 7 view
+## 17b. Next tasks (ranked) — session 7 view
 **Model allocation (Haiku-first, X25):** Haiku for small/straightforward singles, getters/setters, wrappers and
 template adaptations (trial: 4/5 matched, 1-2 attempts each); sonnet for functions Haiku skips or fails and for
 moderate control flow; default model only for compiler-behaviour problems and generators. Give Haiku bounded
@@ -200,7 +223,7 @@ instance + re-run every new single, drop failures, stage evidence + referenced s
 7. BLOCKED: beqz+nop vs beql / bnel store placement (X24) — skip such functions.
 8. Inventory: thunk+padding multi-range rows (~20) need per-range Ghidra data.
 
-## 17b. Previous next-task list (session 2, kept for reference)
+## 17c. Previous next-task list (session 2, kept for reference)
 1. **General destructor synthesiser** (~1,600 unmatched destructors, 30+ shapes): read each destructor
    (vptr stores per level, inline vs out-of-line bases, member-destructor calls with `a1=-1` at member offsets,
    delete path) and emit the class chain with padded members; verify with `match_family.py --members --separate`.
