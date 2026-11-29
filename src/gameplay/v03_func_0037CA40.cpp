@@ -1,0 +1,147 @@
+#include "common.h"
+class C_0084A2C0 {
+public:
+    f32 x, y, z;
+    C_0084A2C0() {}
+    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~C_0084A2C0() {}
+};
+typedef C_0084A2C0 C;
+struct Q { f32 x, y, z, w; };
+struct M { f32 m[16]; };
+struct R { char p0[0x30]; f32 f30; };
+struct S {
+    char p0[0x4D0];
+    char f4D0[0x10];
+    char p4E0[0x40];
+    C f520;
+    Q f530;
+    char p540[0x45C];
+    char f99C[0xC];
+    char f9A8[0x10];
+    char p9B8[0x1C];
+    f32 f9D4;
+    char p9D8[0x4];
+    s32 f9DC;
+    char p9E0[0x18];
+    s32 f9F8;
+    char p9FC[0x14];
+    s32 fA10, fA14, fA18, fA1C, fA20, fA24, fA28, fA2C, fA30, fA34, fA38, fA3C, fA40, fA44, fA48, fA4C;
+    char fA50[0x10];
+    char fA60[0x10];
+    char fA70[0x10];
+    char fA80[0x10];
+    char fA90[0x10];
+    f32 fAA0, fAA4, fAA8;
+    char pAAC[0x24];
+    char fAD0[0x10];
+    char fAE0[0x10];
+    s32 fAF0;
+    char pAF4[0x4];
+    f32 fAF8;
+    char pAFC[0x4];
+    s32 fB00, fB04;
+    f32 fB08;
+    u8 fB0C;
+    char pB0D[0x3];
+    s32 fB10, fB14;
+    char pB18[0x4];
+    s32 fB1C;
+    char pB20[0x4];
+    s32 fB24, fB28, fB2C;
+    char pB30[0xC8];
+    char fBF8[0x10];
+    char pC08[0x54];
+    s32 fC5C;
+    char pC60[0x120];
+    s32 fD80;
+    char pD84[0x4];
+    s32 fD88, fD8C;
+};
+extern "C" {
+R* func_002EDED0(void* s);
+void func_00278A30(void* s, f32 f);
+void func_00517E30(C* d, void* s);
+void func_00516E40(Q* d, void* s);
+void func_001FA130(void* m, C* p, Q* r, C* sc);
+void func_0041BBA0(void* p, s32 a, s32 b, s32 c);
+void func_00278B20(void* s, void* p);
+void func_00278B80(void* s, void* p);
+M func_001F8A30(const Q& q);
+C func_001DA790(const M& m, const C& v);
+C func_000DB420(C* d, const C& s);
+s32 func_0037E5C0(void* s, void* p);
+Q func_001F8AC0(const C& a, s32 v);
+void func_00278BB0(void* s, const Q& q);
+void func_00279180(void* s);
+void func_0037F010(void* s);
+s32 func_00680488();
+C func_0025BDC0(void* a, void* b);
+void func_0037F180(void* s, s32 n);
+extern char D_00880F30[];
+extern char D_00880F90[];
+extern char D_007C2DD0[];
+extern char D_007A7090[];
+void func_0037CA40(S* s) {
+    func_00278A30(s, func_002EDED0(s)->f30);
+    {
+        C pos;
+        func_00517E30(&pos, s->f99C);
+        Q rot;
+        C sc(s->f9D4, s->f9D4, s->f9D4);
+        func_00516E40(&rot, s->f9A8);
+        func_001FA130(s->f4D0, &pos, &rot, &sc);
+    }
+    if (s->f9F8 == 0) func_0041BBA0(s->fBF8, 4, s->f9DC, 0);
+    else func_0041BBA0(s->fBF8, 5, s->f9DC, 0);
+    func_00278B20(s, s->f99C);
+    func_00278B80(s, s->f9A8);
+    func_000DB420((C*)s->fA50, func_001DA790(func_001F8A30(s->f530), *(C*)D_00880F30));
+    s32 v = func_0037E5C0(s, s->fA50);
+    s->fA4C = v;
+    func_00278BB0(s, func_001F8AC0(*(C*)D_00880F90, v));
+    func_00279180(s);
+    func_0037F010(s);
+    s->fA10 = 0;
+    s->fA14 = 0;
+    s->fA18 = 0;
+    s->fA1C = 0;
+    s->fA20 = 0;
+    s->fA28 = 0;
+    s->fA2C = 0;
+    s->fA30 = 0;
+    s->fA24 = 0;
+    s->fA34 = 0;
+    s->fA38 = 0;
+    s->fA3C = 0;
+    s->fA40 = 0;
+    s->fA44 = 0;
+    s->fA48 = 0;
+    s->fB0C = 0;
+    func_000DB420((C*)s->fA60, *(C*)D_007C2DD0);
+    func_000DB420((C*)s->fA70, *(C*)D_007C2DD0);
+    func_000DB420((C*)s->fA80, *(C*)D_007C2DD0);
+    func_000DB420((C*)s->fAE0, s->f520);
+    func_000DB420((C*)s->fA90, *(C*)D_007A7090);
+    s->fAA0 = 0.0f;
+    s->fAA4 = 1.0f;
+    s->fAA8 = 0.0f;
+    s->fAF8 = 1.0f;
+    s->fB10 = 0;
+    s->fB14 = 0;
+    s->fB1C = s->f9DC;
+    s->fB28 = 0;
+    s->fB2C = 0;
+    s->fB24 = -1;
+    s->fB00 = 0;
+    s->fB08 = 2.0f + 8.0f * (4.656613e-10f * (f32)func_00680488());
+    s->fB04 = 0;
+    s->fAF0 = 0;
+    s->fD80 = 0;
+    s->fD88 = 0;
+    s->fD8C = 0;
+    s->fC5C = 0;
+    func_0025BDC0(s->fAD0, s->f99C);
+    func_0037F180(s, 0);
+}
+}
