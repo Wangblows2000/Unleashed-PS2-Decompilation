@@ -1,0 +1,73 @@
+{
+  "function": "0x00488930",
+  "module": "SLUS_218.46",
+  "size": 144,
+  "symbol": "func_00488930",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 32,
+  "words_total": 36,
+  "reasons": [],
+  "symbols": {
+    "func_004889E0": "0x004889E0"
+  },
+  "relocations": [
+    {
+      "offset": "0x2c",
+      "type": "R_MIPS_26",
+      "symbol": "func_004889E0"
+    },
+    {
+      "offset": "0x38",
+      "type": "R_MIPS_26",
+      "symbol": "func_004889E0"
+    },
+    {
+      "offset": "0x6c",
+      "type": "R_MIPS_26",
+      "symbol": "func_004889E0"
+    },
+    {
+      "offset": "0x78",
+      "type": "R_MIPS_26",
+      "symbol": "func_004889E0"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x2c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x38",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x6c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x78",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "96ddb1f4d1dce776f1865fc2b589b524d195348597a26ee137d41cf0a6c6837c",
+    "source": "src/gameplay/s45_func_00488930.cpp",
+    "source_sha256": "2a6f436dfcf9ac48509f3ebbfce1cf30fc73bb931ee71cfcb8059fe1d12f40c7",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "d0db0faeb491957a97228c4f94e428a42f0429bbcc2494518b3e94b2ce88c979",
+    "compiled_function_sha256": "22b6b05426f2a7d38a735f7ae010c31913752de06bf84f281dfaeae9b8a9c360"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-29"
+}

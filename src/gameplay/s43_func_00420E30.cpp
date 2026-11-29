@@ -1,0 +1,16 @@
+#include "common.h"
+extern "C" char D_007F8678[];
+extern "C" char D_007F8680[];
+extern "C" int func_001659E0(void* p);
+extern "C" void func_000DCD20(void* p, void* s);
+extern "C" void func_002194A0(void* d, int a, void* b, void* c, int n);
+extern "C" void func_00286430(void* p, int f);
+struct Bs { Bs(int a, void* b) { func_002194A0(this, a, b, D_007F8680, 1); } };
+class C_00850390 : public Bs { public: C_00850390(int a, void* b) : Bs(a, b) {} virtual void v0(); char pad[0x4]; };
+extern "C" void func_00420E30(char* self) {
+    if (func_001659E0(self + 0x44)) {
+        func_000DCD20(self + 0x44, D_007F8678);
+        C_00850390 a(*(int*)(self + 0x10), (*(unsigned*)(self + 0x14) & 1) ? *(void**)(self + 0x1C) : (void*)(self + 0x15));
+        func_00286430(&a, 0);
+    }
+}

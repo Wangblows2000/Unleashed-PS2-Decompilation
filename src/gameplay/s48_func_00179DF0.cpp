@@ -1,0 +1,39 @@
+#include "common.h"
+extern "C" char D_0084C1D0[];
+extern "C" char D_0084C200[];
+extern "C" char D_00877120[];
+extern "C" char D_0087FDC0[];
+extern "C" void* D_00872CD8;
+extern "C" s8 D_00872C48;
+extern "C" void func_0016A210(void*);
+extern "C" void* func_000D6BD0(unsigned int);
+void* operator new(unsigned int n) { return func_000D6BD0(n); }
+class CC_0017B520 { public: char pad[0x24]; CC_0017B520(void*, void*); };
+extern "C" void func_000E4C90(void*);
+extern "C" void func_000E4CE0();
+extern "C" void func_00539F80(void*, void (*)(), void*);
+extern "C" void* func_000E5540(void*, int);
+inline void* getS() {
+    if (!D_00872CD8) {
+        if (!D_00872C48) {
+            func_000E4C90(D_00877120);
+            func_00539F80(D_00877120, func_000E4CE0, D_0087FDC0);
+            D_00872C48 = 1;
+        }
+        D_00872CD8 = D_00877120;
+    }
+    return D_00872CD8;
+}
+extern "C" char* func_00179DF0(char* self) {
+    func_0016A210(self);
+    *(void**)(self + 0x1C) = D_0084C1D0;
+    *(void**)(self + 0x48) = D_0084C200;
+    *(s8*)(self + 0x370) = 0;
+    *(s32*)(self + 0x374) = 0;
+    *(s32*)(self + 0x378) = 0;
+    *(s32*)(self + 0x37C) = 0;
+    *(s32*)(self + 0x380) = 0;
+    *(s32*)(self + 0x384) = 0;
+    *(CC_0017B520**)(self + 0x384) = new CC_0017B520(func_000E5540(getS(), 0xF), self);
+    return self;
+}
