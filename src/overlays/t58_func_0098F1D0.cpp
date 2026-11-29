@@ -1,0 +1,109 @@
+#include "common.h"
+extern "C" void func_001F9760(void*, const void*);
+class C_0086BA78 {
+public:
+    f32 x, y, z;
+    C_0086BA78(const C_0086BA78& o) { func_001F9760(this, &o); }
+    virtual ~C_0086BA78() {}
+};
+extern "C" s32 func_002C5D30(s32, const void*, f32, s32, s32);
+extern "C" s32 func_002C5C30(s32, s32, s32, s32);
+struct G {
+    s32 a; s32 b; u8 c;
+    void Play(const C_0086BA78& pos);
+};
+inline void G::Play(const C_0086BA78& pos) {
+    G* g = this;
+    if (g != 0) {
+        if (g->c) func_002C5D30(g->a, &pos, 500.0f, 0, 0);
+        else func_002C5C30(g->b, 0, 0, 0);
+    }
+}
+struct Q { u8 b[0x40]; };
+struct O {
+    u8 p00[0x520]; C_0086BA78 u520; u8 p0[0xA48 - 0x530]; f32 uA48; u8 p1[0xC10 - 0xA4C]; s32 uC10; u8 p2[0x1104 - 0xC14]; s32 u1104;
+};
+extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
+extern "C" void func_002AF3C0(void* obj);
+extern "C" void func_002AF400(void* obj, s32 flags);
+extern "C" s32 func_002AF780(void* mgr, s32, void*, s32, s32);
+extern void* D_00873234;
+extern s8 D_008742D4;
+extern u8 D_0099FE70[];
+extern u8 D_009A0140[];
+static inline void* GetMgr() {
+    if (!D_00873234) {
+        if (!D_008742D4) {
+            func_002AF3C0(D_0099FE70);
+            __register_global_object(D_0099FE70, (void*)func_002AF400, D_009A0140);
+            D_008742D4 = 1;
+        }
+        D_00873234 = D_0099FE70;
+    }
+    return D_00873234;
+}
+extern "C" Q D_007C2DE0;
+extern "C" C_0086BA78 D_007C2DD0;
+extern G D_0099ECC0[];
+extern G D_0099ED38[];
+extern G D_0099ECA8[];
+extern G D_0099ECF0[];
+extern G D_0099EC60[];
+extern G D_0099EBDC[];
+extern G D_0099EC24[];
+extern G D_0099ED44[];
+extern void* D_00872F48;
+extern "C" void func_001FA490(Q*, const Q*);
+extern "C" void func_001FA090(Q*, f32, f32, f32);
+extern "C" void func_009875B0(O*, s32, Q*);
+extern "C" C_0086BA78 func_001F9D00(const Q&);
+extern "C" void* func_001ED970(void*);
+extern "C" void func_003CA780(void*, f32);
+extern "C" void func_0098F1D0(O* s, f32 t) {
+    Q m;
+    func_001FA490(&m, &D_007C2DE0);
+    switch (s->u1104) {
+    case 0:
+        if (t >= 0.0f) {
+            D_0099ECC0->Play(C_0086BA78(D_007C2DD0));
+            s->u1104++;
+        }
+        break;
+    case 1:
+        if (t >= 36.0f) {
+            D_0099ED38->Play(C_0086BA78(D_007C2DD0));
+            s->u1104++;
+        }
+        break;
+    case 2:
+        if (t >= 41.0f) {
+            D_0099ECA8->Play(C_0086BA78(D_007C2DD0));
+            s->u1104++;
+        }
+        break;
+    case 3:
+        if (t >= 53.0f) {
+            func_009875B0(s, 0xD, &m);
+            func_001FA090(&m, 2.0f, 2.0f, 2.0f);
+            func_002AF780(GetMgr(), 3, &m, 0, 1);
+            C_0086BA78 pos = func_001F9D00(m);
+            D_0099ECF0->Play(C_0086BA78(D_007C2DD0));
+            D_0099EC60->Play(pos);
+            D_0099EBDC->Play(pos);
+            D_0099EC24->Play(s->u520);
+            f32 v = s->uA48 - 20.0f;
+            if (v <= 140.0f) s->uC10 = 1;
+            if (v <= 80.0f) s->uC10 = 2;
+            s->uA48 = v;
+            func_003CA780(func_001ED970(D_00872F48), s->uA48 / 200.0f);
+            s->u1104++;
+        }
+        break;
+    case 4:
+        if (t >= 90.0f) {
+            D_0099ED44->Play(C_0086BA78(D_007C2DD0));
+            s->u1104++;
+        }
+        break;
+    }
+}

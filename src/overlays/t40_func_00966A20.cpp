@@ -1,0 +1,39 @@
+#include "common.h"
+extern "C" {
+extern char D_00981AD8[];
+extern char D_00981AE8[];
+extern char D_00981AF8[];
+extern char D_00981B10[];
+extern char D_00981B20[];
+extern char D_00981B30[];
+extern char D_00981B40[];
+extern char D_00981B50[];
+extern char D_00981B60[];
+extern char D_00981B70[];
+extern char D_00981B80[];
+extern char D_00981B90[];
+extern char D_00981B98[];
+extern char D_00981BB0[];
+f32 func_002A3640(void* self, void* src, const char* name, f32 def);
+}
+struct P_00966A20 {
+    u8 pad0[0xC];
+    f32 f0C, f10, f14, f18, f1C, f20, f24, f28, f2C, f30, f34, f38, f3C, f40;
+};
+extern "C" void func_00966A20(P_00966A20* p, void* src) {
+    p->f0C = func_002A3640(p, src, D_00981AD8, 8.0f);
+    p->f10 = func_002A3640(p, src, D_00981AE8, 6.0f);
+    p->f14 = (f32)(s32)(182.04443359375f * func_002A3640(p, src, D_00981AF8, 10.0f));
+    p->f18 = (f32)(s32)(182.04443359375f * func_002A3640(p, src, D_00981B10, 5.0f));
+    p->f1C = -func_002A3640(p, src, D_00981B20, 7.0f);
+    if (p->f1C > 0.0f) p->f1C = p->f1C * -1.0f;
+    p->f20 = func_002A3640(p, src, D_00981B30, 2.0f);
+    p->f24 = func_002A3640(p, src, D_00981B40, 1.0f);
+    p->f28 = func_002A3640(p, src, D_00981B50, 15.0f);
+    p->f2C = func_002A3640(p, src, D_00981B60, 3.0f);
+    p->f30 = func_002A3640(p, src, D_00981B70, 5.0f);
+    p->f34 = func_002A3640(p, src, D_00981B80, 70.0f);
+    p->f38 = func_002A3640(p, src, D_00981B90, 10.0f);
+    p->f3C = func_002A3640(p, src, D_00981B98, 4.0f);
+    p->f40 = func_002A3640(p, src, D_00981BB0, 2.0f);
+}

@@ -1,0 +1,79 @@
+#include "common.h"
+extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
+extern "C" void func_00109CD0(void* obj);
+extern "C" void func_00109D60(void* obj, s32 flags);
+extern "C" void func_00109ED0(void* mgr, void* p);
+extern "C" void func_000E4C90(void* obj);
+extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" s32 func_000E5540(void* mgr, s32 a);
+extern void* D_00872D88;
+extern s8 D_00873F8C;
+extern u8 D_00948130[];
+extern u8 D_00948590[];
+extern void* D_00872CD8;
+extern s8 D_00873FAC;
+extern u8 D_009484D0[];
+extern u8 D_00948580[];
+static inline void* T24Mgr3() {
+    if (!D_00872D88) {
+        if (!D_00873F8C) {
+            func_00109CD0(D_00948130);
+            __register_global_object(D_00948130, (void*)func_00109D60, D_00948590);
+            D_00873F8C = 1;
+        }
+        D_00872D88 = D_00948130;
+    }
+    return D_00872D88;
+}
+static inline void* T24Mgr4() {
+    if (!D_00872CD8) {
+        if (!D_00873FAC) {
+            func_000E4C90(D_009484D0);
+            __register_global_object(D_009484D0, (void*)func_000E4CE0, D_00948580);
+            D_00873FAC = 1;
+        }
+        D_00872CD8 = D_009484D0;
+    }
+    return D_00872CD8;
+}
+extern "C" void func_001FA490(void* d, const void* s);
+extern "C" void func_001FA090(void* m, f32 x, f32 y, f32 z);
+extern "C" u8 D_0093BA78[];
+struct CC_000D2930 { char b[0x2C]; CC_000D2930(); };
+extern "C" void func_000D2990(CC_000D2930* p, void* owner, s32 a, void* b, s32 c);
+class UnkX_008DBE60 {
+public:
+    char pad[0x1C];
+    virtual ~UnkX_008DBE60();
+    virtual void a1(); virtual void a2(); virtual void a3(); virtual void a4();
+    virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9();
+};
+class UnkB2_008DBE60 { public: char pad[0x28]; virtual void w0(); };
+class CC_0023ABD0 : public UnkX_008DBE60, public UnkB2_008DBE60 {
+public:
+    CC_0023ABD0(s32 a);
+};
+extern "C" s32 func_0010BB70(UnkB2_008DBE60* p);
+class C_00862770 : public CC_0023ABD0 {
+public:
+    char p0[0x50 - 0x4C];
+    u8 u50;
+    char p1[0x60 - 0x51];
+    u8 u60[0x40];
+    f32 ua0;
+    s32 ua4;
+    CC_000D2930 ma8;
+    f32 ud4;
+    f32 ud8;
+    s32 udc;
+    C_00862770(void* m, s32* out, f32 a, f32 b);
+    virtual ~C_00862770();
+};
+C_00862770::C_00862770(void* m, s32* out, f32 a, f32 b)
+    : CC_0023ABD0(func_000E5540(T24Mgr4(), 7)), u50(0), ua0(-1.0f), ua4(-1), ud4(a), ud8(b), udc(0) {
+    func_00109ED0(T24Mgr3(), (UnkB2_008DBE60*)this);
+    *out = func_0010BB70(&(UnkB2_008DBE60&)*this);
+    func_001FA490(u60, m);
+    func_001FA090(u60, 3.0f, 3.0f, 3.0f);
+    func_000D2990(&ma8, this, 2, D_0093BA78, 0x10003E8);
+}

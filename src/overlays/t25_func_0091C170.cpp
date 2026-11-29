@@ -1,0 +1,80 @@
+#include "common.h"
+struct C_008621F8 {
+    f32 x, y, z;
+    C_008621F8() {}
+    C_008621F8(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~C_008621F8() {}
+};
+struct Cnt {
+    long use_count_;
+    long weak_count_;
+    virtual ~Cnt();
+    virtual void dispose();
+    virtual void destroy();
+    void release() {
+        if (--use_count_ == 0) {
+            dispose();
+            if (--weak_count_ == 0) destroy();
+        }
+    }
+};
+struct SC {
+    Cnt* pi_;
+    SC(const SC& r) : pi_(r.pi_) { if (pi_ != 0) add(); }
+    void add() { ++pi_->use_count_; }
+    ~SC() { if (pi_ != 0) pi_->release(); }
+};
+struct SP {
+    void* px;
+    SC pn;
+};
+struct G { u8 p0[0xC]; void* uC; };
+struct Idx { s32 v; };
+extern "C" G* D_0077F760[];
+extern "C" u8 D_0093CC60[];
+extern "C" u8 D_00944840[];
+extern "C" Idx D_008731DC;
+extern "C" void* D_008731BC;
+extern "C" void func_0067D008(void* f, const void* s);
+extern "C" void func_0067B560();
+struct CC_008D38C0;
+extern "C" void func_008D3890(CC_008D38C0* b);
+extern "C" void func_008D24C0(CC_008D38C0* b, Idx n, s32 v);
+struct CC_008D38C0 {
+    u64 w[2];
+    CC_008D38C0();
+    void set(const Idx& n) {
+        if ((unsigned long)n.v >= 0x80) {
+            func_0067D008(D_0077F760[0]->uC, D_0093CC60);
+            func_0067B560();
+        }
+        func_008D24C0(this, n, 1);
+    }
+} __attribute__((aligned(16)));
+static inline CC_008D38C0 make(Idx k) {
+    Idx a[1];
+    a[0] = k;
+    CC_008D38C0 t;
+    func_008D3890(&t);
+    for (u32 i = 0; i < 1; i++) t.set(a[i]);
+    return t;
+}
+struct S { u8 p0[4]; u16 u4; u8 p6[0x20 - 6]; u8 u20[0x30]; u8 u50[0x10]; };
+struct X { s32 v; };
+extern "C" C_008621F8 func_001F9D00(void* p);
+extern "C" u32 func_002A61B0(void* a, const CC_008D38C0& b);
+extern "C" SP func_008D2D60(const u32& m, const C_008621F8& a, const C_008621F8& b);
+extern "C" void func_0010BBF0(void* a, void* b, s32 c, s32 d, SP e);
+extern "C" s32 func_0091C170(S* s, X* a) {
+    if (s->u4 & 1) return 0;
+    C_008621F8 p = func_001F9D00(s->u50);
+    C_008621F8 z(0.0f, 0.0f, 0.0f);
+    u32 mask;
+    Idx k = D_008731DC;
+    CC_008D38C0 m;
+    m = make(k);
+    mask = func_002A61B0(D_008731BC, m);
+    SP q = func_008D2D60(mask, p, z);
+    func_0010BBF0(s->u20, D_00944840, 0x61, a->v, q);
+    return 1;
+}

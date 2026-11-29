@@ -1,0 +1,87 @@
+{
+  "function": "0x002D5760",
+  "module": "SLUS_218.46",
+  "size": 128,
+  "symbol": "func_002D5760",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 27,
+  "words_total": 32,
+  "reasons": [],
+  "symbols": {
+    "D_008716F4": "0x008716F4",
+    "func_001EF2E0": "0x001EF2E0",
+    "func_002D57E0": "0x002D57E0",
+    "func_002D59A0": "0x002D59A0",
+    "func_002D6230": "0x002D6230"
+  },
+  "relocations": [
+    {
+      "offset": "0x20",
+      "type": "R_MIPS_26",
+      "symbol": "func_002D6230"
+    },
+    {
+      "offset": "0x2c",
+      "type": "R_MIPS_GPREL16",
+      "symbol": "D_008716F4"
+    },
+    {
+      "offset": "0x4c",
+      "type": "R_MIPS_26",
+      "symbol": "func_001EF2E0"
+    },
+    {
+      "offset": "0x58",
+      "type": "R_MIPS_26",
+      "symbol": "func_002D57E0"
+    },
+    {
+      "offset": "0x64",
+      "type": "R_MIPS_26",
+      "symbol": "func_002D59A0"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x20",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x2c",
+      "reloc": "R_MIPS_GPREL16",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x4c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x58",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x64",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "fc66f4e1797543546313258a7c4473ea91171ba7bed6eab05f24cb6aa2628c1a",
+    "source": "src/gameplay/t45_func_002D5760.cpp",
+    "source_sha256": "ab50bf59f39eb0e9cc79a1b9ca6abb255858074b8d578902cc7209faf0915c2d",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "2f3748e35d94224cfdc85ef67272ce62ced0a1f56a3185cf01b0e179810fc4ae",
+    "compiled_function_sha256": "24f16f6c4752d90f79ce39e04a3d13211f707eb6a6264b93caad2d7f503347b9"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-29"
+}

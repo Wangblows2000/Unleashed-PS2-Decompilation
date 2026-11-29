@@ -1,0 +1,66 @@
+#include "common.h"
+class C_008621F8 {
+public:
+    f32 x, y, z;
+    virtual ~C_008621F8() {}
+};
+struct CD_000D2850 { char b[0x2C]; ~CD_000D2850(); };
+class UnkRef0_008DA570 { public: virtual ~UnkRef0_008DA570(); };
+class UnkRef_008DA570 : public UnkRef0_008DA570 { public: u16 u4; s16 u6; };
+class UnkM_008DA570 { public: virtual void a0(); virtual void a1(); };
+struct UnkQB_008DA570 { u8 pad[0x10]; C_008621F8 a; };
+struct UnkQ_008DA570 : public UnkQB_008DA570 { u8 pad20[0x60 - 0x20]; C_008621F8 b, c; };
+extern "C" void func_008D4320(void* p);
+struct T24G { s8 f; s32 n; };
+extern T24G D_00873FA4;
+extern "C" u8 D_00948480[];
+class UnkX_008DA570 {
+public:
+    char pad[0x1C];
+    virtual ~UnkX_008DA570();
+    virtual void a1(); virtual void a2(); virtual void a3(); virtual void a4();
+    virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9();
+};
+class UnkB2_008DA570 { public: char pad[0x28]; virtual void w0(); };
+class CD_00378480 : public UnkX_008DA570, public UnkB2_008DA570 {
+public:
+    virtual ~CD_00378480();
+};
+class C_008624E0 : public CD_00378480 {
+public:
+    char p0[0x370 - 0x4C];
+    UnkM_008DA570 m370;
+    char p1[0xE70 - 0x374];
+    u8 ue70;
+    char p1b[0xE80 - 0xE71];
+    UnkQ_008DA570 me80;
+    char p2[0xF20 - 0xF00];
+    CD_000D2850 mf20;
+    UnkRef_008DA570* pf4c;
+    C_008621F8 mf50;
+    C_008621F8 mf60;
+    void Unreg() {
+        if (ue70) {
+            if (D_00873FA4.n > 0) {
+                if (--D_00873FA4.n == 0) {
+                    func_008D4320(D_00948480);
+                    D_00873FA4.f = 0;
+                }
+                ue70 = 0;
+            }
+        }
+    }
+    virtual ~C_008624E0();
+};
+C_008624E0::~C_008624E0() {
+    UnkRef_008DA570* r = pf4c;
+    if (r) {
+        if (r->u4) {
+            if (--r->u6 == 0) delete r;
+        }
+        pf4c = 0;
+    }
+    UnkM_008DA570* m = &m370;
+    m->a1();
+    Unreg();
+}

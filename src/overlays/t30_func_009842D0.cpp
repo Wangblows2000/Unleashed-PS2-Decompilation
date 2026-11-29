@@ -1,0 +1,68 @@
+#include "common.h"
+struct U { u8 p0[4]; s16 h4; };
+struct Q { u8 b[16]; };
+struct V4 { f32 x, y, z, w; };
+struct S { u8 p0[0x594]; void* u594; u8 p1[0xDC0 - 0x598]; u8 uDC0[0x90]; u8 uE50[0x90]; u8 uEE0[0x90]; u8 uF70[0x100]; u8 u1070[0x90]; };
+extern "C" void* D_00872F58;
+extern "C" void* func_00552A30(void*, s32, s32);
+extern "C" void* func_00595780(void*, V4*, V4*, f32);
+extern "C" void* func_0059DE20(void*, f32);
+extern "C" void* func_001FE690(Q*);
+extern "C" void* func_001FE960(Q*, s32);
+extern "C" void* func_001FEE70(void*, void*);
+extern "C" void func_002F7090(void*, void*, void*, void*);
+extern "C" void func_002F70D0(void*, void*, void*, void*);
+extern "C" void func_002F7280(void*, void*, const char*);
+extern "C" u8 D_0099E240[];
+extern "C" u8 D_0099E250[];
+extern "C" u8 D_0099E270[];
+extern "C" u8 D_0099E290[];
+extern "C" u8 D_0099E2B0[];
+extern "C" const char* D_0099DAE0[];
+extern "C" const char* D_0099DAF8[];
+extern "C" const char* D_0099DB10[];
+extern "C" const char* const D_0099DAB0[];
+static inline void* alloc(s32 n) {
+    U* u = (U*)func_00552A30(D_00872F58, n, 0x26);
+    u->h4 = n;
+    return u;
+}
+extern "C" void func_009842D0(S* s) {
+    V4 a;
+    V4 b;
+    Q qa;
+    Q qb;
+    void* u;
+    void* r;
+    a.x = -0.625f; a.y = -0.5f; a.z = 0.0f; a.w = 0.0f;
+    b.x = 0.625f; b.y = -0.5f; b.z = 0.0f; b.w = 0.0f;
+    void* x = func_001FE690(&qa);
+    void* n = func_001FEE70(x, func_001FE960(&qb, 0x10));
+    u = alloc(0x40);
+    r = u;
+    if (u) r = func_00595780(u, &a, &b, 2.0f);
+    func_002F7090(s->uDC0, D_0099E240, r, n);
+    func_002F7280(s->uDC0, s->u594, D_0099DAE0[0]);
+    a.x = -0.625f; a.y = -0.5f; a.z = 0.0f; a.w = 0.0f;
+    b.x = 3.125f; b.y = -0.5f; b.z = 0.0f; b.w = 0.0f;
+    u = alloc(0x40);
+    r = u;
+    if (u) r = func_00595780(u, &a, &b, 3.25f);
+    func_002F7090(s->uE50, D_0099E250, r, n);
+    func_002F7280(s->uE50, s->u594, D_0099DAF8[0]);
+    u = alloc(0x20);
+    r = u;
+    if (u) r = func_0059DE20(u, 3.75f);
+    func_002F70D0(s->uEE0, D_0099E270, r, n);
+    func_002F7280(s->uEE0, s->u594, D_0099DB10[0]);
+    u = alloc(0x20);
+    r = u;
+    if (u) r = func_0059DE20(u, 2.5f);
+    func_002F70D0(s->uF70, D_0099E290, r, n);
+    func_002F7280(s->uF70, s->u594, D_0099DAB0[0]);
+    u = alloc(0x20);
+    r = u;
+    if (u) r = func_0059DE20(u, 6.25f);
+    func_002F70D0(s->u1070, D_0099E2B0, r, n);
+    func_002F7280(s->u1070, s->u594, D_0099DAB0[0]);
+}
