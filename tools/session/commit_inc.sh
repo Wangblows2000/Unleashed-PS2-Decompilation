@@ -5,6 +5,7 @@ cd /home/claude/unleashed-ps2-decompilation
 python3 /home/claude/vtool/readme_update.py
 xargs git add < /home/claude/vtool/stage.txt
 git add analysis/functions analysis/reports README.md docs config tools 2>/dev/null
+git add -u src 2>/dev/null
 git commit -q -m "$1
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
