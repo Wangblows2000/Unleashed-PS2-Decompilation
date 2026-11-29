@@ -1,0 +1,65 @@
+#include "common.h"
+struct TEX0 {
+    u64 TBP0 : 14;
+    u64 TBW : 6;
+    u64 PSM : 6;
+    u64 TW : 4;
+    u64 TH : 4;
+    u64 TCC : 1;
+    u64 TFX : 2;
+    u64 CBP : 14;
+    u64 CPSM : 4;
+    u64 CSM : 1;
+    u64 CSA : 5;
+    u64 CLD : 3;
+};
+struct S {
+    char p0[8];
+    u16 h08, h0A, h0C, h0E;
+    char p10[8];
+    TEX0 tex18;
+    char p20[0x10];
+    s32 w30, w34, w38;
+    char p3C[4];
+    s32 w40, w44;
+    u16 h48, h4A;
+    s32 w4C;
+    char f50[0x38];
+    TEX0 tex88;
+    char f90[4];
+    u16 h94, h96;
+    s32 w98, w9C;
+};
+extern "C" s32 func_005017B0();
+extern "C" s32 func_005017A0();
+extern "C" s32 func_005017C0();
+extern "C" void func_005345B0(S*, s32, s32, s32, s32, s32);
+extern "C" void func_00539240(void*, s32, s32, s32, s32, s32, s32);
+extern "C" void func_00505E30(S*, void*);
+extern "C" void func_00505BC0(S* s) {
+    s->h0C = func_005017B0();
+    s->h0E = func_005017A0();
+    s->h08 = ((u16)func_005017C0() == 0 ? 9 : 8) | 0x6000;
+    s->h0A = 0;
+    s->w30 = 0;
+    s->w34 = 0;
+    s->w38 = 0;
+    s->w40 = 0;
+    s->w44 = 0;
+    s->h48 = 1;
+    s->h4A = 1;
+    s->w4C = 0x200;
+    func_005345B0(s, 0, 0, (u16)func_005017C0(), 1, 1);
+    TEX0 t = s->tex18;
+    func_00539240(s->f50, t.TW, t.TH, t.PSM, t.TBP0 << 8, s->h0C, s->h0E);
+    s->tex88.CBP = s->tex18.CBP;
+    s->tex88.CPSM = s->tex18.CPSM;
+    s->tex88.CSM = s->tex18.CSM;
+    s->tex88.CSA = s->tex18.CSA;
+    s->tex88.CLD = s->tex18.CLD;
+    s->h94 = (u32)(u16)func_005017B0() >> 1;
+    s->h96 = (u32)(u16)func_005017A0() >> 1;
+    s->w9C = 10;
+    s->w98 = 10;
+    func_00505E30(s, s->f90);
+}

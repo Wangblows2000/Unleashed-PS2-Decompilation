@@ -1,0 +1,84 @@
+{
+  "function": "0x00502D90",
+  "module": "SLUS_218.46",
+  "size": 620,
+  "symbol": "func_00502D90",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 150,
+  "words_total": 155,
+  "reasons": [],
+  "symbols": {
+    "func_000D6700": "0x000D6700",
+    "func_0066EB90": "0x0066EB90"
+  },
+  "relocations": [
+    {
+      "offset": "0xac",
+      "type": "R_MIPS_26",
+      "symbol": "func_0066EB90"
+    },
+    {
+      "offset": "0x14c",
+      "type": "R_MIPS_26",
+      "symbol": "func_0066EB90"
+    },
+    {
+      "offset": "0x1a8",
+      "type": "R_MIPS_26",
+      "symbol": "func_0066EB90"
+    },
+    {
+      "offset": "0x1c8",
+      "type": "R_MIPS_26",
+      "symbol": "func_000D6700"
+    },
+    {
+      "offset": "0x24c",
+      "type": "R_MIPS_26",
+      "symbol": "func_0066EB90"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0xac",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x14c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1a8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1c8",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x24c",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "8801d56e9eeb252aac31b81755de61cb30d5f1b876836d136168e96d2b2f1d42",
+    "source": "src/gameplay/t120_func_00502D90.cpp",
+    "source_sha256": "db726062cd0eac270f7c4a15c7f811489c96f503af369b0b0ae9000dd0ac810d",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "a543b6d7887ddc7f392a36786c35440b27dd76750601f8ba1bd5c9e3dfb3e178",
+    "compiled_function_sha256": "57dcf9770c7d42739236e5d76a90e856d229f8a50812055828ecfe5ef60d19da"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-29"
+}

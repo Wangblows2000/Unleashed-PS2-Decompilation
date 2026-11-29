@@ -1,0 +1,82 @@
+#include "common.h"
+extern "C" {
+void func_000E4C90(void* p);
+void func_000E4CE0();
+void func_00539F80(void* p, void* a, void* b);
+void* func_000E5540(void* p, int n);
+void* func_00552A30(void* pool, unsigned int n, int tag);
+void func_00413A20(void* p);
+void func_00413AD0(void* p);
+void func_00413B60(void* p);
+}
+void* operator new(unsigned int n);
+extern u8 D_00877120[]; extern u8 D_00892140[];
+extern void* D_00872CD8; extern s8 D_00872C48;
+extern void* D_00872F58;
+static inline void* get1() {
+    if (!D_00872CD8) {
+        if (!D_00872C48) {
+            func_000E4C90(D_00877120);
+            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00892140);
+            D_00872C48 = 1;
+        }
+        D_00872CD8 = D_00877120;
+    }
+    return D_00872CD8;
+}
+class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+extern "C" C_0084A2C0 func_001F9D00(void* p);
+extern "C" void func_001F80F0(void* p, const C_0084A2C0& v);
+class CC_0059DE20 {
+public:
+    char pad[0x20];
+    CC_0059DE20(f32 f);
+    static void* operator new(unsigned int n) {
+        void* m = func_00552A30(D_00872F58, n, 0x26);
+        *(u16*)((char*)m + 4) = n;
+        return m;
+    }
+};
+class CC_000E4520 { public: char pad0[4]; u16 f4; char pad[0x16]; virtual void v0(); CC_000E4520(void* r); };
+class C_008581A0 : public CC_000E4520 {
+public:
+    CC_0059DE20* f20;
+    virtual void v0();
+    C_008581A0() : CC_000E4520(func_000E5540(get1(), 3)), f20(0) { f20 = new CC_0059DE20(0.5f); }
+};
+extern C_008581A0* D_00873610;
+extern s32 D_00873614;
+struct S60 { s32 w[12]; f32 f30; f32 f34; s32 w38; };
+class B1 { public: char pad[0x1C]; virtual void u0(); virtual void k1(); virtual void k2(); virtual void k3(); virtual void k4(); virtual void k5(); virtual void k6(); virtual void k7(); virtual void k8(); virtual void k9(); };
+class B2 { public: char pad[0x28]; virtual void w0(); virtual void w1(); virtual void w2(); virtual void w3(); virtual void w4(); virtual void w5(); virtual void w6(); };
+class CC_00108940 : public B1, public B2 { public: char f4C[0x124]; CC_00108940(const S60* p, void* r); };
+extern "C" void func_00539740(void* p, void* c, void* d, int n, int k);
+extern "C" void func_003D7AB0();
+extern "C" void func_003D7AE0();
+extern "C" void func_000DA100();
+extern "C" void func_000DA130();
+class C_008580D0 : public CC_00108940 {
+public:
+    u8 f170;
+    S60 m174;
+    char m1B0[0x40];
+    char m1F0[0x30];
+    u8 f220;
+    u8 f221;
+    f32 f224;
+    s32 f228;
+    s32 f22C;
+    s32 f230;
+    s32 f234;
+    virtual void u0();
+    C_008580D0(const S60* p);
+};
+C_008580D0::C_008580D0(const S60* p) : CC_00108940(p, func_000E5540(get1(), 8)), f170(0), m174(*p) {
+    func_00539740(m1B0, (void*)func_003D7AB0, (void*)func_003D7AE0, 0x20, 2);
+    func_00539740(m1F0, (void*)func_000DA100, (void*)func_000DA130, 0x18, 2);
+    f220 = 0; f221 = 0; f224 = 0.0f; f22C = 0; f230 = -1; f234 = -1;
+    if (m174.f30 <= 0.0f) m174.f30 = 50.0f;
+    if (m174.f34 <= 0.0f) m174.f34 = 5.0f;
+    if (!D_00873610) D_00873610 = new C_008581A0;
+    D_00873614++;
+}

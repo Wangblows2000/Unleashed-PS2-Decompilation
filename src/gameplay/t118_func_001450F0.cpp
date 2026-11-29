@@ -1,0 +1,67 @@
+#include "common.h"
+extern "C" {
+void func_000D6BF0(void* p);
+void func_00149EA0(void* a, void* b);
+void func_0013EB70(void* p, u32 n);
+}
+struct R { virtual void v0(); virtual void v1(); s32 cnt; };
+struct E8 {
+    u32 flags;
+    R* r;
+    ~E8() {
+        if (flags & 0x08000000) {
+            if (--r->cnt == 0) r->v1();
+        }
+    }
+};
+struct Vec8 {
+    E8* p;
+    u32 size;
+    u32 cap;
+    ~Vec8() {
+        if (cap) {
+            for (u32 i = 0; i < size; i++) p[i].~E8();
+            func_0013EB70(p, cap << 3);
+        }
+    }
+};
+struct Vec16 {
+    void* p;
+    u32 x;
+    u32 n;
+    ~Vec16() {
+        if (n) func_0013EB70(p, n << 4);
+    }
+};
+struct Q { char pad[0xC]; u32 fC; u32 f10; };
+class Root { public: virtual void r0(); };
+class C_0084B1E0 : public Root {
+public:
+    u32 f4;
+    Q* f8;
+    virtual ~C_0084B1E0() {
+        if (f8) {
+            f8->fC = 0x01000001;
+            f8->f10 = 0;
+        }
+    }
+};
+class C_0084B0A0 : public C_0084B1E0 {
+public:
+    char fC[8];
+    char* f14;
+    virtual ~C_0084B0A0() {}
+};
+class C_0084B170 : public C_0084B0A0 {
+public:
+    E8 m18;
+    Vec8 m20;
+    Vec8 m2C;
+    char f38[0x34];
+    Vec16 m6C;
+    virtual ~C_0084B170();
+    static void operator delete(void* p) { func_000D6BF0(p); }
+};
+C_0084B170::~C_0084B170() {
+    if (!(f4 & 0x80000000)) func_00149EA0(f14 + 0x3C, this);
+}

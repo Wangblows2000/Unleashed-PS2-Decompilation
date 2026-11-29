@@ -1,0 +1,40 @@
+#include "common.h"
+extern "C" void func_0054CF00(void* src, f32 (*m)[4]);
+extern "C" f32* func_001F1A80(void* p, int r, int c);
+extern "C" void func_001F1850(void* dst, void* src) {
+    f32 m[4][4];
+    f32 t01, t02, t03, t10, t11, t12, t13, t20, t21, t22, t23, t30, t31, t32, t33, t00;
+    func_0054CF00(src, m);
+    t33 = m[3][3];
+    t32 = m[2][3];
+    t31 = m[1][3];
+    t30 = m[0][3];
+    t23 = m[3][2];
+    t22 = m[2][2];
+    t21 = m[1][2];
+    t20 = m[0][2];
+    t13 = m[3][1];
+    t12 = m[2][1];
+    t11 = m[1][1];
+    t10 = m[0][1];
+    t03 = m[3][0];
+    t02 = m[2][0];
+    t01 = m[1][0];
+    t00 = m[0][0];
+    *func_001F1A80(dst, 0, 0) = t00;
+    *func_001F1A80(dst, 0, 1) = t01;
+    *func_001F1A80(dst, 0, 2) = t02;
+    *func_001F1A80(dst, 0, 3) = t03;
+    *func_001F1A80(dst, 1, 0) = t10;
+    *func_001F1A80(dst, 1, 1) = t11;
+    *func_001F1A80(dst, 1, 2) = t12;
+    *func_001F1A80(dst, 1, 3) = t13;
+    *func_001F1A80(dst, 2, 0) = t20;
+    *func_001F1A80(dst, 2, 1) = t21;
+    *func_001F1A80(dst, 2, 2) = t22;
+    *func_001F1A80(dst, 2, 3) = t23;
+    *func_001F1A80(dst, 3, 0) = t30;
+    *func_001F1A80(dst, 3, 1) = t31;
+    *func_001F1A80(dst, 3, 2) = t32;
+    *func_001F1A80(dst, 3, 3) = t33;
+}

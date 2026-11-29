@@ -1,0 +1,74 @@
+#include "common.h"
+struct UnkSpCountedBase {
+    long use_count_;
+    long weak_count_;
+    virtual ~UnkSpCountedBase();
+    virtual void dispose() = 0;
+    virtual void destroy();
+    void add_ref_copy() { ++use_count_; }
+    void release() {
+        if (--use_count_ == 0) {
+            dispose();
+            weak_release();
+        }
+    }
+    void weak_release() {
+        if (--weak_count_ == 0) destroy();
+    }
+};
+struct UnkSharedCount {
+    UnkSpCountedBase* pi_;
+    UnkSharedCount(const UnkSharedCount& r) : pi_(r.pi_) {
+        if (pi_ != 0) pi_->add_ref_copy();
+    }
+    ~UnkSharedCount() {
+        if (pi_ != 0) pi_->release();
+    }
+    UnkSharedCount& operator=(const UnkSharedCount& r) {
+        UnkSpCountedBase* tmp = r.pi_;
+        if (tmp != pi_) {
+            if (tmp != 0) tmp->add_ref_copy();
+            if (pi_ != 0) pi_->release();
+            pi_ = tmp;
+        }
+        return *this;
+    }
+};
+struct UnkSharedPtr {
+    void* px;
+    UnkSharedCount pn;
+    UnkSharedPtr(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {}
+    UnkSharedPtr& operator=(const UnkSharedPtr& r) {
+        px = r.px;
+        pn = r.pn;
+        return *this;
+    }
+};
+extern "C" void func_001F9760(void* d, const void* s);
+class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); } virtual ~C_0084A2C0() {} };
+class UnkVirt_001E6690 {
+public:
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5();
+    virtual f32 v6(const C_0084A2C0* a, f32 k);
+    virtual void v7(); virtual void v8();
+    virtual void v9(f32 k);
+};
+struct P { char pad[0x10]; UnkSharedPtr m10; };
+extern "C" {
+extern char D_007BDD00[];
+bool func_001D7D80(void* self, s32* key, C_0084A2C0 v, f32 f);
+UnkSharedPtr func_001E8950();
+bool func_0010BBF0(void* a, char* s, int n, s32 v, UnkSharedPtr p);
+}
+extern "C" bool func_001E6690(char* self, const C_0084A2C0* a, UnkSharedPtr* out, s32* key, f32 f) {
+    if (func_001D7D80(self, key, *a, f)) {
+        UnkSharedPtr p = func_001E8950();
+        if (func_0010BBF0(*(char**)(self + 0xD0) + 0x20, D_007BDD00, 0x2294, *key, p)) {
+            *out = ((P*)p.px)->m10;
+            UnkVirt_001E6690* o = (UnkVirt_001E6690*)out->px;
+            o->v9(o->v6(a, 1.0f));
+            return true;
+        }
+    }
+    return false;
+}
