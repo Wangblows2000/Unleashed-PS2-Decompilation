@@ -1,0 +1,51 @@
+#include "common.h"
+extern "C" u8 D_00872730;
+extern "C" char D_00803520[];
+extern "C" char D_00803530[];
+extern "C" char D_00803540[];
+extern "C" char D_00803548[];
+extern "C" char D_00803558[];
+extern "C" char D_00803568[];
+extern "C" void func_00223130(void* p, void* a);
+extern "C" void* func_00222FE0(void* p, void* a);
+extern "C" void* func_000D6BD0(int n);
+extern "C" void* func_00216C70(void* p);
+extern "C" void func_00216D00(void* p, int a);
+extern "C" void func_00216E00(void* p, void* a);
+extern "C" void func_00216F00(void* p);
+extern "C" void func_00217140(void* p);
+extern "C" void func_00217220(void* p);
+extern "C" void func_002172B0(void* p);
+extern "C" void func_004C14E0(void* p);
+extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
+extern "C" void func_00286430(void* p, int f);
+struct Bs { Bs(void* s, void* a) { func_002194A0(this, s, a, D_00803540, 1); } };
+class C_00850390 : public Bs { public: C_00850390(void* s, void* a) : Bs(s, a) {} virtual void v0(); char pad[0x4]; };
+extern "C" void func_004C1300(char* self) {
+    char* o = *(char**)(self + 4);
+    char* a = o + 0xB8;
+    void** slot = (void**)(o + 0xCC);
+    func_00223130(a, o + 4);
+    void* p = func_000D6BD0(0x18);
+    if (p) p = func_00216C70(p);
+    if (*slot != p) {
+        func_00216D00(*slot, 1);
+        *slot = p;
+    }
+    void* q = *slot;
+    if (q == 0) return;
+    func_00216E00(q, func_00222FE0(a, D_00803520));
+    func_00216F00(*slot);
+    func_00217140(*slot);
+    func_00217220(*slot);
+    func_002172B0(*slot);
+    func_004C14E0(*(void**)(self + 4));
+    if (D_00872730) {
+        { C_00850390 l(*slot, D_00803530); func_00286430(&l, 0); }
+        { C_00850390 l(*slot, D_00803548); func_00286430(&l, 0); }
+        { C_00850390 l(*slot, D_00803558); func_00286430(&l, 0); }
+        { C_00850390 l(*slot, D_00803568); func_00286430(&l, 0); }
+    } else {
+        func_00216F00(*slot);
+    }
+}
