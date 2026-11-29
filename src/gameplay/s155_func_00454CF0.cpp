@@ -1,0 +1,41 @@
+#include "common.h"
+extern "C" char D_007FB8F0[];
+extern "C" char D_007FB900[];
+extern "C" char D_007FB9B8[];
+extern "C" char D_007FB998[];
+extern "C" char D_007FB9A8[];
+extern "C" void func_00681230(void* o, void* a, ...);
+extern "C" int func_00217440(void* a, void* b, void* c);
+extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
+extern "C" void func_00286430(void* p, int f);
+struct Bs { Bs(void* s, void* a, void* b, int n) { func_002194A0(this, s, a, b, n); } };
+class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b, int n = 1) : Bs(s, a, b, n) {} virtual void v0(); char pad[0x4]; };
+extern "C" void func_00454CF0(char* self) {
+    char buf[0x28];
+    unsigned i = 0;
+    do {
+        func_00681230(buf, D_007FB8F0, i + 1);
+        if (i == 3) func_00681230(buf, D_007FB900, buf);
+        if (*(int*)(self + 0x180) != 1) {
+            if (i == *(unsigned*)(self + 0x174)) {
+                C_00850390 a(self + 0x124, buf, D_007FB9B8);
+                func_00286430(&a, 0);
+            } else {
+                C_00850390 b(self + 0x124, buf, D_007FB998);
+                func_00286430(&b, 0);
+            }
+        } else if (i == *(unsigned*)(self + 0x174)) {
+            if (!func_00217440(self + 0x124, buf, D_007FB9A8)) {
+                C_00850390 c(self + 0x124, buf, D_007FB9A8, 3);
+                func_00286430(&c, 0);
+            }
+        } else if (i == *(unsigned*)(self + 0x170)) {
+            C_00850390 e(self + 0x124, buf, D_007FB9B8);
+            func_00286430(&e, 0);
+        } else {
+            C_00850390 d(self + 0x124, buf, D_007FB998);
+            func_00286430(&d, 0);
+        }
+        i++;
+    } while (i < 4);
+}
