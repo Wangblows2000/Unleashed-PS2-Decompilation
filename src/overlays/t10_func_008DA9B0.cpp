@@ -1,0 +1,26 @@
+/* t10: ENM_NIGH 0x008DA9B0, 188 bytes. Build a vector local from two owner fields, step a counter at +0xA3C, damp the X/Z of a velocity when a flag is set and request state 8 unless the current state is 4; roles TENTATIVE. */
+#include "common.h"
+struct C_00866548 {
+    f32 x; f32 y; f32 z;
+    virtual ~C_00866548() {}
+};
+extern "C" C_00866548 func_008D2A00(void* a, void* b);
+extern "C" s32 func_008D2A30(u8* o, C_00866548* v);
+extern "C" s32 func_008D2D30(u8* o, s32 a, s32 b, s32 c);
+extern "C" void func_008D2DD0(u8* o);
+extern "C" s32 func_008D4C40(u8* o);
+extern "C" void func_008D4910(u8* o, s32 s);
+extern "C" void func_008DA9B0(void* out, u8* o) {
+    C_00866548 v = func_008D2A00(o + 0xD00, o + 0x520);
+    s32 r = func_008D2A30(o, &v);
+    *(s32*)(o + 0xA3C) += func_008D2D30(o, *(s32*)(o + 0xA3C), r, 0x800);
+    func_008D2DD0(o);
+    if (*(u8*)(o + 0xA10)) {
+        f32 k = 0.9f;
+        *(f32*)(o + 0xCC0) *= k;
+        *(f32*)(o + 0xCC8) *= k;
+    }
+    if (func_008D4C40(o) != 4) {
+        func_008D4910(o, 8);
+    }
+}
