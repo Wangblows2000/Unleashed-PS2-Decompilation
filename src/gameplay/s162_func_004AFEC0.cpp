@@ -33,8 +33,7 @@ extern "C" void func_004AFEC0(char* self) {
     s16 st = *(s16*)(self + 0x67C);
     if (st == 0) {
     } else if (st == 1) {
-        D_008738C0 = D_008738C0 + 1;
-        if (!(D_008738C0 < 6)) {
+        if (++D_008738C0 > 5) {
             D_008738C0 = 0;
             if (func_000FD610(self + 0x258)) {
                 func_000FD190(self + 0x258);
