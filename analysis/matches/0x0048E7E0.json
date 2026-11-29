@@ -1,0 +1,29 @@
+{
+  "function": "0x0048E7E0",
+  "module": "SLUS_218.46",
+  "size": 128,
+  "symbol": "func_0048E7E0",
+  "category": "EXACT",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 32,
+  "words_total": 32,
+  "reasons": [],
+  "symbols": {},
+  "relocations": [],
+  "word_diffs": [],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "5243f318d22745dd3f3dd210b50db93acbd976e77380f532beea3529992dd55b",
+    "source": "src/gameplay/u05_func_0048E7E0.cpp",
+    "source_sha256": "a1160ff262a8e9a0fa49dfc9489e05a31480ec99ff668592d8ce2e001664854c",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "b6900b5796ec216fdbb3ca6982c35e8fcdd583585f6685c69748e4c6b0ea3fd2",
+    "compiled_function_sha256": "5243f318d22745dd3f3dd210b50db93acbd976e77380f532beea3529992dd55b"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-29"
+}

@@ -1,0 +1,43 @@
+{
+  "function": "0x009905D0",
+  "module": "PS2ROOT/BIN/DRAGOON.BIN",
+  "size": 236,
+  "symbol": "func_009905D0",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 58,
+  "words_total": 59,
+  "reasons": [],
+  "symbols": {
+    "func_00164070": "0x00164070"
+  },
+  "relocations": [
+    {
+      "offset": "0xc",
+      "type": "R_MIPS_26",
+      "symbol": "func_00164070"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0xc",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "PS2ROOT/BIN/DRAGOON.BIN",
+    "executable_sha256": "d92b121e4d49570d3cc3b7d21c2e06268f9212e3dd815dee132cea03956b9988",
+    "original_bytes_sha256": "1812fe31bc4010c7983e97c7ffed0c344a41809bbcc6dbf0fc9783ff22948224",
+    "source": "src/asm/asm_DRAGOON_func_009905D0.cpp",
+    "source_sha256": "22fbedb5092ac6f99e1299b3b36c6bc88e975706d8a5fbfc3a40cd2a3000208f",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "e3a7aaac65aff96c3d6b613191196d27d2d019061e8a2c65a95fc190c519553b",
+    "compiled_function_sha256": "eacb4f4d6cc3d14c5837e3d31a00d69ce3794caf4d4d954ef823f4b2870d39e8"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-29"
+}

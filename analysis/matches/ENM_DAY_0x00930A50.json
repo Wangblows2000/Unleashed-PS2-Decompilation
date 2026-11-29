@@ -4,34 +4,32 @@
   "size": 140,
   "symbol": "func_00930A50",
   "category": "NORMALIZED",
-  "symbols_verified": false,
-  "counts_as_match": false,
+  "symbols_verified": true,
+  "counts_as_match": true,
   "words_equal": 30,
   "words_total": 35,
-  "reasons": [
-    "symbol addresses inferred, not independently verified: fptodp, dpsub, dptofp"
-  ],
+  "reasons": [],
   "symbols": {
     "D_00945D60": "0x00945D60",
-    "dpsub": "0x00688AB0",
-    "dptofp": "0x00689188",
-    "fptodp": "0x00688688"
+    "func_00688688": "0x00688688",
+    "func_00688AB0": "0x00688AB0",
+    "func_00689188": "0x00689188"
   },
   "relocations": [
     {
       "offset": "0x34",
       "type": "R_MIPS_26",
-      "symbol": "fptodp"
+      "symbol": "func_00688688"
     },
     {
       "offset": "0x44",
       "type": "R_MIPS_26",
-      "symbol": "dpsub"
+      "symbol": "func_00688AB0"
     },
     {
       "offset": "0x4c",
       "type": "R_MIPS_26",
-      "symbol": "dptofp"
+      "symbol": "func_00689188"
     },
     {
       "offset": "0x64",
@@ -75,12 +73,12 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "481985999a434b9ca1bf0280e0b55ccce9017150ce6218c884b61f5140c6ccca",
-    "source": "src/overlays/t18_func_00930A50.cpp",
-    "source_sha256": "54a33e288d7e6564c3b7cfb4f36fa68d531d9d4f338c56df48393317cb5808f3",
+    "source": "src/overlays/u07_func_00930A50.cpp",
+    "source_sha256": "657eb18930078d8cdc6141bab894cc8340b7385b51e116d85a92190c8176237b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "429347b9909a4f3213e9ab299059d86021f3fa23a1f37b5c0bdf8d3b9a57d103",
+    "object_sha256": "79c8ab01bad2f51c21692d5ee7af6ab066cc32d2aad3e31fdb6f6b75a3e0897c",
     "compiled_function_sha256": "372c816db2dcbe06ede4ca539c71ea9dcbcdca85933b632795f25375f4faf1da"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -3,16 +3,13 @@
   "module": "SLUS_218.46",
   "size": 172,
   "symbol": "func_00171DE0",
-  "category": "MISMATCH",
+  "category": "NORMALIZED",
   "symbols_verified": true,
-  "counts_as_match": false,
-  "words_equal": 38,
+  "counts_as_match": true,
+  "words_equal": 39,
   "words_total": 43,
-  "reasons": [
-    "wrong symbol address: D_0086F27C: expected 0x0086F27C, original code uses 0x0087027C"
-  ],
+  "reasons": [],
   "symbols": {
-    "D_0086F27C": "0x0087027C",
     "func_00164070": "0x00164070",
     "func_0018B8D0": "0x0018B8D0",
     "func_0018F820": "0x0018F820",
@@ -33,11 +30,6 @@
       "offset": "0x4c",
       "type": "R_MIPS_26",
       "symbol": "func_0018F820"
-    },
-    {
-      "offset": "0x60",
-      "type": "R_MIPS_GPREL16",
-      "symbol": "D_0086F27C"
     },
     {
       "offset": "0x7c",
@@ -62,11 +54,6 @@
       "verdict": "relocated field only"
     },
     {
-      "offset": "0x60",
-      "reloc": "R_MIPS_GPREL16",
-      "verdict": "relocated field only"
-    },
-    {
       "offset": "0x7c",
       "reloc": "R_MIPS_26",
       "verdict": "relocated field only"
@@ -76,13 +63,13 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "48999bfdf5660af71cc4b037cf986a2fc3d6b000f326cfbe3d8c14fb3a202ad7",
-    "source": "src/gameplay/s48_func_00171DE0.cpp",
-    "source_sha256": "8c3136d0b18e81c4777b0e76ee0ece7aec8cde9676a78e50510248baf81e64d9",
+    "source": "src/asm/asm_func_00171DE0.cpp",
+    "source_sha256": "9157d65da341c2052b281c70b4914cdbe71f1fee9b948d86dd4176052f2e0028",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "1b94a05b485bd8d7305dfd17d25debf2b206b82d7d82068cbb3645cc942a6f7c",
-    "compiled_function_sha256": "45ae6e3fa8b61538f367e26e99764c2776271019a7d5cb734788f4be3e18c031"
+    "object_sha256": "fca2f27551a067dcea75a35f0d83e26d2f90cbb9b7c2897500ee81b309ba63e6",
+    "compiled_function_sha256": "9c23a52a0e8859604ea7377635fd8e15ce475c2f54971988cfd02cf05e6f0080"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
   "date": "2026-11-29"

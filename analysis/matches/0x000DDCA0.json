@@ -1,0 +1,74 @@
+{
+  "function": "0x000DDCA0",
+  "module": "SLUS_218.46",
+  "size": 524,
+  "symbol": "func_000DDCA0",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 127,
+  "words_total": 131,
+  "reasons": [],
+  "symbols": {
+    "func_000DDEB0": "0x000DDEB0",
+    "func_000DDF30": "0x000DDF30"
+  },
+  "relocations": [
+    {
+      "offset": "0xa4",
+      "type": "R_MIPS_26",
+      "symbol": "func_000DDF30"
+    },
+    {
+      "offset": "0xf0",
+      "type": "R_MIPS_26",
+      "symbol": "func_000DDEB0"
+    },
+    {
+      "offset": "0x168",
+      "type": "R_MIPS_26",
+      "symbol": "func_000DDEB0"
+    },
+    {
+      "offset": "0x1b4",
+      "type": "R_MIPS_26",
+      "symbol": "func_000DDF30"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0xa4",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xf0",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x168",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x1b4",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "fa220a9d6c27f8e9cae42726be5a35101d9cc06b603917b4b67754c5b5a6b84d",
+    "source": "src/asm/asm_func_000DDCA0.cpp",
+    "source_sha256": "3df4deea8434e8beaf00323579ef0a8c53fe4ef3d910115e782fc29387e949a3",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "866a460e65eb2d3c093a25bfc624442d82a4de7da92cef37497c184b96cdb974",
+    "compiled_function_sha256": "8bf92843705124b60d7a69a248e59893f0d1c92bc48facae0f0c281d1f26520b"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-29"
+}

@@ -1,0 +1,94 @@
+#include "common.h"
+struct H { void* vt; void* p; };
+struct Z { u8 c; };
+class Alloc { public: virtual void v0(); virtual void v1(); virtual void v2();
+    virtual char* v3(int, const char*, int); };
+class Src { public: virtual void* v0(); };
+struct Obj { char pad[0x38]; s32 f38; };
+extern "C" {
+extern u8 D_00850370[];
+extern u8 D_00850390[];
+extern u8 D_00851FB0[];
+extern u8 D_00851FC0[];
+extern const char D_007CB570[];
+s32 func_00681AF0(const char*);
+char* func_0028DEF0(int, const char*, int);
+void func_006819D8(char*, const char*);
+void func_00286410(void*);
+void func_002865A0(void*, void*);
+void func_00286560(void*, void*);
+void func_002863D0(void*, s8);
+void func_002863E0(void*, s8);
+void func_00286430(void*, int);
+void func_00286620(void*, void*);
+char* func_002864C0(void*);
+Alloc* func_0028DEE0();
+void func_00219E20(void*);
+void func_00219DE0(void*);
+void func_00219DD0(void*);
+void func_00219DA0(void*);
+void func_00219D60(void*);
+void func_00219D00(void*);
+void func_00219CD0(void*);
+void func_00219C90(void*);
+void func_00286C50(void*);
+void func_00288050(void*, Obj*, void*, s32, f32);
+void func_00284830(Obj*, void*);
+}
+static inline void ctora(H* h, void* p, Z z) {
+    func_00286410(h);
+    h->vt = D_00850370;
+    func_002865A0(h, p);
+    if (h->p) func_002863D0(h->p, (s8)z.c);
+}
+static inline void resetb(H* h, Z z) {
+    char* p = func_0028DEE0()->v3(0xF8, D_007CB570, 0x4C0);
+    if (p) {
+        func_00219E20(p);
+        func_00219DE0(p + 0x10);
+        func_00219DD0(p + 0x20);
+        *(void**)p = D_00851FB0;
+        *(void**)(p + 0x10) = D_00851FC0;
+        func_00219DA0(p + 0x20);
+        func_00219DA0(p + 0x30);
+        func_00219DA0(p + 0x40);
+        func_00219DA0(p + 0x50);
+        func_00219DA0(p + 0x60);
+        func_00219DA0(p + 0x70);
+        func_00219D60(p + 0xA4);
+        func_00219D00(p + 0xB4);
+        func_00219CD0(p + 0xD4);
+        func_00219C90(p + 0xE8);
+        *(s32*)(p + 0xF4) = 0;
+        func_00286C50(p);
+    }
+    func_002865A0(h, p);
+    if (h->p) func_002863E0(h->p, (s8)z.c);
+}
+extern "C" s32 func_00284F30(H* out, Obj* o, const char* str, Src* src, f32 f) {
+    H a;
+    H b;
+    char* buf = func_0028DEF0(func_00681AF0(str) + 1, D_007CB570, 0x4B5);
+    func_006819D8(buf, str);
+    ctora(&a, buf, Z());
+    func_00286410(&b);
+    b.vt = D_00850390;
+    func_00286560(&b, 0);
+    if (src) {
+        func_00286560(&b, src->v0());
+    } else {
+        resetb(&b, Z());
+    }
+    func_00286620(func_002864C0(&b) + 0xE8, &a);
+    char* pa = func_002864C0(&a);
+    func_00288050(func_002864C0(&b), o, pa, o->f38, f);
+    func_00284830(o, &b);
+    func_00286410(out);
+    out->vt = D_00850390;
+    func_00286620(out, &b);
+    b.vt = D_00850390;
+    func_00286430(&b, 0);
+    a.vt = D_00850370;
+    func_00286430(&a, 0);
+    return 0;
+}

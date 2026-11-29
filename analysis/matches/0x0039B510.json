@@ -1,0 +1,43 @@
+{
+  "function": "0x0039B510",
+  "module": "SLUS_218.46",
+  "size": 404,
+  "symbol": "func_0039B510",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 100,
+  "words_total": 101,
+  "reasons": [],
+  "symbols": {
+    "func_0039B6B0": "0x0039B6B0"
+  },
+  "relocations": [
+    {
+      "offset": "0x138",
+      "type": "R_MIPS_26",
+      "symbol": "func_0039B6B0"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x138",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "1267621d98eaee82240ef1c4bfa21871c55afe428b305c044bdaf0899431b1a5",
+    "source": "src/asm/asm_func_0039B510.cpp",
+    "source_sha256": "36fa46997bf7788f4be4e52d7bb8c4b21c01c8b3ae935e72c7e38d98c69952c3",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "faee95345d9979a4fd2f31f12bafd0bdab88cd2b6c1b5f3a1683a7714ee8f8d9",
+    "compiled_function_sha256": "0ef454c61d30136eb611e5f05e9aa45a529111d7815ece3648d22fa0f60f0d4f"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-11-29"
+}
