@@ -38,6 +38,12 @@ Then verify: `python3 tools/scripts/inspect_exe.py` (rewrites `config/executable
 SHA-256 values with the committed copy — `SLUS_218.46` must be
 `7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d`).
 
+## Easy build (Linux)
+`./build.sh <game.iso | extracted disc folder>` (or drag the ISO onto the script): copies the needed game files
+into `orig/`, checks their SHA-256, downloads the toolchain if missing, compiles a test function against your disc
+and writes the source to `./SonicUnleashedPS2-src`. Options: `--verify-all` (re-check every match, slow),
+`--skip-verify`, `--out DIR`. Not yet tested.
+
 ## Layout
 | Path | Contents |
 |---|---|
