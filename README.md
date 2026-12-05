@@ -6,16 +6,16 @@ turns back into the original machine code, byte for byte.
 
 ## Progress
 
-**99.03 % of in-scope functions matched** — 24,373 of 24,611 game functions (main executable + 11 code
+**99.39 % of in-scope functions matched** — 24,461 of 24,611 game functions (main executable + 11 code
 overlays) have C/C++ source in `src/` that Metrowerks `mwccps2` compiles back to the original machine code.
-By size that is 95.02 % of in-scope code bytes (5,750,590 of 6,051,690), because many matched functions are short.
+By size that is 96.69 % of in-scope code bytes (5,851,394 of 6,051,690), because many matched functions are short.
 
 | Measure | Value |
 |---|---|
-| Verified matches, all code | 24,862 (EXACT 3,941 · NORMALIZED 20,921) |
-| In scope (game code + static initialisers) | 24,373 / 24,611 functions (99.03 %) |
-| In-scope bytes | 95.02 % |
-| By kind | compiler boilerplate 4,648 · gameplay 10,848 · unknown-owner leaf code 6,669 · library templates 1,517 · engine 1,180 |
+| Verified matches, all code | 24,950 (EXACT 3,941 · NORMALIZED 21,009) |
+| In scope (game code + static initialisers) | 24,461 / 24,611 functions (99.39 %) |
+| In-scope bytes | 96.69 % |
+| By kind | compiler boilerplate 4,648 · gameplay 10,886 · unknown-owner leaf code 6,719 · library templates 1,517 · engine 1,180 |
 | Excluded scope (tracked, not counted) | Sony SDK 803 · CRI 3,095 · Havok 2,857 functions |
 
 A function counts as matched only when a recorded byte comparison passes: **EXACT** (identical bytes) or

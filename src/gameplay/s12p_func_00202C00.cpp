@@ -1,0 +1,63 @@
+/*
+ * func_00202C00 -- SLUS_218.46. Names are placeholders.
+ * Calls func_002030D0, then pushes `new CC_000F3E00(global, functor)` 7+1 times onto the list object at
+ * D_00880C80 (func_00109BB0 = insert at end()), then sets D_00873028 = 1. Same shape as v10_func_00497BB0.
+ * TENTATIVE: all types and meanings.
+ */
+#include "common.h"
+extern "C" void* func_000D6BD0(unsigned int n);
+void* operator new(unsigned int n) { return func_000D6BD0(n); }
+struct FnVt { void (*manager)(void* in, void* out, int op); };
+struct Fn {
+    FnVt* vt;
+    char buf[0x18];
+    Fn() : vt(0) {}
+    ~Fn() {
+        if (vt) {
+            if (vt->manager) vt->manager(buf, buf, 1);
+            vt = 0;
+        }
+    }
+};
+class CC_000F3E00 { public: char pad[0x18]; CC_000F3E00(void* g, const Fn& f); };
+struct It {
+    void* n;
+    It(void* p) : n(p) {}
+    It(const It& o) : n(o.n) {}
+};
+struct List;
+extern "C" It func_00109BB0(List* l, It pos, void* const& x);
+struct List {
+    void* head;
+    char end_[8];
+    void push_back(void* const& x) { func_00109BB0(this, It(end_), x); }
+};
+extern "C" List D_00880C80;
+extern "C" u8 D_00873028;
+extern "C" void func_002030D0();
+extern "C" void* D_00871220;
+extern "C" Fn func_002031F0();
+extern "C" void* D_00871224;
+extern "C" Fn func_00195560();
+extern "C" void* D_00871228;
+extern "C" Fn func_00195700();
+extern "C" void* D_0087122C;
+extern "C" Fn func_002033D0();
+extern "C" void* D_00871230;
+extern "C" Fn func_00195AF0();
+extern "C" void* D_00871234;
+extern "C" Fn func_00195CD0();
+extern "C" void* D_00871238;
+extern "C" Fn func_002031F0();
+extern "C" void func_00202C00() {
+    func_002030D0();
+    D_00880C80.push_back(new CC_000F3E00(D_00871220, func_002031F0()));
+    D_00880C80.push_back(new CC_000F3E00(D_00871224, func_00195560()));
+    D_00880C80.push_back(new CC_000F3E00(D_00871228, func_00195700()));
+    D_00880C80.push_back(new CC_000F3E00(D_0087122C, func_002033D0()));
+    D_00880C80.push_back(new CC_000F3E00(D_00871230, func_00195AF0()));
+    D_00880C80.push_back(new CC_000F3E00(D_00871234, func_00195CD0()));
+    D_00880C80.push_back(new CC_000F3E00(D_00871238, func_002031F0()));
+    D_00880C80.push_back(new CC_000F3E00(0, Fn()));
+    D_00873028 = 1;
+}
