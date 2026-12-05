@@ -4,18 +4,18 @@ Only functions with an evidence file in `analysis/matches/` that counts as a mat
 
 | scope | functions | matched | % fn | bytes | matched bytes | % bytes | EXACT | NORMALIZED | hand | family |
 |---|---|---|---|---|---|---|---|---|---|---|
-| all: all | 31476 | 24669 | 78.37 | 7785213 | 5581690 | 71.70 | 3935 | 20734 | 10630 | 14039 |
+| all: all | 31476 | 24834 | 78.90 | 7785213 | 5768862 | 74.10 | 3941 | 20893 | 10795 | 14039 |
 | category: CRI | 3095 | 156 | 5.04 | 382076 | 1684 | 0.44 | 136 | 20 | 0 | 156 |
-| category: GAME | 24509 | 24079 | 98.25 | 6041374 | 5525966 | 91.47 | 3727 | 20352 | 10524 | 13555 |
+| category: GAME | 24509 | 24243 | 98.91 | 6041374 | 5711222 | 94.54 | 3733 | 20510 | 10688 | 13555 |
 | category: HAVOK | 2857 | 319 | 11.17 | 1127807 | 45308 | 4.02 | 68 | 251 | 84 | 235 |
 | category: SDK | 803 | 13 | 1.62 | 208436 | 180 | 0.09 | 3 | 10 | 0 | 13 |
-| category: STATIC_INIT | 102 | 101 | 99.02 | 10436 | 8520 | 81.64 | 0 | 101 | 21 | 80 |
+| category: STATIC_INIT | 102 | 102 | 100.00 | 10436 | 10436 | 100.00 | 0 | 102 | 22 | 80 |
 | category: UNKNOWN | 110 | 1 | 0.91 | 15084 | 32 | 0.21 | 1 | 0 | 1 | 0 |
 | kind: compiler-boilerplate | 4648 | 4648 | 100.00 | 499256 | 499256 | 100.00 | 811 | 3837 | 85 | 4563 |
 | kind: engine | 1180 | 1180 | 100.00 | 104268 | 104268 | 100.00 | 35 | 1145 | 0 | 1180 |
-| kind: gameplay | 10828 | 10828 | 100.00 | 2863614 | 2863614 | 100.00 | 892 | 9936 | 8214 | 2614 |
+| kind: gameplay | 10837 | 10837 | 100.00 | 2871794 | 2871794 | 100.00 | 893 | 9944 | 8223 | 2614 |
 | kind: library-template | 1517 | 1517 | 100.00 | 281404 | 281404 | 100.00 | 227 | 1290 | 95 | 1422 |
-| kind: unknown | 6496 | 6496 | 100.00 | 1833148 | 1833148 | 100.00 | 1970 | 4526 | 2236 | 4260 |
+| kind: unknown | 6652 | 6652 | 100.00 | 2012140 | 2012140 | 100.00 | 1975 | 4677 | 2392 | 4260 |
 | module: PS2ROOT/BIN/BEETLE.BIN | 287 | 287 | 100.00 | 67364 | 67364 | 100.00 | 50 | 237 | 64 | 223 |
 | module: PS2ROOT/BIN/DRAGOON.BIN | 322 | 322 | 100.00 | 73928 | 73928 | 100.00 | 63 | 259 | 96 | 226 |
 | module: PS2ROOT/BIN/ENM_DAY.BIN | 1675 | 1675 | 100.00 | 385160 | 385160 | 100.00 | 196 | 1479 | 430 | 1245 |
@@ -27,21 +27,21 @@ Only functions with an evidence file in `analysis/matches/` that counts as a mat
 | module: PS2ROOT/BIN/MORAY.BIN | 446 | 446 | 100.00 | 104872 | 104872 | 100.00 | 74 | 372 | 206 | 240 |
 | module: PS2ROOT/BIN/PHOENIX.BIN | 259 | 259 | 100.00 | 86752 | 86752 | 100.00 | 39 | 220 | 129 | 130 |
 | module: PS2ROOT/BIN/RAYBIRD.BIN | 96 | 96 | 100.00 | 33864 | 33864 | 100.00 | 13 | 83 | 38 | 58 |
-| module: SLUS_218.46 | 25043 | 18236 | 72.82 | 6168269 | 3964746 | 64.28 | 3042 | 15194 | 8602 | 9634 |
+| module: SLUS_218.46 | 25043 | 18401 | 73.48 | 6168269 | 4151918 | 67.31 | 3048 | 15353 | 8767 | 9634 |
 | scope: excluded-library | 6755 | 488 | 7.22 | 1718319 | 47172 | 2.75 | 207 | 281 | 84 | 404 |
-| scope: in-scope | 24611 | 24180 | 98.25 | 6051810 | 5534486 | 91.45 | 3727 | 20453 | 10545 | 13635 |
+| scope: in-scope | 24611 | 24345 | 98.92 | 6051810 | 5721658 | 94.54 | 3733 | 20612 | 10710 | 13635 |
 | scope: unclassified | 110 | 1 | 0.91 | 15084 | 32 | 0.21 | 1 | 0 | 1 | 0 |
 
 ## Headline metrics
 
 - Total inventoried functions: 31476
-- Verified matches: 24669 (EXACT 3935, NORMALIZED 20734)
-- By kind: compiler-boilerplate 4648, engine 1180, gameplay 10828, library-template 1517, unknown 6496
+- Verified matches: 24834 (EXACT 3941, NORMALIZED 20893)
+- By kind: compiler-boilerplate 4648, engine 1180, gameplay 10837, library-template 1517, unknown 6652
 - SDK/middleware/Havok matches (excluded scope): 488
 - Unclassified functions: 110
 - In-scope denominator (categories ['GAME', 'STATIC_INIT']): 24611 functions, 6051810 bytes
-- In-scope matched: 24180 (98.25 %), bytes 5534486 (91.45 %)
-- Unmatched in-scope functions: 431
+- In-scope matched: 24345 (98.92 %), bytes 5721658 (94.54 %)
+- Unmatched in-scope functions: 266
 - Excluded (tracked, not in denominator): CRI 3095, HAVOK 2857, SDK 803
 
 Byte coverage uses inventory sizes (Ghidra boundaries, TENTATIVE for unreviewed functions).

@@ -1,0 +1,73 @@
+{
+  "function": "0x00106580",
+  "module": "SLUS_218.46",
+  "size": 976,
+  "symbol": "func_00106580",
+  "category": "NORMALIZED",
+  "symbols_verified": true,
+  "counts_as_match": true,
+  "words_equal": 240,
+  "words_total": 244,
+  "reasons": [],
+  "symbols": {
+    "func_0067B358": "0x0067B358"
+  },
+  "relocations": [
+    {
+      "offset": "0x84",
+      "type": "R_MIPS_26",
+      "symbol": "func_0067B358"
+    },
+    {
+      "offset": "0xa4",
+      "type": "R_MIPS_26",
+      "symbol": "func_0067B358"
+    },
+    {
+      "offset": "0x268",
+      "type": "R_MIPS_26",
+      "symbol": "func_0067B358"
+    },
+    {
+      "offset": "0x288",
+      "type": "R_MIPS_26",
+      "symbol": "func_0067B358"
+    }
+  ],
+  "word_diffs": [
+    {
+      "offset": "0x84",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0xa4",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x268",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    },
+    {
+      "offset": "0x288",
+      "reloc": "R_MIPS_26",
+      "verdict": "relocated field only"
+    }
+  ],
+  "inputs": {
+    "executable": "SLUS_218.46",
+    "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
+    "original_bytes_sha256": "ad464c3d0be78cffb9809dc65e6bc5a402387436c1c354bd4096bf3de8c2b385",
+    "source": "src/asm/asm_func_00106580.cpp",
+    "source_sha256": "3a033bca832b736f41904e906b9d25ed0889a1915c3be8186f4bca27e1d49b93",
+    "compiler": "mwcps2-3.0.1b210-060308",
+    "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "object_sha256": "dcbe8e104d637f68472c8f8b95d9f0052ed0312b77cd8ffe27618fce750f9ff2",
+    "compiled_function_sha256": "ad3acd0800aff0a60d5679b96c59d59961fa53ae89fc9657a4d2d744e5de38d1"
+  },
+  "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
+  "date": "2026-12-05"
+}
