@@ -4,15 +4,15 @@
   "functions": 31476,
   "kind_compiler-boilerplate": 4648,
   "kind_engine": 1180,
-  "kind_gameplay": 10893,
+  "kind_gameplay": 10903,
   "kind_library-template": 1517,
-  "kind_unknown": 6745,
-  "matched": 24983,
-  "matched_bytes": 5940554,
+  "kind_unknown": 6777,
+  "matched": 25025,
+  "matched_bytes": 5995122,
   "matched_exact": 3942,
   "matched_family": 14039,
-  "matched_hand": 10944,
-  "matched_normalized": 21041
+  "matched_hand": 10986,
+  "matched_normalized": 21083
  },
  "category:CRI": {
   "bytes": 382076,
@@ -30,15 +30,15 @@
   "functions": 24509,
   "kind_compiler-boilerplate": 4351,
   "kind_engine": 1178,
-  "kind_gameplay": 10874,
+  "kind_gameplay": 10884,
   "kind_library-template": 1517,
-  "kind_unknown": 6472,
-  "matched": 24392,
-  "matched_bytes": 5882914,
+  "kind_unknown": 6504,
+  "matched": 24434,
+  "matched_bytes": 5937482,
   "matched_exact": 3734,
   "matched_family": 13555,
-  "matched_hand": 10837,
-  "matched_normalized": 20658
+  "matched_hand": 10879,
+  "matched_normalized": 20700
  },
  "category:HAVOK": {
   "bytes": 1127807,
@@ -106,15 +106,15 @@
   "matched_normalized": 1145
  },
  "kind:gameplay": {
-  "bytes": 2935666,
-  "functions": 10893,
-  "kind_gameplay": 10893,
-  "matched": 10893,
-  "matched_bytes": 2935666,
+  "bytes": 2948490,
+  "functions": 10903,
+  "kind_gameplay": 10903,
+  "matched": 10903,
+  "matched_bytes": 2948490,
   "matched_exact": 894,
   "matched_family": 2614,
-  "matched_hand": 8279,
-  "matched_normalized": 9999
+  "matched_hand": 8289,
+  "matched_normalized": 10009
  },
  "kind:library-template": {
   "bytes": 281404,
@@ -128,15 +128,15 @@
   "matched_normalized": 1290
  },
  "kind:unknown": {
-  "bytes": 2119960,
-  "functions": 6745,
-  "kind_unknown": 6745,
-  "matched": 6745,
-  "matched_bytes": 2119960,
+  "bytes": 2161704,
+  "functions": 6777,
+  "kind_unknown": 6777,
+  "matched": 6777,
+  "matched_bytes": 2161704,
   "matched_exact": 1975,
   "matched_family": 4260,
-  "matched_hand": 2485,
-  "matched_normalized": 4770
+  "matched_hand": 2517,
+  "matched_normalized": 4802
  },
  "module:PS2ROOT/BIN/BEETLE.BIN": {
   "bytes": 67364,
@@ -308,15 +308,15 @@
   "functions": 25043,
   "kind_compiler-boilerplate": 2786,
   "kind_engine": 888,
-  "kind_gameplay": 7670,
+  "kind_gameplay": 7680,
   "kind_library-template": 897,
-  "kind_unknown": 6309,
-  "matched": 18550,
-  "matched_bytes": 4323610,
+  "kind_unknown": 6341,
+  "matched": 18592,
+  "matched_bytes": 4378178,
   "matched_exact": 3049,
   "matched_family": 9634,
-  "matched_hand": 8916,
-  "matched_normalized": 15501
+  "matched_hand": 8958,
+  "matched_normalized": 15543
  },
  "scope:excluded-library": {
   "bytes": 1718319,
@@ -337,15 +337,15 @@
   "functions": 24611,
   "kind_compiler-boilerplate": 4427,
   "kind_engine": 1178,
-  "kind_gameplay": 10892,
+  "kind_gameplay": 10902,
   "kind_library-template": 1517,
-  "kind_unknown": 6480,
-  "matched": 24494,
-  "matched_bytes": 5893350,
+  "kind_unknown": 6512,
+  "matched": 24536,
+  "matched_bytes": 5947918,
   "matched_exact": 3734,
   "matched_family": 13635,
-  "matched_hand": 10859,
-  "matched_normalized": 20760
+  "matched_hand": 10901,
+  "matched_normalized": 20802
  },
  "scope:unclassified": {
   "bytes": 15084,
