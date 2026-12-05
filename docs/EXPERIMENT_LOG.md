@@ -425,3 +425,13 @@
 - Fallback headers were corrected where workers had made no C attempt (54 sources say so).
 - commit_inc.sh stages deleted sources (asm replaced by C); one push failed silently, so every commit is now
   checked against `git ls-remote`.
+
+## 2026-12-05 — X30: Session 12, completion (97.35 % -> 100.00 %)
+- Result: all 24,611 in-scope functions matched by byte comparison (commit 3fe55d28); 19 extra functions outside
+  the inventory also matched (tools/session/extra_functions_s11.txt). 1,957 sources carry the ASM FALLBACK
+  header; 278 of those say "no C attempt" (ldl/ldr/MMI code, functions over 1500 B by user policy, and the last
+  52 functions by user request).
+- Worker lists of 12 functions (<=1500 B, Opus high, up to 4 C attempts) matched about 40 % in C, the rest by asm.
+- Boundary finding: 0x000E4BD0 is a 48-byte rotated loop (C, EXACT); row 0x000E4BEC is a fragment, matched as asm
+  with raw `.word` branches because asmgen refuses out-of-range branch targets.
+- Policy at end of session: at most 3 C attempts per function before asmgen.

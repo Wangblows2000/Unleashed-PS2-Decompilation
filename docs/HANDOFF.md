@@ -150,21 +150,20 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
 
-## 17-s12. Session 12 state (start here)
-Commit after this note: in-scope matched **24,536 / 24,611 (99.70 %)**, bytes 98.28 %. Remaining 75 functions,
-all single-range main singles of 1500 B or less: `tools/session/remaining_s12.txt`.
-- Done this session: the 161 remaining functions over 1500 B went straight to ASM FALLBACK (user policy, header
-  "no C attempt: >1500 B, skipped by user policy (session 12)"); 150 functions whose earlier C attempts failed
-  went to asm via `asm_batch.py --reason=`; worker lists s12a-s12u (12 each, Opus high) gave about 40 % C matches.
-- 0x000E4BD0 is a 48-byte rotated-loop function (C, EXACT at the true size); the fragment row 0x000E4BEC was
-  matched as asm with raw `.word` branches (header explains).
-- All 13 extra functions after tail-call wrappers are matched in C and listed in
-  `tools/session/extra_functions_s11.txt` (now 19 extras, outside the denominator).
-- Policy change (user, session 12): at most **3** genuine C attempts per function before asmgen (template and
-  mks2 updated). Some workers used a 5th attempt; their asm headers state the real count.
-- Lists s12v-s12x were stopped part-way; pool cursor `cF1` reset to 612. Next: rebuild lists from
-  `remaining_s12.txt`, run them, then reach 24,611 and write the post-100 % docs (README, HANDOFF, EXPERIMENT_LOG,
-  naming and asm-to-C handoff).
+## 17-s12. Session 12 end: 100 % (start here)
+All 24,611 in-scope functions are matched (commit 3fe55d28), bytes 100 %; 19 extras outside the inventory are
+matched too (`tools/session/extra_functions_s11.txt`). 1,957 sources are ASM FALLBACK (278 with no C attempt;
+header gives the reason and real attempt count). Details: EXPERIMENT_LOG X30.
+**Next work (user plan, cheapest first):**
+1. Scripted naming: names only from evidence (MW runtime / Sony SDK signatures, debug and assert strings in
+   `analysis/exports/string_refs.tsv`, RTTI/vtables, call-graph propagation from confirmed names). Write
+   `analysis/naming/names.csv` (addr, name, evidence, confidence); apply only CONFIRMED and STRONG HYPOTHESIS, rebuild
+   and re-verify every renamed function. Worker notes suggest part of the code is the Squirrel VM (SQVM::Return at
+   0x0014EBD0, sqstd_printcallstack at 0x001577E0: STRONG HYPOTHESIS from code shape) and boost shared_ptr.
+2. Model-assisted naming of central subsystems (main loop, objects, player, camera, loaders, sound, UI).
+3. Asm-to-C conversion: list `grep -l "ASM FALLBACK" -r src`, skip library code 0x0051xxxx-0x0053xxxx and
+   VU0/COP2, ldl/ldr, MMI or hand-scheduled code; smallest first; at most 3 C attempts each; replace the asm file
+   only on EXACT/NORMALIZED with --record. Several workers kept near-miss C drafts under /tmp (lost on restart).
 
 ## 17-s11. Next tasks — session 11 view (start here)
 **Remaining: 653 in-scope functions, all single-range** (`tools/session/remaining_s11.txt`; multi-range rows are
