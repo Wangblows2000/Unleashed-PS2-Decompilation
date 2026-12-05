@@ -13,13 +13,12 @@ mods = {l.split()[0] for l in sel if len(l.split()) == 3}
 L = '; '.join(' '.join(l.split()[-2:]) for l in sel)
 t = t.replace('__TARGETS__', L)
 t = t.replace(' Near-miss example (9/12, only addu operand order left): /home/claude/vtool/h/hint_vec3_001F9C50.cpp.', '')
+pass
 if mods:
     m = mods.pop(); assert not mods
     t = t.replace('Per function:', 'All targets are in overlay module %s: add `--module %s` to every show_asm.py and match_function.py call (evidence is written as analysis/matches/%s_0xADDR.json). Overlay vtables live in main-ELF data. Name sources src/overlays/__P___func_XXXXXXXX.cpp instead of src/gameplay/.\n\nPer function:' % (m, m, m.split('/')[-1].split('.')[0]))
     t = t.replace('src/gameplay/__P___', 'src/overlays/__P___')
     t = t.replace('Only create src/gameplay/', 'Only create src/overlays/')
-if len(sys.argv) > 6 and sys.argv[6] == 'MULTIRANGE':
-    t = t.replace('Per function:', 'These inventory rows span several Ghidra address ranges (jump tables or out-of-line blocks Ghidra did not join). SIZE below is the whole contiguous span from the entry address and was checked to contain no other function prologue. If the span is one function, compare and record with that SIZE. If it holds a tail-call `j` stub plus a separate leaf function after nop padding (leaf functions have no prologue), match each function on its own at its true size and say so in the report.\n\nPer function:')
 t = t.replace('__P__', p)
 open('/home/claude/vtool/h/%s.txt' % p, 'w').write(t)
 print(p, c, c + len(sel), len(f))
