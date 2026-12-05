@@ -150,6 +150,22 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
 
+## 17-s12. Session 12 state (start here)
+Commit after this note: in-scope matched **24,536 / 24,611 (99.70 %)**, bytes 98.28 %. Remaining 75 functions,
+all single-range main singles of 1500 B or less: `tools/session/remaining_s12.txt`.
+- Done this session: the 161 remaining functions over 1500 B went straight to ASM FALLBACK (user policy, header
+  "no C attempt: >1500 B, skipped by user policy (session 12)"); 150 functions whose earlier C attempts failed
+  went to asm via `asm_batch.py --reason=`; worker lists s12a-s12u (12 each, Opus high) gave about 40 % C matches.
+- 0x000E4BD0 is a 48-byte rotated-loop function (C, EXACT at the true size); the fragment row 0x000E4BEC was
+  matched as asm with raw `.word` branches (header explains).
+- All 13 extra functions after tail-call wrappers are matched in C and listed in
+  `tools/session/extra_functions_s11.txt` (now 19 extras, outside the denominator).
+- Policy change (user, session 12): at most **3** genuine C attempts per function before asmgen (template and
+  mks2 updated). Some workers used a 5th attempt; their asm headers state the real count.
+- Lists s12v-s12x were stopped part-way; pool cursor `cF1` reset to 612. Next: rebuild lists from
+  `remaining_s12.txt`, run them, then reach 24,611 and write the post-100 % docs (README, HANDOFF, EXPERIMENT_LOG,
+  naming and asm-to-C handoff).
+
 ## 17-s11. Next tasks — session 11 view (start here)
 **Remaining: 653 in-scope functions, all single-range** (`tools/session/remaining_s11.txt`; multi-range rows are
 done). They are the untried large main singles: pools `/home/claude/vtool/pF1.txt` (<=1500 B, cursor 360 of 698),
