@@ -1,11 +1,23 @@
-// near miss: 51/66 words, collected from session-12 Phase 4 worker drafts
+// near miss: 57/66, float quad copy store order x..w vs register assignment
 #include "common.h"
 class C_0084A2C0 {
 public:
     f32 x, y, z;
     virtual ~C_0084A2C0() {}
 };
-struct Q407FA0 { f32 x, y, z, w; };
+struct Q407FA0 { f32 x, y, z, w;
+    Q407FA0& operator=(const Q407FA0& o) {
+        f32 a = o.x;
+        f32 e = o.w;
+        f32 b = o.y;
+        f32 c = o.z;
+        w = e;
+        y = b;
+        z = c;
+        x = a;
+        return *this;
+    }
+};
 struct E407FA0 { s32 a, b; };
 struct A407FA0 { E407FA0 e[0x28]; };
 struct S407FA0 {
@@ -30,14 +42,7 @@ extern "C" S407FA0* func_00407FA0(S407FA0* d, const S407FA0* s) {
     d->m4 = s->m4;
     d->m8 = s->m8;
     d->mC = s->mC;
-    f32 qx = s->q10.x;
-    f32 qy = s->q10.y;
-    f32 qz = s->q10.z;
-    f32 qw = s->q10.w;
-    d->q10.x = qx;
-    d->q10.y = qy;
-    d->q10.z = qz;
-    d->q10.w = qw;
+    d->q10 = s->q10;
     d->m20 = s->m20;
     d->m24 = s->m24;
     func_000DB420(&d->v30, &s->v30);

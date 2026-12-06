@@ -16,14 +16,14 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0c75eed9aa0b4e27eaecc0a39585bbb1512fa673ccb04cb3f5939f651fa9f719",
-    "source": "src/asm/asm_func_0051C500.cpp",
-    "source_sha256": "587053dcb406803fef18ab3170fc7b8e7751b2aabf028cfb77624f58b169c94e",
+    "source": "src/gameplay/p5_func_0051C500.cpp",
+    "source_sha256": "cca5299bcdb8a2cf7eb13142c3e9927fdfae39a1803c5bb8265836d7c3487640",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
-    "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+    "flags": "-O4,p -inline level=8 -Cpp_exceptions off",
     "object_sha256": "45638f89c841e828fd9801c6aa69f18fcc982c6fb96a3a0320fc46768e4e1961",
     "compiled_function_sha256": "0c75eed9aa0b4e27eaecc0a39585bbb1512fa673ccb04cb3f5939f651fa9f719"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }
