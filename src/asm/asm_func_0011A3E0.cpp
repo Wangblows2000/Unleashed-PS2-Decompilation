@@ -5,7 +5,7 @@ extern "C" void SQVM_Push(void);
 extern "C" void func_00157770(void);
 extern "C" void func_00157790(void);
 #pragma schedule off
-extern "C" asm void func_0011A3E0(void) {
+extern "C" asm void sq_getdelegate(void) {
     addiu sp, sp, -0x30
     sd ra, 0x10(sp)
     sq s0, 0x0(sp)
@@ -89,4 +89,4 @@ L0011A4F0:
     addiu sp, sp, 0x30
 }
 #pragma schedule on
-
+/* sq_getdelegate was func_0011A3E0 (address 0x0011A3E0); evidence: analysis/naming/names.csv */

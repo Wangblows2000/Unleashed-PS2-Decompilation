@@ -87,7 +87,7 @@ inline Bits::Bits(U a0, U a1, Z) {
     func_00193BA0(this);
     *this = build(a0, a1);
 }
-extern "C" s32 func_0037FB20(char* self, char* ev) {
+extern "C" s32 EnmBraveHeart_HandleExplodeEvent(char* self, char* ev) {
     if (func_00100740(ev + 0x10, D_007ECE78) == 0) {
         func_002EDED0();
         CVector v(self + 0x520);
@@ -97,3 +97,4 @@ extern "C" s32 func_0037FB20(char* self, char* ev) {
     }
     return 1;
 }
+/* EnmBraveHeart_HandleExplodeEvent was func_0037FB20 (address 0x0037FB20); evidence: analysis/naming/names.csv */

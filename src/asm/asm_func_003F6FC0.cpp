@@ -9,7 +9,7 @@ extern "C" void func_002E2A80(void);
 extern "C" void func_003432D0(void);
 extern "C" void func_00345A40(void);
 #pragma schedule off
-extern "C" asm void func_003F6FC0(void) {
+extern "C" asm void TChipTalk_SQ_SetTextData(void) {
     addiu sp, sp, -0x50
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -86,4 +86,4 @@ L003F70BC:
     addiu sp, sp, 0x50
 }
 #pragma schedule on
-
+/* TChipTalk_SQ_SetTextData was func_003F6FC0 (address 0x003F6FC0); evidence: analysis/naming/names.csv */

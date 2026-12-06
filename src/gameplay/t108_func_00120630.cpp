@@ -13,7 +13,7 @@ extern "C" char D_007AB228[];
 extern "C" RR* func_00157790(void*, void*);
 extern "C" Obj* func_0013EB80(void*, char*, int);
 extern "C" void SQVM_Push(void*, Val*);
-extern "C" int func_00120630(char* self) {
+extern "C" int _generator_getstatus(char* self) {
     switch (func_00157790(self, *(void**)(self + 0x34))->r->kind) {
     case 1: {
         Val v(func_0013EB80(*(void**)(self + 0x80), D_007AB210, -1));
@@ -33,3 +33,4 @@ extern "C" int func_00120630(char* self) {
     }
     return 1;
 }
+/* _generator_getstatus was func_00120630 (address 0x00120630); evidence: analysis/naming/names.csv */

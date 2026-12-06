@@ -22,7 +22,7 @@ inline bool get(void* L, void*& o, Z) {
     }
     return false;
 }
-extern "C" int func_0043C510(void* self, void* L) {
+extern "C" int clNPCBg_SQ_Render(void* self, void* L) {
     void* o;
     T85G_0043C510 g(L);
     int t = g.v;
@@ -31,3 +31,4 @@ extern "C" int func_0043C510(void* self, void* L) {
     func_0043B1C0(self, func_002E2A80(o));
     return 0;
 }
+/* clNPCBg_SQ_Render was func_0043C510 (address 0x0043C510); evidence: analysis/naming/names.csv */

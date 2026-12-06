@@ -4,10 +4,10 @@ extern "C" void* func_00116350(int n);
 extern "C" void func_0011C830(void* L, void* f);
 extern "C" int func_001F58A0(void* L);
 extern "C" void func_00118F20(void* L);
-extern "C" void func_001594F0(void* L);
+extern "C" void sqstd_register_iolib(void* L);
 extern "C" void func_00158820(void* L);
-extern "C" void func_0015A0D0(void* L);
-extern "C" void func_0015E030(void* L);
+extern "C" void sqstd_register_mathlib(void* L);
+extern "C" void sqstd_register_stringlib(void* L);
 extern "C" void func_00157CE0(void* L);
 extern "C" void func_001F48E0(void* p, int k);
 extern "C" void func_00119B60(void* L, int k);
@@ -24,10 +24,10 @@ extern "C" void func_001F5750(void* L) {
         D_00872F70 = func_00116350(0x400);
         func_0011C830(D_00872F70, (void*)func_001F58A0);
         func_00118F20(D_00872F70);
-        func_001594F0(D_00872F70);
+        sqstd_register_iolib(D_00872F70);
         func_00158820(D_00872F70);
-        func_0015A0D0(D_00872F70);
-        func_0015E030(D_00872F70);
+        sqstd_register_mathlib(D_00872F70);
+        sqstd_register_stringlib(D_00872F70);
         func_00157CE0(D_00872F70);
     } else {
         D_00872F70 = L;

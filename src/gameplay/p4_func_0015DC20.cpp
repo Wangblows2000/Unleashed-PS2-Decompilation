@@ -10,7 +10,7 @@ extern "C" int func_0015C220(void*, const char*, const char**, const char**);
 extern "C" void func_00117010(void*);
 extern "C" void func_00116CB0(void*, int);
 extern "C" void func_00119CB0(void*, int);
-extern "C" int func_0015DC20(void* v) {
+extern "C" int _regexp_search(void* v) {
     void* inst = 0;
     const char* str;
     const char* b;
@@ -35,3 +35,4 @@ extern "C" int func_0015DC20(void* v) {
     }
     return 0;
 }
+/* _regexp_search was func_0015DC20 (address 0x0015DC20); evidence: analysis/naming/names.csv */

@@ -15,7 +15,7 @@ extern "C" s32 sq_throwerror(void* v, const char* msg);
 extern "C" s32 func_00158680(void* v, s32 idx, void** p);
 extern "C" s32 func_001586D0(void* v, s32 idx);
 extern "C" void func_00116CB0(void* v, s32 n);
-extern "C" s32 func_0015C790(void* v) {
+extern "C" s32 _stream_writeblob(void* v) {
     void* data;
     s32 size;
     UnkVirt_0015C790* self = 0;
@@ -31,3 +31,4 @@ extern "C" s32 func_0015C790(void* v) {
     func_00116CB0(v, size);
     return 1;
 }
+/* _stream_writeblob was func_0015C790 (address 0x0015C790); evidence: analysis/naming/names.csv */

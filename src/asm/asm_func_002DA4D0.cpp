@@ -10,7 +10,7 @@ extern "C" void func_002DA830(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 #pragma schedule off
-extern "C" asm void func_002DA4D0(void) {
+extern "C" asm void EnemyShot_SendDamageToTarget(void) {
     addiu sp, sp, -0xA0
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -143,4 +143,4 @@ L002DA6A4:
     addiu sp, sp, 0xA0
 }
 #pragma schedule on
-
+/* EnemyShot_SendDamageToTarget was func_002DA4D0 (address 0x002DA4D0); evidence: analysis/naming/names.csv */

@@ -16,7 +16,7 @@ inline bool get(void* p, void*& v, Z) {
     }
     return false;
 }
-extern "C" s32 func_003F7280(char* self, void* L) {
+extern "C" s32 TChipTalk_SQ_SetChipData(char* self, void* L) {
     if (func_00119AD0(L) != 2) return sq_throwerror(L, D_007F5AF0);
     void* o;
     if (!get(L, o, Z())) return sq_throwerror(L, D_007F5AF0);
@@ -26,3 +26,4 @@ extern "C" s32 func_003F7280(char* self, void* L) {
     *(f32*)(*(char**)(self + 0x88) + 0x4BC) = 0.5f;
     return 0;
 }
+/* TChipTalk_SQ_SetChipData was func_003F7280 (address 0x003F7280); evidence: analysis/naming/names.csv */

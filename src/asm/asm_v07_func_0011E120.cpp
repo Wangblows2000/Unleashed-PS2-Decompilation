@@ -6,7 +6,7 @@ extern "C" void SQVM_Push(void);
 extern "C" void func_00157790(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
-extern "C" asm void func_0011E120(void) {
+extern "C" asm void _array_remove(void) {
     addiu sp, sp, -0x60
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -229,4 +229,4 @@ L0011E424:
     addiu sp, sp, 0x60
 }
 #pragma schedule on
-
+/* _array_remove was func_0011E120 (address 0x0011E120); evidence: analysis/naming/names.csv */

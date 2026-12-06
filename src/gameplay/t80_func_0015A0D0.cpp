@@ -10,7 +10,7 @@ extern "C" void sq_setnativeclosurename(void* v, s32 idx, const char* name);
 extern "C" void sq_newslot(void* v, s32 idx, s32 bstatic);
 extern "C" void func_00116CB0(void* v, s32 n);
 extern "C" void func_00116D90(void* v, f32 f);
-extern "C" s32 func_0015A0D0(void* v) {
+extern "C" s32 sqstd_register_mathlib(void* v) {
     s32 i = 0;
     while (D_0075AA40[i].name != 0) {
         sq_pushstring(v, D_0075AA40[i].name, -1);
@@ -28,3 +28,4 @@ extern "C" s32 func_0015A0D0(void* v) {
     sq_newslot(v, -3, 0);
     return 0;
 }
+/* sqstd_register_mathlib was func_0015A0D0 (address 0x0015A0D0); evidence: analysis/naming/names.csv */

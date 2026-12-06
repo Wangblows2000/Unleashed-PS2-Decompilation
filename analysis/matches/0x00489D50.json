@@ -10,6 +10,7 @@
   "words_total": 271,
   "reasons": [],
   "symbols": {
+    "BossLaser_RebuildCapsuleCollider": "0x0048A690",
     "CGameObject3D_Construct": "0x0023ABD0",
     "CMessageManager_Construct": "0x00109CD0",
     "CMessageManager_Destruct": "0x00109D60",
@@ -41,7 +42,6 @@
     "func_0020EDC0": "0x0020EDC0",
     "func_0020EE70": "0x0020EE70",
     "func_0023AD20": "0x0023AD20",
-    "func_0048A690": "0x0048A690",
     "func_0067ECC8": "0x0067ECC8"
   },
   "relocations": [
@@ -518,7 +518,7 @@
     {
       "offset": "0x414",
       "type": "R_MIPS_26",
-      "symbol": "func_0048A690"
+      "symbol": "BossLaser_RebuildCapsuleCollider"
     }
   ],
   "word_diffs": [
@@ -1003,11 +1003,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "280f52d9c79bb4295f6f0d19b79a07c44a6f6cde9b73ce505d0fa40b1b14fef4",
     "source": "src/gameplay/s12i_func_00489D50.cpp",
-    "source_sha256": "8d42d8dbdd5afefb5e2d69fb10a0a90c67f6951032133810ae89fe39607891c5",
+    "source_sha256": "af1a48769535b986c4c49a9404895a6e15417e30f5ac41f7efbfedf554e51048",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "5a58d2e7f497831156dc22de7f51c27506021411ec363ec077af413b514f4671",
+    "object_sha256": "837d794dea34eb8c5b01a6cac851a39cacf9df463dd08355e9e92b83214e11fb",
     "compiled_function_sha256": "55b094f60d32bafc07fd282cc8d90cc8fd21d07bddce4a11bb49a41c239e674c"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

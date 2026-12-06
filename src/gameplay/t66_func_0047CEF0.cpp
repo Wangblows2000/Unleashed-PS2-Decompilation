@@ -16,7 +16,7 @@ static inline bool get47CEF0(void* L, s32 i, void** out, Z47CEF0) {
     return false;
 }
 struct O47CEF0 { char pad[0x198]; void* p198; };
-extern "C" s32 func_0047CEF0(O47CEF0* self, void* L) {
+extern "C" s32 TTalkQTE_SQ_SetTextData(O47CEF0* self, void* L) {
     if (func_00119AD0(L) != 2) {
         return sq_throwerror(L, D_007FE150);
     }
@@ -28,3 +28,4 @@ extern "C" s32 func_0047CEF0(O47CEF0* self, void* L) {
     func_003432D0(self->p198);
     return 0;
 }
+/* TTalkQTE_SQ_SetTextData was func_0047CEF0 (address 0x0047CEF0); evidence: analysis/naming/names.csv */

@@ -12,7 +12,7 @@ extern "C" void func_001FA490(void);
 extern "C" void func_001FA500(void);
 extern "C" void func_004A60F0(void);
 extern "C" void func_004A6180(void);
-extern "C" void func_004A6270(void);
+extern "C" void EnmDarkGaiaFlyingHand_RegisterStates(void);
 extern "C" void func_00516E40(void);
 extern "C" void func_00517E30(void);
 extern "C" void func_005182E0(void);
@@ -33,7 +33,7 @@ extern "C" asm void EnmDarkGaiaFlyingHand_vfunc02(void) {
     daddu a1, s1, zero
     jal func_004A6180
     daddu a0, s0, zero
-    jal func_004A6270
+    jal EnmDarkGaiaFlyingHand_RegisterStates
     daddu a0, s0, zero
     lui v0, 0x100
     daddu a0, s0, zero

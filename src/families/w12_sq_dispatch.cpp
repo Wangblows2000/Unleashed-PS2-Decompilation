@@ -3738,7 +3738,7 @@ extern "C" s32 func_002BB410(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_002BB570
+// SYMBOL: FreeCursor_SqDispatchSetScene
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -3784,7 +3784,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_002B9BB0(void);
 extern "C" char D_007CE350[];
 extern "C" s32 func_002BC4E0(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_002BB570(SQVM* L) {
+extern "C" s32 FreeCursor_SqDispatchSetScene(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -3819,7 +3819,7 @@ extern "C" s32 func_002BB570(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_002BB6D0
+// SYMBOL: FreeCursor_SqDispatchSetAnim2dObject
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -3865,7 +3865,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_002B9BB0(void);
 extern "C" char D_007CE358[];
 extern "C" s32 func_002BC480(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_002BB6D0(SQVM* L) {
+extern "C" s32 FreeCursor_SqDispatchSetAnim2dObject(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -4062,7 +4062,7 @@ extern "C" s32 func_002E3600(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_002E3760
+// SYMBOL: clOneFileSp_SqDispatchGetName
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -4108,7 +4108,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_00224C80(void);
 extern "C" char D_007D02C0[];
 extern "C" s32 func_002E6D10(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_002E3760(SQVM* L) {
+extern "C" s32 clOneFileSp_SqDispatchGetName(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -4143,7 +4143,7 @@ extern "C" s32 func_002E3760(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_002E38C0
+// SYMBOL: clOneFileSp_SqDispatchIsLoad
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -4189,7 +4189,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_00224C80(void);
 extern "C" char D_007D02C8[];
 extern "C" s32 func_002E6820(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_002E38C0(SQVM* L) {
+extern "C" s32 clOneFileSp_SqDispatchIsLoad(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -4224,7 +4224,7 @@ extern "C" s32 func_002E38C0(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_002E3A20
+// SYMBOL: clOneFileSp_SqDispatchLoad
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -4270,7 +4270,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_00224C80(void);
 extern "C" char D_007D02D0[];
 extern "C" s32 func_002E6C50(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_002E3A20(SQVM* L) {
+extern "C" s32 clOneFileSp_SqDispatchLoad(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -4305,7 +4305,7 @@ extern "C" s32 func_002E3A20(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_002E56A0
+// SYMBOL: clAllOne_SqDispatchGetList
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -4351,7 +4351,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_002CB7D0(void);
 extern "C" char D_007D0270[];
 extern "C" s32 func_002E6BC0(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_002E56A0(SQVM* L) {
+extern "C" s32 clAllOne_SqDispatchGetList(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -4386,7 +4386,7 @@ extern "C" s32 func_002E56A0(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_002E5800
+// SYMBOL: clAllOne_SqDispatchIsLoad2
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -4432,7 +4432,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_002CB7D0(void);
 extern "C" char D_007D0278[];
 extern "C" s32 func_002E68C0(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_002E5800(SQVM* L) {
+extern "C" s32 clAllOne_SqDispatchIsLoad2(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -4467,7 +4467,7 @@ extern "C" s32 func_002E5800(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_002E5960
+// SYMBOL: clAllOne_SqDispatchIsLoad
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -4513,7 +4513,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_002CB7D0(void);
 extern "C" char D_007D0280[];
 extern "C" s32 func_002E6870(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_002E5960(SQVM* L) {
+extern "C" s32 clAllOne_SqDispatchIsLoad(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -4548,7 +4548,7 @@ extern "C" s32 func_002E5960(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_002E5AC0
+// SYMBOL: clAllOne_SqDispatchErase
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -4594,7 +4594,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_002CB7D0(void);
 extern "C" char D_007D0288[];
 extern "C" s32 func_002E6B40(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_002E5AC0(SQVM* L) {
+extern "C" s32 clAllOne_SqDispatchErase(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -4629,7 +4629,7 @@ extern "C" s32 func_002E5AC0(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_002E5C20
+// SYMBOL: clAllOne_SqDispatchAt
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -4675,7 +4675,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_002CB7D0(void);
 extern "C" char D_007D0290[];
 extern "C" s32 func_002E6910(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_002E5C20(SQVM* L) {
+extern "C" s32 clAllOne_SqDispatchAt(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -4710,7 +4710,7 @@ extern "C" s32 func_002E5C20(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_003061F0
+// SYMBOL: TObjCamera_SqDispatchGet2DPos
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -4756,7 +4756,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_002CB7C0(void);
 extern "C" char D_007D2780[];
 extern "C" s32 func_00307D70(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_003061F0(SQVM* L) {
+extern "C" s32 TObjCamera_SqDispatchGet2DPos(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -4872,7 +4872,7 @@ extern "C" s32 SqPlus_CallMethodReturningCMatrix_NoArgs_00307C30_SqDispatch(SQVM
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_003064B0
+// SYMBOL: TObjCamera_SqDispatchSetParameter
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -4918,7 +4918,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_002CB7C0(void);
 extern "C" char D_007D2790[];
 extern "C" s32 func_00307B60(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_003064B0(SQVM* L) {
+extern "C" s32 TObjCamera_SqDispatchSetParameter(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -4953,7 +4953,7 @@ extern "C" s32 func_003064B0(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_00306770
+// SYMBOL: TObjCamera_SqDispatchGetFOVY
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -4999,7 +4999,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_002CB7C0(void);
 extern "C" char D_007D27A0[];
 extern "C" s32 func_00307BE0(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_00306770(SQVM* L) {
+extern "C" s32 TObjCamera_SqDispatchGetFOVY(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -5034,7 +5034,7 @@ extern "C" s32 func_00306770(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_003068D0
+// SYMBOL: TObjCamera_SqDispatchSetFOVY
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -5080,7 +5080,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_002CB7C0(void);
 extern "C" char D_007D27A8[];
 extern "C" s32 func_00307AF0(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_003068D0(SQVM* L) {
+extern "C" s32 TObjCamera_SqDispatchSetFOVY(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -5115,7 +5115,7 @@ extern "C" s32 func_003068D0(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_0030CCD0
+// SYMBOL: CMatrix_SqDispatchSetTRS
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -5161,7 +5161,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_003073C0(void);
 extern "C" char D_007D2F50[];
 extern "C" s32 func_0030FEF0(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_0030CCD0(SQVM* L) {
+extern "C" s32 CMatrix_SqDispatchSetTRS(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -5358,7 +5358,7 @@ extern "C" s32 func_0030CF90(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_0030D0F0
+// SYMBOL: CMatrix_SqDispatchRotate
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -5404,7 +5404,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_003073C0(void);
 extern "C" char D_007D2F68[];
 extern "C" s32 func_0030FD40(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_0030D0F0(SQVM* L) {
+extern "C" s32 CMatrix_SqDispatchRotate(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -5601,7 +5601,7 @@ extern "C" s32 SqPlus_CallMethodReturningCMatrix_NoArgs_00310080_SqDispatch(SQVM
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_0030D510
+// SYMBOL: CMatrix_SqDispatchDeterminant
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -5647,7 +5647,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_003073C0(void);
 extern "C" char D_007D2F80[];
 extern "C" s32 func_00310040(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_0030D510(SQVM* L) {
+extern "C" s32 CMatrix_SqDispatchDeterminant(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -5763,7 +5763,7 @@ extern "C" s32 func_0030D670(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_0030D7D0
+// SYMBOL: CMatrix_SqDispatchToString
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -5809,7 +5809,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_003073C0(void);
 extern "C" char D_007D2F90[];
 extern "C" s32 func_0030FFC0(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_0030D7D0(SQVM* L) {
+extern "C" s32 CMatrix_SqDispatchToString(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -5925,7 +5925,7 @@ extern "C" s32 func_0030D930(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_0030DA90
+// SYMBOL: CMatrix_SqDispatchCmp
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -5971,7 +5971,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_003073C0(void);
 extern "C" char D_007D2FA0[];
 extern "C" s32 func_003101C0(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_0030DA90(SQVM* L) {
+extern "C" s32 CMatrix_SqDispatchCmp(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -6006,7 +6006,7 @@ extern "C" s32 func_0030DA90(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_0030DD50
+// SYMBOL: CMatrix_SqDispatchGet
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -6052,7 +6052,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_003073C0(void);
 extern "C" char D_007D2FB8[];
 extern "C" s32 func_00310500(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_0030DD50(SQVM* L) {
+extern "C" s32 CMatrix_SqDispatchGet(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -6087,7 +6087,7 @@ extern "C" s32 func_0030DD50(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_0030DEB0
+// SYMBOL: CMatrix_SqDispatchSet
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -6133,7 +6133,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_003073C0(void);
 extern "C" char D_007D2FC0[];
 extern "C" s32 func_0030FE20(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_0030DEB0(SQVM* L) {
+extern "C" s32 CMatrix_SqDispatchSet(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -6168,7 +6168,7 @@ extern "C" s32 func_0030DEB0(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_00314290
+// SYMBOL: CQuaternion_SqDispatchToString
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -6214,7 +6214,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_002A2710(void);
 extern "C" char D_007D32C0[];
 extern "C" s32 func_00316FE0(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_00314290(SQVM* L) {
+extern "C" s32 CQuaternion_SqDispatchToString(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -6330,7 +6330,7 @@ extern "C" s32 SqPlus_CallMethodReturningCMatrix_NoArgs_00316EA0_SqDispatch(SQVM
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_00314630
+// SYMBOL: CQuaternion_SqDispatchScale
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -6376,7 +6376,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_002A2710(void);
 extern "C" char D_007D32D0[];
 extern "C" s32 func_00316C80(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_00314630(SQVM* L) {
+extern "C" s32 CQuaternion_SqDispatchScale(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -6492,7 +6492,7 @@ extern "C" s32 func_00314790(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_003148F0
+// SYMBOL: CQuaternion_SqDispatchDot
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -6538,7 +6538,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_002A2710(void);
 extern "C" char D_007D32E0[];
 extern "C" s32 func_00317170(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_003148F0(SQVM* L) {
+extern "C" s32 CQuaternion_SqDispatchDot(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);

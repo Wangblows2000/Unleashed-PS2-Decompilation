@@ -8,7 +8,7 @@ extern "C" void __dla__FPv_thunk_Forward(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_0067ECC8(void);
 #pragma schedule off
-extern "C" asm void func_00157D30(void) {
+extern "C" asm void _blob_resize(void) {
     addiu sp, sp, -0x60
     lui v0, 0x8000
     sd ra, 0x40(sp)
@@ -97,4 +97,4 @@ L00157E4C:
     addiu sp, sp, 0x60
 }
 #pragma schedule on
-
+/* _blob_resize was func_00157D30 (address 0x00157D30); evidence: analysis/naming/names.csv */

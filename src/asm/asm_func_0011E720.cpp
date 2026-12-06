@@ -1,6 +1,6 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
-extern "C" void func_0011E620(void);
+extern "C" void _sort_compare(void);
 #pragma schedule off
 extern "C" asm void func_0011E720(void) {
     addiu sp, sp, -0xF0
@@ -76,7 +76,7 @@ L0011E808:
     addiu a3, sp, 0xC8
     daddu t0, fp, zero
     addu a2, v0, v1
-    jal func_0011E620
+    jal _sort_compare
     addiu t1, sp, 0xEC
     bnel v0, zero, L0011E8C0
     lw v0, 0xEC(sp)
@@ -128,7 +128,7 @@ L0011E8CC:
     addiu a3, sp, 0xC8
     addu a2, v0, s0
     daddu t0, fp, zero
-    jal func_0011E620
+    jal _sort_compare
     addiu t1, sp, 0xEC
     bnel v0, zero, L0011E978
     lw v0, 0xEC(sp)

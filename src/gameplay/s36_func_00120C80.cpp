@@ -9,7 +9,7 @@ extern "C" char D_007AB2A0[];
 extern "C" char D_007AB220[];
 extern "C" char D_007AB210[];
 extern "C" char D_007AB2B0[];
-extern "C" s32 func_00120C80(S36A* self) {
+extern "C" s32 _thread_getstatus(S36A* self) {
     switch (func_001165E0(func_00157790(self, self->n)->p)) {
     case 0: sq_pushstring(self, D_007AB2A0, -1); break;
     case 1: sq_pushstring(self, D_007AB220, -1); break;
@@ -18,3 +18,4 @@ extern "C" s32 func_00120C80(S36A* self) {
     }
     return 1;
 }
+/* _thread_getstatus was func_00120C80 (address 0x00120C80); evidence: analysis/naming/names.csv */

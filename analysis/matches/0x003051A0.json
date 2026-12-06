@@ -10,6 +10,7 @@
   "words_total": 70,
   "reasons": [],
   "symbols": {
+    "CameraControlParameter_SqRegisterClassType": "0x003052C0",
     "CreateFunction": "0x001F5C10",
     "SqPlus_RegisterInstanceVariable_SFreeCameraParam": "0x00307890",
     "SquirrelObject_Construct": "0x001F46C0",
@@ -18,7 +19,6 @@
     "func_00119B60": "0x00119B60",
     "func_0023FA00": "0x0023FA00",
     "func_00240000": "0x00240000",
-    "func_003052C0": "0x003052C0",
     "sq_pushobject": "0x0011AAD0"
   },
   "relocations": [
@@ -30,7 +30,7 @@
     {
       "offset": "0x3c",
       "type": "R_MIPS_26",
-      "symbol": "func_003052C0"
+      "symbol": "CameraControlParameter_SqRegisterClassType"
     },
     {
       "offset": "0x48",
@@ -150,11 +150,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8eb55d3cbb4ee46700686fcdac5b208990d3059417c25f8ad68589fa0a4fe106",
     "source": "src/asm/asm_func_003051A0.cpp",
-    "source_sha256": "70b150cbc1563449769cc4a4a1b7c64988efe26ef5c1e6131608dd5dbe684567",
+    "source_sha256": "499f191c928e4a55ba10b0c59b7bccfdbe13e216a6ecffcce048175aa1c873fb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "0484dd3ac8b7106a97a87dcc25f8b23a44c40f085f712c08862194c389f19560",
+    "object_sha256": "22e99b5e72dcf1bf6047e4a9c13c9e9cb2321ca4f0106777392b54c03102d9b8",
     "compiled_function_sha256": "8ff5aeaed1a866a9cab3ae7b6909e15b0711ce5de4a61eedf5b0a2f6a11f2bb9"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

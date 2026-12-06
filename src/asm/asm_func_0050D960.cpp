@@ -5,7 +5,7 @@ extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_0034E260(void);
 extern "C" void func_0034E2E0(void);
 extern "C" void Mainframe_PlayAnimation(void);
-extern "C" void func_003E7D60(void);
+extern "C" void KeyNavi_PlayClose(void);
 extern "C" void func_00445C80(void);
 extern "C" void func_00445DB0(void);
 extern "C" void func_0047D8A0(void);
@@ -182,7 +182,7 @@ L0050DB68:
     daddu a0, s0, zero
     jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
-    jal func_003E7D60
+    jal KeyNavi_PlayClose
     daddu a0, s0, zero
 L0050DBC0:
     lbu v0, 0x96(s0)

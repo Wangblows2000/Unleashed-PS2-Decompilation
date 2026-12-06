@@ -19,7 +19,7 @@ extern "C" s32 func_0038BC00(S*, void*);
 extern "C" s32 func_0038BC10(S*, void*);
 extern "C" s32 func_0038BC20(S*, void*);
 extern "C" s32 func_0038BC70(S*, void*);
-extern "C" s32 func_0038BC80(S*, void*);
+extern "C" s32 CScenarioPlay_OpSendActorMessage(S*, void*);
 extern "C" s32 func_0038BEC0(S*, void*);
 extern "C" s32 func_0038BEE0(S*, void*);
 extern "C" s32 func_0038BF90(S*, void*);
@@ -91,7 +91,7 @@ extern "C" void func_0038A880(S* s, f32 dt) {
         case 8: r = func_0038BC10(s, (char*)s->op + 0x10); stop = 1; break;
         case 9: r = func_0038BC20(s, (char*)s->op + 0x10); break;
         case 10: r = func_0038BC70(s, (char*)s->op + 0x10); break;
-        case 11: r = func_0038BC80(s, (char*)s->op + 0x10); break;
+        case 11: r = CScenarioPlay_OpSendActorMessage(s, (char*)s->op + 0x10); break;
         case 12: r = func_0038BEC0(s, (char*)s->op + 0x10); break;
         case 13: r = func_0038BEE0(s, (char*)s->op + 0x10); break;
         case 23:

@@ -3,7 +3,7 @@ extern "C" char D_007D4FB0[];
 extern "C" char D_007D4FB8[];
 extern "C" int func_00217530(void* a, void* b, void* c);
 extern "C" int func_00217440(void* a, void* b, void* c);
-extern "C" int func_00331E10(void* a);
+extern "C" int SendMsgScenarioStageFinishReactionEnd(void* a);
 extern "C" void func_00332970(void* out, void* self, int x);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
@@ -19,7 +19,7 @@ extern "C" void func_00337EC0(char* self) {
         CSDLIB_RCPtrAbs_Construct2(&a, 0);
     }
     if (func_00217440(self + 0x1A4, (s.flags & 1) ? (void*)s.heap : (void*)((char*)&s + 1), D_007D4FB8)) {
-        if (func_00331E10(self)) {
+        if (SendMsgScenarioStageFinishReactionEnd(self)) {
             int* p = (int*)(self + 0x80);
             if (*p >= 0) *p = *p + 1;
         }

@@ -41,7 +41,7 @@ extern "C" char D_007D4F90[];
 extern "C" SP Message_MsgScenarioStageFinishReactionEnd_MakeSharedPtr(u8*);
 extern "C" void* func_001ED750(void*, s32, s32);
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, void*, SP);
-extern "C" u8 func_00331E10(char* s) {
+extern "C" u8 SendMsgScenarioStageFinishReactionEnd(char* s) {
     s32 b = get()->x28 == 0x19;
     if (b) return 1;
     u8 res = 0;
@@ -51,3 +51,4 @@ extern "C" u8 func_00331E10(char* s) {
     }
     return res;
 }
+/* SendMsgScenarioStageFinishReactionEnd was func_00331E10 (address 0x00331E10); evidence: analysis/naming/names.csv */

@@ -11,7 +11,7 @@ extern "C" void SquirrelObject_Construct(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void CreateFunction(void);
-extern "C" void func_003C9350(void);
+extern "C" void CGameSetting_SqRegisterClassType(void);
 extern "C" void func_003C9630(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
@@ -31,7 +31,7 @@ extern "C" asm void CGameSetting_SqRegisterClass(void) {
     addiu a0, sp, 0x70
     lw a2, 0x24(sp)
     daddu a3, zero, zero
-    jal func_003C9350
+    jal CGameSetting_SqRegisterClassType
     sw zero, 0x34(sp)
     addiu a0, s0, 0x8
     jal SquirrelObject_OperatorAssign

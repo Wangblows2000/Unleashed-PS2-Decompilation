@@ -12,7 +12,7 @@ extern "C" void SquirrelObject_Construct(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void CreateFunction(void);
-extern "C" void func_0042CBD0(void);
+extern "C" void clNPCScreenEffect_SqRegisterClassType(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
@@ -33,7 +33,7 @@ extern "C" asm void clNPCScreenEffect_SqRegisterClass(void) {
     addiu a0, sp, 0x190
     lw a2, 0xF4(sp)
     daddu a3, zero, zero
-    jal func_0042CBD0
+    jal clNPCScreenEffect_SqRegisterClassType
     sw zero, 0x104(sp)
     addiu a0, s0, 0x8
     jal SquirrelObject_OperatorAssign

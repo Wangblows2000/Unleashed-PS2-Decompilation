@@ -10,6 +10,7 @@
   "words_total": 727,
   "reasons": [],
   "symbols": {
+    "UiKeyNavi_OpenKeyConfigByLayout": "0x003E7EC0",
     "func_000D6BD0": "0x000D6BD0",
     "func_000FD190": "0x000FD190",
     "func_000FD460": "0x000FD460",
@@ -40,7 +41,6 @@
     "func_003E0910": "0x003E0910",
     "func_003E09E0": "0x003E09E0",
     "func_003E0E70": "0x003E0E70",
-    "func_003E7EC0": "0x003E7EC0",
     "func_00467880": "0x00467880"
   },
   "relocations": [
@@ -262,7 +262,7 @@
     {
       "offset": "0x43c",
       "type": "R_MIPS_26",
-      "symbol": "func_003E7EC0"
+      "symbol": "UiKeyNavi_OpenKeyConfigByLayout"
     },
     {
       "offset": "0x450",
@@ -322,7 +322,7 @@
     {
       "offset": "0x520",
       "type": "R_MIPS_26",
-      "symbol": "func_003E7EC0"
+      "symbol": "UiKeyNavi_OpenKeyConfigByLayout"
     },
     {
       "offset": "0x534",
@@ -382,7 +382,7 @@
     {
       "offset": "0x604",
       "type": "R_MIPS_26",
-      "symbol": "func_003E7EC0"
+      "symbol": "UiKeyNavi_OpenKeyConfigByLayout"
     },
     {
       "offset": "0x618",
@@ -442,7 +442,7 @@
     {
       "offset": "0x6e8",
       "type": "R_MIPS_26",
-      "symbol": "func_003E7EC0"
+      "symbol": "UiKeyNavi_OpenKeyConfigByLayout"
     },
     {
       "offset": "0x6fc",
@@ -502,7 +502,7 @@
     {
       "offset": "0x7cc",
       "type": "R_MIPS_26",
-      "symbol": "func_003E7EC0"
+      "symbol": "UiKeyNavi_OpenKeyConfigByLayout"
     },
     {
       "offset": "0x7e0",
@@ -562,7 +562,7 @@
     {
       "offset": "0x8b0",
       "type": "R_MIPS_26",
-      "symbol": "func_003E7EC0"
+      "symbol": "UiKeyNavi_OpenKeyConfigByLayout"
     },
     {
       "offset": "0x8c4",
@@ -622,7 +622,7 @@
     {
       "offset": "0x994",
       "type": "R_MIPS_26",
-      "symbol": "func_003E7EC0"
+      "symbol": "UiKeyNavi_OpenKeyConfigByLayout"
     },
     {
       "offset": "0x9a8",
@@ -682,7 +682,7 @@
     {
       "offset": "0xa78",
       "type": "R_MIPS_26",
-      "symbol": "func_003E7EC0"
+      "symbol": "UiKeyNavi_OpenKeyConfigByLayout"
     },
     {
       "offset": "0xa8c",
@@ -1392,13 +1392,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ed7c1d20499ead7213fd48149ed390898739366e503d6198a3af4ede9705962d",
     "source": "src/asm/asm_func_003DFD00.cpp",
-    "source_sha256": "34df76f7c54591983e7d8e5b3103218edcabe699882060f9e31751843fb4969f",
+    "source_sha256": "3fef816c836081b8f2657e47c199bdfe233d70c0080982be8589ae4118a22eb4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "4b80d1d981fa479008181c91b2d623ab9e67906f51ccb1bcb756465700871df5",
+    "object_sha256": "1a96f230b6a575876796419a33cfd6d3d0e737b91aad9f84cb2e429a6d3b2e2c",
     "compiled_function_sha256": "f3fe841c74f72208fc240dfe0a9ad7a1106e273d2b76a3ada607723fa721d90c"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

@@ -30,7 +30,7 @@ extern "C" void func_003DFC70(void);
 extern "C" void func_003E0910(void);
 extern "C" void func_003E09E0(void);
 extern "C" void func_003E0E70(void);
-extern "C" void func_003E7EC0(void);
+extern "C" void UiKeyNavi_OpenKeyConfigByLayout(void);
 extern "C" void func_00467880(void);
 #pragma schedule off
 extern "C" asm void func_003DFD00(void) {
@@ -335,7 +335,7 @@ L003E00D8:
     daddu a0, v0, zero
     jal func_00365470
     addiu a1, zero, 0x5D
-    jal func_003E7EC0
+    jal UiKeyNavi_OpenKeyConfigByLayout
     daddu a0, s0, zero
     b L003E084C
     nop
@@ -396,7 +396,7 @@ L003E01BC:
     daddu a0, v0, zero
     jal func_00365470
     addiu a1, zero, 0x5D
-    jal func_003E7EC0
+    jal UiKeyNavi_OpenKeyConfigByLayout
     daddu a0, s0, zero
     b L003E084C
     nop
@@ -457,7 +457,7 @@ L003E02A0:
     daddu a0, v0, zero
     jal func_00365470
     addiu a1, zero, 0x5D
-    jal func_003E7EC0
+    jal UiKeyNavi_OpenKeyConfigByLayout
     daddu a0, s0, zero
     b L003E084C
     nop
@@ -518,7 +518,7 @@ L003E0384:
     daddu a0, v0, zero
     jal func_00365470
     addiu a1, zero, 0x5D
-    jal func_003E7EC0
+    jal UiKeyNavi_OpenKeyConfigByLayout
     daddu a0, s0, zero
     b L003E084C
     nop
@@ -579,7 +579,7 @@ L003E0468:
     daddu a0, v0, zero
     jal func_00365470
     addiu a1, zero, 0x5D
-    jal func_003E7EC0
+    jal UiKeyNavi_OpenKeyConfigByLayout
     daddu a0, s0, zero
     b L003E084C
     nop
@@ -640,7 +640,7 @@ L003E054C:
     daddu a0, v0, zero
     jal func_00365470
     addiu a1, zero, 0x5D
-    jal func_003E7EC0
+    jal UiKeyNavi_OpenKeyConfigByLayout
     daddu a0, s0, zero
     b L003E084C
     nop
@@ -701,7 +701,7 @@ L003E0630:
     daddu a0, v0, zero
     jal func_00365470
     addiu a1, zero, 0x5D
-    jal func_003E7EC0
+    jal UiKeyNavi_OpenKeyConfigByLayout
     daddu a0, s0, zero
     b L003E084C
     nop
@@ -762,7 +762,7 @@ L003E0714:
     daddu a0, v0, zero
     jal func_00365470
     addiu a1, zero, 0x5D
-    jal func_003E7EC0
+    jal UiKeyNavi_OpenKeyConfigByLayout
     daddu a0, s0, zero
     b L003E084C
     nop

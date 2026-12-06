@@ -5,7 +5,7 @@ extern "C" s32 func_00119400(L*, s32);
 extern "C" char* func_0011B900(L*, s32);
 extern "C" s32 func_00119AD0(L*);
 extern "C" s32 sq_throwerror(L*, const char*);
-extern "C" s32 func_0015D370(L*, char*, const char*, s32, s32*);
+extern "C" s32 sqstd_validate_format(L*, char*, const char*, s32, s32*);
 extern "C" s32 sq_getinteger(L*, s32, s32*);
 extern "C" s32 func_001191F0(L*, s32, f32*);
 extern "C" s32 func_00681230(char*, const char*, ...);
@@ -41,7 +41,7 @@ extern "C" s32 sqstd_string_format(L* l) {
             out++;
         } else {
             if (func_00119AD0(l) < arg) return sq_throwerror(l, D_007ACFA0);
-            i = func_0015D370(l, spec, fmt, i + 1, &w);
+            i = sqstd_validate_format(l, spec, fmt, i + 1, &w);
             if (i < 0) return -1;
             s32 t;
             s32 add;

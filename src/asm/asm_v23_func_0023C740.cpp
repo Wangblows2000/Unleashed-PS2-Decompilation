@@ -12,8 +12,8 @@ extern "C" void SquirrelObject_Construct(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void CreateFunction(void);
-extern "C" void func_0023B430(void);
-extern "C" void func_0023E590(void);
+extern "C" void MovieInitializeParameter_SqRegisterClass(void);
+extern "C" void MovieManager_SqRegisterClassType(void);
 extern "C" void func_0023FA00(void);
 extern "C" void func_0023FA60(void);
 extern "C" void func_00539F80(void);
@@ -24,7 +24,7 @@ extern "C" asm void MovieManager_SqRegisterClass(void) {
     addiu sp, sp, -0x830
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
-    jal func_0023B430
+    jal MovieInitializeParameter_SqRegisterClass
     sq s0, 0x0(sp)
     lw v1, -0x5000(gp)
     lui v0, 0x7C
@@ -38,7 +38,7 @@ extern "C" asm void MovieManager_SqRegisterClass(void) {
     addiu a0, sp, 0x820
     lw a2, 0x434(sp)
     daddu a3, zero, zero
-    jal func_0023E590
+    jal MovieManager_SqRegisterClassType
     sw zero, 0x444(sp)
     addiu a0, s0, 0x8
     jal SquirrelObject_OperatorAssign

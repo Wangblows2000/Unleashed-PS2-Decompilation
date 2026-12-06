@@ -9,7 +9,7 @@ extern "C" void func_00117E60(void*, s32, s32);
 extern "C" void sq_setparamscheck(void*, s32, s32);
 extern "C" void sq_setnativeclosurename(void*, s32, char*);
 extern "C" void sq_newslot(void*, s32, s32);
-extern "C" s32 func_0015E030(void* L) {
+extern "C" s32 sqstd_register_stringlib(void* L) {
     s32 i;
     sq_pushstring(L, D_007AD0A8, -1);
     func_001173B0(L, 0);
@@ -30,3 +30,4 @@ extern "C" s32 func_0015E030(void* L) {
     }
     return 1;
 }
+/* sqstd_register_stringlib was func_0015E030 (address 0x0015E030); evidence: analysis/naming/names.csv */

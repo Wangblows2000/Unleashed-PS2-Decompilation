@@ -13,7 +13,7 @@ extern "C" char D_007CE6F0[];
 extern "C" char D_007CE708[];
 extern "C" char D_007CE710[];
 extern "C" char D_007CE718[];
-extern "C" CO_001F46C0_001F4700 func_002C8250(int, const char*, int);
+extern "C" CO_001F46C0_001F4700 WorldMap_SqRegisterClassType(int, const char*, int);
 extern "C" void SquirrelObject_OperatorAssign(void*, const CO_001F46C0_001F4700&);
 extern "C" void func_002CB740(char*, const char*, int);
 extern "C" void func_002CB6D0(int, const char*, int);
@@ -22,7 +22,7 @@ extern "C" void func_002CB5F0(char*, const char*, int);
 extern "C" void func_00305900(char*, const CO_003058B0_00305810&);
 extern "C" void func_002CB580(char*, const char*, int);
 extern "C" void func_002CB510(char*, const char*, int);
-inline L::L(int a_, const char* n_) : a(a_), n(n_) { z = 0; SquirrelObject_OperatorAssign(&o, func_002C8250(a, n, 0)); }
+inline L::L(int a_, const char* n_) : a(a_), n(n_) { z = 0; SquirrelObject_OperatorAssign(&o, WorldMap_SqRegisterClassType(a, n, 0)); }
 extern "C" void func_002C8120(char* s) {
     L l(D_00872F70, D_007CE6C8);
     func_002CB740(s, D_007CE6D8, 0);

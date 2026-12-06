@@ -9,7 +9,7 @@
 // CreateFunction(newClass, FadeAdaptor_SqCtor, D_007A6490, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_000D41E0
+// SYMBOL: FadeAdaptor_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -28,7 +28,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_000D41E0(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 FadeAdaptor_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -56,7 +56,7 @@ extern "C" s32 func_000D41E0(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_00219F80, D_007C5B48, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_0021C910
+// SYMBOL: CAnim2dObject_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -75,7 +75,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_0021C910(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 CAnim2dObject_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -103,7 +103,7 @@ extern "C" s32 func_0021C910(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_0021DD30, D_007C5AA8, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_0021F6E0
+// SYMBOL: CAnim2dScene_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -122,7 +122,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_0021F6E0(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 CAnim2dScene_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -150,7 +150,7 @@ extern "C" s32 func_0021F6E0(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_0023B200, D_007C7718, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_0023B5D0
+// SYMBOL: MovieInitializeParameter_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -169,7 +169,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_0023B5D0(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 MovieInitializeParameter_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -197,7 +197,7 @@ extern "C" s32 func_0023B5D0(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_0023C490, D_007C76F8, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_0023E590
+// SYMBOL: MovieManager_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -216,7 +216,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_0023E590(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 MovieManager_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -244,7 +244,7 @@ extern "C" s32 func_0023E590(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_0029FE00, D_007CCD68, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_002A1670
+// SYMBOL: SimpleModel_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -263,7 +263,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_002A1670(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 SimpleModel_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -291,7 +291,7 @@ extern "C" s32 func_002A1670(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_002B9BC0, D_007CE378, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_002BB990
+// SYMBOL: FreeCursor_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -310,7 +310,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_002BB990(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 FreeCursor_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -338,7 +338,7 @@ extern "C" s32 func_002BB990(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, WorldMap_SqCtor, D_007CEF00, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_002C8250
+// SYMBOL: WorldMap_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -357,7 +357,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_002C8250(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 WorldMap_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -385,7 +385,7 @@ extern "C" s32 func_002C8250(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_002E2B30, D_007D02F8, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_002E3CE0
+// SYMBOL: clOneFileSp_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -404,7 +404,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_002E3CE0(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 clOneFileSp_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -432,7 +432,7 @@ extern "C" s32 func_002E3CE0(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_002E5040, D_007D02A8, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_002E5D80
+// SYMBOL: clAllOne_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -451,7 +451,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_002E5D80(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 clAllOne_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -479,7 +479,7 @@ extern "C" s32 func_002E5D80(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_00304380, D_007D2800, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_00304770
+// SYMBOL: SFreeCameraParam_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -498,7 +498,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_00304770(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 SFreeCameraParam_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -526,7 +526,7 @@ extern "C" s32 func_00304770(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_00304EE0, D_007D27E0, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_003052C0
+// SYMBOL: CameraControlParameter_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -545,7 +545,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_003052C0(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 CameraControlParameter_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -573,7 +573,7 @@ extern "C" s32 func_003052C0(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, TObjCamera_SqCtor, D_007D27C0, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_00306A30
+// SYMBOL: TObjCamera_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -592,7 +592,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_00306A30(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 TObjCamera_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -714,7 +714,7 @@ extern "C" s32 func_0030A3A0(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_0030B600, D_007D2FD8, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_0030E080
+// SYMBOL: CMatrix_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -733,7 +733,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_0030E080(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 CMatrix_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -761,7 +761,7 @@ extern "C" s32 func_0030E080(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_00312C00, D_007D3330, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_00315300
+// SYMBOL: CQuaternion_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -780,7 +780,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_00315300(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 CQuaternion_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -808,7 +808,7 @@ extern "C" s32 func_00315300(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_00317900, D_007D3558, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_0031A010
+// SYMBOL: CVectorSq_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -827,7 +827,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_0031A010(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 CVectorSq_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -855,7 +855,7 @@ extern "C" s32 func_0031A010(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, CPadInfo_SqCtor, D_007D36B8, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_0031C5D0
+// SYMBOL: CPadInfo_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -874,7 +874,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_0031C5D0(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 CPadInfo_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -902,7 +902,7 @@ extern "C" s32 func_0031C5D0(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_00351EA0, D_007E9970, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_003551E0
+// SYMBOL: CConverse_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -921,7 +921,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_003551E0(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 CConverse_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -949,7 +949,7 @@ extern "C" s32 func_003551E0(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, HeapManager_SqCtor, D_007E9CB8, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_0035AC90
+// SYMBOL: HeapManager_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -968,7 +968,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_0035AC90(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 HeapManager_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -996,7 +996,7 @@ extern "C" s32 func_0035AC90(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_0035F3C0, D_007EACD0, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_0035F9F0
+// SYMBOL: CSoundSq_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -1015,7 +1015,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_0035F9F0(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 CSoundSq_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -1043,7 +1043,7 @@ extern "C" s32 func_0035F9F0(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, CScenarioManager_SqDefaultConstruct, D_007EC988, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_00376CA0
+// SYMBOL: CScenarioManager_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -1062,7 +1062,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_00376CA0(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 CScenarioManager_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -1090,7 +1090,7 @@ extern "C" s32 func_00376CA0(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_003C8190, D_007F28E8, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_003C8880
+// SYMBOL: ModeSwitch_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -1109,7 +1109,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_003C8880(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 ModeSwitch_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -1137,7 +1137,7 @@ extern "C" s32 func_003C8880(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_003C8E90, D_007F29B8, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_003C9350
+// SYMBOL: CGameSetting_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -1156,7 +1156,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_003C9350(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 CGameSetting_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -1184,7 +1184,7 @@ extern "C" s32 func_003C9350(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_003F5AB0, D_007F5B80, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_003F6B40
+// SYMBOL: TChipTalk_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -1203,7 +1203,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_003F6B40(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 TChipTalk_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -1231,7 +1231,7 @@ extern "C" s32 func_003F6B40(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, CNutsMovie_SqCtor, D_007F5E78, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_003FCA80
+// SYMBOL: CNutsMovie_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -1250,7 +1250,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_003FCA80(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 CNutsMovie_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -1278,7 +1278,7 @@ extern "C" s32 func_003FCA80(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_00407C50, D_007F6D68, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_00408B90
+// SYMBOL: TNPCModel_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -1297,7 +1297,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_00408B90(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 TNPCModel_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -1325,7 +1325,7 @@ extern "C" s32 func_00408B90(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_0040E9E0, D_007F7328, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_0040FDD0
+// SYMBOL: CMainSeqManager_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -1344,7 +1344,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_0040FDD0(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 CMainSeqManager_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -1372,7 +1372,7 @@ extern "C" s32 func_0040FDD0(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, clNPCScreenEffect_SqCtor, D_007F8FF0, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_0042CBD0
+// SYMBOL: clNPCScreenEffect_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -1391,7 +1391,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_0042CBD0(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 clNPCScreenEffect_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);
@@ -1419,7 +1419,7 @@ extern "C" s32 func_0042CBD0(UnkSqObject* ret, void* v, const char* name, const 
 // CreateFunction(newClass, func_0047B9A0, D_007FE2A8, 0) (001F5D40; its returned object is destroyed by 001F4700), then a copy
 // (001F4770) of newClass is passed to SqClass_InitObjectTableAndHierarchy and destroyed; settop(v, top) (0x00119AE0); the class object is
 // copy-constructed into *ret and newClass destroyed; returns 0. Real names unknown (address-based).
-// SYMBOL: func_0047CBA0
+// SYMBOL: TTalkQTE_SqRegisterClassType
 #include "common.h"
 #ifndef DEF_W3_UNKSQOBJECT
 #define DEF_W3_UNKSQOBJECT
@@ -1438,7 +1438,7 @@ void SquirrelObject_Destruct(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
 void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
-extern "C" s32 func_0047CBA0(UnkSqObject* ret, void* v, const char* name, const char* base) {
+extern "C" s32 TTalkQTE_SqRegisterClassType(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
     UnkSqObject newClass;
     SquirrelObject_Construct(&newClass);

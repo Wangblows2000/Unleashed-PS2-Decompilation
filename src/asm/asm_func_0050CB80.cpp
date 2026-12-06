@@ -17,7 +17,7 @@ extern "C" void func_003448A0(void);
 extern "C" void func_00346C30(void);
 extern "C" void func_0034E140(void);
 extern "C" void Mainframe_PlayAnimation(void);
-extern "C" void func_003E7D60(void);
+extern "C" void KeyNavi_PlayClose(void);
 extern "C" void func_003E83D0(void);
 extern "C" void func_00445C80(void);
 extern "C" void func_00445DB0(void);
@@ -520,7 +520,7 @@ L0050D1F0:
     daddu a0, s3, zero
     jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
-    jal func_003E7D60
+    jal KeyNavi_PlayClose
     daddu a0, s3, zero
     addiu v0, zero, 0x4
     b L0050D678
@@ -972,7 +972,7 @@ L0050D84C:
     daddu a0, s3, zero
     jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
-    jal func_003E7D60
+    jal KeyNavi_PlayClose
     daddu a0, s3, zero
     daddu a0, s3, zero
     jal func_00513B40

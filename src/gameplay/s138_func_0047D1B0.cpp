@@ -16,7 +16,7 @@ static inline bool h(void* a, int n, s32& out, Z) {
     if (sq_getinstanceup_Wrapper6(a, n)) { out = func_00224C90(a, n); return true; }
     return false;
 }
-extern "C" int func_0047D1B0(char* self, void* a) {
+extern "C" int TTalkQTE_SQ_SetEnemyData(char* self, void* a) {
     if (func_00119AD0(a) != 3) return sq_throwerror(a, D_007FE1E0);
     s32 r1;
     if (!h(a, 2, r1, Z())) return sq_throwerror(a, D_007FE1E0);
@@ -31,3 +31,4 @@ extern "C" int func_0047D1B0(char* self, void* a) {
     }
     return 0;
 }
+/* TTalkQTE_SQ_SetEnemyData was func_0047D1B0 (address 0x0047D1B0); evidence: analysis/naming/names.csv */

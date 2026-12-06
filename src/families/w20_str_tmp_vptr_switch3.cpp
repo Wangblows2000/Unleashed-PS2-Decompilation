@@ -36,7 +36,7 @@ extern "C" void func_003E7DB0(u8* self) {
 // stored at +0, then dtor-like call with 0) is built by func_002194A0(tmp, obj, D_007F4F20, D_007F4980, 1); a signed byte
 // from func_0047DB70(func_0047D8A0()) selects one of three strings (cases 0, 1, 2) passed to func_00218D20(obj, D_007F4F20,
 // D_007F4F30, D_X). Names UNKNOWN (TENTATIVE).
-// SYMBOL: func_003E7EC0
+// SYMBOL: UiKeyNavi_OpenKeyConfigByLayout
 #include "common.h"
 extern "C" u8 D_007F4F20[], D_007F4980[], D_007F4F30[], D_007F4F70[], D_007F4F78[], D_007F4F80[], D_00850390[];
 extern "C" void func_00217920(void* o, void* s);
@@ -45,7 +45,7 @@ extern "C" void CSDLIB_RCPtrAbs_Construct2(void* tmp, int f);
 extern "C" void* func_0047D8A0();
 extern "C" s8 func_0047DB70(void* p);
 extern "C" void func_00218D20(void* o, void* a, void* b, void* c);
-extern "C" void func_003E7EC0(u8* self) {
+extern "C" void UiKeyNavi_OpenKeyConfigByLayout(u8* self) {
     func_00217920(self + 1072, D_007F4F20);
     u32 tmp[2];
     func_002194A0(tmp, self + 1072, D_007F4F20, D_007F4980, 1);

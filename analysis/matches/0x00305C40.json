@@ -13,10 +13,10 @@
     "SquirrelObject_Construct": "0x001F46C0",
     "SquirrelObject_Destruct": "0x001F4700",
     "SquirrelObject_OperatorAssign": "0x001F4810",
+    "TObjCamera_SqRegisterClassType": "0x00306A30",
     "func_00116E70": "0x00116E70",
     "func_00117E60": "0x00117E60",
     "func_00119B70": "0x00119B70",
-    "func_00306A30": "0x00306A30",
     "func_0067EB10": "0x0067EB10",
     "func_00681140": "0x00681140",
     "sq_newslot": "0x00119B90",
@@ -33,7 +33,7 @@
     {
       "offset": "0x40",
       "type": "R_MIPS_26",
-      "symbol": "func_00306A30"
+      "symbol": "TObjCamera_SqRegisterClassType"
     },
     {
       "offset": "0x4c",
@@ -613,11 +613,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d6b2f9653ff172d3bf72ac456550478f16afc69dd2cb1e91044730496c2b0502",
     "source": "src/asm/asm_func_00305C40.cpp",
-    "source_sha256": "dd04f5d6f402b3b5ab044bf49eb41aa01196ca922305000548cda1975aca4a3d",
+    "source_sha256": "4fe301ed1e9860cb2560205cb98731ce1d84042d0007d4199290a35426b84aa3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "618261dcc33dfa9d1588bea136f988bbb65918142593fdfa0a17f60001ae0b0c",
+    "object_sha256": "e09a058a35bbac354cf67d0286bb667d3ebc39b1c3c642ac0919ea8642f3e1bb",
     "compiled_function_sha256": "2c122b4a5a0e9dce7fe5785ad6ef8ecbd566037ab41988312105f06fcb49a6ca"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

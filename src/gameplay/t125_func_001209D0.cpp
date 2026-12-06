@@ -8,7 +8,7 @@ extern "C" void sq_throwerror(void);
 extern "C" void func_0011AE90(void);
 extern "C" void func_0011C7D0(void);
 extern "C" void func_00157790(void);
-extern "C" asm void func_001209D0(void) {
+extern "C" asm void _thread_wakeup(void) {
     addiu sp, sp, -0x50
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -197,3 +197,4 @@ L_00120C68:
     jr ra
     addiu sp, sp, 0x50
 }
+/* _thread_wakeup was func_001209D0 (address 0x001209D0); evidence: analysis/naming/names.csv */

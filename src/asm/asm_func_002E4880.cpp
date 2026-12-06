@@ -12,7 +12,7 @@ extern "C" void SquirrelObject_Destruct(void);
 extern "C" void func_001F5B80(void);
 extern "C" void func_0030A710(void);
 #pragma schedule off
-extern "C" asm void func_002E4880(void) {
+extern "C" asm void clOneFileSp_SqGetList(void) {
     addiu sp, sp, -0x70
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -122,4 +122,4 @@ L002E49F4:
     addiu sp, sp, 0x70
 }
 #pragma schedule on
-
+/* clOneFileSp_SqGetList was func_002E4880 (address 0x002E4880); evidence: analysis/naming/names.csv */

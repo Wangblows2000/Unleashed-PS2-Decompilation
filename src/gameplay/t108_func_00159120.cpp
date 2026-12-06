@@ -15,7 +15,7 @@ extern "C" void func_001597A0(void*);
 extern "C" int func_0011B5A0(void*, void (*)(), void*);
 extern "C" int sq_throwerror(void*, char*);
 extern "C" int func_00116810(void*, void (*)(), void*, void*, void*);
-extern "C" int func_00159120(void* a, void* path, void* c) {
+extern "C" int sqstd_loadfile(void* a, void* path, void* c) {
     void* fp = func_00159620(path, D_007ACB30);
     void (*fn)() = func_00158F10;
     if (fp != 0) {
@@ -61,3 +61,4 @@ extern "C" int func_00159120(void* a, void* path, void* c) {
     }
     return sq_throwerror(a, D_007ACB70);
 }
+/* sqstd_loadfile was func_00159120 (address 0x00159120); evidence: analysis/naming/names.csv */

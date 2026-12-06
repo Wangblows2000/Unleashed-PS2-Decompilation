@@ -12,6 +12,7 @@
   "symbols": {
     "CMemoryCard_Construct": "0x004F9150",
     "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
+    "KeyNavi_PlayClose": "0x003E7D60",
     "Mainframe_PlayAnimation": "0x003E4B70",
     "func_000E1670": "0x000E1670",
     "func_000E19A0": "0x000E19A0",
@@ -28,7 +29,6 @@
     "func_003448A0": "0x003448A0",
     "func_00346C30": "0x00346C30",
     "func_0034E140": "0x0034E140",
-    "func_003E7D60": "0x003E7D60",
     "func_003E83D0": "0x003E83D0",
     "func_00445C80": "0x00445C80",
     "func_00445DB0": "0x00445DB0",
@@ -314,7 +314,7 @@
     {
       "offset": "0x6b4",
       "type": "R_MIPS_26",
-      "symbol": "func_003E7D60"
+      "symbol": "KeyNavi_PlayClose"
     },
     {
       "offset": "0x6d4",
@@ -734,7 +734,7 @@
     {
       "offset": "0xd80",
       "type": "R_MIPS_26",
-      "symbol": "func_003E7D60"
+      "symbol": "KeyNavi_PlayClose"
     },
     {
       "offset": "0xd8c",
@@ -1454,11 +1454,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cba834d48130be16842a705ca3e2450818e61af8f23fe9c4eb6710ef11c8ea06",
     "source": "src/asm/asm_func_0050CB80.cpp",
-    "source_sha256": "fae5c4d585367f4bea4915de571c2d93b118a0098991d6ca165c5402af1c808f",
+    "source_sha256": "9ffb405de1b2756542de3f1a525275f3510fcccd655ccc51f2e06e3cc702aed0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "6e352f4c68c72e21e98e15c6b0222d7d7d75ac671fccf03a18a58cbd0842a53a",
+    "object_sha256": "9fd0a01fb4e66c785e3d3f74787434ffef89440f6ad66a9f79d92adbceb18d99",
     "compiled_function_sha256": "6da7f74c5e2c885521f75b6b49275ca97eb88b54b5404141a7065a42cfda2b41"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

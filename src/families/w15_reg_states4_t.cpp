@@ -9,7 +9,7 @@
 // func_00161CB0(member, CO(name id), factory()) with a CO_<ctor>_<dtor> temporary built from a u32 id and a
 // 32-byte boost::function0-like object returned by value (destroyed inline: manager op 1, vtable = 0);
 // finally func_00163B50(member). Interpretation (TENTATIVE): state registration by name. Names UNKNOWN.
-// SYMBOL: func_004A6270
+// SYMBOL: EnmDarkGaiaFlyingHand_RegisterStates
 #include "common.h"
 #ifndef DEF_W15RS4_TABLE
 #define DEF_W15RS4_TABLE
@@ -67,7 +67,7 @@ extern u32 W15RS4_CAT(W15RS4_ID3_, 004A6270)[]; W15RsFunction W15RS4_CAT(W15RS4_
 void func_00161CB0(W15RsMachine* m, const CO_000DCC90_000D2760& name, const W15RsFunction& f);
 }
 struct W15RsObj_004A6270 { u8 pad[2596]; W15RsMachine sm; };
-extern "C" void func_004A6270(W15RsObj_004A6270* self) {
+extern "C" void EnmDarkGaiaFlyingHand_RegisterStates(W15RsObj_004A6270* self) {
     self->sm.begin(self);
     func_00161CB0(&self->sm, CO_000DCC90_000D2760(W15RS4_CAT(W15RS4_ID0_, 004A6270)[0]), W15RS4_CAT(W15RS4_F0_, 004A6270)());
     func_00161CB0(&self->sm, CO_000DCC90_000D2760(W15RS4_CAT(W15RS4_ID1_, 004A6270)[0]), W15RS4_CAT(W15RS4_F1_, 004A6270)());

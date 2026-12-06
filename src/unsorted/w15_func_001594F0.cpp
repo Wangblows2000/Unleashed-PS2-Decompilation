@@ -1,4 +1,4 @@
-// func_001594F0 (SLUS_218.46, 292 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// sqstd_register_iolib (SLUS_218.46, 292 bytes): straight-line function reconstructed from the original instruction sequence by a small
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
@@ -17,7 +17,7 @@ extern "C" void sq_pushstring(s32, void*, s32);
 extern "C" void sqstd_createfile(s32, s32, s32);
 extern "C" void sq_newslot(s32, s32, s32);
 extern "C" void sq_settop(s32, s32);
-extern "C" s32 func_001594F0(s32 p0) {
+extern "C" s32 sqstd_register_iolib(s32 p0) {
     s32 r0 = func_00119AD0(p0);
     declare_stream(p0, D_007ACA58, 0x80000001, D_007ACAD8, D_0075A9D0, D_0075AA00);
     sq_pushstring(p0, D_007ACBD0, -1);
@@ -32,3 +32,4 @@ extern "C" s32 func_001594F0(s32 p0) {
     sq_settop(p0, r0);
     return 0;
 }
+/* sqstd_register_iolib was func_001594F0 (address 0x001594F0); evidence: analysis/naming/names.csv */

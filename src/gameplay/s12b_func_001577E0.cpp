@@ -18,7 +18,7 @@ extern "C" char D_007AC798[]; extern "C" char D_007AC7A8[]; extern "C" char D_00
 extern "C" char D_007AC7E0[]; extern "C" char D_007AC7F8[]; extern "C" char D_007AC808[]; extern "C" char D_007AC818[];
 extern "C" char D_007AC828[]; extern "C" char D_007AC838[]; extern "C" char D_007AC848[]; extern "C" char D_007AC858[];
 extern "C" char D_007AC860[];
-extern "C" void func_001577E0(void* v) {
+extern "C" void sqstd_printcallstack(void* v) {
     PrintFn pf = func_0011C840(v);
     if (pf) {
         s32 i;
@@ -67,3 +67,4 @@ extern "C" void func_001577E0(void* v) {
         }
     }
 }
+/* sqstd_printcallstack was func_001577E0 (address 0x001577E0); evidence: analysis/naming/names.csv */

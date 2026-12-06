@@ -10,7 +10,7 @@ extern "C" void func_00116CB0(void* o, s32 v);
 extern "C" void func_00116BF0(void* o);
 extern char D_007ACE00[];
 extern char D_007ACE20[];
-extern "C" s32 func_0015CED0(void* o) {
+extern "C" s32 _stream_eos(void* o) {
     UnkVirt_0015CED0* x = 0;
     if (sq_getinstanceup(o, 1, &x, 0x80000000) < 0) return sq_throwerror(o, D_007ACE00);
     if (!x->v6()) return sq_throwerror(o, D_007ACE20);
@@ -18,3 +18,4 @@ extern "C" s32 func_0015CED0(void* o) {
     func_00116BF0(o);
     return 1;
 }
+/* _stream_eos was func_0015CED0 (address 0x0015CED0); evidence: analysis/naming/names.csv */

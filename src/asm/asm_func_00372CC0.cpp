@@ -12,7 +12,7 @@ extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void CreateFunction(void);
 extern "C" void func_0023FA00(void);
-extern "C" void func_00376CA0(void);
+extern "C" void CScenarioManager_SqRegisterClassType(void);
 extern "C" void func_00377100(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
@@ -32,7 +32,7 @@ extern "C" asm void CScenarioManager_SqRegisterClass(void) {
     addiu a0, sp, 0xDC0
     lw a2, 0x24(sp)
     daddu a3, zero, zero
-    jal func_00376CA0
+    jal CScenarioManager_SqRegisterClassType
     sw zero, 0x34(sp)
     addiu a0, s0, 0x8
     jal SquirrelObject_OperatorAssign

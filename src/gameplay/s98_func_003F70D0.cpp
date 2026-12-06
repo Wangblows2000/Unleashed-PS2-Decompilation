@@ -7,7 +7,7 @@ extern "C" s32 func_0030A730(void*, void*, s32);
 extern "C" void func_003DBF70(void*, void*, s32);
 extern "C" void SquirrelObject_Destruct(void*, s32);
 struct L { char b[16]; };
-extern "C" void* func_003F70D0(u8* self, void* a1) {
+extern "C" void* TChipTalk_SQ_SetTalkData(u8* self, void* a1) {
     if (func_00119AD0(a1) != 2) return sq_throwerror(a1, D_007F5A90);
     L l;
     SquirrelObject_Construct(&l);
@@ -20,3 +20,4 @@ extern "C" void* func_003F70D0(u8* self, void* a1) {
     SquirrelObject_Destruct(&l, -1);
     return 0;
 }
+/* TChipTalk_SQ_SetTalkData was func_003F70D0 (address 0x003F70D0); evidence: analysis/naming/names.csv */

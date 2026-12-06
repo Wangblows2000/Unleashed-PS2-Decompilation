@@ -6,7 +6,7 @@ extern "C" void SquirrelObject_Construct(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void CreateFunction(void);
-extern "C" void func_00304770(void);
+extern "C" void SFreeCameraParam_SqRegisterClassType(void);
 extern "C" void SqPlus_RegisterInstanceVariable_CVector(void);
 extern "C" void SqPlus_RegisterInstanceVariable_float(void);
 #pragma schedule off
@@ -26,7 +26,7 @@ extern "C" asm void SFreeCameraParam_SqRegisterClass(void) {
     addiu a0, sp, 0x50
     lw a2, 0x24(sp)
     daddu a3, zero, zero
-    jal func_00304770
+    jal SFreeCameraParam_SqRegisterClassType
     sw zero, 0x34(sp)
     addiu a0, s0, 0x8
     jal SquirrelObject_OperatorAssign

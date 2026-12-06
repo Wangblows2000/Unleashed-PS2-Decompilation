@@ -48,7 +48,7 @@ extern "C" s32 sq_throwerror(SQVM* v, const char* err);
 static inline SQObjectPtr& stack_get(SQVM* v, s32 idx) {
     return idx >= 0 ? func_00157790(v, idx + v->_stackbase - 1) : func_00157770(v, idx);
 }
-extern "C" s32 func_00120810(SQVM* v) {
+extern "C" s32 _thread_call(SQVM* v) {
     SQObjectPtr o = stack_get(v, 1);
     if (o._type == 0x08001000) {
         s32 nparams = func_00119AD0(v);
@@ -62,3 +62,4 @@ extern "C" s32 func_00120810(SQVM* v) {
     }
     return sq_throwerror(v, D_007AB250);
 }
+/* _thread_call was func_00120810 (address 0x00120810); evidence: analysis/naming/names.csv */

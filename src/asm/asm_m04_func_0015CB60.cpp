@@ -6,7 +6,7 @@ extern "C" void sq_getinstanceup(void);
 extern "C" void func_00119AD0(void);
 extern "C" void sq_throwerror(void);
 #pragma schedule off
-extern "C" asm void func_0015CB60(void) {
+extern "C" asm void _stream_seek(void) {
     addiu sp, sp, -0x40
     addiu a1, zero, 0x1
     sd ra, 0x20(sp)
@@ -100,4 +100,4 @@ L0015CCA0:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* _stream_seek was func_0015CB60 (address 0x0015CB60); evidence: analysis/naming/names.csv */

@@ -7,7 +7,7 @@ extern "C" char* func_00682150(char*, char*);
 extern "C" void func_00116CB0(void*, s32);
 extern "C" s32 sq_throwerror(void*, const char*);
 extern "C" char D_007AB108[];
-extern "C" s32 func_0011F500(void* self) {
+extern "C" s32 _string_find(void* self) {
     s32 x3c = 0;
     char* p38;
     char* p34;
@@ -32,3 +32,4 @@ extern "C" s32 func_0011F500(void* self) {
     }
     return sq_throwerror(self, D_007AB108);
 }
+/* _string_find was func_0011F500 (address 0x0011F500); evidence: analysis/naming/names.csv */

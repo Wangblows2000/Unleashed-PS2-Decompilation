@@ -6,10 +6,10 @@ extern "C" void SquirrelObject_Construct(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void CreateFunction(void);
-extern "C" void func_0023B5D0(void);
+extern "C" void MovieInitializeParameter_SqRegisterClassType(void);
 extern "C" void func_00240000(void);
 #pragma schedule off
-extern "C" asm void func_0023B430(void) {
+extern "C" asm void MovieInitializeParameter_SqRegisterClass(void) {
     addiu sp, sp, -0x70
     lui v0, 0x7C
     sd ra, 0x10(sp)
@@ -25,7 +25,7 @@ extern "C" asm void func_0023B430(void) {
     addiu a0, sp, 0x48
     lw a2, 0x24(sp)
     daddu a3, zero, zero
-    jal func_0023B5D0
+    jal MovieInitializeParameter_SqRegisterClassType
     sw zero, 0x34(sp)
     addiu a0, s0, 0x8
     jal SquirrelObject_OperatorAssign
@@ -114,4 +114,4 @@ extern "C" asm void func_0023B430(void) {
     addiu sp, sp, 0x70
 }
 #pragma schedule on
-
+/* MovieInitializeParameter_SqRegisterClass was func_0023B430 (address 0x0023B430); evidence: analysis/naming/names.csv */

@@ -5,7 +5,7 @@ extern "C" s32 sq_getinteger(void* a, s32 b, void* c);
 extern "C" s32 func_00119030(void* a, s32 b);
 extern "C" s32 sq_throwerror(void* a, void* b);
 extern "C" char D_007AC900[];
-extern "C" s32 func_00158040(void* a) {
+extern "C" s32 _blob__set(void* a) {
     K38* o = 0;
     if (sq_getinstanceup(a, 1, &o, 0x80000002) < 0) return -1;
     s32 idx;
@@ -18,3 +18,4 @@ extern "C" s32 func_00158040(void* a) {
     func_00119030(a, 3);
     return 1;
 }
+/* _blob__set was func_00158040 (address 0x00158040); evidence: analysis/naming/names.csv */

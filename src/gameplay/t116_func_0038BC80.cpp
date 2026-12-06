@@ -17,7 +17,7 @@ extern "C" SP func_00390720(void*, void*);
 extern "C" SP Message_MsgPlayActorRelease_MakeSharedPtr(void*);
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, int, int, SP2);
 extern "C" char D_007EE3D0[];
-extern "C" int func_0038BC80(char* self, Msg* m) {
+extern "C" int CScenarioPlay_OpSendActorMessage(char* self, Msg* m) {
     int j = m->idx << 2;
     int o = *(int*)(j + (int)self + 0xA4);
     if (!o) return 1;
@@ -31,3 +31,4 @@ extern "C" int func_0038BC80(char* self, Msg* m) {
     }
     return 1;
 }
+/* CScenarioPlay_OpSendActorMessage was func_0038BC80 (address 0x0038BC80); evidence: analysis/naming/names.csv */

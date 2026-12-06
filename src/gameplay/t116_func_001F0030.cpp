@@ -31,7 +31,7 @@ extern "C" SP func_001F07B0(Str, Str, const CVector&);
 extern "C" int func_0010BB70(char*);
 extern "C" void InvokeTargetByIdWithFileLine(char*, const char*, int, int, SP2);
 extern "C" char D_007BE850[];
-extern "C" void func_001F0030(char* self, Q* q) {
+extern "C" void EntityUnit_SendMsgHitRigidBody(char* self, Q* q) {
     Nd* n = q->x4;
     while (n->up) n = n->up;
     UnkVirt_001F0030* s2 = func_001F12D0(n);
@@ -51,3 +51,4 @@ extern "C" void func_001F0030(char* self, Q* q) {
     }
     *(s16*)(q->xC + 0x96) = 0;
 }
+/* EntityUnit_SendMsgHitRigidBody was func_001F0030 (address 0x001F0030); evidence: analysis/naming/names.csv */

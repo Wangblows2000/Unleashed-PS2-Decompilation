@@ -8,7 +8,7 @@ extern "C" s32 func_0067DA98(s32);
 extern "C" s32 func_0067B588(const char*);
 extern "C" s32 sq_throwerror(void*, const char*);
 extern "C" void* func_0067EB10(void*, const void*, u32);
-extern "C" s32 func_0015D370(void* ctx, char* out, const char* fmt, s32 pos, s32* val) {
+extern "C" s32 sqstd_validate_format(void* ctx, char* out, const char* fmt, s32 pos, s32* val) {
     char buf[4];
     s32 n = 0;
     s32 start;
@@ -42,3 +42,4 @@ extern "C" s32 func_0015D370(void* ctx, char* out, const char* fmt, s32 pos, s32
     out[len + 2] = 0;
     return pos;
 }
+/* sqstd_validate_format was func_0015D370 (address 0x0015D370); evidence: analysis/naming/names.csv */

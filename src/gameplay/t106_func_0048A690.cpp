@@ -47,7 +47,7 @@ extern "C" void func_001FA0A0(void*);
 extern "C" void func_001FA090(void*, f32, f32, f32);
 extern "C" void func_001F9EC0(void*, s32);
 extern "C" void func_001F9D10(void*, const CVector&);
-extern "C" void func_0048A690(T48A690* s) {
+extern "C" void BossLaser_RebuildCapsuleCollider(T48A690* s) {
     S48 str;
     M48 mt;
     V4_48 hv;
@@ -81,3 +81,4 @@ extern "C" void func_0048A690(T48A690* s) {
     func_001F9EC0(s->o3E0, 0x4000);
     func_001F9D10(s->o3E0, CVector(0.0f, s->f454, 0.0f));
 }
+/* BossLaser_RebuildCapsuleCollider was func_0048A690 (address 0x0048A690); evidence: analysis/naming/names.csv */

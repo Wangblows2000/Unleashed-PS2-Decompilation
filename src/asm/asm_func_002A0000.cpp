@@ -12,7 +12,7 @@ extern "C" void SquirrelObject_Construct(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void CreateFunction(void);
-extern "C" void func_002A1670(void);
+extern "C" void SimpleModel_SqRegisterClassType(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
 #pragma schedule off
@@ -33,7 +33,7 @@ extern "C" asm void SimpleModel_SqRegisterClass(void) {
     addiu a0, sp, 0x3D0
     lw a2, 0x174(sp)
     daddu a3, zero, zero
-    jal func_002A1670
+    jal SimpleModel_SqRegisterClassType
     sw zero, 0x184(sp)
     addiu a0, s0, 0x8
     jal SquirrelObject_OperatorAssign

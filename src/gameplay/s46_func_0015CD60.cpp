@@ -9,10 +9,11 @@ extern "C" s32 sq_throwerror(void* o, char* s);
 extern "C" void func_00116CB0(void* o, s32 v);
 extern char D_007ACE00[];
 extern char D_007ACE20[];
-extern "C" s32 func_0015CD60(void* o) {
+extern "C" s32 _stream_len(void* o) {
     UnkVirt_0015CD60* x = 0;
     if (sq_getinstanceup(o, 1, &x, 0x80000000) < 0) return sq_throwerror(o, D_007ACE00);
     if (!x->v6()) return sq_throwerror(o, D_007ACE20);
     func_00116CB0(o, x->v4());
     return 1;
 }
+/* _stream_len was func_0015CD60 (address 0x0015CD60); evidence: analysis/naming/names.csv */

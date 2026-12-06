@@ -31,7 +31,7 @@ extern "C" char* func_000FDA10(char*, int);
 extern "C" void func_000DA520(void*, void*, void*);
 extern "C" void func_0020EE70(void*, void*, int);
 extern "C" void func_0023AD20(void*);
-extern "C" void func_0048A690(void*);
+extern "C" void BossLaser_RebuildCapsuleCollider(void*);
 class UnkVirt_00489D50 { public: virtual void v0(); virtual void v1(); virtual void v2(int); };
 static inline char* Inst1() {
     if (D_00872CD8 == 0) {
@@ -116,7 +116,7 @@ extern "C" char* CSonicBossLaser_Construct(char* self, u8 flag, f32 x, f32 y) {
         *(f32*)(self + 0x448) = 1.0f;
     }
     func_0023AD20(self);
-    func_0048A690(self);
+    BossLaser_RebuildCapsuleCollider(self);
     return self;
 }
 /* CSonicBossLaser_Construct was func_00489D50 (address 0x00489D50); evidence: analysis/naming/names.csv */

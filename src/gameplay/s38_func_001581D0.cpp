@@ -7,7 +7,7 @@ extern "C" s32 func_00116CB0(void* a, s32 b);
 extern "C" s32 func_00116BF0(void* a);
 extern "C" s32 sq_throwerror(void* a, void* b);
 extern "C" char D_007AC920[];
-extern "C" s32 func_001581D0(void* a) {
+extern "C" s32 _blob__nexti(void* a) {
     K38* o = 0;
     if (sq_getinstanceup(a, 1, &o, 0x80000002) < 0) return -1;
     if (func_00119080(a, 2) == 0x01000001) {
@@ -23,3 +23,4 @@ extern "C" s32 func_001581D0(void* a) {
     }
     return sq_throwerror(a, D_007AC920);
 }
+/* _blob__nexti was func_001581D0 (address 0x001581D0); evidence: analysis/naming/names.csv */

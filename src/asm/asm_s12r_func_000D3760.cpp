@@ -1,6 +1,6 @@
 /* ASM FALLBACK: 1 C attempt did not reproduce the original */
 #include "common.h"
-extern "C" void func_000D41E0(void);
+extern "C" void FadeAdaptor_SqRegisterClassType(void);
 extern "C" void sq_pushstring(void);
 extern "C" void func_00116E70(void);
 extern "C" void func_00117E60(void);
@@ -28,7 +28,7 @@ extern "C" asm void FadeAdaptor_SqBindMethods(void) {
     addiu a0, sp, 0x150
     lw a2, 0x24(sp)
     daddu a3, zero, zero
-    jal func_000D41E0
+    jal FadeAdaptor_SqRegisterClassType
     sw zero, 0x34(sp)
     addiu a0, s0, 0x8
     jal SquirrelObject_OperatorAssign

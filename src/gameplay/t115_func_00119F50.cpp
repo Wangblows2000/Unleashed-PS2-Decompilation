@@ -16,7 +16,7 @@ static inline s32 invalidtype(T* t, int fl) {
     func_00681230(b, D_007AAA70, func_0014DF20(fl));
     return sq_throwerror(t, func_00149EE0(t->k, -1));
 }
-extern "C" s32 func_00119F50(T* t, int idx) {
+extern "C" s32 sq_setdelegate(T* t, int idx) {
     E* e;
     if (idx >= 0) e = func_00157790(t, idx + t->n - 1);
     else e = func_00157770(t, idx);
@@ -46,3 +46,4 @@ extern "C" s32 func_00119F50(T* t, int idx) {
     }
     return 0;
 }
+/* sq_setdelegate was func_00119F50 (address 0x00119F50); evidence: analysis/naming/names.csv */

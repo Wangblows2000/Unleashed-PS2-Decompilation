@@ -2,7 +2,7 @@
  "template": "src/templates/w20_str_tmp_vptr_switch3.cpp",
  "template_sha256": "ba51f6543409824f19947855a57487e45274940d66d7f0ac72cd9b18e06bb49e",
  "generated_source": "src/families/w20_str_tmp_vptr_switch3.cpp",
- "generated_source_sha256": "11b886bb5ab270bcba2df9b3d5579ab07016893cbc5c8b09d9ffe32eb9d9cb79",
+ "generated_source_sha256": "fe970f8df2a26b68502da8eac6a6b56d0e6a117d4c2d7938313de529a66605d7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -38,13 +38,14 @@
    },
    "original_bytes_sha256": "0480f32b83596e9da829eb987fedf546a9f6947191ef4c285f7b9f416a5d8ed9",
    "compiled_function_sha256": "21bf33cd4a9c8046059dd28f08df3aa8c45e62ae5647531788204f4f3ab71450",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_003E7DB0"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x003E7EC0",
    "size": 268,
-   "symbol": "func_003E7EC0",
+   "symbol": "UiKeyNavi_OpenKeyConfigByLayout",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -66,7 +67,8 @@
    },
    "original_bytes_sha256": "de3b9f5ce4f2c445c41f1c828ffda8b76d8e5990eb8366e34166c90cb6fa90eb",
    "compiled_function_sha256": "21bf33cd4a9c8046059dd28f08df3aa8c45e62ae5647531788204f4f3ab71450",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_003E7EC0"
   },
   {
    "module": "SLUS_218.46",
@@ -94,7 +96,8 @@
    },
    "original_bytes_sha256": "92c1a9117a592eaef23c5a769b5ea86ddca38a160e44c40b46ddb580452f84de",
    "compiled_function_sha256": "21bf33cd4a9c8046059dd28f08df3aa8c45e62ae5647531788204f4f3ab71450",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_003E81B0"
   },
   {
    "module": "SLUS_218.46",
@@ -122,7 +125,8 @@
    },
    "original_bytes_sha256": "92c1a9117a592eaef23c5a769b5ea86ddca38a160e44c40b46ddb580452f84de",
    "compiled_function_sha256": "21bf33cd4a9c8046059dd28f08df3aa8c45e62ae5647531788204f4f3ab71450",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_003E82C0"
   },
   {
    "module": "SLUS_218.46",
@@ -150,7 +154,8 @@
    },
    "original_bytes_sha256": "de3b9f5ce4f2c445c41f1c828ffda8b76d8e5990eb8366e34166c90cb6fa90eb",
    "compiled_function_sha256": "21bf33cd4a9c8046059dd28f08df3aa8c45e62ae5647531788204f4f3ab71450",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_003E83D0"
   },
   {
    "module": "SLUS_218.46",
@@ -178,7 +183,8 @@
    },
    "original_bytes_sha256": "92c1a9117a592eaef23c5a769b5ea86ddca38a160e44c40b46ddb580452f84de",
    "compiled_function_sha256": "21bf33cd4a9c8046059dd28f08df3aa8c45e62ae5647531788204f4f3ab71450",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_003E84E0"
   },
   {
    "module": "SLUS_218.46",
@@ -206,7 +212,8 @@
    },
    "original_bytes_sha256": "2e016f56ca8fccc1749439197048149ca3e03fdeaabb2d7fb09c818c4e004f5c",
    "compiled_function_sha256": "21bf33cd4a9c8046059dd28f08df3aa8c45e62ae5647531788204f4f3ab71450",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_003E85F0"
   }
  ],
  "date": "2026-11-28",

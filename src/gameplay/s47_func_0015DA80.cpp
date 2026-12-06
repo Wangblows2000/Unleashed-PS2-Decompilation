@@ -10,7 +10,7 @@ void func_001170E0(void* a, int b);
 void sq_pushstring(void* a, int b, int c);
 void func_001174D0(void* a, int b);
 extern char D_007AD080[];
-int func_0015DA80(void* a) {
+int _string_split(void* a) {
     int x, y;
     void* t;
     int n, s;
@@ -32,3 +32,4 @@ int func_0015DA80(void* a) {
     return 1;
 }
 }
+/* _string_split was func_0015DA80 (address 0x0015DA80); evidence: analysis/naming/names.csv */
