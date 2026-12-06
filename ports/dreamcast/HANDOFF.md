@@ -7,7 +7,8 @@ vgmstream-cli `~/src/vgmstream/build/cli/`, pvrtex `~/src/pvrtex/pvrtex`, minima
 ## State
 - Full asset pipeline done (git-ignored output in `assets/converted/`): textures -> pvrtex VQ `.DT`, AFS rebuilt English-only + DCZ1 deflate (247 MB), ADX 48k->32k (395 MB), movies 320x176 MPEG-1 + 22 kHz ADX (224 MB). Disc tree `assets/converted/disc` = 827 MiB (limit 1 GB GDI).
 - GDI: `python3 tools/make_gdi.py build/unleashed.elf assets/converted/disc build/gdi` boots in flycast. Showcase (`src/showcase.c`, test code only): reads AFS 3479 via ADXF+inflate, uploads 39 VQ textures, renders them, streams `ADX\SYS\MENU.ADX` (audio.wav confirms real output).
-- Original game code: NOT linked yet. See blockers in PROGRESS.md.
+- Original game code: first function linked and verified on device (GetFileIdByPath via MMU data window: adventure 1842, test_tes_npc 2862, bogus -1). Architecture in CLAUDE.md "Retained-code architecture".
+- Game main `func_004FF610` is an asm fallback; static closure from main: 95 C, 20 asm, 89 not in src (most dispatch goes through vtables in data, so the real closure is much larger).
 
 ## Rebuild data (from `assets/`)
 ```
@@ -20,6 +21,9 @@ python3 -I tools/convert_movies.py ~/Desktop/game .
 ```
 
 ## Next actions
+0. Read `build/mwabi_survey.txt` (rewriter corpus result: tools/mwabi_survey.py 2) and fix rewrite/compile failure classes.
+0b. gamelink: index family files (`/* SLUS_218.46 0xADDR */` markers; per-instance `-DFAMILY_INSTANCE=k` only when the file uses `#if FAMILY_INSTANCE`), run mwabi.py before compiling files with `virtual`, generate MW destructor wrappers (contract in docs/COMPATIBILITY.md).
+0c. MIPS->C function translator for asm fallbacks (needed for main 0x004FF610 and the FS worker); gp value from SLUS .reginfo.
 1. C++ ABI: MWCC puts vptr at the first-virtual declaration point, vtable header 2 words (slot N at +8+4N). Build a libclang source rewriter (explicit vptr member + slot calls) or emit C from the decomp; prototype on the FS layer classes.
 2. Link original FS layer on SH-4: `PS2Skeleton_vfunc08` 0x004FF4D0 callbacks, request queue `func_000D4AE0/D4BE0/FD260/FD460/FD610`, worker `asm_v01_func_000D4810` (translate), `GetFileIdByPath`; alias `func_006A****` to ADXF_* (cri_adxf_dc.h).
 3. Data symbolisation (D_ symbols, code pointers in data/vtables) from SLUS ELF.
