@@ -35,3 +35,8 @@ build/test_adxf: tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/cri_a
 test: build/test_adxf
 	build/test_adxf $(GAME)/PS2ROOT assets/extracted/oneps2/raw
 .PHONY: test
+
+# host regression test: VU0 macro translation (tools/mips2c.py) of the original Matrix4_Multiply
+test_vu0: tests/test_vu0_matrix.cpp tools/mips2c.py
+	python3 tools/mips2c.py ../../src/gameplay/Matrix4_Multiply_005184C0.cpp build/test_mm.cpp
+	g++ -O1 -w tests/test_vu0_matrix.cpp build/test_mm.cpp -o build/test_vu0 && build/test_vu0

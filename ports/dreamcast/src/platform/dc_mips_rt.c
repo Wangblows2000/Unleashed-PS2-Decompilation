@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <arch/arch.h>
+#include <kos/irq.h>
 void mips_bad_jump(const char *fn, uint32_t target) {
     printf("GAME: bad computed jump in %s to %08x\n", fn, (unsigned)target);
     arch_exit();
@@ -55,3 +56,38 @@ static void *wd_thread(void *p) {
     return 0;
 }
 void dc_watchdog_start(void) { wd_target = thd_get_current(); thd_create(1, wd_thread, 0); }
+
+/* Debug trace of translated-function entries (mips2c emits one store per entry): a 32-entry ring of
+ * function-name pointers. dc_fault_hook_install() prints it on CPU faults (TLB miss, address error,
+ * illegal instruction) before handing the fault to the previous handler (KOS panic). */
+const char *volatile dc_trace[32];
+volatile uint32_t dc_trace_i;
+static irq_cb_t dc_prev_fault[0x200 / 0x20];
+void dc_trace_dump(void) {
+    printf("TRACE: last translated entries (newest first):");
+    for (int k = 1; k <= 32; k++) { const char *n = dc_trace[(dc_trace_i - k) & 31]; if (n) printf(" %s", n + 5); }
+    printf("\n");
+}
+static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
+    (void)data;
+    printf("FAULT: evt %04x pc %08lx pr %08lx\n", (unsigned)code, (unsigned long)ctx->pc, (unsigned long)ctx->pr);
+    dc_trace_dump();
+    irq_cb_t p = dc_prev_fault[code / 0x20];
+    if (p.hdl) p.hdl(code, ctx, p.data);
+    else { printf("FAULT: no previous handler\n"); arch_exit(); }
+}
+void dc_fault_hook_install(void) {
+    static const irq_t codes[] = { EXC_ITLB_MISS, EXC_DTLB_MISS_WRITE, EXC_INSTR_ADDRESS, EXC_DATA_ADDRESS_WRITE, EXC_ILLEGAL_INSTR };
+    for (unsigned k = 0; k < sizeof codes / sizeof codes[0]; k++) {
+        dc_prev_fault[codes[k] / 0x20] = irq_get_handler(codes[k]);
+        irq_set_handler(codes[k], dc_fault_hook, 0);
+    }
+}
+
+/* EE VU0 macro-mode state (COP2), shared by all translated code like the real CPU registers.
+ * vf0 is the constant (0,0,0,1); writes to vf0 go to dc_vu0_sink. */
+float dc_vu0_vf[32][4] __attribute__((aligned(16))) = { { 0.0f, 0.0f, 0.0f, 1.0f } };
+float dc_vu0_acc[4] __attribute__((aligned(16)));
+float dc_vu0_q, dc_vu0_i;
+uint32_t dc_vu0_vi[32];
+float dc_vu0_sink[4] __attribute__((aligned(16)));

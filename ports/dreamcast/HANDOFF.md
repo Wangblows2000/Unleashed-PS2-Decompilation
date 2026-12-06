@@ -23,7 +23,8 @@ python3 -I tools/convert_movies.py ~/Desktop/game .
 ## Boot status (original code on device)
 `make` links GAME_ROOTS (GetFileIdByPath, original main 0x004FF610, sinit table 0x849AF0-0x84A0F0): ~3,470 objects (decomp C via mwabi, asm fallbacks via mips2c, sourceless functions via bin2asm), 1.1+ MB SH-4 text.
 On device (flycast, GDI): original main runs, static init proceeds through hundreds of original initialisers, PS2 kernel syscalls served by dc_ps2kernel.c.
-Current stop: `func_00689280` (SDK libkernel timer init, called from sinit) writes PS2 Timer1 registers 0x10000810 -> address error. Needs DC replacement of the SDK timer module (InitTimer 0x689280, Timer1 intc handler 0x6893E0, tick->time 0x68A170, alarm API) on KOS timers.
+Done: SDK timer module replaced (src/platform/dc_ps2timer.c via sdk_map.txt); bin2asm tail-call end + branch-target (+4) fixes. Static-init table now runs to completion (func_00539FB0 reaches func_0053B630).
+Current stop: after sinit, main crashes with PC=0/PR=0 (null call or clobbered return). Diagnose with the new FAULT trace: mips2c emits `dc_trace` entry stores, `dc_fault_hook_install()` prints the last 32 translated entries on TLB-miss/address/illegal faults.
 Debug loop: `python3 tools/gamelink.py func_004DEE60 func_004FF610 table:0x00849AF0:0x0084A0F0 && make && python3 tools/make_gdi.py build/unleashed.elf assets/converted/disc build/gdi && tools/run_flycast.sh build/gdi/disc.gdi 400; grep -A8 "original main" build/run/serial.txt`. `WD:` lines (dc_watchdog_start) sample main-thread PC each second. Clear `build/game/obj/**asm**` and `build/game/{mips2c,bin2asm}` after changing mips2c/bin2asm.
 
 ## Next actions

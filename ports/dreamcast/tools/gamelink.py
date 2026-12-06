@@ -47,7 +47,7 @@ def compile_one(path, inst, addr=None):
     if not os.path.exists(obj) or os.path.getmtime(obj) < os.path.getmtime(path):
         os.makedirs(os.path.dirname(obj), exist_ok=True)
         src = path
-        if '/asm/' in path:   # MIPS asm fallback -> C (tools/mips2c.py)
+        if '/asm/' in path or re.search(r'^extern "C" asm ', open(path, errors='replace').read(), re.M):   # MIPS asm -> C (tools/mips2c.py)
             src = os.path.join(OUT, 'mips2c', os.path.basename(path))
             os.makedirs(os.path.dirname(src), exist_ok=True)
             r = subprocess.run(['python3', os.path.join(HERE, 'mips2c.py'), path, src], capture_output=True, text=True)
@@ -58,8 +58,18 @@ def compile_one(path, inst, addr=None):
             r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'mwabi.py'), path, src] + defs + [f'--vtables={VTCSV}'] * os.path.exists(VTCSV),
                                capture_output=True, text=True)
             if r.returncode: return None, 'mwabi: ' + r.stderr.strip()[-160:]
+        txt = open(src, errors='replace').read()
+        if 'mode(TI)' in txt:   # EE 128-bit integer (quadword): no TImode on SH-4 -> 16-byte aligned value type
+            # used only for zero-fill / copy of 16-byte GS/VIF packet words: same size, alignment and semantics
+            src2 = os.path.join(OUT, 'ti', os.path.basename(src)); os.makedirs(os.path.dirname(src2), exist_ok=True)
+            txt = re.sub(r'typedef\s+(?:unsigned\s+)?int\s+(\w+)\s+__attribute__\(\(mode\(TI\)\)\);',
+                         lambda m: (f'struct __attribute__((aligned(16))) {m.group(1)} {{ unsigned long long lo, hi; '
+                                    f'{m.group(1)}() {{}} {m.group(1)}(long long v) : lo(v), hi(v < 0 ? ~0ull : 0) {{}} }};'), txt)
+            open(src2, 'w').write(txt); src = src2
         r = subprocess.run([CXX] + FLAGS + defs + [src, '-o', obj], capture_output=True, text=True)
-        if r.returncode: return None, r.stderr.strip().splitlines()[-1] if r.stderr else 'error'
+        if r.returncode:
+            el = [l for l in r.stderr.splitlines() if 'error:' in l]
+            return None, (el[0].split('error:', 1)[1].strip() if el else (r.stderr.strip().splitlines() or ['error'])[-1])
         # decomp files may each define the game's operator new/delete (identical bodies): keep one
         # D_XXXXXXXX storage lives in the mapped PS2 data window (syms.ld absolute symbols win over weak defs)
         dsyms = [l.split()[-1] for l in subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout.splitlines()
@@ -79,7 +89,7 @@ def compile_one(path, inst, addr=None):
                 subprocess.run(['sh-elf-objcopy', f'--redefine-sym={loc[0]}=_func_{addr:08X}', f'--globalize-symbol=_func_{addr:08X}', obj])
     return obj, None
 
-LIBC = {'dc_GetTimerSystemTime', 'dc_TimerBusClock2USec', 'dc_InitTimer', 'mips_bad_jump', 'mips_trap_insn', 'mips_resolve', 'ps2_syscall', 'ps2_cop0_status', 'ps2_cop0_set_status', 'ps2_cop0_count', 'ps2_di', 'ps2_ei', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf'}
+LIBC = {'dc_GetTimerSystemTime', 'dc_TimerBusClock2USec', 'dc_InitTimer', 'dc_sceSifInitRpc', 'dc_sceCdInit', 'dc_sceSifRebootIop', 'dc_sceSifSyncIop', 'dc_sceSifInitIopHeap', 'dc_sceSifLoadFileInit', 'dc_sceCdMmode', 'dc_sceFsReset', 'dc_sceSifLoadModule', 'dc_kputs', 'dc_sceGsResetPath', 'dc_sceDmaReset', 'dc_sceGsResetGraph', 'mips_bad_jump', 'dc_trace', 'dc_trace_i', 'dc_trace_dump', 'mips_trap_insn', 'mips_resolve', 'ps2_syscall', 'ps2_cop0_status', 'ps2_cop0_set_status', 'ps2_cop0_count', 'ps2_di', 'ps2_ei', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf'}
 
 def tsyms(obj):
     r = subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout
@@ -88,6 +98,36 @@ def tsyms(obj):
 def nm(obj, flag):
     r = subprocess.run(['sh-elf-nm', flag, obj], capture_output=True, text=True).stdout
     return {l.split()[-1][1:] for l in r.splitlines() if l.strip() and l.split()[-1].startswith('_')}  # SH ELF: leading '_'
+
+def obj_words(obj):
+    """All 4-byte-aligned words in an SH ELF object's PROGBITS sections (literal pools hold full constants)."""
+    import struct
+    d = open(obj, 'rb').read()
+    shoff, = struct.unpack_from('<I', d, 0x20); shentsize, shnum = struct.unpack_from('<HH', d, 0x2E)
+    out = set()
+    for k in range(shnum):
+        _, typ, _, _, off, size = struct.unpack_from('<IIIIII', d, shoff + k * shentsize)
+        if typ == 1:   # SHT_PROGBITS
+            for o in range(off, off + size - 3, 2):   # SH literals are 4-aligned in the section; 2 covers odd placement
+                out.add(struct.unpack_from('<I', d, o)[0])
+    return out
+
+def vtable_slots(img, inv):
+    """MW vtables (src/game/mw_vtables.csv) -> {vtable address: [slot function addresses]}: slot N at +8+4N,
+    slots run while the word is a known function start."""
+    import struct
+    vt = {}
+    if not os.path.exists(VTCSV): return vt
+    for l in open(VTCSV).read().splitlines()[1:]:
+        v = l.rsplit(',', 1)[1]
+        if not v.startswith('0x'): continue   # CONFLICT: ambiguous recovery, skip
+        a = int(v, 16); sl = []; o = a + 8
+        while 0x00600000 <= o < 0x00600000 + len(img) - 3:
+            w = struct.unpack_from('<I', img, o - 0x00600000)[0]
+            if w not in inv: break
+            sl.append(w); o += 4
+        vt[a] = sl
+    return vt
 
 def expand_roots(roots):
     """'table:LO:HI' -> func_XXXXXXXX for every code pointer word in the data window range (e.g. the
@@ -126,6 +166,7 @@ def main(roots):
             inv.add(o2 - 0x200 + 0xD0000)
     open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(inv) if 0x000D0000 <= a < 0x008CEA00))
     os.environ['MIPS2C_FUNCS'] = fa
+    vtabs = vtable_slots(open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read(), inv); vt_done = set()
     want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}
     while want:
         s = want.pop()
@@ -155,7 +196,11 @@ def main(roots):
             done_src.add((path, inst))
             obj, err = compile_one(path, inst, a)
             if not obj: fails.append((s, os.path.relpath(path, REPO), err)); continue
-            objs.append(obj); dd = nm(obj, '--defined-only'); defined |= dd
+            dd = nm(obj, '--defined-only')
+            dup = sorted(x for x in (dd & defined) & tsyms(obj) if not x.startswith('_Z'))
+            if dup:   # same function also defined by an earlier unit (family copy / bin2asm): first one wins
+                subprocess.run(['sh-elf-objcopy'] + [f'--weaken-symbol=_{x}' for x in dup] + [obj])
+            objs.append(obj); defined |= dd
             if s in dd: addr_sym[a] = s
             elif inst is not None or ADDR_RE.search(path):   # one-function unit defining a differently named symbol
                 ts = sorted(x for x in tsyms(obj) if not x.startswith('_Z'))
@@ -181,6 +226,10 @@ def main(roots):
             for u in nm(obj, '-u'):
                 undef.add(u)
                 if not u.startswith('D_'): want.append(u)
+            # a linked function that references a vtable (ctor/dtor vptr store) makes its virtual slots reachable:
+            # link them so the vtable words get patched to SH-4 code (virtual calls go straight through the slot)
+            for w in obj_words(obj) & (set(vtabs) - vt_done):
+                vt_done.add(w); want += [f'func_{x:08X}' for x in vtabs[w]]
     undef |= {r for r in roots if r.startswith('func_')}   # unresolved roots get trap stubs (and fnptr patches)
     undef -= defined
     wrappers = []   # MW destructors take (this, short flag): flag>0 -> operator delete (docs/COMPATIBILITY.md)
@@ -224,8 +273,9 @@ def main(roots):
                 f.write(f'extern void d1_{c}(void *) __asm__("_{fl}");\nextern void func_000D6BF0(void *);\n'
                         f'void d0_{c}(void *p) __asm__("_{g}");\nvoid d0_{c}(void *p) {{ d1_{c}(p); func_000D6BF0(p); }}\n')
                 continue
-            f.write(f'extern void *{t}(void *, int);\nvoid __mwdt_{t}_{fl}(void *p) __asm__("_{g}");\n'
-                    f'void __mwdt_{t}_{fl}(void *p) {{ {t}(p, {fl}); }}\n')
+            c = re.sub(r'\W', '_', g)   # wrapper named after the GCC symbol it defines (unique per symbol)
+            f.write(f'extern void *{t}(void *, int);\nvoid __mwdt_{c}(void *p) __asm__("_{g}");\n'
+                    f'void __mwdt_{c}(void *p) {{ {t}(p, {fl}); }}\n')
         U = 'unsigned a1, unsigned a2, unsigned a3, unsigned t0, unsigned t1, unsigned t2, unsigned t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19'
         A = 'a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19'
         if cwrap: f.write('extern void func_000D6BF0(void *);  /* game operator delete (__dl__FPv) */\n')
@@ -236,7 +286,7 @@ def main(roots):
             else:                # MW destructor (this, short flag): flag>0 -> delete; returns this
                 f.write(f'extern void {u}_impl(void *) __asm__("_{x}");\n'
                         f'void *{u}(void *p, int flag) {{ if (p) {{ {u}_impl(p); if ((short)flag > 0) func_000D6BF0(p); }} return p; }}\n')
-        f.write('static void trap(const char *n) { printf("GAME: MISSING %s\\n", n); arch_exit(); }\n')
+        f.write('void dc_trace_dump(void);\nstatic void trap(const char *n) { dc_trace_dump(); printf("GAME: MISSING %s\\n", n); arch_exit(); }\n')
         for m in missing:
             if m.startswith('_Z'):   # unresolved C++ member: trap under its exact mangled name
                 c = re.sub(r'\W', '_', m)

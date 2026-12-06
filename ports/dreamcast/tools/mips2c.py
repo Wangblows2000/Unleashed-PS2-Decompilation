@@ -142,8 +142,8 @@ def simple(mn, o):
     if mn == 'dsllv': return f'{R(o[0])} = {R(o[1])} << ({R(o[2])} & 63);'
     if mn in ('mult', 'mult1'):
         d = f'{R(o[0])} = ' if len(o) == 3 else ''
-        src = o[1:] if len(o) == 3 else o
-        return f'{{ s64 p = (s64)(s32){R(src[0])} * (s32){R(src[1])}; lo = (u64)(s64)(s32)p; hi = (u64)(s64)(s32)(p >> 32); {d + "lo;" if d else ""} }}'
+        src = o[1:] if len(o) == 3 else o; L, H = ('lo1', 'hi1') if mn == 'mult1' else ('lo', 'hi')
+        return f'{{ s64 p = (s64)(s32){R(src[0])} * (s32){R(src[1])}; {L} = (u64)(s64)(s32)p; {H} = (u64)(s64)(s32)(p >> 32); {d + L + ";" if d else ""} }}'
     if mn in ('div', 'divu'):
         src = o[1:] if len(o) == 3 and o[0] == 'zero' else o
         t = 's32' if mn == 'div' else 'u32'
@@ -196,6 +196,166 @@ def simple(mn, o):
     if mn == 'c.lt.s': return f'fcc = {F(o[0])} < {F(o[1])};'
     if mn == 'c.le.s': return f'fcc = {F(o[0])} <= {F(o[1])};'
     if mn == 'c.eq.s': return f'fcc = {F(o[0])} == {F(o[1])};'
+    if mn.startswith('v') or mn in ('lqc2', 'sqc2', 'qmtc2.ni', 'qmfc2.ni', 'qmtc2', 'qmfc2', 'cfc2.ni', 'ctc2.ni', 'cfc2', 'ctc2'):
+        return vu0(mn, o)
+    # EE extras
+    if mn == 'pref': return ''
+    if mn == 'la': return f'{R(o[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{o[1].strip()};'
+    if mn == 'dsra': return f'{R(o[0])} = (u64)((s64){R(o[1])} >> {num(o[2])});'
+    if mn == 'dsrlv': return f'{R(o[0])} = {R(o[1])} >> ({R(o[2])} & 63);'
+    if mn == 'dsrav': return f'{R(o[0])} = (u64)((s64){R(o[1])} >> ({R(o[2])} & 63));'
+    if mn in ('multu', 'multu1'):
+        d = f'{R(o[0])} = ' if len(o) == 3 else ''
+        src = o[1:] if len(o) == 3 else o; L, H = ('lo1', 'hi1') if mn.endswith('1') else ('lo', 'hi')
+        return f'{{ u64 p = (u64)(u32){R(src[0])} * (u32){R(src[1])}; {L} = (u64)(s64)(s32)p; {H} = (u64)(s64)(s32)(p >> 32); {d + L + ";" if d else ""} }}'
+    if mn in ('madd', 'madd1', 'maddu', 'maddu1'):
+        d = f'{R(o[0])} = ' if len(o) == 3 else ''
+        src = o[1:] if len(o) == 3 else o; L, H = ('lo1', 'hi1') if mn.endswith('1') else ('lo', 'hi')
+        t = 's64' if not mn.startswith('maddu') else 'u64'; c = 's32' if t == 's64' else 'u32'
+        return (f'{{ {t} p = ((({t})(u32){H} << 32) | (u32){L}) + ({t})({c}){R(src[0])} * ({c}){R(src[1])}; '
+                f'{L} = (u64)(s64)(s32)p; {H} = (u64)(s64)(s32)(p >> 32); {d + L + ";" if d else ""} }}')
+    if mn in ('div1', 'divu1'):
+        src = o[1:] if len(o) == 3 and o[0] == 'zero' else o
+        t = 's32' if mn == 'div1' else 'u32'
+        return (f'if ((u32){R(src[1])}) {{ lo1 = (u64)(s64)(s32)(({t}){R(src[0])} / ({t}){R(src[1])}); '
+                f'hi1 = (u64)(s64)(s32)(({t}){R(src[0])} % ({t}){R(src[1])}); }}')
+    if mn == 'mflo1': return f'{R(o[0])} = lo1;'
+    if mn == 'mfhi1': return f'{R(o[0])} = hi1;'
+    if mn == 'mtlo': return f'lo = {R(o[0])};'
+    if mn == 'mthi': return f'hi = {R(o[0])};'
+    if mn == 'mtlo1': return f'lo1 = {R(o[0])};'
+    if mn == 'mthi1': return f'hi1 = {R(o[0])};'
+    def Q(r): return '((u64)0)' if r.strip() == 'zero' else f'q_{r.strip()}'
+    if mn == 'pmfhl.lw':   # rd = {HI1.w0, LO1.w0, HI.w0, LO.w0}
+        return f'{{ u64 a_ = (u32)lo | ((u64)(u32)hi << 32); u64 b_ = (u32)lo1 | ((u64)(u32)hi1 << 32); {R(o[0])} = a_; q_{o[0]} = b_; }}'
+    if mn in ('por', 'pand', 'pnor', 'pxor'):
+        op = {'por': '|', 'pand': '&', 'pxor': '^', 'pnor': '|'}[mn]; nt = '~' if mn == 'pnor' else ''
+        return (f'{{ u64 l_ = {nt}({R(o[1])} {op} {R(o[2])}); u64 h_ = {nt}({Q(o[1])} {op} {Q(o[2])}); '
+                f'{R(o[0])} = l_; q_{o[0]} = h_; }}')
+    if mn == 'pcpyud':   # rd.lo = rs.hi, rd.hi = rt.hi
+        return f'{{ u64 l_ = {Q(o[1])}, h_ = {Q(o[2])}; {R(o[0])} = l_; q_{o[0]} = h_; }}'
+    if mn == 'pextlw':   # rd = {rs.w1, rt.w1, rs.w0, rt.w0}
+        return (f'{{ u64 s_ = {R(o[1])}, t_ = {R(o[2])}; {R(o[0])} = (u32)t_ | ((u64)(u32)s_ << 32); '
+                f'q_{o[0]} = (t_ >> 32) | ((s_ >> 32) << 32); }}')
+    if mn == 'pextuw':   # rd = {rs.w3, rt.w3, rs.w2, rt.w2}
+        return (f'{{ u64 s_ = {Q(o[1])}, t_ = {Q(o[2])}; {R(o[0])} = (u32)t_ | ((u64)(u32)s_ << 32); '
+                f'q_{o[0]} = (t_ >> 32) | ((s_ >> 32) << 32); }}')
+    if mn == 'pexew':    # rd = {rt.w3, rt.w0, rt.w1, rt.w2} -> exchange even words: w0<->w2
+        return (f'{{ u64 l_ = {R(o[1])}, h_ = {Q(o[1])}; {R(o[0])} = (u32)h_ | (l_ & 0xFFFFFFFF00000000ull); '
+                f'q_{o[0]} = (u32)l_ | (h_ & 0xFFFFFFFF00000000ull); }}')
+    if mn in ('paddub', 'psubb'):
+        f = ('u8', 'r = a + b; if (r > 255) r = 255;') if mn == 'paddub' else ('s8', 'r = (s8)(a - b);')
+        return (f'{{ u8 x_[16], y_[16], z_[16]; u64 v_[4] = {{ {R(o[1])}, {Q(o[1])}, {R(o[2])}, {Q(o[2])} }}; '
+                f'memcpy(x_, v_, 16); memcpy(y_, v_ + 2, 16); for (int k_ = 0; k_ < 16; k_++) {{ int a = ({f[0]})x_[k_], b = ({f[0]})y_[k_], r; {f[1]} z_[k_] = (u8)r; }} '
+                f'memcpy(v_, z_, 16); {R(o[0])} = v_[0]; q_{o[0]} = v_[1]; }}')
+    # unaligned word / doubleword (little-endian EE): byte-exact
+    if mn in ('lwl', 'lwr', 'ldl', 'sdl', 'sdr', 'swl', 'swr'):
+        W = 8 if mn[1] == 'd' else 4
+        if mn in ('lwl', 'lwr'):
+            return (f'{{ u32 ea = {mem(o[1])}; u32 n = ea & 3; u32 w = *(u32*)(ea & ~3u); u32 r = (u32){R(o[0])}; '
+                    + ('r = (r & (0x00FFFFFFu >> (n * 8))) | (w << ((3 - n) * 8)); '
+                       if mn == 'lwl' else 'r = n == 0 ? w : (r & ~(0xFFFFFFFFu >> (n * 8))) | (w >> (n * 8)); ')
+                    + f'{R(o[0])} = (u64)(s64)(s32)r; }}')
+        if mn in ('sdl', 'swl'):   # store the most-significant bytes of rt to [ea - n .. ea]
+            return (f'{{ u32 ea = {mem(o[1])}; u32 n = ea & {W - 1}; u64 v = {R(o[0])}; '
+                    f'for (u32 k = 0; k <= n; k++) *(u8*)(ea - n + k) = (u8)(v >> (({W - 1} - n + k) * 8)); }}')
+        return (f'{{ u32 ea = {mem(o[1])}; u32 n = ea & {W - 1}; u64 v = {R(o[0])}; '   # sdr/swr: least-significant bytes to [ea .. aligned end]
+                f'for (u32 k = 0; k < {W} - n; k++) *(u8*)(ea + k) = (u8)(v >> (k * 8)); }}')
+    raise Unsupported(mn)
+
+# ---------------- VU0 macro mode (COP2) ----------------
+# VU0 state is CPU-global on the EE (registers persist across functions): kept in dc_mips_rt.c.
+# vf0 reads as (0,0,0,1) and ignores writes. PS2 VU float arithmetic has no inf/NaN and clamps; IEEE is used
+# here (docs/COMPATIBILITY.md).
+VF = 'dc_vu0_vf'
+def vreg(op):
+    """'vf12' / 'vf12y' -> (reg, bc or None); 'Q' -> ('Q', None); 'ACC' -> ('ACC', None)"""
+    op = op.strip()
+    if op in ('Q', 'I', 'ACC'): return op, None
+    m = re.fullmatch(r'\$?vf(\d+)([xyzw])?', op)
+    if not m: raise Unsupported('vreg ' + op)
+    return int(m.group(1)), m.group(2)
+def vsrc(op, lane):
+    r, bc = vreg(op)
+    if r == 'Q': return 'dc_vu0_q'
+    if r == 'I': return 'dc_vu0_i'
+    if r == 'ACC': return f'dc_vu0_acc[{lane}]'
+    return f'{VF}[{r}][{"xyzw".index(bc) if bc else lane}]'
+def vdst(op, lane):
+    r, _ = vreg(op)
+    if r == 'ACC': return f'dc_vu0_acc[{lane}]'
+    return f'{VF}[{r}][{lane}]' if r != 0 else f'dc_vu0_sink[{lane}]'
+def vfield(op):   # 'vf3x' -> (vf index expr, lane)
+    r, bc = vreg(op); return r, 'xyzw'.index(bc or 'x')
+def vu0(mn, o):
+    if mn == 'vnop' or mn == 'vwaitq': return ''
+    if mn == 'lqc2':
+        r, _ = vreg(o[0]); d = f'{VF}[{r}]' if r else 'dc_vu0_sink'
+        return f'memcpy({d}, (void*)({mem(o[1])} & ~15u), 16);'
+    if mn == 'sqc2':
+        r, _ = vreg(o[0]); return f'memcpy((void*)({mem(o[1])} & ~15u), {VF}[{r}], 16);'
+    if mn == 'qmtc2.ni' or mn == 'qmtc2':
+        r, _ = vreg(o[1]); d = f'{VF}[{r}]' if r else 'dc_vu0_sink'
+        q = '((u64)0)' if o[0] == 'zero' else f'q_{o[0]}'
+        return f'{{ u64 t_[2] = {{ {R(o[0])}, {q} }}; memcpy({d}, t_, 16); }}'
+    if mn == 'qmfc2.ni' or mn == 'qmfc2':
+        r, _ = vreg(o[1]); return f'{{ u64 t_[2]; memcpy(t_, {VF}[{r}], 16); {R(o[0])} = t_[0]; q_{o[0]} = t_[1]; }}'
+    if mn in ('cfc2.ni', 'cfc2'):
+        m = re.fullmatch(r'\$?vi(\d+)', o[1].strip()); return f'{R(o[0])} = (u64)(s64)(s32)dc_vu0_vi[{int(m.group(1))}];'
+    if mn in ('ctc2.ni', 'ctc2'):
+        m = re.fullmatch(r'\$?vi(\d+)', o[1].strip()); return f'dc_vu0_vi[{int(m.group(1))}] = (u32){R(o[0])};'
+    if mn == 'vdiv':
+        (a, la), (b, lb) = vfield(o[1]), vfield(o[2])
+        return f'dc_vu0_q = {VF}[{b}][{lb}] != 0 ? {VF}[{a}][{la}] / {VF}[{b}][{lb}] : 3.402823466e38f;'
+    if mn == 'vsqrt':
+        b, lb = vfield(o[1]); return f'dc_vu0_q = sqrtf(fabsf({VF}[{b}][{lb}]));'
+    if mn == 'vrsqrt':
+        (a, la), (b, lb) = vfield(o[1]), vfield(o[2])
+        return f'dc_vu0_q = {VF}[{a}][{la}] / sqrtf(fabsf({VF}[{b}][{lb}]));'
+    base, _, dest = mn.partition('.')
+    dest = dest or 'xyzw'
+    lanes = ['xyzw'.index(c) for c in dest]
+    def emit(expr_of):   # expr_of(lane) -> C float expression; computed into temporaries first (aliasing)
+        t = ' '.join(f'f32 t{l} = {expr_of(l)};' for l in lanes)
+        a = ' '.join(f'{vdst(o[0], l)} = t{l};' for l in lanes)
+        return f'{{ {t} {a} }}'
+    m = re.fullmatch(r'v(add|sub|mul|madd|msub|max|mini)(a?)([xyzwqi]?)', base)
+    if m:
+        op, acc, bc = m.groups()
+        dst_is_acc = acc == 'a'
+        srcs = o[1:] if not dst_is_acc or o[0] == 'ACC' else o
+        fs, ft = srcs[0], srcs[1]
+        def e(l):
+            a = vsrc(fs, l); b = vsrc(ft, l)
+            if op == 'add': return f'{a} + {b}'
+            if op == 'sub': return f'{a} - {b}'
+            if op == 'mul': return f'{a} * {b}'
+            if op == 'madd': return f'dc_vu0_acc[{l}] + {a} * {b}'
+            if op == 'msub': return f'dc_vu0_acc[{l}] - {a} * {b}'
+            if op == 'max': return f'({a} > {b} ? {a} : {b})'
+            return f'({a} < {b} ? {a} : {b})'
+        if dst_is_acc:
+            t = ' '.join(f'f32 t{l} = {e(l)};' for l in lanes)
+            return f'{{ {t} ' + ' '.join(f'dc_vu0_acc[{l}] = t{l};' for l in lanes) + ' }'
+        return emit(e)
+    if base == 'vmove': return emit(lambda l: vsrc(o[1], l))
+    if base == 'vmr32': return emit(lambda l: vsrc(o[1], (l + 1) & 3))
+    if base == 'vabs': return emit(lambda l: f'fabsf({vsrc(o[1], l)})')
+    mm = re.fullmatch(r'vftoi(0|4|12|15)', base)
+    if mm:
+        sc = 1 << int(mm.group(1))
+        return emit(lambda l: f'({{ s32 i_ = (s32)({vsrc(o[1], l)} * {sc}.0f); f32 r_; memcpy(&r_, &i_, 4); r_; }})')
+    mm = re.fullmatch(r'vitof(0|4|12|15)', base)
+    if mm:
+        sc = 1 << int(mm.group(1))
+        return emit(lambda l: f'({{ s32 i_; memcpy(&i_, &{vsrc(o[1], l)}, 4); (f32)i_ / {sc}.0f; }})')
+    if base == 'vopmula':   # ACC.xyz = fs.yzx * ft.zxy (outer product, first half)
+        a, b = vreg(o[1])[0], vreg(o[2])[0]
+        return (f'{{ f32 x_ = {VF}[{a}][1]*{VF}[{b}][2], y_ = {VF}[{a}][2]*{VF}[{b}][0], z_ = {VF}[{a}][0]*{VF}[{b}][1]; '
+                'dc_vu0_acc[0] = x_; dc_vu0_acc[1] = y_; dc_vu0_acc[2] = z_; }')
+    if base == 'vopmsub':   # fd.xyz = ACC.xyz - fs.yzx * ft.zxy
+        a, b = vreg(o[1])[0], vreg(o[2])[0]
+        return emit(lambda l: f'dc_vu0_acc[{l}] - {VF}[{a}][{(l + 1) % 3}] * {VF}[{b}][{(l + 2) % 3}]')
     raise Unsupported(mn)
 
 def f0_read_after(body, i):
@@ -319,14 +479,15 @@ def translate_func(name, body, decls, ret_float):
     qs = ''.join(f' u64 q_{q} = 0;' for q in sorted(used_q) if q != 'zero')
     head = [f'extern "C" {rtype} {name}(u32 a0_, u32 a1_, u32 a2_, u32 a3_, u32 t0_, u32 t1_, u32 t2_, u32 t3_,',
             '    f32 f12_, f32 f13_, f32 f14_, f32 f15_, f32 f16_, f32 f17_, f32 f18_, f32 f19_) {',
-            f'  u64 {regs};{qs} u64 hi = 0, lo = 0; int fcc = 0; f32 acc = 0;',
+            f'  u64 {regs};{qs} u64 hi = 0, lo = 0, hi1 = 0, lo1 = 0; int fcc = 0; f32 acc = 0;',
             '  f32 f0=0,f1=0,f2=0,f3=0,f4=0,f5=0,f6=0,f7=0,f8=0,f9=0,f10=0,f11=0,f12=f12_,f13=f13_,f14=f14_,f15=f15_,'
             'f16=f16_,f17=f17_,f18=f18_,f19=f19_,f20=0,f21=0,f22=0,f23=0,f24=0,f25=0,f26=0,f27=0,f28=0,f29=0,f30=0,f31=0;',
             f'  static u8 __attribute__((aligned(16))) dummy; (void)dummy; u8 frame[{frame}] __attribute__((aligned(16)));',
             '  r_at=r_v0=r_v1=r_t4=r_t5=r_t6=r_t7=r_s0=r_s1=r_s2=r_s3=r_s4=r_s5=r_s6=r_s7=r_t8=r_t9=r_k0=r_k1=r_fp=r_ra=r_jt=0;',
             '  r_a0=(u64)(s64)(s32)a0_; r_a1=(u64)(s64)(s32)a1_; r_a2=(u64)(s64)(s32)a2_; r_a3=(u64)(s64)(s32)a3_;',
             '  r_t0=(u64)(s64)(s32)t0_; r_t1=(u64)(s64)(s32)t1_; r_t2=(u64)(s64)(s32)t2_; r_t3=(u64)(s64)(s32)t3_;',
-            f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - 64});']
+            f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - 64});',
+            f'  dc_trace[dc_trace_i++ & 31] = "{name}";']
     body_txt = '\n'.join('  ' + l for l in out if l)
     body_txt = body_txt.replace('RET', ret).replace('ARGS', '(u32)r_a0, (u32)r_a1, (u32)r_a2, (u32)r_a3, (u32)r_t0, (u32)r_t1, (u32)r_t2, (u32)r_t3, f12, f13, f14, f15, f16, f17, f18, f19')
     return '\n'.join(head) + '\n' + body_txt + '\n  return ' + ret + ';\n}\n', calls
@@ -344,7 +505,9 @@ extern "C" void mips_trap_insn(const char *insn, const char *fn);
 extern "C" u32 ps2_cop0_status(void); extern "C" void ps2_cop0_set_status(u32); extern "C" u32 ps2_cop0_count(void);
 extern "C" void ps2_di(void); extern "C" void ps2_ei(void);
 extern "C" u32 ps2_syscall(s32 num, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0);
-extern "C" void *mips_resolve(u32 addr);   /* PS2 code address -> SH-4 function (dc_mips_rt.c) */
+extern "C" void *mips_resolve(u32 addr);
+extern "C" f32 dc_vu0_vf[32][4]; extern "C" f32 dc_vu0_acc[4]; extern "C" f32 dc_vu0_q, dc_vu0_i; extern "C" u32 dc_vu0_vi[32]; extern "C" f32 dc_vu0_sink[4];
+extern "C" const char *volatile dc_trace[32]; extern "C" volatile u32 dc_trace_i;   /* debug entry trace */   /* PS2 code address -> SH-4 function (dc_mips_rt.c) */
 #define ULD_L(r, ea) do { u32 b_ = (ea) & ~7u; u32 n_ = (ea) & 7u; u64 w_ = *(u64*)b_; \\
     r = n_ == 7 ? w_ : (r & ((1ull << ((n_ + 1) * 8)) - 1)) | (w_ << ((7 - n_) * 8)); } while (0)
 #define ULD_R(r, ea) do { u32 b_ = (ea) & ~7u; u32 n_ = (ea) & 7u; u64 w_ = *(u64*)b_; \\

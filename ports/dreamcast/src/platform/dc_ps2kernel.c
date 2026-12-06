@@ -25,7 +25,9 @@ typedef uint32_t (*mips_fn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, ui
 #define CALL1(f, a)    ((mips_fn)(f))((a), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 #define CALL2(f, a, b) ((mips_fn)(f))((a), (b), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
+void dc_trace_dump(void);
 static void ps2k_fatal(const char *what, int num) {
+    dc_trace_dump();
     printf("GAME: PS2 kernel service %s (syscall %d / 0x%x) not implemented\n", what, num, num < 0 ? -num : num);
     arch_exit();
 }
@@ -187,6 +189,17 @@ uint32_t ps2_syscall(int32_t num, uint32_t a0, uint32_t a1, uint32_t a2, uint32_
     case 0x64: case 0x68:   /* FlushCache(mode) / iFlushCache: write back data cache (DMA coherency) */
         dcache_flush_all();
         return 0;
+    /* SIF (EE<->IOP link). There is no IOP on DC: IOP services (sound, pad, disc, memory card) are replaced
+     * at their EE-side library entry points. The DMA-chain reset is a no-op; SIF registers are kept here so
+     * code that polls them sees consistent values (SMFLAG reports the IOP as booted/initialised). */
+    case 0x78:     /* sceSifSetDChain / isceSifSetDChain */
+        return 0;
+    case 0x79: case 0x7A: {   /* sceSifSetReg(reg, val) / sceSifGetReg(reg) */
+        static uint32_t sifreg[32] = { [4] = 0x60000 };   /* SIF_REG_SMFLAG: SIF_STAT_SIFINIT|CMDINIT */
+        uint32_t r = a0 & 0x80000000u ? 16 + (a0 & 15) : (a0 & 15);
+        if (n == 0x79) { uint32_t old = sifreg[r]; sifreg[r] = a1; return old; }
+        return sifreg[r];
+    }
     case 0x7F:     /* GetMemorySize: PS2 EE RAM */
         return 32u << 20;
     default:
