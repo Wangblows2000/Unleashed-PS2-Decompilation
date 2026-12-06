@@ -2,7 +2,7 @@
  "template": "src/templates/w13_small_call_clear_u8_call.cpp",
  "template_sha256": "673ed4213ec229d84feab59e5b3909fa8e339e8fb3c51146f97b829dbcf053cf",
  "generated_source": "src/families/w13_small_call_clear_u8_call.cpp",
- "generated_source_sha256": "9f43564d980306508355c2c213125f2780098e617dc4fe239be64d4b0eaa485e",
+ "generated_source_sha256": "dffe031291537be4f1f14990cdfb6d39fef392445a0c133ab5a8101f8454efdd",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x002A9450",
    "size": 48,
-   "symbol": "func_002A9450",
+   "symbol": "CSonicStatePluginWater_vfunc00",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -31,5 +31,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

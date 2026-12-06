@@ -4,17 +4,17 @@
 /* SLUS_218.46 0x00428F40 (72 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_00428F40
+// SYMBOL: GimCommonFloor4_Construct
 #include "common.h"
-extern "C" void* func_00425360(void*);
-extern "C" void* func_0035C620(void*);
+extern "C" void* GimCommonFloor_Construct(void*);
+extern "C" void* MovePathSystem_Construct(void*);
 extern u8 D_00858EE0[];
 extern u8 D_00858F10[];
-extern "C" void* func_00428F40(void* p0) {
-    void* r1 = func_00425360(p0);
+extern "C" void* GimCommonFloor4_Construct(void* p0) {
+    void* r1 = GimCommonFloor_Construct(p0);
     *(u32*)((u8*)p0 + 28) = (u32)(void*)D_00858EE0;
     *(u32*)((u8*)p0 + 72) = (u32)(void*)D_00858F10;
-    void* r2 = func_0035C620((void*)((u8*)p0 + 528));
+    void* r2 = MovePathSystem_Construct((void*)((u8*)p0 + 528));
     return p0;
 }
 #endif

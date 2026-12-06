@@ -2,7 +2,7 @@
   "function": "0x00404660",
   "module": "SLUS_218.46",
   "size": 3976,
-  "symbol": "func_00404660",
+  "symbol": "CNutsEnemyLink_vfunc00",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -11,10 +11,10 @@
   "reasons": [],
   "symbols": {
     "SqObject_GetSize": "0x001F4B60",
+    "SquirrelObject_Destruct": "0x001F4700",
     "SquirrelObject_GetValueInt": "0x001F5080",
     "func_000D6BE0": "0x000D6BE0",
     "func_000D6C10": "0x000D6C10",
-    "func_001F4700": "0x001F4700",
     "func_001F5230": "0x001F5230",
     "func_001F5340": "0x001F5340",
     "func_002A37F0": "0x002A37F0",
@@ -55,7 +55,7 @@
     {
       "offset": "0xa8",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0xc0",
@@ -110,12 +110,12 @@
     {
       "offset": "0x1f0",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0x1fc",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0x22c",
@@ -175,12 +175,12 @@
     {
       "offset": "0x3a0",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0x3ac",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0x3dc",
@@ -280,12 +280,12 @@
     {
       "offset": "0x66c",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0x678",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0x690",
@@ -310,17 +310,17 @@
     {
       "offset": "0x6c8",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0x6d4",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0x6e0",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0x6f4",
@@ -380,27 +380,27 @@
     {
       "offset": "0x810",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0x81c",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0x828",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0x834",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0x840",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4700"
+      "symbol": "SquirrelObject_Destruct"
     },
     {
       "offset": "0x880",
@@ -1125,11 +1125,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5c34d73364a2e55e73693a73c5d84b5a995ce3d966380b9f378d510af4505fb1",
     "source": "src/asm/asm_func_00404660.cpp",
-    "source_sha256": "082648cde152988e3613b4489148a0671d79f21a86587e30b870adcfdc143b56",
+    "source_sha256": "9a8e69b6a4e037e4f090b68fbb08ac0d3aebc2fe0ebb6ac6e55bdbb6525e3c60",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "fd55b1481f728366346a3311da374d36effbd76c0abd990e3f59ca3979c403ce",
+    "object_sha256": "1409a4396fef5d2b348be0a89fc929022b19fc318a0db01c9484f841cb9af64b",
     "compiled_function_sha256": "458bfc73235f8c7ae055e8149e94167281723e007f6c4626b796923395e9b20c"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

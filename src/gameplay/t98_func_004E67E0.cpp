@@ -16,7 +16,7 @@ struct S { f32 f0; char pad[4]; Col col; };
 extern "C" void func_000DED40(St* st, u32 f);
 extern "C" void func_000DEF40(V3* v, Col* c, void* p);
 extern "C" void func_000DF240();
-extern "C" void func_004E67E0(S* s) {
+extern "C" void WorldFadeAdaptor_vfunc01(S* s) {
     if (s->f0 > 0.0f) {
         St st;
         st.a = 0;
@@ -32,3 +32,4 @@ extern "C" void func_004E67E0(S* s) {
         func_000DF240();
     }
 }
+/* WorldFadeAdaptor_vfunc01 was func_004E67E0 (address 0x004E67E0); evidence: analysis/naming/names.csv */

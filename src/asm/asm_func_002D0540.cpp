@@ -1,13 +1,13 @@
 /* ASM FALLBACK: no C attempt: user requested the fastest path for the last functions (session 12) */
 #include "common.h"
 extern "C" void func_002CE8A0(void);
-extern "C" void func_002CFB80(void);
+extern "C" void std_basic_ios_char_std_char_traits_char_Destruct(void);
 extern "C" void func_002CFBE0(void);
-extern "C" void func_002CFCA0(void);
+extern "C" void std_basic_ostream_char_std_char_traits_char_Destruct2(void);
 extern "C" void func_002CFE00(void);
-extern "C" void func_002CFF50(void);
+extern "C" void std_basic_ios_char_std_char_traits_char_Construct(void);
 extern "C" void func_002D0AF0(void);
-extern "C" void func_002D1BB0(void);
+extern "C" void std_basic_ostream_char_std_char_traits_char_Construct(void);
 extern "C" void func_002D1F10(void);
 extern "C" void func_002D20E0(void);
 extern "C" void func_002D2130(void);
@@ -35,7 +35,7 @@ extern "C" asm void func_002D0540(void) {
     sq s0, 0x0(sp)
     daddu s1, a3, zero
     sw a0, 0x118(sp)
-    jal func_002CFF50
+    jal std_basic_ios_char_std_char_traits_char_Construct
     addiu s0, sp, 0x110
     daddu v0, zero, zero
     daddu a0, s0, zero
@@ -47,7 +47,7 @@ extern "C" asm void func_002D0540(void) {
     daddu a0, s0, zero
     daddu a2, v0, zero
     addiu a0, s0, 0x8
-    jal func_002D1BB0
+    jal std_basic_ostream_char_std_char_traits_char_Construct
     daddu a1, zero, zero
     lui v1, 0x85
     lui v0, 0x85
@@ -198,7 +198,7 @@ L002D07C4:
     daddu a0, s1, zero
     addiu a0, sp, 0xB8
     addiu s4, sp, 0xA0
-    jal func_002CFF50
+    jal std_basic_ios_char_std_char_traits_char_Construct
     sw a0, 0xA8(sp)
     daddu v0, zero, zero
     daddu a0, s4, zero
@@ -210,7 +210,7 @@ L002D07C4:
     daddu a0, s4, zero
     daddu a2, v0, zero
     addiu a0, s4, 0x8
-    jal func_002D1BB0
+    jal std_basic_ostream_char_std_char_traits_char_Construct
     daddu a1, zero, zero
     lui v0, 0x85
     lui a1, 0x85
@@ -364,13 +364,13 @@ L002D09F8:
     sw a2, 0x0(v1)
     lw v1, 0xA8(sp)
     subu v0, v0, v1
-    jal func_002CFCA0
+    jal std_basic_ostream_char_std_char_traits_char_Destruct2
     sw v0, 0x48(v1)
     addiu a0, sp, 0xA0
     jal func_002CFBE0
     daddu a1, zero, zero
     addiu a0, sp, 0xB8
-    jal func_002CFB80
+    jal std_basic_ios_char_std_char_traits_char_Destruct
     daddu a1, zero, zero
 L002D0A54:
     daddu a0, s1, zero
@@ -392,13 +392,13 @@ L002D0A58:
     sw a2, 0x0(v1)
     lw v1, 0x118(sp)
     subu v0, v0, v1
-    jal func_002CFCA0
+    jal std_basic_ostream_char_std_char_traits_char_Destruct2
     sw v0, 0x48(v1)
     addiu a0, sp, 0x110
     jal func_002CFBE0
     daddu a1, zero, zero
     addiu a0, sp, 0x128
-    jal func_002CFB80
+    jal std_basic_ios_char_std_char_traits_char_Destruct
     daddu a1, zero, zero
     ld ra, 0x90(sp)
     lq fp, 0x80(sp)

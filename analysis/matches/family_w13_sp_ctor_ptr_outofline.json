@@ -2,7 +2,7 @@
  "template": "src/templates/w13_sp_ctor_ptr_outofline.cpp",
  "template_sha256": "5777da4ce2d62e2531c5ce364133e992a0deed5915e32ad9a0659b03b71437f6",
  "generated_source": "src/families/w13_sp_ctor_ptr_outofline.cpp",
- "generated_source_sha256": "d3075b54b8525f4215843647aa2b8ce863edc095f36dbdd33d687ba1a697e645",
+ "generated_source_sha256": "36d72c060f23288b766038646d68aacce2e71b36997d97554ff823033f90294e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -220,13 +220,13 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CBoostCameraPlugin_Destruct": "0x002B3D90",
     "__ct__11CC_002B3DF0FP7W13UnkT": "0x002B3DF0",
     "__ct__20CO_000E9E40_000E9DE0Fv": "0x000E9E40",
     "__dt__20CO_000E9E40_000E9DE0Fv": "0x000E9DE0",
     "__nw__FUi": "0x000D6BD0",
     "func_000D15C0": "0x000D15C0",
-    "func_000E9D30": "0x000E9D30",
-    "func_002B3D90": "0x002B3D90"
+    "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "3d1107c811ce5f340bcb61af8ffa204783385ff874aeefee2d5f26d8d3145639",
    "compiled_function_sha256": "75729e8c2e402b689568a8a72eef5489a0a00ea8083330d98f3d9b762206b266",
@@ -242,13 +242,13 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CBoostCameraPlugin_Destruct": "0x002B3D90",
     "__ct__11CC_002B3DF0FP7W13UnkT": "0x002B3DF0",
     "__ct__20CO_000E9E40_000E9DE0Fv": "0x000E9E40",
     "__dt__20CO_000E9E40_000E9DE0Fv": "0x000E9DE0",
     "__nw__FUi": "0x000D6BD0",
     "func_000D15C0": "0x000D15C0",
-    "func_000E9D30": "0x000E9D30",
-    "func_002B3D90": "0x002B3D90"
+    "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "3d1107c811ce5f340bcb61af8ffa204783385ff874aeefee2d5f26d8d3145639",
    "compiled_function_sha256": "75729e8c2e402b689568a8a72eef5489a0a00ea8083330d98f3d9b762206b266",
@@ -308,13 +308,13 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CBoostCameraPlugin_Destruct": "0x002B3D90",
     "__ct__11CC_002B3DF0FP7W13UnkT": "0x002B3DF0",
     "__ct__20CO_000E9E40_000E9DE0Fv": "0x000E9E40",
     "__dt__20CO_000E9E40_000E9DE0Fv": "0x000E9DE0",
     "__nw__FUi": "0x000D6BD0",
     "func_000D15C0": "0x000D15C0",
-    "func_000E9D30": "0x000E9D30",
-    "func_002B3D90": "0x002B3D90"
+    "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "3d1107c811ce5f340bcb61af8ffa204783385ff874aeefee2d5f26d8d3145639",
    "compiled_function_sha256": "75729e8c2e402b689568a8a72eef5489a0a00ea8083330d98f3d9b762206b266",
@@ -344,5 +344,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

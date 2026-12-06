@@ -17,7 +17,7 @@ public:
 };
 extern void* D_00872F58;
 extern "C" H* func_00552A30(void* h, int sz, int tag);
-extern "C" void* func_00595780(H* p, const V4& a, const V4& b, f32 r);
+extern "C" void* hkpCapsuleShape_Construct(H* p, const V4& a, const V4& b, f32 r);
 extern "C" s32 func_001FEE70(const CC_001FE690& a, const CC_001FEA90& b);
 extern "C" C_0086CAC8 func_001F9D00(const M&);
 extern "C" Q func_001F8B90(const M&);
@@ -40,7 +40,7 @@ extern "C" void func_00996860(S* s) {
     if (p) {
         V4 b(0.0f, 2.0f, 0.0f, 0.0f);
         V4 a(0.0f, 0.5f, 0.0f, 0.0f);
-        p = (H*)func_00595780(p, a, b, 0.5f);
+        p = (H*)hkpCapsuleShape_Construct(p, a, b, 0.5f);
     }
     s->u200 = p;
     func_001096B0(s, p);

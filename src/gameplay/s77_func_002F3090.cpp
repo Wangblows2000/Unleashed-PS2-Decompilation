@@ -15,7 +15,7 @@ static inline void chain(char* t) {
         }
     }
 }
-extern "C" void* func_002F3090(char* t, short fl) {
+extern "C" void* CObjNutsBattle_Destruct(char* t, short fl) {
     if (t) {
         *(void**)(t + 0x1C) = D_00853C40;
         D_008732C0 = 0;
@@ -31,3 +31,4 @@ extern "C" void* func_002F3090(char* t, short fl) {
     }
     return t;
 }
+/* CObjNutsBattle_Destruct was func_002F3090 (address 0x002F3090); evidence: analysis/naming/names.csv */

@@ -25,12 +25,12 @@ extern "C" void func_00365170(void);
 extern "C" void func_00365180(void);
 extern "C" void func_00365470(void);
 extern "C" void func_0036BAB0(void);
-extern "C" void func_003B3F00(void);
+extern "C" void CsdDisp_Construct(void);
 extern "C" void func_0040E580(void);
 extern "C" void func_0040E620(void);
 extern "C" void func_0040E640(void);
 #pragma schedule off
-extern "C" asm void func_0033E850(void) {
+extern "C" asm void MAdventure_vfunc00(void) {
     addiu sp, sp, -0xC0
     sd ra, 0x60(sp)
     sq s5, 0x50(sp)
@@ -189,7 +189,7 @@ L0033EA8C:
     jal func_000E9A80
     addiu s0, zero, 0x1
     daddu a0, s2, zero
-    jal func_003B3F00
+    jal CsdDisp_Construct
     daddu a1, v0, zero
     daddu s2, v0, zero
 L0033EAAC:
@@ -369,4 +369,4 @@ L0033EC94:
     addiu sp, sp, 0xC0
 }
 #pragma schedule on
-
+/* MAdventure_vfunc00 was func_0033E850 (address 0x0033E850); evidence: analysis/naming/names.csv */

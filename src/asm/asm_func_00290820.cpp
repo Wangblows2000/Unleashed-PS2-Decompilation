@@ -4,7 +4,7 @@ extern "C" void func_000D6BE0(void);
 extern "C" void func_00119B70(void);
 extern "C" void sq_pushobject(void);
 extern "C" void func_001F4520(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 #pragma schedule off
@@ -45,7 +45,7 @@ L00290880:
     addiu a0, sp, 0x70
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -77,10 +77,10 @@ L00290880:
     addiu a0, sp, 0x80
     addu v0, s1, v0
     addiu a1, zero, -0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     swc1 $f20, 0x0(v0)
     addiu a0, sp, 0x90
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu s0, s0, 0x1
 L0029093C:

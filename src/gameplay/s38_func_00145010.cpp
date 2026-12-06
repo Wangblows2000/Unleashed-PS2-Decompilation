@@ -6,7 +6,7 @@ struct H38 {
     ~H38() { if (flags & 0x08000000) { if (--p->rc == 0) p->v1(); } }
 };
 struct S38 { char pad[0x28]; H38* arr; u32 n; };
-extern "C" void func_00145010(S38* s) {
+extern "C" void SQClosure_vfunc03(S38* s) {
     H38 tmp;
     for (u32 i = 0; i < s->n; i++) {
         H38* e = s->arr + i;
@@ -14,3 +14,4 @@ extern "C" void func_00145010(S38* s) {
     }
     s->n = 0;
 }
+/* SQClosure_vfunc03 was func_00145010 (address 0x00145010); evidence: analysis/naming/names.csv */

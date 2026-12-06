@@ -2,7 +2,7 @@
   "function": "0x00158320",
   "module": "SLUS_218.46",
   "size": 100,
-  "symbol": "func_00158320",
+  "symbol": "SQBlob_Destruct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -42,13 +42,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b258c55fb7467874270e63a54373dfc35959905a538f5c350ec55af5edd59684",
     "source": "src/gameplay/u03_func_00158320.cpp",
-    "source_sha256": "0f05bf70ddd654f0472d781bc068f73fc738a4ab7f960ae0c23915502046e32f",
+    "source_sha256": "798236111a9b680ddf8be6ba66522e15a125f09ab3999c9e586f68954c5dde93",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b2146196893af9065d56da1711626918bbf3a66151b586d99504ed4c935b274a",
+    "object_sha256": "18f3aa159182ded17ee139a72910cd0412f5b9b6bd15c18eb3adbcc4e6b963be",
     "compiled_function_sha256": "301e7b6e95a55f389f2b10156e466511fe0e4db5e679f64e1dfa10fd846565ae"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -9,7 +9,7 @@
 // D_00852E10 then D_00852E50, seven words cleared, bytes +0x58 = 0, +0x59 = 0x18, +0x5C = 0); if name is non-null a
 // temporary string is built from it (strlen-like func_00681AF0, reserve-like func_000DD1C0, the w16 replace
 // func_000DCE20) and passed to func_002CF420(this, &tmp); the temporary's long buffer is then freed. Returns this.
-// SYMBOL: func_002CDE00
+// SYMBOL: boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct
 #include "common.h"
 void operator delete(void* p);
 struct W16FwdTag4 {
@@ -48,7 +48,7 @@ extern "C" u32 func_00681AF0(const char* s);
 extern "C" void func_000DD1C0(W16NStr* s, u32 n);
 extern "C" W16NStr* func_000DCE20(W16NStr* self, u32 pos, u32 n1, const char* first, const char* last, W16FwdTag4 tag);
 extern "C" void func_002CF420(W16NamedObj* self, W16NStr* s);
-extern "C" W16NamedObj* func_002CDE00(W16NamedObj* self, const char* name) {
+extern "C" W16NamedObj* boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct(W16NamedObj* self, const char* name) {
     self->w0[0] = 0;
     self->w0[1] = 0;
     self->w0[2] = 0;

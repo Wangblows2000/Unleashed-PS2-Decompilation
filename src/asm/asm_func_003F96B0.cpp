@@ -7,7 +7,7 @@ extern "C" void func_001F94C0(void);
 extern "C" void func_001F94D0(void);
 extern "C" void func_001F9510(void);
 extern "C" void func_001F97A0(void);
-extern "C" void func_00509170(void);
+extern "C" void CTextureSwap_Construct(void);
 extern "C" void func_00509500(void);
 extern "C" void func_005096A0(void);
 extern "C" void func_00517E30(void);
@@ -944,7 +944,7 @@ L003FA46C:
     bnez v0, L003FA4E0
     nop
     lui a0, 0x87
-    jal func_00509170
+    jal CTextureSwap_Construct
     addiu a0, a0, 0x7240
     lui a0, 0x87
     lui a1, 0x51
@@ -971,7 +971,7 @@ L003FA4F0:
     bnez v0, L003FA544
     nop
     lui a0, 0x87
-    jal func_00509170
+    jal CTextureSwap_Construct
     addiu a0, a0, 0x7240
     lui a0, 0x87
     lui a1, 0x51

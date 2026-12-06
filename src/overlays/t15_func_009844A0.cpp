@@ -16,8 +16,8 @@ struct S : S1, B2 { u8 u4D0[0xBB0 - 0x4D0]; void* wBB0; void* wBB4[5]; CC_002147
 extern "C" void* D_00872F58;
 extern "C" void* D_00872F48;
 extern "C" void* func_00552A30(void*, s32, s32);
-extern "C" void* func_00595780(void*, V4*, V4*, f32);
-extern "C" void* func_005D07D0(void*, CC_005D16F0*);
+extern "C" void* hkpCapsuleShape_Construct(void*, V4*, V4*, f32);
+extern "C" void* hkpRigidBody_Construct(void*, CC_005D16F0*);
 extern "C" void func_00215630(CC_002147D0*, s32);
 extern "C" void* func_001FE7A0(Q*, s32, s32);
 extern "C" void* func_001FE6E0(Q*);
@@ -41,7 +41,7 @@ extern "C" void func_009844A0(S* s) {
         b.y = -1.2f;
         b.z = 0.0f;
         b.w = 0.0f;
-        r = func_00595780(u, &b, &a, 2.8f);
+        r = hkpCapsuleShape_Construct(u, &b, &a, 2.8f);
     }
     s->wBB0 = r;
     p.bB0 = 6;
@@ -50,7 +50,7 @@ extern "C" void func_009844A0(S* s) {
         U* m = (U*)func_00552A30(D_00872F58, 0x200, 0x2C);
         m->h4 = 0x200;
         void* t = m;
-        if (m) t = func_005D07D0(m, &p);
+        if (m) t = hkpRigidBody_Construct(m, &p);
         s->wBB4[i] = t;
         s->wBC8[i] = new CC_002147D0(s, s->wBB4[i]);
         func_00215630(s->wBC8[i], 1);

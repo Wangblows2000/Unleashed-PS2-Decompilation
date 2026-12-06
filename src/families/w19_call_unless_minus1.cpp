@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x0020EC20 (44 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: if (*self != -1) func_00502A30(self, *self). Real names unknown.
-// SYMBOL: func_0020EC20
+// Family template: if (*self != -1) CAnalysisPad_vfunc04(self, *self). Real names unknown.
+// SYMBOL: CPadControl_vfunc04
 #include "common.h"
-extern "C" void func_00502A30(s32* a, s32 b);
-extern "C" void func_0020EC20(s32* self) {
-    if (*self != -1) func_00502A30(self, *self);
+extern "C" void CAnalysisPad_vfunc04(s32* a, s32 b);
+extern "C" void CPadControl_vfunc04(s32* self) {
+    if (*self != -1) CAnalysisPad_vfunc04(self, *self);
 }
 #endif

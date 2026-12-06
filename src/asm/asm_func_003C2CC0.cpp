@@ -2,15 +2,15 @@
 #include "common.h"
 extern "C" void func_000D6700(void);
 extern "C" void func_000D6BF0(void);
-extern "C" void func_001089E0(void);
-extern "C" void func_00109CD0(void);
+extern "C" void Gimmick_Destruct(void);
+extern "C" void CMessageManager_Construct(void);
 extern "C" void func_00109FD0(void);
 extern "C" void func_001ECFC0(void);
 extern "C" void func_003C3330(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_005F4340(void);
 #pragma schedule off
-extern "C" asm void func_003C2CC0(void) {
+extern "C" asm void GimEvilGroundBox_Destruct(void) {
     addiu sp, sp, -0x40
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -78,7 +78,7 @@ L003C2D9C:
     bnez v0, L003C2DE0
     nop
     lui a0, 0x88
-    jal func_00109CD0
+    jal CMessageManager_Construct
     addiu a0, a0, -0x3840
     lui a0, 0x88
     lui a1, 0x11
@@ -98,7 +98,7 @@ L003C2DF0:
     jal func_00109FD0
     daddu a1, s0, zero
     daddu a0, s2, zero
-    jal func_001089E0
+    jal Gimmick_Destruct
     daddu a1, zero, zero
     dsll32 v0, s1, 16
     dsra32 v0, v0, 16
@@ -117,4 +117,4 @@ L003C2E20:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* GimEvilGroundBox_Destruct was func_003C2CC0 (address 0x003C2CC0); evidence: analysis/naming/names.csv */

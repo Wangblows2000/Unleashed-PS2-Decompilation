@@ -4,12 +4,12 @@
 /* SLUS_218.46 0x003CEA80 (56 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_003CEA80
+// SYMBOL: CPlayerSpeedStatePluginInvincible_vfunc01
 #include "common.h"
 extern "C" void* func_00168CE0();
 extern "C" void* func_001856E0(void*, void*);
 extern "C" void* func_0016EEF0(void*);
-extern "C" void func_003CEA80() {
+extern "C" void CPlayerSpeedStatePluginInvincible_vfunc01() {
     void* r1 = func_00168CE0();
     void* r2 = func_001856E0(r1, (void*)33);
     void* r3 = func_0016EEF0(r1);

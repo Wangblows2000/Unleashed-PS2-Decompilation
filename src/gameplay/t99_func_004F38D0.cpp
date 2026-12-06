@@ -23,13 +23,13 @@ extern s8 D_00872C48;
 extern u8 D_00877120[];
 extern u8 D_00898990[];
 void TMainTask_Construct(void* p);
-void func_000E4CE0(void* p, s32 f);
+void TMainTask_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void* func_000E5540(void*, s32);
-void func_00108940(u8*, P38*, void*);
-void func_003D7AB0(void*);
-void func_000DA100(void*);
-void func_003D7E60(void*);
+void Gimmick_Construct2(u8*, P38*, void*);
+void NNModel_Construct(void*);
+void NNTexList_Construct(void*);
+void NNMotion_Construct(void*);
 void func_004F4830(u8*);
 void func_004F49C0(u8*);
 C_0084A2C0 func_001F9D00(const void*);
@@ -39,22 +39,22 @@ inline void* GetMgr() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00898990);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00898990);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
     return D_00872CD8;
 }
-extern "C" u8* func_004F38D0(u8* p, P38* a) {
-    func_00108940(p, a, func_000E5540(GetMgr(), 5));
+extern "C" u8* GimEvilCrank2_Construct(u8* p, P38* a) {
+    Gimmick_Construct2(p, a, func_000E5540(GetMgr(), 5));
     *(void**)(p + 0x1C) = D_0085D2D0;
     *(void**)(p + 0x48) = D_0085D300;
     p[0x170] = 0;
     *(P38*)(p + 0x174) = *a;
-    func_003D7AB0(p + 0x1AC);
-    func_000DA100(p + 0x1CC);
-    func_003D7E60(p + 0x1E4);
+    NNModel_Construct(p + 0x1AC);
+    NNTexList_Construct(p + 0x1CC);
+    NNMotion_Construct(p + 0x1E4);
     *(s32*)(p + 0x20C) = 0;
     *(s32*)(p + 0x210) = 0;
     *(s32*)(p + 0x214) = 2;
@@ -68,3 +68,4 @@ extern "C" u8* func_004F38D0(u8* p, P38* a) {
     func_001F80F0(p, func_001F9D00(p + 0xC0));
     return p;
 }
+/* GimEvilCrank2_Construct was func_004F38D0 (address 0x004F38D0); evidence: analysis/naming/names.csv */

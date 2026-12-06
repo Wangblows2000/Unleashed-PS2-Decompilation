@@ -11,7 +11,7 @@ extern s8 D_00872C48, D_00872C04;
 extern void* D_00872F48;
 extern f32 D_008709A8;
 extern "C" void TMainTask_Construct(S509*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" void func_000D0230(S509*);
 extern "C" void func_000D02D0();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
@@ -19,14 +19,14 @@ extern "C" void func_001EC8F0(void*, f32);
 extern "C" f32 func_001ECB90(void*, f32);
 extern "C" void func_001EC990(void*, f32);
 extern "C" s8 AdventureScript_Update(void*, f32);
-extern "C" s32 func_0033F0C0(char* a) {
+extern "C" s32 MAdventure_vfunc03(char* a) {
     char* t = *(char**)(a + 0x38);
     func_001EC8F0(D_00872F48, D_008709A8);
     f32 f = func_001ECB90(D_00872F48, D_008709A8);
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(&D_00877120);
-            func_00539F80(&D_00877120, func_000E4CE0, &D_008869E0);
+            func_00539F80(&D_00877120, TMainTask_Destruct, &D_008869E0);
             D_00872C48 = 1;
         }
         D_00872CD8 = (I1*)&D_00877120;
@@ -50,3 +50,4 @@ extern "C" s32 func_0033F0C0(char* a) {
     func_001EC990(D_00872F48, D_008709A8);
     return s;
 }
+/* MAdventure_vfunc03 was func_0033F0C0 (address 0x0033F0C0); evidence: analysis/naming/names.csv */

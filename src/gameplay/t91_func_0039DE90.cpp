@@ -20,7 +20,7 @@ extern "C" void func_0039DB40(char* s);
 extern "C" void func_0039D270(char* s);
 extern "C" void func_00217920(void* a, const char* b);
 extern "C" void func_002194A0(void* d, void* a, const char* b, const char* c, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" u8 D_00850390[];
 struct Loc { void* vp; int p; };
 extern "C" void func_0039DE90(char* s) {
@@ -42,5 +42,5 @@ extern "C" void func_0039DE90(char* s) {
     func_00217920(s + 0x7DC, D_007EFB50);
     func_002194A0(&l, s + 0x7DC, D_007EFB50, D_007EFB60, 1);
     l.vp = D_00850390;
-    func_00286430(&l, 0);
+    CSDLIB_RCPtrAbs_Construct2(&l, 0);
 }

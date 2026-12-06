@@ -9,7 +9,7 @@ extern "C" void func_00286C50(void* self);
 extern "C" void func_00286560(void* p, int v);
 extern "C" void CsdmRCPtr_Assign(void* p, long v);
 extern "C" void func_002865A0(void* p, int v);
-extern "C" void func_00286410(void* p);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void* p);
 class CC_00280590 { public: virtual ~CC_00280590(); CC_00280590(void* d, int k); };
 struct T102C { void* vt; char m[8]; int c; };
 struct T102D { char pad[4]; f32 f4; char pad2[4]; f32 fC; f32 f10; };
@@ -30,7 +30,7 @@ extern "C" void func_00288120(T102S* self, T102D* d, long a2, void* a3, void* a4
         if (p) {
             char* in = p->m;
             p->vt = D_00851F40;
-            func_00286410(in);
+            CSDLIB_RCPtrAbs_Construct(in);
             *(void**)in = D_0084A130;
             func_002865A0(in, 0);
             func_00286560(in, 0);

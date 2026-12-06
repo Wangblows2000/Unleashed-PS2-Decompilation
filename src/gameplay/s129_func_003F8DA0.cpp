@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" void func_000D6BF0(void*);
 extern "C" void func_000D6700(void*);
-extern "C" void func_00509170(void*);
+extern "C" void CTextureSwap_Construct(void*);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_005095F0(void*, void*);
 extern "C" void func_00504790(void*);
-extern "C" void func_005091C0();
+extern "C" void CTextureSwap_Destruct();
 extern "C" char D_00877240[];
 extern "C" char D_008915E8[];
 extern "C" void* D_00873C08;
@@ -32,8 +32,8 @@ public:
 CD_003F8DA0::~CD_003F8DA0() {
     if (!D_00873C08) {
         if (!D_00872C60) {
-            func_00509170(D_00877240);
-            func_00539F80(D_00877240, (void*)func_005091C0, D_008915E8);
+            CTextureSwap_Construct(D_00877240);
+            func_00539F80(D_00877240, (void*)CTextureSwap_Destruct, D_008915E8);
             D_00872C60 = 1;
         }
         D_00873C08 = D_00877240;
@@ -49,3 +49,4 @@ test:
     if (p2C) { func_000D6700(p2C); p2C = 0; }
     p28 = 0;
 }
+/* CVector_Destruct82 was func_003F8DA0 (address 0x003F8DA0); evidence: analysis/naming/names.csv */

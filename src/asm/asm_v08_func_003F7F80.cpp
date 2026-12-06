@@ -1,15 +1,15 @@
 /* ASM FALLBACK: large function (over 1500 bytes); no C attempt made in this session, asm used under the fallback policy */
 #include "common.h"
-extern "C" void func_000D2930(void);
+extern "C" void DisplayerBase_Construct2(void);
 extern "C" void func_000DB420(void);
 extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F97A0(void);
-extern "C" void func_0023ABD0(void);
+extern "C" void CGameObject3D_Construct(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_003F7F80(void) {
+extern "C" asm void CVector_Construct75(void) {
     addiu sp, sp, -0x250
     sd ra, 0x30(sp)
     sq s1, 0x20(sp)
@@ -43,7 +43,7 @@ L003F7FEC:
     jal func_000E5540
     addiu a1, zero, 0xD
     daddu a1, v0, zero
-    jal func_0023ABD0
+    jal CGameObject3D_Construct
     daddu a0, s1, zero
     lui v1, 0x85
     lui v0, 0x85
@@ -51,7 +51,7 @@ L003F7FEC:
     addiu v0, v0, 0x7890
     sw v1, 0x1C(s1)
     addiu a0, s1, 0x1D0
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     sw v0, 0x48(s1)
     lui v0, 0x85
     addiu a0, s1, 0x200
@@ -403,4 +403,4 @@ L003F7FEC:
     addiu sp, sp, 0x250
 }
 #pragma schedule on
-
+/* CVector_Construct75 was func_003F7F80 (address 0x003F7F80); evidence: analysis/naming/names.csv */

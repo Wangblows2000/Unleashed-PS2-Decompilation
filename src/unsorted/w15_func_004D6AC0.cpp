@@ -1,16 +1,16 @@
-// func_004D6AC0 (SLUS_218.46, 160 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// clItemGetItemDisp_Construct (SLUS_218.46, 160 bytes): straight-line function reconstructed from the original instruction sequence by a small
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
 #include "common.h"
 extern "C" u8 D_0085CA10[];
 extern "C" void TObject_Construct(void*);
-extern "C" void func_000D2930(void*);
+extern "C" void DisplayerBase_Construct2(void*);
 extern "C" void func_000E5580(void*, s32);
-extern "C" u8* func_004D6AC0(u8* p0) {
+extern "C" u8* clItemGetItemDisp_Construct(u8* p0) {
     TObject_Construct(p0);
     *(void**)(p0 + 0x1C) = D_0085CA10;
-    func_000D2930(p0 + 0x20);
+    DisplayerBase_Construct2(p0 + 0x20);
     *(u8*)(p0 + 0x60) = 0;
     *(u32*)(p0 + 0x64) = 0;
     *(u32*)(p0 + 0x68) = 0;
@@ -35,3 +35,4 @@ extern "C" u8* func_004D6AC0(u8* p0) {
     *(u32*)(p0 + 0x58) = -1;
     return p0;
 }
+/* clItemGetItemDisp_Construct was func_004D6AC0 (address 0x004D6AC0); evidence: analysis/naming/names.csv */

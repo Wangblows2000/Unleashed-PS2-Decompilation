@@ -1,6 +1,6 @@
 /*
  * func_0040B6D0 -- SLUS_218.46, 0x0040B6D0, 1232 bytes. Names are placeholders.
- * Creates two shapes (func_00594890, stored at self+0x324/self+0x320), copies the matrices at
+ * Creates two shapes (hkpBoxShape_Construct, stored at self+0x324/self+0x320), copies the matrices at
  * self+0xC0/0x290/0x2D0 and feeds the helpers returned by func_00109970/func_00109540.
  * TENTATIVE: all types and meanings.
  */

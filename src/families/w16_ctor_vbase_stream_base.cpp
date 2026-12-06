@@ -9,14 +9,14 @@
 // this + 8 and construct the virtual base (vptr D_0085D680 of CD, then D_00852EC8); store vptrs D_00852EE0 (+4) and D_00852EEC
 // (virtual base) and the MW displacement word (vbase + 0x48); then init(sb) through func_0053BAC0(vbase, sb),
 // tie (+0x40) = 0, fill (+0x44) = ' '. Returns this.
-// SYMBOL: func_002D1BB0
+// SYMBOL: std_basic_ostream_char_std_char_traits_char_Construct
 #include "common.h"
 extern "C" u8 D_0085D680[];
 extern "C" u8 D_00852EC8[];
 extern "C" u8 D_00852EE0[];
 extern "C" u8 D_00852EEC[];
 extern "C" void func_0053BAC0(u8* vb, void* sb);
-extern "C" u8* func_002D1BB0(u8* self, int complete, void* sb) {
+extern "C" u8* std_basic_ostream_char_std_char_traits_char_Construct(u8* self, int complete, void* sb) {
     if ((s16)complete) {
         *(u8**)self = self + 8;
         *(void**)(self + 8) = D_0085D680;

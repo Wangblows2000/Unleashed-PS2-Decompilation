@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" char D_007C5B68[];
-extern "C" void func_003171F0(void*, int);
+extern "C" void CVectorSq_Destruct(void*, int);
 extern "C" void func_003173C0(void* ud, void* r);
 struct Tag {};
 extern "C" void* func_001F44F0(Tag t, void* L, void* x);
@@ -14,7 +14,7 @@ extern "C" s32 sq_call(void* L, s32 a, s32 b, s32 c);
 extern "C" void sq_getinstanceup(void* L, s32 i, void** out, void (*f)());
 extern "C" void func_0021FF90();
 struct O { char p; };
-struct R { char b[8]; ~R() { func_003171F0(this, -1); } };
+struct R { char b[8]; ~R() { CVectorSq_Destruct(this, -1); } };
 typedef R (O::*PM)(void*);
 static inline void Rest(void* L, const R& r) {
     s32 top = func_00119AD0(L);

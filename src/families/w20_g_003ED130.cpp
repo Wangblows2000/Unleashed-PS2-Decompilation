@@ -6,13 +6,13 @@
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
 // SYMBOL: func_003ED130
 #include "common.h"
-extern "C" void* func_000DBD60(void*);
-extern "C" void* func_000DA100(void*);
-extern "C" void* func_000D2930(void*);
+extern "C" void* NNObject_Construct(void*);
+extern "C" void* NNTexList_Construct(void*);
+extern "C" void* DisplayerBase_Construct2(void*);
 extern "C" void* func_003ED130(void* p0) {
-    void* r1 = func_000DBD60(p0);
-    void* r2 = func_000DA100((void*)((u8*)p0 + 28));
-    void* r3 = func_000D2930((void*)((u8*)p0 + 52));
+    void* r1 = NNObject_Construct(p0);
+    void* r2 = NNTexList_Construct((void*)((u8*)p0 + 28));
+    void* r3 = DisplayerBase_Construct2((void*)((u8*)p0 + 52));
     *(u32*)((u8*)p0 + 160) = (u32)(void*)0;
     return p0;
 }

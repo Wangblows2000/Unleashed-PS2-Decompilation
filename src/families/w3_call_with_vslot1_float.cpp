@@ -45,7 +45,7 @@ extern "C" void func_0032BDE0(UnkVptr1CFloat* self) {
 #if FAMILY_INSTANCE == 2
 // Family template: calls func(this, this->virtual_1()) where virtual_1 returns a float; the object's vptr is
 // at +0x1C (vtable +0xC = second virtual). Real class and function names unknown.
-// SYMBOL: func_0032DD70
+// SYMBOL: GimSonicJumpStand_vfunc03
 #include "common.h"
 #ifndef DEF_W3_CALL_WITH_VSLOT1_FLOAT
 #define DEF_W3_CALL_WITH_VSLOT1_FLOAT
@@ -56,7 +56,7 @@ struct UnkVptr1CFloat {
 };
 #endif
 extern "C" void func_0032E1F0(UnkVptr1CFloat* self, f32 v);
-extern "C" void func_0032DD70(UnkVptr1CFloat* self) {
+extern "C" void GimSonicJumpStand_vfunc03(UnkVptr1CFloat* self) {
     func_0032E1F0(self, self->unk_v1());
 }
 #endif
@@ -265,7 +265,7 @@ extern "C" void func_003D4150(UnkVptr1CFloat* self) {
 #if FAMILY_INSTANCE == 13
 // Family template: calls func(this, this->virtual_1()) where virtual_1 returns a float; the object's vptr is
 // at +0x1C (vtable +0xC = second virtual). Real class and function names unknown.
-// SYMBOL: func_003D5C90
+// SYMBOL: GimSonicDashCircle_vfunc03
 #include "common.h"
 #ifndef DEF_W3_CALL_WITH_VSLOT1_FLOAT
 #define DEF_W3_CALL_WITH_VSLOT1_FLOAT
@@ -276,7 +276,7 @@ struct UnkVptr1CFloat {
 };
 #endif
 extern "C" void func_003D5F30(UnkVptr1CFloat* self, f32 v);
-extern "C" void func_003D5C90(UnkVptr1CFloat* self) {
+extern "C" void GimSonicDashCircle_vfunc03(UnkVptr1CFloat* self) {
     func_003D5F30(self, self->unk_v1());
 }
 #endif
@@ -325,7 +325,7 @@ extern "C" void func_003DA370(UnkVptr1CFloat* self) {
 #if FAMILY_INSTANCE == 16
 // Family template: calls func(this, this->virtual_1()) where virtual_1 returns a float; the object's vptr is
 // at +0x1C (vtable +0xC = second virtual). Real class and function names unknown.
-// SYMBOL: func_003EED60
+// SYMBOL: GimCommonItemBox_vfunc03
 #include "common.h"
 #ifndef DEF_W3_CALL_WITH_VSLOT1_FLOAT
 #define DEF_W3_CALL_WITH_VSLOT1_FLOAT
@@ -336,7 +336,7 @@ struct UnkVptr1CFloat {
 };
 #endif
 extern "C" void func_003EF060(UnkVptr1CFloat* self, f32 v);
-extern "C" void func_003EED60(UnkVptr1CFloat* self) {
+extern "C" void GimCommonItemBox_vfunc03(UnkVptr1CFloat* self) {
     func_003EF060(self, self->unk_v1());
 }
 #endif
@@ -425,7 +425,7 @@ extern "C" void func_003FF060(UnkVptr1CFloat* self) {
 #if FAMILY_INSTANCE == 21
 // Family template: calls func(this, this->virtual_1()) where virtual_1 returns a float; the object's vptr is
 // at +0x1C (vtable +0xC = second virtual). Real class and function names unknown.
-// SYMBOL: func_00401EC0
+// SYMBOL: GimSonicReactionPlate_vfunc03
 #include "common.h"
 #ifndef DEF_W3_CALL_WITH_VSLOT1_FLOAT
 #define DEF_W3_CALL_WITH_VSLOT1_FLOAT
@@ -436,7 +436,7 @@ struct UnkVptr1CFloat {
 };
 #endif
 extern "C" void func_00402110(UnkVptr1CFloat* self, f32 v);
-extern "C" void func_00401EC0(UnkVptr1CFloat* self) {
+extern "C" void GimSonicReactionPlate_vfunc03(UnkVptr1CFloat* self) {
     func_00402110(self, self->unk_v1());
 }
 #endif
@@ -765,7 +765,7 @@ extern "C" void func_00463F30(UnkVptr1CFloat* self) {
 #if FAMILY_INSTANCE == 38
 // Family template: calls func(this, this->virtual_1()) where virtual_1 returns a float; the object's vptr is
 // at +0x1C (vtable +0xC = second virtual). Real class and function names unknown.
-// SYMBOL: func_004655A0
+// SYMBOL: GimEvilDamagable_vfunc03
 #include "common.h"
 #ifndef DEF_W3_CALL_WITH_VSLOT1_FLOAT
 #define DEF_W3_CALL_WITH_VSLOT1_FLOAT
@@ -776,7 +776,7 @@ struct UnkVptr1CFloat {
 };
 #endif
 extern "C" void func_004658E0(UnkVptr1CFloat* self, f32 v);
-extern "C" void func_004655A0(UnkVptr1CFloat* self) {
+extern "C" void GimEvilDamagable_vfunc03(UnkVptr1CFloat* self) {
     func_004658E0(self, self->unk_v1());
 }
 #endif

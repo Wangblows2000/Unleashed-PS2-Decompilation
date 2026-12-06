@@ -4,8 +4,8 @@ extern "C" void func_00218A10(void*);
 extern "C" s32 func_00286520(void*);
 extern "C" void func_00216FD0(void*, void*, void*, s32);
 extern "C" void CsdmRCPtr_Assign(void*, void*);
-extern "C" void func_00286430(void*, s32);
-extern "C" void func_00286410(void*);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void*, s32);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void*);
 extern "C" void func_00219640(void*, void*, s32);
 extern "C" void* func_002864C0(void*);
 extern "C" void func_00286E50(void*, void*);
@@ -21,14 +21,14 @@ extern "C" s32 func_002194A0(void** ret, void* a, void* b, void* c, s32 d) {
         func_00216FD0(&t, a, b, d);
         CsdmRCPtr_Assign(&l, &t);
         t.vp = D_00850390;
-        func_00286430(&t, 0);
+        CSDLIB_RCPtrAbs_Construct2(&t, 0);
     }
     if (!func_00286520(&l)) {
-        func_00286410(ret);
+        CSDLIB_RCPtrAbs_Construct(ret);
         *ret = D_00850390;
         CsdmRCPtr_Assign(ret, &l);
         l.vp = D_00850390;
-        func_00286430(&l, 0);
+        CSDLIB_RCPtrAbs_Construct2(&l, 0);
         return 0;
     }
     if (!c) c = b;
@@ -39,10 +39,10 @@ extern "C" s32 func_002194A0(void** ret, void* a, void* b, void* c, s32 d) {
     f32 v = func_00287840(p);
     func_00287810(q, v);
     func_00287FD0(func_002864C0(&l));
-    func_00286410(ret);
+    CSDLIB_RCPtrAbs_Construct(ret);
     *ret = D_00850390;
     CsdmRCPtr_Assign(ret, &l);
     l.vp = D_00850390;
-    func_00286430(&l, 0);
+    CSDLIB_RCPtrAbs_Construct2(&l, 0);
     return 0;
 }

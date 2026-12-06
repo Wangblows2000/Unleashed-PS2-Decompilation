@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w5_hk_144_00840680.cpp",
  "template_sha256": "212346eab2d5b26cf16cc440d8ec81dacfe0be30bfd62c32a9394f1735148c61",
  "generated_source": "src/families/w5_hk_144_00840680.cpp",
- "generated_source_sha256": "bc17a42bd4919f69f451449ea103b2488134e35f3c1f1eb1762d740b9b0ebe98",
+ "generated_source_sha256": "6c1e3f4912977947dde93c4f9136622167578d493563d76b1fd58dafdfbda9e5",
  "compiler": "mwcps2-3.0b52-030722",
  "compiler_sha256": "4a9d1289d2b444e240d79dd7f579eb2c0179f15d191fe51c0ac7d387e6de646c",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -29,7 +29,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_00585CA0": "0x00585CA0",
     "func_00585CF0": "0x00585CF0",
-    "func_00585D20": "0x00585D20"
+    "hkpDefaultConvexListFilter_Destruct": "0x00585D20"
    },
    "original_bytes_sha256": "773eaebfc3b85bd746077f20c84d91a2bd595545346f15171862fd5e8689f8b6",
    "compiled_function_sha256": "166be7d2cc519a9f5253672c634a1f9b6b4c1083ef94e843787202484eb03984",
@@ -98,7 +98,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005D0140": "0x005D0140",
     "func_005D0190": "0x005D0190",
-    "func_005D01C0": "0x005D01C0"
+    "hkpFakeRigidBodyDeactivator_Destruct": "0x005D01C0"
    },
    "original_bytes_sha256": "92db20326af0f318933a5aa1a9cbf6e3c0ab0a814d38f310593ac839172515d5",
    "compiled_function_sha256": "166be7d2cc519a9f5253672c634a1f9b6b4c1083ef94e843787202484eb03984",
@@ -144,7 +144,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005D1CC0": "0x005D1CC0",
     "func_005D1D10": "0x005D1D10",
-    "func_005D1D40": "0x005D1D40"
+    "hkpThinBoxMotion_Destruct": "0x005D1D40"
    },
    "original_bytes_sha256": "a3704db84a0c963377117f341dcc10172c5723aef67ea046c860df1c63ffe14b",
    "compiled_function_sha256": "c44cd847e1c9f89def25db138497ca2ad3a0acdd7ee63a6a4b350140fd226bf5",
@@ -167,7 +167,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005D2520": "0x005D2520",
     "func_005D2570": "0x005D2570",
-    "func_005D25A0": "0x005D25A0"
+    "hkpBoxMotion_Destruct": "0x005D25A0"
    },
    "original_bytes_sha256": "7ad3c0c00a28d22ebe75dd1f7934a426f10447c0a68c408ed9887d156c9cfd92",
    "compiled_function_sha256": "c44cd847e1c9f89def25db138497ca2ad3a0acdd7ee63a6a4b350140fd226bf5",
@@ -190,7 +190,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005D2B60": "0x005D2B60",
     "func_005D2BB0": "0x005D2BB0",
-    "func_005D2BE0": "0x005D2BE0"
+    "hkpCharacterMotion_Destruct": "0x005D2BE0"
    },
    "original_bytes_sha256": "9901b870f81e7ff69752be180852e366b086768915288426587eba71674f5d58",
    "compiled_function_sha256": "c44cd847e1c9f89def25db138497ca2ad3a0acdd7ee63a6a4b350140fd226bf5",
@@ -213,7 +213,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005D2EC0": "0x005D2EC0",
     "func_005D2F10": "0x005D2F10",
-    "func_005D2F40": "0x005D2F40"
+    "hkpFixedRigidMotion_Destruct": "0x005D2F40"
    },
    "original_bytes_sha256": "6465937c8b9240b0e25a7cc48cde0e3f27f5a89f5b5c881d5149fc687616c08c",
    "compiled_function_sha256": "c44cd847e1c9f89def25db138497ca2ad3a0acdd7ee63a6a4b350140fd226bf5",
@@ -236,7 +236,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005D39C0": "0x005D39C0",
     "func_005D3A10": "0x005D3A10",
-    "func_005D3A40": "0x005D3A40"
+    "hkpSphereMotion_Destruct": "0x005D3A40"
    },
    "original_bytes_sha256": "12279924543d2adcd95fb6b02cdc8d9fe659217c682477caeb48ccdd3d306080",
    "compiled_function_sha256": "c44cd847e1c9f89def25db138497ca2ad3a0acdd7ee63a6a4b350140fd226bf5",
@@ -259,7 +259,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005D3AE0": "0x005D3AE0",
     "func_005D3B30": "0x005D3B30",
-    "func_005D3B60": "0x005D3B60"
+    "hkpStabilizedBoxMotion_Destruct": "0x005D3B60"
    },
    "original_bytes_sha256": "472cf8ea4c3b53b9457b60d01dd12757ef2bd8d354dfebf6d445246d65a62dca",
    "compiled_function_sha256": "c44cd847e1c9f89def25db138497ca2ad3a0acdd7ee63a6a4b350140fd226bf5",
@@ -282,7 +282,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005D3BC0": "0x005D3BC0",
     "func_005D3C10": "0x005D3C10",
-    "func_005D3C40": "0x005D3C40"
+    "hkpStabilizedSphereMotion_Destruct": "0x005D3C40"
    },
    "original_bytes_sha256": "969f1f499ad6a11f87824a439c62de84fd024da5989437c3b716a7105226812f",
    "compiled_function_sha256": "c44cd847e1c9f89def25db138497ca2ad3a0acdd7ee63a6a4b350140fd226bf5",
@@ -290,5 +290,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

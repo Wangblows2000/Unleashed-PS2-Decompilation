@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x000E5950 (88 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: accessor returning a default-constructed function-local static object (constructor
-// TMainTask_Construct), its destructor func_000E4CE0 registered with
+// TMainTask_Construct), its destructor TMainTask_Destruct registered with
 // __register_global_object(obj, dtor, node) on first use. The original is a C++ function-local static
 // (`static T obj; return &obj;`); here the compiler-generated guard byte (small data D_00872C48),
 // object (D_00877120) and 12-byte destructor-chain node (D_0087C558) are written out explicitly with
@@ -13,14 +13,14 @@
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void TMainTask_Construct(void* self);
-extern "C" void func_000E4CE0(void* self, s32 flags);
+extern "C" void TMainTask_Destruct(void* self, s32 flags);
 extern u8 D_00877120[];
 extern s8 D_00872C48;
 extern u8 D_0087C558[];
 extern "C" void* func_000E5950(void) {
     if (!D_00872C48) {
         TMainTask_Construct(D_00877120);
-        __register_global_object(D_00877120, (void*)func_000E4CE0, D_0087C558);
+        __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_0087C558);
         D_00872C48 = 1;
     }
     return D_00877120;
@@ -160,7 +160,7 @@ extern "C" void* func_000EDC60(void) {
 /* SLUS_218.46 0x0028C810 (88 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: accessor returning a default-constructed function-local static object (constructor
-// func_0028C770), its destructor func_0028C870 registered with
+// func_0028C770), its destructor CSDLIB_RCPtr_CSDLIB_CTexList_Destruct4 registered with
 // __register_global_object(obj, dtor, node) on first use. The original is a C++ function-local static
 // (`static T obj; return &obj;`); here the compiler-generated guard byte (small data D_00873160),
 // object (D_00881350) and 12-byte destructor-chain node (D_00881340) are written out explicitly with
@@ -169,14 +169,14 @@ extern "C" void* func_000EDC60(void) {
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_0028C770(void* self);
-extern "C" void func_0028C870(void* self, s32 flags);
+extern "C" void CSDLIB_RCPtr_CSDLIB_CTexList_Destruct4(void* self, s32 flags);
 extern u8 D_00881350[];
 extern s8 D_00873160;
 extern u8 D_00881340[];
 extern "C" void* func_0028C810(void) {
     if (!D_00873160) {
         func_0028C770(D_00881350);
-        __register_global_object(D_00881350, (void*)func_0028C870, D_00881340);
+        __register_global_object(D_00881350, (void*)CSDLIB_RCPtr_CSDLIB_CTexList_Destruct4, D_00881340);
         D_00873160 = 1;
     }
     return D_00881350;
@@ -186,7 +186,7 @@ extern "C" void* func_0028C810(void) {
 /* SLUS_218.46 0x004A4A40 (88 bytes) */
 #if FAMILY_INSTANCE == 7
 // Family template: accessor returning a default-constructed function-local static object (constructor
-// func_0023B970), its destructor func_0023B990 registered with
+// MovieManager_Construct), its destructor MovieManager_Destruct registered with
 // __register_global_object(obj, dtor, node) on first use. The original is a C++ function-local static
 // (`static T obj; return &obj;`); here the compiler-generated guard byte (small data D_008730B4),
 // object (D_00880E70) and 12-byte destructor-chain node (D_008982F0) are written out explicitly with
@@ -194,15 +194,15 @@ extern "C" void* func_0028C810(void) {
 // SYMBOL: func_004A4A40
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
-extern "C" void func_0023B970(void* self);
-extern "C" void func_0023B990(void* self, s32 flags);
+extern "C" void MovieManager_Construct(void* self);
+extern "C" void MovieManager_Destruct(void* self, s32 flags);
 extern u8 D_00880E70[];
 extern s8 D_008730B4;
 extern u8 D_008982F0[];
 extern "C" void* func_004A4A40(void) {
     if (!D_008730B4) {
-        func_0023B970(D_00880E70);
-        __register_global_object(D_00880E70, (void*)func_0023B990, D_008982F0);
+        MovieManager_Construct(D_00880E70);
+        __register_global_object(D_00880E70, (void*)MovieManager_Destruct, D_008982F0);
         D_008730B4 = 1;
     }
     return D_00880E70;

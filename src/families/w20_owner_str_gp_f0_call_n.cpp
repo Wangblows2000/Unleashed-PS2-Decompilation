@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x002A9380 (88 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: o = func_00168CE0(); tmp(D_00871464); func_0016E5C0(o, &tmp, 0.0f); ~tmp; func_001856D0(o, 82).
-// SYMBOL: func_002A9380
+// SYMBOL: CSonicStatePluginKeepRunning_vfunc00
 #include "common.h"
 #ifndef DEF_W20_STR16
 #define DEF_W20_STR16
@@ -16,7 +16,7 @@ extern const char* D_00871464;
 extern "C" void* func_00168CE0();
 extern "C" void func_0016E5C0(void* o, W20Str16* s, f32 f);
 extern "C" void func_001856D0(void* o, int v);
-extern "C" void func_002A9380() {
+extern "C" void CSonicStatePluginKeepRunning_vfunc00() {
     void* o = func_00168CE0();
     W20Str16 tmp;
     func_000DCC90(&tmp, D_00871464);
@@ -29,7 +29,7 @@ extern "C" void func_002A9380() {
 /* SLUS_218.46 0x002A93F0 (88 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: o = func_00168CE0(); tmp(D_00871460); func_0016E5C0(o, &tmp, 0.0f); ~tmp; func_001856E0(o, 82).
-// SYMBOL: func_002A93F0
+// SYMBOL: CSonicStatePluginKeepRunning_vfunc01
 #include "common.h"
 #ifndef DEF_W20_STR16
 #define DEF_W20_STR16
@@ -41,7 +41,7 @@ extern const char* D_00871460;
 extern "C" void* func_00168CE0();
 extern "C" void func_0016E5C0(void* o, W20Str16* s, f32 f);
 extern "C" void func_001856E0(void* o, int v);
-extern "C" void func_002A93F0() {
+extern "C" void CSonicStatePluginKeepRunning_vfunc01() {
     void* o = func_00168CE0();
     W20Str16 tmp;
     func_000DCC90(&tmp, D_00871460);

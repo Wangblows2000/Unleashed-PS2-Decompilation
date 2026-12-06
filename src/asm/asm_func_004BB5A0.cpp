@@ -23,7 +23,7 @@ extern "C" void func_00222FD0(void);
 extern "C" void func_00222FE0(void);
 extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_00223570(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002C0BE0(void);
 extern "C" void func_002C1850(void);
 extern "C" void func_002C1FC0(void);
@@ -369,7 +369,7 @@ L004BB9EC:
     addiu a0, sp, 0x58
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x58(sp)
     lui a2, 0x80
     lui a3, 0x80
@@ -383,7 +383,7 @@ L004BB9EC:
     addiu a0, sp, 0x50
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x50(sp)
     lh a0, 0x678(s1)
     lui v1, 0x80
@@ -465,7 +465,7 @@ L004BBB44:
     addiu a0, sp, 0x48
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x48(sp)
     lw a0, 0x2B4(s1)
     beql a0, zero, L004BBBC4

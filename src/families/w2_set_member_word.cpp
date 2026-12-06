@@ -401,9 +401,9 @@ extern "C" void func_0024B590(u8* self, u32 v) {
 #if FAMILY_INSTANCE == 36
 // Family template: a setter storing the second argument into the 32-bit member at offset 0 of `this`
 // (`jr $ra; sw $a1, N($a0)`). Owners unknown; the member is addressed by offset.
-// SYMBOL: func_0025AAB0
+// SYMBOL: CAnalysisPadBase_vfunc01
 #include "common.h"
-extern "C" void func_0025AAB0(u8* self, u32 v) {
+extern "C" void CAnalysisPadBase_vfunc01(u8* self, u32 v) {
     *(u32*)(self + 0) = v;
 }
 #endif

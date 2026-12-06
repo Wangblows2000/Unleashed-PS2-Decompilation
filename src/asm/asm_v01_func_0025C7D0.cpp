@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D2F60(void);
 extern "C" void DisplayerListArray_Create(void);
-extern "C" void func_000D3160(void);
+extern "C" void FadeAdaptor_Construct(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000D85D0(void);
 extern "C" void func_000D8FB0(void);
@@ -15,7 +15,7 @@ extern "C" void func_000FD090(void);
 extern "C" void func_00222DC0(void);
 extern "C" void func_0023B8E0(void);
 extern "C" void func_0023B930(void);
-extern "C" void func_0023B970(void);
+extern "C" void MovieManager_Construct(void);
 extern "C" void func_0023B9F0(void);
 extern "C" void func_0029DFE0(void);
 extern "C" void func_00539F80(void);
@@ -38,7 +38,7 @@ extern "C" asm void func_0025C7D0(void) {
     addiu a0, s1, 0x4
     jal func_000FD090
     sw s0, 0x0(s1)
-    jal func_000D3160
+    jal FadeAdaptor_Construct
     addiu a0, s1, 0x30
     jal func_00222DC0
     addiu a0, s1, 0x44
@@ -180,7 +180,7 @@ L0025C9E4:
     bnez v0, L0025CA50
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24

@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" {
 void TMainTask_Construct(void* p);
-void func_000E4CE0();
+void TMainTask_Destruct();
 void func_000D2F60(void* p);
 void func_000D2F90();
 void func_00539F80(void* p, void* a, void* b);
@@ -22,7 +22,7 @@ static inline void* get1() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00891020);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00891020);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -77,3 +77,4 @@ C_008564E0::C_008564E0(s32 a) : C_00853060(func_000E5540(get1(), 0x11), a), f60(
     f54 = f64 + i * D_00871D18;
     f68 = Heap_Alloc(D_008734B0 * 16, 0, 0, 0);
 }
+/* CSonicEffectTraceLine_Construct was func_003BB340 (address 0x003BB340); evidence: analysis/naming/names.csv */

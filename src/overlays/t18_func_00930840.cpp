@@ -9,19 +9,19 @@ extern "C" s8 D_00873F8C;
 extern "C" u8 D_00948130[];
 extern "C" u8 D_00948BE0[];
 extern "C" void TObject_Construct(void* self, void* h);
-extern "C" void func_0010BA30(void* p);
+extern "C" void CMessageActor_Construct(void* p);
 extern "C" void func_001FA490(void* out, const void* in);
 extern "C" void func_001F94C0(void* p);
-extern "C" void func_00109CD0(void* p);
-extern "C" void func_00109D60(void* p, s32 f);
+extern "C" void CMessageManager_Construct(void* p);
+extern "C" void CMessageManager_Destruct(void* p, s32 f);
 extern "C" void func_00539F80(void* o, void* d, void* m);
 extern "C" void func_00109F00(void* reg, s32 a, void* p);
 extern "C" void* func_0067ECC8(void* d, s32 c, u32 n);
 static inline void* Reg() {
     if (!D_00872D88) {
         if (!D_00873F8C) {
-            func_00109CD0(D_00948130);
-            func_00539F80(D_00948130, (void*)func_00109D60, D_00948BE0);
+            CMessageManager_Construct(D_00948130);
+            func_00539F80(D_00948130, (void*)CMessageManager_Destruct, D_00948BE0);
             D_00873F8C = 1;
         }
         D_00872D88 = D_00948130;
@@ -30,7 +30,7 @@ static inline void* Reg() {
 }
 extern "C" u8* func_00930840(u8* self, void* h) {
     TObject_Construct(self, h);
-    func_0010BA30(self + 0x20);
+    CMessageActor_Construct(self + 0x20);
     *(void**)(self + 0x1C) = D_00865D10;
     *(void**)(self + 0x48) = D_00865D40;
     *(s32*)(self + 0x4C) = 0;

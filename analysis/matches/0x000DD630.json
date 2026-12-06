@@ -14,14 +14,14 @@
     "D_0084A380": "0x0084A380",
     "D_00872D80": "0x00872D80",
     "D_00872D84": "0x00872D84",
-    "func_000FF630": "0x000FF630",
-    "func_00100D40": "0x00100D40"
+    "NeParticle_ModelMan_Construct": "0x000FF630",
+    "NeParticle_TextureMan_Construct": "0x00100D40"
   },
   "relocations": [
     {
       "offset": "0x1c",
       "type": "R_MIPS_26",
-      "symbol": "func_000FF630"
+      "symbol": "NeParticle_ModelMan_Construct"
     },
     {
       "offset": "0x24",
@@ -36,7 +36,7 @@
     {
       "offset": "0x34",
       "type": "R_MIPS_26",
-      "symbol": "func_00100D40"
+      "symbol": "NeParticle_TextureMan_Construct"
     },
     {
       "offset": "0x3c",
@@ -106,13 +106,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "62edbb82b8da1deabee88c2cd30110c16f3ae5fcbf059f01cbd0f9b29280feb8",
     "source": "src/gameplay/s24_func_000DD630.cpp",
-    "source_sha256": "8bce155755798aa8e0192baccb0b6bc0894f838aa928c94b3ab706b8d51801fb",
+    "source_sha256": "9b1866f19bb9e552ea5342be485a5ee8e4f1debc3aac91e6e42581e5d1dd2fa1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "c541ac45a3ba2561306500b4324df63177cd882456b86cb792fbf4de24e1128a",
+    "object_sha256": "1de978c851c328b12513eb5828ad4e5b6b645a9c207aeb6127fc7ae86feed668",
     "compiled_function_sha256": "6780816cbdae167b8fa63fb28052118d0c108fcc0716fe967a4e26ce1328c5fc"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

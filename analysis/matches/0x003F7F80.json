@@ -2,7 +2,7 @@
   "function": "0x003F7F80",
   "module": "SLUS_218.46",
   "size": 1556,
-  "symbol": "func_003F7F80",
+  "symbol": "CVector_Construct75",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,13 +10,13 @@
   "words_total": 389,
   "reasons": [],
   "symbols": {
+    "CGameObject3D_Construct": "0x0023ABD0",
+    "DisplayerBase_Construct2": "0x000D2930",
     "TMainTask_Construct": "0x000E4C90",
-    "func_000D2930": "0x000D2930",
     "func_000DB420": "0x000DB420",
     "func_000E5540": "0x000E5540",
     "func_001F94C0": "0x001F94C0",
     "func_001F97A0": "0x001F97A0",
-    "func_0023ABD0": "0x0023ABD0",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
@@ -38,12 +38,12 @@
     {
       "offset": "0x7c",
       "type": "R_MIPS_26",
-      "symbol": "func_0023ABD0"
+      "symbol": "CGameObject3D_Construct"
     },
     {
       "offset": "0x9c",
       "type": "R_MIPS_26",
-      "symbol": "func_000D2930"
+      "symbol": "DisplayerBase_Construct2"
     },
     {
       "offset": "0xb0",
@@ -258,11 +258,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0c62d136d787d78743d9a1472ebc60bf759c3693a90a2bcedd4195440ccc78bf",
     "source": "src/asm/asm_v08_func_003F7F80.cpp",
-    "source_sha256": "9e377d32dbd238b6afdb52ece2c7941343215d08818c5055c273a29d55d166f1",
+    "source_sha256": "412aa82a247b03edf5718f5db3984eea2441f6294d50fe4473c0361b45e07a6c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "0adc3e22f5d6a0b1a97da4d09c95784d227b31c56b4ba65d772ef2e10d9311eb",
+    "object_sha256": "82aac7304488eacd0b18d4d9fe2afade03bd0170d6078584b17ac642c8bba4ff",
     "compiled_function_sha256": "fc3c866f1be6e44048fee980b5a794cf2c463a51389df599ae1a019f1b31a018"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

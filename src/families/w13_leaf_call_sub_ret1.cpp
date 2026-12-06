@@ -16,10 +16,10 @@ extern "C" s32 func_0038BEC0(u8* self) {
 /* SLUS_218.46 0x004FF330 (32 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: calls func_00509150(this + 5381) and returns 1. Real names unknown.
-// SYMBOL: func_004FF330
+// SYMBOL: PS2Skeleton_vfunc03
 #include "common.h"
 extern "C" void func_00509150(void* p);
-extern "C" s32 func_004FF330(u8* self) {
+extern "C" s32 PS2Skeleton_vfunc03(u8* self) {
     func_00509150(self + 5381);
     return 1;
 }

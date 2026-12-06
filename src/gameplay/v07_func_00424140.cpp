@@ -18,7 +18,7 @@ extern "C" char* func_000E19A0(char*);
 extern "C" u32 func_000E1950(char*, int);
 extern "C" int func_00217440(void*, const char*, const char*);
 extern "C" void func_002194A0(void* d, void* a, const char* b, const char* c, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_002C4FC0(s32, s32, int, int, int, int);
 extern "C" void func_002C5C30(s32, int, int, int);
 struct Bs { Bs(void* a, const char* b, const char* c) { func_002194A0(this, a, b, c, 1); } };
@@ -42,7 +42,7 @@ static inline void sel(S* self, const char* s) {
         if (func_00217440(*(void**)(self->x18 + 0x68), s, a)) return;
     }
     C_00850390 o(*(void**)(self->x18 + 0x68), s, u[0]);
-    func_00286430(&o, 0);
+    CSDLIB_RCPtrAbs_Construct2(&o, 0);
 }
 extern "C" void func_00424140(S* self)
 {
@@ -60,7 +60,7 @@ extern "C" void func_00424140(S* self)
             sel(self, s);
         } else {
             C_00850390 o(*(void**)(self->x18 + 0x68), s, D_007F8700);
-            func_00286430(&o, 0);
+            CSDLIB_RCPtrAbs_Construct2(&o, 0);
         }
     }
     if (func_000E1950(instA(), 0) & 7) {

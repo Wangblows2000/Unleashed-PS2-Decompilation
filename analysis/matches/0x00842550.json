@@ -23,7 +23,7 @@
     "func_005A70B0": "0x005A70B0",
     "func_005A70C0": "0x005A70C0",
     "func_005A7110": "0x005A7110",
-    "func_005A7140": "0x005A7140"
+    "hkpMultiRayShape_Destruct": "0x005A7140"
   },
   "relocations": [
     {
@@ -114,7 +114,7 @@
     {
       "offset": "0x7c",
       "type": "R_MIPS_26",
-      "symbol": "func_005A7140"
+      "symbol": "hkpMultiRayShape_Destruct"
     },
     {
       "offset": "0x84",
@@ -424,13 +424,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cf0b3047c6970f714442e55b5fd62fd93d48ce75405cd9b94b812df34d2ec5f3",
     "source": "src/sinit/func_00842550.cpp",
-    "source_sha256": "75589fc9e072549111f86120f197271f5174d44d2e164fa31bf9eded123a4e87",
+    "source_sha256": "264ddb02d7bc30c17cd6ca61fe61ea1c6c878cb9a459f2521720250fe234b260",
     "compiler": "mwcps2-3.0b52-030722",
     "compiler_sha256": "4a9d1289d2b444e240d79dd7f579eb2c0179f15d191fe51c0ac7d387e6de646c",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "1a4b6df8cb0276f2d7e8c2452733b2b2a1adcad5a660c4ec9d6f1938666155d0",
+    "object_sha256": "e9c21baf6260fcbf9274816c0aa8dd03237ffeaa6aa8d5bea9ba9e27de2ddb2f",
     "compiled_function_sha256": "ee13ad99297f8d84612c71890f2112dae75ed9db139bad3a93cb823b71c9f3cb"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

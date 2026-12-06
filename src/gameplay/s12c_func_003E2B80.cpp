@@ -18,7 +18,7 @@ extern f32 D_00871EE0;
 extern f32 D_00871EE4;
 extern f32 D_00871F58;
 void func_002194A0(void* d, void* s, void* a, void* b, int n);
-void func_00286430(void* p, int f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 void func_00217920(void*, char*);
 int func_003E43A0(void*, int);
 int func_00364F90();
@@ -57,15 +57,15 @@ struct S12c3E2B80 {
 
 extern "C" void func_003E2B80(S12c3E2B80* self) {
     C_00850390 a(self->ui, D_007F4C28);
-    func_00286430(&a, 0);
+    CSDLIB_RCPtrAbs_Construct2(&a, 0);
     C_00850390 b(self->ui, D_007F4C38);
-    func_00286430(&b, 0);
+    CSDLIB_RCPtrAbs_Construct2(&b, 0);
     C_00850390 c(self->ui, D_007F4C48);
-    func_00286430(&c, 0);
+    CSDLIB_RCPtrAbs_Construct2(&c, 0);
     C_00850390 d(self->ui, D_007F4C58);
-    func_00286430(&d, 0);
+    CSDLIB_RCPtrAbs_Construct2(&d, 0);
     C_00850390 e(self->ui, D_007F4C68);
-    func_00286430(&e, 0);
+    CSDLIB_RCPtrAbs_Construct2(&e, 0);
     self->f924 = 0x14;
     self->f920 = 1;
     func_00217920(self->ui, D_007F4C28);

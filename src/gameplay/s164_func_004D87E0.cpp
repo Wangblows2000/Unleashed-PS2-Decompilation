@@ -95,7 +95,7 @@ extern u32 D_00804FB0[];
 extern u32 D_00873000;
 extern "C" void func_001FA490(M* m, const char* s);
 extern "C" H* func_00552A30(void* h, int sz, int tag);
-extern "C" void* func_0059DE20(H* o, f32 f);
+extern "C" void* hkpSphereShape_Construct(H* o, f32 f);
 extern "C" void func_0023AD20(Self* s);
 extern "C" void func_000DBC90(void* a, u32 b, M* m, void* d);
 extern "C" void* func_0023AD70(Self* s, const CO_000DCC90_000D2760& c, void* p, u32 d, M* m);
@@ -108,7 +108,7 @@ extern "C" void func_004D87E0(Self* self) {
         H* o = func_00552A30(D_00872F58, 0x20, 0x26);
         o->sz = 0x20;
         if (o) {
-            o = (H*)func_0059DE20(o, self->unk5C4);
+            o = (H*)hkpSphereShape_Construct(o, self->unk5C4);
         }
         self->unk648 = o;
         func_0023AD20(self);

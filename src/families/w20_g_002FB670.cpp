@@ -4,12 +4,12 @@
 /* SLUS_218.46 0x002FB670 (72 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_002FB670
+// SYMBOL: CFontConverseData_Construct
 #include "common.h"
 extern "C" void* func_002FC730(void*);
 extern "C" void* func_002FB710(void*);
 extern u8 D_00853DC0[];
-extern "C" void* func_002FB670(void* p0) {
+extern "C" void* CFontConverseData_Construct(void* p0) {
     void* r1 = func_002FC730(p0);
     *(u32*)((u8*)p0 + 0) = (u32)(void*)D_00853DC0;
     *(u32*)((u8*)p0 + 12) = (u32)(void*)0;

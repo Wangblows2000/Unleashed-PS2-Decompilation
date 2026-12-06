@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_00265B20(void* p, int n, int f, void* a);
 extern "C" void* func_000D6BD0(unsigned int n);
-extern "C" void* func_004157F0(void* o, void* p);
+extern "C" void* GimSonicReel_Construct(void* o, void* p);
 struct P { int w[15]; };
 extern "C" void* func_00415740(void* a) {
     P p;
@@ -10,6 +10,6 @@ extern "C" void* func_00415740(void* a) {
     p.w[12] = 0x42480000;
     p.w[13] = 0x40A00000;
     void* q = func_000D6BD0(0x240);
-    if (q) q = func_004157F0(q, &p);
+    if (q) q = GimSonicReel_Construct(q, &p);
     return q;
 }

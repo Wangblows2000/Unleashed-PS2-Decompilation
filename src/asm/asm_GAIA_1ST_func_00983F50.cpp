@@ -5,9 +5,9 @@ extern "C" void func_000FD0C0(void);
 extern "C" void func_000FDA10(void);
 extern "C" void func_000FE040(void);
 extern "C" void func_000FE1A0(void);
-extern "C" void func_00109CD0(void);
+extern "C" void CMessageManager_Construct(void);
 extern "C" void func_00109F00(void);
-extern "C" void func_00161C20(void);
+extern "C" void CStateMachineBase_Construct(void);
 extern "C" void func_001F7C90(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001FA130(void);
@@ -17,10 +17,10 @@ extern "C" void func_00278B20(void);
 extern "C" void func_00278B80(void);
 extern "C" void func_0029BB30(void);
 extern "C" void func_002A3540(void);
-extern "C" void func_002F36C0(void);
+extern "C" void CVector_Construct49(void);
 extern "C" void func_002F37A0(void);
 extern "C" void func_003F8840(void);
-extern "C" void func_00417440(void);
+extern "C" void EnemyOpt_Construct(void);
 extern "C" void func_004CC6D0(void);
 extern "C" void func_004CC750(void);
 extern "C" void func_00516E40(void);
@@ -46,7 +46,7 @@ extern "C" asm void func_00983F50(void) {
     lwc1 $f12, 0x30(a1)
     daddu s0, a0, zero
     lwc1 $f13, 0x34(a1)
-    jal func_00417440
+    jal EnemyOpt_Construct
     addiu a1, zero, 0x1
     lui v1, 0x87
     lui v0, 0x87
@@ -68,7 +68,7 @@ L00983FAC:
     addiu s1, s0, 0x9E0
     sw zero, 0x9D8(s0)
     daddu a0, s1, zero
-    jal func_00161C20
+    jal CStateMachineBase_Construct
     sw zero, 0x9DC(s0)
     lui v0, 0x87
     addiu a0, s0, 0xA38
@@ -90,7 +90,7 @@ L00983FAC:
     sb zero, 0xFF4(s0)
     sb zero, 0xFF5(s0)
     sb zero, 0xFF6(s0)
-    jal func_002F36C0
+    jal CVector_Construct49
     sb zero, 0xFF7(s0)
     lui v0, 0x87
     sb zero, 0x1030(s0)
@@ -120,7 +120,7 @@ L00984084:
     bnez v0, L009840CC
     nop
     lui a0, 0x99
-    jal func_00109CD0
+    jal CMessageManager_Construct
     addiu a0, a0, -0x5F0
     lui a0, 0x99
     lui a1, 0x11

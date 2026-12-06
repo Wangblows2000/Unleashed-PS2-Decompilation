@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x003637B0 (64 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_003637B0
+// SYMBOL: CIdPostOffice_Construct
 #include "common.h"
 extern "C" void* func_00364210(void*);
 extern u8 D_00854EB8[];
-extern "C" void* func_003637B0(void* p0) {
+extern "C" void* CIdPostOffice_Construct(void* p0) {
     *(u32*)((u8*)p0 + 20) = (u32)(void*)D_00854EB8;
     void* r1 = func_00364210((void*)((u8*)p0 + 8));
     *(u32*)((u8*)p0 + 0) = (u32)(void*)0;

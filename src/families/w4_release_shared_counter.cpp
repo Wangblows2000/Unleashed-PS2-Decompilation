@@ -103,7 +103,7 @@ extern "C" void func_00169CB0(W4RefHolder_00169CB0* self) {
 // small-data counter D_00872ED0 is positive, decrement it; when it reaches zero call func_000FAF80(&D_00880210)
 // (release of a shared global object) and clear the small-data byte D_00872ECC; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_001B6940
+// SYMBOL: CSonicStateJumpBall_vfunc02
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
 #define DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
@@ -116,7 +116,7 @@ struct W4RefHolder_001B6940 {
     u8 unk0[128];
     u8 unk_flag;
 };
-extern "C" void func_001B6940(W4RefHolder_001B6940* self) {
+extern "C" void CSonicStateJumpBall_vfunc02(W4RefHolder_001B6940* self) {
     if (self->unk_flag) {
         if (D_00872ED0 > 0) {
             if (--D_00872ED0 == 0) {
@@ -135,7 +135,7 @@ extern "C" void func_001B6940(W4RefHolder_001B6940* self) {
 // small-data counter D_00872EDC is positive, decrement it; when it reaches zero call func_000FAF80(&D_00880230)
 // (release of a shared global object) and clear the small-data byte D_00872ED8; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_001B6F90
+// SYMBOL: CSonicStateJumpSelector_vfunc02
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
 #define DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
@@ -148,7 +148,7 @@ struct W4RefHolder_001B6F90 {
     u8 unk0[104];
     u8 unk_flag;
 };
-extern "C" void func_001B6F90(W4RefHolder_001B6F90* self) {
+extern "C" void CSonicStateJumpSelector_vfunc02(W4RefHolder_001B6F90* self) {
     if (self->unk_flag) {
         if (D_00872EDC > 0) {
             if (--D_00872EDC == 0) {
@@ -167,7 +167,7 @@ extern "C" void func_001B6F90(W4RefHolder_001B6F90* self) {
 // small-data counter D_00872EF0 is positive, decrement it; when it reaches zero call func_000FAF80(&D_00880250)
 // (release of a shared global object) and clear the small-data byte D_00872EEC; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_001BB1C0
+// SYMBOL: CSonicStateHomingAttack_vfunc02
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
 #define DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
@@ -180,7 +180,7 @@ struct W4RefHolder_001BB1C0 {
     u8 unk0[104];
     u8 unk_flag;
 };
-extern "C" void func_001BB1C0(W4RefHolder_001BB1C0* self) {
+extern "C" void CSonicStateHomingAttack_vfunc02(W4RefHolder_001BB1C0* self) {
     if (self->unk_flag) {
         if (D_00872EF0 > 0) {
             if (--D_00872EF0 == 0) {
@@ -359,7 +359,7 @@ extern "C" void func_00243A20(W4RefHolder_00243A20* self) {
 // small-data counter D_0087323C is positive, decrement it; when it reaches zero call func_000FAF80(&D_008855C0)
 // (release of a shared global object) and clear the small-data byte D_00873238; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_002B0BF0
+// SYMBOL: CPlayer2DNormalCameraNew_vfunc02
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
 #define DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
@@ -372,7 +372,7 @@ struct W4RefHolder_002B0BF0 {
     u8 unk0[92];
     u8 unk_flag;
 };
-extern "C" void func_002B0BF0(W4RefHolder_002B0BF0* self) {
+extern "C" void CPlayer2DNormalCameraNew_vfunc02(W4RefHolder_002B0BF0* self) {
     if (self->unk_flag) {
         if (D_0087323C > 0) {
             if (--D_0087323C == 0) {
@@ -391,7 +391,7 @@ extern "C" void func_002B0BF0(W4RefHolder_002B0BF0* self) {
 // small-data counter D_00873258 is positive, decrement it; when it reaches zero call func_000FAF80(&D_008855F0)
 // (release of a shared global object) and clear the small-data byte D_00873254; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_002B2C20
+// SYMBOL: CPlayer3DNormalCamera3_vfunc02
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
 #define DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
@@ -404,7 +404,7 @@ struct W4RefHolder_002B2C20 {
     u8 unk0[92];
     u8 unk_flag;
 };
-extern "C" void func_002B2C20(W4RefHolder_002B2C20* self) {
+extern "C" void CPlayer3DNormalCamera3_vfunc02(W4RefHolder_002B2C20* self) {
     if (self->unk_flag) {
         if (D_00873258 > 0) {
             if (--D_00873258 == 0) {
@@ -423,7 +423,7 @@ extern "C" void func_002B2C20(W4RefHolder_002B2C20* self) {
 // small-data counter D_0087328C is positive, decrement it; when it reaches zero call func_000FAF80(&D_00885B50)
 // (release of a shared global object) and clear the small-data byte D_00873288; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_002D6E20
+// SYMBOL: CPlayer3DForwardCamera_vfunc02
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
 #define DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
@@ -436,7 +436,7 @@ struct W4RefHolder_002D6E20 {
     u8 unk0[92];
     u8 unk_flag;
 };
-extern "C" void func_002D6E20(W4RefHolder_002D6E20* self) {
+extern "C" void CPlayer3DForwardCamera_vfunc02(W4RefHolder_002D6E20* self) {
     if (self->unk_flag) {
         if (D_0087328C > 0) {
             if (--D_0087328C == 0) {
@@ -519,7 +519,7 @@ extern "C" void func_002F7E40(W4RefHolder_002F7E40* self) {
 // small-data counter D_0087330C is positive, decrement it; when it reaches zero call func_000FAF80(&D_00885EE0)
 // (release of a shared global object) and clear the small-data byte D_00873308; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_00300500
+// SYMBOL: CSonicPathCamera_vfunc02
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
 #define DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
@@ -532,7 +532,7 @@ struct W4RefHolder_00300500 {
     u8 unk0[92];
     u8 unk_flag;
 };
-extern "C" void func_00300500(W4RefHolder_00300500* self) {
+extern "C" void CSonicPathCamera_vfunc02(W4RefHolder_00300500* self) {
     if (self->unk_flag) {
         if (D_0087330C > 0) {
             if (--D_0087330C == 0) {
@@ -1959,7 +1959,7 @@ extern "C" void func_004D7430(W4RefHolder_004D7430* self) {
 // small-data counter D_00873984 is positive, decrement it; when it reaches zero call func_000FAF80(&D_008987D0)
 // (release of a shared global object) and clear the small-data byte D_00873980; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_004D9EF0
+// SYMBOL: CSonicStateHomingAttackDG_vfunc02
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
 #define DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
@@ -1972,7 +1972,7 @@ struct W4RefHolder_004D9EF0 {
     u8 unk0[128];
     u8 unk_flag;
 };
-extern "C" void func_004D9EF0(W4RefHolder_004D9EF0* self) {
+extern "C" void CSonicStateHomingAttackDG_vfunc02(W4RefHolder_004D9EF0* self) {
     if (self->unk_flag) {
         if (D_00873984 > 0) {
             if (--D_00873984 == 0) {
@@ -2055,7 +2055,7 @@ extern "C" void func_004F54F0(W4RefHolder_004F54F0* self) {
 // small-data counter D_00873F7C is positive, decrement it; when it reaches zero call func_000FAF80(&D_008B4080)
 // (release of a shared global object) and clear the small-data byte D_00873F78; then clear the flag.
 // Real names unknown.
-// SYMBOL: func_00694110
+// SYMBOL: CPlayerSpeedStateReactionAttack_vfunc02
 #include "common.h"
 #ifndef DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
 #define DEF_W4_RELEASE_SHARED_COUNTER_000FAF80
@@ -2068,7 +2068,7 @@ struct W4RefHolder_00694110 {
     u8 unk0[176];
     u8 unk_flag;
 };
-extern "C" void func_00694110(W4RefHolder_00694110* self) {
+extern "C" void CPlayerSpeedStateReactionAttack_vfunc02(W4RefHolder_00694110* self) {
     if (self->unk_flag) {
         if (D_00873F7C > 0) {
             if (--D_00873F7C == 0) {

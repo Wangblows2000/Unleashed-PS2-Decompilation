@@ -9,7 +9,7 @@ extern "C" void func_000E1670(void*);
 extern "C" void func_000E16E0();
 extern "C" void func_000E1A70(void*, f32);
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" void func_000D0230(void*);
 extern "C" void func_000D02D0();
 extern "C" s8 MovieScript_Update(void*, f32);
@@ -25,7 +25,7 @@ extern "C" s32 func_003FBA80(char* self) {
     void* s0 = *(void**)(self + 0xC);
     SINGLE(D_00872CC0, D_00872C34, D_00874C40, func_000E1670, func_000E16E0, D_00891608);
     func_000E1A70(D_00872CC0, D_008709A8);
-    SINGLE(D_00872CD8, D_00872C48, D_00877120, TMainTask_Construct, func_000E4CE0, D_008915F8);
+    SINGLE(D_00872CD8, D_00872C48, D_00877120, TMainTask_Construct, TMainTask_Destruct, D_008915F8);
     D_00872CD8->v3(D_008709A8);
     SINGLE(D_00872C08, D_00872C04, D_00874500, func_000D0230, func_000D02D0, D_00891EA0);
     D_00872C08->n = D_00872C08->n + 1;

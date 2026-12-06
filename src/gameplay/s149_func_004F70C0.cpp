@@ -12,7 +12,7 @@ extern "C" char D_00815208[];
 extern "C" char D_00815300[];
 extern "C" char D_00768580[];
 extern "C" int D_008739D8;
-extern "C" int func_004F70C0(int self, char* buf, char* name) {
+extern "C" int CSDLIB_CReadFileDefaultPS2_vfunc01(int self, char* buf, char* name) {
     char b2[256];
     char b1[256];
     if (D_008739D8) {
@@ -36,3 +36,4 @@ extern "C" int func_004F70C0(int self, char* buf, char* name) {
     func_0065DA00(h);
     return 1;
 }
+/* CSDLIB_CReadFileDefaultPS2_vfunc01 was func_004F70C0 (address 0x004F70C0); evidence: analysis/naming/names.csv */

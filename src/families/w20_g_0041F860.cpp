@@ -4,14 +4,14 @@
 /* SLUS_218.46 0x0041F860 (96 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0041F860
+// SYMBOL: GimTriggerPlaneLapTimer_Construct
 #include "common.h"
-extern "C" void* func_0041B470(void*);
+extern "C" void* GimTriggerPlane_Construct(void*);
 extern "C" void* func_0041B450(void*, void*, void*, void*, void*);
 extern u8 D_00858A80[];
 extern u8 D_00858AB0[];
-extern "C" void* func_0041F860(void* p0) {
-    void* r1 = func_0041B470(p0);
+extern "C" void* GimTriggerPlaneLapTimer_Construct(void* p0) {
+    void* r1 = GimTriggerPlane_Construct(p0);
     *(u32*)((u8*)p0 + 28) = (u32)(void*)D_00858A80;
     *(u32*)((u8*)p0 + 72) = (u32)(void*)D_00858AB0;
     *(u32*)((u8*)p0 + 528) = (u32)(void*)0;

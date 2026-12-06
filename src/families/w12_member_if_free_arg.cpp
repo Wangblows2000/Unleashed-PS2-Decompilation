@@ -5,10 +5,10 @@
 #if FAMILY_INSTANCE == 0
 // Family template: member-style `if (p) func_000D6BF0(p);` on the second argument (this unused), e.g. an
 // allocator's deallocate calling operator delete. Real names unknown.
-// SYMBOL: func_000D26D0
+// SYMBOL: CSDLIB_RCPtr_unsigned_char_RCObjectImp_vfunc01
 #include "common.h"
 extern "C" void func_000D6BF0(void* p);
-extern "C" void func_000D26D0(void* self, void* p) {
+extern "C" void CSDLIB_RCPtr_unsigned_char_RCObjectImp_vfunc01(void* self, void* p) {
     if (p) func_000D6BF0(p);
 }
 #endif
@@ -17,10 +17,10 @@ extern "C" void func_000D26D0(void* self, void* p) {
 #if FAMILY_INSTANCE == 1
 // Family template: member-style `if (p) func_000D6BF0(p);` on the second argument (this unused), e.g. an
 // allocator's deallocate calling operator delete. Real names unknown.
-// SYMBOL: func_002224E0
+// SYMBOL: CSDLIB_RCPtr_char_RCObjectImp_vfunc01
 #include "common.h"
 extern "C" void func_000D6BF0(void* p);
-extern "C" void func_002224E0(void* self, void* p) {
+extern "C" void CSDLIB_RCPtr_char_RCObjectImp_vfunc01(void* self, void* p) {
     if (p) func_000D6BF0(p);
 }
 #endif
@@ -29,10 +29,10 @@ extern "C" void func_002224E0(void* self, void* p) {
 #if FAMILY_INSTANCE == 2
 // Family template: member-style `if (p) func_000D6BF0(p);` on the second argument (this unused), e.g. an
 // allocator's deallocate calling operator delete. Real names unknown.
-// SYMBOL: func_00280B30
+// SYMBOL: CSDLIB_RCPtr_CSDLIB_MATRIX1_RCObjectImp_vfunc01
 #include "common.h"
 extern "C" void func_000D6BF0(void* p);
-extern "C" void func_00280B30(void* self, void* p) {
+extern "C" void CSDLIB_RCPtr_CSDLIB_MATRIX1_RCObjectImp_vfunc01(void* self, void* p) {
     if (p) func_000D6BF0(p);
 }
 #endif

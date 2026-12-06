@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_002178B0(void);
 extern "C" void func_002194A0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 #pragma schedule off
 extern "C" asm void func_00510FD0(void) {
     addiu sp, sp, -0x70
@@ -29,7 +29,7 @@ L00510FEC:
     addiu a0, sp, 0x68
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x68(sp)
     daddu a1, s2, zero
     jal func_002178B0
@@ -56,7 +56,7 @@ L00511054:
     addiu a0, sp, 0x60
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x60(sp)
     daddu a1, s2, zero
     jal func_002178B0
@@ -83,7 +83,7 @@ L005110BC:
     addiu a0, sp, 0x58
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x58(sp)
     daddu a1, s2, zero
     jal func_002178B0
@@ -105,7 +105,7 @@ L005110BC:
     addiu a0, sp, 0x50
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x50(sp)
     daddu a1, s0, zero
     jal func_002178B0
@@ -128,7 +128,7 @@ L0051116C:
     addiu a0, sp, 0x48
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x48(sp)
     daddu a1, s2, zero
     jal func_002178B0
@@ -155,7 +155,7 @@ L005111D4:
     addiu a0, sp, 0x40
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x40(sp)
     daddu a1, s2, zero
     jal func_002178B0

@@ -3,7 +3,7 @@ struct S8 { s32 x, y; };
 class CD_001F4700 { public: s32 a; S8 b; s32 pad; CD_001F4700(const CD_001F4700&); ~CD_001F4700(); };
 struct CO_001F5B10_001F4700 { u32 a, b, c; CO_001F5B10_001F4700(); ~CO_001F5B10_001F4700(); };
 extern "C" void* func_000D6BD0(unsigned int n);
-extern "C" void func_00286410(void* p);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void* p);
 extern "C" void func_002865A0(void* p, s32 n);
 extern "C" u8 D_00850390[];
 struct O { u8 b0; s32 w4; u8 b8; char pad[0x8C - 9]; void* vt; };
@@ -11,7 +11,7 @@ struct P { s32 x, y; P(const S8& s) { y = s.y; x = s.x; } };
 extern "C" char D_007C5AA0[];
 extern "C" char D_007C5A98[];
 extern "C" void func_0021D3C0();
-extern "C" void func_0021DEF0();
+extern "C" void CSDLIB_RCPtr_CSDLIB_CScene_Destruct();
 extern "C" s32 func_00119AD0(void* L);
 extern "C" void func_0011AB60(S8* t);
 extern "C" void func_0011A930(void* L, s32 n, S8* t);
@@ -54,13 +54,13 @@ extern "C" s32 func_0021DD30(void* L) {
     void* v;
     void* p;
     if ((p = func_000D6BD0(8)) != 0) {
-        func_00286410(p);
+        CSDLIB_RCPtrAbs_Construct(p);
         *(void**)p = D_00850390;
         func_002865A0(p, 0);
     }
     CO_001F47C0_001F4700 o(get(L));
     reg(L, o, p, v);
     sq_setinstanceup(L, 1, p);
-    sq_setreleasehook(L, 1, (void*)func_0021DEF0);
+    sq_setreleasehook(L, 1, (void*)CSDLIB_RCPtr_CSDLIB_CScene_Destruct);
     return 1;
 }

@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_00265B20(void* p, int n, int f, void* a);
 extern "C" void* func_000D6BD0(unsigned int n);
-extern "C" void* func_00409760(void* o, void* p);
+extern "C" void* GimCommonDoor_Construct(void* o, void* p);
 struct P { int w[15]; };
 extern "C" void* func_004096B0(void* a) {
     P p;
@@ -11,6 +11,6 @@ extern "C" void* func_004096B0(void* a) {
     p.w[11] = 0;
     p.w[14] = 0;
     void* q = func_000D6BD0(0x220);
-    if (q) q = func_00409760(q, &p);
+    if (q) q = GimCommonDoor_Construct(q, &p);
     return q;
 }

@@ -10,11 +10,11 @@ public:
 extern "C" void* func_000D6BD0(unsigned int n);
 typedef CC_000D3160 Fx;
 extern "C" u8 D_0085D220[];
-extern "C" void func_000D3160(void* p);
+extern "C" void FadeAdaptor_Construct(void* p);
 static inline Fx* MakeFx() {
     Fx* p;
     if ((p = (Fx*)func_000D6BD0(0x14)) != 0) {
-        func_000D3160(p);
+        FadeAdaptor_Construct(p);
         *(void**)((char*)p + 0x10) = D_0085D220;
     }
     return p;

@@ -11,11 +11,11 @@ struct Self {
 extern "C" {
 R* func_0039CD70(Self*, void*);
 s32 func_0039CC60(Self*);
-void func_00290430(void*, s32);
+void CNNExtractMotion_vfunc03(void*, s32);
 void func_0039BAD0(void*, Node*, void*, f32);
-void func_0028FF60(f32, void*, void*);
+void CNNExtractMotion_vfunc01(f32, void*, void*);
 void func_0051DA10(f32, void*, void*, void*, void*);
-void func_00290020(void*, void*, void*, f32, f32);
+void CNNExtractMotion_vfunc02(void*, void*, void*, f32, f32);
 }
 extern "C" void func_0039BE70(f32 dt, Self* self) {
     if (self->f4 == 0) return;
@@ -28,7 +28,7 @@ extern "C" void func_0039BE70(f32 dt, Self* self) {
         }
         func_0039BAD0(self->fF8, self->f4, self->f118, self->f110);
         func_0051DA10(self->f134, self->fF0, self->fF4, self->fF8, self->f4->f28);
-        func_00290020(self->f20, self->fF8, self->fF4, dt, self->f134);
+        CNNExtractMotion_vfunc02(self->f20, self->fF8, self->fF4, dt, self->f134);
     } else {
         f32 lo = (f32)func_0039CD70(self, self->f108)->a;
         f32 hi = (f32)(func_0039CD70(self, self->f108)->b - 1);
@@ -40,7 +40,7 @@ extern "C" void func_0039BE70(f32 dt, Self* self) {
                     if (self->f124 & 1) {
                         self->f110 = hi;
                         self->f128++;
-                        func_00290430(self->f20, 0);
+                        CNNExtractMotion_vfunc03(self->f20, 0);
                     } else {
                         self->f110 = lo;
                         self->f128 = 1;
@@ -54,7 +54,7 @@ extern "C" void func_0039BE70(f32 dt, Self* self) {
                     if (self->f124 & 1) {
                         self->f110 = lo;
                         self->f128++;
-                        func_00290430(self->f20, 0);
+                        CNNExtractMotion_vfunc03(self->f20, 0);
                     } else {
                         self->f110 = hi;
                         self->f128 = 1;
@@ -64,6 +64,6 @@ extern "C" void func_0039BE70(f32 dt, Self* self) {
             }
         }
         func_0039BAD0(self->fF0, self->f4, self->f118, self->f110);
-        func_0028FF60(dt, self->f20, self->fF0);
+        CNNExtractMotion_vfunc01(dt, self->f20, self->fF0);
     }
 }

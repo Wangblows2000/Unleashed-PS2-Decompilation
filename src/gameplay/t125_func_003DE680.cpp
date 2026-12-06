@@ -2,7 +2,7 @@
 #include "common.h"
 #pragma schedule off
 extern "C" void func_00219E90(void);
-extern "C" void func_003171F0(void);
+extern "C" void CVectorSq_Destruct(void);
 extern "C" void func_00317400(void);
 extern "C" void func_00317410(void);
 extern "C" void func_003432D0(void);
@@ -181,7 +181,7 @@ L_003DE888:
     mov.s $f12, $f24
     addiu a0, sp, 0xF8
 L_003DE8E4:
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
 L_003DE8EC:
     addiu s3, s3, 0x1

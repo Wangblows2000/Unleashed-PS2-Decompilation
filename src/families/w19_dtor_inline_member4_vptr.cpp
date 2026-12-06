@@ -6,14 +6,14 @@
 // Family template: if (a) { if (a+4) { *(u32*)(a+4) = &D; func(a+4, 0); } } (inline destructor of a member at +4). Names unknown.
 // SYMBOL: func_002214F0
 #include "common.h"
-extern "C" void func_00286430(void* p, int n);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int n);
 extern u8 D_00850400[];
 extern "C" void func_002214F0(void* unused, u8* a) {
     if (a) {
         u8* p = a + 4;
         if (p) {
             *(u32*)(a + 4) = (u32)D_00850400;
-            func_00286430(p, 0);
+            CSDLIB_RCPtrAbs_Construct2(p, 0);
         }
     }
 }
@@ -24,14 +24,14 @@ extern "C" void func_002214F0(void* unused, u8* a) {
 // Family template: if (a) { if (a+4) { *(u32*)(a+4) = &D; func(a+4, 0); } } (inline destructor of a member at +4). Names unknown.
 // SYMBOL: func_00221BD0
 #include "common.h"
-extern "C" void func_00286430(void* p, int n);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int n);
 extern u8 D_00850390[];
 extern "C" void func_00221BD0(void* unused, u8* a) {
     if (a) {
         u8* p = a + 4;
         if (p) {
             *(u32*)(a + 4) = (u32)D_00850390;
-            func_00286430(p, 0);
+            CSDLIB_RCPtrAbs_Construct2(p, 0);
         }
     }
 }
@@ -42,14 +42,14 @@ extern "C" void func_00221BD0(void* unused, u8* a) {
 // Family template: if (a) { if (a+4) { *(u32*)(a+4) = &D; func(a+4, 0); } } (inline destructor of a member at +4). Names unknown.
 // SYMBOL: func_00221F40
 #include "common.h"
-extern "C" void func_00286430(void* p, int n);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int n);
 extern u8 D_00850390[];
 extern "C" void func_00221F40(void* unused, u8* a) {
     if (a) {
         u8* p = a + 4;
         if (p) {
             *(u32*)(a + 4) = (u32)D_00850390;
-            func_00286430(p, 0);
+            CSDLIB_RCPtrAbs_Construct2(p, 0);
         }
     }
 }
@@ -60,14 +60,14 @@ extern "C" void func_00221F40(void* unused, u8* a) {
 // Family template: if (a) { if (a+4) { *(u32*)(a+4) = &D; func(a+4, 0); } } (inline destructor of a member at +4). Names unknown.
 // SYMBOL: func_00283480
 #include "common.h"
-extern "C" void func_00286430(void* p, int n);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int n);
 extern u8 D_00851F70[];
 extern "C" void func_00283480(void* unused, u8* a) {
     if (a) {
         u8* p = a + 4;
         if (p) {
             *(u32*)(a + 4) = (u32)D_00851F70;
-            func_00286430(p, 0);
+            CSDLIB_RCPtrAbs_Construct2(p, 0);
         }
     }
 }
@@ -78,14 +78,14 @@ extern "C" void func_00283480(void* unused, u8* a) {
 // Family template: if (a) { if (a+4) { *(u32*)(a+4) = &D; func(a+4, 0); } } (inline destructor of a member at +4). Names unknown.
 // SYMBOL: func_00283870
 #include "common.h"
-extern "C" void func_00286430(void* p, int n);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int n);
 extern u8 D_00850380[];
 extern "C" void func_00283870(void* unused, u8* a) {
     if (a) {
         u8* p = a + 4;
         if (p) {
             *(u32*)(a + 4) = (u32)D_00850380;
-            func_00286430(p, 0);
+            CSDLIB_RCPtrAbs_Construct2(p, 0);
         }
     }
 }

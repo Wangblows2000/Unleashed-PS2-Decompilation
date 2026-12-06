@@ -4,24 +4,24 @@ extern "C" void func_000D6BD0(void);
 extern "C" void func_000DB420(void);
 extern "C" void func_001ECFB0(void);
 extern "C" void func_001F94C0(void);
-extern "C" void func_001FD0A0(void);
+extern "C" void CShapeCollision_Construct(void);
 extern "C" void func_001FE690(void);
 extern "C" void Bitset128_ConstructWithBit(void);
 extern "C" void func_001FE9D0(void);
 extern "C" void func_001FEE70(void);
 extern "C" void func_001FEF90(void);
-extern "C" void func_002BD0A0(void);
+extern "C" void CPyramidBase_Construct(void);
 extern "C" void func_002BD1C0(void);
 extern "C" void func_002BD5D0(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_0059DE20(void);
+extern "C" void hkpSphereShape_Construct(void);
 #pragma schedule off
-extern "C" asm void func_0031D720(void) {
+extern "C" asm void CPyramidCatch_Construct(void) {
     addiu sp, sp, -0x90
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
     sq s0, 0x0(sp)
-    jal func_002BD0A0
+    jal CPyramidBase_Construct
     daddu s0, a0, zero
     lui v1, 0x85
     lui v0, 0x85
@@ -102,7 +102,7 @@ extern "C" asm void func_0031D720(void) {
     daddu a0, v0, zero
     beqz a0, L0031D880
     sh v1, 0x4(v0)
-    jal func_0059DE20
+    jal hkpSphereShape_Construct
     lwc1 $f12, -0x7C9C(gp)
     daddu a0, v0, zero
 L0031D880:
@@ -113,7 +113,7 @@ L0031D880:
     sw v0, 0x16C(s0)
     lw a1, 0x168(s0)
     daddu a2, s1, zero
-    jal func_001FD0A0
+    jal CShapeCollision_Construct
     daddu a0, v0, zero
     sw v0, 0x16C(s0)
 L0031D8A8:
@@ -131,4 +131,4 @@ L0031D8A8:
     addiu sp, sp, 0x90
 }
 #pragma schedule on
-
+/* CPyramidCatch_Construct was func_0031D720 (address 0x0031D720); evidence: analysis/naming/names.csv */

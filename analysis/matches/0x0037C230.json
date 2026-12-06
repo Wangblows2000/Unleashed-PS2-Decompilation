@@ -2,7 +2,7 @@
   "function": "0x0037C230",
   "module": "SLUS_218.46",
   "size": 784,
-  "symbol": "func_0037C230",
+  "symbol": "EnmBraveHeart_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,6 +10,11 @@
   "words_total": 196,
   "reasons": [],
   "symbols": {
+    "CMessageManager_Construct": "0x00109CD0",
+    "CMessageManager_Destruct": "0x00109D60",
+    "CStateMachineBase_Construct": "0x00161C20",
+    "CVector_Construct49": "0x002F36C0",
+    "CVector_Construct50": "0x002F6EB0",
     "D_007ECDB8": "0x007ECDB8",
     "D_0084A2C0": "0x0084A2C0",
     "D_008551D0": "0x008551D0",
@@ -19,23 +24,19 @@
     "D_00872D88": "0x00872D88",
     "D_0087C7C0": "0x0087C7C0",
     "D_00890CB0": "0x00890CB0",
+    "EnemyOpt_Construct": "0x00417440",
     "__dt__11CD_0016A4D0Fv": "0x0016A4D0",
     "func_000D6BD0": "0x000D6BD0",
-    "func_00109CD0": "0x00109CD0",
-    "func_00109D60": "0x00109D60",
     "func_00109F00": "0x00109F00",
-    "func_00161C20": "0x00161C20",
     "func_0016AE60": "0x0016AE60",
     "func_001F80F0": "0x001F80F0",
     "func_001F94C0": "0x001F94C0",
     "func_00278400": "0x00278400",
     "func_00278A20": "0x00278A20",
     "func_0029BB30": "0x0029BB30",
-    "func_002F36C0": "0x002F36C0",
     "func_002F37A0": "0x002F37A0",
     "func_002F3960": "0x002F3960",
     "func_002F39C0": "0x002F39C0",
-    "func_002F6EB0": "0x002F6EB0",
     "func_00303F30": "0x00303F30",
     "func_0034EEC0": "0x0034EEC0",
     "func_0037C5F0": "0x0037C5F0",
@@ -47,7 +48,6 @@
     "func_00405C40": "0x00405C40",
     "func_00405CD0": "0x00405CD0",
     "func_00406020": "0x00406020",
-    "func_00417440": "0x00417440",
     "func_0041BB00": "0x0041BB00",
     "func_00539F80": "0x00539F80"
   },
@@ -55,7 +55,7 @@
     {
       "offset": "0x24",
       "type": "R_MIPS_26",
-      "symbol": "func_00417440"
+      "symbol": "EnemyOpt_Construct"
     },
     {
       "offset": "0x2c",
@@ -250,7 +250,7 @@
     {
       "offset": "0x16c",
       "type": "R_MIPS_26",
-      "symbol": "func_00161C20"
+      "symbol": "CStateMachineBase_Construct"
     },
     {
       "offset": "0x174",
@@ -275,12 +275,12 @@
     {
       "offset": "0x190",
       "type": "R_MIPS_26",
-      "symbol": "func_002F6EB0"
+      "symbol": "CVector_Construct50"
     },
     {
       "offset": "0x198",
       "type": "R_MIPS_26",
-      "symbol": "func_002F36C0"
+      "symbol": "CVector_Construct49"
     },
     {
       "offset": "0x1a8",
@@ -330,7 +330,7 @@
     {
       "offset": "0x1ec",
       "type": "R_MIPS_26",
-      "symbol": "func_00109CD0"
+      "symbol": "CMessageManager_Construct"
     },
     {
       "offset": "0x1f4",
@@ -345,12 +345,12 @@
     {
       "offset": "0x1f8",
       "type": "R_MIPS_HI16",
-      "symbol": "func_00109D60"
+      "symbol": "CMessageManager_Destruct"
     },
     {
       "offset": "0x204",
       "type": "R_MIPS_LO16",
-      "symbol": "func_00109D60"
+      "symbol": "CMessageManager_Destruct"
     },
     {
       "offset": "0x1fc",
@@ -890,13 +890,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d8477c0e11c80add772363f180123918ed64659e1b7b29d69b1b09e5a374274f",
     "source": "src/gameplay/v06_func_0037C230.cpp",
-    "source_sha256": "cdc6673d2b0bb41290820e44a5c895702936c56ef02c91a7039ad290c5858b21",
+    "source_sha256": "61e9d83688ad14133a60e14a514abf7c49db03da7b0501b7dee46aa187a843e3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "16fe454ca1a9dd7b41e63038b184254d065cf3cabff4eb663a8edcf94f0f667c",
+    "object_sha256": "38987f5a1407958c6d601825bf907a83c77752b90ba93e5c0d90577476453dcd",
     "compiled_function_sha256": "0b0e5ab36c253085e473e872ea8203b2280def3a59df93ad31a3126c0c4e3b13"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

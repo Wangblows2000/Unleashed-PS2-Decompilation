@@ -8,7 +8,7 @@ extern "C" void func_005344D0(void* p);
 extern "C" void func_0051EEE0(void* p, void* q, int a, int b, int c, int d, int e);
 struct Sub { int f0; u16 f4; };
 struct Hd { int f0; Sub* f4; };
-extern "C" void func_00100DF0(char* self, int a1, char* q) {
+extern "C" void NeParticle_Texture_vfunc02(char* self, int a1, char* q) {
     BasicString_AssignCStr(self, a1);
     int n = func_0051ED40(1);
     int h = func_00108500(n);
@@ -24,3 +24,4 @@ extern "C" void func_00100DF0(char* self, int a1, char* q) {
     *(int*)(self + 0x10) = 1;
     *(int*)(self + 0x14) = 1;
 }
+/* NeParticle_Texture_vfunc02 was func_00100DF0 (address 0x00100DF0); evidence: analysis/naming/names.csv */

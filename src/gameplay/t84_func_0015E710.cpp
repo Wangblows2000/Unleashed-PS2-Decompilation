@@ -31,10 +31,10 @@ struct S {
 };
 extern "C" void func_0015EA20(S* s);
 extern "C" void func_0029BB80(void* p, s32 f);
-extern "C" void func_000DA130(void* p, s32 f);
-extern "C" void func_00161230(void* p, s32 f);
+extern "C" void NNTexList_Destruct(void* p, s32 f);
+extern "C" void CSonicMotionExtend_Destruct(void* p, s32 f);
 extern "C" void func_000D6BF0(void* p);
-extern "C" S* func_0015E710(S* s, s16 flag) {
+extern "C" S* CSonicAnimation_Destruct(S* s, s16 flag) {
     if (s) {
         s->vt0 = D_0084B2D0;
         s->vtE4 = D_0084B2E8;
@@ -43,9 +43,10 @@ extern "C" S* func_0015E710(S* s, s16 flag) {
         func_0015EA20(s);
         dpair(&s->m228);
         func_0029BB80(s->m1F0, -1);
-        func_000DA130(&s->vt1D0, 0);
-        func_00161230(s, 0);
+        NNTexList_Destruct(&s->vt1D0, 0);
+        CSonicMotionExtend_Destruct(s, 0);
         if (flag > 0) func_000D6BF0(s);
     }
     return s;
 }
+/* CSonicAnimation_Destruct was func_0015E710 (address 0x0015E710); evidence: analysis/naming/names.csv */

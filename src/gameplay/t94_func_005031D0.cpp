@@ -26,7 +26,7 @@ extern "C" void func_0066EB90(int, int, P6*);
 extern "C" int func_0066EAD8(int, int, int, int);
 extern "C" void func_000D6700(void*);
 extern "C" void func_0067ECC8(void*, int, int);
-extern "C" void func_0025AAC0(O*);
+extern "C" void CAnalysisPadBase_vfunc02(O*);
 extern "C" void func_005031D0(O* s, u32* ev) {
     switch (*ev) {
     case 0:
@@ -46,7 +46,7 @@ extern "C" void func_005031D0(O* s, u32* ev) {
             s->f27C = 0;
         }
         func_0067ECC8(s->m240, 0, 0x20);
-        func_0025AAC0(s);
+        CAnalysisPadBase_vfunc02(s);
         s->b10C = 0;
         s->b284 = 0;
         s->b285 = 0;

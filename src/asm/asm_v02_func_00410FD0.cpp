@@ -1,20 +1,20 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_000D6BF0(void);
-extern "C" void func_000DA130(void);
+extern "C" void NNTexList_Destruct(void);
 extern "C" void func_000FAF80(void);
-extern "C" void func_001089E0(void);
+extern "C" void Gimmick_Destruct(void);
 extern "C" void func_002C2510(void);
 extern "C" void func_002C5000(void);
-extern "C" void func_003D7AE0(void);
-extern "C" void func_003D7EA0(void);
+extern "C" void NNModel_Destruct(void);
+extern "C" void NNMotion_Destruct(void);
 extern "C" void func_00411410(void);
 extern "C" void func_004115C0(void);
 extern "C" void func_004117A0(void);
 extern "C" void func_005396D0(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_00410FD0(void) {
+extern "C" asm void GimEvilCrank_Destruct(void) {
     addiu sp, sp, -0x60
     sd ra, 0x50(sp)
     sq s4, 0x40(sp)
@@ -194,16 +194,16 @@ L00411234:
     jal func_005396D0
     addiu a3, zero, 0x2
     addiu a0, s1, 0x1F0
-    jal func_003D7EA0
+    jal NNMotion_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0x1D8
-    jal func_000DA130
+    jal NNTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0x1B8
-    jal func_003D7AE0
+    jal NNModel_Destruct
     addiu a1, zero, -0x1
     daddu a0, s1, zero
-    jal func_001089E0
+    jal Gimmick_Destruct
     daddu a1, zero, zero
     dsll32 v0, s0, 16
     dsra32 v0, v0, 16
@@ -224,4 +224,4 @@ L00411298:
     addiu sp, sp, 0x60
 }
 #pragma schedule on
-
+/* GimEvilCrank_Destruct was func_00410FD0 (address 0x00410FD0); evidence: analysis/naming/names.csv */

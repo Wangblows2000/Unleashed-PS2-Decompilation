@@ -10,7 +10,7 @@ extern "C" int func_000EB880(void* p);
 extern "C" f32 func_000E73C0(int a);
 extern "C" void* func_000E77B0();
 extern "C" void* func_000EE320(void* p);
-extern "C" CD_000DB3D0 func_000EBD10(void* p);
+extern "C" CD_000DB3D0 CVector_Construct(void* p);
 extern "C" int func_00116020(void* m, int a, const CD_000DB3D0* t, f32 f);
 extern "C" int func_000EE170(T102S* self) {
     if (func_000EB880(D_0087F7B0)) return 0;
@@ -22,7 +22,7 @@ extern "C" int func_000EE170(T102S* self) {
         if (self->e[i].a < 0) continue;
         if (flag) {
             f32 t = func_000E73C0(self->e[i].a);
-            if (!func_00116020(self->m5B0, self->e[i].a, &func_000EBD10(func_000EE320(func_000E77B0())), t)) continue;
+            if (!func_00116020(self->m5B0, self->e[i].a, &CVector_Construct(func_000EE320(func_000E77B0())), t)) continue;
         }
         int j;
         for (j = 0; j < 3; j++) {

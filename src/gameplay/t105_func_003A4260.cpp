@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_002194A0(void* d, void* s, const char* a, const char* b, int n);
 class C_00850390;
-extern "C" void func_00286430(const C_00850390& p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(const C_00850390& p, int f);
 struct Bs { Bs(void* s, const char* a, const char* b) { func_002194A0(this, s, a, b, 1); } };
 class C_00850390 : public Bs {
 public:
@@ -27,9 +27,9 @@ extern "C" void func_00312420(CO_000DCC90_000D2760* s, char c);
 extern "C" void func_00232C20(CO_000DCC90_000D2760* s, const char* t);
 extern "C" void func_003A4260(Self* o) {
     if (D_00871C1C) {
-        func_00286430(C_00850390(o->x86C, D_007F0400, D_007EFED8), 0);
+        CSDLIB_RCPtrAbs_Construct2(C_00850390(o->x86C, D_007F0400, D_007EFED8), 0);
         func_00217920(o->x86C, D_007F0400);
-        func_00286430(C_00850390(o->x86C, D_007F0420, D_007EFED8), 0);
+        CSDLIB_RCPtrAbs_Construct2(C_00850390(o->x86C, D_007F0420, D_007EFED8), 0);
         func_00217920(o->x86C, D_007F0420);
     } else {
         CO_000DCC90_000D2760 s(D_007F0448);
@@ -38,7 +38,7 @@ extern "C" void func_003A4260(Self* o) {
         func_00312420(&s, (char)(o->xB90 + '0'));
         func_00217920(o->x86C, D_007F0400);
         func_00217920(o->x86C, D_007F0420);
-        func_00286430(C_00850390(o->x86C, D_007F0400, s.c_str()), 0);
-        func_00286430(C_00850390(o->x86C, D_007F0420, s.c_str()), 0);
+        CSDLIB_RCPtrAbs_Construct2(C_00850390(o->x86C, D_007F0400, s.c_str()), 0);
+        CSDLIB_RCPtrAbs_Construct2(C_00850390(o->x86C, D_007F0420, s.c_str()), 0);
     }
 }

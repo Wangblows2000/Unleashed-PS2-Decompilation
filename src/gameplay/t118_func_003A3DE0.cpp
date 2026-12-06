@@ -6,7 +6,7 @@ void func_00232C20(void* t, void* s);
 void func_000D2760(void* t, int f);
 void func_00217920(void* p, void* s);
 void func_002194A0(void* d, void* s, void* a, void* b, int n);
-void func_00286430(void* p, int f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 }
 extern "C" const u8 D_00871C14 __attribute__((section(".sdata")));
 extern char D_007F03E8[]; extern char D_007F0400[]; extern char D_007EFED8[];
@@ -14,7 +14,7 @@ extern char D_007F0448[]; extern char D_007F0450[]; extern char D_007F0458[]; ex
 struct S16 { u32 w0; char c[4]; u32 p; };
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
-static inline void run(const C_00850390& a) { func_00286430((void*)&a, 0); }
+static inline void run(const C_00850390& a) { CSDLIB_RCPtrAbs_Construct2((void*)&a, 0); }
 #define CSTR(t) ((t.w0 & 1) ? (void*)t.p : (void*)((char*)&t + 1))
 extern "C" void func_003A3DE0(char* self) {
     if (D_00871C14) {

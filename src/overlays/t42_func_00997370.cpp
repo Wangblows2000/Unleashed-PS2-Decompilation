@@ -24,7 +24,7 @@ struct S {
     R r; u8 b250[4]; u8 b254;
 };
 extern "C" u8 D_009A4680[];
-extern "C" R func_002F36C0();
+extern "C" R CVector_Construct49();
 extern "C" SP2 func_00990E50(const R*);
 extern "C" SP2 func_00990FE0(const s32*);
 extern "C" u8 InvokeTargetByIdWithFileLine(void*, void*, s32, s32, SP);
@@ -57,7 +57,7 @@ static inline void* inst() {
 extern "C" s32 func_00997370(S* s, s32* p) {
     s32 ret;
     if (!(s->h4 & 1)) {
-        R r = func_002F36C0();
+        R r = CVector_Construct49();
         InvokeTargetByIdWithFileLine(s->u20, D_009A4680, 0x15D, *p, func_00990E50(&r));
         if (s->r.h.d == r.h.d) return 0;
         s->r.h = r.h;

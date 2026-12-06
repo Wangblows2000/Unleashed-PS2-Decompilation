@@ -76,7 +76,7 @@ inline void helper(Obj* o, char* s, C_0084A2C0& b, Tbl* t, int i) {
             func_001F1180(&f0, &b);
             func_00540D10(o, &f0, func_00545E70(t, o->idx[i], 1), o->f54);
 }
-extern "C" void func_0027CBE0(Obj* o, Arg* arg, void* p) {
+extern "C" void ChkaLookAtIKChain_vfunc00(Obj* o, Arg* arg, void* p) {
     if (o->mode == 2) {
         C_0084A2C0 a;
         func_001F94C0(&a);
@@ -96,3 +96,4 @@ extern "C" void func_0027CBE0(Obj* o, Arg* arg, void* p) {
         }
     }
 }
+/* ChkaLookAtIKChain_vfunc00 was func_0027CBE0 (address 0x0027CBE0); evidence: analysis/naming/names.csv */

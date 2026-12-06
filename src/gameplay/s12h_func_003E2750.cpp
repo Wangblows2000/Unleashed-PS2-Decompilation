@@ -13,7 +13,7 @@ extern "C" char D_007F4C18[];
 extern "C" u8 D_00871F4C;
 extern "C" f32 D_00871F48;
 extern "C" void func_002194A0(void* d, void* m, char* a, char* b, s32 n);
-extern "C" void func_00286430(void* p, s32 f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, s32 f);
 extern "C" s32 func_002173B0(void* m, char* n);
 extern "C" s32 func_00217440(void* m, char* n, char* k);
 extern "C" s32 func_00217530(void* m, char* n, char* k);
@@ -44,7 +44,7 @@ extern "C" void func_003E2750(S* s) {
             for (s32 i = 0; a[i]; i++) {
                 if (func_00217440(s->m, D_007F4BA0, a[i])) {
                     C_00850390 o(s->m, D_007F4BA0, a[0]);
-                    func_00286430(&o, 0);
+                    CSDLIB_RCPtrAbs_Construct2(&o, 0);
                 }
             }
         }
@@ -55,7 +55,7 @@ extern "C" void func_003E2750(S* s) {
             for (s32 i = 0; a[i]; i++) {
                 if (func_00217440(s->m, D_007F4BB0, a[i])) {
                     C_00850390 o(s->m, D_007F4BB0, a[0]);
-                    func_00286430(&o, 0);
+                    CSDLIB_RCPtrAbs_Construct2(&o, 0);
                 }
             }
         }
@@ -70,7 +70,7 @@ extern "C" void func_003E2750(S* s) {
         for (s32 k = 0; c[k]; k++) {
             if (func_00217530(s->m, b[j], c[k])) {
                 C_00850390 o(s->m, b[j], c[0]);
-                func_00286430(&o, 0);
+                CSDLIB_RCPtrAbs_Construct2(&o, 0);
             }
         }
     }

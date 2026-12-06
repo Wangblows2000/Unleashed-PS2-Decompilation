@@ -1,6 +1,6 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
-extern "C" void func_002803B0(void);
+extern "C" void CSDLIB_CMotion_Construct(void);
 extern "C" void func_00287830(void);
 extern "C" void func_00287850(void);
 #pragma schedule off
@@ -47,7 +47,7 @@ L00286D54:
     sll v1, s0, 2
     addu v0, v0, v1
     lw a2, 0x0(v0)
-    jal func_002803B0
+    jal CSDLIB_CMotion_Construct
     addiu a3, s1, 0x4
     daddu a0, v0, zero
     b L00286DD0
@@ -61,7 +61,7 @@ L00286DA8:
     daddu a2, zero, zero
     addiu a3, s1, 0x4
     sll v1, s0, 3
-    jal func_002803B0
+    jal CSDLIB_CMotion_Construct
     addu a1, v0, v1
     daddu a0, v0, zero
 L00286DD0:

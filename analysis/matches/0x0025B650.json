@@ -2,7 +2,7 @@
   "function": "0x0025B650",
   "module": "SLUS_218.46",
   "size": 244,
-  "symbol": "func_0025B650",
+  "symbol": "ModeSonicMotionViewer_vfunc00",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,14 +10,16 @@
   "words_total": 61,
   "reasons": [],
   "symbols": {
+    "CVector_Construct3": "0x000ED340",
+    "CVector_Destruct": "0x000DB3D0",
     "D_007A6CD8": "0x007A6CD8",
     "D_008708E0": "0x008708E0",
     "DisplayerListArray_Create": "0x000D3030",
+    "SimpleViewerObject_Construct": "0x0025AE30",
     "func_000D61D0": "0x000D61D0",
     "func_000D6BD0": "0x000D6BD0",
     "func_000D8FB0": "0x000D8FB0",
     "func_000D9180": "0x000D9180",
-    "func_000DB3D0": "0x000DB3D0",
     "func_000DECC0": "0x000DECC0",
     "func_000E52F0": "0x000E52F0",
     "func_000E5300": "0x000E5300",
@@ -25,11 +27,9 @@
     "func_000E59B0": "0x000E59B0",
     "func_000E5AD0": "0x000E5AD0",
     "func_000E77B0": "0x000E77B0",
-    "func_000ED340": "0x000ED340",
     "func_000FC820": "0x000FC820",
     "func_001EC880": "0x001EC880",
     "func_001ECE10": "0x001ECE10",
-    "func_0025AE30": "0x0025AE30",
     "func_0029DFE0": "0x0029DFE0"
   },
   "relocations": [
@@ -66,7 +66,7 @@
     {
       "offset": "0x44",
       "type": "R_MIPS_26",
-      "symbol": "func_0025AE30"
+      "symbol": "SimpleViewerObject_Construct"
     },
     {
       "offset": "0x50",
@@ -136,7 +136,7 @@
     {
       "offset": "0xb8",
       "type": "R_MIPS_26",
-      "symbol": "func_000ED340"
+      "symbol": "CVector_Construct3"
     },
     {
       "offset": "0xc0",
@@ -151,7 +151,7 @@
     {
       "offset": "0xdc",
       "type": "R_MIPS_26",
-      "symbol": "func_000DB3D0"
+      "symbol": "CVector_Destruct"
     }
   ],
   "word_diffs": [
@@ -281,11 +281,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "70258bb1492c910e8358ac6ae03859c929d474002bacb261d3f466e7053d3974",
     "source": "src/gameplay/s67_func_0025B650.cpp",
-    "source_sha256": "853ff5224657ca4f84ec8832a96d631e88727d24c0e6ecc5cad1558671e687a0",
+    "source_sha256": "4c9941fbba727afadb231deebb9a6803a176bc12e531d62ed11c974cb8d74527",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "c1be98db3d634440cacb71a208986bb1ed436d7a3d907e759270912a430d11c1",
+    "object_sha256": "966fe66b24102c72b582c517973dcf649c9a7d83d47bd09984fbd8300ad48e91",
     "compiled_function_sha256": "cd1a9e704505fa6dc233c8ad2b090bbe0fc0407a5f2bb171adbe8ed2fc69e4f5"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

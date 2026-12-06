@@ -9,7 +9,7 @@ extern "C" void func_0011A930(void);
 extern "C" void sq_pushobject(void);
 extern "C" void func_0011AB60(void);
 extern "C" void sq_setreleasehook(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_ConstructFromHandle(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SqObject_RawSetStringObject(void);
@@ -123,7 +123,7 @@ L00436834:
     nop
     addiu a0, sp, 0x78
     addiu a1, zero, -0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     nop
     addiu s0, s0, 0x1
 L004368A4:
@@ -133,11 +133,11 @@ L004368A4:
 L004368B0:
     addiu a0, sp, 0x88
     addiu a1, zero, -0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     nop
     addiu a0, sp, 0x98
     addiu a1, zero, -0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     nop
     lw a0, 0xE0(sp)
     addiu a1, zero, 0x1
@@ -153,7 +153,7 @@ L004368B0:
     addiu s5, zero, 0x1
     addiu a0, sp, 0xB8
     addiu a1, zero, -0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     nop
     daddu v0, s5, zero
     ld ra, 0x60(sp)

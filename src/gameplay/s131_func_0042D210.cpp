@@ -3,7 +3,7 @@ extern "C" int func_0042D9C0(void*, void*);
 extern "C" void func_0042DB30(void*);
 extern "C" void func_000FE160(void*, void*);
 extern "C" void* func_000D6BD0(int);
-extern "C" void* func_003F3630(void*);
+extern "C" void* TChipTalk_Construct(void*);
 extern "C" void func_003F46F0(void*, int, int);
 extern "C" void func_000FD090(void*);
 extern "C" void* func_000FDA10(void*, int);
@@ -24,7 +24,7 @@ extern "C" void func_0042D210(S* self, void* a, void* b) {
             self->o3C = b;
         }
         void* p = func_000D6BD0(0x110);
-        if (p) p = func_003F3630(p);
+        if (p) p = TChipTalk_Construct(p);
         self->p0 = p;
         func_003F46F0(p, 1, 0x96);
         char loc[0x30];

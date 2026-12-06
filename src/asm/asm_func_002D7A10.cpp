@@ -45,7 +45,7 @@ extern "C" void func_002D9450(void);
 extern "C" void func_00517E30(void);
 extern "C" void func_0067B4B8(void);
 #pragma schedule off
-extern "C" asm void func_002D7A10(void) {
+extern "C" asm void CPlayer3DForwardCamera_vfunc05(void) {
     addiu sp, sp, -0x830
     sd ra, 0x60(sp)
     sq s3, 0x50(sp)
@@ -1632,4 +1632,4 @@ L002D90E0:
     addiu sp, sp, 0x830
 }
 #pragma schedule on
-
+/* CPlayer3DForwardCamera_vfunc05 was func_002D7A10 (address 0x002D7A10); evidence: analysis/naming/names.csv */

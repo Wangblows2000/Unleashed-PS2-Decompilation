@@ -47,10 +47,10 @@ extern "C" void* D_00872D88;
 extern "C" s8 D_00872D50;
 extern "C" char D_0087C7C0[];
 extern "C" char D_00898320[];
-extern "C" void func_00417440(void*, f32, s32, s32, f32);
-extern "C" void func_00161C20(void*);
-extern "C" void func_00109CD0(void*);
-extern "C" void func_00109D60(void*, s32);
+extern "C" void EnemyOpt_Construct(void*, f32, s32, s32, f32);
+extern "C" void CStateMachineBase_Construct(void*);
+extern "C" void CMessageManager_Construct(void*);
+extern "C" void CMessageManager_Destruct(void*, s32);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_00109F00(void*, s32, void*);
 extern "C" void func_00516E40(Q4A*, void*);
@@ -62,22 +62,22 @@ extern "C" void func_001FA490(void*, void*);
 static inline void* mgr() {
     if (!D_00872D88) {
         if (!D_00872D50) {
-            func_00109CD0(D_0087C7C0);
-            func_00539F80(D_0087C7C0, (void*)func_00109D60, D_00898320);
+            CMessageManager_Construct(D_0087C7C0);
+            func_00539F80(D_0087C7C0, (void*)CMessageManager_Destruct, D_00898320);
             D_00872D50 = 1;
         }
         D_00872D88 = D_0087C7C0;
     }
     return D_00872D88;
 }
-extern "C" T4A5670* func_004A5670(T4A5670* s, S90* src) {
-    func_00417440(s, *(f32*)((char*)src + 0x30), 1, 0, 0.0f);
+extern "C" T4A5670* EnmDarkGaiaFlyingHand_Construct(T4A5670* s, S90* src) {
+    EnemyOpt_Construct(s, *(f32*)((char*)src + 0x30), 1, 0, 0.0f);
     s->vt1C = D_0085B860;
     s->vt48 = D_0085B890;
     s->b990 = 0;
     s->s994 = *src;
     void** m = &s->vtA24;
-    func_00161C20(m);
+    CStateMachineBase_Construct(m);
     *m = D_0085B910;
     s->wA7C = 0;
     s->wA80 = 0;
@@ -104,3 +104,4 @@ extern "C" T4A5670* func_004A5670(T4A5670* s, S90* src) {
     s->wA98 = -1;
     return s;
 }
+/* EnmDarkGaiaFlyingHand_Construct was func_004A5670 (address 0x004A5670); evidence: analysis/naming/names.csv */

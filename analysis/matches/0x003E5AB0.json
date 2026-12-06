@@ -10,12 +10,12 @@
   "words_total": 142,
   "reasons": [],
   "symbols": {
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
     "func_000E1670": "0x000E1670",
     "func_000E19A0": "0x000E19A0",
     "func_002173B0": "0x002173B0",
     "func_00217440": "0x00217440",
     "func_002194A0": "0x002194A0",
-    "func_00286430": "0x00286430",
     "func_003E5100": "0x003E5100",
     "func_003E7AD0": "0x003E7AD0",
     "func_00445C80": "0x00445C80",
@@ -40,7 +40,7 @@
     {
       "offset": "0xa4",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0xb0",
@@ -80,7 +80,7 @@
     {
       "offset": "0x1b8",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x1c0",
@@ -95,7 +95,7 @@
     {
       "offset": "0x210",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x218",
@@ -190,13 +190,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "feba89e1a29092473469fa0a60749669da2822f19a16f0334178dce051055b8c",
     "source": "src/asm/asm_m07_func_003E5AB0.cpp",
-    "source_sha256": "2dc16f8a3c67ae85cd9168de4914b85cd078fa17fd2a38cc89a3283ec3423cbf",
+    "source_sha256": "27825045ec83cc3e14ed6d19db3094b44becd47dfb6805ea2daca1cb47eb8549",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "526bb141d22ad2a1ec5ad32f4a8bc4f7d24721ccb64b535cc7326f562f6ea7fb",
+    "object_sha256": "463690979e2e0486fdeff11a31a6bc514c9dd9a809d282e7753eb961ce20ebe0",
     "compiled_function_sha256": "89b5a8dd6e7d5766f6ffe252ec9b138eb30b994c134d92dae274dbe738c9cef4"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

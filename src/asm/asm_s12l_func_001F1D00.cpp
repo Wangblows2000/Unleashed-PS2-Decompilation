@@ -8,17 +8,17 @@ extern "C" void func_0054A510(void);
 extern "C" void func_00552420(void);
 extern "C" void func_00552A30(void);
 extern "C" void func_00584000(void);
-extern "C" void func_005DC1C0(void);
-extern "C" void func_005F23E0(void);
+extern "C" void hkpBroadPhaseBorder_Construct(void);
+extern "C" void hkpWorld_Construct2(void);
 extern "C" void func_005F36F0(void);
-extern "C" void func_005F39E0(void);
+extern "C" void hkpWorldCinfo_Construct(void);
 extern "C" void func_005F3B60(void);
 extern "C" void func_005F3BB0(void);
 extern "C" void func_0064C630(void);
 extern "C" void func_0064C840(void);
 extern "C" void func_0064C8B0(void);
 #pragma schedule off
-extern "C" asm void func_001F1D00(void) {
+extern "C" asm void CVector_Construct12(void) {
     addiu sp, sp, -0x150
     lui v0, 0x85
     sd ra, 0x40(sp)
@@ -44,7 +44,7 @@ extern "C" asm void func_001F1D00(void) {
 L001F1D58:
     sb v0, 0x8(s0)
 L001F1D5C:
-    jal func_005F39E0
+    jal hkpWorldCinfo_Construct
     addiu a0, sp, 0x80
     addiu a0, sp, 0x80
     jal func_005F3BB0
@@ -152,7 +152,7 @@ L001F1ED4:
     sh v1, 0x4(v0)
     daddu a0, s1, zero
     addiu a1, sp, 0x80
-    jal func_005F23E0
+    jal hkpWorld_Construct2
     ori a2, zero, 0xC3B4
     daddu s1, v0, zero
 L001F1F0C:
@@ -259,7 +259,7 @@ L001F2054:
     sh v1, 0x4(v0)
     lw a1, 0x0(s0)
     daddu a0, s1, zero
-    jal func_005DC1C0
+    jal hkpBroadPhaseBorder_Construct
     daddu a2, zero, zero
     lui v0, 0x85
     lui v1, 0x85
@@ -325,4 +325,4 @@ L001F2138:
     addiu sp, sp, 0x150
 }
 #pragma schedule on
-
+/* CVector_Construct12 was func_001F1D00 (address 0x001F1D00); evidence: analysis/naming/names.csv */

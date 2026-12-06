@@ -5,12 +5,12 @@
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ non-virtual destructor of CD_00422A80 with a user body that calls func_00216E70(word at +104);
 // members, destroyed in reverse order: CD_000FD0C0 at +0, CD_000FD0C0 at +44, CD_00222E30 at +88 (out-of-line destructors,
-// flags -1) and, at +104, an owner whose inline destructor calls func_00216D00(p, 1) on its pointer.
+// flags -1) and, at +104, an owner whose inline destructor calls CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(p, 1) on its pointer.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11CD_00422A80Fv
 #include "common.h"
 extern "C" void func_00216E70(void* p);
-extern "C" void func_00216D00(void* p, s32 n);
+extern "C" void CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(void* p, s32 n);
 #ifndef DEF_CD_00222E30
 #define DEF_CD_00222E30
 struct CD_00222E30 { s32 unk0; ~CD_00222E30(); };
@@ -21,7 +21,7 @@ struct CD_000FD0C0 { s32 unk0; ~CD_000FD0C0(); };
 #endif
 struct W7Owner_00216D00 {
     void* p;
-    ~W7Owner_00216D00() { func_00216D00(p, 1); }
+    ~W7Owner_00216D00() { CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(p, 1); }
 };
 struct CD_00422A80 {
     CD_000FD0C0 a;

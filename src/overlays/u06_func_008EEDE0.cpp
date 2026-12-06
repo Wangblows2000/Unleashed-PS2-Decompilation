@@ -30,7 +30,7 @@ extern "C" void func_008E44F0(void* p, s32 f);
 extern "C" void func_0041BB40(void* p, s32 f);
 extern "C" void func_00405C70(void* p, s32 f);
 extern "C" void func_008F49E0(void* r, void* c, void* a, void* b);
-extern "C" void func_004174B0(char* p, s32 f);
+extern "C" void EnemyOpt_Destruct(char* p, s32 f);
 extern "C" void func_000D6BF0(void* p);
 static inline void vdt(char* v) {
     if (v != 0) *(void**)(v + 0xC) = D_00866548;
@@ -85,7 +85,7 @@ extern "C" char* func_008EEDE0(char* p, s16 f) {
                 if (pi != 0) pi->release();
             }
         }
-        func_004174B0(p, 0);
+        EnemyOpt_Destruct(p, 0);
         if (f > 0) func_000D6BF0(p);
     }
     return p;

@@ -13,7 +13,7 @@ extern "C" void func_00217920(s32 a, s32 b);
 extern "C" void func_00219030(s32 a, s32 b, f32 x, f32 y);
 extern "C" void func_00218A70(s32 a, s32 b, char* s, s32 c);
 extern "C" void func_002194A0(void* d, s32 a, s32 b, void* s, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" s32 func_0053A0B0(void* p);
 struct Bs { Bs(const s32& a, const s32& b) { func_002194A0(this, a, b, D_00814920, 1); } };
 class C_00850390 : public Bs { public: C_00850390(const s32& a, const s32& b) : Bs(a, b) {} virtual void v0(); char pad[0x4]; };
@@ -21,7 +21,7 @@ static inline void H(const s32& a, const s32& b) {
     func_00217920(a, b);
     func_00219030(a, b, (f32)(D_0087C324[0] / 2), (f32)(D_0087C328[0] / 2));
     C_00850390 o(a, b);
-    func_00286430(&o, 0);
+    CSDLIB_RCPtrAbs_Construct2(&o, 0);
 }
 struct E { s32 n0; char p4[0x20]; u8 b24; u8 b25; char p26[2]; s32 n28; s32 n2C; };
 struct X { s32 n0; char p4[0x20]; s32 n24; char p28[8]; };

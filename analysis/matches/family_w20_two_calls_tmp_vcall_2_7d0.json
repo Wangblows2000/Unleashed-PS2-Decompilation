@@ -2,7 +2,7 @@
  "template": "src/templates/w20_two_calls_tmp_vcall_2_7d0.cpp",
  "template_sha256": "92e0ed1f1b35781b660585dd9dce52762873f2e20a38c36c3ea0ed1fb28a3ad3",
  "generated_source": "src/families/w20_two_calls_tmp_vcall_2_7d0.cpp",
- "generated_source_sha256": "9331c59b9dd7fdc18efbf44fd7c5020d634a29c4004a3c016ac35be947f029c6",
+ "generated_source_sha256": "940e254b2ef82a5e5b259f49d698fa665a38491c05f1869d9b6efe3b614df445",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x00399580",
    "size": 104,
-   "symbol": "func_00399580",
+   "symbol": "GimSonicRocketWall_vfunc02",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -36,7 +36,7 @@
    "module": "SLUS_218.46",
    "function": "0x003D5C20",
    "size": 104,
-   "symbol": "func_003D5C20",
+   "symbol": "GimSonicDashCircle_vfunc02",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -56,7 +56,7 @@
    "module": "SLUS_218.46",
    "function": "0x00401E50",
    "size": 104,
-   "symbol": "func_00401E50",
+   "symbol": "GimSonicReactionPlate_vfunc02",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -76,7 +76,7 @@
    "module": "SLUS_218.46",
    "function": "0x004613F0",
    "size": 104,
-   "symbol": "func_004613F0",
+   "symbol": "GimCommonDecoration_vfunc02",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -94,5 +94,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

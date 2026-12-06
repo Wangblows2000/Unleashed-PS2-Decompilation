@@ -12,8 +12,8 @@ struct S {
 extern "C" void* D_00872F58;
 extern "C" u32 D_0093C050[];
 extern "C" H* func_00552A30(void* h, int sz, int tag);
-extern "C" H* func_0059DE20(H* p, f32 r);
-extern "C" H* func_00595780(H* p, V4* a, V4* b, f32 r);
+extern "C" H* hkpSphereShape_Construct(H* p, f32 r);
+extern "C" H* hkpCapsuleShape_Construct(H* p, V4* a, V4* b, f32 r);
 extern "C" void func_0023AD20(S* s);
 extern "C" void* func_001FE730(B16*, s32);
 extern "C" void* func_001FE6E0(B16*);
@@ -26,7 +26,7 @@ extern "C" void func_0091D600(S* s) {
     if (s->uA90 == 0) {
         H* u = func_00552A30(D_00872F58, 0x20, 0x26);
         u->sz = 0x20;
-        if (u) u = func_0059DE20(u, 2.0f * s->uA70);
+        if (u) u = hkpSphereShape_Construct(u, 2.0f * s->uA70);
         s->uA90 = u;
     }
     if (s->uA94 == 0) {
@@ -35,7 +35,7 @@ extern "C" void func_0091D600(S* s) {
         V4 b(-r / 2.0f, 0.0f, 0.0f, 0.0f);
         H* p = func_00552A30(D_00872F58, 0x40, 0x26);
         p->sz = 0x40;
-        if (p) p = func_00595780(p, &a, &b, r);
+        if (p) p = hkpCapsuleShape_Construct(p, &a, &b, r);
         s->uA94 = p;
     }
     func_0023AD20(s);

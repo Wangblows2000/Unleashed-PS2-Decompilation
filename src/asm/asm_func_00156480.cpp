@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: user requested the fastest path for the last functions (session 12) */
 #include "common.h"
 extern "C" void func_00118A50(void);
-extern "C" void func_00122F60(void);
+extern "C" void SQInstance_Construct2(void);
 extern "C" void func_0013EAD0(void);
 extern "C" void func_0014B490(void);
 extern "C" void func_00156A50(void);
@@ -123,7 +123,7 @@ L001565F4:
     daddu a1, s6, zero
     daddu a0, s0, zero
     daddu a2, s2, zero
-    jal func_00122F60
+    jal SQInstance_Construct2
     daddu a3, s1, zero
     lw v0, 0x1C(s2)
 L00156630:

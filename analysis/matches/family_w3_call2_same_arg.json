@@ -2,7 +2,7 @@
  "template": "src/templates/w3_call2_same_arg.cpp",
  "template_sha256": "15d1e331f7ad2cbacbf4c56eb48abc9419da01aedc1b2b95e7c1fd692a02e82f",
  "generated_source": "src/families/w3_call2_same_arg.cpp",
- "generated_source_sha256": "6f9b6f8ca2f2249396866ec17025aa3835ec693e56d8a63f6b528636290183f9",
+ "generated_source_sha256": "3e20523c129348de9a39eb34ad8b6b7813315bd7c75c1120120d60bbbf25f04b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -322,7 +322,7 @@
    "module": "SLUS_218.46",
    "function": "0x003C2FF0",
    "size": 44,
-   "symbol": "func_003C2FF0",
+   "symbol": "GimEvilGroundBox_vfunc02",
    "instance": 18,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -594,14 +594,14 @@
    "module": "SLUS_218.46",
    "function": "0x0047D840",
    "size": 44,
-   "symbol": "func_0047D840",
+   "symbol": "CSonicStateHangOnFerrisWheelJump_vfunc05",
    "instance": 34,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_00164070": "0x00164070",
-    "func_001B6AE0": "0x001B6AE0"
+    "CSonicStateJumpBall_vfunc05": "0x001B6AE0",
+    "func_00164070": "0x00164070"
    },
    "original_bytes_sha256": "c27fb6807535f189f6d5c50b575b1718fec6d474d049caf20947afe0cef5b052",
    "compiled_function_sha256": "5d03f79052c551be8b9f44ccc015998961ee0dfa0c9e0b38dc6298333c003f8c",
@@ -611,14 +611,14 @@
    "module": "SLUS_218.46",
    "function": "0x0047D870",
    "size": 44,
-   "symbol": "func_0047D870",
+   "symbol": "CSonicStateHangOnFerrisWheelJump_vfunc06",
    "instance": 35,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_00164070": "0x00164070",
-    "func_001B6B60": "0x001B6B60"
+    "CSonicStateJumpBall_vfunc06": "0x001B6B60",
+    "func_00164070": "0x00164070"
    },
    "original_bytes_sha256": "acee61581915d9af8f554ed52ab49e0e27effee4fa4b08c436072141db66d608",
    "compiled_function_sha256": "5d03f79052c551be8b9f44ccc015998961ee0dfa0c9e0b38dc6298333c003f8c",
@@ -628,7 +628,7 @@
    "module": "SLUS_218.46",
    "function": "0x004830F0",
    "size": 44,
-   "symbol": "func_004830F0",
+   "symbol": "CSonicPosturePluginForwardAutoRunQuickStep_vfunc01",
    "instance": 36,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -762,5 +762,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

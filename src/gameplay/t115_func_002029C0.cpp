@@ -2,13 +2,13 @@
 struct HO { u32 t; void* p; };
 extern "C" void SquirrelObject_ConstructFromHandle(void* d, HO h);
 extern "C" void func_001F5B10(void* d);
-extern "C" void func_001F4700(void* d, int f);
+extern "C" void SquirrelObject_Destruct(void* d, int f);
 struct CD {
     u32 m0; HO o; u32 mC;
     CD(const HO& h) { SquirrelObject_ConstructFromHandle(this, h); }
     CD() { func_001F5B10(this); }
     CD(const CD&);
-    ~CD() { func_001F4700(this, -1); }
+    ~CD() { SquirrelObject_Destruct(this, -1); }
 };
 extern "C" char D_007C3370[];
 extern "C" char D_007C3378[];

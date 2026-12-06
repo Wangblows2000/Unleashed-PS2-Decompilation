@@ -1,8 +1,8 @@
 /*
- * func_00490620 -- SLUS_218.46, 0x00490620, 1164 bytes. Names are placeholders.
+ * CSonicBossShotController_vfunc00 -- SLUS_218.46, 0x00490620, 1164 bytes. Names are placeholders.
  * Loads settings from a parameter tree (func_001F5230 has-key, func_001F5340 child, SquirrelObject_GetValueInt child by
  * index, SqObject_GetSize count, func_002A4060 float field): a count and a float under key 0x007FF208, then
- * allocates the 0x40-byte object (func_00595780) and count 0x290-byte objects (func_0048F5A0), then two
+ * allocates the 0x40-byte object (hkpCapsuleShape_Construct) and count 0x290-byte objects (CSonicBossShot_Construct), then two
  * tables of 24-byte and 8-byte float records. Same helper idioms as src/overlays/t70_func_00927100.cpp.
  * TENTATIVE: all field meanings.
  */
@@ -100,7 +100,7 @@ static inline f32 GetFloat(const CD_001F4700& t) {
     return v;
 }
 
-extern "C" void func_00490620(S12nSelf00490620* self, void* src) {
+extern "C" void CSonicBossShotController_vfunc00(S12nSelf00490620* self, void* src) {
     func_0048FF60(self);
     f32 f = 0.0f;
     if (func_001F5230(src, D_007FF208)) {
@@ -147,3 +147,4 @@ extern "C" void func_00490620(S12nSelf00490620* self, void* src) {
         }
     }
 }
+/* CSonicBossShotController_vfunc00 was func_00490620 (address 0x00490620); evidence: analysis/naming/names.csv */

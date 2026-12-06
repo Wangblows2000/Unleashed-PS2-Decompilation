@@ -28,7 +28,7 @@ extern "C" f32 func_00260100(S*);
 extern "C" s32* func_005463E0(void*);
 extern "C" void func_0025E3F0(S*, f32);
 static inline int chk(s32& st, Obj* o) { int r; s32 v = o->x38; if (st > 0) r = 1; else { if (v > 0) st = v; r = 0; } return r; }
-extern "C" int func_0025E0B0(S* self, f32 dt)
+extern "C" int NNhkMotionObject_vfunc04(S* self, f32 dt)
 {
     int res = 0;
     s32 st = 0;
@@ -79,3 +79,4 @@ extern "C" int func_0025E0B0(S* self, f32 dt)
     }
     return res;
 }
+/* NNhkMotionObject_vfunc04 was func_0025E0B0 (address 0x0025E0B0); evidence: analysis/naming/names.csv */

@@ -18,7 +18,7 @@ extern "C" void func_000FEAD0(void);
 extern "C" void func_00119B70(void);
 extern "C" void sq_pushobject(void);
 extern "C" void func_001F4550(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
@@ -38,7 +38,7 @@ extern "C" void func_00223330(void);
 extern "C" void func_0027BDD0(void);
 extern "C" void func_0027C0D0(void);
 extern "C" void func_0027C740(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_00307EC0(void);
 extern "C" void func_00307F60(void);
 extern "C" void func_00539F80(void);
@@ -184,7 +184,7 @@ L0027B1C4:
     jal func_000D2760
     addiu a1, zero, -0x1
     addiu a0, sp, 0xC8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu s1, s1, 0x1
 L0027B254:
@@ -194,10 +194,10 @@ L0027B254:
     bnel v0, zero, L0027B1C4
     addiu a0, sp, 0xC8
     addiu a0, sp, 0xE8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0xF8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
 L0027B280:
     addiu v0, zero, 0x1
@@ -562,7 +562,7 @@ L0027B748:
     addiu a0, sp, 0x90
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x90(sp)
     lw v0, 0x50(sp)
     andi v0, v0, 0x1
@@ -748,7 +748,7 @@ L0027B9E0:
     addiu a0, sp, 0x78
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x78(sp)
     lw v0, 0x0(s1)
     andi v0, v0, 0x1

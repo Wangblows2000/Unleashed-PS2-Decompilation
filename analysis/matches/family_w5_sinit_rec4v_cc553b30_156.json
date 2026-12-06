@@ -2,7 +2,7 @@
  "template": "src/templates/w5_sinit_rec4v_cc553b30_156.cpp",
  "template_sha256": "d29174d38fec91915d553d44d32882493a2692c23a3e9025b58c3ce32a947484",
  "generated_source": "src/families/w5_sinit_rec4v_cc553b30_156.cpp",
- "generated_source_sha256": "f44fd8d928cc84185cc5212bd4f8df9b2c2d5f5993d093b9f3c09b8fb1617b81",
+ "generated_source_sha256": "03a6ce380719febbc7110b209f156eb07f933ad0f866d5c73eae6b74e64908f1",
  "compiler": "mwcps2-3.0b52-030722",
  "compiler_sha256": "4a9d1289d2b444e240d79dd7f579eb2c0179f15d191fe51c0ac7d387e6de646c",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -30,7 +30,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_0053EF10": "0x0053EF10",
     "func_0053EF60": "0x0053EF60",
-    "func_0053EF90": "0x0053EF90"
+    "hkaInterleavedSkeletalAnimation_Destruct": "0x0053EF90"
    },
    "original_bytes_sha256": "a01402b0095dfeeeab3d08b768e42a571c255c5975f3ba1f64f3c396d8f507af",
    "compiled_function_sha256": "d141ab5e24ca294de4b3d00541466f7a6ad093815033a2bcc516507dc49e4a5b",
@@ -54,7 +54,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005426C0": "0x005426C0",
     "func_00542710": "0x00542710",
-    "func_00542740": "0x00542740"
+    "hkaDefaultAnimatedReferenceFrame_Destruct": "0x00542740"
    },
    "original_bytes_sha256": "d59e61e92c2f368864ac21709f031007d08c1539f6305ac30c2ad15d57d40a8f",
    "compiled_function_sha256": "55832533e4238fd4d6a47f0a74cd46036ab5688ed87009b401c196d0e8dda8b8",
@@ -78,7 +78,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_00553130": "0x00553130",
     "func_00553160": "0x00553160",
-    "func_00553190": "0x00553190"
+    "hkReferencedObject_Destruct": "0x00553190"
    },
    "original_bytes_sha256": "5d30ef2b49f9cc8163d0e2d5dc299e2dde5683e827d62249671c922df6206457",
    "compiled_function_sha256": "f39068b2cee99bd304d8700528eaeb2d70ba6d0eddedf27359e2881e29f70104",
@@ -438,7 +438,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005BD6E0": "0x005BD6E0",
     "func_005BD730": "0x005BD730",
-    "func_005BD760": "0x005BD760"
+    "hkpLinearParametricCurve_Destruct": "0x005BD760"
    },
    "original_bytes_sha256": "1fb358ceafcd9fa890b2e65ad7766c3560b7b96a37638fd9f075a2482445ae65",
    "compiled_function_sha256": "9570b887d96eaaacce30cf753bdfb6a987d33132a1cfe218b2df31ce526d4977",
@@ -486,7 +486,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005C3620": "0x005C3620",
     "func_005C3670": "0x005C3670",
-    "func_005C36A0": "0x005C36A0"
+    "hkpConstraintChainInstanceAction_Destruct": "0x005C36A0"
    },
    "original_bytes_sha256": "9e7a9aa35fe255d9229f7c9e129c61a2341d6aed2c67af9fe0e10fb5f170a7d5",
    "compiled_function_sha256": "352cefbd4f6c1894423bba55fd4fc6772c0011d098bd1ea11f3fb5ceb0d38613",
@@ -510,7 +510,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005C3700": "0x005C3700",
     "func_005C3750": "0x005C3750",
-    "func_005C3780": "0x005C3780"
+    "hkpConstraintChainInstance_Destruct": "0x005C3780"
    },
    "original_bytes_sha256": "5b1f431819957b43824134e85cc9cdd240949158f931e9d89c672991572a931d",
    "compiled_function_sha256": "07c3eeaddc928e2d4445cfb60822763b11e2e66dc9bb7678283433be974c9aed",
@@ -582,7 +582,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005C6C40": "0x005C6C40",
     "func_005C6C90": "0x005C6C90",
-    "func_005C6CC0": "0x005C6CC0"
+    "hkpPositionConstraintMotor_Destruct": "0x005C6CC0"
    },
    "original_bytes_sha256": "ef04c1fc19d08c1f7a9f328bf7b184d02647b1279f506f9bb205ee59b7c67ab4",
    "compiled_function_sha256": "eac290c958a7dc9a32419fac0b22124d5aeab73497ae21837b882675f69494da",
@@ -606,7 +606,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005C6E70": "0x005C6E70",
     "func_005C6EC0": "0x005C6EC0",
-    "func_005C6EF0": "0x005C6EF0"
+    "hkpSpringDamperConstraintMotor_Destruct": "0x005C6EF0"
    },
    "original_bytes_sha256": "3990dd6334020f2bb20e4ef8ebf465aa46df7aa906876bdcfc7722c9ff318c62",
    "compiled_function_sha256": "aa5cede981454fbdeb60ed35497d367267dcd99341c75e4d2893aa401fff37e1",
@@ -630,7 +630,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005C70B0": "0x005C70B0",
     "func_005C7100": "0x005C7100",
-    "func_005C7130": "0x005C7130"
+    "hkpVelocityConstraintMotor_Destruct": "0x005C7130"
    },
    "original_bytes_sha256": "2b35062167140a8defe019fd8da9b45a35862346c48aafb4192875ca40610b0a",
    "compiled_function_sha256": "9900e61a0eceec6e9a2fb549e3eb4ad32b18a87c67ffa9f016bab1d730b9f1aa",
@@ -702,7 +702,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_006153F0": "0x006153F0",
     "func_00615430": "0x00615430",
-    "func_006155C0": "0x006155C0"
+    "hkpConvexPieceStreamData_Destruct": "0x006155C0"
    },
    "original_bytes_sha256": "545eefbf8209e3fe173ea3531c7ccbc60fd385993bc8966c139c355a3d5210ee",
    "compiled_function_sha256": "fcef124067d1e69281f8c7a5ab0053ef88a32cbedd5d11a138644fcdd314ebd9",
@@ -726,7 +726,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_006468F0": "0x006468F0",
     "func_00646940": "0x00646940",
-    "func_00646970": "0x00646970"
+    "hkpAngularDashpotAction_Destruct": "0x00646970"
    },
    "original_bytes_sha256": "ab663a973e24fffb85f3c8a8936c6498dfab2b711355e6c0a179d7af3e5fc51b",
    "compiled_function_sha256": "f8e9b66466267525497af64fdad420871cceceb0d9537b165d0d897f2c6915cd",
@@ -750,7 +750,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_00646EA0": "0x00646EA0",
     "func_00646F20": "0x00646F20",
-    "func_00646F50": "0x00646F50"
+    "hkpDashpotAction_Destruct": "0x00646F50"
    },
    "original_bytes_sha256": "09464549fbc74fc729793f43c113ae8824bb0d645a9364365c4cc1545e375c74",
    "compiled_function_sha256": "997f469a186758e36a2ae8a2dfe691c106313821855070efde99b2dad932bfdd",
@@ -774,7 +774,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_00647340": "0x00647340",
     "func_00647390": "0x00647390",
-    "func_006473C0": "0x006473C0"
+    "hkpMotorAction_Destruct": "0x006473C0"
    },
    "original_bytes_sha256": "57d9fcaca809e5ec235eedee7c07aa0eaac0fa795c20ed12756943bbf4b9b09f",
    "compiled_function_sha256": "55832533e4238fd4d6a47f0a74cd46036ab5688ed87009b401c196d0e8dda8b8",
@@ -822,7 +822,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_006484B0": "0x006484B0",
     "func_00648500": "0x00648500",
-    "func_00648530": "0x00648530"
+    "hkpReorientAction_Destruct": "0x00648530"
    },
    "original_bytes_sha256": "1e2938da59b5af972652c67425ce55ccd71811cf67abfedd45db010816440354",
    "compiled_function_sha256": "205de1a1b6bc1bda2e8483d47161d88318520788c501d504fb99a18bb0d43eea",
@@ -846,7 +846,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_00648A50": "0x00648A50",
     "func_00648AA0": "0x00648AA0",
-    "func_00648AD0": "0x00648AD0"
+    "hkpSpringAction_Destruct": "0x00648AD0"
    },
    "original_bytes_sha256": "fe1276031fbb8b2eee3af45214c9157a9e47d6001f530bc51b192a9d2684470c",
    "compiled_function_sha256": "d550b5f17419bdbbf239a38b027aa5978ba3866bfa629f1dba84c685892a5096",
@@ -894,7 +894,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_0064B600": "0x0064B600",
     "func_0064B650": "0x0064B650",
-    "func_0064B680": "0x0064B680"
+    "hkpPhysicsSystemWithContacts_Destruct": "0x0064B680"
    },
    "original_bytes_sha256": "f52df9918a37703d16e00546cd165b8499791c791cabfc70cfe1c118e9200b41",
    "compiled_function_sha256": "f81f821078bda8fa80943ee35e791461dc0bb68bced39093e43cb890774834fb",
@@ -918,7 +918,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_0064BC50": "0x0064BC50",
     "func_0064BC90": "0x0064BC90",
-    "func_0064BD40": "0x0064BD40"
+    "hkpSerializedDisplayMarker_Destruct": "0x0064BD40"
    },
    "original_bytes_sha256": "a91cb5e08ab6ce45293fd727a4e891f1eff576ca448e32a60264e816c86531f0",
    "compiled_function_sha256": "f81f821078bda8fa80943ee35e791461dc0bb68bced39093e43cb890774834fb",
@@ -942,7 +942,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_0064BD90": "0x0064BD90",
     "func_0064BDD0": "0x0064BDD0",
-    "func_0064BF60": "0x0064BF60"
+    "hkpSerializedDisplayMarkerList_Destruct": "0x0064BF60"
    },
    "original_bytes_sha256": "0465cc4b7185f5c79307618b3ce7bba49802b1be5df0717d0efc3694445f6e5b",
    "compiled_function_sha256": "b912e77d94f52195d52411a64a8372b960b90c8d441a3e1c65dc2711b1111362",
@@ -966,7 +966,7 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_0064C490": "0x0064C490",
     "func_0064C4D0": "0x0064C4D0",
-    "func_0064C500": "0x0064C500"
+    "hkpPhysicsData_Destruct": "0x0064C500"
    },
    "original_bytes_sha256": "bb4e318bd6e30d1d0fb1f1df103251fae39cab5f9a91b241271ed8f266b9deb5",
    "compiled_function_sha256": "aa89d380654ba51054c0c5701617bae172449c5633ee017db6bd9ce0efbb3a51",
@@ -974,5 +974,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

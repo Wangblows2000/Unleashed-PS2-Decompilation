@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00399580 (104 bytes) */
 #if FAMILY_INSTANCE == 0
-// SYMBOL: func_00399580
+// SYMBOL: GimSonicRocketWall_vfunc02
 #include "common.h"
 // Two calls on self, build a 16-byte stack temp from self+0xC0, pass it to a call, store a vtable-like pointer in it, then call virtual slot with (2, 0x7D0).
 struct W20Base { u8 unk0[0x1C]; };
@@ -34,7 +34,7 @@ extern "C" void func_00399700(void*);
 extern "C" void func_001F9D00(void*, void*);
 extern "C" void func_001F80F0(void*, void*);
 extern u8 D_0084A2C0[];
-extern "C" void func_00399580(W20Own_00399580* self) {
+extern "C" void GimSonicRocketWall_vfunc02(W20Own_00399580* self) {
     u8 L[16];
     func_00399640(self);
     func_00399700(self);
@@ -47,7 +47,7 @@ extern "C" void func_00399580(W20Own_00399580* self) {
 
 /* SLUS_218.46 0x003D5C20 (104 bytes) */
 #if FAMILY_INSTANCE == 1
-// SYMBOL: func_003D5C20
+// SYMBOL: GimSonicDashCircle_vfunc02
 #include "common.h"
 // Two calls on self, build a 16-byte stack temp from self+0xC0, pass it to a call, store a vtable-like pointer in it, then call virtual slot with (2, 0x7D0).
 struct W20Base { u8 unk0[0x1C]; };
@@ -78,7 +78,7 @@ extern "C" void func_003D5E80(void*);
 extern "C" void func_001F9D00(void*, void*);
 extern "C" void func_001F80F0(void*, void*);
 extern u8 D_0084A2C0[];
-extern "C" void func_003D5C20(W20Own_003D5C20* self) {
+extern "C" void GimSonicDashCircle_vfunc02(W20Own_003D5C20* self) {
     u8 L[16];
     func_003D5D30(self);
     func_003D5E80(self);
@@ -91,7 +91,7 @@ extern "C" void func_003D5C20(W20Own_003D5C20* self) {
 
 /* SLUS_218.46 0x00401E50 (104 bytes) */
 #if FAMILY_INSTANCE == 2
-// SYMBOL: func_00401E50
+// SYMBOL: GimSonicReactionPlate_vfunc02
 #include "common.h"
 // Two calls on self, build a 16-byte stack temp from self+0xC0, pass it to a call, store a vtable-like pointer in it, then call virtual slot with (2, 0x7D0).
 struct W20Base { u8 unk0[0x1C]; };
@@ -122,7 +122,7 @@ extern "C" void func_00401F70(void*);
 extern "C" void func_001F9D00(void*, void*);
 extern "C" void func_001F80F0(void*, void*);
 extern u8 D_0084A2C0[];
-extern "C" void func_00401E50(W20Own_00401E50* self) {
+extern "C" void GimSonicReactionPlate_vfunc02(W20Own_00401E50* self) {
     u8 L[16];
     func_00402090(self);
     func_00401F70(self);
@@ -135,7 +135,7 @@ extern "C" void func_00401E50(W20Own_00401E50* self) {
 
 /* SLUS_218.46 0x004613F0 (104 bytes) */
 #if FAMILY_INSTANCE == 3
-// SYMBOL: func_004613F0
+// SYMBOL: GimCommonDecoration_vfunc02
 #include "common.h"
 // Two calls on self, build a 16-byte stack temp from self+0xC0, pass it to a call, store a vtable-like pointer in it, then call virtual slot with (2, 0x7D0).
 struct W20Base { u8 unk0[0x1C]; };
@@ -166,7 +166,7 @@ extern "C" void func_00461570(void*);
 extern "C" void func_001F9D00(void*, void*);
 extern "C" void func_001F80F0(void*, void*);
 extern u8 D_0084A2C0[];
-extern "C" void func_004613F0(W20Own_004613F0* self) {
+extern "C" void GimCommonDecoration_vfunc02(W20Own_004613F0* self) {
     u8 L[16];
     func_004614B0(self);
     func_00461570(self);

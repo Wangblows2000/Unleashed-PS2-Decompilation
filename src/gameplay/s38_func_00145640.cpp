@@ -6,7 +6,7 @@ struct H38 {
     ~H38() { if (flags & 0x08000000) { if (--p->rc == 0) p->v1(); } }
 };
 struct S38 { char pad[0x18]; H38* arr; u32 n; };
-extern "C" void func_00145640(S38* s) {
+extern "C" void SQArray_vfunc03(S38* s) {
     H38 tmp;
     for (u32 i = 0; i < s->n; i++) {
         H38* e = s->arr + i;
@@ -14,3 +14,4 @@ extern "C" void func_00145640(S38* s) {
     }
     s->n = 0;
 }
+/* SQArray_vfunc03 was func_00145640 (address 0x00145640); evidence: analysis/naming/names.csv */

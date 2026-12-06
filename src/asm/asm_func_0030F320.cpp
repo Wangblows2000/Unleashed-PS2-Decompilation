@@ -3,7 +3,7 @@
 extern "C" void func_000D6BF0(void);
 extern "C" void func_00119AD0(void);
 extern "C" void sq_pushobject(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void func_0021FFA0(void);
 extern "C" void func_0021FFD0(void);
 extern "C" void func_002A2750(void);
@@ -15,7 +15,7 @@ extern "C" void func_0030F520(void);
 extern "C" void func_0030F6A0(void);
 extern "C" void func_0030FA20(void);
 extern "C" void func_0030FA50(void);
-extern "C" void func_003171F0(void);
+extern "C" void CVectorSq_Destruct(void);
 #pragma schedule off
 extern "C" asm void func_0030F320(void) {
     addiu sp, sp, -0xC0
@@ -61,10 +61,10 @@ L0030F37C:
     jal sq_pushobject
     daddu a0, s2, zero
     addiu a0, sp, 0x88
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x98
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     b L0030F4F8
     addiu v0, zero, 0x1
@@ -98,7 +98,7 @@ L0030F408:
     jal sq_pushobject
     daddu a0, s2, zero
     addiu a0, sp, 0x78
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     jal func_000D6BF0
     lw a0, 0xBC(sp)
@@ -134,7 +134,7 @@ L0030F490:
     jal sq_pushobject
     daddu a0, s2, zero
     addiu a0, sp, 0x68
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     jal func_000D6BF0
     lw a0, 0xB8(sp)

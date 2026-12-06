@@ -2,7 +2,7 @@
   "function": "0x000ECD90",
   "module": "SLUS_218.46",
   "size": 80,
-  "symbol": "func_000ECD90",
+  "symbol": "Message_MsgSetRotation_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -83,13 +83,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "af9a6a32b601a09f15fca4296a554c953a988c5f8d6b545f08e33d65f15ad7c1",
     "source": "src/unsorted/w15_func_000ECD90.cpp",
-    "source_sha256": "e29cbe524693741cba599c4d9d44d550d9feb8874737d637dfa3e13a12088e32",
+    "source_sha256": "04b169b118c2f760b9b73835a9feb328657165bb59880de9268eaf23c9092855",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "0d44604333b897f58fbb54ad2c96aa809a01bca352039ce8f7a7c8a698fc2802",
+    "object_sha256": "cdbb51fa68c156d9717db9ed84f7a71eada0dc5fba73ee90f51fa71c7a9902b9",
     "compiled_function_sha256": "0f83a0577fe61a74bd03ccb8971f7f529f2920db2065669563db800ebede4c55"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

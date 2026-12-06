@@ -13,7 +13,7 @@ extern "C" void func_001F9300(void);
 extern "C" void func_001F93C0(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001FA490(void);
-extern "C" void func_0022D050(void);
+extern "C" void std_exception_Destruct7(void);
 extern "C" void func_0022FF50(void);
 extern "C" void func_002300E0(void);
 extern "C" void func_00230270(void);
@@ -245,7 +245,7 @@ L0022F334:
     daddu t1, v0, zero
     addiu a0, sp, 0x300
     addiu a1, s3, 0x114
-    jal func_0022D050
+    jal std_exception_Destruct7
     addiu t0, sp, 0x110
     lui v0, 0x85
     addiu a0, sp, 0x220

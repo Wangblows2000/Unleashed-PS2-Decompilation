@@ -2,7 +2,7 @@
   "function": "0x00290430",
   "module": "SLUS_218.46",
   "size": 104,
-  "symbol": "func_00290430",
+  "symbol": "CNNExtractMotion_vfunc03",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -52,13 +52,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "db036d7e43ac47fa25a9c913eced588403d202b6c321255c7bd238922d7ef1e3",
     "source": "src/gameplay/s25_func_00290430.cpp",
-    "source_sha256": "3ce3611899575020e0467ce8e82f19001330fabf64c27627b049835b449dd099",
+    "source_sha256": "84020e72ce6ef6bfbd2d100abd79c95cda5faec57746c73bc6355debea920b11",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b163cf7cee334a5c3b0371f771124f63bb8655f2699a7dddbfa36d53f193a8a9",
+    "object_sha256": "de8a655fd95bb4335ec6d53857ba57219059c12de7806613f97efc6abc5d0a48",
     "compiled_function_sha256": "845bbf0097d8e04fc35a90038af0f4b5a60f49d55b8bfeacab7751f9f87ed6e0"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

@@ -7,7 +7,7 @@ extern "C" void* D_00872F48;
 extern "C" u8 D_0084A2C0[];
 extern "C" void func_001ECFC0(void* g, Obj91* o);
 extern "C" void func_000D6BF0(void* p);
-extern "C" S91* func_0035DA90(S91* self, s16 flag) {
+extern "C" S91* CVector_Destruct66(S91* self, s16 flag) {
     if (self) {
         if (self->b) {
             func_001ECFC0(D_00872F48, self->b);
@@ -26,3 +26,4 @@ extern "C" S91* func_0035DA90(S91* self, s16 flag) {
     }
     return self;
 }
+/* CVector_Destruct66 was func_0035DA90 (address 0x0035DA90); evidence: analysis/naming/names.csv */

@@ -6,13 +6,13 @@
 // Family template: deleter-style member `void operator()(T* p) const { if (p) delete p; }` (this unused) where
 // T's vptr is at +0 and its virtual destructor is the first virtual (vtable +8, flag 1). The explicit check and
 // the delete expression's own check both appear. No relocations; real names unknown.
-// SYMBOL: func_000D2690
+// SYMBOL: CSDLIB_RCPtr_CSDLIB_CTexList_RCObjectImp_vfunc01
 #include "common.h"
 #ifndef DEF_W12_POLY0
 #define DEF_W12_POLY0
 struct W12Poly0 { virtual ~W12Poly0(); };
 #endif
-extern "C" void func_000D2690(void* self, W12Poly0* p) {
+extern "C" void CSDLIB_RCPtr_CSDLIB_CTexList_RCObjectImp_vfunc01(void* self, W12Poly0* p) {
     if (p) delete p;
 }
 #endif
@@ -22,13 +22,13 @@ extern "C" void func_000D2690(void* self, W12Poly0* p) {
 // Family template: deleter-style member `void operator()(T* p) const { if (p) delete p; }` (this unused) where
 // T's vptr is at +0 and its virtual destructor is the first virtual (vtable +8, flag 1). The explicit check and
 // the delete expression's own check both appear. No relocations; real names unknown.
-// SYMBOL: func_00222460
+// SYMBOL: CSDLIB_RCPtr_CSDLIB_CScene_RCObjectImp_vfunc01
 #include "common.h"
 #ifndef DEF_W12_POLY0
 #define DEF_W12_POLY0
 struct W12Poly0 { virtual ~W12Poly0(); };
 #endif
-extern "C" void func_00222460(void* self, W12Poly0* p) {
+extern "C" void CSDLIB_RCPtr_CSDLIB_CScene_RCObjectImp_vfunc01(void* self, W12Poly0* p) {
     if (p) delete p;
 }
 #endif
@@ -38,13 +38,13 @@ extern "C" void func_00222460(void* self, W12Poly0* p) {
 // Family template: deleter-style member `void operator()(T* p) const { if (p) delete p; }` (this unused) where
 // T's vptr is at +0 and its virtual destructor is the first virtual (vtable +8, flag 1). The explicit check and
 // the delete expression's own check both appear. No relocations; real names unknown.
-// SYMBOL: func_002224A0
+// SYMBOL: CSDLIB_RCPtr_CSDLIB_CNode_RCObjectImp_vfunc01
 #include "common.h"
 #ifndef DEF_W12_POLY0
 #define DEF_W12_POLY0
 struct W12Poly0 { virtual ~W12Poly0(); };
 #endif
-extern "C" void func_002224A0(void* self, W12Poly0* p) {
+extern "C" void CSDLIB_RCPtr_CSDLIB_CNode_RCObjectImp_vfunc01(void* self, W12Poly0* p) {
     if (p) delete p;
 }
 #endif

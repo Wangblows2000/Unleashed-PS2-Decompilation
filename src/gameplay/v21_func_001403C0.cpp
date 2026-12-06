@@ -42,7 +42,7 @@ void func_00135B70(SQVM* v, const char* fmt, ...);
 s32 func_00140FD0(SQVM* v, void* up, SQREADFUNC read, SQObjectPtr& ret);
 void* func_0013EAD0(s32 size);
 void* func_0010B540(s32 size, void* p);
-void func_001169A0(void* p, SQSharedState* ss, SQFunctionProto* f);
+void SQClosure_Construct(void* p, SQSharedState* ss, SQFunctionProto* f);
 }
 static inline bool SafeRead(SQVM* v, SQREADFUNC read, void* up, void* dest, s32 size) {
     if (size && read(up, dest, size) != size) {
@@ -64,7 +64,7 @@ static inline SQClosure* Create(SQSharedState* ss, SQFunctionProto* func) {
     s32 size = 0x34;
     SQClosure* nc = (SQClosure*)func_0013EAD0(size);
     void* p = func_0010B540(size, nc);
-    if (p) func_001169A0(p, ss, func);
+    if (p) SQClosure_Construct(p, ss, func);
     return nc;
 }
 extern "C" bool func_001403C0(SQVM* v, void* up, SQREADFUNC read, SQObjectPtr& ret) {

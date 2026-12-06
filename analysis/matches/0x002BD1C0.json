@@ -22,8 +22,8 @@
     "func_002BD420": "0x002BD420",
     "func_002BD660": "0x002BD660",
     "func_00552A30": "0x00552A30",
-    "func_005992B0": "0x005992B0",
-    "func_006461B0": "0x006461B0"
+    "func_006461B0": "0x006461B0",
+    "hkpConvexVerticesShape_Construct": "0x005992B0"
   },
   "relocations": [
     {
@@ -49,7 +49,7 @@
     {
       "offset": "0x114",
       "type": "R_MIPS_26",
-      "symbol": "func_005992B0"
+      "symbol": "hkpConvexVerticesShape_Construct"
     },
     {
       "offset": "0x12c",
@@ -174,11 +174,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5c989859e7cd40a6ef8356bebbf92398f1120c6b42deef7c14856167376ff059",
     "source": "src/asm/asm_func_002BD1C0.cpp",
-    "source_sha256": "f89d7f90afe3a7e2777d5c8e4d1590cc4334e54fe52cf88f474e75b143d47856",
+    "source_sha256": "3d4b3d47eff75d95f80e48c9831f4e619dc6f8c695eff9816b8b0530ded3dfb7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a8050626996184be79598873cd6e58844b1354d6fff469f31a87768f489c07bd",
+    "object_sha256": "76e1138c32a4ee81c82f2ae250bcb5738924f0ada858bb8593d57a229548f7a8",
     "compiled_function_sha256": "e4c288a8510f8f1397f04249d8612ffabe4a28b8daff4ba5df60c6f848e65ae7"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

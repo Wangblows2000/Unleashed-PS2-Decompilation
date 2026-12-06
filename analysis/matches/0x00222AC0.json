@@ -2,7 +2,7 @@
   "function": "0x00222AC0",
   "module": "SLUS_218.46",
   "size": 92,
-  "symbol": "func_00222AC0",
+  "symbol": "CProjReadFile_vfunc00",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -53,13 +53,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5b7b63dbc395f38e6557dd1733ced186873cc5069d05989a30f378a6a605b56e",
     "source": "src/gameplay/h2_func_00222AC0.cpp",
-    "source_sha256": "82328e4e0cd6e8116619a8b22161171a7b06bdfcd289cc69f6e31589fcee5077",
+    "source_sha256": "5880b5cfb5be72eb4f031073981dc11dc52eb36a637edd4591d43c8c80098823",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "5bb39bac64fa21002310fe8e1df6ebac0fc6e1b66fe543c57569c9253bfdaf86",
+    "object_sha256": "54cbd6d09ee0292d1021a1ade052215b99517c9b605b0e10c190ad37ce1d47dd",
     "compiled_function_sha256": "52142d94dfe5898514d4d1a5343737d035cbe834563cba96713be62e55f96962"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

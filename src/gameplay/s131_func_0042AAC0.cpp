@@ -10,32 +10,32 @@ extern "C" char D_00859050[];
 extern "C" char D_00897820[];
 extern "C" void TMainTask_Construct(void*);
 extern "C" void func_00539F80(void*, void (*)(), void*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" int func_000E5540(void*, int);
-extern "C" void func_00108940(void*, void*, int);
-extern "C" void func_003D7AB0(void*);
-extern "C" void func_000DA100(void*);
+extern "C" void Gimmick_Construct2(void*, void*, int);
+extern "C" void NNModel_Construct(void*);
+extern "C" void NNTexList_Construct(void*);
 extern "C" void func_00424D00();
 extern "C" char D_007C2DE0[];
 extern "C" void func_001FA490(void*, void*);
 extern "C" void func_0042ADF0(void*);
 extern "C" C_0084A2C0 func_001F9D00(void*);
 extern "C" void func_001F80F0(void*, C_0084A2C0*);
-extern "C" char* func_0042AAC0(char* self, B80* src) {
+extern "C" char* GimCommonGoalRing_Construct(char* self, B80* src) {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, func_000E4CE0, D_00897820);
+            func_00539F80(D_00877120, TMainTask_Destruct, D_00897820);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
-    func_00108940(self, src, func_000E5540(D_00872CD8, 8));
+    Gimmick_Construct2(self, src, func_000E5540(D_00872CD8, 8));
     *(void**)(self + 0x1C) = D_00859020;
     *(void**)(self + 0x48) = D_00859050;
     *(B80*)(self + 0x170) = *src;
-    func_003D7AB0(self + 0x1A0);
-    func_000DA100(self + 0x1C0);
+    NNModel_Construct(self + 0x1A0);
+    NNTexList_Construct(self + 0x1C0);
     func_001FA490(self + 0x1E0, D_007C2DE0);
     *(int*)(self + 0x220) = -1;
     *(u8*)(self + 0x224) = 0;
@@ -48,3 +48,4 @@ extern "C" char* func_0042AAC0(char* self, B80* src) {
     ((C_00859020*)self)->v19(4, 0x7D0);
     return self;
 }
+/* GimCommonGoalRing_Construct was func_0042AAC0 (address 0x0042AAC0); evidence: analysis/naming/names.csv */

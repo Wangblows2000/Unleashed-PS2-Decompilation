@@ -4,7 +4,7 @@ extern "C" void func_000ED2F0(void);
 extern "C" void func_001F1180(void);
 extern "C" void func_001F13B0(void);
 extern "C" void func_001FACF0(void);
-extern "C" void func_001FD810(void);
+extern "C" void hkpCdPointCollector_Construct2(void);
 extern "C" void func_001FE1E0(void);
 extern "C" void func_0054A410(void);
 extern "C" void func_0054A4D0(void);
@@ -177,13 +177,13 @@ L001FE08C:
     addiu a0, sp, 0xF0
     addiu v0, v0, -0xF20
     daddu a1, zero, zero
-    jal func_001FD810
+    jal hkpCdPointCollector_Construct2
     sw v0, 0xF0(sp)
     lui v0, 0x86
     addiu a0, sp, 0x130
     addiu v0, v0, -0xF20
     daddu a1, zero, zero
-    jal func_001FD810
+    jal hkpCdPointCollector_Construct2
     sw v0, 0x130(sp)
     b L001FE1B4
     daddu v0, zero, zero
@@ -202,13 +202,13 @@ L001FE0D0:
     addiu v0, v0, -0xF20
     addiu a0, sp, 0xF0
     sw v0, 0xF0(sp)
-    jal func_001FD810
+    jal hkpCdPointCollector_Construct2
     daddu a1, zero, zero
     lui v0, 0x86
     addiu a0, sp, 0x130
     addiu v0, v0, -0xF20
     daddu a1, zero, zero
-    jal func_001FD810
+    jal hkpCdPointCollector_Construct2
     sw v0, 0x130(sp)
     b L001FE1B4
     addiu v0, zero, 0x1
@@ -225,13 +225,13 @@ L001FE134:
     addiu a0, sp, 0xF0
     addiu v0, v0, -0xF20
     daddu a1, zero, zero
-    jal func_001FD810
+    jal hkpCdPointCollector_Construct2
     sw v0, 0xF0(sp)
     lui v0, 0x86
     addiu a0, sp, 0x130
     addiu v0, v0, -0xF20
     daddu a1, zero, zero
-    jal func_001FD810
+    jal hkpCdPointCollector_Construct2
     sw v0, 0x130(sp)
     b L001FE1B4
     addiu v0, zero, 0x1
@@ -239,13 +239,13 @@ L001FE184:
     addiu a0, sp, 0xF0
     addiu v0, v0, -0xF20
     daddu a1, zero, zero
-    jal func_001FD810
+    jal hkpCdPointCollector_Construct2
     sw v0, 0xF0(sp)
     lui v0, 0x86
     addiu a0, sp, 0x130
     addiu v0, v0, -0xF20
     daddu a1, zero, zero
-    jal func_001FD810
+    jal hkpCdPointCollector_Construct2
     sw v0, 0x130(sp)
     daddu v0, zero, zero
 L001FE1B4:

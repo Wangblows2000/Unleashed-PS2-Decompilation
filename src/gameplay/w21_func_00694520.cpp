@@ -129,7 +129,7 @@ extern "C" void func_00188860(void* e, f32* p);
 extern "C" void Vec3_Normalize(C_0084A2C0& v);
 extern "C" void func_001859B0(void* e, const C_0084A2C0& v);
 extern "C" UnkSharedPtr func_00163F10(void* p, const CO_000DCC90_000D2760& a, f32 f);
-extern "C" void func_00694520(W21S* self) {
+extern "C" void CPlayerSpeedStateReactionAttack_vfunc05(W21S* self) {
     W21E* e = func_00164070();
     if (func_00182E50(e)) {
         func_00163F10(self, CO_000DCC90_000D2760(D_008728DC), 0.0f);
@@ -141,3 +141,4 @@ extern "C" void func_00694520(W21S* self) {
         if (fabsf(v.y) < D_0087028C) func_001859B0(e, v);
     }
 }
+/* CPlayerSpeedStateReactionAttack_vfunc05 was func_00694520 (address 0x00694520); evidence: analysis/naming/names.csv */

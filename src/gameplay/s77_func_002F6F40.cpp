@@ -7,7 +7,7 @@ extern "C" u8 D_0084A2C0[];
 class V0 { public: virtual ~V0(); };
 class R { public: virtual ~R(); unsigned short f4; short cnt; };
 struct T { char pad[0x28]; R* r; V0* v; };
-extern "C" void* func_002F6F40(T* t, short fl) {
+extern "C" void* CVector_Destruct56(T* t, short fl) {
     if (t) {
         if (t->v) {
             func_001ECFC0(D_00872F48, t->v);
@@ -27,3 +27,4 @@ extern "C" void* func_002F6F40(T* t, short fl) {
     }
     return t;
 }
+/* CVector_Destruct56 was func_002F6F40 (address 0x002F6F40); evidence: analysis/naming/names.csv */

@@ -10,13 +10,13 @@
   "words_total": 49,
   "reasons": [],
   "symbols": {
+    "CTextureSwap_Construct": "0x00509170",
+    "CTextureSwap_Destruct": "0x005091C0",
     "D_00815CA0": "0x00815CA0",
     "D_00872C60": "0x00872C60",
     "D_00873C08": "0x00873C08",
     "D_00877240": "0x00877240",
     "D_008982E0": "0x008982E0",
-    "func_00509170": "0x00509170",
-    "func_005091C0": "0x005091C0",
     "func_005096A0": "0x005096A0",
     "func_00539F80": "0x00539F80"
   },
@@ -54,7 +54,7 @@
     {
       "offset": "0x60",
       "type": "R_MIPS_26",
-      "symbol": "func_00509170"
+      "symbol": "CTextureSwap_Construct"
     },
     {
       "offset": "0x68",
@@ -69,12 +69,12 @@
     {
       "offset": "0x6c",
       "type": "R_MIPS_HI16",
-      "symbol": "func_005091C0"
+      "symbol": "CTextureSwap_Destruct"
     },
     {
       "offset": "0x78",
       "type": "R_MIPS_LO16",
-      "symbol": "func_005091C0"
+      "symbol": "CTextureSwap_Destruct"
     },
     {
       "offset": "0x70",
@@ -229,13 +229,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "68f41f625ba2b94ec2b6889a4b945bed2b119122d8e35006a734f5f2f73a7fc1",
     "source": "src/gameplay/t66_func_004A39F0.cpp",
-    "source_sha256": "b9552dd6682feffcf65b83ef13a3406c5ea0ac479c60674149ea5273a1463e2e",
+    "source_sha256": "ff09c039812b388d167331c25dfa90654a34811e6daf0f6d7651b65dfcf9a3ee",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "ab0b377e28a2d47db8eeba8ce529ba0a80a4cfece39fc62b9cbb3c5a438f813b",
+    "object_sha256": "122c3e4e58aec9ad510ab9a3b5c13a1e3a882bcf1bea0356b7ee218f1774910c",
     "compiled_function_sha256": "3feb9d32620354ef6755eb47c9f15998314f141a57e125375aea52555da233a6"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

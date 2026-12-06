@@ -40,14 +40,14 @@ void func_008D2EE0(void* p, s32 a);
 void func_00539630(void* p, void* f);
 void func_008D06C0(void* p);
 void func_008D7790(void* p);
-void func_000D2850(void* p, s32 a);
+void DisplayerBase_Destruct(void* p, s32 a);
 void func_0041BB40(void* p, s32 a);
 void func_00405C70(void* p, s32 a);
 void func_00388DD0(void* p, s32 a);
 void func_005396D0(void* p, void* dtor, s32 size, s32 n);
-void func_002F6F40(void* p, s32 a);
+void CVector_Destruct56(void* p, s32 a);
 void func_0029BB80(void* p, s32 a);
-void func_004174B0(void* p, s32 a);
+void EnemyOpt_Destruct(void* p, s32 a);
 void func_000D6BF0(void* p);
 }
 static inline void RelRef(UnkRef_008D02A0*& r) {
@@ -86,7 +86,7 @@ extern "C" u8* func_008D02A0(u8* self, s16 flag) {
                 self[0x990] = 0;
             }
         }
-        func_000D2850(self + 0x1110, -1);
+        DisplayerBase_Destruct(self + 0x1110, -1);
         if (self + 0x1094) {
             if (self + 0x1098) {
                 Cnt* c = *(Cnt**)(self + 0x1098);
@@ -102,7 +102,7 @@ extern "C" u8* func_008D02A0(u8* self, s16 flag) {
         if (self + 0x1020) {
             if (self + 0x1040) *(void**)(self + 0x104C) = D_00866548;
         }
-        func_005396D0(self + 0xDE0, (void*)func_002F6F40, 0x90, 4);
+        func_005396D0(self + 0xDE0, (void*)CVector_Destruct56, 0x90, 4);
         func_0029BB80(self + 0xD50, -1);
         if (self + 0xD40) *(void**)(self + 0xD4C) = D_00866548;
         if (self + 0xD30) *(void**)(self + 0xD3C) = D_00866548;
@@ -124,7 +124,7 @@ extern "C" u8* func_008D02A0(u8* self, s16 flag) {
                 if (self + 0xAF0) *(void**)(self + 0xAFC) = D_00866548;
             }
         }
-        func_004174B0(self, 0);
+        EnemyOpt_Destruct(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;

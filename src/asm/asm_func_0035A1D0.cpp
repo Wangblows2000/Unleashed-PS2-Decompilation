@@ -7,8 +7,8 @@ extern "C" void func_00119B60(void);
 extern "C" void func_00119B70(void);
 extern "C" void sq_newslot(void);
 extern "C" void sq_pushobject(void);
-extern "C" void func_001F46C0(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Construct(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void CreateFunction(void);
 extern "C" void func_0035AC90(void);
@@ -24,7 +24,7 @@ extern "C" asm void func_0035A1D0(void) {
     lw v1, -0x5000(gp)
     addiu s0, sp, 0x20
     sw v0, 0x24(sp)
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     sw v1, 0x20(sp)
     lw a1, 0x20(sp)
     addiu a0, sp, 0xB0
@@ -36,7 +36,7 @@ extern "C" asm void func_0035A1D0(void) {
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0xB0
     addiu a0, sp, 0xB0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lw v1, 0x2C(sp)
     lw v0, 0x30(sp)
@@ -459,7 +459,7 @@ extern "C" asm void func_0035A1D0(void) {
     jal CreateFunction
     addiu a3, a3, -0x6370
     addiu a0, sp, 0xA0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lw a0, -0x5000(gp)
     jal func_00119B60
@@ -499,7 +499,7 @@ extern "C" asm void func_0035A1D0(void) {
     jal func_00119B70
     daddu a0, s0, zero
     addiu a0, sp, 0x28
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x10(sp)
     lq s0, 0x0(sp)

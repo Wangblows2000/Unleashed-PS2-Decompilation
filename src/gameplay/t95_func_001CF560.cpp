@@ -4,10 +4,10 @@ extern "C" void HeapStack_Pop();
 extern "C" void* func_000D6BD0(unsigned int);
 extern "C" void func_000D15C0(void*);
 extern "C" void func_000E9D30(void*, void*, void*);
-extern "C" void func_000EBD10(void*, void*);
+extern "C" void CVector_Construct(void*, void*);
 extern "C" void func_000F98C0(void*, void*);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
-struct MA { char b[0x10]; MA(void* s) { func_000EBD10(this, s); } };
+struct MA { char b[0x10]; MA(void* s) { CVector_Construct(this, s); } };
 struct MB { char b[0x10]; MB(void* s) { func_000F98C0(this, s); } };
 class CC_001CF7C0 { public: char pad[0xC]; virtual ~CC_001CF7C0(); CC_001CF7C0(); };
 class C_0084EC38 : public CC_001CF7C0 {

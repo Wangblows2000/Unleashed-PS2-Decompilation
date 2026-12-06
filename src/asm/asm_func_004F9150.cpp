@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_0067ECC8(void);
 #pragma schedule off
-extern "C" asm void func_004F9150(void) {
+extern "C" asm void CMemoryCard_Construct(void) {
     addiu sp, sp, -0x20
     lui v0, 0x86
     sd ra, 0x10(sp)
@@ -54,4 +54,4 @@ extern "C" asm void func_004F9150(void) {
     addiu sp, sp, 0x20
 }
 #pragma schedule on
-
+/* CMemoryCard_Construct was func_004F9150 (address 0x004F9150); evidence: analysis/naming/names.csv */

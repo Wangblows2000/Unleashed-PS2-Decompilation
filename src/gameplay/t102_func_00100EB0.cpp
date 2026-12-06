@@ -30,7 +30,7 @@ extern "C" CD_000D2760 func_000DCC90(const char* s);
 extern "C" void func_000DCD50(CD_000D2760* s, u32 pos, u32 n, const char* r);
 extern "C" int func_000DCDC0(CD_000D2760* s, const char* f, int pos);
 extern "C" void func_00108520(void* p, T102Desc* d);
-extern "C" void func_00100EB0(T102S* self, const char* name) {
+extern "C" void NeParticle_Texture_vfunc01(T102S* self, const char* name) {
     BasicString_AssignCStr();
     u32 n = func_0051ED40(1);
     self->buf = func_00108500(n);
@@ -52,3 +52,4 @@ extern "C" void func_00100EB0(T102S* self, const char* name) {
     self->v10 = 1;
     self->v14 = 1;
 }
+/* NeParticle_Texture_vfunc01 was func_00100EB0 (address 0x00100EB0); evidence: analysis/naming/names.csv */

@@ -13,11 +13,11 @@ extern "C" void* D_00872F58;
 extern "C" f32 D_0087084C;
 extern "C" f32 D_008711E0;
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0(void*);
+extern "C" void TMainTask_Destruct(void*);
 extern "C" void* func_000E5540(void*, s32);
-extern "C" void func_00108940(void*, void*, void*);
-extern "C" void func_003D7AB0(void*);
-extern "C" void func_000DA100(void*);
+extern "C" void Gimmick_Construct2(void*, void*, void*);
+extern "C" void NNModel_Construct(void*);
+extern "C" void NNTexList_Construct(void*);
 extern "C" void* func_000D6BD0(u32);
 extern "C" void TObject_Construct(void*, void*);
 extern "C" void* func_00552A30(void*, u32, s32);
@@ -40,7 +40,7 @@ inline void* instB() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_008910E0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_008910E0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -49,7 +49,7 @@ inline void* instB() {
 }
 struct P { s32 w[12]; };
 struct V4 { f32 x, y, z, w; V4(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {} };
-extern "C" void* func_0059A750(void*, const V4&, const V4&, f32, f32);
+extern "C" void* hkpCylinderShape_Construct(void*, const V4&, const V4&, f32, f32);
 struct S {
     char pad0[0x1C];
     void* vt1C;
@@ -78,20 +78,20 @@ inline void mk() {
             if (q) {
                 V4 b(0.0f, 0.0f, 1.0f, 0.0f);
                 V4 a(0.0f, 0.0f, 0.0f, 0.0f);
-                q = func_0059A750(q, a, b, D_0087084C, D_008711E0);
+                q = hkpCylinderShape_Construct(q, a, b, D_0087084C, D_008711E0);
             }
             x->m20 = q;
         }
         D_008734C8 = x;
     }
 }
-extern "C" S* func_003C3CB0(S* self, P* p) {
-    func_00108940(self, p, func_000E5540(instB(), 8));
+extern "C" S* GimEvilHandle_Construct(S* self, P* p) {
+    Gimmick_Construct2(self, p, func_000E5540(instB(), 8));
     self->vt1C = D_008569B0;
     self->vt48 = D_008569E0;
     self->m170 = *p;
-    func_003D7AB0(self->m1A0);
-    func_000DA100(self->m1C0);
+    NNModel_Construct(self->m1A0);
+    NNTexList_Construct(self->m1C0);
     D_008734CC++;
     mk();
     func_003C4010(self);
@@ -100,3 +100,4 @@ extern "C" S* func_003C3CB0(S* self, P* p) {
     ((C_008569B0*)self)->v19(2, 2000);
     return self;
 }
+/* GimEvilHandle_Construct was func_003C3CB0 (address 0x003C3CB0); evidence: analysis/naming/names.csv */

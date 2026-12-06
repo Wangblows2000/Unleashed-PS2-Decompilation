@@ -6,7 +6,7 @@ extern "C" void func_002F3940(void* p);
 extern "C" u8 D_00853C70[];
 extern "C" u8 D_0084A2C0[];
 struct T { int w[0x200]; };
-extern "C" void* func_002F1910(T* t) {
+extern "C" void* CNutsBattle_Construct(T* t) {
     func_002A34D0(t);
     char* s = (char*)t + 0x1B0;
     *(void**)((char*)t + 8) = D_00853C70;
@@ -33,3 +33,4 @@ extern "C" void* func_002F1910(T* t) {
     } while (i < 0x2B);
     return t;
 }
+/* CNutsBattle_Construct was func_002F1910 (address 0x002F1910); evidence: analysis/naming/names.csv */

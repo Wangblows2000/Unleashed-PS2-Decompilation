@@ -7,11 +7,11 @@
 // SYMBOL: func_003F87F0
 #include "common.h"
 extern "C" void* func_000D6BD0(void*);
-extern "C" void* func_003F7F80(void*, void*);
+extern "C" void* CVector_Construct75(void*, void*);
 extern "C" void func_003F87F0(void* p0) {
     void* r1 = func_000D6BD0((void*)528);
     if (r1) {
-        void* r2 = func_003F7F80(r1, p0);
+        void* r2 = CVector_Construct75(r1, p0);
     }
     return;
 }

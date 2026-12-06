@@ -3,7 +3,7 @@
 extern "C" void func_000D2760(void);
 extern "C" void func_00217920(void);
 extern "C" void func_00219E90(void);
-extern "C" void func_003171F0(void);
+extern "C" void CVectorSq_Destruct(void);
 extern "C" void func_00317400(void);
 extern "C" void func_00317410(void);
 extern "C" void func_00341F00(void);
@@ -118,7 +118,7 @@ L004A465C:
     jal func_00343CA0
     mov.s $f13, $f0
     addiu a0, sp, 0x58
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x20(sp)
     lwc1 $f20, 0x0(sp)

@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x003891D0 (44 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_003891D0
+// SYMBOL: CLCubeMovable_vfunc02
 #include "common.h"
 extern "C" void* func_001105A0(void*, void*);
 extern void* D_00872D94;
-extern "C" void func_003891D0(void* p0) {
+extern "C" void CLCubeMovable_vfunc02(void* p0) {
     void* t1 = D_00872D94;
     if (t1) {
         void* r1 = func_001105A0(t1, (void*)((u8*)p0 + 260));

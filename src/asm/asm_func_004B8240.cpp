@@ -15,7 +15,7 @@ extern "C" void func_00218D20(void);
 extern "C" void func_002194A0(void);
 extern "C" void func_00222FE0(void);
 extern "C" void LoadNcpFilesFromArchive(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002C2510(void);
 extern "C" void func_002C4060(void);
 extern "C" void func_0033F5D0(void);
@@ -89,7 +89,7 @@ extern "C" asm void func_004B8240(void) {
     addiu a0, sp, 0x58
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x58(sp)
     lh a3, 0x678(s1)
     lui a1, 0x80

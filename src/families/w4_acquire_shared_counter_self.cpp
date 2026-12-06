@@ -8,7 +8,7 @@
 // at this+128 is clear, set it and increment the small-data counter D_00872ED0. Finally forward
 // (this, arg, &D_00880210) to func_00161B80. Variant of w3_acquire_flag_counter that forwards this itself.
 // Real names unknown.
-// SYMBOL: func_001B68B0
+// SYMBOL: CSonicStateJumpBall_vfunc01
 #include "common.h"
 extern "C" void func_000FAF80(void* obj);
 extern "C" void func_001B69A0(void* self, void* obj);
@@ -16,7 +16,7 @@ extern "C" void func_00161B80(void* self, void* arg, void* obj);
 extern s32 D_00872ED0;
 extern u8 D_00872ECC;
 extern u8 D_00880210[];
-extern "C" void func_001B68B0(u8* self, void* arg) {
+extern "C" void CSonicStateJumpBall_vfunc01(u8* self, void* arg) {
     if (!D_00872ECC) {
         func_000FAF80(D_00880210);
         func_001B69A0(self, D_00880210);
@@ -38,7 +38,7 @@ extern "C" void func_001B68B0(u8* self, void* arg) {
 // at this+104 is clear, set it and increment the small-data counter D_00872EDC. Finally forward
 // (this, arg, &D_00880230) to func_00161B80. Variant of w3_acquire_flag_counter that forwards this itself.
 // Real names unknown.
-// SYMBOL: func_001B6F00
+// SYMBOL: CSonicStateJumpSelector_vfunc01
 #include "common.h"
 extern "C" void func_000FAF80(void* obj);
 extern "C" void func_001B6FF0(void* self, void* obj);
@@ -46,7 +46,7 @@ extern "C" void func_00161B80(void* self, void* arg, void* obj);
 extern s32 D_00872EDC;
 extern u8 D_00872ED8;
 extern u8 D_00880230[];
-extern "C" void func_001B6F00(u8* self, void* arg) {
+extern "C" void CSonicStateJumpSelector_vfunc01(u8* self, void* arg) {
     if (!D_00872ED8) {
         func_000FAF80(D_00880230);
         func_001B6FF0(self, D_00880230);
@@ -68,7 +68,7 @@ extern "C" void func_001B6F00(u8* self, void* arg) {
 // at this+104 is clear, set it and increment the small-data counter D_00872EF0. Finally forward
 // (this, arg, &D_00880250) to func_00161B80. Variant of w3_acquire_flag_counter that forwards this itself.
 // Real names unknown.
-// SYMBOL: func_001BB130
+// SYMBOL: CSonicStateHomingAttack_vfunc01
 #include "common.h"
 extern "C" void func_000FAF80(void* obj);
 extern "C" void func_001BB220(void* self, void* obj);
@@ -76,7 +76,7 @@ extern "C" void func_00161B80(void* self, void* arg, void* obj);
 extern s32 D_00872EF0;
 extern u8 D_00872EEC;
 extern u8 D_00880250[];
-extern "C" void func_001BB130(u8* self, void* arg) {
+extern "C" void CSonicStateHomingAttack_vfunc01(u8* self, void* arg) {
     if (!D_00872EEC) {
         func_000FAF80(D_00880250);
         func_001BB220(self, D_00880250);
@@ -98,7 +98,7 @@ extern "C" void func_001BB130(u8* self, void* arg) {
 // at this+92 is clear, set it and increment the small-data counter D_0087323C. Finally forward
 // (this, arg, &D_008855C0) to func_00161B80. Variant of w3_acquire_flag_counter that forwards this itself.
 // Real names unknown.
-// SYMBOL: func_002B0B60
+// SYMBOL: CPlayer2DNormalCameraNew_vfunc01
 #include "common.h"
 extern "C" void func_000FAF80(void* obj);
 extern "C" void func_002B0C50(void* self, void* obj);
@@ -106,7 +106,7 @@ extern "C" void func_00161B80(void* self, void* arg, void* obj);
 extern s32 D_0087323C;
 extern u8 D_00873238;
 extern u8 D_008855C0[];
-extern "C" void func_002B0B60(u8* self, void* arg) {
+extern "C" void CPlayer2DNormalCameraNew_vfunc01(u8* self, void* arg) {
     if (!D_00873238) {
         func_000FAF80(D_008855C0);
         func_002B0C50(self, D_008855C0);
@@ -128,7 +128,7 @@ extern "C" void func_002B0B60(u8* self, void* arg) {
 // at this+92 is clear, set it and increment the small-data counter D_00873258. Finally forward
 // (this, arg, &D_008855F0) to func_00161B80. Variant of w3_acquire_flag_counter that forwards this itself.
 // Real names unknown.
-// SYMBOL: func_002B2B90
+// SYMBOL: CPlayer3DNormalCamera3_vfunc01
 #include "common.h"
 extern "C" void func_000FAF80(void* obj);
 extern "C" void func_002B2C80(void* self, void* obj);
@@ -136,7 +136,7 @@ extern "C" void func_00161B80(void* self, void* arg, void* obj);
 extern s32 D_00873258;
 extern u8 D_00873254;
 extern u8 D_008855F0[];
-extern "C" void func_002B2B90(u8* self, void* arg) {
+extern "C" void CPlayer3DNormalCamera3_vfunc01(u8* self, void* arg) {
     if (!D_00873254) {
         func_000FAF80(D_008855F0);
         func_002B2C80(self, D_008855F0);
@@ -158,7 +158,7 @@ extern "C" void func_002B2B90(u8* self, void* arg) {
 // at this+92 is clear, set it and increment the small-data counter D_0087328C. Finally forward
 // (this, arg, &D_00885B50) to func_00161B80. Variant of w3_acquire_flag_counter that forwards this itself.
 // Real names unknown.
-// SYMBOL: func_002D6D90
+// SYMBOL: CPlayer3DForwardCamera_vfunc01
 #include "common.h"
 extern "C" void func_000FAF80(void* obj);
 extern "C" void func_002D6E80(void* self, void* obj);
@@ -166,7 +166,7 @@ extern "C" void func_00161B80(void* self, void* arg, void* obj);
 extern s32 D_0087328C;
 extern u8 D_00873288;
 extern u8 D_00885B50[];
-extern "C" void func_002D6D90(u8* self, void* arg) {
+extern "C" void CPlayer3DForwardCamera_vfunc01(u8* self, void* arg) {
     if (!D_00873288) {
         func_000FAF80(D_00885B50);
         func_002D6E80(self, D_00885B50);
@@ -188,7 +188,7 @@ extern "C" void func_002D6D90(u8* self, void* arg) {
 // at this+92 is clear, set it and increment the small-data counter D_0087330C. Finally forward
 // (this, arg, &D_00885EE0) to func_00161B80. Variant of w3_acquire_flag_counter that forwards this itself.
 // Real names unknown.
-// SYMBOL: func_00300470
+// SYMBOL: CSonicPathCamera_vfunc01
 #include "common.h"
 extern "C" void func_000FAF80(void* obj);
 extern "C" void func_00300560(void* self, void* obj);
@@ -196,7 +196,7 @@ extern "C" void func_00161B80(void* self, void* arg, void* obj);
 extern s32 D_0087330C;
 extern u8 D_00873308;
 extern u8 D_00885EE0[];
-extern "C" void func_00300470(u8* self, void* arg) {
+extern "C" void CSonicPathCamera_vfunc01(u8* self, void* arg) {
     if (!D_00873308) {
         func_000FAF80(D_00885EE0);
         func_00300560(self, D_00885EE0);
@@ -218,7 +218,7 @@ extern "C" void func_00300470(u8* self, void* arg) {
 // at this+128 is clear, set it and increment the small-data counter D_00873984. Finally forward
 // (this, arg, &D_008987D0) to func_00161B80. Variant of w3_acquire_flag_counter that forwards this itself.
 // Real names unknown.
-// SYMBOL: func_004D9E60
+// SYMBOL: CSonicStateHomingAttackDG_vfunc01
 #include "common.h"
 extern "C" void func_000FAF80(void* obj);
 extern "C" void func_004D9F50(void* self, void* obj);
@@ -226,7 +226,7 @@ extern "C" void func_00161B80(void* self, void* arg, void* obj);
 extern s32 D_00873984;
 extern u8 D_00873980;
 extern u8 D_008987D0[];
-extern "C" void func_004D9E60(u8* self, void* arg) {
+extern "C" void CSonicStateHomingAttackDG_vfunc01(u8* self, void* arg) {
     if (!D_00873980) {
         func_000FAF80(D_008987D0);
         func_004D9F50(self, D_008987D0);
@@ -248,7 +248,7 @@ extern "C" void func_004D9E60(u8* self, void* arg) {
 // at this+176 is clear, set it and increment the small-data counter D_00873F7C. Finally forward
 // (this, arg, &D_008B4080) to func_00161B80. Variant of w3_acquire_flag_counter that forwards this itself.
 // Real names unknown.
-// SYMBOL: func_00694080
+// SYMBOL: CPlayerSpeedStateReactionAttack_vfunc01
 #include "common.h"
 extern "C" void func_000FAF80(void* obj);
 extern "C" void func_00694170(void* self, void* obj);
@@ -256,7 +256,7 @@ extern "C" void func_00161B80(void* self, void* arg, void* obj);
 extern s32 D_00873F7C;
 extern u8 D_00873F78;
 extern u8 D_008B4080[];
-extern "C" void func_00694080(u8* self, void* arg) {
+extern "C" void CPlayerSpeedStateReactionAttack_vfunc01(u8* self, void* arg) {
     if (!D_00873F78) {
         func_000FAF80(D_008B4080);
         func_00694170(self, D_008B4080);

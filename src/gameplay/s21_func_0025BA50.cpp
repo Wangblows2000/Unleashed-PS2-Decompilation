@@ -11,7 +11,7 @@ extern "C" void func_0025BB80(void* s);
 extern "C" f32 D_008709A8;
 extern "C" s32 D_00872C0C;
 struct S25BA50 { char pad[0x1C]; s32 f1c; };
-extern "C" void func_0025BA50(S25BA50* s) {
+extern "C" void ModeSonicMotionViewer_vfunc03(S25BA50* s) {
     func_001EC8F0(func_000E77B0(), D_008709A8);
     func_0025BAF0(s);
     func_000E5920()->v3(D_008709A8);
@@ -21,3 +21,4 @@ extern "C" void func_0025BA50(S25BA50* s) {
     func_000E65B0(&D_00872C0C)->f24 += 1;
     func_0025BB80(s);
 }
+/* ModeSonicMotionViewer_vfunc03 was func_0025BA50 (address 0x0025BA50); evidence: analysis/naming/names.csv */

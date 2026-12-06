@@ -1,12 +1,12 @@
 #include "common.h"
 extern "C" void func_000D6BF0(void*);
 extern "C" void func_000D6700(void*);
-extern "C" void func_00509170(void*);
+extern "C" void CTextureSwap_Construct(void*);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void* func_005096A0(void*, void*);
 extern "C" void func_005095F0(void*, void*);
 extern "C" void func_00504790(void*);
-extern "C" void func_005091C0();
+extern "C" void CTextureSwap_Destruct();
 extern "C" char D_00877240[];
 extern "C" char D_00891FD0[];
 extern "C" void* D_00873C08;
@@ -32,8 +32,8 @@ CD_00406220::~CD_00406220() {
     if (n20 != *(volatile s32*)&D_00815CA0[0]) {
         if (!D_00873C08) {
             if (!D_00872C60) {
-                func_00509170(D_00877240);
-                func_00539F80(D_00877240, (void*)func_005091C0, D_00891FD0);
+                CTextureSwap_Construct(D_00877240);
+                func_00539F80(D_00877240, (void*)CTextureSwap_Destruct, D_00891FD0);
                 D_00872C60 = 1;
             }
             D_00873C08 = D_00877240;
@@ -48,8 +48,8 @@ CD_00406220::~CD_00406220() {
         if (i < nC) goto body;
         if (!D_00873C08) {
             if (!D_00872C60) {
-                func_00509170(D_00877240);
-                func_00539F80(D_00877240, (void*)func_005091C0, D_00891FD0);
+                CTextureSwap_Construct(D_00877240);
+                func_00539F80(D_00877240, (void*)CTextureSwap_Destruct, D_00891FD0);
                 D_00872C60 = 1;
             }
             D_00873C08 = D_00877240;
@@ -61,3 +61,4 @@ CD_00406220::~CD_00406220() {
     if (p8) { func_000D6700(p8); p8 = 0; }
     p4 = 0;
 }
+/* CVector_Destruct83 was func_00406220 (address 0x00406220); evidence: analysis/naming/names.csv */

@@ -13,7 +13,7 @@ extern "C" O* func_001090D0(void*, int);
 extern "C" void func_002152F0(void*, void*);
 extern "C" C_0084A2C0 func_003F12F0(int);
 extern "C" char* func_00552A30(void*, int, int);
-extern "C" char* func_00594890(char*, VC, f32);
+extern "C" char* hkpBoxShape_Construct(char*, VC, f32);
 extern "C" void func_001091E0(void*, char*);
 extern "C" O* func_00109540(void*, int);
 extern "C" int func_001FE690(void*);
@@ -35,7 +35,7 @@ extern "C" void func_003F19F0(char* t) {
     *(s16*)(p + 4) = 0x30;
     if (p) {
         VC c; c.x = v.x; c.y = v.y; c.z = v.z; c.w = 0;
-        p = func_00594890(p, c, D_008711E0);
+        p = hkpBoxShape_Construct(p, c, D_008711E0);
     }
     *(char**)(t + 0x240) = p;
     func_001091E0(t, p);

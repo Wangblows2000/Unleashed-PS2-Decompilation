@@ -1,11 +1,11 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
-extern "C" void func_000D2850(void);
+extern "C" void DisplayerBase_Destruct(void);
 extern "C" void func_000D6BF0(void);
-extern "C" void func_000DA130(void);
+extern "C" void NNTexList_Destruct(void);
 extern "C" void func_000DA210(void);
 extern "C" void func_000FD0C0(void);
-extern "C" void func_00216D00(void);
+extern "C" void CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(void);
 extern "C" void func_002C2510(void);
 extern "C" void func_002C5000(void);
 extern "C" void func_0031B510(void);
@@ -14,7 +14,7 @@ extern "C" void func_00514A70(void);
 extern "C" void func_005396D0(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_003A7730(void) {
+extern "C" asm void CVector_Destruct76(void) {
     addiu sp, sp, -0x40
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -224,10 +224,10 @@ L003A79F4:
 L003A7A18:
     addiu a0, s2, 0xD58
 L003A7A1C:
-    jal func_000DA130
+    jal NNTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xD40
-    jal func_000DA130
+    jal NNTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xBF4
     jal func_0031B510
@@ -238,39 +238,39 @@ L003A7A1C:
     addiu a0, s2, 0xBC0
     beql a0, zero, L003A7A60
     addiu v0, s2, 0xB24
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu v0, s2, 0xB24
 L003A7A60:
     beql v0, zero, L003A7A9C
     addiu v0, s2, 0xA80
     addiu a0, s2, 0xB6C
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xB54
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xB3C
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xB24
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu v0, s2, 0xA80
 L003A7A9C:
     beql v0, zero, L003A7AD8
     addiu v0, s2, 0xA60
     addiu a0, s2, 0xAC8
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xAB0
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xA98
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xA80
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu v0, s2, 0xA60
 L003A7AD8:
@@ -282,31 +282,31 @@ L003A7AD8:
 L003A7AEC:
     addiu a0, s2, 0x8AC
 L003A7AF0:
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x880
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x854
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x83C
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x824
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x80C
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x7F4
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x7DC
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x7C4
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x798
     jal func_000FD0C0
@@ -318,7 +318,7 @@ L003A7AF0:
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x724
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x6F8
     jal func_000FD0C0
@@ -327,25 +327,25 @@ L003A7AF0:
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x6B0
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x684
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x66C
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x640
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x628
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x5FC
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x5E4
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x5B8
     jal func_000FD0C0
@@ -354,7 +354,7 @@ L003A7AF0:
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x570
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x544
     jal func_000FD0C0
@@ -363,37 +363,37 @@ L003A7AF0:
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x4FC
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x4D0
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x4B8
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x48C
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x474
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x448
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x430
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x404
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x3EC
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x3C0
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x3A8
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x37C
     jal func_000FD0C0
@@ -417,7 +417,7 @@ L003A7CF8:
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x2C0
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x294
     jal func_000FD0C0
@@ -426,19 +426,19 @@ L003A7CF8:
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x24C
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x220
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x208
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x1DC
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x1C4
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x198
     jal func_000FD0C0
@@ -535,4 +535,4 @@ L003A7E98:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* CVector_Destruct76 was func_003A7730 (address 0x003A7730); evidence: analysis/naming/names.csv */

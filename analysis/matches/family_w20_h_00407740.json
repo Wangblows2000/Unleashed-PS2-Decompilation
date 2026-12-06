@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_h_00407740.cpp",
  "template_sha256": "5d0ab7d7005ec5ecc51f960c75ee750f685931b41789196f40002da459f0b2e5",
  "generated_source": "src/families/w20_h_00407740.cpp",
- "generated_source_sha256": "ca64a75d69cb0f2f5c08eefa49213cb04f4f8402c4881523b301acc92c7d9f65",
+ "generated_source_sha256": "9df1343d64976fc756b60289c947b8168a4e5542fae58155f776094cdbb92f30",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x00407740",
    "size": 64,
-   "symbol": "func_00407740",
+   "symbol": "TNPCModel_vfunc02",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -31,5 +31,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

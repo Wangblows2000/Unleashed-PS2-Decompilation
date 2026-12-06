@@ -9,7 +9,7 @@ extern "C" void func_000D02D0(void* a);
 extern "C" void func_00539F80(void* a, void* b, void* c);
 extern "C" void func_000D0320(void* a, int b, int c);
 extern "C" int func_0033D3D0(void* a);
-extern "C" int func_0033F010(char* self) {
+extern "C" int MAdventure_vfunc01(char* self) {
     if (func_003207A0(self)) {
         if (!D_00872C08) {
             if (!D_00872C04) {
@@ -26,3 +26,4 @@ extern "C" int func_0033F010(char* self) {
     }
     return func_0033D3D0(*(void**)(self + 0x38));
 }
+/* MAdventure_vfunc01 was func_0033F010 (address 0x0033F010); evidence: analysis/naming/names.csv */

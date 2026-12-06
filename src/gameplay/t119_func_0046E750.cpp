@@ -19,7 +19,7 @@ void func_002178B0(void* p, char* s);
 void func_00217920(void* p, char* s);
 s32 func_00217440(void* p, char* s, char* n);
 void func_002194A0(void* d, void* s, void* a, void* b, int n);
-void func_00286430(void* p, int f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 }
 static inline MgrT* Mgr() {
     if (!D_00872C08) {
@@ -51,14 +51,14 @@ extern "C" void func_0046E750(char* self) {
     if (func_00217A50(self + 0x430, buf)) {
         if (!b) func_002178B0(self + 0x430, D_007FCD70);
         else func_002178B0(self + 0x430, D_007FCD50);
-        { C_00850390 o(self + 0x430, buf, D_007FCD88); func_00286430(&o, 0); }
+        { C_00850390 o(self + 0x430, buf, D_007FCD88); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
         func_00217920(self + 0x430, buf);
     }
     char* arr[5] = { D_007FCBC0, D_007FCD80, D_007FCF40, D_007FCE40, 0 };
     if (D_0087239C) {
-        if (func_00217440(self + 0x430, buf, 0)) { C_00850390 o(self + 0x430, buf, D_007FCD88); func_00286430(&o, 0); }
+        if (func_00217440(self + 0x430, buf, 0)) { C_00850390 o(self + 0x430, buf, D_007FCD88); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
     }
     for (int i = 0; arr[i] != 0; i++) {
-        if (func_00217440(self + 0x430, buf, arr[i])) { C_00850390 o(self + 0x430, buf, D_007FCD88); func_00286430(&o, 0); }
+        if (func_00217440(self + 0x430, buf, arr[i])) { C_00850390 o(self + 0x430, buf, D_007FCD88); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
     }
 }

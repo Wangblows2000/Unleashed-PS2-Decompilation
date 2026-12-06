@@ -5,7 +5,7 @@ extern "C" void func_000D6C10(void);
 extern "C" void func_00119B70(void);
 extern "C" void sq_pushobject(void);
 extern "C" void func_001F44C0(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5230(void);
@@ -49,10 +49,10 @@ extern "C" asm void func_009170A0(void) {
     daddu s0, v0, zero
     addiu a0, sp, 0x70
     addiu a1, zero, -0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sw s0, 0xC(s4)
     addiu a0, sp, 0x80
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lui a2, 0x94
     daddu a0, s4, zero
@@ -85,7 +85,7 @@ L00917194:
     addiu a0, sp, 0x60
     sw v0, 0x14(s4)
     addiu a0, sp, 0x60
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lw v1, 0x14(s4)
     sll v0, v1, 1

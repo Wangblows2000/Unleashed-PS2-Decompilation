@@ -10,12 +10,12 @@ extern s8 D_00872D50;
 extern u8 D_0087C7C0[];
 extern u8 D_00890C60[];
 extern "C" void TObject_Construct(void*, void*);
-extern "C" void func_0010BA30(void*);
+extern "C" void CMessageActor_Construct(void*);
 extern "C" void func_001F94C0(void*);
 extern "C" void func_002DAB00(char*, void*);
 extern "C" void func_000E5580(void*, s32);
-extern "C" void func_00109CD0(void*);
-extern "C" void func_00109D60(void*, s32);
+extern "C" void CMessageManager_Construct(void*);
+extern "C" void CMessageManager_Destruct(void*, s32);
 extern "C" void func_00109F00(void*, s32, void*);
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 struct O_00379180 {
@@ -26,17 +26,17 @@ struct O_00379180 {
 static inline void* Mgr() {
     if (!D_00872D88) {
         if (!D_00872D50) {
-            func_00109CD0(D_0087C7C0);
-            __register_global_object(D_0087C7C0, (void*)func_00109D60, D_00890C60);
+            CMessageManager_Construct(D_0087C7C0);
+            __register_global_object(D_0087C7C0, (void*)CMessageManager_Destruct, D_00890C60);
             D_00872D50 = 1;
         }
         D_00872D88 = D_0087C7C0;
     }
     return D_00872D88;
 }
-extern "C" O_00379180* func_00379180(O_00379180* s, s32 a, void* b) {
+extern "C" O_00379180* CVector_Construct63(O_00379180* s, s32 a, void* b) {
     TObject_Construct(s, b);
-    func_0010BA30(s->m20);
+    CMessageActor_Construct(s->m20);
     s->vt1C = D_00855170;
     s->vt48 = D_008551A0;
     s->b4C = 0;
@@ -63,3 +63,4 @@ extern "C" O_00379180* func_00379180(O_00379180* s, s32 a, void* b) {
     s->uA8 = 0;
     return s;
 }
+/* CVector_Construct63 was func_00379180 (address 0x00379180); evidence: analysis/naming/names.csv */

@@ -1,4 +1,4 @@
-// func_004A4AA0 (SLUS_218.46, 108 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// MCredit_vfunc02 (SLUS_218.46, 108 bytes): straight-line function reconstructed from the original instruction sequence by a small
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
@@ -13,7 +13,7 @@ extern "C" s32 func_000E59B0();
 extern "C" void func_000D3100(s32);
 extern "C" void func_000D9040(void*);
 extern "C" s32 func_000E5B40(void*);
-extern "C" s32 func_004A4AA0(u8* p0) {
+extern "C" s32 MCredit_vfunc02(u8* p0) {
     s32 r0 = func_004A4A10(p0);
     func_0023BC40(r0);
     func_004A4B70(p0);
@@ -27,3 +27,4 @@ extern "C" s32 func_004A4AA0(u8* p0) {
     s32 r9 = func_000E5B40(p0);
     return r9;
 }
+/* MCredit_vfunc02 was func_004A4AA0 (address 0x004A4AA0); evidence: analysis/naming/names.csv */

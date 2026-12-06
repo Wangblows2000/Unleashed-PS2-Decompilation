@@ -3,7 +3,7 @@ extern "C" void* D_00872F48;
 extern "C" char* D_00872CE8;
 extern "C" int func_003F09E0(void*);
 extern "C" void* func_000D6BD0(unsigned int);
-extern "C" char* func_0044EDD0(void*, void*);
+extern "C" char* TItemGet_Construct(void*, void*);
 extern "C" int func_000FDA10(int, int);
 extern "C" void func_004506B0(char*, int);
 extern "C" void func_00450720(char*, int);
@@ -23,7 +23,7 @@ extern "C" void func_003F07A0(char* t) {
     int s2 = func_003F09E0(t);
     int tab[11] = {2, 3, 4, 5, 6, 7, 5, 5, 5, 5, 5};
     char* p = (char*)func_000D6BD0(0x114);
-    if (p) p = func_0044EDD0(p, t);
+    if (p) p = TItemGet_Construct(p, t);
     *(char**)(t + 0x174) = p;
     p[0x110] = 1;
     func_004506B0(*(char**)(t + 0x174), func_000FDA10(s2, 0));

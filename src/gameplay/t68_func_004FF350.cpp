@@ -9,7 +9,7 @@ extern "C" void func_0051F3C0(f32 r, f32 g, f32 b);
 extern "C" void func_005202F0();
 extern "C" s32 D_0089C8F0[];
 extern "C" s32 D_0089C920[];
-extern "C" s32 func_004FF350() {
+extern "C" s32 PS2Skeleton_vfunc04() {
     V3 dir = { 0.0f, -1.0f, 0.0f };
     V4 col = { 1.0f, 1.0f, 1.0f, 1.0f };
     Light l;
@@ -22,3 +22,4 @@ extern "C" s32 func_004FF350() {
     D_0089C920[0] = 1;
     return 1;
 }
+/* PS2Skeleton_vfunc04 was func_004FF350 (address 0x004FF350); evidence: analysis/naming/names.csv */

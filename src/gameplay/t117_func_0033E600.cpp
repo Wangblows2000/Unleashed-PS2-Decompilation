@@ -19,7 +19,7 @@ extern "C" void func_000D91A0(void*, s32);
 extern "C" void func_001ECED0(void*);
 extern "C" void func_002A6A30();
 extern "C" void func_001FF550();
-extern "C" void func_0010BA90(void*, s32);
+extern "C" void CMessageActor_Destruct(void*, s32);
 extern "C" void func_003204A0(void*, s32);
 extern "C" void func_000D6BF0(void*);
 inline M* inst() {
@@ -40,7 +40,7 @@ struct S {
     void* vt34;
     s32 m38;
 };
-extern "C" S* func_0033E600(S* self, s16 flag) {
+extern "C" S* MAdventure_Destruct(S* self, s16 flag) {
     if (self) {
         self->vt = D_00854870;
         self->vt34 = D_008548C0;
@@ -52,9 +52,10 @@ extern "C" S* func_0033E600(S* self, s16 flag) {
         func_001ECED0(D_00872F48);
         func_002A6A30();
         func_001FF550();
-        func_0010BA90(self->mC, 0);
+        CMessageActor_Destruct(self->mC, 0);
         func_003204A0(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;
 }
+/* MAdventure_Destruct was func_0033E600 (address 0x0033E600); evidence: analysis/naming/names.csv */

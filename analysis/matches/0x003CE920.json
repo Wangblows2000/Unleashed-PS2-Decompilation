@@ -2,7 +2,7 @@
   "function": "0x003CE920",
   "module": "SLUS_218.46",
   "size": 104,
-  "symbol": "func_003CE920",
+  "symbol": "CPlayerSpeedStatePluginInvincible_vfunc00",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -85,13 +85,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b8ca281a206ee3a91b825082823128563406486f05401302fdd68d91ea63f3e2",
     "source": "src/unsorted/w15_func_003CE920.cpp",
-    "source_sha256": "c73a1283e1a544653eb98eca2e8692b2cc4fe8f5bdf3f60473fdff19d9077436",
+    "source_sha256": "ba3fe2e3a48bf3ba75580ca571d41ae8f4d7456f32d8d822775b8ffffa5ab126",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b85c4498f3680106ea1d1f22d31f1c1592af0f1e60996f09f7bca8b7d5b2c89b",
+    "object_sha256": "d881b5eb3d83b09036f76e1505cf560ae42da7182cac14aadc0d2c36013c99a5",
     "compiled_function_sha256": "89ebb829ad88723d1364bafa5715451fcf606f8aa4928d8b3644d112fbcdc5bd"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

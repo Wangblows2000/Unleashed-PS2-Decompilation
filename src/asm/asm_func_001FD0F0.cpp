@@ -3,7 +3,7 @@
 extern "C" void func_00109BB0(void);
 extern "C" void func_001F12D0(void);
 extern "C" void func_001FACF0(void);
-extern "C" void func_001FD570(void);
+extern "C" void hkpCdBodyPairCollector_Construct2(void);
 extern "C" void func_001FE270(void);
 extern "C" void func_001FE400(void);
 extern "C" void func_0054A410(void);
@@ -106,7 +106,7 @@ L001FD224:
     addiu a0, sp, 0x40
     addiu v0, v0, -0x9F0
     daddu a1, zero, zero
-    jal func_001FD570
+    jal hkpCdBodyPairCollector_Construct2
     sw v0, 0x40(sp)
     ld ra, 0x30(sp)
     lq s2, 0x20(sp)

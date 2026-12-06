@@ -17,7 +17,7 @@ extern "C" void func_001ECED0(int);
 extern "C" void func_001EC880(int);
 extern "C" void func_000D9040(void*);
 extern "C" void func_000E5B40(void*);
-extern "C" void func_0025B750(S* p) {
+extern "C" void ModeSonicMotionViewer_vfunc02(S* p) {
     func_0025B8B0(p);
     if (p->o0C) { delete p->o0C; p->o0C = 0; }
     if (p->o2C) { delete p->o2C; p->o2C = 0; }
@@ -34,3 +34,4 @@ extern "C" void func_0025B750(S* p) {
     func_000D9040(p);
     func_000E5B40(p);
 }
+/* ModeSonicMotionViewer_vfunc02 was func_0025B750 (address 0x0025B750); evidence: analysis/naming/names.csv */

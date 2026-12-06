@@ -23,10 +23,10 @@ extern "C" int func_00217440(void*, void*, void*);
 extern "C" void func_00218D20(void*, void*, void*, void*);
 extern "C" void func_004B8030(void*, int);
 extern "C" void func_002194A0(void* d, void* s, void* id, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, void* id, void* k, int n) { func_002194A0(this, s, id, k, n); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, void* id, void* k, int n) : Bs(s, id, k, n) {} virtual void v0(); char pad[0x4]; };
-static inline void Mk(void* s, void* id, void* k, int n) { C_00850390 a(s, id, k, n); func_00286430(&a, 0); }
+static inline void Mk(void* s, void* id, void* k, int n) { C_00850390 a(s, id, k, n); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
 static inline s16 Abs(s16 v) { if (v < 0) v = -v; return v; }
 static inline int Get(char* self, int i) {
     int r = func_00420540(func_00420340());

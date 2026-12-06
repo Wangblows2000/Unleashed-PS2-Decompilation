@@ -14,7 +14,7 @@ extern "C" void func_00223330(S22*, void*, s32, s32);
 extern "C" s32 func_00224EF0(void*, char*);
 extern "C" void func_000D2760(S22*, s32);
 extern "C" UnkVirt_00223130* func_00222F70(u32);
-extern "C" UnkVirt_00223130* func_00222E90(UnkVirt_00223130*);
+extern "C" UnkVirt_00223130* CSDLIB_CResourceBase_CSDLIB_Project_Construct(UnkVirt_00223130*);
 extern "C" void* func_00223320(void*);
 extern "C" void* func_000EA5C0(void*);
 extern "C" s32 func_00283F40(UnkVirt_00223130*, void*, void*, s32);
@@ -36,7 +36,7 @@ extern "C" void LoadNcpFilesFromArchive(void* self, void* arg) {
             continue;
         }
         UnkVirt_00223130* p = func_00222F70(0x54);
-        if (p) p = func_00222E90(p);
+        if (p) p = CSDLIB_CResourceBase_CSDLIB_Project_Construct(p);
         if (p) {
             void* u = func_00223320(h);
             bool ok = func_00283F40(p, u, func_000EA5C0(h), 0) != 0;

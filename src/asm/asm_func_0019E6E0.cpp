@@ -20,7 +20,7 @@ extern "C" void func_001D9DF0(void);
 extern "C" void func_001D9E40(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_0019E6E0(void) {
+extern "C" asm void CSonicStatePluginBoost_vfunc02(void) {
     addiu sp, sp, -0xC0
     sd ra, 0x50(sp)
     sq s3, 0x40(sp)
@@ -254,4 +254,4 @@ L0019EA1C:
     addiu sp, sp, 0xC0
 }
 #pragma schedule on
-
+/* CSonicStatePluginBoost_vfunc02 was func_0019E6E0 (address 0x0019E6E0); evidence: analysis/naming/names.csv */

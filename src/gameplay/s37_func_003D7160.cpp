@@ -8,7 +8,7 @@ struct L {
 };
 extern "C" void func_00265B20(void* l, s32 a, s32 b, int c);
 extern "C" void* func_000D6BD0(u32 n);
-extern "C" void func_003D7220(void* p, void* l);
+extern "C" void GimSonicDashPanel_Construct(void* p, void* l);
 extern "C" void func_003D7160(int a, int b) {
     L l;
     func_00265B20(&l, 0x3c, 0x1002000a, a);
@@ -18,5 +18,5 @@ extern "C" void func_003D7160(int a, int b) {
     l.m3c = 0;
     struct Z { void* q; };
     Z z; z.q = func_000D6BD0(0x1b0);
-    if (z.q) func_003D7220(z.q, &l);
+    if (z.q) GimSonicDashPanel_Construct(z.q, &l);
 }

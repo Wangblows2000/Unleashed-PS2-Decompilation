@@ -5,11 +5,11 @@
 #include "common.h"
 extern "C" void func_001F5920(void*);
 extern "C" void func_001F5A30(s32, void*, s32);
-extern "C" void func_001F4700(void*, s32);
+extern "C" void SquirrelObject_Destruct(void*, s32);
 extern "C" s32 func_00309FD0(s32 p0, s32 p1, s32 p2, s32 p3) {
     u32 l30[4];
     func_001F5920((u8*)&l30);
     func_001F5A30(p0, (u8*)&l30, p3);
-    func_001F4700((u8*)&l30, -1);
+    SquirrelObject_Destruct((u8*)&l30, -1);
     return 0;
 }

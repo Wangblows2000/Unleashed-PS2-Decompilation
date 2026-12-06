@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: delete this->p; where p (at 24) points to a heap object whose only member is a boost::shared_ptr
 // (inline ~wrapper -> ~shared_ptr -> ~shared_count -> sp_counted_base::release(), then operator delete). Names unknown.
-// SYMBOL: func_00192700
+// SYMBOL: boost_detail_sp_counted_impl_p_CShapeCastCollision_vfunc01
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -81,7 +81,7 @@ struct W8SpPtrHolder_00192700 {
     u8 unk0[24];
     W8SpWrap_00192700* p;
 };
-extern "C" void func_00192700(W8SpPtrHolder_00192700* self) {
+extern "C" void boost_detail_sp_counted_impl_p_CShapeCastCollision_vfunc01(W8SpPtrHolder_00192700* self) {
     delete self->p;
 }
 #endif

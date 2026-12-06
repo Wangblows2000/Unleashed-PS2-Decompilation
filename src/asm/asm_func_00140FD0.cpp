@@ -6,7 +6,7 @@ extern "C" void func_00118E10(void);
 extern "C" void func_00135B70(void);
 extern "C" void func_00139080(void);
 extern "C" void func_001390A0(void);
-extern "C" void func_001390C0(void);
+extern "C" void SQFunctionProto_Construct(void);
 extern "C" void func_0013EAD0(void);
 extern "C" void func_0013FE70(void);
 #pragma schedule off
@@ -832,7 +832,7 @@ L00141ADC:
     daddu a1, s0, zero
     beql v0, zero, L00141B74
     sll v0, s7, 3
-    jal func_001390C0
+    jal SQFunctionProto_Construct
     daddu a0, v0, zero
     sll v0, s7, 3
 L00141B74:

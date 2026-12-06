@@ -14,7 +14,7 @@ extern "C" f32 func_00168CF0(void* s);
 extern "C" f32 func_0067B2A0(f32 x);
 extern "C" Mtx func_001FA410(const C_0084A2C0& v);
 extern "C" void func_0016EA50(void* t, const Mtx* m);
-extern "C" s32 func_002A9480(void* s) {
+extern "C" s32 CSonicStatePluginWater_vfunc02(void* s) {
     void* t = func_00168CE0(s);
     if (func_001E2B40(t) != 2) return 0;
     func_002A9590(s);
@@ -23,3 +23,4 @@ extern "C" s32 func_002A9480(void* s) {
     func_0016EA50(t, &m);
     return 1;
 }
+/* CSonicStatePluginWater_vfunc02 was func_002A9480 (address 0x002A9480); evidence: analysis/naming/names.csv */

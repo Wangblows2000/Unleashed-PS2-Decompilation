@@ -6,7 +6,7 @@ void func_000E7740(char*, int); void func_005396D0(void*, void (*)(), int, int);
 void func_000E7800(); void func_000E78A0();
 void func_0025A260(char*, int); void func_000FD0C0(char*, int); void func_002DAB90(char*, int);
 void func_001157C0(char*, int); void func_001155E0(char*, int); void func_000D85F0(char*, int);
-char* func_000E7930(char* p, s16 f) {
+char* MActionSonic_Destruct(char* p, s16 f) {
     if (p) {
         *(void**)p = D_0084A6C0;
         if (D_00872CE8 == p) D_00872CE8 = 0;
@@ -35,3 +35,4 @@ char* func_000E7930(char* p, s16 f) {
     return p;
 }
 }
+/* MActionSonic_Destruct was func_000E7930 (address 0x000E7930); evidence: analysis/naming/names.csv */

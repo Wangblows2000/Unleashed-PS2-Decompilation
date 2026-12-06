@@ -9,7 +9,7 @@ extern "C" void SquirrelObject_ConstructFromHandle(Sm* s, P8 p);
 extern "C" void sq_getstring(void* o, int i, void* out);
 extern "C" int func_001F4F90(Sm* s, char* k, int** out, int z);
 extern "C" int sq_throwerror(void* o, char* s);
-extern "C" void func_001F4700(void* s, int f);
+extern "C" void SquirrelObject_Destruct(void* s, int f);
 extern "C" void func_001F5720(Sm* s, int* out);
 extern "C" int func_001F56B0(Sm* s, int z);
 extern "C" void func_001F5340(Sm* r, Sm* a, char* b);
@@ -44,7 +44,7 @@ extern "C" int getInstanceVarInfo(int* ctx, int** po, int* res) {
     out = 0;
     if (!func_001F4F90(&a, k, &out, 0)) {
         int r = sq_throwerror((void*)ctx[1], D_007BFA90);
-        func_001F4700(&a, -1);
+        SquirrelObject_Destruct(&a, -1);
         return r;
     }
     int* o = out;
@@ -56,7 +56,7 @@ extern "C" int getInstanceVarInfo(int* ctx, int** po, int* res) {
             func_001F5340(&b, &a, D_007BFAC0);
             v = func_001F4DF0(&b, (*po)[2]);
             if (!v) func_00680420(D_007BFAD0);
-            func_001F4700(&b, -1);
+            SquirrelObject_Destruct(&b, -1);
         } else {
             v = func_001F56B0(&a, 0);
         }
@@ -65,7 +65,7 @@ extern "C" int getInstanceVarInfo(int* ctx, int** po, int* res) {
         v = *o;
     }
     *res = v;
-    func_001F4700(&a, -1);
+    SquirrelObject_Destruct(&a, -1);
     return 0;
 }
 /* getInstanceVarInfo was func_001F37D0 (address 0x001F37D0); evidence: analysis/naming/names.csv */

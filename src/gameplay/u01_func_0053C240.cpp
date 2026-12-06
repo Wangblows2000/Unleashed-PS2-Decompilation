@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_00548D60(void);
 #pragma schedule off
-extern "C" asm void func_0053C240(void) {
+extern "C" asm void hkVtableClassRegistry_vfunc04(void) {
     addiu sp, sp, -0x10
     addiu a0, a0, 0x8
     sd ra, 0x0(sp)
@@ -13,3 +13,4 @@ extern "C" asm void func_0053C240(void) {
     jr ra
     addiu sp, sp, 0x10
 }
+/* hkVtableClassRegistry_vfunc04 was func_0053C240 (address 0x0053C240); evidence: analysis/naming/names.csv */

@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" {
 void TMainTask_Construct(void* p);
-void func_000E4CE0();
+void TMainTask_Destruct();
 void func_00539F80(void* p, void* a, void* b);
 void* func_000E5540(void* p, int n);
 void* func_00552A30(void* pool, unsigned int n, int tag);
@@ -17,7 +17,7 @@ static inline void* get1() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00892100);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00892100);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -83,3 +83,4 @@ C_00857FD0::C_00857FD0(const S60* p) : CC_00108940(p, func_000E5540(get1(), 8)),
     func_001F80F0(this, func_001F9D00((char*)this + 0xC0));
     nv(2, 0x7D0);
 }
+/* GimSonicPulley_Construct was func_00413530 (address 0x00413530); evidence: analysis/naming/names.csv */

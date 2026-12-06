@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_g_003ED820.cpp",
  "template_sha256": "1456450de4ed485db2451ef27b687703e35c12d69a608b6671fbfdec2aa37f5c",
  "generated_source": "src/families/w20_g_003ED820.cpp",
- "generated_source_sha256": "67d6a87aafb7d7c49ec3188785f94fc6eb285ea01d787bbb2fab15875c6c2a66",
+ "generated_source_sha256": "5f8acefc214e0c630e3c915998f4ad533a466c23f26932eb740e9048c6afb6ee",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x001F35C0",
    "size": 60,
-   "symbol": "func_001F35C0",
+   "symbol": "CVector_Construct13",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -34,7 +34,7 @@
    "module": "SLUS_218.46",
    "function": "0x003ED820",
    "size": 60,
-   "symbol": "func_003ED820",
+   "symbol": "CVector_Construct72",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -50,5 +50,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

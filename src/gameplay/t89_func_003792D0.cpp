@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_000D6BF0(void*);
-extern "C" void func_00109CD0(void*);
+extern "C" void CMessageManager_Construct(void*);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_000FAF80(void*);
 extern char D_00109D60[];
@@ -19,7 +19,7 @@ class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
 inline void* inst() {
     if (!D_00872D88) {
         if (!D_00872D50) {
-            func_00109CD0(D_0087C7C0);
+            CMessageManager_Construct(D_0087C7C0);
             func_00539F80(D_0087C7C0, D_00109D60, D_00890C60);
             D_00872D50 = 1;
         }

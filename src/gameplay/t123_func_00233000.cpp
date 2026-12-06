@@ -28,14 +28,14 @@ struct S {
 };
 extern "C" u8 D_00850B60[];
 extern "C" u8 D_00850B90[];
-extern "C" void func_00241110(S* self, void* a);
-extern "C" void func_002392E0(L* l, void* a);
-extern "C" void func_00239300(L* l, int f);
+extern "C" void CPathObject_Construct(S* self, void* a);
+extern "C" void CPathDatabaseWrapper_Construct(L* l, void* a);
+extern "C" void CPathDatabaseWrapper_Destruct(L* l, int f);
 extern "C" SP func_00239350(L* l, const char* s);
 extern "C" int func_002375B0(void* p, int a);
 extern "C" SP func_00237630(void* p, int a);
-extern "C" S* func_00233000(S* self, void* a1, void* a2, Str* name, int t0, int t1, int t2, f32 f) {
-    func_00241110(self, a1);
+extern "C" S* CObjPathBase_Construct(S* self, void* a1, void* a2, Str* name, int t0, int t1, int t2, f32 f) {
+    CPathObject_Construct(self, a1);
     self->vt1C = D_00850B60;
     self->vt48 = D_00850B90;
     self->b110 = 0;
@@ -49,10 +49,11 @@ extern "C" S* func_00233000(S* self, void* a1, void* a2, Str* name, int t0, int 
     self->i134 = t2;
     self->f138 = f;
     L l;
-    func_002392E0(&l, a2);
+    CPathDatabaseWrapper_Construct(&l, a2);
     self->sp114 = func_00239350(&l, name->c_str());
     self->i11C = func_002375B0(self->sp114.px, t0);
     self->sp120 = func_00237630(self->sp114.px, self->i11C);
-    func_00239300(&l, -1);
+    CPathDatabaseWrapper_Destruct(&l, -1);
     return self;
 }
+/* CObjPathBase_Construct was func_00233000 (address 0x00233000); evidence: analysis/naming/names.csv */

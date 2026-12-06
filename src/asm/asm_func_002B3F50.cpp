@@ -1,12 +1,12 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
-extern "C" void func_000DB3D0(void);
+extern "C" void CVector_Destruct(void);
 extern "C" void func_000DB420(void);
-extern "C" void func_000EBD60(void);
+extern "C" void CVector_Construct2(void);
 extern "C" void func_000ED2F0(void);
 extern "C" void func_000ED300(void);
-extern "C" void func_000EDDB0(void);
-extern "C" void func_000EDE60(void);
+extern "C" void CMessage_Destruct3(void);
+extern "C" void CMessageTypeGet_Construct(void);
 extern "C" void func_000F6370(void);
 extern "C" void func_000F6AF0(void);
 extern "C" void func_00164070(void);
@@ -60,7 +60,7 @@ extern "C" void func_0067B2A0(void);
 extern "C" void func_0067B358(void);
 extern "C" void func_0067B4B8(void);
 #pragma schedule off
-extern "C" asm void func_002B3F50(void) {
+extern "C" asm void CPlayer3DNormalCamera3_vfunc05(void) {
     addiu sp, sp, -0xDE0
     sd ra, 0x90(sp)
     sq s6, 0x80(sp)
@@ -226,7 +226,7 @@ L002B41B8:
     lw v0, 0xCC0(sp)
     addiu a0, sp, 0xC90
     lw v0, 0x0(v0)
-    jal func_000EDE60
+    jal CMessageTypeGet_Construct
     sw v0, 0xDDC(sp)
     lui v0, 0x85
     sb zero, 0xCA0(sp)
@@ -253,7 +253,7 @@ L002B41FC:
     jalr ra, t9
     addiu a1, sp, 0xC70
 L002B4228:
-    jal func_000EDE60
+    jal CMessageTypeGet_Construct
     addiu a0, sp, 0xC50
     lui v0, 0x85
     sb zero, 0xC60(sp)
@@ -268,12 +268,12 @@ L002B4228:
     jalr ra, t9
     addiu a1, sp, 0xC50
 L002B4260:
-    jal func_000EDE60
+    jal CMessageTypeGet_Construct
     addiu a0, sp, 0xC20
     lui v0, 0x85
     addiu a0, sp, 0xC30
     addiu v0, v0, 0x1D80
-    jal func_000EBD60
+    jal CVector_Construct2
     sw v0, 0xC2C(sp)
     beqz s0, L002B4294
     addiu a1, sp, 0xC20
@@ -282,12 +282,12 @@ L002B4260:
     jalr ra, t9
     daddu a0, s0, zero
 L002B4294:
-    jal func_000EDE60
+    jal CMessageTypeGet_Construct
     addiu a0, sp, 0xBE0
     lui v0, 0x85
     addiu a0, sp, 0xC00
     addiu v0, v0, 0x2A18
-    jal func_000EBD60
+    jal CVector_Construct2
     sw v0, 0xBEC(sp)
     beqz s0, L002B42CC
     addiu s6, sp, 0xBE0
@@ -320,12 +320,12 @@ L002B42F8:
     jalr ra, t9
     daddu a0, s0, zero
 L002B4320:
-    jal func_000EDE60
+    jal CMessageTypeGet_Construct
     addiu a0, sp, 0xB70
     lui v0, 0x85
     addiu a0, sp, 0xB90
     addiu v0, v0, 0x29F8
-    jal func_000EBD60
+    jal CVector_Construct2
     sw v0, 0xB7C(sp)
     beqz s0, L002B4358
     nop
@@ -2511,10 +2511,10 @@ L002B60F0:
 L002B636C:
     addiu a0, sp, 0x870
 L002B6370:
-    jal func_000DB3D0
+    jal CVector_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x860
-    jal func_000DB3D0
+    jal CVector_Destruct
     addiu a1, zero, -0x1
 L002B6384:
     lui v0, 0x85
@@ -2563,82 +2563,82 @@ L002B6394:
     sw v1, 0xA4C(sp)
     sw v1, 0xA6C(sp)
     sw v1, 0xAFC(sp)
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     sw v1, 0xB2C(sp)
     lui v0, 0x85
     addiu a0, sp, 0xB50
     addiu v0, v0, 0x29E8
     daddu a1, zero, zero
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     sw v0, 0xB5C(sp)
     lui v0, 0x85
     addiu a0, sp, 0xB90
     addiu v0, v0, 0x29F8
     addiu a1, zero, -0x1
-    jal func_000DB3D0
+    jal CVector_Destruct
     sw v0, 0xB7C(sp)
     addiu a0, sp, 0xB70
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     daddu a1, zero, zero
     lui v0, 0x85
     addiu a0, sp, 0xBA0
     addiu v0, v0, 0x2A08
     daddu a1, zero, zero
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     sw v0, 0xBAC(sp)
     lui v0, 0x85
     addiu a0, sp, 0xBC0
     addiu v0, v0, -0x5090
     daddu a1, zero, zero
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     sw v0, 0xBCC(sp)
     lui v0, 0x85
     addiu a0, sp, 0xC00
     addiu v0, v0, 0x2A18
     addiu a1, zero, -0x1
-    jal func_000DB3D0
+    jal CVector_Destruct
     sw v0, 0xBEC(sp)
     addiu a0, sp, 0xBE0
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     daddu a1, zero, zero
     lui v0, 0x85
     addiu a0, sp, 0xC30
     addiu v0, v0, 0x1D80
     addiu a1, zero, -0x1
-    jal func_000DB3D0
+    jal CVector_Destruct
     sw v0, 0xC2C(sp)
     addiu a0, sp, 0xC20
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     daddu a1, zero, zero
     lui v0, 0x85
     addiu a0, sp, 0xC50
     addiu v0, v0, 0x2A28
     daddu a1, zero, zero
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     sw v0, 0xC5C(sp)
     lui v0, 0x85
     addiu a0, sp, 0xC70
     addiu v0, v0, 0x2A38
     daddu a1, zero, zero
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     sw v0, 0xC7C(sp)
     lui v0, 0x85
     addiu a0, sp, 0xC90
     addiu v0, v0, 0x2A48
     daddu a1, zero, zero
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     sw v0, 0xC9C(sp)
     lui v0, 0x85
     addiu a0, sp, 0xCB0
     addiu v0, v0, 0x2A58
     daddu a1, zero, zero
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     sw v0, 0xCBC(sp)
     lui v0, 0x85
     addiu a0, sp, 0xCD0
     addiu v0, v0, 0x2908
     daddu a1, zero, zero
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     sw v0, 0xCDC(sp)
     lui v1, 0x85
     lui v0, 0x85
@@ -2647,7 +2647,7 @@ L002B6394:
     sw v1, 0xCFC(sp)
     addiu a0, sp, 0xD00
     sw v0, 0xD0C(sp)
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     daddu a1, zero, zero
     lui v1, 0x85
     lui v0, 0x85
@@ -2656,7 +2656,7 @@ L002B6394:
     sw v1, 0xD2C(sp)
     addiu a0, sp, 0xD30
     sw v0, 0xD3C(sp)
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     daddu a1, zero, zero
     lui v1, 0x85
     lui v0, 0x85
@@ -2665,7 +2665,7 @@ L002B6394:
     sw v1, 0xD5C(sp)
     addiu a0, sp, 0xDA0
     sw v0, 0xDAC(sp)
-    jal func_000EDDB0
+    jal CMessage_Destruct3
     daddu a1, zero, zero
     lui v1, 0x85
     addiu v1, v1, -0x5D40
@@ -2687,4 +2687,4 @@ L002B6394:
     addiu sp, sp, 0xDE0
 }
 #pragma schedule on
-
+/* CPlayer3DNormalCamera3_vfunc05 was func_002B3F50 (address 0x002B3F50); evidence: analysis/naming/names.csv */

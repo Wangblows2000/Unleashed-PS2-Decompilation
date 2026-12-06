@@ -4,7 +4,7 @@ extern "C" void func_00217530(void);
 extern "C" void func_002178B0(void);
 extern "C" void func_00218350(void);
 extern "C" void func_002194A0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002C2510(void);
 extern "C" void func_002C5000(void);
 extern "C" void func_00469B70(void);
@@ -75,7 +75,7 @@ L0046DDDC:
     addiu a0, sp, 0x88
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x88(sp)
     addiu s1, s1, 0x1
 L0046DE20:
@@ -120,7 +120,7 @@ L0046DE84:
     addiu a0, sp, 0x80
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x80(sp)
     addiu s2, s2, 0x1
 L0046DEC8:

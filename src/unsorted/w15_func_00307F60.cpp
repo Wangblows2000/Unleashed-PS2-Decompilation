@@ -8,7 +8,7 @@ extern "C" void func_001F5800(s32);
 extern "C" void func_001F5750(s32);
 extern "C" void func_001F5920(void*, s32, void*);
 extern "C" void func_001F5A30(void*, void*, s32);
-extern "C" void func_001F4700(void*, s32);
+extern "C" void SquirrelObject_Destruct(void*, s32);
 extern "C" s32 func_001F5C00();
 extern "C" void SquirrelObject_CopyConstruct(s32, s32);
 extern "C" s32 func_00307F60(s32 p0, s32 p1, s32 p2) {
@@ -18,9 +18,9 @@ extern "C" s32 func_00307F60(s32 p0, s32 p1, s32 p2) {
     func_001F5750(0);
     func_001F5920((u8*)&l40, p2, D_007D2838);
     func_001F5A30((u8*)&l30, (u8*)&l40, 0);
-    func_001F4700((u8*)&l30, -1);
+    SquirrelObject_Destruct((u8*)&l30, -1);
     s32 r5 = func_001F5C00();
     SquirrelObject_CopyConstruct(p0, r5);
-    func_001F4700((u8*)&l40, -1);
+    SquirrelObject_Destruct((u8*)&l40, -1);
     return 0;
 }

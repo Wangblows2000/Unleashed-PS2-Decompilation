@@ -4,7 +4,7 @@ extern "C" void func_00219E90(void*, void*, void*, void*);
 extern "C" f32 func_00317410(void*);
 extern "C" void func_002180B0(void*, void*, void*, f32*, f32*);
 extern "C" void func_00217F80(void*, void*, void*, f32, f32);
-extern "C" void func_003171F0(void*, int);
+extern "C" void CVectorSq_Destruct(void*, int);
 extern "C" u8 D_007F4B90[];
 extern "C" u8 D_007F4C08[];
 extern "C" u8 D_007F4C10[];
@@ -24,6 +24,6 @@ extern "C" void func_003E2610(T* t) {
     f32 d = diff * r - D_00871F44;
     func_002180B0(t->sub, D_007F4B90, D_007F4C18, &f.f6c, &f.f68);
     func_00217F80(t->sub, D_007F4B90, D_007F4C18, f.f6c, d);
-    func_003171F0(f.o58, -1);
-    func_003171F0(f.o60, -1);
+    CVectorSq_Destruct(f.o58, -1);
+    CVectorSq_Destruct(f.o60, -1);
 }

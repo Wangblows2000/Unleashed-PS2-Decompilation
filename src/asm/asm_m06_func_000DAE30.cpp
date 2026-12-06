@@ -1,9 +1,9 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_000DBC50(void);
-extern "C" void func_0028FF60(void);
-extern "C" void func_00290020(void);
-extern "C" void func_00290430(void);
+extern "C" void CNNExtractMotion_vfunc01(void);
+extern "C" void CNNExtractMotion_vfunc02(void);
+extern "C" void CNNExtractMotion_vfunc03(void);
 extern "C" void func_0051D590(void);
 extern "C" void func_0051DA10(void);
 #pragma schedule off
@@ -58,7 +58,7 @@ L000DAEB0:
     lwc1 $f13, 0x128(s0)
     lw a2, 0xF4(s0)
     mov.s $f12, $f20
-    jal func_00290020
+    jal CNNExtractMotion_vfunc02
     addiu a0, s0, 0x20
     b L000DB014
     lw v1, 0x118(s0)
@@ -89,7 +89,7 @@ L000DAF04:
     lw v0, 0x11C(s0)
     daddu a1, zero, zero
     addiu v0, v0, 0x1
-    jal func_00290430
+    jal CNNExtractMotion_vfunc03
     sw v0, 0x11C(s0)
     b L000DAFEC
     nop
@@ -115,7 +115,7 @@ L000DAF94:
     lw v0, 0x11C(s0)
     daddu a1, zero, zero
     addiu v0, v0, 0x1
-    jal func_00290430
+    jal CNNExtractMotion_vfunc03
     sw v0, 0x11C(s0)
     b L000DAFEC
     nop
@@ -134,7 +134,7 @@ L000DAFF0:
     lwc1 $f12, 0x10C(s0)
     lw a1, 0xF0(s0)
     mov.s $f12, $f20
-    jal func_0028FF60
+    jal CNNExtractMotion_vfunc01
     addiu a0, s0, 0x20
     lw v1, 0x118(s0)
 L000DB014:

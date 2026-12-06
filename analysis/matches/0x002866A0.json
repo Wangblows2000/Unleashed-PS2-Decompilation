@@ -2,7 +2,7 @@
   "function": "0x002866A0",
   "module": "SLUS_218.46",
   "size": 920,
-  "symbol": "func_002866A0",
+  "symbol": "CSDLIB_CResourceBase_CSDLIB_Scene_Construct2",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,14 +10,14 @@
   "words_total": 230,
   "reasons": [],
   "symbols": {
+    "CSDLIB_CSceneObserver_Construct": "0x00288C80",
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
     "func_000FEA60": "0x000FEA60",
     "func_00109B10": "0x00109B10",
     "func_0021FDE0": "0x0021FDE0",
     "func_002211F0": "0x002211F0",
     "func_00221560": "0x00221560",
-    "func_00286430": "0x00286430",
     "func_002864C0": "0x002864C0",
-    "func_00288C80": "0x00288C80",
     "func_0028DEE0": "0x0028DEE0",
     "func_0028DF20": "0x0028DF20",
     "func_0053A030": "0x0053A030"
@@ -51,7 +51,7 @@
     {
       "offset": "0x1a8",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x1d0",
@@ -61,12 +61,12 @@
     {
       "offset": "0x1f0",
       "type": "R_MIPS_26",
-      "symbol": "func_00288C80"
+      "symbol": "CSDLIB_CSceneObserver_Construct"
     },
     {
       "offset": "0x210",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x238",
@@ -106,7 +106,7 @@
     {
       "offset": "0x340",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x358",
@@ -211,13 +211,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d15cf20904d24d473affdc7be6ddc37bc56073b3d4c3f088f6273e1e9f2f861a",
     "source": "src/asm/asm_v24_func_002866A0.cpp",
-    "source_sha256": "36d1c82b2e83d0a042ace42042e90197383d2bb69e7f5079deabe9b8c390d854",
+    "source_sha256": "f761369f2bd8ca86f8ef79e06bd3d4f1d472edbf1398a88b4ecd92ac91de506f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "641609df34a3b4c24b2fba2b3953dae435f541116993cdbfe03792f1e93e4911",
+    "object_sha256": "dc24b8ff81e8be81170ca0d9f527fc393bc31dcd8af7272ea7ff3ba5ca9c27eb",
     "compiled_function_sha256": "3d144c5b49aff931fdcc74524104975da4a103b399777b5924bef0ebb94225ce"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

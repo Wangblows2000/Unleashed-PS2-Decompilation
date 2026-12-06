@@ -54,11 +54,11 @@ extern char D_00944990[];
 extern char D_009449A8[];
 extern char D_009449B8[];
 void* func_000D6BD0(unsigned int n);
-void func_00109CD0(void* p);
-void func_00109D60(void* p, s32 f);
+void CMessageManager_Construct(void* p);
+void CMessageManager_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_00109F00(void* m, s32 a, BB* b);
-void func_00417440(void* p, s32 a, s32 b, f32 c, f32 d);
+void EnemyOpt_Construct(void* p, s32 a, s32 b, f32 c, f32 d);
 void func_002F3960(void* p);
 void func_0029BB30(void* p);
 void func_00388D30(void* p, s32 a, s32 b);
@@ -95,8 +95,8 @@ inline void* CC_00201E80::operator new(unsigned int n) { return func_000D6BD0(n)
 inline void* GetMgr() {
     if (!D_00872D88) {
         if (!D_00873F8C) {
-            func_00109CD0(D_00948130);
-            func_00539F80(D_00948130, (void*)func_00109D60, D_009489F0);
+            CMessageManager_Construct(D_00948130);
+            func_00539F80(D_00948130, (void*)CMessageManager_Destruct, D_009489F0);
             D_00873F8C = 1;
         }
         D_00872D88 = D_00948130;
@@ -110,7 +110,7 @@ static inline void vdef(u8* v) {
 #define SETI(i) { s32 t = func_000FDA10(func_000FDA10(r, 2), i)->f18; func_0039C910(p + 0x5A0, i, func_000FDA10(func_000FDA10(r, 2), i)->f14, t); }
 extern "C" u8* func_0091C770(u8* p, Prm91C770* a) {
     char buf[0x20];
-    func_00417440(p, 1, 0, ((volatile f32*)a)[12], ((volatile f32*)a)[13]);
+    EnemyOpt_Construct(p, 1, 0, ((volatile f32*)a)[12], ((volatile f32*)a)[13]);
     *(void**)(p + 0x1C) = D_00865560;
     *(void**)(p + 0x48) = D_00865590;
     p[0x990] = 0;

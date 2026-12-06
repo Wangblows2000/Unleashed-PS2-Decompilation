@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
 extern "C" void func_000D6BE0(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
@@ -30,7 +30,7 @@ extern "C" asm void func_003DBF70(void) {
     addiu a0, sp, 0x1D0
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s2, v0, 0x1
     sltu v1, zero, s2
     xori v1, v1, 0x1
@@ -87,7 +87,7 @@ L003DC074:
     addiu a0, sp, 0x1C0
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s2, v0, 0x1
     sltu v0, zero, s2
     xori v0, v0, 0x1
@@ -114,7 +114,7 @@ L003DC074:
     addiu a0, sp, 0x1B0
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -144,7 +144,7 @@ L003DC144:
     addiu a0, sp, 0x1A0
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -174,7 +174,7 @@ L003DC1B8:
     addiu a0, sp, 0x190
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -204,7 +204,7 @@ L003DC22C:
     addiu a0, sp, 0x180
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -234,7 +234,7 @@ L003DC2A0:
     addiu a0, sp, 0x170
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -264,7 +264,7 @@ L003DC314:
     addiu a0, sp, 0x160
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -294,7 +294,7 @@ L003DC388:
     addiu a0, sp, 0x150
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -324,7 +324,7 @@ L003DC3FC:
     addiu a0, sp, 0x140
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -354,7 +354,7 @@ L003DC470:
     addiu a0, sp, 0x130
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -384,7 +384,7 @@ L003DC4E4:
     addiu a0, sp, 0x120
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -414,7 +414,7 @@ L003DC558:
     addiu a0, sp, 0x110
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -444,7 +444,7 @@ L003DC5CC:
     addiu a0, sp, 0x100
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -474,7 +474,7 @@ L003DC640:
     addiu a0, sp, 0xF0
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -504,7 +504,7 @@ L003DC6B4:
     addiu a0, sp, 0xE0
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -534,7 +534,7 @@ L003DC728:
     addiu a0, sp, 0xD0
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -564,7 +564,7 @@ L003DC79C:
     addiu a0, sp, 0xC0
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s3, v0, 0x1
     sltu v0, zero, s3
     xori v0, v0, 0x1
@@ -597,7 +597,7 @@ L003DC814:
     addiu a0, sp, 0xB0
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -627,7 +627,7 @@ L003DC890:
     addiu a0, sp, 0xA0
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -657,7 +657,7 @@ L003DC904:
     addiu a0, sp, 0x90
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -687,7 +687,7 @@ L003DC978:
     addiu a0, sp, 0x80
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -717,7 +717,7 @@ L003DC9EC:
     addiu a0, sp, 0x70
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s4, v0, 0x1
     sltu v0, zero, s4
     xori v0, v0, 0x1
@@ -747,7 +747,7 @@ L003DCA60:
     addiu a0, sp, 0x60
     addiu a1, zero, -0x1
     xor v0, v1, v0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s3, v0, 0x1
     sltu v0, zero, s3
     xori v0, v0, 0x1
@@ -765,7 +765,7 @@ L003DCA60:
 L003DCAD0:
     addiu a0, sp, 0x1E0
 L003DCAD4:
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu s0, s0, 0x1
 L003DCAE0:
@@ -774,7 +774,7 @@ L003DCAE0:
     bnel v0, zero, L003DC074
     addiu a0, sp, 0x1C0
     addiu a0, sp, 0x1F0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x50(sp)
 L003DCB00:

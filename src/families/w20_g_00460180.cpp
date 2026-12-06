@@ -4,13 +4,13 @@
 /* SLUS_218.46 0x00460180 (72 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_00460180
+// SYMBOL: GimEvilNeedle3_Construct
 #include "common.h"
-extern "C" void* func_0045E370(void*);
+extern "C" void* GimEvilNeedleCommon_Construct(void*);
 extern u8 D_00859AC0[];
 extern u8 D_00859AF0[];
-extern "C" void* func_00460180(void* p0) {
-    void* r1 = func_0045E370(p0);
+extern "C" void* GimEvilNeedle3_Construct(void* p0) {
+    void* r1 = GimEvilNeedleCommon_Construct(p0);
     *(u32*)((u8*)p0 + 28) = (u32)(void*)D_00859AC0;
     *(u32*)((u8*)p0 + 72) = (u32)(void*)D_00859AF0;
     *(u32*)((u8*)p0 + 688) = (u32)(void*)1;

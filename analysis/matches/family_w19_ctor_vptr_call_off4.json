@@ -2,7 +2,7 @@
  "template": "src/templates/w19_ctor_vptr_call_off4.cpp",
  "template_sha256": "7b6bba91d624fb66928d8f5a3608f8563a363f5aa48fd4ca524de6b7f803f55c",
  "generated_source": "src/families/w19_ctor_vptr_call_off4.cpp",
- "generated_source_sha256": "829e631765d5fc850a4feaef21b2188e2e788d78a77dd6f8fa09c12be7460181",
+ "generated_source_sha256": "58abdef282ce60b6a18fa5c56e664ae2a51777c6a0282da1fde5593f79565343",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x001F46C0",
    "size": 56,
-   "symbol": "func_001F46C0",
+   "symbol": "SquirrelObject_Construct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -48,5 +48,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

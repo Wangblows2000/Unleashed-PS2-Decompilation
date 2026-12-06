@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x0023FA60 (104 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_0023FAE0(&tmp, this, a, b), then destroyed by func_001F4700(&tmp, -1) (MW complete-object flag).
+// func_0023FAE0(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_0023FA60
 #include "common.h"
@@ -17,19 +17,19 @@ struct W4Tmp16 {
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
 extern "C" void func_0023FAE0(W4Tmp16* tmp, void* self, void* a, void* b);
-extern "C" void func_001F4700(W4Tmp16* tmp, s32 flags);
+extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_0023FA60(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
     func_0023FAE0(&tmp, self, a, b);
-    func_001F4700(&tmp, -1);
+    SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
 
 /* SLUS_218.46 0x002CB510 (104 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_002CB920(&tmp, this, a, b), then destroyed by func_001F4700(&tmp, -1) (MW complete-object flag).
+// func_002CB920(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_002CB510
 #include "common.h"
@@ -42,19 +42,19 @@ struct W4Tmp16 {
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
 extern "C" void func_002CB920(W4Tmp16* tmp, void* self, void* a, void* b);
-extern "C" void func_001F4700(W4Tmp16* tmp, s32 flags);
+extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_002CB510(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
     func_002CB920(&tmp, self, a, b);
-    func_001F4700(&tmp, -1);
+    SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
 
 /* SLUS_218.46 0x002CB580 (104 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_002CBBC0(&tmp, this, a, b), then destroyed by func_001F4700(&tmp, -1) (MW complete-object flag).
+// func_002CBBC0(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_002CB580
 #include "common.h"
@@ -67,19 +67,19 @@ struct W4Tmp16 {
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
 extern "C" void func_002CBBC0(W4Tmp16* tmp, void* self, void* a, void* b);
-extern "C" void func_001F4700(W4Tmp16* tmp, s32 flags);
+extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_002CB580(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
     func_002CBBC0(&tmp, self, a, b);
-    func_001F4700(&tmp, -1);
+    SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
 
 /* SLUS_218.46 0x002CB5F0 (104 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_002CBE60(&tmp, this, a, b), then destroyed by func_001F4700(&tmp, -1) (MW complete-object flag).
+// func_002CBE60(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_002CB5F0
 #include "common.h"
@@ -92,19 +92,19 @@ struct W4Tmp16 {
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
 extern "C" void func_002CBE60(W4Tmp16* tmp, void* self, void* a, void* b);
-extern "C" void func_001F4700(W4Tmp16* tmp, s32 flags);
+extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_002CB5F0(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
     func_002CBE60(&tmp, self, a, b);
-    func_001F4700(&tmp, -1);
+    SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
 
 /* SLUS_218.46 0x002CB660 (104 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_002CC100(&tmp, this, a, b), then destroyed by func_001F4700(&tmp, -1) (MW complete-object flag).
+// func_002CC100(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_002CB660
 #include "common.h"
@@ -117,19 +117,19 @@ struct W4Tmp16 {
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
 extern "C" void func_002CC100(W4Tmp16* tmp, void* self, void* a, void* b);
-extern "C" void func_001F4700(W4Tmp16* tmp, s32 flags);
+extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_002CB660(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
     func_002CC100(&tmp, self, a, b);
-    func_001F4700(&tmp, -1);
+    SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
 
 /* SLUS_218.46 0x002CB6D0 (104 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_002CC3A0(&tmp, this, a, b), then destroyed by func_001F4700(&tmp, -1) (MW complete-object flag).
+// func_002CC3A0(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_002CB6D0
 #include "common.h"
@@ -142,19 +142,19 @@ struct W4Tmp16 {
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
 extern "C" void func_002CC3A0(W4Tmp16* tmp, void* self, void* a, void* b);
-extern "C" void func_001F4700(W4Tmp16* tmp, s32 flags);
+extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_002CB6D0(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
     func_002CC3A0(&tmp, self, a, b);
-    func_001F4700(&tmp, -1);
+    SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
 
 /* SLUS_218.46 0x002CB740 (104 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_002CC640(&tmp, this, a, b), then destroyed by func_001F4700(&tmp, -1) (MW complete-object flag).
+// func_002CC640(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_002CB740
 #include "common.h"
@@ -167,19 +167,19 @@ struct W4Tmp16 {
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
 extern "C" void func_002CC640(W4Tmp16* tmp, void* self, void* a, void* b);
-extern "C" void func_001F4700(W4Tmp16* tmp, s32 flags);
+extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_002CB740(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
     func_002CC640(&tmp, self, a, b);
-    func_001F4700(&tmp, -1);
+    SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
 
 /* SLUS_218.46 0x0033F280 (104 bytes) */
 #if FAMILY_INSTANCE == 7
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_0033F2F0(&tmp, this, a, b), then destroyed by func_001F4700(&tmp, -1) (MW complete-object flag).
+// func_0033F2F0(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_0033F280
 #include "common.h"
@@ -192,19 +192,19 @@ struct W4Tmp16 {
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
 extern "C" void func_0033F2F0(W4Tmp16* tmp, void* self, void* a, void* b);
-extern "C" void func_001F4700(W4Tmp16* tmp, s32 flags);
+extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_0033F280(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
     func_0033F2F0(&tmp, self, a, b);
-    func_001F4700(&tmp, -1);
+    SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
 
 /* SLUS_218.46 0x00377100 (104 bytes) */
 #if FAMILY_INSTANCE == 8
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_00377170(&tmp, this, a, b), then destroyed by func_001F4700(&tmp, -1) (MW complete-object flag).
+// func_00377170(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_00377100
 #include "common.h"
@@ -217,19 +217,19 @@ struct W4Tmp16 {
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
 extern "C" void func_00377170(W4Tmp16* tmp, void* self, void* a, void* b);
-extern "C" void func_001F4700(W4Tmp16* tmp, s32 flags);
+extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_00377100(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
     func_00377170(&tmp, self, a, b);
-    func_001F4700(&tmp, -1);
+    SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
 
 /* SLUS_218.46 0x003C9630 (104 bytes) */
 #if FAMILY_INSTANCE == 9
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_003C96A0(&tmp, this, a, b), then destroyed by func_001F4700(&tmp, -1) (MW complete-object flag).
+// func_003C96A0(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_003C9630
 #include "common.h"
@@ -242,19 +242,19 @@ struct W4Tmp16 {
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
 extern "C" void func_003C96A0(W4Tmp16* tmp, void* self, void* a, void* b);
-extern "C" void func_001F4700(W4Tmp16* tmp, s32 flags);
+extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_003C9630(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
     func_003C96A0(&tmp, self, a, b);
-    func_001F4700(&tmp, -1);
+    SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
 
 /* SLUS_218.46 0x003FCEE0 (104 bytes) */
 #if FAMILY_INSTANCE == 10
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_003FCF50(&tmp, this, a, b), then destroyed by func_001F4700(&tmp, -1) (MW complete-object flag).
+// func_003FCF50(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_003FCEE0
 #include "common.h"
@@ -267,19 +267,19 @@ struct W4Tmp16 {
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
 extern "C" void func_003FCF50(W4Tmp16* tmp, void* self, void* a, void* b);
-extern "C" void func_001F4700(W4Tmp16* tmp, s32 flags);
+extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_003FCEE0(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
     func_003FCF50(&tmp, self, a, b);
-    func_001F4700(&tmp, -1);
+    SquirrelObject_Destruct(&tmp, -1);
 }
 #endif
 
 /* SLUS_218.46 0x004106A0 (104 bytes) */
 #if FAMILY_INSTANCE == 11
 // Family template: a scoped temporary constructed by SquirrelObject_CopyConstruct(&tmp, func_001F5C00(this)), used by
-// func_00410710(&tmp, this, a, b), then destroyed by func_001F4700(&tmp, -1) (MW complete-object flag).
+// func_00410710(&tmp, this, a, b), then destroyed by SquirrelObject_Destruct(&tmp, -1) (MW complete-object flag).
 // Address-based calls because the class is unknown; the temporary occupies at most 16 bytes.
 // SYMBOL: func_004106A0
 #include "common.h"
@@ -292,11 +292,11 @@ struct W4Tmp16 {
 extern "C" void* func_001F5C00(void* self);
 extern "C" void SquirrelObject_CopyConstruct(W4Tmp16* tmp, void* src);
 extern "C" void func_00410710(W4Tmp16* tmp, void* self, void* a, void* b);
-extern "C" void func_001F4700(W4Tmp16* tmp, s32 flags);
+extern "C" void SquirrelObject_Destruct(W4Tmp16* tmp, s32 flags);
 extern "C" void func_004106A0(void* self, void* a, void* b) {
     W4Tmp16 tmp;
     SquirrelObject_CopyConstruct(&tmp, func_001F5C00(self));
     func_00410710(&tmp, self, a, b);
-    func_001F4700(&tmp, -1);
+    SquirrelObject_Destruct(&tmp, -1);
 }
 #endif

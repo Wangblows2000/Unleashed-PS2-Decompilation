@@ -18,14 +18,14 @@ extern "C" void* D_00872D88;
 extern "C" char D_00872D50;
 extern "C" char D_0087C7C0[];
 extern "C" char D_008987A0[];
-extern "C" void func_00109CD0(void* p);
-extern "C" void func_00109D60();
+extern "C" void CMessageManager_Construct(void* p);
+extern "C" void CMessageManager_Destruct();
 extern "C" void func_00539F80(void* p, void (*f)(), void* o);
-extern "C" void func_00277820(char* s, s32 a, f32 b, f32 c);
-extern "C" void func_00161C20(void* p);
+extern "C" void Enemy_Construct2(char* s, s32 a, f32 b, f32 c);
+extern "C" void CStateMachineBase_Construct(void* p);
 extern "C" void func_0020EDC0(void* p);
-extern "C" void func_000DACB0(void* p);
-extern "C" void func_000DA100(void* p);
+extern "C" void NNMotionObject_Construct(void* p);
+extern "C" void NNTexList_Construct(void* p);
 extern "C" void func_00109F00(void* p, s32 a, void* b);
 extern "C" Q4 func_00516E40(const void* p);
 extern "C" void func_001FA0B0(void* m, const C_0084A2C0* v);
@@ -34,14 +34,14 @@ extern "C" void func_00278B40(char* s, const C_0084A2C0* v);
 extern "C" void func_00278BB0(char* s, const Q4* q);
 extern "C" void func_001FA490(void* m, const char* s);
 extern "C" void func_001FA090(void* m, f32 a, f32 b, f32 c);
-extern "C" char* func_004D7840(char* self, S54* a) {
-    func_00277820(self, 1, 1.0f, 0.0f);
+extern "C" char* EnmDarkGaiaEye_Construct(char* self, S54* a) {
+    Enemy_Construct2(self, 1, 1.0f, 0.0f);
     *(void**)(self + 0x1C) = D_0085CAA0;
     *(void**)(self + 0x48) = D_0085CAD0;
     *(u8*)(self + 0x590) = 0;
     *(S54*)(self + 0x594) = *a;
     char* m = self + 0x5E8;
-    func_00161C20(m);
+    CStateMachineBase_Construct(m);
     *(void**)m = D_0085CB40;
     *(s32*)(self + 0x640) = 0;
     *(s32*)(self + 0x644) = 0;
@@ -51,14 +51,14 @@ extern "C" char* func_004D7840(char* self, S54* a) {
     *(s32*)(self + 0x6E0) = 0;
     *(s32*)(self + 0x6E4) = 0;
     *(s32*)(self + 0x6E8) = 0;
-    func_000DACB0(self + 0x6F0);
-    func_000DA100(self + 0x830);
+    NNMotionObject_Construct(self + 0x6F0);
+    NNTexList_Construct(self + 0x830);
     char* b = self;
     if (b) b = self + 0x20;
     if (D_00872D88 == 0) {
         if (D_00872D50 == 0) {
-            func_00109CD0(D_0087C7C0);
-            func_00539F80(D_0087C7C0, func_00109D60, D_008987A0);
+            CMessageManager_Construct(D_0087C7C0);
+            func_00539F80(D_0087C7C0, CMessageManager_Destruct, D_008987A0);
             D_00872D50 = 1;
         }
         D_00872D88 = D_0087C7C0;
@@ -80,3 +80,4 @@ extern "C" char* func_004D7840(char* self, S54* a) {
     func_001FA090(self + 0x690, s, s, s);
     return self;
 }
+/* EnmDarkGaiaEye_Construct was func_004D7840 (address 0x004D7840); evidence: analysis/naming/names.csv */

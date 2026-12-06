@@ -4,12 +4,12 @@
 /* SLUS_218.46 0x0031C910 (76 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0031C910
+// SYMBOL: AIXPlayer_Construct
 #include "common.h"
-extern "C" void* func_002C24A0(void*);
+extern "C" void* SoundStreamPlayerBase_Construct(void*);
 extern u8 D_00853F60[];
-extern "C" void* func_0031C910(void* p0) {
-    void* r1 = func_002C24A0(p0);
+extern "C" void* AIXPlayer_Construct(void* p0) {
+    void* r1 = SoundStreamPlayerBase_Construct(p0);
     *(u32*)((u8*)p0 + 8) = (u32)(void*)D_00853F60;
     *(u32*)((u8*)p0 + 48) = (u32)(void*)0;
     *(u32*)((u8*)p0 + 0) = (u32)(void*)0;

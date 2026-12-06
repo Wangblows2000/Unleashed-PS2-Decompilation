@@ -28,11 +28,11 @@ extern char D_007C51E0[];
 extern char D_007C5210[];
 extern char D_0082B1E0[];
 extern char D_00828E40[];
-void func_001EF8A0(void*, s32);
+void CEntityUnit_Construct(void*, s32);
 int func_00657D30(CC_0064FB80*, void*);
-void func_00554BF0(Buf*, char*, int);
+void hkErrStream_Construct2(Buf*, char*, int);
 void func_00555C20(Buf*, char*);
-void func_00555B10(Buf*, int);
+void hkBaseObject_Construct36(Buf*, int);
 void* func_00553B80(char*);
 T2* func_00654FF0(void*, void*, int);
 void func_00214CB0(void*, void*);
@@ -43,8 +43,8 @@ template <class X> static inline void Release(X* o) {
         if (--o->h6 == 0) delete o;
     }
 }
-extern "C" char* func_00214840(char* s, s32 a1, s32 a2, s32 a3) {
-    func_001EF8A0(s, a1);
+extern "C" char* CRigidBody_Construct3(char* s, s32 a1, s32 a2, s32 a3) {
+    CEntityUnit_Construct(s, a1);
     *(void**)s = D_00850280;
     *(s32*)(s + 0xB0) = 0;
     *(s32*)(s + 0xB4) = 0;
@@ -59,11 +59,11 @@ extern "C" char* func_00214840(char* s, s32 a1, s32 a2, s32 a3) {
     if (func_00657D30(a, D_00872F60)) {
         Buf t;
         char str[0x200];
-        func_00554BF0(&t, str, 0x200);
+        hkErrStream_Construct2(&t, str, 0x200);
         func_00555C20(&t, D_007C51E0);
         D_00872F5C->v3(1, 0, str, D_007C5210, 0x40);
         t.vt = D_0084F1E0;
-        func_00555B10(&t, 0);
+        hkBaseObject_Construct36(&t, 0);
     }
     R* r = a->v11();
     *(R**)(s + 0xC8) = r;
@@ -79,3 +79,4 @@ extern "C" char* func_00214840(char* s, s32 a1, s32 a2, s32 a3) {
     func_005F4340(x);
     return s;
 }
+/* CRigidBody_Construct3 was func_00214840 (address 0x00214840); evidence: analysis/naming/names.csv */

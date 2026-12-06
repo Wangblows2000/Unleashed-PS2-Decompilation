@@ -9,7 +9,7 @@ struct SndMgr { u8 u0; u8 pad[3]; void* u4; };
 extern "C" SndMgr* D_00873264;
 extern "C" s8 D_00872C2C;
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_003352D0(void);
 extern "C" void func_00335460(char* s);
 extern "C" void func_003357C0(char* s);
@@ -50,7 +50,7 @@ extern "C" void func_00337490(char* self) {
     func_003357C0(self);
     if (func_002173B0(self + 0x1A4, D_007D5050) && func_00217440(self + 0x1A4, D_007D5050, D_007D4FB0)) {
         C_00850390 a(self + 0x1A4);
-        func_00286430(&a, 0);
+        CSDLIB_RCPtrAbs_Construct2(&a, 0);
         func_002C5C30(0x1303A9, 0x10, 1, 0);
     }
     if (ready(self)) {

@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" u8 D_00850380[];
-extern "C" void func_00286410(void* p);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void* p);
 extern "C" void CsdmRCPtr_Assign(void* p, const void* o);
 struct C { void* vp; s32 x; };
 struct Val { u32 a; u32 b; C c; };
@@ -29,7 +29,7 @@ extern "C" Node* func_00288680(Tree* t, Node* parent, bool comp, bool leftmost, 
         pv->a = v.a;
         pv->b = v.b;
         C* pc = &pv->c;
-        func_00286410(pc);
+        CSDLIB_RCPtrAbs_Construct(pc);
         pc->vp = D_00850380;
         CsdmRCPtr_Assign(pc, &v.c);
     }

@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
 extern "C" void func_0013EAD0(void);
-extern "C" void func_0014ADD0(void);
+extern "C" void SQTable_Construct(void);
 #pragma schedule off
 extern "C" asm void func_001366E0(void) {
     addiu sp, sp, -0x90
@@ -74,7 +74,7 @@ extern "C" asm void func_001366E0(void) {
     lui v0, 0xA00
     daddu a0, s5, zero
     daddu a1, s3, zero
-    jal func_0014ADD0
+    jal SQTable_Construct
     daddu a2, zero, zero
     lui v0, 0xA00
 L00136804:
@@ -143,7 +143,7 @@ L001368D4:
     lui v0, 0xA00
     daddu a0, s5, zero
     daddu a1, s3, zero
-    jal func_0014ADD0
+    jal SQTable_Construct
     daddu a2, zero, zero
     lui v0, 0xA00
 L001368FC:

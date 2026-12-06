@@ -22,13 +22,13 @@ extern "C" void func_000DDA60(void* self, W12PolyN_24* p) {
 // Family template: deleter-style member `void operator()(T* p) const { delete p; }` (this unused) where T's
 // vptr is at +N0 (N0 bytes of data before it) and its virtual destructor is the first virtual (vtable +8,
 // flag 1). No relocations; real names unknown.
-// SYMBOL: func_000DDAE0
+// SYMBOL: NepsModelMan_vfunc02
 #include "common.h"
 #ifndef DEF_W12_POLYN_36
 #define DEF_W12_POLYN_36
 struct W12PolyN_36 { u8 unk0[36]; virtual ~W12PolyN_36(); };
 #endif
-extern "C" void func_000DDAE0(void* self, W12PolyN_36* p) {
+extern "C" void NepsModelMan_vfunc02(void* self, W12PolyN_36* p) {
     delete p;
 }
 #endif
@@ -38,13 +38,13 @@ extern "C" void func_000DDAE0(void* self, W12PolyN_36* p) {
 // Family template: deleter-style member `void operator()(T* p) const { delete p; }` (this unused) where T's
 // vptr is at +N0 (N0 bytes of data before it) and its virtual destructor is the first virtual (vtable +8,
 // flag 1). No relocations; real names unknown.
-// SYMBOL: func_000FF0F0
+// SYMBOL: NeParticle_ModelMan_vfunc02
 #include "common.h"
 #ifndef DEF_W12_POLYN_36
 #define DEF_W12_POLYN_36
 struct W12PolyN_36 { u8 unk0[36]; virtual ~W12PolyN_36(); };
 #endif
-extern "C" void func_000FF0F0(void* self, W12PolyN_36* p) {
+extern "C" void NeParticle_ModelMan_vfunc02(void* self, W12PolyN_36* p) {
     delete p;
 }
 #endif
@@ -54,13 +54,13 @@ extern "C" void func_000FF0F0(void* self, W12PolyN_36* p) {
 // Family template: deleter-style member `void operator()(T* p) const { delete p; }` (this unused) where T's
 // vptr is at +N0 (N0 bytes of data before it) and its virtual destructor is the first virtual (vtable +8,
 // flag 1). No relocations; real names unknown.
-// SYMBOL: func_00100990
+// SYMBOL: NeParticle_TextureMan_vfunc02
 #include "common.h"
 #ifndef DEF_W12_POLYN_24
 #define DEF_W12_POLYN_24
 struct W12PolyN_24 { u8 unk0[24]; virtual ~W12PolyN_24(); };
 #endif
-extern "C" void func_00100990(void* self, W12PolyN_24* p) {
+extern "C" void NeParticle_TextureMan_vfunc02(void* self, W12PolyN_24* p) {
     delete p;
 }
 #endif

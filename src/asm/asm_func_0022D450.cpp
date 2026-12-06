@@ -6,7 +6,7 @@ extern "C" void func_00237630(void);
 extern "C" void func_00238EC0(void);
 extern "C" void func_00238FC0(void);
 #pragma schedule off
-extern "C" asm void func_0022D450(void) {
+extern "C" asm void CForwardPathControllerSingleOffset_Construct(void) {
     addiu sp, sp, -0xB0
     lui v0, 0x85
     sd ra, 0x80(sp)
@@ -181,4 +181,4 @@ L0022D65C:
     addiu sp, sp, 0xB0
 }
 #pragma schedule on
-
+/* CForwardPathControllerSingleOffset_Construct was func_0022D450 (address 0x0022D450); evidence: analysis/naming/names.csv */

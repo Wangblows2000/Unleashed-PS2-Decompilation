@@ -10,9 +10,10 @@ extern "C" void func_0040E1D0(void* o);
 extern "C" void func_0040E250(void* o);
 extern f32 D_008709A8;
 extern u32 D_00872C0C;
-extern "C" void func_0040E170(void* o) {
+extern "C" void MSave_vfunc03(void* o) {
     func_0040E1D0(o);
     func_000E5920()->v3(D_008709A8);
     func_000E65B0(&D_00872C0C)->cnt++;
     func_0040E250(o);
 }
+/* MSave_vfunc03 was func_0040E170 (address 0x0040E170); evidence: analysis/naming/names.csv */

@@ -13,8 +13,8 @@ extern "C" void func_000DF570(void*);
 extern "C" void func_0029D700(void*);
 extern "C" u8 D_008776C0[];
 extern "C" u8 D_00877570[];
-extern "C" void func_00509170(S509*);
-extern "C" void func_005091C0();
+extern "C" void CTextureSwap_Construct(S509*);
+extern "C" void CTextureSwap_Destruct();
 extern "C" void func_00539F80(S509* m, void (*d)(), B1* b);
 extern "C" void func_00509740(S509*);
 extern "C" void func_000E41F0(int, int);
@@ -26,8 +26,8 @@ extern "C" void func_000D9040() {
     func_0029D700(D_00877570);
     if (!D_00873C08) {
         if (!D_00872C60) {
-            func_00509170(&D_00877240);
-            func_00539F80(&D_00877240, func_005091C0, &D_008780E8);
+            CTextureSwap_Construct(&D_00877240);
+            func_00539F80(&D_00877240, CTextureSwap_Destruct, &D_008780E8);
             D_00872C60 = 1;
         }
         D_00873C08 = &D_00877240;

@@ -37,7 +37,7 @@ extern "C" void func_001F93C0(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9760(void);
 #pragma schedule off
-extern "C" asm void func_002E0DD0(void) {
+extern "C" asm void CPlayerSpeedPosturePluginOnWater_vfunc02(void) {
     addiu sp, sp, -0x320
     sd ra, 0x50(sp)
     sq s3, 0x40(sp)
@@ -604,4 +604,4 @@ L002E1618:
     addiu sp, sp, 0x320
 }
 #pragma schedule on
-
+/* CPlayerSpeedPosturePluginOnWater_vfunc02 was func_002E0DD0 (address 0x002E0DD0); evidence: analysis/naming/names.csv */

@@ -7,8 +7,8 @@ extern Mgr* D_00873C08;
 extern s8 D_00872C60;
 extern Mgr D_00877240;
 extern char D_008982E0[];
-extern "C" void func_00509170(Mgr*);
-extern "C" void func_005091C0();
+extern "C" void CTextureSwap_Construct(Mgr*);
+extern "C" void CTextureSwap_Destruct();
 extern "C" void func_00539F80(Mgr*, void (*)(), char*);
 extern "C" int func_004A39F0(Obj*, int, int);
 extern "C" f32 func_004363B0(f32, int);
@@ -26,8 +26,8 @@ extern "C" void func_00525EC0();
 static inline Mgr* get() {
     if (!D_00873C08) {
         if (!D_00872C60) {
-            func_00509170(&D_00877240);
-            func_00539F80(&D_00877240, func_005091C0, D_008982E0);
+            CTextureSwap_Construct(&D_00877240);
+            func_00539F80(&D_00877240, CTextureSwap_Destruct, D_008982E0);
             D_00872C60 = 1;
         }
         D_00873C08 = &D_00877240;

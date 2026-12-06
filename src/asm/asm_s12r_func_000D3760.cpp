@@ -7,8 +7,8 @@ extern "C" void func_00117E60(void);
 extern "C" void func_00119B70(void);
 extern "C" void sq_newslot(void);
 extern "C" void sq_pushobject(void);
-extern "C" void func_001F46C0(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Construct(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
@@ -22,7 +22,7 @@ extern "C" asm void func_000D3760(void) {
     lw v1, -0x5000(gp)
     addiu s0, sp, 0x20
     sw v0, 0x24(sp)
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     sw v1, 0x20(sp)
     lw a1, 0x20(sp)
     addiu a0, sp, 0x150
@@ -34,7 +34,7 @@ extern "C" asm void func_000D3760(void) {
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x150
     addiu a0, sp, 0x150
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lui v1, 0x75
     lui v0, 0x75
@@ -324,7 +324,7 @@ extern "C" asm void func_000D3760(void) {
     jal func_00119B70
     daddu a0, s0, zero
     addiu a0, sp, 0x28
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x10(sp)
     lq s0, 0x0(sp)

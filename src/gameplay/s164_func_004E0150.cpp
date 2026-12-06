@@ -27,11 +27,11 @@ extern "C" char D_00872C48;
 extern "C" char D_00877120[];
 extern "C" char D_00898850[];
 extern "C" void TMainTask_Construct(void* p);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" void func_00539F80(void* p, void (*f)(), void* o);
 extern "C" void* func_000E5540(void* p, s32 n);
 extern "C" void TObject_Construct(Self* s, void* b);
-extern "C" void func_000D2930(void* p);
+extern "C" void DisplayerBase_Construct2(void* p);
 extern "C" void func_000FD090(void* p);
 extern "C" void func_002E4BF0(void* p);
 extern "C" void func_000E5580(Self* s, s32 a);
@@ -44,18 +44,18 @@ extern "C" void func_003FBD80(void* p);
 extern "C" void func_003FC190(void* p, u16 a);
 extern "C" void* func_000D6BD0(u32 n);
 extern "C" void* func_0030A4A0(void* p);
-extern "C" Self* func_004E0150(Self* self, s32 a, s32 b, s32 c) {
+extern "C" Self* CScenarioMovie_Construct(Self* self, s32 a, s32 b, s32 c) {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, func_000E4CE0, D_00898850);
+            func_00539F80(D_00877120, TMainTask_Destruct, D_00898850);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
     TObject_Construct(self, func_000E5540(D_00872CD8, 3));
     self->vt1C = D_0085CF20;
-    func_000D2930(self->a20);
+    DisplayerBase_Construct2(self->a20);
     self->n4C = a;
     self->n50 = 0;
     self->n54 = c;
@@ -82,3 +82,4 @@ extern "C" Self* func_004E0150(Self* self, s32 a, s32 b, s32 c) {
     self->p94 = p;
     return self;
 }
+/* CScenarioMovie_Construct was func_004E0150 (address 0x004E0150); evidence: analysis/naming/names.csv */

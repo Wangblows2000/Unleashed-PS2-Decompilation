@@ -11,6 +11,8 @@
   "reasons": [],
   "symbols": {
     "Bitset128_ConstructWithBit": "0x001FE960",
+    "CCharacterProxy_Construct": "0x0020EFE0",
+    "CSonicProxyListener_Construct": "0x002DDC70",
     "func_000D2760": "0x000D2760",
     "func_000D6BD0": "0x000D6BD0",
     "func_000DB420": "0x000DB420",
@@ -47,13 +49,11 @@
     "func_001FEF90": "0x001FEF90",
     "func_00201C40": "0x00201C40",
     "func_00201EC0": "0x00201EC0",
-    "func_0020EFE0": "0x0020EFE0",
     "func_00213000": "0x00213000",
     "func_00213030": "0x00213030",
-    "func_002DDC70": "0x002DDC70",
     "func_00552A30": "0x00552A30",
-    "func_0059A750": "0x0059A750",
-    "func_0059DE20": "0x0059DE20"
+    "hkpCylinderShape_Construct": "0x0059A750",
+    "hkpSphereShape_Construct": "0x0059DE20"
   },
   "relocations": [
     {
@@ -104,7 +104,7 @@
     {
       "offset": "0x10c",
       "type": "R_MIPS_26",
-      "symbol": "func_0059DE20"
+      "symbol": "hkpSphereShape_Construct"
     },
     {
       "offset": "0x124",
@@ -114,7 +114,7 @@
     {
       "offset": "0x144",
       "type": "R_MIPS_26",
-      "symbol": "func_0059DE20"
+      "symbol": "hkpSphereShape_Construct"
     },
     {
       "offset": "0x154",
@@ -264,7 +264,7 @@
     {
       "offset": "0x3e0",
       "type": "R_MIPS_26",
-      "symbol": "func_0059A750"
+      "symbol": "hkpCylinderShape_Construct"
     },
     {
       "offset": "0x414",
@@ -294,7 +294,7 @@
     {
       "offset": "0x4d0",
       "type": "R_MIPS_26",
-      "symbol": "func_0059A750"
+      "symbol": "hkpCylinderShape_Construct"
     },
     {
       "offset": "0x4ec",
@@ -334,7 +334,7 @@
     {
       "offset": "0x5f0",
       "type": "R_MIPS_26",
-      "symbol": "func_0059A750"
+      "symbol": "hkpCylinderShape_Construct"
     },
     {
       "offset": "0x600",
@@ -364,7 +364,7 @@
     {
       "offset": "0x680",
       "type": "R_MIPS_26",
-      "symbol": "func_0020EFE0"
+      "symbol": "CCharacterProxy_Construct"
     },
     {
       "offset": "0x690",
@@ -394,7 +394,7 @@
     {
       "offset": "0x6e4",
       "type": "R_MIPS_26",
-      "symbol": "func_002DDC70"
+      "symbol": "CSonicProxyListener_Construct"
     },
     {
       "offset": "0x6f0",
@@ -864,11 +864,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "89ed44c9ac10ef3f93b90d18b4d806b399d96a507a8877fd35cf3648be250840",
     "source": "src/asm/asm_func_001D0D60.cpp",
-    "source_sha256": "74dea48436e3d9ec07b8484901c1f34d5128f9df9313d8cded48c37a86dd9955",
+    "source_sha256": "fb0e337d2f686be2ae759b49a02b3c8f7769f21d2e381a82083df2178e523185",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "776cbd724597e8913bf5aaacdc548c31e7525640fc0a300e5adc13733feaab0e",
+    "object_sha256": "4f89feaba3272a3e8eeb17cdce40c3b1172f686400a5d8e85c422f84f279f3fc",
     "compiled_function_sha256": "199f6bc6606f00e540b77c73344be6a0e318d682bedcd5304d9727c16c58792d"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

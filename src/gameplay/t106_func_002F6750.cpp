@@ -25,7 +25,7 @@ static inline void fill(T2F6750* s, s32 i, s16 a, const char* str) {
     e->c = (s16)(buf[2] - '0') + (s16)(buf[1] - '0') * 10;
     e->d = (s16)(buf[6] - '0') + (s16)(buf[5] - '0') * 10;
 }
-extern "C" void func_002F6750(T2F6750* s, void* o) {
+extern "C" void CNutsSeeThrough_vfunc00(T2F6750* s, void* o) {
     func_002F6920(s);
     const char* key = D_007D1880;
     if (func_001F5230(o, key)) {
@@ -40,3 +40,4 @@ extern "C" void func_002F6750(T2F6750* s, void* o) {
         }
     }
 }
+/* CNutsSeeThrough_vfunc00 was func_002F6750 (address 0x002F6750); evidence: analysis/naming/names.csv */

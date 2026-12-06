@@ -40,13 +40,13 @@ extern u8 D_00983230[];
 extern u8 D_00983920[];
 extern u8 D_00972290[];
 void TMainTask_Construct(void* p);
-void func_000E4CE0(void* p, s32 f);
-void func_00109CD0(void* p);
-void func_00109D60(void* p, s32 f);
+void TMainTask_Destruct(void* p, s32 f);
+void CMessageManager_Construct(void* p);
+void CMessageManager_Destruct(void* p, s32 f);
 void func_00539F80(void* o, void* d, void* m);
 void* func_000E5540(void* r, s32 n);
-void func_0023ABD0(void* self, void* p);
-void func_000D2930(void* p);
+void CGameObject3D_Construct(void* self, void* p);
+void DisplayerBase_Construct2(void* p);
 void func_00109ED0(void* reg, void* p);
 s32 func_0010BB70(void* p);
 void func_000D2990(void* p, void* self, s32 a, void* b, s32 c);
@@ -58,7 +58,7 @@ static inline void* Reg1() {
     if (!D_00872CD8) {
         if (!D_00874258) {
             TMainTask_Construct(D_00983830);
-            func_00539F80(D_00983830, (void*)func_000E4CE0, D_00983910);
+            func_00539F80(D_00983830, (void*)TMainTask_Destruct, D_00983910);
             D_00874258 = 1;
         }
         D_00872CD8 = D_00983830;
@@ -68,8 +68,8 @@ static inline void* Reg1() {
 static inline void* Reg2() {
     if (!D_00872D88) {
         if (!D_00874138) {
-            func_00109CD0(D_00983230);
-            func_00539F80(D_00983230, (void*)func_00109D60, D_00983920);
+            CMessageManager_Construct(D_00983230);
+            func_00539F80(D_00983230, (void*)CMessageManager_Destruct, D_00983920);
             D_00874138 = 1;
         }
         D_00872D88 = D_00983230;
@@ -77,7 +77,7 @@ static inline void* Reg2() {
     return D_00872D88;
 }
 extern "C" S* func_0093E150(S* self, const void* v, s32* out, f32 a, f32 b, f32 c) {
-    func_0023ABD0(self, func_000E5540(Reg1(), 7));
+    CGameObject3D_Construct(self, func_000E5540(Reg1(), 7));
     self->vt1C = D_00869EE0;
     self->vt48 = D_00869F10;
     self->f50 = 0;
@@ -87,7 +87,7 @@ extern "C" S* func_0093E150(S* self, const void* v, s32* out, f32 a, f32 b, f32 
     func_001F94C0(&self->v70);
     self->fD0 = -1.0f;
     self->fD4 = -1;
-    func_000D2930(self->mD8);
+    DisplayerBase_Construct2(self->mD8);
     self->f104 = a;
     self->f108 = b;
     self->f10C = 0;

@@ -3,7 +3,7 @@
 extern "C" void func_00552630(void);
 extern "C" void func_00552AF0(void);
 #pragma schedule off
-extern "C" asm void func_0053C890(void) {
+extern "C" asm void hkBaseObject_Construct10(void) {
     addiu sp, sp, -0x30
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -89,4 +89,4 @@ L0053C9B0:
     addiu sp, sp, 0x30
 }
 #pragma schedule on
-
+/* hkBaseObject_Construct10 was func_0053C890 (address 0x0053C890); evidence: analysis/naming/names.csv */

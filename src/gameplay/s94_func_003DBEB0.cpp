@@ -6,7 +6,7 @@ void func_00307F00();
 void func_00307F60(void* out, void* o, void* a);
 void func_003DBF70(void* a, void* b, void* c);
 void func_00307FF0(void* o);
-void func_001F4700(void* p, s32 f);
+void SquirrelObject_Destruct(void* p, s32 f);
 }
 struct G94 { char b[4]; };
 extern G94 D_00872D74; extern u8 D_00891470[];
@@ -26,5 +26,5 @@ extern "C" void func_003DBEB0(void* self, void* a, void* c) {
     func_00307F60(loc, o, a);
     func_003DBF70(self, loc, c);
     func_00307FF0(o);
-    func_001F4700(loc, -1);
+    SquirrelObject_Destruct(loc, -1);
 }

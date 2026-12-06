@@ -13,15 +13,15 @@ extern "C" char D_0084A2C0[];
 extern "C" char D_007C2DE0[];
 extern "C" void* __register_global_object(void*, void*, void*);
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0(void*, int);
-extern "C" void func_00109CD0(void*);
-extern "C" void func_00109D60(void*, int);
+extern "C" void TMainTask_Destruct(void*, int);
+extern "C" void CMessageManager_Construct(void*);
+extern "C" void CMessageManager_Destruct(void*, int);
 extern "C" int func_000E5540(void*, int);
-extern "C" void func_0023ABD0(void*, int);
-extern "C" void func_000DACB0(void*);
-extern "C" void func_000DA100(void*);
+extern "C" void CGameObject3D_Construct(void*, int);
+extern "C" void NNMotionObject_Construct(void*);
+extern "C" void NNTexList_Construct(void*);
 extern "C" void func_0020EDC0(void*);
-extern "C" void func_000D2930(void*);
+extern "C" void DisplayerBase_Construct2(void*);
 extern "C" void func_001FA490(void*, void*);
 extern "C" void func_001F94C0(void*);
 extern "C" void* func_0067ECC8(void*, int, unsigned int);
@@ -37,7 +37,7 @@ static inline char* Inst1() {
     if (D_00872CD8 == 0) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00898140);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00898140);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -47,8 +47,8 @@ static inline char* Inst1() {
 static inline char* Inst2() {
     if (D_00872D88 == 0) {
         if (!D_00872D50) {
-            func_00109CD0(D_0087C7C0);
-            __register_global_object(D_0087C7C0, (void*)func_00109D60, D_00898150);
+            CMessageManager_Construct(D_0087C7C0);
+            __register_global_object(D_0087C7C0, (void*)CMessageManager_Destruct, D_00898150);
             D_00872D50 = 1;
         }
         D_00872D88 = D_0087C7C0;
@@ -56,19 +56,19 @@ static inline char* Inst2() {
     return D_00872D88;
 }
 #define VC(o, v) ((UnkVirt_00489D50*)(self + (o)))->v2(v)
-extern "C" char* func_00489D50(char* self, u8 flag, f32 x, f32 y) {
-    func_0023ABD0(self, func_000E5540(Inst1(), 7));
+extern "C" char* CSonicBossLaser_Construct(char* self, u8 flag, f32 x, f32 y) {
+    CGameObject3D_Construct(self, func_000E5540(Inst1(), 7));
     *(void**)(self + 0x1C) = D_0085AB90;
     *(void**)(self + 0x48) = D_0085ABC0;
     *(u8*)(self + 0x50) = flag;
-    func_000DACB0(self + 0x60);
-    func_000DACB0(self + 0x1A0);
-    func_000DA100(self + 0x2E0);
-    func_000DA100(self + 0x2F8);
+    NNMotionObject_Construct(self + 0x60);
+    NNMotionObject_Construct(self + 0x1A0);
+    NNTexList_Construct(self + 0x2E0);
+    NNTexList_Construct(self + 0x2F8);
     func_0020EDC0(self + 0x310);
     func_0020EDC0(self + 0x31C);
     *(s32*)(self + 0x328) = 0;
-    func_000D2930(self + 0x32C);
+    DisplayerBase_Construct2(self + 0x32C);
     func_001FA490(self + 0x360, D_007C2DE0);
     func_001FA490(self + 0x3A0, D_007C2DE0);
     func_001FA490(self + 0x3E0, D_007C2DE0);
@@ -119,3 +119,4 @@ extern "C" char* func_00489D50(char* self, u8 flag, f32 x, f32 y) {
     func_0048A690(self);
     return self;
 }
+/* CSonicBossLaser_Construct was func_00489D50 (address 0x00489D50); evidence: analysis/naming/names.csv */

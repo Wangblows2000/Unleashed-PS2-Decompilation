@@ -2,7 +2,7 @@
  "template": "src/templates/w16_make_obj54_from_get.cpp",
  "template_sha256": "5ae2240f80a940c111654ffcc6ae215d1bc6a881a494a5b1ded7caea70921ed5",
  "generated_source": "src/families/w16_make_obj54_from_get.cpp",
- "generated_source_sha256": "809e85993e899fe84047830605bc49cb0893abb53c534a0aa785f04afa5fd81c",
+ "generated_source_sha256": "56d1fa46ed2908fecfd00b05a9e9999e28a0b03aac0c7c44c06b2f701e8318e1",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,8 +22,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CSDLIB_CResourceBase_CSDLIB_Project_Construct2": "0x00223030",
     "func_00222F70": "0x00222F70",
-    "func_00223030": "0x00223030",
     "func_00224EF0": "0x00224EF0"
    },
    "original_bytes_sha256": "f7181a105f6f3af5e1b654408493030b192f4a2ebf868d81f83c17d7bcd6dd3f",
@@ -32,5 +32,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

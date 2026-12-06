@@ -3,7 +3,7 @@ extern "C" u8 D_00857150[];
 extern void* D_00873548;
 extern int D_0087275C;
 extern "C" void func_000D85D0(void* p);
-extern "C" void* func_003D43D0(char* s) {
+extern "C" void* MScenario_Construct(char* s) {
     func_000D85D0(s);
     *(void**)s = D_00857150;
     *(int*)(s + 4) = 0;
@@ -14,3 +14,4 @@ extern "C" void* func_003D43D0(char* s) {
     D_0087275C = 0;
     return s;
 }
+/* MScenario_Construct was func_003D43D0 (address 0x003D43D0); evidence: analysis/naming/names.csv */

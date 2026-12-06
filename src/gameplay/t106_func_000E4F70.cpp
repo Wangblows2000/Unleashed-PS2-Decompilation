@@ -30,7 +30,7 @@ extern "C" void* D_00872F48;
 extern "C" void func_000E3020(void*, s32);
 extern "C" s16 func_000E3060(void*, s32);
 extern "C" void TObject_Construct(void*, s32);
-extern "C" void func_000E4CE0(void*, s32);
+extern "C" void TMainTask_Destruct(void*, s32);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void* func_000E5540(void*, s32);
 extern "C" void func_000E48A0(void*, f32);
@@ -43,7 +43,7 @@ static inline MgrE4* mgr() {
             D_00877120[0] = D_008709D0;
             D_00877144[0] = 0;
             D_0087713A[0] = 0;
-            func_00539F80((MgrE4*)D_00877120, (void*)func_000E4CE0, D_0087C528);
+            func_00539F80((MgrE4*)D_00877120, (void*)TMainTask_Destruct, D_0087C528);
             D_00872C48 = 1;
         }
         D_00872CD8 = (MgrE4*)D_00877120;

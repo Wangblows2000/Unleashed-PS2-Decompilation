@@ -10,7 +10,7 @@ extern "C" void func_00197190(void);
 extern "C" void func_00197280(void);
 extern "C" void func_001972B0(void);
 extern "C" void func_00386F60(void);
-extern "C" void func_00482E00(void);
+extern "C" void CSonicPosturePluginForwardAutoRunQuickStep_Construct(void);
 #pragma schedule off
 extern "C" asm void func_00196550(void) {
     addiu sp, sp, -0x120
@@ -699,7 +699,7 @@ L00196F40:
     addiu a0, zero, 0x50
     beqz v0, L00196F6C
     daddu s0, v0, zero
-    jal func_00482E00
+    jal CSonicPosturePluginForwardAutoRunQuickStep_Construct
     daddu a0, s0, zero
     daddu s0, v0, zero
 L00196F6C:

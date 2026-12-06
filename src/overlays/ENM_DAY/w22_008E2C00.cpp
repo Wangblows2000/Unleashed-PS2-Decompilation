@@ -1,4 +1,4 @@
-/* w22: ENM_DAY 0x008E2C00. Lazily creates a 0x20-byte pooled object (func_00552A30 + constructor func_0059DE20) at +0xA84 and registers it with func_0023AD70 using a temporary CO_008D2510_008D3660. Roles TENTATIVE. */
+/* w22: ENM_DAY 0x008E2C00. Lazily creates a 0x20-byte pooled object (func_00552A30 + constructor hkpSphereShape_Construct) at +0xA84 and registers it with func_0023AD70 using a temporary CO_008D2510_008D3660. Roles TENTATIVE. */
 #include "common.h"
 struct CO_008D2510_008D3660 { u32 unk0, unk4, unk8; CO_008D2510_008D3660(u32 a); ~CO_008D2510_008D3660(); };
 struct W22Hdr { u8 unk0[4]; u16 unk4; };
@@ -36,7 +36,7 @@ struct W22S : W22Base {
 extern "C" u32 D_00872F58;
 extern "C" u32 D_00873000;
 extern "C" W22Hdr* func_00552A30(u32 g, s32 size, s32 tag);
-extern "C" void* func_0059DE20(void* p, f32 f);
+extern "C" void* hkpSphereShape_Construct(void* p, f32 f);
 extern "C" void func_0023AD20(void* self);
 extern "C" void func_0023AD70(void* self, const CO_008D2510_008D3660& t, void* o, u32 g, s32 v);
 extern "C" void func_0023B0A0(void* self, s32 a);
@@ -45,7 +45,7 @@ extern "C" void func_008E2C00(W22S* self) {
         W22Hdr* p = func_00552A30(D_00872F58, 0x20, 0x26);
         p->unk4 = 0x20;
         void* r = p;
-        if (p) r = func_0059DE20(p, 0.8f);
+        if (p) r = hkpSphereShape_Construct(p, 0.8f);
         self->unkA84 = r;
         func_0023AD20(self);
         {

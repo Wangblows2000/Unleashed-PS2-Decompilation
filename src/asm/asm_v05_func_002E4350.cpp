@@ -7,7 +7,7 @@ extern "C" void func_00119AD0(void);
 extern "C" void sq_pushobject(void);
 extern "C" void func_0011AB60(void);
 extern "C" void sq_throwerror(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void func_002E2220(void);
 extern "C" void func_002E27B0(void);
 extern "C" void func_002E4660(void);
@@ -112,7 +112,7 @@ L002E44B0:
     jal sq_pushobject
     daddu a0, s0, zero
     addiu a0, sp, 0x50
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L002E4644
     addiu v0, zero, 0x1
@@ -207,7 +207,7 @@ L002E4608:
     jal sq_pushobject
     daddu a0, s0, zero
     addiu a0, sp, 0x40
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L002E4644
     addiu v0, zero, 0x1

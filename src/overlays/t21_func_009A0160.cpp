@@ -13,9 +13,9 @@ extern "C" u8 D_009A5710[];
 extern "C" u8 D_009A5730[];
 extern "C" u8 D_009A5750[];
 extern "C" H* func_00552A30(void* h, int sz, int tag);
-extern "C" void* func_0059A750(H* p, const V4& a, const V4& b, f32 r, f32 q);
+extern "C" void* hkpCylinderShape_Construct(H* p, const V4& a, const V4& b, f32 r, f32 q);
 extern "C" s32 func_001FEF90(void* w, const CC_001FE690& a, const CC_001FE960& b);
-static inline H* mk(H* p, const V4& a, const V4& b) { return (H*)func_0059A750(p, b, a, 17.0f, 0.05f); }
+static inline H* mk(H* p, const V4& a, const V4& b) { return (H*)hkpCylinderShape_Construct(p, b, a, 17.0f, 0.05f); }
 struct S { u8 p0[0x4D0]; u8 u4D0[0x5C0 - 0x4D0]; void* u5C0; u8 p5C4[0x5EC - 0x5C4]; s32 u5EC; s32 u5F0; s32 u5F4; };
 extern "C" void func_0023AD20(S* s);
 extern "C" s32 func_0023AD70(S* s, CC_00990B00* l, void* p, s32 f, void* m);
@@ -28,7 +28,7 @@ extern "C" void func_009A0160(S* s) {
     if (p) {
         V4 b(0.0f, 10.0f, 0.0f, 0.0f);
         V4 a(0.0f, -10.0f, 0.0f, 0.0f);
-        p = (H*)func_0059A750(p, a, b, 17.0f, 0.05f);
+        p = (H*)hkpCylinderShape_Construct(p, a, b, 17.0f, 0.05f);
     }
     s->u5C0 = p;
     s32 f0 = func_001FEF90(D_00872F94, CC_001FE690(), CC_001FE960(0x10));

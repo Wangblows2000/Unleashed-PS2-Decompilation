@@ -29,11 +29,11 @@ extern "C" int func_0010D340(void* p);
 extern "C" void func_00216E70(void* p);
 extern "C" int func_003ADD20(void* self);
 extern "C" void func_002194A0(void* d, void* s, const char* a, const char* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, const char* a, const char* b) { func_002194A0(this, s, a, b, 1); } };
 class C_00850390 : public Bs { public:
     C_00850390(void* s, const char* a, const char* b) : Bs(s, a, b) {}
-    ~C_00850390() { func_00286430(this, 0); }
+    ~C_00850390() { CSDLIB_RCPtrAbs_Construct2(this, 0); }
     virtual void v0(); char pad[0x4]; };
 struct R { char pad[4]; u16 h4; };
 static inline void* g1() {

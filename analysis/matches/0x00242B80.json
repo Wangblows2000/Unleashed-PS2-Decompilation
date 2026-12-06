@@ -2,7 +2,7 @@
   "function": "0x00242B80",
   "module": "SLUS_218.46",
   "size": 244,
-  "symbol": "func_00242B80",
+  "symbol": "NepsTask_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -13,10 +13,10 @@
     "D_00850EF0": "0x00850EF0",
     "D_0087131C": "0x0087131C",
     "D_00872D68": "0x00872D68",
+    "DisplayerBase_Construct2": "0x000D2930",
+    "NeParticle_CPlayEffect_Construct": "0x00107A30",
     "TObject_Construct": "0x000E4520",
-    "func_000D2930": "0x000D2930",
     "func_000E5580": "0x000E5580",
-    "func_00107A30": "0x00107A30",
     "func_00242C80": "0x00242C80"
   },
   "relocations": [
@@ -38,12 +38,12 @@
     {
       "offset": "0x54",
       "type": "R_MIPS_26",
-      "symbol": "func_00107A30"
+      "symbol": "NeParticle_CPlayEffect_Construct"
     },
     {
       "offset": "0x5c",
       "type": "R_MIPS_26",
-      "symbol": "func_000D2930"
+      "symbol": "DisplayerBase_Construct2"
     },
     {
       "offset": "0x6c",
@@ -118,11 +118,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d2cc9fceee98e01d1f2e9a59c23fa697cf0310707d5d6175dec1668baeab215b",
     "source": "src/gameplay/s62_func_00242B80.cpp",
-    "source_sha256": "f453448da13630246039a3d4f1f968cfa6b7c4f806d7d82bf30c99646f00bad3",
+    "source_sha256": "57cae50e35291ef7ba3bd2ca404f26f368f7015450c2ca17077de0ae5fc94660",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "2de7c6e8fce291925ad6492f0ee6f9d16b3bbdc0549c826d02c36a7c5ed4fa25",
+    "object_sha256": "d3c862fb2cd8394afc4df090376651781a7e43ae02a778655a37c0eed9f3f90b",
     "compiled_function_sha256": "a26c97395a52e9893c99bcedfd5a549fe8b6942cb6ee5025c95623c2bd3b8755"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -10,15 +10,15 @@
   "words_total": 40,
   "reasons": [],
   "symbols": {
+    "CVector_Construct51": "0x002F7FC0",
     "D_00872C48": "0x00872C48",
     "D_00872CD8": "0x00872CD8",
     "D_00877120": "0x00877120",
     "D_00885E90": "0x00885E90",
     "TMainTask_Construct": "0x000E4C90",
+    "TMainTask_Destruct": "0x000E4CE0",
     "func_000D6BD0": "0x000D6BD0",
-    "func_000E4CE0": "0x000E4CE0",
     "func_000E5540": "0x000E5540",
-    "func_002F7FC0": "0x002F7FC0",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
@@ -70,12 +70,12 @@
     {
       "offset": "0x44",
       "type": "R_MIPS_HI16",
-      "symbol": "func_000E4CE0"
+      "symbol": "TMainTask_Destruct"
     },
     {
       "offset": "0x50",
       "type": "R_MIPS_LO16",
-      "symbol": "func_000E4CE0"
+      "symbol": "TMainTask_Destruct"
     },
     {
       "offset": "0x48",
@@ -125,7 +125,7 @@
     {
       "offset": "0x80",
       "type": "R_MIPS_26",
-      "symbol": "func_002F7FC0"
+      "symbol": "CVector_Construct51"
     }
   ],
   "word_diffs": [
@@ -240,11 +240,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2f28b24e8ce2760ea0c4a795578f59e8e5e48e98c395eccadb6abdd5542791b0",
     "source": "src/gameplay/t62_func_002F88D0.cpp",
-    "source_sha256": "9d52fb9b64b16110374dc200a44cb89819bc0ec70a3b3829f3d3d91cdb253892",
+    "source_sha256": "bc9efeef4375472cfaf15c9fa87dce169c1dccb16ab57cc4faf5cde5c6fbc7be",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "96c8f5c750d619c89394384ca46759da007374b2e622b93593c1235f4cb41cfb",
+    "object_sha256": "8b3d43d3e215312e0ea8a0793af1874ba6ce7e03e321bfc07bc91e7c1913f77f",
     "compiled_function_sha256": "3a290cca5cd60e503312c544b9cbcd25c7ac4fc8b1ed3cf1a235ccbb5586f565"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

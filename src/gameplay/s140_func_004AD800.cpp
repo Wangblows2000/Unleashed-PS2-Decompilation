@@ -5,7 +5,7 @@ extern "C" void func_001EC990(void*, f32);
 extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000D0230(void*);
 extern "C" void func_00539F80(void*, void*, void*);
-extern "C" void func_000E4CE0(void*);
+extern "C" void TMainTask_Destruct(void*);
 extern "C" void func_000D02D0(void*);
 extern "C" s32 func_004ADBE0(void*, f32);
 extern "C" f32 D_008709A8;
@@ -26,7 +26,7 @@ extern "C" s32 func_004AD800(s32 s) {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_008983C0);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_008983C0);
             D_00872C48 = 1;
         }
         D_00872CD8 = (UnkA*)D_00877120;

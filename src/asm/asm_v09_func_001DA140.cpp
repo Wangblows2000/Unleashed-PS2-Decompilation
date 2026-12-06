@@ -17,7 +17,7 @@ extern "C" void func_001F9C80(void);
 extern "C" void func_001F9CF0(void);
 extern "C" void func_001FA1B0(void);
 extern "C" void func_001FA620(void);
-extern "C" void func_0041E630(void);
+extern "C" void GimDroppedRing_Construct(void);
 extern "C" void func_00680488(void);
 #pragma schedule off
 extern "C" asm void func_001DA140(void) {
@@ -227,7 +227,7 @@ L001DA3DC:
     add.s $f21, $f21, $f20
     addiu a1, sp, 0x390
     addiu a2, sp, 0x3A0
-    jal func_0041E630
+    jal GimDroppedRing_Construct
     daddu a3, zero, zero
     add.s $f21, $f21, $f20
 L001DA460:
@@ -401,7 +401,7 @@ L001DA518:
     daddu a0, s6, zero
     addiu a1, sp, 0x90
     addiu a2, sp, 0x370
-    jal func_0041E630
+    jal GimDroppedRing_Construct
     daddu a3, s0, zero
 L001DA6F4:
     beqz s0, L001DA708

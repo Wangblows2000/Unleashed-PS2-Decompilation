@@ -41,12 +41,12 @@ extern u8 D_00983290[];
 extern u8 D_00983650[];
 extern void* D_00872F58;
 extern u8 D_009773E0[];
-void func_00277820(char* self, s32 a, f32 x, f32 y);
+void Enemy_Construct2(char* self, s32 a, f32 x, f32 y);
 void func_001F94C0(void* p);
-void func_000D2930(void* p);
+void DisplayerBase_Construct2(void* p);
 void func_002F37A0(void* p);
-void func_00109CD0(void* p);
-void func_00109D60(void* p);
+void CMessageManager_Construct(void* p);
+void CMessageManager_Destruct(void* p);
 void func_00109F00(void* p, s32 a, char* b);
 void func_002AF3C0(void* p);
 void func_002AF400(void* p, s32 f);
@@ -57,7 +57,7 @@ void func_001FA0B0(void* m, const V& v);
 void func_001F9E80(void* m, void* q);
 void func_001FA090(void* m, f32 x, f32 y, f32 z);
 void* func_00552A30(void* heap, u32 n, s32 tag);
-void* func_0059DE20(void* p, f32 r);
+void* hkpSphereShape_Construct(void* p, f32 r);
 void func_0023AD20(char* self);
 const X10& func_001FEE70(const CC_001FE730& a, const CC_001FE9D0& b);
 }
@@ -77,7 +77,7 @@ inline void* GetMgr() {
     return D_00873234;
 }
 extern "C" char* func_008FF8E0(char* self, const u8* prm, s32 n, f32 fa, f32 fb) {
-    func_00277820(self, 0, 1.0f, 0.0f);
+    Enemy_Construct2(self, 0, 1.0f, 0.0f);
     *(void**)(self + 0x1C) = D_00867B10;
     *(void**)(self + 0x48) = D_00867B40;
     *(u8*)(self + 0x590) = 0;
@@ -102,7 +102,7 @@ extern "C" char* func_008FF8E0(char* self, const u8* prm, s32 n, f32 fa, f32 fb)
     *(void**)(self + 0x644) = 0;
     *(void**)(self + 0x65C) = D_00866548;
     func_001F94C0(self + 0x650);
-    func_000D2930(self + 0x660);
+    DisplayerBase_Construct2(self + 0x660);
     func_002F37A0(self + 0x68C);
     *(s32*)(self + 0x690) = 1;
     *(s32*)(self + 0x694) = n;
@@ -127,8 +127,8 @@ extern "C" char* func_008FF8E0(char* self, const u8* prm, s32 n, f32 fa, f32 fb)
     }
     if (!D_00872D88) {
         if (!D_00874138) {
-            func_00109CD0(D_00983230);
-            func_00539F80(D_00983230, (void*)func_00109D60, D_00983660);
+            CMessageManager_Construct(D_00983230);
+            func_00539F80(D_00983230, (void*)CMessageManager_Destruct, D_00983660);
             D_00874138 = 1;
         }
         D_00872D88 = D_00983230;
@@ -153,7 +153,7 @@ extern "C" char* func_008FF8E0(char* self, const u8* prm, s32 n, f32 fa, f32 fb)
     f32 r = *(f32*)(self + 0x628) / 2.0f;
     void* p = func_00552A30(D_00872F58, 0x20, 0x26);
     *(u16*)((u8*)p + 4) = 0x20;
-    if (p) p = func_0059DE20(p, r);
+    if (p) p = hkpSphereShape_Construct(p, r);
     *(void**)(self + 0x644) = p;
     func_0023AD20(self);
     const X10& x = func_001FEE70(CC_001FE730(3), CC_001FE9D0(0x10, 0x1B));

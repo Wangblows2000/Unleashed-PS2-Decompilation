@@ -52,7 +52,7 @@ extern "C" void func_003EA000(W4V1C_A* self) {
 // Family template: `this->v27(this->v1());` on a class whose vptr sits at +0x1C (after 0x1C bytes of data):
 // the float returned by the virtual at vtable +0xC is passed to the virtual at vtable +0x74.
 // Class and method names unknown (generated placeholder class).
-// SYMBOL: func_003F17D0
+// SYMBOL: GimCommonSwitch_vfunc03
 #include "common.h"
 #ifndef DEF_W4V1C_A
 #define DEF_W4V1C_A
@@ -88,7 +88,7 @@ struct W4V1C_A {
     virtual void unk_v27(f32 v);
 };
 #endif
-extern "C" void func_003F17D0(W4V1C_A* self) {
+extern "C" void GimCommonSwitch_vfunc03(W4V1C_A* self) {
     self->unk_v27(self->unk_v1());
 }
 #endif

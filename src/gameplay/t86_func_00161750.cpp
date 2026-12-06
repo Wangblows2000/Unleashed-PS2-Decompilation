@@ -5,7 +5,7 @@ extern "C" s32 func_00441000(void*, s32);
 extern "C" void func_0067EB10(void*, void*, s32);
 extern "C" s32 func_00160AF0(void*, s32);
 extern "C" void func_00161880(S161750*, void*, s32, s32, s32, f32);
-extern "C" void func_002904A0(void*);
+extern "C" void CNNExtractMotion_vfunc04(void*);
 static inline bool ok(S161750* s, s32 a) {
     if (!func_0039C900(s)) return false;
     if (!func_00441000(s->o140, a)) return false;
@@ -23,7 +23,7 @@ extern "C" s32 func_00161750(S161750* s, s32 a, s32 b, f32 f) {
         s->b1C4 = 0;
         func_00161880(s, s->o164, a, b, func_00160AF0(s->o150, a), -1.0f);
     }
-    func_002904A0(s->o20);
+    CNNExtractMotion_vfunc04(s->o20);
     s->w120 = a;
     return 1;
 }

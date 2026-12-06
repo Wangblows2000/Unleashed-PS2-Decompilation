@@ -3,8 +3,8 @@
 extern "C" void sq_pushobject(void);
 extern "C" void sq_call(void);
 extern "C" void func_001F46B0(void);
-extern "C" void func_001F46C0(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Construct(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5C00(void);
@@ -20,9 +20,9 @@ extern "C" asm void func_002CB2B0(void) {
     bnel v1, zero, L002CB390
     ld ra, 0x10(sp)
     addiu a0, sp, 0x24
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     addiu s0, sp, 0x20
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     addiu a0, sp, 0x30
     lw v0, -0x5000(gp)
     jal func_001F5C00
@@ -39,7 +39,7 @@ extern "C" asm void func_002CB2B0(void) {
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x40
     addiu a0, sp, 0x40
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ldr a1, 0x34(sp)
     ldl a1, 0x3B(sp)
@@ -60,10 +60,10 @@ extern "C" asm void func_002CB2B0(void) {
     jal func_001F46B0
     dsra32 a0, a0, 24
     addiu a0, sp, 0x30
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x24
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x10(sp)
 L002CB390:

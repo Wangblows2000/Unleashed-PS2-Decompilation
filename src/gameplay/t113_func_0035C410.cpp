@@ -12,7 +12,7 @@ V func_000ED300(const V* a, const V* b);
 V func_000DB420(const V* a, const V* b);
 }
 static inline f32 wrap(f32 v, f32 m) { if (m) return v - m * (f32)(u32)(v / m); return 0.0f; }
-extern "C" void func_0035C410(S* s, f32 dt) {
+extern "C" void MoveLineSystem_vfunc01(S* s, f32 dt) {
     V a = func_000ED2F0(&s->v30, &s->v20);
     s32 b1 = (s->fl & 1) != 0;
     if (b1) s->f14 = D_00872F48->f28; else s->f14 += dt;
@@ -26,3 +26,4 @@ extern "C" void func_0035C410(S* s, f32 dt) {
     V c = func_000ED300(&s->v20, &b);
     func_000DB420(&s->v40, &c);
 }
+/* MoveLineSystem_vfunc01 was func_0035C410 (address 0x0035C410); evidence: analysis/naming/names.csv */

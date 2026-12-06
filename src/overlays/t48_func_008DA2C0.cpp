@@ -35,8 +35,8 @@ extern "C" u8 D_00948130[];
 extern "C" u8 D_00948490[];
 extern "C" void* D_00872D88;
 extern "C" s8 D_00873F8C;
-extern "C" void func_00109CD0(void* p);
-extern "C" void func_00109D60(void* p);
+extern "C" void CMessageManager_Construct(void* p);
+extern "C" void CMessageManager_Destruct(void* p);
 extern "C" void func_00539F80(void* p, void (*d)(void*), void* c);
 extern "C" void func_00109F00(void* p, s32 a, char* b);
 extern "C" char* func_001F7C90(s32 a, s32 b);
@@ -82,8 +82,8 @@ C_008624E0::C_008624E0(const Q48& src) : ue70(0), me80(src), uf4c(0) {
     UnkB2_008DA2C0* b = this;
     if (!D_00872D88) {
         if (!D_00873F8C) {
-            func_00109CD0(D_00948130);
-            func_00539F80(D_00948130, func_00109D60, D_00948490);
+            CMessageManager_Construct(D_00948130);
+            func_00539F80(D_00948130, CMessageManager_Destruct, D_00948490);
             D_00873F8C = 1;
         }
         D_00872D88 = D_00948130;

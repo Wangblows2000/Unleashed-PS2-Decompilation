@@ -6,7 +6,7 @@ void func_000E1670(void* p);
 void TMainTask_Construct(void* p);
 void func_000D0230(void* p);
 void func_00539F80(void* p, void* a, void* b);
-void func_000E16E0(); void func_000E4CE0(); void func_000D02D0();
+void func_000E16E0(); void TMainTask_Destruct(); void func_000D02D0();
 }
 extern u8 D_00874C40[]; extern u8 D_00877120[]; extern u8 D_00874500[];
 extern u8 D_008913A0[]; extern u8 D_008913B0[]; extern u8 D_008913C0[];
@@ -14,7 +14,7 @@ extern void* D_00872CC0; extern S94W* D_00872CD8; extern S94X* D_00872C08;
 extern s8 D_00872C34; extern s8 D_00872C48; extern s8 D_00872C04;
 extern f32 D_008709A8;
 #define ACC_C() if (!D_00872CC0) { if (!D_00872C34) { func_000E1670(D_00874C40); func_00539F80(D_00874C40, (void*)func_000E16E0, D_008913B0); D_00872C34 = 1; } D_00872CC0 = D_00874C40; }
-#define ACC_W() if (!D_00872CD8) { if (!D_00872C48) { TMainTask_Construct(D_00877120); func_00539F80(D_00877120, (void*)func_000E4CE0, D_008913A0); D_00872C48 = 1; } D_00872CD8 = (S94W*)D_00877120; }
+#define ACC_W() if (!D_00872CD8) { if (!D_00872C48) { TMainTask_Construct(D_00877120); func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_008913A0); D_00872C48 = 1; } D_00872CD8 = (S94W*)D_00877120; }
 #define ACC_X() if (!D_00872C08) { if (!D_00872C04) { func_000D0230(D_00874500); func_00539F80(D_00874500, (void*)func_000D02D0, D_008913C0); D_00872C04 = 1; } D_00872C08 = (S94X*)D_00874500; }
 extern "C" { s32* func_000E19A0(void* p); void func_00445C80(void* p); void func_003E37C0(void* p); void func_00445DB0(void* p); void func_003E2470(void* p); void func_003E7DB0(void* p); }
 extern u8 D_008914A0[];

@@ -11,37 +11,37 @@ extern W19B D_00897DF0;
 extern S509* D_00872CD8;
 extern s8 D_00872C48;
 extern "C" void TMainTask_Construct(S509*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" int func_000E5540(S509*, int);
-extern "C" void func_00108940(void*, int, int);
-extern "C" void func_003D7AB0(void*);
-extern "C" void func_000DA100(void*);
-extern "C" void func_003D7E60(void*);
-extern "C" void func_0035C180(void*);
+extern "C" void Gimmick_Construct2(void*, int, int);
+extern "C" void NNModel_Construct(void*);
+extern "C" void NNTexList_Construct(void*);
+extern "C" void NNMotion_Construct(void*);
+extern "C" void MoveLineSystem_Construct(void*);
 extern "C" void func_00463FB0(void*);
 extern "C" void func_004640D0(void*);
 extern "C" void func_004642A0(void*);
 extern "C" C_0084A2C0 func_001F9D00(void*);
 extern "C" void func_001F80F0(void*, C_0084A2C0*);
-extern "C" void* func_00463BC0(char* t, char* s) {
+extern "C" void* GimEvilCircleEdge_Construct(char* t, char* s) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(&D_00877120);
-            func_00539F80(&D_00877120, func_000E4CE0, &D_00897DF0);
+            func_00539F80(&D_00877120, TMainTask_Destruct, &D_00897DF0);
             D_00872C48 = 1;
         }
         D_00872CD8 = &D_00877120;
     }
-    func_00108940(t, (int)s, func_000E5540(D_00872CD8, 8));
+    Gimmick_Construct2(t, (int)s, func_000E5540(D_00872CD8, 8));
     *(void**)(t + 0x1C) = D_00859E30;
     *(void**)(t + 0x48) = D_00859E60;
     *(char*)(t + 0x170) = 0;
     *(Cp*)(t + 0x174) = *(Cp*)s;
-    func_003D7AB0(t + 0x1B0);
-    func_000DA100(t + 0x1D0);
-    func_003D7E60(t + 0x1E8);
-    func_0035C180(t + 0x210);
+    NNModel_Construct(t + 0x1B0);
+    NNTexList_Construct(t + 0x1D0);
+    NNMotion_Construct(t + 0x1E8);
+    MoveLineSystem_Construct(t + 0x210);
     *(char*)(t + 0x260) = 0;
     *(int*)(t + 0x264) = -1;
     *(int*)(t + 0x268) = -1;
@@ -56,3 +56,4 @@ extern "C" void* func_00463BC0(char* t, char* s) {
     ((UnkVirt_00463BC0*)t)->v19(2, 0x7D0);
     return t;
 }
+/* GimEvilCircleEdge_Construct was func_00463BC0 (address 0x00463BC0); evidence: analysis/naming/names.csv */

@@ -3,16 +3,16 @@ class UnkVirt_001FB890 { public: virtual void v0(); virtual void v1(); virtual v
 class UnkB_001FB890 { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void* v5(void* k); };
 struct H { char pad[4]; u16 h4; s16 h6; };
 extern "C" {
-void func_005565B0(void* p, void* a, void* b, s32 n);
-void func_00556680(void* p, s32 f);
-void func_0064FB80(void* p);
-void func_0064FC40(void* p, s32 f);
-void func_0064FFB0(void* p, void* a);
+void hkMemoryStreamReader_Construct(void* p, void* a, void* b, s32 n);
+void hkBaseObject_Construct39(void* p, s32 f);
+void hkBinaryPackfileReader_Construct(void* p);
+void hkBinaryPackfileReader_Construct2(void* p, s32 f);
+void hkBinaryPackfileReader_vfunc03(void* p, void* a);
 H* func_0064FFA0(void* p);
 s32 func_00657D30(void* p, void* d);
-void func_00554BF0(void* p, char* buf, s32 n);
+void hkErrStream_Construct2(void* p, char* buf, s32 n);
 void func_00555C20(void* p, const char* s);
-void func_00555B10(void* p, s32 f);
+void hkBaseObject_Construct36(void* p, s32 f);
 void* func_00553B80(const char* s);
 char* func_00654FF0(void* a, void* b, s32 c);
 void func_005D16F0(void* p);
@@ -31,15 +31,15 @@ void func_001FB890(char* self, void* p1, void* p2, s32 p3) {
     char b[0x90];
     char buf[0x200];
     char c[0xC0];
-    func_005565B0(a, p1, p2, 2);
-    func_0064FB80(b);
-    func_0064FFB0(b, a);
+    hkMemoryStreamReader_Construct(a, p1, p2, 2);
+    hkBinaryPackfileReader_Construct(b);
+    hkBinaryPackfileReader_vfunc03(b, a);
     if (func_00657D30(b, D_00872F60)) {
-        func_00554BF0(s, buf, 0x200);
+        hkErrStream_Construct2(s, buf, 0x200);
         func_00555C20(s, D_007C2E60);
         D_00872F5C->v3(1, 0, buf, D_007C2E90, 0xF8);
         *(void**)s = D_0084F1E0;
-        func_00555B10(s, 0);
+        hkBaseObject_Construct36(s, 0);
     }
     H* h = func_0064FFA0(b);
     *(H**)(self + 0x30) = h;
@@ -53,7 +53,7 @@ void func_001FB890(char* self, void* p1, void* p2, s32 p3) {
     func_005D16F0(c);
     func_005D0B90(y, c);
     func_001FB590(self, *(s32*)(c + 4), p3);
-    func_0064FC40(b, -1);
-    func_00556680(a, -1);
+    hkBinaryPackfileReader_Construct2(b, -1);
+    hkBaseObject_Construct39(a, -1);
 }
 }

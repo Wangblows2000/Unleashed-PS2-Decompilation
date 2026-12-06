@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_00539F80(void*, void (*)(), void*);
-extern "C" void func_00509170(void*);
-extern "C" void func_005091C0();
+extern "C" void CTextureSwap_Construct(void*);
+extern "C" void CTextureSwap_Destruct();
 extern "C" s8 D_00872C60;
 extern "C" char* D_00873C08;
 extern "C" char D_00877240[];
@@ -9,8 +9,8 @@ extern "C" char D_0089C080[];
 static inline char* inst() {
     if (D_00873C08 == 0) {
         if (!D_00872C60) {
-            func_00509170(D_00877240);
-            func_00539F80(D_00877240, func_005091C0, D_0089C080);
+            CTextureSwap_Construct(D_00877240);
+            func_00539F80(D_00877240, CTextureSwap_Destruct, D_0089C080);
             D_00872C60 = 1;
         }
         D_00873C08 = D_00877240;

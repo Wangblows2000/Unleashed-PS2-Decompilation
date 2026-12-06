@@ -1,4 +1,4 @@
-// func_0040DEA0 (SLUS_218.46, 112 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// MSave_vfunc00 (SLUS_218.46, 112 bytes): straight-line function reconstructed from the original instruction sequence by a small
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
@@ -12,7 +12,7 @@ extern "C" void func_000E5300(s32);
 extern "C" void func_000E52F0(s32, s32);
 extern "C" s32 func_00364F90();
 extern "C" s32 func_00365180(s32);
-extern "C" s32 func_0040DEA0(u8* p0) {
+extern "C" s32 MSave_vfunc00(u8* p0) {
     func_000D9180(p0);
     *(u32*)(p0 + 0x14) = 0;
     s32 r1 = func_000E59B0();
@@ -27,3 +27,4 @@ extern "C" s32 func_0040DEA0(u8* p0) {
     s32 r9 = func_00365180(r8);
     return r9;
 }
+/* MSave_vfunc00 was func_0040DEA0 (address 0x0040DEA0); evidence: analysis/naming/names.csv */

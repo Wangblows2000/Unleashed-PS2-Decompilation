@@ -1,6 +1,6 @@
 /* ASM FALLBACK: non-MW code (hand-scheduled nops, $at macros); C not attempted */
 #include "common.h"
-extern "C" void func_00509170(void);
+extern "C" void CTextureSwap_Construct(void);
 extern "C" void func_00509500(void);
 extern "C" void func_005096A0(void);
 extern "C" void func_00525660(void);
@@ -113,7 +113,7 @@ extern "C" asm void func_00514BE0(void) {
     bnez v0, @L00514D88
     nop
     lui a0, 0x87
-    jal func_00509170
+    jal CTextureSwap_Construct
     addiu a0, a0, 0x7240
     lui a0, 0x87
     lui a1, 0x51
@@ -140,7 +140,7 @@ extern "C" asm void func_00514BE0(void) {
     bnez v0, @L00514DEC
     nop
     lui a0, 0x87
-    jal func_00509170
+    jal CTextureSwap_Construct
     addiu a0, a0, 0x7240
     lui a0, 0x87
     lui a1, 0x51

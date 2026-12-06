@@ -16,7 +16,7 @@ extern "C" void func_0025F540(void);
 extern "C" void func_0025F750(void);
 extern "C" void func_00260140(void);
 extern "C" void func_00539F80(void);
-extern "C" void func_00543C30(void);
+extern "C" void hkaAnimatedSkeleton_Construct(void);
 extern "C" void func_00552420(void);
 extern "C" void func_00552A30(void);
 extern "C" void func_00553B80(void);
@@ -64,7 +64,7 @@ extern "C" asm void func_0025F130(void) {
     daddu a0, v0, zero
     beqz a0, L0025F1E4
     sh v1, 0x4(v0)
-    jal func_00543C30
+    jal hkaAnimatedSkeleton_Construct
     lw a1, 0x28(s4)
     daddu a0, v0, zero
 L0025F1E4:

@@ -9,10 +9,10 @@ struct S {
 };
 extern "C" void func_000DA190(void* a);
 extern "C" void func_000FAF80(void* a);
-extern "C" void func_000D2850(void* a, s32 b);
-extern "C" void func_000DA130(void* a, s32 b);
-extern "C" void func_000DAD50(void* a, s32 b);
-extern "C" void func_0023AC20(void* a, s32 b);
+extern "C" void DisplayerBase_Destruct(void* a, s32 b);
+extern "C" void NNTexList_Destruct(void* a, s32 b);
+extern "C" void NNMotionObject_Destruct(void* a, s32 b);
+extern "C" void CGameObject3D_Destruct(void* a, s32 b);
 extern "C" void func_000D6BF0(void* a);
 extern "C" u8 D_0085AC20[];
 extern "C" u8 D_0085AC50[];
@@ -20,7 +20,7 @@ extern "C" u8 D_0084A2C0[];
 extern "C" u8 D_008981B0[];
 extern s32 D_0087384C;
 extern s8 D_00873848;
-extern "C" S* func_0048F7F0(S* self, s16 flag) {
+extern "C" S* CSonicBossShot_Destruct(S* self, s16 flag) {
     if (self) {
         self->v1c = D_0085AC20;
         self->v48 = D_0085AC50;
@@ -34,11 +34,12 @@ extern "C" S* func_0048F7F0(S* self, s16 flag) {
             }
         }
         if (self->m270) self->v27c = D_0084A2C0;
-        func_000D2850(&self->m1b0, -1);
-        func_000DA130(&self->m190, -1);
-        func_000DAD50(&self->sub50, -1);
-        func_0023AC20(self, 0);
+        DisplayerBase_Destruct(&self->m1b0, -1);
+        NNTexList_Destruct(&self->m190, -1);
+        NNMotionObject_Destruct(&self->sub50, -1);
+        CGameObject3D_Destruct(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;
 }
+/* CSonicBossShot_Destruct was func_0048F7F0 (address 0x0048F7F0); evidence: analysis/naming/names.csv */

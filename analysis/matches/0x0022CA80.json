@@ -2,7 +2,7 @@
   "function": "0x0022CA80",
   "module": "SLUS_218.46",
   "size": 72,
-  "symbol": "func_0022CA80",
+  "symbol": "CPathRigidBodyCollision_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,16 +10,16 @@
   "words_total": 18,
   "reasons": [],
   "symbols": {
+    "CRigidBody_Construct": "0x00214780",
     "D_008506E0": "0x008506E0",
     "D_0085071C": "0x0085071C",
-    "func_00214780": "0x00214780",
     "func_0022A7D0": "0x0022A7D0"
   },
   "relocations": [
     {
       "offset": "0xc",
       "type": "R_MIPS_26",
-      "symbol": "func_00214780"
+      "symbol": "CRigidBody_Construct"
     },
     {
       "offset": "0x14",
@@ -84,13 +84,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "63fe64718850527e6ca476422d2f7316e9e999541f4444fa04cfc350eb7e3d04",
     "source": "src/unsorted/w15_func_0022CA80.cpp",
-    "source_sha256": "5c31df51b43c31192ee70dc14338e05d4f852cbc105159fe65076055a589edfb",
+    "source_sha256": "8bb1886d25acf27270a35bd7cf13eb17585a618bc6d2b24747ee3a980d190331",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "7b944a4e96b7a6579e5f9e63c9b3998ccdd80f35a9b679d84edba111edd377f6",
+    "object_sha256": "52d6c890493d84fea7234a95605f16bcf8555f253f0e68c4813607d9fdd5f92b",
     "compiled_function_sha256": "1052c8214d96f1f78e75b23d1ee0aafe2202aa0625979aef462a13044a0fce13"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

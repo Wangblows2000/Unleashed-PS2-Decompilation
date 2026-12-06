@@ -10,6 +10,7 @@
   "words_total": 150,
   "reasons": [],
   "symbols": {
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
     "D_007EFED0": "0x007EFED0",
     "D_007EFED8": "0x007EFED8",
     "D_007EFEE8": "0x007EFEE8",
@@ -23,7 +24,6 @@
     "func_00217440": "0x00217440",
     "func_002178B0": "0x002178B0",
     "func_002194A0": "0x002194A0",
-    "func_00286430": "0x00286430",
     "func_00312420": "0x00312420",
     "func_00324B20": "0x00324B20"
   },
@@ -116,7 +116,7 @@
     {
       "offset": "0x104",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x110",
@@ -226,7 +226,7 @@
     {
       "offset": "0x1b0",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x1c0",
@@ -316,7 +316,7 @@
     {
       "offset": "0x22c",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x238",
@@ -646,13 +646,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c497b27dbef6938217f4062172378da7c6b68db0e39bd58285b104c8ede49368",
     "source": "src/gameplay/t118_func_0039F6C0.cpp",
-    "source_sha256": "84d82cca88ff51abe136d29c4be1ecd324762e85d7a297a02d5ad13268407fcd",
+    "source_sha256": "b83be60ceaa74a2464e7527faaa4b0acbdb7565ab5b4a8d995a5818694339270",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "ce11a7f2ad0416e61de10f43f1b242190eb26d9a22b192eb5e6cbab9cc8f0afd",
+    "object_sha256": "9af6f3364b133e43f8888433fdd20468730ee992da0ff5d1d3d599121c772aaf",
     "compiled_function_sha256": "92abe4ec6011cbd522a3b2b8c4b464974fe04dc4c281f5a4f7070b5d21f17408"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

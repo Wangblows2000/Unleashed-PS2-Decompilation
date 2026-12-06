@@ -10,23 +10,24 @@ extern "C" u8 D_00858700[];
 extern "C" u8 D_00858730[];
 extern "C" u8 D_0084A2C0[];
 extern "C" u8 D_007C2DD0[];
-extern "C" void* func_0041B310(void*, int);
+extern "C" void* GimTrigger_Construct(void*, int);
 extern "C" void func_001F9760(void*, void*);
 extern "C" void __construct_array(void*, void*, void*, int, int);
-extern "C" void func_000EBD60();
-extern "C" void func_000DB3D0();
+extern "C" void CVector_Construct2();
+extern "C" void CVector_Destruct();
 extern "C" C_0084A2C0 func_001F9D00(void*);
 extern "C" void func_001F80F0(void*, void*);
-extern "C" void* func_0041B470(char* t, B72* src) {
-    func_0041B310(t, (int)src);
+extern "C" void* GimTriggerPlane_Construct(char* t, B72* src) {
+    GimTrigger_Construct(t, (int)src);
     *(void**)(t + 0x1C) = D_00858700;
     *(void**)(t + 0x48) = D_00858730;
     *(B72*)(t + 0x170) = *src;
     *(void**)(t + 0x1CC) = D_0084A2C0;
     func_001F9760(t + 0x1C0, D_007C2DD0);
-    __construct_array(t + 0x1D0, (void*)func_000EBD60, (void*)func_000DB3D0, 0x10, 4);
+    __construct_array(t + 0x1D0, (void*)CVector_Construct2, (void*)CVector_Destruct, 0x10, 4);
     ((UnkVirt_0041B470*)t)->s25();
     C_0084A2C0 v = func_001F9D00(t + 0xC0);
     func_001F80F0(t, &v);
     return t;
 }
+/* GimTriggerPlane_Construct was func_0041B470 (address 0x0041B470); evidence: analysis/naming/names.csv */

@@ -13,6 +13,8 @@
   ],
   "symbols": {
     "@30": "0x00766C90",
+    "CTextureSwap_Construct": "0x00509170",
+    "CTextureSwap_Destruct": "0x005091C0",
     "D_00872C60": "0x00872C60",
     "D_00873C08": "0x00873C08",
     "D_00877240": "0x00877240",
@@ -20,8 +22,6 @@
     "func_004363B0": "0x004363B0",
     "func_00436400": "0x00436400",
     "func_004A39F0": "0x004A39F0",
-    "func_00509170": "0x00509170",
-    "func_005091C0": "0x005091C0",
     "func_00509500": "0x00509500",
     "func_00525660": "0x00525660",
     "func_005256E0": "0x005256E0",
@@ -98,7 +98,7 @@
     {
       "offset": "0x1d4",
       "type": "R_MIPS_26",
-      "symbol": "func_00509170"
+      "symbol": "CTextureSwap_Construct"
     },
     {
       "offset": "0x1dc",
@@ -113,12 +113,12 @@
     {
       "offset": "0x1e0",
       "type": "R_MIPS_HI16",
-      "symbol": "func_005091C0"
+      "symbol": "CTextureSwap_Destruct"
     },
     {
       "offset": "0x1ec",
       "type": "R_MIPS_LO16",
-      "symbol": "func_005091C0"
+      "symbol": "CTextureSwap_Destruct"
     },
     {
       "offset": "0x1e4",
@@ -393,13 +393,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "747b307fcaae936b0b74412a240c673bb76da441aa783c94d1f41bfd1cf1ab4e",
     "source": "src/gameplay/t128_func_004A3500.cpp",
-    "source_sha256": "33aa7fbf38e796fd1e4e8d62d02306ad562e08308e063b23e7ff3f608cfdb7b4",
+    "source_sha256": "ecb0285ebc93ca7e5b1d47dd92830cc4dafe11ab3fd08f988956596ef9248e42",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "31b1e95fe69591c62640bffe58022ed242d0cb427fcf5416c2dd63e59f880ff1",
+    "object_sha256": "7a0fb8709f27714c11c80cf5d1d51c0b0c3d70a311954baffd97801a8053984f",
     "compiled_function_sha256": "b150e50487d96f55da4a1a68292d1469c5c1fedfe153af5a7e0cafa9a3465817"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

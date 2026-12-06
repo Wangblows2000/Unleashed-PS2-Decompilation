@@ -20,7 +20,7 @@ extern "C" f32 func_002181F0(void* p, void* a);
 extern "C" void func_002C5C30(int a, int b, int c, int d);
 extern "C" void func_00217920(void* p, void* s);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_00332EB0(void* self);
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
@@ -44,7 +44,7 @@ extern "C" void func_00337240(S* self) {
     if (func_00217530(self->m18C, D_007D5320, D_007D4FB0)) {
         {
             C_00850390 a(self->m18C, D_007D5320, D_007D4FB8);
-            func_00286430(&a, 0);
+            CSDLIB_RCPtrAbs_Construct2(&a, 0);
         }
         self->m84 = 60.0f * D_008709B0;
     }
@@ -52,7 +52,7 @@ extern "C" void func_00337240(S* self) {
         if ((self->m84 -= D_008709B0) < 0.0f) {
             self->m84 = 0.0f;
             C_00850390 a(self->m18C, D_007D5320, D_007D5308);
-            func_00286430(&a, 0);
+            CSDLIB_RCPtrAbs_Construct2(&a, 0);
         }
     }
     if (func_00217530(self->m18C, D_007D5320, D_007D5308)) {

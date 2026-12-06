@@ -2,7 +2,7 @@
   "function": "0x00482FA0",
   "module": "SLUS_218.46",
   "size": 336,
-  "symbol": "func_00482FA0",
+  "symbol": "CSonicPosturePluginForwardAutoRunQuickStep_vfunc02",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -232,13 +232,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "18bbcbd272f1ff676a448fd0945226ee4045afb881ae96b2cf3e88d6cfc91464",
     "source": "src/gameplay/t91_func_00482FA0.cpp",
-    "source_sha256": "07025dc1687d73de1a24c89b65b9a9b3e2aefbc6dc65b6e99a3c9fd6b9c323a5",
+    "source_sha256": "d7fe892870ed118f5842bcb67dcf2d27d6157ba15f0adbd3d3e3aa9da4635ddc",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "117060236b099753919e3543a4f05ee3137d7e073ad6e81a267dafc7308c5f5c",
+    "object_sha256": "e00e1be1fc0a74747d002e6054266af239e6570846db9f71abd72d9eefd56907",
     "compiled_function_sha256": "2892d14b25579c519209a46f94ee2f3299d4450a291cc0be647030a47e9cd223"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

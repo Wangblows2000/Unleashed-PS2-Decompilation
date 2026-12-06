@@ -12,7 +12,7 @@ extern "C" void func_0040E580(void);
 extern "C" void func_0044DF10(void);
 extern "C" void func_0044E810(void);
 #pragma schedule off
-extern "C" asm void func_0044DC10(void) {
+extern "C" asm void MItemGet_vfunc01(void) {
     addiu sp, sp, -0x40
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -126,4 +126,4 @@ L0044DD88:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* MItemGet_vfunc01 was func_0044DC10 (address 0x0044DC10); evidence: analysis/naming/names.csv */

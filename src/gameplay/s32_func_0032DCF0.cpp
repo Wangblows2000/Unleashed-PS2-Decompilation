@@ -6,7 +6,7 @@ extern "C" void func_0032DF00(void*);
 extern "C" void func_0032E130(void*);
 extern "C" C_0084A2C0 func_001F9D00(void*);
 extern "C" void func_001F80F0(void*, const C_0084A2C0&);
-extern "C" void func_0032DCF0(UnkVirt_0032DCF0* self) {
+extern "C" void GimSonicJumpStand_vfunc02(UnkVirt_0032DCF0* self) {
     func_0032DDF0(self);
     func_0032DF00(self);
     func_0032E130(self);
@@ -16,3 +16,4 @@ extern "C" void func_0032DCF0(UnkVirt_0032DCF0* self) {
     }
     if (self->f == 0) self->v19(2, 0x7D0);
 }
+/* GimSonicJumpStand_vfunc02 was func_0032DCF0 (address 0x0032DCF0); evidence: analysis/naming/names.csv */

@@ -2,7 +2,7 @@
   "function": "0x0025B750",
   "module": "SLUS_218.46",
   "size": 248,
-  "symbol": "func_0025B750",
+  "symbol": "ModeSonicMotionViewer_vfunc02",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -173,13 +173,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1fef90bfcf4bc6136f30c38c8d0556668d5a551f53e3db4c4a21a425485f4dc0",
     "source": "src/gameplay/s67_func_0025B750.cpp",
-    "source_sha256": "80150978eef4261b8604c81604f7c1311664837a8ddf1ce141842299c366987f",
+    "source_sha256": "29e63752934ead3c6a9ef2cb367f5cafa3ef971994357935bbbb7bf263b00db7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "3907e92b06f9c653b9633d2d04429a577776ccf4a38758d105e674a94194c399",
+    "object_sha256": "c6a5217799b8b49ea40fd7dad376301e92e93a670326ba25e0157b8660da851c",
     "compiled_function_sha256": "34700eccc496d7694fde72f9936429d4f761725f48e08539b414372cb6820597"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

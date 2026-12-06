@@ -16,7 +16,7 @@ extern "C" char D_00770A40[];
 extern "C" char D_0081CFA0[];
 extern "C" void func_00585CA0(void*);
 extern "C" void func_00585CF0(void*);
-extern "C" void* func_00585D20();
+extern "C" void* hkpDefaultConvexListFilter_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -26,7 +26,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_0081CC10(D_00770A40, (void*)func_00585CA0, (void*)func_00585CF0, func_00585D20());
+UnkRec4 D_0081CC10(D_00770A40, (void*)func_00585CA0, (void*)func_00585CF0, hkpDefaultConvexListFilter_Destruct());
 CC_00553B30 D_0081CC20(D_00770A40, D_0081CFA0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 #endif
 
@@ -103,7 +103,7 @@ extern "C" char D_007768D0[];
 extern "C" char D_00824E80[];
 extern "C" void func_005D0140(void*);
 extern "C" void func_005D0190(void*);
-extern "C" void* func_005D01C0();
+extern "C" void* hkpFakeRigidBodyDeactivator_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -113,7 +113,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00824D60(D_007768D0, (void*)func_005D0140, (void*)func_005D0190, func_005D01C0());
+UnkRec4 D_00824D60(D_007768D0, (void*)func_005D0140, (void*)func_005D0190, hkpFakeRigidBodyDeactivator_Destruct());
 CC_00553B30 D_00824D70(D_007768D0, D_00824E80, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 #endif
 
@@ -161,7 +161,7 @@ extern "C" char D_00776B20[];
 extern "C" char D_00825090[];
 extern "C" void func_005D1CC0(void*);
 extern "C" void func_005D1D10(void*);
-extern "C" void* func_005D1D40();
+extern "C" void* hkpThinBoxMotion_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -171,7 +171,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00825040(D_00776B20, (void*)func_005D1CC0, (void*)func_005D1D10, func_005D1D40());
+UnkRec4 D_00825040(D_00776B20, (void*)func_005D1CC0, (void*)func_005D1D10, hkpThinBoxMotion_Destruct());
 CC_00553B30 D_00825050(D_00776B20, D_00825090, 288, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 #endif
 
@@ -190,7 +190,7 @@ extern "C" char D_00776B38[];
 extern "C" char D_008254D0[];
 extern "C" void func_005D2520(void*);
 extern "C" void func_005D2570(void*);
-extern "C" void* func_005D25A0();
+extern "C" void* hkpBoxMotion_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -200,7 +200,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00825080(D_00776B38, (void*)func_005D2520, (void*)func_005D2570, func_005D25A0());
+UnkRec4 D_00825080(D_00776B38, (void*)func_005D2520, (void*)func_005D2570, hkpBoxMotion_Destruct());
 CC_00553B30 D_00825090(D_00776B38, D_008254D0, 288, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 #endif
 
@@ -219,7 +219,7 @@ extern "C" char D_00776B70[];
 extern "C" char D_008254D0[];
 extern "C" void func_005D2B60(void*);
 extern "C" void func_005D2BB0(void*);
-extern "C" void* func_005D2BE0();
+extern "C" void* hkpCharacterMotion_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -229,7 +229,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_008250F0(D_00776B70, (void*)func_005D2B60, (void*)func_005D2BB0, func_005D2BE0());
+UnkRec4 D_008250F0(D_00776B70, (void*)func_005D2B60, (void*)func_005D2BB0, hkpCharacterMotion_Destruct());
 CC_00553B30 D_00825100(D_00776B70, D_008254D0, 288, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 #endif
 
@@ -248,7 +248,7 @@ extern "C" char D_00776BB0[];
 extern "C" char D_008251B0[];
 extern "C" void func_005D2EC0(void*);
 extern "C" void func_005D2F10(void*);
-extern "C" void* func_005D2F40();
+extern "C" void* hkpFixedRigidMotion_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -258,7 +258,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00825160(D_00776BB0, (void*)func_005D2EC0, (void*)func_005D2F10, func_005D2F40());
+UnkRec4 D_00825160(D_00776BB0, (void*)func_005D2EC0, (void*)func_005D2F10, hkpFixedRigidMotion_Destruct());
 CC_00553B30 D_00825170(D_00776BB0, D_008251B0, 288, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 #endif
 
@@ -277,7 +277,7 @@ extern "C" char D_00776C10[];
 extern "C" char D_008254D0[];
 extern "C" void func_005D39C0(void*);
 extern "C" void func_005D3A10(void*);
-extern "C" void* func_005D3A40();
+extern "C" void* hkpSphereMotion_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -287,7 +287,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00825220(D_00776C10, (void*)func_005D39C0, (void*)func_005D3A10, func_005D3A40());
+UnkRec4 D_00825220(D_00776C10, (void*)func_005D39C0, (void*)func_005D3A10, hkpSphereMotion_Destruct());
 CC_00553B30 D_00825230(D_00776C10, D_008254D0, 288, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 #endif
 
@@ -306,7 +306,7 @@ extern "C" char D_00776C20[];
 extern "C" char D_00825090[];
 extern "C" void func_005D3AE0(void*);
 extern "C" void func_005D3B30(void*);
-extern "C" void* func_005D3B60();
+extern "C" void* hkpStabilizedBoxMotion_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -316,7 +316,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00825260(D_00776C20, (void*)func_005D3AE0, (void*)func_005D3B30, func_005D3B60());
+UnkRec4 D_00825260(D_00776C20, (void*)func_005D3AE0, (void*)func_005D3B30, hkpStabilizedBoxMotion_Destruct());
 CC_00553B30 D_00825270(D_00776C20, D_00825090, 288, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 #endif
 
@@ -335,7 +335,7 @@ extern "C" char D_00776C40[];
 extern "C" char D_00825230[];
 extern "C" void func_005D3BC0(void*);
 extern "C" void func_005D3C10(void*);
-extern "C" void* func_005D3C40();
+extern "C" void* hkpStabilizedSphereMotion_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -345,6 +345,6 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_008252A0(D_00776C40, (void*)func_005D3BC0, (void*)func_005D3C10, func_005D3C40());
+UnkRec4 D_008252A0(D_00776C40, (void*)func_005D3BC0, (void*)func_005D3C10, hkpStabilizedSphereMotion_Destruct());
 CC_00553B30 D_008252B0(D_00776C40, D_00825230, 288, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 #endif

@@ -10,7 +10,7 @@ extern "C" int func_002021E0(int, R*);
 extern "C" int func_00201C00(int);
 extern "C" int func_0010BB70(int);
 extern "C" f32 func_001F93A0(const C_0084A2C0&);
-extern "C" f32 func_002BFAB0(char* s, C_0084A2C0* a, void* b) {
+extern "C" f32 CBoxCastColumn_vfunc00(char* s, C_0084A2C0* a, void* b) {
     R r;
     *(int*)(s + 0x20) = 0;
     C_0084A2C0 c;
@@ -25,3 +25,4 @@ extern "C" f32 func_002BFAB0(char* s, C_0084A2C0* a, void* b) {
     }
     return 0.0f;
 }
+/* CBoxCastColumn_vfunc00 was func_002BFAB0 (address 0x002BFAB0); evidence: analysis/naming/names.csv */

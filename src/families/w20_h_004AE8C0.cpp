@@ -4,10 +4,10 @@
 /* SLUS_218.46 0x004AE8C0 (44 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_004AE8C0
+// SYMBOL: MGalleryTop_vfunc00
 #include "common.h"
 extern "C" void* func_000FC820(void*);
-extern "C" void func_004AE8C0(void* p0) {
+extern "C" void MGalleryTop_vfunc00(void* p0) {
     void* r1 = func_000FC820(p0);
     void* t1 = *(void**)((u8*)p0 + 4);
     *(u32*)((u8*)t1 + 0) = (u32)r1;

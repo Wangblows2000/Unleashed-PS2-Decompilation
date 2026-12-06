@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: func_0025ED30(this); then this->vfunc(), a virtual call through vtable slot +0x14 of
 // a vptr at +0. Class and method names unknown (generated placeholder class with enough virtuals).
-// SYMBOL: func_0025E070
+// SYMBOL: NNhkMotionObject_vfunc01
 #include "common.h"
 #ifndef DEF_W4V14
 #define DEF_W4V14
@@ -17,7 +17,7 @@ struct W4V14 {
 };
 #endif
 extern "C" void func_0025ED30(W4V14* self);
-extern "C" void func_0025E070(W4V14* self) {
+extern "C" void NNhkMotionObject_vfunc01(W4V14* self) {
     func_0025ED30(self);
     self->unk_v3();
 }

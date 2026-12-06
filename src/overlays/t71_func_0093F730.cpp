@@ -37,14 +37,14 @@ extern u8 D_00983230[];
 extern u8 D_00983950[];
 extern s32 D_00872A38;
 void* func_000D6BD0(unsigned int n);
-void func_00109CD0(void* p);
-void func_00109D60(void* p, s32 f);
+void CMessageManager_Construct(void* p);
+void CMessageManager_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_00109ED0(void* m, BB* b);
-void func_00417440(void* p, s32 a, s32 b, f32 c, f32 d);
-void func_00161C20(void* p);
+void EnemyOpt_Construct(void* p, s32 a, s32 b, f32 c, f32 d);
+void CStateMachineBase_Construct(void* p);
 void func_00388D30(void* p, s32 a, s32 b);
-void func_002F36C0(void* p);
+void CVector_Construct49(void* p);
 void func_0034EEC0(void* p);
 void func_00405C40(void* p, s32 a);
 void func_0041BB00(void* p);
@@ -67,8 +67,8 @@ inline void* CC_002F3960::operator new(unsigned int n) { return func_000D6BD0(n)
 inline void* GetMgr() {
     if (!D_00872D88) {
         if (!D_00874138) {
-            func_00109CD0(D_00983230);
-            func_00539F80(D_00983230, (void*)func_00109D60, D_00983950);
+            CMessageManager_Construct(D_00983230);
+            func_00539F80(D_00983230, (void*)CMessageManager_Destruct, D_00983950);
             D_00874138 = 1;
         }
         D_00872D88 = D_00983230;
@@ -88,7 +88,7 @@ static inline void vcopy(u8* v, const C_00866548& s) {
     func_001F9760(v, &s);
 }
 extern "C" u8* func_0093F730(u8* p, u8* a) {
-    func_00417440(p, 1, *(s32*)(a + 0x2C), ((volatile f32*)a)[12], ((volatile f32*)a)[13]);
+    EnemyOpt_Construct(p, 1, *(s32*)(a + 0x2C), ((volatile f32*)a)[12], ((volatile f32*)a)[13]);
     *(void**)(p + 0x1C) = D_00869F60;
     *(void**)(p + 0x48) = D_00869F90;
     p[0x990] = 0;
@@ -98,7 +98,7 @@ extern "C" u8* func_0093F730(u8* p, u8* a) {
     *(s32*)(p + 0xA1C) = -1;
     {
         u8* q = p + 0xA20;
-        func_00161C20(q);
+        CStateMachineBase_Construct(q);
         *(void**)q = D_0086A050;
     }
     *(s32*)(p + 0xA78) = 0;
@@ -114,7 +114,7 @@ extern "C" u8* func_0093F730(u8* p, u8* a) {
     *(s32*)(p + 0xADC) = 0;
     *(s32*)(p + 0xAE0) = 0;
     func_00388D30(p + 0xAE4, 0, 1);
-    func_002F36C0(p + 0xAF0);
+    CVector_Construct49(p + 0xAF0);
     vdef(p + 0xB20);
     vdef(p + 0xB30);
     *(s32*)(p + 0xB40) = 0;

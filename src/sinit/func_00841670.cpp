@@ -7,7 +7,7 @@ extern "C" char D_00771E70[];
 extern "C" char D_0081E4F0[];
 extern "C" char D_0081E590[];
 extern "C" char D_0081E790[];
-extern "C" void func_00592E60(void*);
+extern "C" void hkpMoppBvTreeShape_Destruct(void*);
 extern "C" void func_00592F50(void*);
 extern "C" void* func_00592F80();
 struct UnkRec4 {
@@ -20,5 +20,5 @@ struct CC_00553B30 {
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
 CC_00553B30 D_0081E550(D_00771E50, D_0081E790, 0x30, 0, 0, 0, 0, D_0081E4F0, 0x4, 0, 0, 0);
-UnkRec4 D_0081E580(D_00771E70, (void*)func_00592E60, (void*)func_00592F50, func_00592F80());
+UnkRec4 D_0081E580(D_00771E70, (void*)hkpMoppBvTreeShape_Destruct, (void*)func_00592F50, func_00592F80());
 CC_00553B30 D_0081E5C0(D_00771E70, &D_0081E550, 0x40, 0, 0, 0, 0, D_0081E590, 0x2, 0, 0, 0);

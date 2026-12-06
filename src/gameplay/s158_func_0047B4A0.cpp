@@ -5,7 +5,7 @@ extern "C" void BasicString_AssignCStr(void*, void*);
 extern "C" void func_00477E60(void*);
 extern "C" void func_00217920(void*, void*);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" s32 D_008723FC;
 extern "C" char D_007FDE50[];
 extern "C" char D_007FDE68[];
@@ -41,6 +41,6 @@ extern "C" void func_0047B4A0(T* s) {
     s->z[s->n] = t[s->r2]; s->n = s->n + 1;
     func_00477E60(s->o514);
     func_00217920(s->o5c8, D_007FE060);
-    { C_00850390 a(s->o5c8); func_00286430(&a, 0); }
+    { C_00850390 a(s->o5c8); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
     BasicString_AssignCStr(s->o5e0, D_007FDE68);
 }

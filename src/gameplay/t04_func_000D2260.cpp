@@ -8,7 +8,7 @@ extern "C" u8 D_00851E50[];
 extern "C" u8 D_0084A0F0[];
 extern "C" u8 D_0084A120[];
 extern "C" const s32 D_00815CA0[];
-extern "C" void func_00286410(void*);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void*);
 extern "C" void func_002865A0(void*, s32);
 extern "C" void func_00286560(void*, void*);
 extern "C" void func_000D2260(u8* self) {
@@ -16,7 +16,7 @@ extern "C" void func_000D2260(u8* self) {
     if (p) {
         *(void**)p = D_0084A140;
         u8* m = p + 4;
-        func_00286410(m);
+        CSDLIB_RCPtrAbs_Construct(m);
         *(void**)m = D_0084A130;
         func_002865A0(m, 0);
         *(void**)p = D_00851E50;
@@ -25,7 +25,7 @@ extern "C" void func_000D2260(u8* self) {
         *(void**)p = D_0084A0F0;
         *(s32*)(p + 0x14) = D_00815CA0[0];
     }
-    func_00286410(self);
+    CSDLIB_RCPtrAbs_Construct(self);
     *(void**)self = D_0084A120;
     func_00286560(self, p);
 }

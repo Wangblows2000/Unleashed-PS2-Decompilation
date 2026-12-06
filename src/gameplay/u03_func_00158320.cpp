@@ -3,7 +3,7 @@
 extern "C" void func_000D6BF0(void);
 extern "C" void func_0011C870(void);
 #pragma schedule off
-extern "C" asm void func_00158320(void) {
+extern "C" asm void SQBlob_Destruct(void) {
     addiu sp, sp, -0x30
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -32,3 +32,4 @@ L_00158370:
     jr ra
     addiu sp, sp, 0x30
 }
+/* SQBlob_Destruct was func_00158320 (address 0x00158320); evidence: analysis/naming/names.csv */

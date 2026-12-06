@@ -6,7 +6,7 @@ extern "C" void func_00201B80(void);
 extern "C" void func_005F4340(void);
 extern "C" void func_005F4410(void);
 #pragma schedule off
-extern "C" asm void func_001EF8F0(void) {
+extern "C" asm void CEntityUnit_Destruct(void) {
     addiu sp, sp, -0x30
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -66,4 +66,4 @@ L001EF9A4:
     addiu sp, sp, 0x30
 }
 #pragma schedule on
-
+/* CEntityUnit_Destruct was func_001EF8F0 (address 0x001EF8F0); evidence: analysis/naming/names.csv */

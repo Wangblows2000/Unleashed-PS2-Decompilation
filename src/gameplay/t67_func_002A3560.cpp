@@ -11,7 +11,7 @@ extern "C" void HeapStack_Push(s32);
 extern "C" void HeapStack_Pop();
 extern "C" void func_00307F60(void*, M8*, void*);
 extern "C" void func_00307FF0(M8*);
-extern "C" void func_001F4700(void*, s32);
+extern "C" void SquirrelObject_Destruct(void*, s32);
 class Obj { public: s32 x0; s32 x4; virtual void v0(void*); };
 static inline M8* mgr() {
     if (!D_00873314) {
@@ -33,5 +33,5 @@ extern "C" void func_002A3560(Obj* self, void* a, s32 b) {
     self->v0(t);
     func_00307FF0(m);
     HeapStack_Pop();
-    func_001F4700(t, -1);
+    SquirrelObject_Destruct(t, -1);
 }

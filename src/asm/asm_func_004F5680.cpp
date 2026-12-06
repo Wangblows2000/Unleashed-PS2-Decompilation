@@ -2,14 +2,14 @@
 #include "common.h"
 extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
-extern "C" void func_00108940(void);
-extern "C" void func_00109CD0(void);
+extern "C" void Gimmick_Construct2(void);
+extern "C" void CMessageManager_Construct(void);
 extern "C" void func_00109F00(void);
 extern "C" void func_001F80F0(void);
 extern "C" void func_001F9D00(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_004F5680(void) {
+extern "C" asm void GimCommonRestartPoint_Construct(void) {
     addiu sp, sp, -0x40
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -43,7 +43,7 @@ L004F56E8:
     addiu a1, zero, 0x8
     daddu a2, v0, zero
     daddu a0, s1, zero
-    jal func_00108940
+    jal Gimmick_Construct2
     daddu a1, s0, zero
     lui v1, 0x86
     lui v0, 0x86
@@ -74,7 +74,7 @@ L004F5754:
     bnez v0, L004F579C
     nop
     lui a0, 0x88
-    jal func_00109CD0
+    jal CMessageManager_Construct
     addiu a0, a0, -0x3840
     lui a0, 0x88
     lui a1, 0x11
@@ -111,4 +111,4 @@ L004F57AC:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* GimCommonRestartPoint_Construct was func_004F5680 (address 0x004F5680); evidence: analysis/naming/names.csv */

@@ -16,7 +16,7 @@ extern "C" void func_001F5340(Str* s, void* a, char* b);
 extern "C" int func_001F4B40(Str* s);
 extern "C" void func_001F5B10(Str* s);
 extern "C" void SquirrelObject_OperatorAssign(Str* s, Str* t);
-extern "C" void func_001F4700(Str* s, int f);
+extern "C" void SquirrelObject_Destruct(Str* s, int f);
 extern "C" void SquirrelObject_CopyConstruct(Str* s, void* a);
 extern "C" void SqObject_RawSetStringObject(Str* s, char* a, Str* b);
 extern "C" void func_001F4BE0(Str* s, void (*f)(), TN t);
@@ -53,13 +53,13 @@ extern "C" void func_0023FAE0(void* ctx, int v, const char* src, int o) {
     if (func_001F4B40(&s)) {
         func_001F5B10(&t6);
         SquirrelObject_OperatorAssign(&s, &t6);
-        func_001F4700(&t6, -1);
+        SquirrelObject_Destruct(&t6, -1);
         SquirrelObject_CopyConstruct(&t5, func_001F5C00());
         SqObject_RawSetStringObject(&t5, D_007C7790, &s);
-        func_001F4700(&t5, -1);
+        SquirrelObject_Destruct(&t5, -1);
     }
     func_001F4BE0(&s, get, tn);
-    func_001F4700(&s, -1);
+    SquirrelObject_Destruct(&s, -1);
     q->v = v;
     q->type = *pt;
     q->z = 0;
@@ -71,12 +71,12 @@ extern "C" void func_0023FAE0(void* ctx, int v, const char* src, int o) {
     if (!func_001F5230(&m, D_007C7788)) {
         func_001F5B10(&t1);
         SquirrelObject_OperatorAssign(&m, &t1);
-        func_001F4700(&t1, -1);
+        SquirrelObject_Destruct(&t1, -1);
         CreateFunction_InObject(&t2, &m, func_001F3F50, D_007C7780, D_007C7778);
-        func_001F4700(&t2, -1);
+        SquirrelObject_Destruct(&t2, -1);
         CreateFunction_InObject(&t3, &m, func_001F3FD0, D_007C7770, D_007C7768);
-        func_001F4700(&t3, -1);
+        SquirrelObject_Destruct(&t3, -1);
         func_001F4940(ctx, &m);
     }
-    func_001F4700(&m, -1);
+    SquirrelObject_Destruct(&m, -1);
 }

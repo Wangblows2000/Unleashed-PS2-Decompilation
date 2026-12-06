@@ -10,11 +10,11 @@
   "words_total": 138,
   "reasons": [],
   "symbols": {
+    "CVector_Destruct82": "0x003F8DA0",
+    "EnemyOpt_Destruct": "0x004174B0",
     "func_000D6BF0": "0x000D6BF0",
     "func_0020EE00": "0x0020EE00",
     "func_0029BB80": "0x0029BB80",
-    "func_003F8DA0": "0x003F8DA0",
-    "func_004174B0": "0x004174B0",
     "func_004CC700": "0x004CC700",
     "func_009846F0": "0x009846F0",
     "func_00984D20": "0x00984D20",
@@ -27,7 +27,7 @@
     {
       "offset": "0x70",
       "type": "R_MIPS_26",
-      "symbol": "func_003F8DA0"
+      "symbol": "CVector_Destruct82"
     },
     {
       "offset": "0x9c",
@@ -77,7 +77,7 @@
     {
       "offset": "0x1e0",
       "type": "R_MIPS_26",
-      "symbol": "func_004174B0"
+      "symbol": "EnemyOpt_Destruct"
     },
     {
       "offset": "0x1f8",
@@ -152,13 +152,13 @@
     "executable_sha256": "c9b99debdd3f8bba8598335eb992057ce8e3bd040849d8a72ec51078dfbcdeed",
     "original_bytes_sha256": "93a420b89b079d435dcaf0e633dc0b6907f6ff49b4e0d0f5f4728fa36a709643",
     "source": "src/asm/asm_GAIA_1ST_func_00984880.cpp",
-    "source_sha256": "8d62f13f2cab202dd22d7c97b644cd91386d27b079d3edac2c2d600a624f0845",
+    "source_sha256": "aa30fadd818d883ea2549af4bb427f48b3ca67b1e56cc74605112c4a185e8c32",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "3df6f8665a0cf0b4c6e542f5aff69062b0366bb49f1368faa6216ac897d10134",
+    "object_sha256": "7aa532283187073c8b137e4be1f6907113d2221b4a54f922f5365b40a1da8580",
     "compiled_function_sha256": "af141eacdbec7fade60e8cc0927d87596046617d2793e2b79577c22e8eb19f85"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

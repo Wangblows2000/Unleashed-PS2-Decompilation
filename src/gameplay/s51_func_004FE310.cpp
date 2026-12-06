@@ -3,7 +3,7 @@ struct P { int a0; int a4; int a8; int c; int d; int e; int f; };
 struct S { char p[8]; P* q; int c; int d; int e; char r[4]; int f; int g; char t[0x14E0]; char b; };
 extern "C" void func_000E37F0(void*, f32);
 extern int D_00872834;
-extern "C" void func_004FE310(S* s) {
+extern "C" void PS2Skeleton_vfunc01(S* s) {
     P* p = s->q;
     p->a4 = 0x200;
     p->a8 = 0x1C0;
@@ -20,3 +20,4 @@ extern "C" void func_004FE310(S* s) {
     s->g = 0;
     s->b = 0;
 }
+/* PS2Skeleton_vfunc01 was func_004FE310 (address 0x004FE310); evidence: analysis/naming/names.csv */

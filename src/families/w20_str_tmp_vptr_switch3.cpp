@@ -12,7 +12,7 @@
 extern "C" u8 D_007F4F20[], D_007F4980[], D_007F4F30[], D_007F4F40[], D_007F4F50[], D_007F4F60[], D_00850390[];
 extern "C" void func_00217920(void* o, void* s);
 extern "C" void func_002194A0(void* tmp, void* o, void* a, void* b, int f);
-extern "C" void func_00286430(void* tmp, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* tmp, int f);
 extern "C" void* func_0047D8A0();
 extern "C" s8 func_0047DB70(void* p);
 extern "C" void func_00218D20(void* o, void* a, void* b, void* c);
@@ -21,7 +21,7 @@ extern "C" void func_003E7DB0(u8* self) {
     u32 tmp[2];
     func_002194A0(tmp, self + 1072, D_007F4F20, D_007F4980, 1);
     tmp[0] = (u32)D_00850390;
-    func_00286430(tmp, 0);
+    CSDLIB_RCPtrAbs_Construct2(tmp, 0);
     switch (func_0047DB70(func_0047D8A0())) {
     case 0: func_00218D20(self + 1072, D_007F4F20, D_007F4F30, D_007F4F40); break;
     case 1: func_00218D20(self + 1072, D_007F4F20, D_007F4F30, D_007F4F50); break;
@@ -41,7 +41,7 @@ extern "C" void func_003E7DB0(u8* self) {
 extern "C" u8 D_007F4F20[], D_007F4980[], D_007F4F30[], D_007F4F70[], D_007F4F78[], D_007F4F80[], D_00850390[];
 extern "C" void func_00217920(void* o, void* s);
 extern "C" void func_002194A0(void* tmp, void* o, void* a, void* b, int f);
-extern "C" void func_00286430(void* tmp, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* tmp, int f);
 extern "C" void* func_0047D8A0();
 extern "C" s8 func_0047DB70(void* p);
 extern "C" void func_00218D20(void* o, void* a, void* b, void* c);
@@ -50,7 +50,7 @@ extern "C" void func_003E7EC0(u8* self) {
     u32 tmp[2];
     func_002194A0(tmp, self + 1072, D_007F4F20, D_007F4980, 1);
     tmp[0] = (u32)D_00850390;
-    func_00286430(tmp, 0);
+    CSDLIB_RCPtrAbs_Construct2(tmp, 0);
     switch (func_0047DB70(func_0047D8A0())) {
     case 0: func_00218D20(self + 1072, D_007F4F20, D_007F4F30, D_007F4F70); break;
     case 1: func_00218D20(self + 1072, D_007F4F20, D_007F4F30, D_007F4F78); break;
@@ -70,7 +70,7 @@ extern "C" void func_003E7EC0(u8* self) {
 extern "C" u8 D_007F4F20[], D_007F4980[], D_007F4F30[], D_007F4FB8[], D_007F4FC0[], D_007F4FC8[], D_00850390[];
 extern "C" void func_00217920(void* o, void* s);
 extern "C" void func_002194A0(void* tmp, void* o, void* a, void* b, int f);
-extern "C" void func_00286430(void* tmp, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* tmp, int f);
 extern "C" void* func_0047D8A0();
 extern "C" s8 func_0047DB70(void* p);
 extern "C" void func_00218D20(void* o, void* a, void* b, void* c);
@@ -79,7 +79,7 @@ extern "C" void func_003E81B0(u8* self) {
     u32 tmp[2];
     func_002194A0(tmp, self + 1072, D_007F4F20, D_007F4980, 1);
     tmp[0] = (u32)D_00850390;
-    func_00286430(tmp, 0);
+    CSDLIB_RCPtrAbs_Construct2(tmp, 0);
     switch (func_0047DB70(func_0047D8A0())) {
     case 0: func_00218D20(self + 1072, D_007F4F20, D_007F4F30, D_007F4FB8); break;
     case 1: func_00218D20(self + 1072, D_007F4F20, D_007F4F30, D_007F4FC0); break;
@@ -99,7 +99,7 @@ extern "C" void func_003E81B0(u8* self) {
 extern "C" u8 D_007F4F20[], D_007F4980[], D_007F4F30[], D_007F4FB8[], D_007F4FC0[], D_007F4FC8[], D_00850390[];
 extern "C" void func_00217920(void* o, void* s);
 extern "C" void func_002194A0(void* tmp, void* o, void* a, void* b, int f);
-extern "C" void func_00286430(void* tmp, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* tmp, int f);
 extern "C" void* func_0047D8A0();
 extern "C" s8 func_0047DB70(void* p);
 extern "C" void func_00218D20(void* o, void* a, void* b, void* c);
@@ -108,7 +108,7 @@ extern "C" void func_003E82C0(u8* self) {
     u32 tmp[2];
     func_002194A0(tmp, self + 1072, D_007F4F20, D_007F4980, 1);
     tmp[0] = (u32)D_00850390;
-    func_00286430(tmp, 0);
+    CSDLIB_RCPtrAbs_Construct2(tmp, 0);
     switch (func_0047DB70(func_0047D8A0())) {
     case 0: func_00218D20(self + 1072, D_007F4F20, D_007F4F30, D_007F4FB8); break;
     case 1: func_00218D20(self + 1072, D_007F4F20, D_007F4F30, D_007F4FC0); break;
@@ -128,7 +128,7 @@ extern "C" void func_003E82C0(u8* self) {
 extern "C" u8 D_007F4F20[], D_007F4980[], D_007F4F30[], D_007F4F70[], D_007F4F78[], D_007F4F80[], D_00850390[];
 extern "C" void func_00217920(void* o, void* s);
 extern "C" void func_002194A0(void* tmp, void* o, void* a, void* b, int f);
-extern "C" void func_00286430(void* tmp, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* tmp, int f);
 extern "C" void* func_0047D8A0();
 extern "C" s8 func_0047DB70(void* p);
 extern "C" void func_00218D20(void* o, void* a, void* b, void* c);
@@ -137,7 +137,7 @@ extern "C" void func_003E83D0(u8* self) {
     u32 tmp[2];
     func_002194A0(tmp, self + 1072, D_007F4F20, D_007F4980, 1);
     tmp[0] = (u32)D_00850390;
-    func_00286430(tmp, 0);
+    CSDLIB_RCPtrAbs_Construct2(tmp, 0);
     switch (func_0047DB70(func_0047D8A0())) {
     case 0: func_00218D20(self + 1072, D_007F4F20, D_007F4F30, D_007F4F70); break;
     case 1: func_00218D20(self + 1072, D_007F4F20, D_007F4F30, D_007F4F78); break;
@@ -157,7 +157,7 @@ extern "C" void func_003E83D0(u8* self) {
 extern "C" u8 D_007F4F20[], D_007F4980[], D_007F4F30[], D_007F4FB8[], D_007F4FC0[], D_007F4FC8[], D_00850390[];
 extern "C" void func_00217920(void* o, void* s);
 extern "C" void func_002194A0(void* tmp, void* o, void* a, void* b, int f);
-extern "C" void func_00286430(void* tmp, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* tmp, int f);
 extern "C" void* func_0047D8A0();
 extern "C" s8 func_0047DB70(void* p);
 extern "C" void func_00218D20(void* o, void* a, void* b, void* c);
@@ -166,7 +166,7 @@ extern "C" void func_003E84E0(u8* self) {
     u32 tmp[2];
     func_002194A0(tmp, self + 1072, D_007F4F20, D_007F4980, 1);
     tmp[0] = (u32)D_00850390;
-    func_00286430(tmp, 0);
+    CSDLIB_RCPtrAbs_Construct2(tmp, 0);
     switch (func_0047DB70(func_0047D8A0())) {
     case 0: func_00218D20(self + 1072, D_007F4F20, D_007F4F30, D_007F4FB8); break;
     case 1: func_00218D20(self + 1072, D_007F4F20, D_007F4F30, D_007F4FC0); break;
@@ -186,7 +186,7 @@ extern "C" void func_003E84E0(u8* self) {
 extern "C" u8 D_007F4F20[], D_007F4980[], D_007F4F30[], D_007F4FD0[], D_007F4FD8[], D_007F4FE0[], D_00850390[];
 extern "C" void func_00217920(void* o, void* s);
 extern "C" void func_002194A0(void* tmp, void* o, void* a, void* b, int f);
-extern "C" void func_00286430(void* tmp, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* tmp, int f);
 extern "C" void* func_0047D8A0();
 extern "C" s8 func_0047DB70(void* p);
 extern "C" void func_00218D20(void* o, void* a, void* b, void* c);
@@ -195,7 +195,7 @@ extern "C" void func_003E85F0(u8* self) {
     u32 tmp[2];
     func_002194A0(tmp, self + 1072, D_007F4F20, D_007F4980, 1);
     tmp[0] = (u32)D_00850390;
-    func_00286430(tmp, 0);
+    CSDLIB_RCPtrAbs_Construct2(tmp, 0);
     switch (func_0047DB70(func_0047D8A0())) {
     case 0: func_00218D20(self + 1072, D_007F4F20, D_007F4F30, D_007F4FD0); break;
     case 1: func_00218D20(self + 1072, D_007F4F20, D_007F4F30, D_007F4FD8); break;

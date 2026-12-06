@@ -17,7 +17,7 @@ extern "C" UnkVirt_004A4D10* func_000E5920();
 extern "C" W* func_000E65B0(void*);
 extern "C" void func_004A4EC0(void*);
 struct T { char p0[4]; int h; char p8[4]; int st; };
-extern "C" void func_004A4D10(T* t) {
+extern "C" void MCredit_vfunc03(T* t) {
     func_000E1A70(func_000E5A40(t), D_008709A8);
     func_0023BC90(func_004A4A10());
     if (t->st == 2) {
@@ -38,3 +38,4 @@ extern "C" void func_004A4D10(T* t) {
     func_000E65B0(&D_00872C0C)->cnt++;
     func_004A4EC0(t);
 }
+/* MCredit_vfunc03 was func_004A4D10 (address 0x004A4D10); evidence: analysis/naming/names.csv */

@@ -1,7 +1,7 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original (loop branch layout) */
 #include "common.h"
 extern "C" void func_00219E90(void);
-extern "C" void func_003171F0(void);
+extern "C" void CVectorSq_Destruct(void);
 extern "C" void func_00317400(void);
 extern "C" void func_00317410(void);
 extern "C" void func_003CAD30(void);
@@ -229,10 +229,10 @@ L003CBDB4:
     beql v0, zero, L003CBDEC
     daddu a0, s3, zero
     addiu a0, sp, 0x80
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x88
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     b L003CBEBC
     ld ra, 0x60(sp)
@@ -288,10 +288,10 @@ L003CBE80:
 L003CBEA0:
     addiu a0, sp, 0x80
 L003CBEA4:
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x88
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x60(sp)
 L003CBEBC:

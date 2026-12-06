@@ -9,7 +9,7 @@ extern "C" void func_00119B80(void);
 extern "C" void func_0011A5C0(void);
 extern "C" void sq_call(void);
 extern "C" void func_0021FFD0(void);
-extern "C" void func_003171F0(void);
+extern "C" void CVectorSq_Destruct(void);
 extern "C" void func_003173C0(void);
 extern "C" void func_0053A070(void);
 #pragma schedule off
@@ -93,7 +93,7 @@ L00307E5C:
 L00307E94:
     addiu a0, sp, 0x30
 L00307E98:
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x20(sp)
     addiu v0, zero, 0x1

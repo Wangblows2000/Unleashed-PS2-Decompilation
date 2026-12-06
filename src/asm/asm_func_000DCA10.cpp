@@ -4,13 +4,13 @@ extern "C" void Heap_Alloc(void);
 extern "C" void func_000D6700(void);
 extern "C" void BasicString_AssignCStr(void);
 extern "C" void func_00504520(void);
-extern "C" void func_00509170(void);
+extern "C" void CTextureSwap_Construct(void);
 extern "C" void func_00509280(void);
 extern "C" void func_0051ED40(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_0067ECC8(void);
 #pragma schedule off
-extern "C" asm void func_000DCA10(void) {
+extern "C" asm void NepsTexture_vfunc02(void) {
     addiu sp, sp, -0x50
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -53,7 +53,7 @@ extern "C" asm void func_000DCA10(void) {
     bnez v0, L000DCAE4
     nop
     lui a0, 0x87
-    jal func_00509170
+    jal CTextureSwap_Construct
     addiu a0, a0, 0x7240
     lui a0, 0x87
     lui a1, 0x51
@@ -97,4 +97,4 @@ L000DCB2C:
     addiu sp, sp, 0x50
 }
 #pragma schedule on
-
+/* NepsTexture_vfunc02 was func_000DCA10 (address 0x000DCA10); evidence: analysis/naming/names.csv */

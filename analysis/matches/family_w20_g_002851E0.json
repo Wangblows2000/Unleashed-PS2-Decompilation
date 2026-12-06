@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_g_002851E0.cpp",
  "template_sha256": "10aef3d3162d7e054d51fac894d31c4fd13841bb38778cebab2f8446d2fca506",
  "generated_source": "src/families/w20_g_002851E0.cpp",
- "generated_source_sha256": "47780a8bdcf3424705cb254ce20e893e9d7488f6e88c060febf509c4ee46800a",
+ "generated_source_sha256": "4d3ae6aef0ce5362c9390d8c7f0aa596ccc0a1b40a1034a6d4acb676e60b08a9",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,9 +22,9 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CSDLIB_RCPtrAbs_Construct": "0x00286410",
     "CsdmRCPtr_Assign": "0x00286620",
-    "D_0084A120": "0x0084A120",
-    "func_00286410": "0x00286410"
+    "D_0084A120": "0x0084A120"
    },
    "original_bytes_sha256": "668ae90dfae0277eb2beef66a1cc2d3ee1bf26762bf8c89ab5d67bcc3cb5e837",
    "compiled_function_sha256": "ee6c1e6db436deb5fa8d407747cf4ada5974f82874d88d6f691982a661e434eb",

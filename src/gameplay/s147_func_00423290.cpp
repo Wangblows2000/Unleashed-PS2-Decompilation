@@ -2,7 +2,7 @@
 extern "C" {
 int func_00217530(void*, const void*, const void*);
 void func_002194A0(void*, void*, const void*, const void*, int);
-void func_00286430(void* p, int f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 void func_004235B0(void*);
 int func_004235C0(void*);
 void func_00423140(void*);
@@ -24,7 +24,7 @@ extern "C" void func_00423290(char* t) {
     if (func_00217530(*(void**)(*(char**)(t + 0x18) + 0x68), D_007F8710, a2[i])) {
       L tmp(*(void**)(*(char**)(t + 0x18) + 0x68), D_007F8710, a2[0]);
       *(void**)&tmp = D_00850390;
-      func_00286430(&tmp, 0);
+      CSDLIB_RCPtrAbs_Construct2(&tmp, 0);
     }
   }
   func_00423140(t);
@@ -36,7 +36,7 @@ extern "C" void func_00423290(char* t) {
     if (func_00217530(*(void**)(*(char**)(t + 0x18) + 0x68), buf, a3[i])) {
       L tmp(*(void**)(*(char**)(t + 0x18) + 0x68), buf, a3[0]);
       *(void**)&tmp = D_00850390;
-      func_00286430(&tmp, 0);
+      CSDLIB_RCPtrAbs_Construct2(&tmp, 0);
     }
   }
 }

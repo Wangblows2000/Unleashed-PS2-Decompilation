@@ -4,7 +4,7 @@ extern "C" char D_007FB8B0[];
 extern "C" void func_00681230(void* d, char* s, int n);
 extern "C" void func_00217920(void* d, void* s);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void* func_0047D8A0();
 extern "C" int func_0047DB00(void* p);
 extern "C" void func_00455F30(void* p, void* s, int f);

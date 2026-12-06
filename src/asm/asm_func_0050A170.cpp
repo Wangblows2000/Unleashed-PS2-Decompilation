@@ -3,7 +3,7 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000D6BF0(void);
 extern "C" void func_0010B540(void);
-extern "C" void func_005098F0(void);
+extern "C" void CSwapTexList_Construct2(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 #pragma schedule off
@@ -43,7 +43,7 @@ L0050A1DC:
     beql v0, zero, L0050A204
     lw v1, 0x0(s3)
     daddu a0, v0, zero
-    jal func_005098F0
+    jal CSwapTexList_Construct2
     daddu a1, s2, zero
     lw v1, 0x0(s3)
 L0050A204:

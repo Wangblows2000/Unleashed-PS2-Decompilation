@@ -12,8 +12,8 @@ extern "C" void func_0011A930(void*, int, void*);
 extern "C" void SquirrelObject_ConstructFromHandle(void*, long long);
 extern "C" void func_00119B70(void*);
 extern "C" void SquirrelObject_CopyConstruct(void*, void*);
-extern "C" void func_001F4700(void*, int);
-extern "C" int func_001F46C0(void*);
+extern "C" void SquirrelObject_Destruct(void*, int);
+extern "C" int SquirrelObject_Construct(void*);
 extern "C" u8 func_0021D3C0[];
 static inline long A(void* L, int top) {
     if (func_0011A5C0(L, -2) < 0) { sq_settop(L, top); return 0; }
@@ -45,8 +45,8 @@ extern "C" int func_0021D580(void* a, void* L, int key, void* d) {
         SquirrelObject_ConstructFromHandle(t, x);
         func_00119B70(L);
         SquirrelObject_CopyConstruct(a, t);
-        func_001F4700(t, -1);
+        SquirrelObject_Destruct(t, -1);
         return 0;
     }
-    return func_001F46C0(a);
+    return SquirrelObject_Construct(a);
 }

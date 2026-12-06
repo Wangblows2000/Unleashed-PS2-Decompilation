@@ -7,7 +7,7 @@ struct O { char pad[0x50]; P* p; };
 extern "C" void func_003B1FD0(P* p, char** a, void* s);
 extern "C" void func_00217920(void* a, void* b);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void* func_001ED970(void* g);
 extern "C" void func_003B1D70(void* v, int n);
 struct Bs { Bs(void* s, char* a, char* b) { func_002194A0(this, s, a, b, 1); } };
@@ -18,9 +18,9 @@ extern "C" void func_003B1C20(O* o) {
     func_00217920(o->p->m, D_007F0FF8);
     {
         C_00850390 a(o->p->m, D_007F0FF8, D_007EFED8);
-        func_00286430(&a, 0);
+        CSDLIB_RCPtrAbs_Construct2(&a, 0);
     }
     func_003B1D70(func_001ED970(D_00872F48), 1);
     C_00850390 b(o->p->m, D_007F0FD0, D_007F1000);
-    func_00286430(&b, 0);
+    CSDLIB_RCPtrAbs_Construct2(&b, 0);
 }

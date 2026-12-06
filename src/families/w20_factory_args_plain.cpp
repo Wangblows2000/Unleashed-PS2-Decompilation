@@ -4,18 +4,18 @@
 /* SLUS_218.46 0x0032BAE0 (72 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: factory: argument block built by func_00265B20(&args, 44, 0x10020000|1, self);
-// operator-new(592); if allocated p = func_0032BB80(p, &args); returns p. Real names unknown.
+// operator-new(592); if allocated p = GimSonicJumpPole_Construct(p, &args); returns p. Real names unknown.
 // SYMBOL: func_0032BAE0
 #include "common.h"
 extern "C" void* __nw__FUi(unsigned n);
 extern "C" void func_00265B20(void* args, int size, u32 flags, void* self);
 struct W20FactoryArgs_0032BAE0 { u8 hdr[0x30]; };
-extern "C" void* func_0032BB80(void* p, W20FactoryArgs_0032BAE0* a);
+extern "C" void* GimSonicJumpPole_Construct(void* p, W20FactoryArgs_0032BAE0* a);
 extern "C" void* func_0032BAE0(void* self) {
     W20FactoryArgs_0032BAE0 args;
     func_00265B20(&args, 44, 0x10020000 | 1, self);
     void* p = __nw__FUi(592);
-    if (p) p = func_0032BB80(p, &args);
+    if (p) p = GimSonicJumpPole_Construct(p, &args);
     return p;
 }
 #endif

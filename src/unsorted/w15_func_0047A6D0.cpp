@@ -10,7 +10,7 @@ extern "C" void func_00219E90(void*, void*, void*, void*);
 extern "C" f32 func_00317420(void*);
 extern "C" f32 func_00317410(void*);
 extern "C" f32 func_00317400(void*);
-extern "C" void func_003171F0(void*, s32);
+extern "C" void CVectorSq_Destruct(void*, s32);
 extern "C" s32 func_0047A6D0(u8* p0, u8* p1) {
     u32 l38[2];
     func_00219E90((u8*)&l38, p1 + 0x1F4, D_007FE038, D_007FE048);
@@ -21,6 +21,6 @@ extern "C" s32 func_0047A6D0(u8* p0, u8* p1) {
     *(f32*)p0 = r3;
     *(f32*)(p0 + 0x4) = r2;
     *(f32*)(p0 + 0x8) = r1;
-    func_003171F0((u8*)&l38, -1);
+    CVectorSq_Destruct((u8*)&l38, -1);
     return 0;
 }

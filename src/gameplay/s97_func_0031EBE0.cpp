@@ -70,8 +70,8 @@ extern W19B D_00886800;
 extern W19M* D_00872D88;
 extern s8 D_00872D50;
 extern "C" char D_007D3730[];
-extern "C" void func_00109CD0(W19M* m);
-extern "C" void func_00109D60();
+extern "C" void CMessageManager_Construct(W19M* m);
+extern "C" void CMessageManager_Destruct();
 extern "C" void func_00539F80(W19M* m, void (*d)(), W19B* b);
 extern "C" int func_0010A090(W19M* m, int a);
 extern "C" UnkSharedPtr func_0031F2C0();
@@ -79,8 +79,8 @@ extern "C" void InvokeTargetByIdWithFileLine(void* a, char* s, int n, int v, Unk
 extern "C" void func_0031EBE0(char* t, char* a) {
     if (!D_00872D88) {
         if (!D_00872D50) {
-            func_00109CD0(&D_0087C7C0);
-            func_00539F80(&D_0087C7C0, func_00109D60, &D_00886800);
+            CMessageManager_Construct(&D_0087C7C0);
+            func_00539F80(&D_0087C7C0, CMessageManager_Destruct, &D_00886800);
             D_00872D50 = 1;
         }
         D_00872D88 = &D_0087C7C0;

@@ -10,6 +10,7 @@
   "words_total": 83,
   "reasons": [],
   "symbols": {
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
     "D_007F4D80": "0x007F4D80",
     "D_007F4DA0": "0x007F4DA0",
     "D_007F4DE0": "0x007F4DE0",
@@ -17,7 +18,6 @@
     "__vt__10C_00850390": "0x00850390",
     "func_00217920": "0x00217920",
     "func_002194A0": "0x002194A0",
-    "func_00286430": "0x00286430",
     "func_0046DA20": "0x0046DA20",
     "func_00681230": "0x00681230"
   },
@@ -95,7 +95,7 @@
     {
       "offset": "0x90",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0xa8",
@@ -145,7 +145,7 @@
     {
       "offset": "0xec",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0xf4",
@@ -190,7 +190,7 @@
     {
       "offset": "0x130",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     }
   ],
   "word_diffs": [
@@ -370,11 +370,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ca1d507d1bdc6246b4be2029b2d198e1986417bd744f0976917446509a58f03a",
     "source": "src/gameplay/t91_func_003E4B70.cpp",
-    "source_sha256": "3eed5308d841818cd6c746ff33d5982ac558bb857558c70326d72021d2d31053",
+    "source_sha256": "2b5122c14e18546ecd83b6f8fb9dd03c67e734ab05bca70d9099edda6d98f425",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "73b0be20b449aaa551c27da9f04029a01dd31cb70becae1bbd16a60434a4aac5",
+    "object_sha256": "b78b16fe0b02d60361b3653acb05351fe88f9506cc0baf10a378756edd1f6f86",
     "compiled_function_sha256": "0ef685a2880b7151729c11d4ab5278f621e66574b4c1e0f28a71714e23789904"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -3,7 +3,7 @@ extern "C" {
 void func_000E6290(void* p);
 void func_000E6280(void* p);
 void func_000E6270(void* p);
-void func_0028F820(void* p);
+void CVector_Construct36(void* p);
 void func_000E6260(void* p);
 void func_000E6220(void* p);
 void func_000E61D0(void* p);
@@ -21,7 +21,7 @@ void func_000E5FA0(void* p);
 void func_00266910(void* a, const void* b);
 void func_00266900(void* a, const void* b);
 void func_002668F0(void* a, const void* b);
-void func_00266870(void* a, const void* b);
+void CVector_Construct29(void* a, const void* b);
 void func_00266860(void* a, const void* b);
 void func_002667F0(void* a, const void* b);
 void func_00266760(void* a, const void* b);
@@ -50,7 +50,7 @@ struct M {
         func_000E6290(this);
         func_000E6280(this);
         func_000E6270(this);
-        func_0028F820(this);
+        CVector_Construct36(this);
         func_000E6260(this);
         func_000E6220(this);
         func_000E61D0(this);
@@ -71,7 +71,7 @@ struct M {
         func_00266910(this, &o);
         func_00266900(this, &o);
         func_002668F0(this, &o);
-        func_00266870(this, &o);
+        CVector_Construct29(this, &o);
         func_00266860(this, &o);
         func_002667F0(this, &o);
         func_00266760(this, &o);

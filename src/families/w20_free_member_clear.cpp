@@ -16,11 +16,11 @@ extern "C" void func_001E7490(W20O_001E7490* o) {
 /* SLUS_218.46 0x0031CA50 (56 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: if (o->p) { func_000D6700(o->p); o->p = 0; } (word at +44). Names UNKNOWN (TENTATIVE).
-// SYMBOL: func_0031CA50
+// SYMBOL: AIXPlayer_vfunc02
 #include "common.h"
 extern "C" void func_000D6700(void* p);
 struct W20O_0031CA50 { u8 pad[44]; void* p; };
-extern "C" void func_0031CA50(W20O_0031CA50* o) {
+extern "C" void AIXPlayer_vfunc02(W20O_0031CA50* o) {
     if (o->p) { func_000D6700(o->p); o->p = 0; }
 }
 #endif

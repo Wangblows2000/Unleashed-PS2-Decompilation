@@ -438,7 +438,7 @@ CC_002AE8D0::CC_002AE8D0(W13UnkT* p) : px(p), pn(p) {
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
 // is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_002B3DF0); on failure
-// boost::checked_delete(p) (func_002B3D90, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
+// boost::checked_delete(p) (CBoostCameraPlugin_Destruct, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
 // SYMBOL: __ct__11CC_002B3CF0FP7W13UnkT
@@ -460,13 +460,13 @@ struct CC_002B3DF0 {
     u8 unk[0x20];
     CC_002B3DF0(W13UnkT* p);
 };
-extern "C" void func_002B3D90(W13UnkT* p);
+extern "C" void CBoostCameraPlugin_Destruct(W13UnkT* p);
 struct W13SharedCount_002B3CF0 {
     CC_002B3DF0* pi_;
     W13SharedCount_002B3CF0(W13UnkT* p) : pi_(0) {
         pi_ = new CC_002B3DF0(p);
         if (pi_ == 0) {
-            func_002B3D90(p);
+            CBoostCameraPlugin_Destruct(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
         }
     }
@@ -486,7 +486,7 @@ CC_002B3CF0::CC_002B3CF0(W13UnkT* p) : px(p), pn(p) {
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
 // is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_002B3DF0); on failure
-// boost::checked_delete(p) (func_002B3D90, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
+// boost::checked_delete(p) (CBoostCameraPlugin_Destruct, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
 // SYMBOL: __ct__11CC_002D78D0FP7W13UnkT
@@ -508,13 +508,13 @@ struct CC_002B3DF0 {
     u8 unk[0x20];
     CC_002B3DF0(W13UnkT* p);
 };
-extern "C" void func_002B3D90(W13UnkT* p);
+extern "C" void CBoostCameraPlugin_Destruct(W13UnkT* p);
 struct W13SharedCount_002D78D0 {
     CC_002B3DF0* pi_;
     W13SharedCount_002D78D0(W13UnkT* p) : pi_(0) {
         pi_ = new CC_002B3DF0(p);
         if (pi_ == 0) {
-            func_002B3D90(p);
+            CBoostCameraPlugin_Destruct(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
         }
     }
@@ -630,7 +630,7 @@ CC_002FD6E0::CC_002FD6E0(W13UnkT* p) : px(p), pn(p) {
 // Family template: out-of-line boost::shared_ptr<T>::shared_ptr(T* p) : px(p), pn(p) { sp_enable_shared_from_this(
 // pn, p, p); } returning this (boost 1.34, BOOST_NO_EXCEPTIONS, -Cpp_exceptions off) where nothing of shared_count
 // is inlined: pi_ = new sp_counted_impl_p<T>(p) (operator new(0x20), out-of-line constructor CC_002B3DF0); on failure
-// boost::checked_delete(p) (func_002B3D90, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
+// boost::checked_delete(p) (CBoostCameraPlugin_Destruct, out of line) and throw_exception(bad_alloc()) (0x000D15C0) with bad_alloc's
 // out-of-line constructor 0x000E9E40 and destructor 0x000E9DE0 on a stack temporary; sp_enable_shared_from_this
 // 0x000E9D30. The shared_ptr class is named after the constructor's address (CC_<address>); T is unknown.
 // SYMBOL: __ct__11CC_00301660FP7W13UnkT
@@ -652,13 +652,13 @@ struct CC_002B3DF0 {
     u8 unk[0x20];
     CC_002B3DF0(W13UnkT* p);
 };
-extern "C" void func_002B3D90(W13UnkT* p);
+extern "C" void CBoostCameraPlugin_Destruct(W13UnkT* p);
 struct W13SharedCount_00301660 {
     CC_002B3DF0* pi_;
     W13SharedCount_00301660(W13UnkT* p) : pi_(0) {
         pi_ = new CC_002B3DF0(p);
         if (pi_ == 0) {
-            func_002B3D90(p);
+            CBoostCameraPlugin_Destruct(p);
             func_000D15C0(CO_000E9E40_000E9DE0());
         }
     }

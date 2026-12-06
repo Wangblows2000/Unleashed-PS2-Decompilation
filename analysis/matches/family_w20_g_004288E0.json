@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_g_004288E0.cpp",
  "template_sha256": "bb51e8d52120c2d7869f0fea19a194d0c0b6663b73fccff415bc93fa49bb5bf6",
  "generated_source": "src/families/w20_g_004288E0.cpp",
- "generated_source_sha256": "1e5459a98168738b00a2f9abc06eb5ef9f8d7b8f0586a7da18d8920da97a79a6",
+ "generated_source_sha256": "32da718eb62a3c37a6143cf30c24173bffaffcac1e9f2a4948a8e286e0f49187",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x004288E0",
    "size": 76,
-   "symbol": "func_004288E0",
+   "symbol": "GimCommonFloor3_Construct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,8 +24,8 @@
    "symbols": {
     "D_00858E30": "0x00858E30",
     "D_00858E60": "0x00858E60",
-    "func_0035C180": "0x0035C180",
-    "func_00426CB0": "0x00426CB0"
+    "GimCommonFloor2_Construct": "0x00426CB0",
+    "MoveLineSystem_Construct": "0x0035C180"
    },
    "original_bytes_sha256": "fd5cc27059063c9e98c859467d15e84205774bc2f5b5bc5b69baf5e6ebf31bda",
    "compiled_function_sha256": "93dcf8f2e9ac727e2bc5f8b1a8d98478c39f7c332eb007079c3b0eaacd684778",
@@ -33,5 +33,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

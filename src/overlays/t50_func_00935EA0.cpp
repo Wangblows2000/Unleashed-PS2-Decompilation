@@ -23,13 +23,13 @@ extern s8 D_00874258;
 extern u8 D_00983830[];
 extern u8 D_00983820[];
 void TMainTask_Construct(void* p);
-void func_000E4CE0(void* p, s32 f);
+void TMainTask_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void* func_000E5540(void*, s32);
-void func_00108940(u8*, P48*, void*);
+void Gimmick_Construct2(u8*, P48*, void*);
 void func_001F94C0(void*);
-void func_003D7AB0(void*);
-void func_000DA100(void*);
+void NNModel_Construct(void*);
+void NNTexList_Construct(void*);
 void __construct_array(void*, void*, void*, s32, s32);
 void func_009354B0(void*);
 void func_00935550(void*, s32);
@@ -46,7 +46,7 @@ inline void* GetMgrX() {
     if (!D_00872CD8) {
         if (!D_00874258) {
             TMainTask_Construct(D_00983830);
-            func_00539F80(D_00983830, (void*)func_000E4CE0, D_00983820);
+            func_00539F80(D_00983830, (void*)TMainTask_Destruct, D_00983820);
             D_00874258 = 1;
         }
         D_00872CD8 = D_00983830;
@@ -58,15 +58,15 @@ static inline void vec(u8* v) {
     func_001F94C0(v);
 }
 extern "C" u8* func_00935EA0(u8* p, P48* a, s32* out, f32 fa, f32 fb) {
-    func_00108940(p, a, func_000E5540(GetMgrX(), 8));
+    Gimmick_Construct2(p, a, func_000E5540(GetMgrX(), 8));
     *(void**)(p + 0x1C) = D_008698C0;
     *(void**)(p + 0x48) = D_008698F0;
     p[0x170] = 0;
     *(P48*)(p + 0x174) = *a;
     vec(p + 0x1C0);
     vec(p + 0x1D0);
-    func_003D7AB0(p + 0x1F0);
-    func_000DA100(p + 0x210);
+    NNModel_Construct(p + 0x1F0);
+    NNTexList_Construct(p + 0x210);
     *(s32*)(p + 0x228) = 0;
     *(s32*)(p + 0x22C) = 0;
     *(s32*)(p + 0x230) = 0;

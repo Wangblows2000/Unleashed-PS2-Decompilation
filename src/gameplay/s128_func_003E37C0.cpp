@@ -10,7 +10,7 @@ extern "C" int func_00420340();
 struct Small { int b[0x30/4]; };
 extern "C" void func_00420460(Small* out, int a, unsigned char i, unsigned char j);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_003E37C0(char* self) {
@@ -25,7 +25,7 @@ extern "C" void func_003E37C0(char* self) {
         if (func_003E43E0(self, k) == 2) func_00681230(b2, D_007F4CA0);
         else func_00681230(b2, D_007F4CB0);
         C_00850390 a(self + 0x4FC, b1, b2);
-        func_00286430(&a, 0);
+        CSDLIB_RCPtrAbs_Construct2(&a, 0);
         *(unsigned char*)(self + 0x928) = 1;
         if (*(unsigned char*)(self + 0x928)) *(int*)(self + 0x924) += 1;
         else *(int*)(self + 0x924) -= 1;

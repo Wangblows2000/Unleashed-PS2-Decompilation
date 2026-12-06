@@ -12,12 +12,12 @@ extern u8 D_0086C1D8[];
 extern char D_00998DC0[];
 extern char D_00998DC8[];
 extern char D_00998DB0[];
-void func_00109CD0(void* p);
-void func_00109D60(void* p, s32 f);
+void CMessageManager_Construct(void* p);
+void CMessageManager_Destruct(void* p, s32 f);
 void func_00539F80(void* o, void* d, void* m);
 void func_00109F00(void* m, s32 a, void* b);
-void func_00277820(void* p, s32 a, f32 x, f32 y);
-void func_00161C20(void* p);
+void Enemy_Construct2(void* p, s32 a, f32 x, f32 y);
+void CStateMachineBase_Construct(void* p);
 void func_001F94C0(void* p);
 void func_001F9760(void* p, const void* q);
 void* func_000D6BD0(u32 n);
@@ -25,8 +25,8 @@ void* func_000D6BD0(u32 n);
 static inline void* Mgr1() {
     if (!D_00872D88) {
         if (!D_00874300) {
-            func_00109CD0(D_00999A00);
-            func_00539F80(D_00999A00, (void*)func_00109D60, D_00999C70);
+            CMessageManager_Construct(D_00999A00);
+            func_00539F80(D_00999A00, (void*)CMessageManager_Destruct, D_00999C70);
             D_00874300 = 1;
         }
         D_00872D88 = D_00999A00;
@@ -111,14 +111,14 @@ static inline void play(char* p, const char* n) {
     func_001620C0(p + 0x59C, c, 0.0f);
 }
 extern "C" char* func_00991A60(char* p) {
-    func_00277820(p, 0, 0.0f, 0.0f);
+    Enemy_Construct2(p, 0, 0.0f, 0.0f);
     *(void**)(p + 0x1C) = D_0086C660;
     *(void**)(p + 0x48) = D_0086C690;
     *(u8*)(p + 0x590) = 0;
     *(s32*)(p + 0x594) = 0;
     *(s32*)(p + 0x598) = 0;
     char* m = p + 0x59C;
-    func_00161C20(m);
+    CStateMachineBase_Construct(m);
     *(void**)m = D_0086C630;
     *(void**)(p + 0x60C) = D_0086C1D8;
     func_001F94C0(p + 0x600);

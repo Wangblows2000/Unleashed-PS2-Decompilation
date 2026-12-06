@@ -4,13 +4,13 @@
 /* SLUS_218.46 0x0038F8C0 (92 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0038F8C0
+// SYMBOL: CNutsTestScripName_Construct
 #include "common.h"
 extern "C" void* func_002A34D0(void*, void*);
 extern "C" void* func_00681230(void*, void*, void*);
 extern u8 D_007EE460[];
 extern u8 D_008559E8[];
-extern "C" void* func_0038F8C0(void* p0, void* p1) {
+extern "C" void* CNutsTestScripName_Construct(void* p0, void* p1) {
     void* r1 = func_002A34D0(p0, p1);
     *(u32*)((u8*)p0 + 8) = (u32)(void*)D_008559E8;
     *(u32*)((u8*)p0 + 12) = (u32)p1;

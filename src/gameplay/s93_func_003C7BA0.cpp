@@ -17,7 +17,7 @@ extern "C" void* func_00364F90();
 extern "C" void func_0036F790(void*, int);
 extern "C" void func_004CA960();
 extern "C" void func_00215B80(int);
-extern "C" void func_003C7BA0(O* p) {
+extern "C" void MAttract_vfunc00(O* p) {
   func_000D91A0(p, 0x1E);
   p->m = new CC_003C6AD0(p);
   func_001FF310();
@@ -32,3 +32,4 @@ extern "C" void func_003C7BA0(O* p) {
   func_004CA960();
   func_00215B80(0);
 }
+/* MAttract_vfunc00 was func_003C7BA0 (address 0x003C7BA0); evidence: analysis/naming/names.csv */

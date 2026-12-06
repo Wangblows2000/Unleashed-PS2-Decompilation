@@ -27,16 +27,16 @@ void func_000F68F0(SF5* s, s32 n);
 void func_000F2950(SF5* s);
 void func_00163D30(void* p, SF5* s);
 void func_001641B0(void* p, void* q);
-void func_00109CD0(void* p);
-void func_00109D60(void* p, s32 n);
+void CMessageManager_Construct(void* p);
+void CMessageManager_Destruct(void* p, s32 n);
 void func_00109ED0(void* p, void* q);
 void func_00168B10(void* p, SF5* s);
 }
 static inline void* inst() {
     if (!D_00872D88) {
         if (!D_00872D50) {
-            func_00109CD0(D_0087C7C0);
-            __register_global_object(D_0087C7C0, (void*)func_00109D60, D_0087C7B0);
+            CMessageManager_Construct(D_0087C7C0);
+            __register_global_object(D_0087C7C0, (void*)CMessageManager_Destruct, D_0087C7B0);
             D_00872D50 = 1;
         }
         D_00872D88 = D_0087C7C0;

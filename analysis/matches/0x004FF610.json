@@ -10,8 +10,8 @@
   "words_total": 102,
   "reasons": [],
   "symbols": {
+    "SKELETON_Construct": "0x000E34A0",
     "func_000D08A0": "0x000D08A0",
-    "func_000E34A0": "0x000E34A0",
     "func_000E3520": "0x000E3520",
     "func_000E3560": "0x000E3560",
     "func_000E35A0": "0x000E35A0",
@@ -32,7 +32,7 @@
     {
       "offset": "0x20",
       "type": "R_MIPS_26",
-      "symbol": "func_000E34A0"
+      "symbol": "SKELETON_Construct"
     },
     {
       "offset": "0x3c",
@@ -217,11 +217,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e71fe91cbc981b97c1bfded7c0044d1672b6882261680460e7a231425c7adc23",
     "source": "src/asm/asm_func_004FF610.cpp",
-    "source_sha256": "0c6ca3d735d7172adfaa7651c0c9676b3ec1eb68ab90b3bdf0770fc27a21df79",
+    "source_sha256": "3c2c9efb4c023ad166ac00d161c147a26deb234de955dab3b3e28fd0402bd9a2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "88b91bde205f3b566e47873687cb6d0e83066f94006c8151de4e29177586528e",
+    "object_sha256": "cf2ab29f9c4d66b549b2d0eded03d5d3576c544b0d5d4a37d63b341a8677e31b",
     "compiled_function_sha256": "dcf9c141b4db1b73e5aab4015c257182ed18bfa8f075c1b40ef2553a8c999c13"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

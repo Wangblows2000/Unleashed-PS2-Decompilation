@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: contains ldl/ldr unaligned doubleword loads */
 #include "common.h"
 extern "C" void func_000D2760(void);
-extern "C" void func_000D2930(void);
+extern "C" void DisplayerBase_Construct2(void);
 extern "C" void func_000D2990(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DCC90(void);
@@ -19,8 +19,8 @@ extern "C" void func_00119B60(void);
 extern "C" void sq_pushobject(void);
 extern "C" void sq_call(void);
 extern "C" void func_001F4550(void);
-extern "C" void func_001F46C0(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Construct(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5C00(void);
@@ -214,7 +214,7 @@ L003C7628:
     jal func_0030A580
     addiu a3, a3, 0x2730
     addiu a0, sp, 0xB8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x110
     jal func_002E1CD0
@@ -269,7 +269,7 @@ L003C7628:
     jal func_0030A630
     addiu a0, sp, 0xA8
     addiu a0, sp, 0xA8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu v0, zero, 0x1C3
 L003C7788:
@@ -378,7 +378,7 @@ L003C78E8:
     lui v0, 0x85
     addiu a0, s0, 0x20
     addiu v0, v0, 0x6BC0
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     sw v0, 0x1C(s0)
     lw v0, -0x6210(gp)
     lui a3, 0x76
@@ -415,9 +415,9 @@ L003C7934:
     addiu a1, zero, -0x1
     addiu a0, sp, 0x64
 L003C7994:
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     addiu s0, sp, 0x60
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     addiu a0, sp, 0x70
     lw v0, -0x5000(gp)
     jal func_001F5C00
@@ -434,7 +434,7 @@ L003C7994:
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x88
     addiu a0, sp, 0x88
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ldr a1, 0x74(sp)
     ldl a1, 0x7B(sp)
@@ -459,10 +459,10 @@ L003C7994:
     jal func_00119B60
     addiu a1, zero, 0x2
     addiu a0, sp, 0x70
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x64
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     daddu a1, s0, zero
     jal func_000DCC90

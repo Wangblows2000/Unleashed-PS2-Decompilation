@@ -6,7 +6,7 @@ extern "C" char D_00897FB0[];
 extern "C" void func_000FAF80(void* o);
 extern "C" void func_0047D6D0(T62S47D* s, void* o);
 extern "C" s32 func_00161B80(T62S47D* s, void* p, void* o);
-extern "C" s32 func_001B68B0(T62S47D* s, void* p);
+extern "C" s32 CSonicStateJumpBall_vfunc01(T62S47D* s, void* p);
 static inline void* t62_obj(T62S47D* s) {
     if (!D_008737F0) {
         func_000FAF80(D_00897FB0);
@@ -15,12 +15,13 @@ static inline void* t62_obj(T62S47D* s) {
     }
     return D_00897FB0;
 }
-extern "C" s32 func_0047D5D0(T62S47D* s, void* p) {
+extern "C" s32 CSonicStateHangOnFerrisWheelJump_vfunc01(T62S47D* s, void* p) {
     void* o = t62_obj(s);
     if (s->b88 == 0) {
         s->b88 = 1;
         D_008737F4++;
     }
     if (func_00161B80(s, p, o)) return 1;
-    return func_001B68B0(s, p);
+    return CSonicStateJumpBall_vfunc01(s, p);
 }
+/* CSonicStateHangOnFerrisWheelJump_vfunc01 was func_0047D5D0 (address 0x0047D5D0); evidence: analysis/naming/names.csv */

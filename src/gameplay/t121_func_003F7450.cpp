@@ -26,7 +26,7 @@ void __construct_array(void*, void*, void*, int, int);
 void func_003F7E40();
 void func_003F7F30();
 void func_000FD090(void*);
-void func_000D2930(void*);
+void DisplayerBase_Construct2(void*);
 void* func_000FDA10(void*, int);
 CD_000FD0C0 func_000FE1A0(void*);
 void func_000FE160(void*, void*);
@@ -37,12 +37,12 @@ C_0084A2C0 func_001F9D00(void*);
 C_0084A2C0 func_000DB420(C_0084A2C0*, const C_0084A2C0&);
 void func_003F87F0(void*);
 }
-extern "C" S* func_003F7450(S* s, s32 a, void* p, u8* q) {
+extern "C" S* CVector_Construct74(S* s, s32 a, void* p, u8* q) {
     TObject_Construct(s, a);
     s->vt1C = D_008578B0;
     __construct_array(s->e, (void*)func_003F7E40, (void*)func_003F7F30, 0x150, 8);
     func_000FD090(s->oAA0);
-    func_000D2930(s->oACC);
+    DisplayerBase_Construct2(s->oACC);
     *(void**)((char*)&s->vB00 + 0xC) = D_0084A2C0;
     func_001F94C0(&s->vB00);
     s->x0 = D_00871FC4;
@@ -79,3 +79,4 @@ extern "C" S* func_003F7450(S* s, s32 a, void* p, u8* q) {
     }
     return s;
 }
+/* CVector_Construct74 was func_003F7450 (address 0x003F7450); evidence: analysis/naming/names.csv */

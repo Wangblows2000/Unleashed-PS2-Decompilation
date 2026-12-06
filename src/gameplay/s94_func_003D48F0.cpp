@@ -5,7 +5,7 @@ extern "C" {
 void TMainTask_Construct(void* p);
 void func_000D0230(void* p);
 void func_00539F80(void* p, void* a, void* b);
-void func_000E4CE0();
+void TMainTask_Destruct();
 void func_000D02D0();
 void func_003D4B00(void* p);
 }
@@ -16,12 +16,12 @@ extern S94X* D_00872C08;
 extern s8 D_00872C04;
 extern f32 D_008709A8;
 struct S94A { char pad[8]; s32 f8; s32 fC; };
-extern "C" void func_003D48F0(S94A* self) {
+extern "C" void MScenario_vfunc03(S94A* self) {
     if (self->fC != self->f8) self->f8 = self->fC;
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_008913A0);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_008913A0);
             D_00872C48 = 1;
         }
         D_00872CD8 = (S94W*)D_00877120;
@@ -38,3 +38,4 @@ extern "C" void func_003D48F0(S94A* self) {
     D_00872C08->f24 = D_00872C08->f24 + 1;
     func_003D4B00(self);
 }
+/* MScenario_vfunc03 was func_003D48F0 (address 0x003D48F0); evidence: analysis/naming/names.csv */

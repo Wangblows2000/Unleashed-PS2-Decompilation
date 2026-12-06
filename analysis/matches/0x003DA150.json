@@ -2,7 +2,7 @@
   "function": "0x003DA150",
   "module": "SLUS_218.46",
   "size": 524,
-  "symbol": "func_003DA150",
+  "symbol": "GimEvilLever_Destruct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,12 +10,12 @@
   "words_total": 131,
   "reasons": [],
   "symbols": {
+    "Gimmick_Destruct": "0x001089E0",
+    "NNMotion_Destruct": "0x003D7EA0",
     "func_000D6BF0": "0x000D6BF0",
     "func_000FAF80": "0x000FAF80",
-    "func_001089E0": "0x001089E0",
     "func_002C2510": "0x002C2510",
     "func_002C5000": "0x002C5000",
-    "func_003D7EA0": "0x003D7EA0",
     "func_003DA530": "0x003DA530",
     "func_003DA690": "0x003DA690",
     "func_003DA730": "0x003DA730",
@@ -61,7 +61,7 @@
     {
       "offset": "0x190",
       "type": "R_MIPS_26",
-      "symbol": "func_003D7EA0"
+      "symbol": "NNMotion_Destruct"
     },
     {
       "offset": "0x1a8",
@@ -76,7 +76,7 @@
     {
       "offset": "0x1cc",
       "type": "R_MIPS_26",
-      "symbol": "func_001089E0"
+      "symbol": "Gimmick_Destruct"
     },
     {
       "offset": "0x1e4",
@@ -151,13 +151,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "799037adef67f34c3d63f5ea9c2e29a99fa55a390c998f5b92186f2e10263d56",
     "source": "src/asm/asm_func_003DA150.cpp",
-    "source_sha256": "c9c5e4f3e634130ddf79e106bce93c34de48b00e8a5b2b19937c91666cb315d6",
+    "source_sha256": "6f0c4bd83f30358b585430d281f2fbeda836d04c0a295f521be37846e6404a6b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f42a709e0c24e14686f9c72e91a0d8fb98fef88daa3794d7d782b6c3a89dabbf",
+    "object_sha256": "8cefb9acc44e4c9b47d7c3b89d3dd0e2153fc8660682bb7c03673235779a3645",
     "compiled_function_sha256": "49e26e67b3c03a8e6b37b6115d45083d61986bb5e5b3455e4e7431cf71849a30"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

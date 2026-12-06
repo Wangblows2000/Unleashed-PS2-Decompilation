@@ -44,7 +44,7 @@ struct TE7DC0 {
     char pad6FC[0x7E4 - 0x6FC];
     s32 i7E4;
 };
-extern "C" void func_000E7DC0(TE7DC0* s) {
+extern "C" void MActionSonic_vfunc02(TE7DC0* s) {
     func_001EED80(func_000E77B0());
     func_00324AA0();
     if (s->p6F8) {
@@ -80,3 +80,4 @@ extern "C" void func_000E7DC0(TE7DC0* s) {
         func_0010D4A0(D_0087F7B0, 0);
     }
 }
+/* MActionSonic_vfunc02 was func_000E7DC0 (address 0x000E7DC0); evidence: analysis/naming/names.csv */

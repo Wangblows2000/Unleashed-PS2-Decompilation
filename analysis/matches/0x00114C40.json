@@ -2,7 +2,7 @@
   "function": "0x00114C40",
   "module": "SLUS_218.46",
   "size": 76,
-  "symbol": "func_00114C40",
+  "symbol": "CVector_Construct4",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -84,13 +84,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "bc4b66961d407be43d2d63a18f7407e191a52c02dceaf082cb9e02540826e050",
     "source": "src/unsorted/w15_func_00114C40.cpp",
-    "source_sha256": "141e2fcc7018b6342ec89e7087f0dc539e7cc25b4f8d5867b22a247b05bf5c13",
+    "source_sha256": "b764c217ed4de5f16305793ebda84f2540ee8722a58b015ec6f7f6d23d86ac62",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e782a8a420a679ae2861dbd7e5401abc7744c6cf5d52a3aa08c4109aa93df604",
+    "object_sha256": "7de3b211ead58e8fbaceb2430da2073a5311252d59b68d1bc155cccb7eee04f3",
     "compiled_function_sha256": "071099cef87738d058f26f100992fd79a0d612e1e31645c3b4bf9f12af2b0554"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

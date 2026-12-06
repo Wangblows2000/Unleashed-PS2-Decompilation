@@ -26,7 +26,7 @@
     "func_0023B0A0": "0x0023B0A0",
     "func_00474640": "0x00474640",
     "func_00552A30": "0x00552A30",
-    "func_00595780": "0x00595780"
+    "hkpCapsuleShape_Construct": "0x00595780"
   },
   "relocations": [
     {
@@ -122,7 +122,7 @@
     {
       "offset": "0x30c",
       "type": "R_MIPS_26",
-      "symbol": "func_00595780"
+      "symbol": "hkpCapsuleShape_Construct"
     },
     {
       "offset": "0x32c",
@@ -267,11 +267,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "fcbd49795be88844c7eda6c6e2b36208042d26007add1cca0e3760c7ad5bf68d",
     "source": "src/asm/asm_func_00474030.cpp",
-    "source_sha256": "12884c1a32a1343552d2c9ba46ac4a63f636ea604632b885ed83b84e50621618",
+    "source_sha256": "3aab159ceffaff64639ec2b41afa83a525957247dc2ff794f5db2634d0fa75af",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "91c3f275440af687651fd223bec3bcbe68f6a37159fce8fc5f8b291074eb3706",
+    "object_sha256": "f119203192523a082d54282671960fc59fd3c086c76a867dabb45f36c9fdc230",
     "compiled_function_sha256": "849d335cb68cd57623524044227677c72bbc7db61c9960a94c66dd3c0f464f35"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

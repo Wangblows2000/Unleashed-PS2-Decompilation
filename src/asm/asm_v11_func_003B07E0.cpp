@@ -12,9 +12,9 @@ extern "C" void func_00217920(void);
 extern "C" void func_00218350(void);
 extern "C" void func_002194A0(void);
 extern "C" void func_00219E90(void);
-extern "C" void func_00286430(void);
-extern "C" void func_003171F0(void);
-extern "C" void func_00317340(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
+extern "C" void CVectorSq_Destruct(void);
+extern "C" void CVectorSq_Construct3(void);
 extern "C" void func_003173C0(void);
 extern "C" void func_00317410(void);
 extern "C" void func_003432D0(void);
@@ -57,7 +57,7 @@ L003B0824:
     mtc1 zero, $f12
     addiu a0, sp, 0x178
     mov.s $f13, $f12
-    jal func_00317340
+    jal CVectorSq_Construct3
     mov.s $f14, $f12
     addiu a0, sp, 0x148
     jal func_000DCC90
@@ -123,7 +123,7 @@ L003B0904:
     addiu a0, sp, 0xD0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xD0(sp)
     b L003B098C
     nop
@@ -139,7 +139,7 @@ L003B0958:
     addiu a0, sp, 0xC8
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xC8(sp)
 L003B098C:
     lui a1, 0x7F
@@ -174,7 +174,7 @@ L003B09CC:
     jal func_003173C0
     addiu a1, sp, 0xB0
     addiu a0, sp, 0xB0
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     b L003B0BD0
     addiu a0, sp, 0x178
@@ -233,7 +233,7 @@ L003B0AA4:
     addiu a0, sp, 0xA8
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xA8(sp)
     b L003B0B2C
     nop
@@ -249,7 +249,7 @@ L003B0AF8:
     addiu a0, sp, 0xA0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xA0(sp)
 L003B0B2C:
     lui a1, 0x7F
@@ -284,7 +284,7 @@ L003B0B6C:
     jal func_003173C0
     addiu a1, sp, 0x88
     addiu a0, sp, 0x88
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     b L003B0BCC
     nop
@@ -448,7 +448,7 @@ L003B0DF8:
     jal func_000D2760
     addiu a1, zero, -0x1
     addiu a0, sp, 0x178
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x50(sp)
 L003B0E1C:

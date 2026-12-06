@@ -6,7 +6,7 @@
 // Family template (extension of w4_two_cached_statics_then_query): three inlined accessors of function-local
 // statics shared by all instances, each constructed once and registered with __register_global_object through
 // per-translation-unit destructor-chain nodes D_00881240 / D_00881260 / D_00881270: D_00874C40 (ctor func_000E1670, dtor
-// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0) gets a virtual
+// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct) gets a virtual
 // call through its vptr at +0x1C, slot 3, with 1.0f; D_00874500 (ctor func_000D0230, dtor func_000D02D0) has its
 // word at +0x24 incremented. Then `return func_002767C0(this, 1.0f) >= 2 ? 2 : 0;` (s8 result). 1.0f is the small-data
 // constant D_008709A8. Address-based names; real names unknown.
@@ -30,7 +30,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000D0230(void* obj);
 extern "C" void func_000D02D0(void* obj, s32 flags);
 extern void* D_00872CC0;
@@ -61,7 +61,7 @@ extern "C" s32 func_00276370(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00881260);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00881260);
             D_00872C48 = 1;
         }
         D_00872CD8 = (W13StaticVObj*)D_00877120;
@@ -88,7 +88,7 @@ extern "C" s32 func_00276370(void* self) {
 // Family template (extension of w4_two_cached_statics_then_query): three inlined accessors of function-local
 // statics shared by all instances, each constructed once and registered with __register_global_object through
 // per-translation-unit destructor-chain nodes D_00886820 / D_00886840 / D_00886850: D_00874C40 (ctor func_000E1670, dtor
-// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0) gets a virtual
+// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct) gets a virtual
 // call through its vptr at +0x1C, slot 3, with 1.0f; D_00874500 (ctor func_000D0230, dtor func_000D02D0) has its
 // word at +0x24 incremented. Then `return func_003203E0(this, 1.0f) >= 2 ? 2 : 0;` (s8 result). 1.0f is the small-data
 // constant D_008709A8. Address-based names; real names unknown.
@@ -112,7 +112,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000D0230(void* obj);
 extern "C" void func_000D02D0(void* obj, s32 flags);
 extern void* D_00872CC0;
@@ -143,7 +143,7 @@ extern "C" s32 func_0031FFA0(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00886840);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00886840);
             D_00872C48 = 1;
         }
         D_00872CD8 = (W13StaticVObj*)D_00877120;
@@ -170,7 +170,7 @@ extern "C" s32 func_0031FFA0(void* self) {
 // Family template (extension of w4_two_cached_statics_then_query): three inlined accessors of function-local
 // statics shared by all instances, each constructed once and registered with __register_global_object through
 // per-translation-unit destructor-chain nodes D_00886960 / D_00886980 / D_008869D0: D_00874C40 (ctor func_000E1670, dtor
-// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0) gets a virtual
+// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct) gets a virtual
 // call through its vptr at +0x1C, slot 3, with 1.0f; D_00874500 (ctor func_000D0230, dtor func_000D02D0) has its
 // word at +0x24 incremented. Then `return func_00331030(this, 1.0f) >= 2 ? 2 : 0;` (s8 result). 1.0f is the small-data
 // constant D_008709A8. Address-based names; real names unknown.
@@ -194,7 +194,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000D0230(void* obj);
 extern "C" void func_000D02D0(void* obj, s32 flags);
 extern void* D_00872CC0;
@@ -225,7 +225,7 @@ extern "C" s32 func_00330C00(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00886980);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00886980);
             D_00872C48 = 1;
         }
         D_00872CD8 = (W13StaticVObj*)D_00877120;
@@ -252,7 +252,7 @@ extern "C" s32 func_00330C00(void* self) {
 // Family template (extension of w4_two_cached_statics_then_query): three inlined accessors of function-local
 // statics shared by all instances, each constructed once and registered with __register_global_object through
 // per-translation-unit destructor-chain nodes D_00891130 / D_00891120 / D_00891160: D_00874C40 (ctor func_000E1670, dtor
-// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0) gets a virtual
+// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct) gets a virtual
 // call through its vptr at +0x1C, slot 3, with 1.0f; D_00874500 (ctor func_000D0230, dtor func_000D02D0) has its
 // word at +0x24 incremented. Then `return func_003C7440(this, 1.0f) >= 2 ? 2 : 0;` (s8 result). 1.0f is the small-data
 // constant D_008709A8. Address-based names; real names unknown.
@@ -276,7 +276,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000D0230(void* obj);
 extern "C" void func_000D02D0(void* obj, s32 flags);
 extern void* D_00872CC0;
@@ -307,7 +307,7 @@ extern "C" s32 func_003C7080(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00891120);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00891120);
             D_00872C48 = 1;
         }
         D_00872CD8 = (W13StaticVObj*)D_00877120;
@@ -334,7 +334,7 @@ extern "C" s32 func_003C7080(void* self) {
 // Family template (extension of w4_two_cached_statics_then_query): three inlined accessors of function-local
 // statics shared by all instances, each constructed once and registered with __register_global_object through
 // per-translation-unit destructor-chain nodes D_00891608 / D_008915F8 / D_00891EA0: D_00874C40 (ctor func_000E1670, dtor
-// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0) gets a virtual
+// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct) gets a virtual
 // call through its vptr at +0x1C, slot 3, with 1.0f; D_00874500 (ctor func_000D0230, dtor func_000D02D0) has its
 // word at +0x24 incremented. Then `return MovieScript_Update(this, 1.0f) >= 2 ? 2 : 0;` (s8 result). 1.0f is the small-data
 // constant D_008709A8. Address-based names; real names unknown.
@@ -358,7 +358,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000D0230(void* obj);
 extern "C" void func_000D02D0(void* obj, s32 flags);
 extern void* D_00872CC0;
@@ -389,7 +389,7 @@ extern "C" s32 func_003FAF20(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_008915F8);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_008915F8);
             D_00872C48 = 1;
         }
         D_00872CD8 = (W13StaticVObj*)D_00877120;
@@ -416,7 +416,7 @@ extern "C" s32 func_003FAF20(void* self) {
 // Family template (extension of w4_two_cached_statics_then_query): three inlined accessors of function-local
 // statics shared by all instances, each constructed once and registered with __register_global_object through
 // per-translation-unit destructor-chain nodes D_00897790 / D_008977B0 / D_008977D0: D_00874C40 (ctor func_000E1670, dtor
-// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0) gets a virtual
+// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct) gets a virtual
 // call through its vptr at +0x1C, slot 3, with 1.0f; D_00874500 (ctor func_000D0230, dtor func_000D02D0) has its
 // word at +0x24 incremented. Then `return func_00424480(this, 1.0f) >= 2 ? 2 : 0;` (s8 result). 1.0f is the small-data
 // constant D_008709A8. Address-based names; real names unknown.
@@ -440,7 +440,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000D0230(void* obj);
 extern "C" void func_000D02D0(void* obj, s32 flags);
 extern void* D_00872CC0;
@@ -471,7 +471,7 @@ extern "C" s32 func_00422CB0(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_008977B0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_008977B0);
             D_00872C48 = 1;
         }
         D_00872CD8 = (W13StaticVObj*)D_00877120;
@@ -498,7 +498,7 @@ extern "C" s32 func_00422CB0(void* self) {
 // Family template (extension of w4_two_cached_statics_then_query): three inlined accessors of function-local
 // statics shared by all instances, each constructed once and registered with __register_global_object through
 // per-translation-unit destructor-chain nodes D_00897C40 / D_00897C20 / D_00897C60: D_00874C40 (ctor func_000E1670, dtor
-// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0) gets a virtual
+// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct) gets a virtual
 // call through its vptr at +0x1C, slot 3, with 1.0f; D_00874500 (ctor func_000D0230, dtor func_000D02D0) has its
 // word at +0x24 incremented. Then `return func_0044E850(this, 1.0f) >= 2 ? 2 : 0;` (s8 result). 1.0f is the small-data
 // constant D_008709A8. Address-based names; real names unknown.
@@ -522,7 +522,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000D0230(void* obj);
 extern "C" void func_000D02D0(void* obj, s32 flags);
 extern void* D_00872CC0;
@@ -553,7 +553,7 @@ extern "C" s32 func_0044DDA0(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00897C20);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00897C20);
             D_00872C48 = 1;
         }
         D_00872CD8 = (W13StaticVObj*)D_00877120;
@@ -580,7 +580,7 @@ extern "C" s32 func_0044DDA0(void* self) {
 // Family template (extension of w4_two_cached_statics_then_query): three inlined accessors of function-local
 // statics shared by all instances, each constructed once and registered with __register_global_object through
 // per-translation-unit destructor-chain nodes D_00897C70 / D_00897C90 / D_00897CB0: D_00874C40 (ctor func_000E1670, dtor
-// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0) gets a virtual
+// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct) gets a virtual
 // call through its vptr at +0x1C, slot 3, with 1.0f; D_00874500 (ctor func_000D0230, dtor func_000D02D0) has its
 // word at +0x24 incremented. Then `return func_00456650(this, 1.0f) >= 2 ? 2 : 0;` (s8 result). 1.0f is the small-data
 // constant D_008709A8. Address-based names; real names unknown.
@@ -604,7 +604,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000D0230(void* obj);
 extern "C" void func_000D02D0(void* obj, s32 flags);
 extern void* D_00872CC0;
@@ -635,7 +635,7 @@ extern "C" s32 func_00451640(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00897C90);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00897C90);
             D_00872C48 = 1;
         }
         D_00872CD8 = (W13StaticVObj*)D_00877120;
@@ -662,7 +662,7 @@ extern "C" s32 func_00451640(void* self) {
 // Family template (extension of w4_two_cached_statics_then_query): three inlined accessors of function-local
 // statics shared by all instances, each constructed once and registered with __register_global_object through
 // per-translation-unit destructor-chain nodes D_00897CC0 / D_00897CE0 / D_00897D00: D_00874C40 (ctor func_000E1670, dtor
-// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0) gets a virtual
+// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct) gets a virtual
 // call through its vptr at +0x1C, slot 3, with 1.0f; D_00874500 (ctor func_000D0230, dtor func_000D02D0) has its
 // word at +0x24 incremented. Then `return func_0045D940(this, 1.0f) >= 2 ? 2 : 0;` (s8 result). 1.0f is the small-data
 // constant D_008709A8. Address-based names; real names unknown.
@@ -686,7 +686,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000D0230(void* obj);
 extern "C" void func_000D02D0(void* obj, s32 flags);
 extern void* D_00872CC0;
@@ -717,7 +717,7 @@ extern "C" s32 func_004575E0(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00897CE0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00897CE0);
             D_00872C48 = 1;
         }
         D_00872CD8 = (W13StaticVObj*)D_00877120;
@@ -744,7 +744,7 @@ extern "C" s32 func_004575E0(void* self) {
 // Family template (extension of w4_two_cached_statics_then_query): three inlined accessors of function-local
 // statics shared by all instances, each constructed once and registered with __register_global_object through
 // per-translation-unit destructor-chain nodes D_00898440 / D_00898430 / D_00898460: D_00874C40 (ctor func_000E1670, dtor
-// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0) gets a virtual
+// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct) gets a virtual
 // call through its vptr at +0x1C, slot 3, with 1.0f; D_00874500 (ctor func_000D0230, dtor func_000D02D0) has its
 // word at +0x24 incremented. Then `return func_004BC870(this, 1.0f) >= 2 ? 2 : 0;` (s8 result). 1.0f is the small-data
 // constant D_008709A8. Address-based names; real names unknown.
@@ -768,7 +768,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000D0230(void* obj);
 extern "C" void func_000D02D0(void* obj, s32 flags);
 extern void* D_00872CC0;
@@ -799,7 +799,7 @@ extern "C" s32 func_004AEB90(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00898430);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00898430);
             D_00872C48 = 1;
         }
         D_00872CD8 = (W13StaticVObj*)D_00877120;
@@ -826,7 +826,7 @@ extern "C" s32 func_004AEB90(void* self) {
 // Family template (extension of w4_two_cached_statics_then_query): three inlined accessors of function-local
 // statics shared by all instances, each constructed once and registered with __register_global_object through
 // per-translation-unit destructor-chain nodes D_008984E0 / D_00898500 / D_00898520: D_00874C40 (ctor func_000E1670, dtor
-// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0) gets a virtual
+// func_000E16E0) gets func_000E1A70(obj, 1.0f); D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct) gets a virtual
 // call through its vptr at +0x1C, slot 3, with 1.0f; D_00874500 (ctor func_000D0230, dtor func_000D02D0) has its
 // word at +0x24 incremented. Then `return func_004C2030(this, 1.0f) >= 2 ? 2 : 0;` (s8 result). 1.0f is the small-data
 // constant D_008709A8. Address-based names; real names unknown.
@@ -850,7 +850,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000D0230(void* obj);
 extern "C" void func_000D02D0(void* obj, s32 flags);
 extern void* D_00872CC0;
@@ -881,7 +881,7 @@ extern "C" s32 func_004C0E80(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00898500);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00898500);
             D_00872C48 = 1;
         }
         D_00872CD8 = (W13StaticVObj*)D_00877120;

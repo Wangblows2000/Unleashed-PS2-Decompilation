@@ -12,13 +12,13 @@ s32 func_002173B0(void* p, char* s);
 s32 func_00217440(void* p, char* s, char* t);
 void func_002178B0(void* p, char* s);
 void func_002194A0(void* d, void* s, void* a, void* b, int n);
-void func_00286430(void* p, int f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 }
 extern char D_007EFF68[]; extern char D_007EFF78[]; extern char D_007EFF88[];
 extern char D_007EFED0[]; extern char D_007EFED8[]; extern char D_007EFEE8[];
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
-static inline void run(const C_00850390& a) { func_00286430((void*)&a, 0); }
+static inline void run(const C_00850390& a) { CSDLIB_RCPtrAbs_Construct2((void*)&a, 0); }
 extern "C" void func_0039F6C0(char* self) {
     if (func_00324B20(2)) return;
     for (u32 i = 0; i < 3; i++) {

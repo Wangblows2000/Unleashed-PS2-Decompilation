@@ -2,7 +2,7 @@
   "function": "0x002B3340",
   "module": "SLUS_218.46",
   "size": 1972,
-  "symbol": "func_002B3340",
+  "symbol": "CPlayer3DNormalCamera3_vfunc04",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,6 +10,9 @@
   "words_total": 493,
   "reasons": [],
   "symbols": {
+    "CBoostCameraPlugin_Construct": "0x002A9660",
+    "CCharacterProxy_Construct": "0x0020EFE0",
+    "CSonicFovAnimPlugin_Construct": "0x003CC6A0",
     "func_000D6BD0": "0x000D6BD0",
     "func_000DB420": "0x000DB420",
     "func_000ED2F0": "0x000ED2F0",
@@ -24,11 +27,9 @@
     "func_001F93A0": "0x001F93A0",
     "func_001F94C0": "0x001F94C0",
     "func_001F9760": "0x001F9760",
-    "func_0020EFE0": "0x0020EFE0",
     "func_00266320": "0x00266320",
     "func_0027E7D0": "0x0027E7D0",
     "func_0027E7F0": "0x0027E7F0",
-    "func_002A9660": "0x002A9660",
     "func_002A9BE0": "0x002A9BE0",
     "func_002B2A60": "0x002B2A60",
     "func_002B2F00": "0x002B2F00",
@@ -38,11 +39,10 @@
     "func_002B3C00": "0x002B3C00",
     "func_002B3CC0": "0x002B3CC0",
     "func_002B3CF0": "0x002B3CF0",
-    "func_003CC6A0": "0x003CC6A0",
     "func_00517E30": "0x00517E30",
     "func_00552A30": "0x00552A30",
-    "func_0059DE20": "0x0059DE20",
-    "func_0067AFC8": "0x0067AFC8"
+    "func_0067AFC8": "0x0067AFC8",
+    "hkpSphereShape_Construct": "0x0059DE20"
   },
   "relocations": [
     {
@@ -63,7 +63,7 @@
     {
       "offset": "0x54",
       "type": "R_MIPS_26",
-      "symbol": "func_002A9660"
+      "symbol": "CBoostCameraPlugin_Construct"
     },
     {
       "offset": "0x60",
@@ -93,7 +93,7 @@
     {
       "offset": "0x110",
       "type": "R_MIPS_26",
-      "symbol": "func_003CC6A0"
+      "symbol": "CSonicFovAnimPlugin_Construct"
     },
     {
       "offset": "0x11c",
@@ -128,12 +128,12 @@
     {
       "offset": "0x1f4",
       "type": "R_MIPS_26",
-      "symbol": "func_0059DE20"
+      "symbol": "hkpSphereShape_Construct"
     },
     {
       "offset": "0x224",
       "type": "R_MIPS_26",
-      "symbol": "func_0020EFE0"
+      "symbol": "CCharacterProxy_Construct"
     },
     {
       "offset": "0x234",
@@ -703,13 +703,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7ac54b1a23bb7601a8789856229c78be71ee73c23616f3f0fdcac1953e419c79",
     "source": "src/asm/asm_func_002B3340.cpp",
-    "source_sha256": "e7265ad371ec71fe4d3aac6d1ba3c252a101658dd86fe06dd39c5f7d961dcf65",
+    "source_sha256": "c46ff7e4ee0883d3be10d534354b14807c18170d84b2c7c2181f353a79608022",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "8907bcf21da047b6191c6d9e2fce0d132aad9c646863d6876ad5a4d2d23ac270",
+    "object_sha256": "bafedf7dd7a4c3aac84d1458a8d3f0e8ae2d1e487f43a81582b6f1818c38375a",
     "compiled_function_sha256": "10a895583159b8f166a32db63ee7c75acfe399f6af3384e313d7ff8030a9d09d"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

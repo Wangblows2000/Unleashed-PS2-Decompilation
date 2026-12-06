@@ -9,7 +9,7 @@ extern "C" void func_000D6BF0(void* a);
 extern "C" u8 D_0085B710[];
 extern "C" u8 D_0087C320[];
 extern S* D_0087389C;
-extern "C" S* func_004A4850(S* self, s16 flag) {
+extern "C" S* MCredit_Destruct(S* self, s16 flag) {
     if (self) {
         self->vp = D_0085B710;
         void* p = self->p1c;
@@ -23,3 +23,4 @@ extern "C" S* func_004A4850(S* self, s16 flag) {
     }
     return self;
 }
+/* MCredit_Destruct was func_004A4850 (address 0x004A4850); evidence: analysis/naming/names.csv */

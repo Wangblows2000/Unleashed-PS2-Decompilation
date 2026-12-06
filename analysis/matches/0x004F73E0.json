@@ -10,6 +10,8 @@
   "words_total": 52,
   "reasons": [],
   "symbols": {
+    "CMemoryCard_Construct": "0x004F9150",
+    "CMemoryCard_Destruct": "0x004F9220",
     "D_00872C40": "0x00872C40",
     "D_008739F8": "0x008739F8",
     "D_008739FC": "0x008739FC",
@@ -21,8 +23,6 @@
     "D_008991A4": "0x008991A4",
     "D_008991A8": "0x008991A8",
     "func_004F7360": "0x004F7360",
-    "func_004F9150": "0x004F9150",
-    "func_004F9220": "0x004F9220",
     "func_004F9270": "0x004F9270",
     "func_00539F80": "0x00539F80"
   },
@@ -95,7 +95,7 @@
     {
       "offset": "0x50",
       "type": "R_MIPS_26",
-      "symbol": "func_004F9150"
+      "symbol": "CMemoryCard_Construct"
     },
     {
       "offset": "0x58",
@@ -110,12 +110,12 @@
     {
       "offset": "0x5c",
       "type": "R_MIPS_HI16",
-      "symbol": "func_004F9220"
+      "symbol": "CMemoryCard_Destruct"
     },
     {
       "offset": "0x68",
       "type": "R_MIPS_LO16",
-      "symbol": "func_004F9220"
+      "symbol": "CMemoryCard_Destruct"
     },
     {
       "offset": "0x60",
@@ -405,13 +405,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a5f2942ffefbcc811b2707d6e44ca9e771ee03580ab4a90801d2f95db4369ba2",
     "source": "src/gameplay/t68_func_004F73E0.cpp",
-    "source_sha256": "d3e0553da8097e0813d847e5028acb7d225c5c0422d2284a11afed2402f1057b",
+    "source_sha256": "553dc6acdd3b03ba587685c52eced693e7fb0065546a70d899ced848d15ffe59",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e51b545808c38f3180590065941b792d3ac9d20098008a3b0b1171f7ca4598ba",
+    "object_sha256": "01cf2191fe8e90d201fc90758192236392cc4997f5211946b86b8d531e804dbc",
     "compiled_function_sha256": "f759b15a00cf763ea70c29f2c118176c61f678babc41a2e9132fdde17a13ee55"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

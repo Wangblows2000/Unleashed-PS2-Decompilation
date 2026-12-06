@@ -4,10 +4,10 @@
 /* SLUS_218.46 0x0031D470 (40 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0031D470
+// SYMBOL: CSfxNodeInfo_Construct
 #include "common.h"
 extern u8 D_00853FF0[];
-extern "C" void* func_0031D470(void* p0) {
+extern "C" void* CSfxNodeInfo_Construct(void* p0) {
     *(u32*)((u8*)p0 + 96) = (u32)(void*)D_00853FF0;
     *(u32*)((u8*)p0 + 0) = (u32)(void*)0;
     *(u32*)((u8*)p0 + 12) = (u32)(void*)0;

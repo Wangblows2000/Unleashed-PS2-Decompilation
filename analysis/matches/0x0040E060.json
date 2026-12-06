@@ -2,7 +2,7 @@
   "function": "0x0040E060",
   "module": "SLUS_218.46",
   "size": 248,
-  "symbol": "func_0040E060",
+  "symbol": "MSave_vfunc01",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -138,13 +138,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2b4ecfb2eb08aa9de71c22c2f67d26bf75977a45ea014c5594292066441fd0f5",
     "source": "src/gameplay/t78_func_0040E060.cpp",
-    "source_sha256": "0b8e0158cde1307529b40fb2f0f706ddc996ffdf364e4c4be8f801668289db82",
+    "source_sha256": "80c9dbe926355416f7e5aa72aa141b1dacc769043ab47c02ae61f9c3453e27b0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9cb7a07df4e0d571a2290fa7ef2ce8437dd84c6395f66c8d511263d4627453c7",
+    "object_sha256": "78f8494d7b24181ac5a62d8d2416fcc8c4b703a874e95fb32aad9235f6d22766",
     "compiled_function_sha256": "8f10f9081718a7d90f395d28f3bf725498cdeda06af88d6cde84dd91fe108f5a"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -3,7 +3,7 @@
 extern "C" void func_000D6BF0(void);
 extern "C" void func_0067E008(void);
 #pragma schedule off
-extern "C" asm void func_0053BA00(void) {
+extern "C" asm void std_ios_base_Destruct(void) {
     addiu sp, sp, -0x40
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -55,4 +55,4 @@ L0053BA9C:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* std_ios_base_Destruct was func_0053BA00 (address 0x0053BA00); evidence: analysis/naming/names.csv */

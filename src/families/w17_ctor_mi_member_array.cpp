@@ -4,8 +4,8 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009294F0 (172 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: constructor with two vtable pointers (+0x1C, +0x48), plain function (cf. w17_ctor_mi_member_gpword2):
-// base constructor func_009207C0(this); vptrs D_00869180 / D_008691B0; byte +3952 = 0; member at +3956 built by func_00161C20 and
-// given vptr D_00869230; func_002F6EB0(this+4048); array constructed by __construct_array(this+4208, ctor func_00929650, dtor
+// base constructor func_009207C0(this); vptrs D_00869180 / D_008691B0; byte +3952 = 0; member at +3956 built by CStateMachineBase_Construct and
+// given vptr D_00869230; CVector_Construct50(this+4048); array constructed by __construct_array(this+4208, ctor func_00929650, dtor
 // func_008CFF70, element size 16, count 3); this->unk0 = D_0097BB08[0]; func_0041BBA0(this+2696, 15, word +2520, 0).
 // Returns this. TENTATIVE.
 // SYMBOL: func_009294F0
@@ -15,8 +15,8 @@ extern "C" u8 D_008691B0[];
 extern "C" u8 D_00869230[];
 extern "C" u32 D_0097BB08[];
 extern "C" void func_009207C0(u8* self);
-extern "C" void func_00161C20(void* p);
-extern "C" void func_002F6EB0(void* p);
+extern "C" void CStateMachineBase_Construct(void* p);
+extern "C" void CVector_Construct50(void* p);
 extern "C" void __construct_array(void* p, void* ctor, void* dtor, s32 size, s32 n);
 extern "C" void func_00929650(void* p);
 extern "C" void func_008CFF70(void* p, s32 a);
@@ -27,9 +27,9 @@ extern "C" u8* func_009294F0(u8* self) {
     *(void**)(self + 0x48) = D_008691B0;
     u8* m = self + 3956;
     self[3952] = 0;
-    func_00161C20(m);
+    CStateMachineBase_Construct(m);
     *(void**)m = D_00869230;
-    func_002F6EB0(self + 4048);
+    CVector_Construct50(self + 4048);
     __construct_array(self + 4208, (void*)func_00929650, (void*)func_008CFF70, 16, 3);
     *(u32*)self = D_0097BB08[0];
     func_0041BBA0(self + 2696, 15, *(s32*)(self + 2520), 0);

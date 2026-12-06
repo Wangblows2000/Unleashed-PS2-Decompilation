@@ -5,9 +5,9 @@ extern "C" int func_00286520(void*);
 extern "C" int func_002864C0(void*);
 extern "C" int func_00286EE0(int);
 extern "C" int func_00286FA0(int, int);
-extern "C" void func_00286430(void*, int);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void*, int);
 struct L { void* vp; int pad; };
-static inline void fin(L* l) { l->vp = D_00850390; func_00286430(l, 0); }
+static inline void fin(L* l) { l->vp = D_00850390; CSDLIB_RCPtrAbs_Construct2(l, 0); }
 extern "C" int func_00217440(int* t, int key, int x) {
   if (*t != 0) {
     L l;

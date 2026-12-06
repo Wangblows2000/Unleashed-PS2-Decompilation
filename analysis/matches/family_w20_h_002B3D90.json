@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_h_002B3D90.cpp",
  "template_sha256": "626e2ee190e2b893a951ea1b7222a0b933b3af074ac4545d6b84f50d0f12f935",
  "generated_source": "src/families/w20_h_002B3D90.cpp",
- "generated_source_sha256": "f00f4656de896d4c9cfc0902c98c6a5e4aede5b477f819e4c8ae139e43ee8bcf",
+ "generated_source_sha256": "0519db2c6916c927fc1a977832639da6bd125d70cfa14917b727ef1c7663cd12",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,16 +16,16 @@
    "module": "SLUS_218.46",
    "function": "0x002B3D90",
    "size": 84,
-   "symbol": "func_002B3D90",
+   "symbol": "CBoostCameraPlugin_Destruct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CStateMachineBase_Destruct9": "0x002A96F0",
+    "CVector_Destruct": "0x000DB3D0",
     "D_00852690": "0x00852690",
-    "func_000D6BF0": "0x000D6BF0",
-    "func_000DB3D0": "0x000DB3D0",
-    "func_002A96F0": "0x002A96F0"
+    "func_000D6BF0": "0x000D6BF0"
    },
    "original_bytes_sha256": "29d5bdceb3fd4518bb55e1d4df4c17d0de8cc8ee2d0a9f7ed4ed210bbb15c659",
    "compiled_function_sha256": "4cf2dc38137652b2cf6599da77fc14e637b6a6877a9e448fe09e178ac3dc780b",
@@ -33,5 +33,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

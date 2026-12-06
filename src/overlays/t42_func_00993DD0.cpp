@@ -37,7 +37,7 @@ extern "C" void func_00993500(void*, s32);
 extern "C" void func_00993930(UnkVirt_00993DD0*, f32);
 extern "C" void func_0023AD20(UnkVirt_00993DD0*);
 extern "C" char* func_00552A30(void*, int, int);
-extern "C" char* func_0059DE20(char*, f32);
+extern "C" char* hkpSphereShape_Construct(char*, f32);
 extern "C" s32 func_0023AD70(UnkVirt_00993DD0*, CO_00990B00_00991A50*, char*, s32, void*);
 extern "C" void func_0023B070(UnkVirt_00993DD0*, s32, s32);
 extern "C" void func_0023B100(UnkVirt_00993DD0*, s32, s32, s32);
@@ -71,7 +71,7 @@ extern "C" void func_00993DD0(UnkVirt_00993DD0* s) {
     func_0023AD20(s);
     char* q = func_00552A30(D_00872F58, 0x20, 0x26);
     *(s16*)(q + 4) = 0x20;
-    if (q) q = func_0059DE20(q, 1.4f);
+    if (q) q = hkpSphereShape_Construct(q, 1.4f);
     s->u5D0 = q;
     CO_00990B00_00991A50 a(D_009A42D8[0]);
     s->u638 = func_0023AD70(s, &a, s->u5D0, s->u5B0, s->u4D0);

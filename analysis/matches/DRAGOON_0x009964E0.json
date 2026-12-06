@@ -10,6 +10,8 @@
   "words_total": 63,
   "reasons": [],
   "symbols": {
+    "CMessageManager_Construct": "0x00109CD0",
+    "CMessageManager_Destruct": "0x00109D60",
     "D_00872D88": "0x00872D88",
     "D_0087440C": "0x0087440C",
     "D_0099C600": "0x0099C600",
@@ -17,8 +19,6 @@
     "__ct__11CC_002F36C0Fv": "0x002F36C0",
     "__ct__11CC_003783C0Fv": "0x003783C0",
     "__vt__10C_0086E8E0": "0x0086E8E0",
-    "func_00109CD0": "0x00109CD0",
-    "func_00109D60": "0x00109D60",
     "func_00109F00": "0x00109F00",
     "func_00539F80": "0x00539F80",
     "func_00996780": "0x00996780"
@@ -82,7 +82,7 @@
     {
       "offset": "0x90",
       "type": "R_MIPS_26",
-      "symbol": "func_00109CD0"
+      "symbol": "CMessageManager_Construct"
     },
     {
       "offset": "0x98",
@@ -97,12 +97,12 @@
     {
       "offset": "0x9c",
       "type": "R_MIPS_HI16",
-      "symbol": "func_00109D60"
+      "symbol": "CMessageManager_Destruct"
     },
     {
       "offset": "0xa8",
       "type": "R_MIPS_LO16",
-      "symbol": "func_00109D60"
+      "symbol": "CMessageManager_Destruct"
     },
     {
       "offset": "0xa0",
@@ -292,13 +292,13 @@
     "executable_sha256": "d92b121e4d49570d3cc3b7d21c2e06268f9212e3dd815dee132cea03956b9988",
     "original_bytes_sha256": "a10c2b30ead7512604c9f557dae6c33aec7e4dc604226164d56c806dcc484044",
     "source": "src/overlays/t23_func_009964E0.cpp",
-    "source_sha256": "d225eb41a5caaa9f69dbb491b667d653efc599f90211d6e15734e6b3628469b3",
+    "source_sha256": "2cc7ff62caa92534c292671c6c7b2ddf1dd7612001f07d0b716819030e005548",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "737d997fe30660f3b07c6143f179f747160eb46d0fd839bc9e00702d1d9e17b7",
+    "object_sha256": "2f47c75435dc10ba6eebac5c4657881fb059aad12a20567341138d34cb3d2983",
     "compiled_function_sha256": "7d7090cce48fde1fa4207d802dc59da8f8883cc32652a017dee9285fc6daa569"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

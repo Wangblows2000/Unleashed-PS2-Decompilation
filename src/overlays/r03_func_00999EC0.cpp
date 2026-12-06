@@ -8,9 +8,9 @@ extern "C" u8 D_00874378;
 extern "C" void func_0099A5A0(char* self);
 extern "C" void func_0099A3F0(char* self);
 extern "C" void func_009926C0(char* s);
-extern "C" void func_000DA130(char* p, s32 f);
-extern "C" void func_000DBD90(char* p, s32 f);
-extern "C" void func_001089E0(char* p, s32 f);
+extern "C" void NNTexList_Destruct(char* p, s32 f);
+extern "C" void NNObject_Destruct(char* p, s32 f);
+extern "C" void Gimmick_Destruct(char* p, s32 f);
 extern "C" void func_000D6BF0(char* p);
 inline void dv(char* p) { if (p) *(void**)(p + 0xC) = D_0086CAC8; }
 inline void d1(char* p) { if (p) dv(p + 0x20); }
@@ -31,9 +31,9 @@ extern "C" char* func_00999EC0(char* self, s16 flag) {
         }
         d1(self + 0x1F0);
         dv(self + 0x1C0);
-        func_000DA130(self + 0x190, -1);
-        func_000DBD90(self + 0x174, -1);
-        func_001089E0(self, 0);
+        NNTexList_Destruct(self + 0x190, -1);
+        NNObject_Destruct(self + 0x174, -1);
+        Gimmick_Destruct(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;

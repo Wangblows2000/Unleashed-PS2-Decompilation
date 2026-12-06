@@ -4,7 +4,7 @@ extern "C" void func_0013EAD0(void);
 extern "C" void __dla__FPv_thunk(void);
 extern "C" void func_001457E0(void);
 extern "C" void func_00145E10(void);
-extern "C" void func_0014C760(void);
+extern "C" void SQVM_Construct(void);
 extern "C" void func_0014E200(void);
 #pragma schedule off
 extern "C" asm void func_00116350(void) {
@@ -31,7 +31,7 @@ L00116388:
     beql s0, zero, L001163B4
     lui v0, 0x800
     daddu a0, s0, zero
-    jal func_0014C760
+    jal SQVM_Construct
     daddu a1, s1, zero
     lui v0, 0x800
 L001163B4:

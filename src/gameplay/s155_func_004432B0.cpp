@@ -13,7 +13,7 @@ struct Arr7 { int v[7]; };
 extern "C" int D_007652B0[];
 extern "C" int D_007652D0[];
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_00218A70(void* a, void* b, void* c, int d);
 extern "C" void func_00217920(void* a, void* b);
 extern "C" void func_00445C60(void* a);
@@ -21,9 +21,9 @@ struct Bs { Bs(void* s, void* n) { func_002194A0(this, s, n, D_007FA8C0, 1); } }
 class C_00850390 : public Bs { public: C_00850390(void* s, void* n) : Bs(s, n) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_004432B0(char* self) {
     C_00850390 a(self + 0x80C, D_007FA9B0);
-    func_00286430(&a, 0);
+    CSDLIB_RCPtrAbs_Construct2(&a, 0);
     C_00850390 b(self + 0x80C, D_007FA9A0);
-    func_00286430(&b, 0);
+    CSDLIB_RCPtrAbs_Construct2(&b, 0);
     Arr7 t1;
     { int* q = D_007652B0; int* d = t1.v; int n = 7; do { *d++ = *q++; } while (--n > 0); }
     Arr7 t2;

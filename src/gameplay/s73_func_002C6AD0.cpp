@@ -39,7 +39,7 @@ extern "C" void func_000E5580(void* p, s32 a);
 extern "C" void func_002C6BC0(void* p);
 extern "C" char D_00852DB0[];
 struct O6AD0 { char pad[4]; u16 h4; char p2[0x16]; void* vt1C; s32 w20; s32 w24; };
-extern "C" O6AD0* func_002C6AD0(O6AD0* t, s32 a1, s32 a2) {
+extern "C" O6AD0* TObjVOICE_Construct(O6AD0* t, s32 a1, s32 a2) {
     TObject_Construct(t);
     t->vt1C = D_00852DB0;
     func_000E5580(t, 0);
@@ -53,3 +53,4 @@ extern "C" O6AD0* func_002C6AD0(O6AD0* t, s32 a1, s32 a2) {
     func_002C6BC0(t);
     return t;
 }
+/* TObjVOICE_Construct was func_002C6AD0 (address 0x002C6AD0); evidence: analysis/naming/names.csv */

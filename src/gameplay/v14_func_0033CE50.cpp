@@ -36,7 +36,7 @@ extern "C" char D_007A6CD8[];
 extern "C" {
 void func_0031B570(void*);
 void func_00305870(void*);
-void func_004F2650(void*);
+void CNutsWorld_Construct(void*);
 void func_000FD090(void*);
 void func_002E4BF0(void*);
 void* func_000D6BD0(u32);
@@ -47,7 +47,7 @@ void func_000E16E0();
 void func_000D2F60(Big*);
 void func_000D2F90();
 void TMainTask_Construct(Big*);
-void func_000E4CE0();
+void TMainTask_Destruct();
 void func_00539F80(Big* m, void (*d)(), Node* b);
 void func_000E1BB0(Big*, s32);
 void func_0029DFE0(void*, const char*);
@@ -86,7 +86,7 @@ static inline Big* i3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(&D_00877120);
-            func_00539F80(&D_00877120, func_000E4CE0, &D_008869E0);
+            func_00539F80(&D_00877120, TMainTask_Destruct, &D_008869E0);
             D_00872C48 = 1;
         }
         D_00872CD8 = &D_00877120;
@@ -97,7 +97,7 @@ extern "C" Self* func_0033CE50(Self* self, UnkVirt_0033CE50* o) {
     self->f0 = o;
     func_0031B570((char*)self + 0xC);
     func_00305870((char*)self + 0x14);
-    func_004F2650((char*)self + 0x24);
+    CNutsWorld_Construct((char*)self + 0x24);
     func_000FD090((char*)self + 0x394);
     func_002E4BF0((char*)self + 0x3C0);
     void* m = func_000D6BD0(4);

@@ -10,7 +10,7 @@ extern "C" char D_00828C20[];
 extern "C" void func_0064C0E0(void*);
 extern "C" void func_0064C0F0(void*);
 extern "C" void func_0064C130(void*);
-extern "C" void* func_0064C160();
+extern "C" void* hkpSerializedDisplayRbTransforms_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -22,5 +22,5 @@ struct CC_00553B30 {
 };
 UnkRec4 D_00828BA0(D_0077A5A0, 0, (void*)func_0064C0E0, 0);
 CC_00553B30 D_00828BE0(D_0077A5A0, 0, 0x50, 0, 0, 0, 0, D_00828BB0, 0x2, 0, 0, 0);
-UnkRec4 D_00828C10(D_0077A5E0, (void*)func_0064C0F0, (void*)func_0064C130, func_0064C160());
+UnkRec4 D_00828C10(D_0077A5E0, (void*)func_0064C0F0, (void*)func_0064C130, hkpSerializedDisplayRbTransforms_Destruct());
 CC_00553B30 D_00828C40(D_0077A5E0, D_00819C30, 0x14, 0, 0, 0, 0, D_00828C20, 0x1, 0, 0, 0);

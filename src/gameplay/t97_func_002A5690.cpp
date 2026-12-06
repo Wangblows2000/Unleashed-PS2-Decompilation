@@ -6,7 +6,7 @@ extern "C" {
 s32 func_001F5230(void* a, void* b);
 void func_001F5340(void* r, void* a, void* b);
 s32 SqObject_GetSize(void* o);
-void func_001F4700(void* o, s32 f);
+void SquirrelObject_Destruct(void* o, s32 f);
 void SquirrelObject_GetValueInt(void* r, void* a, s32 n);
 void sq_pushobject(void* d, V v);
 s32 func_001F4550(Z z, void* d, s32 n);
@@ -22,13 +22,13 @@ s32 func_002A5690(void* self, void* a, void* b, s32 n, void* k, s32 def) {
     if (func_001F5230(a, b)) {
         func_001F5340(&o1, a, b);
         s32 ok = n < SqObject_GetSize(&o1);
-        func_001F4700(&o1, -1);
+        SquirrelObject_Destruct(&o1, -1);
         if (ok) {
             func_001F5340(&o2, a, b);
             SquirrelObject_GetValueInt(&o3, &o2, n);
             s32 ok2 = func_001F5230(&o3, k);
-            func_001F4700(&o3, -1);
-            func_001F4700(&o2, -1);
+            SquirrelObject_Destruct(&o3, -1);
+            SquirrelObject_Destruct(&o2, -1);
             if (ok2) {
                 func_001F5340(&o4, a, b);
                 SquirrelObject_GetValueInt(&o5, &o4, n);
@@ -36,9 +36,9 @@ s32 func_002A5690(void* self, void* a, void* b, s32 n, void* k, s32 def) {
                 sq_pushobject(D_00872F70, o6.v);
                 s32 r = func_001F4550(Z(), D_00872F70, -1);
                 func_00119B70(D_00872F70);
-                func_001F4700(&o6, -1);
-                func_001F4700(&o5, -1);
-                func_001F4700(&o4, -1);
+                SquirrelObject_Destruct(&o6, -1);
+                SquirrelObject_Destruct(&o5, -1);
+                SquirrelObject_Destruct(&o4, -1);
                 return r;
             }
         }

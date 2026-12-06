@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_h_005098F0.cpp",
  "template_sha256": "e88a3f214a24c81aa6da171b1b89678acfb7bd6a85c46bb4d7e77ff37d5a1ef5",
  "generated_source": "src/families/w20_h_005098F0.cpp",
- "generated_source_sha256": "1d2f88d7b12bd12ff9d5715e844dd1135999273e15dc66ba41de86eeb61b32ba",
+ "generated_source_sha256": "245834c4e56e2fbbadceb3a799282a029daae4c3ab23abf7abcdc17f573e5b0c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x005098F0",
    "size": 96,
-   "symbol": "func_005098F0",
+   "symbol": "CSwapTexList_Construct2",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -31,5 +31,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

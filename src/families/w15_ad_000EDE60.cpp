@@ -7,11 +7,11 @@
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
-// SYMBOL: func_000EDE60
+// SYMBOL: CMessageTypeGet_Construct
 #include "common.h"
 extern "C" u8 D_0084A630[];
 extern "C" u8 D_0084A600[];
-extern "C" u8* func_000EDE60(u8* p0) {
+extern "C" u8* CMessageTypeGet_Construct(u8* p0) {
     *(void**)(p0 + 0xC) = D_0084A630;
     *(u32*)p0 = 0;
     *(void**)(p0 + 0xC) = D_0084A600;
@@ -25,11 +25,11 @@ extern "C" u8* func_000EDE60(u8* p0) {
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
-// SYMBOL: func_001CF7C0
+// SYMBOL: CMessageTypeSet_Construct
 #include "common.h"
 extern "C" u8 D_0084A630[];
 extern "C" u8 D_0084A640[];
-extern "C" u8* func_001CF7C0(u8* p0) {
+extern "C" u8* CMessageTypeSet_Construct(u8* p0) {
     *(void**)(p0 + 0xC) = D_0084A630;
     *(u32*)p0 = 0;
     *(void**)(p0 + 0xC) = D_0084A640;

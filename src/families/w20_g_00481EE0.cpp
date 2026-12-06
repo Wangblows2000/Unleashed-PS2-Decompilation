@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x00481EE0 (88 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_00481EE0
+// SYMBOL: MAutoSave_vfunc02
 #include "common.h"
 extern "C" void* func_00481FA0(void*);
 extern "C" void* func_000FC870();
@@ -13,7 +13,7 @@ extern "C" void* func_000E59B0();
 extern "C" void* func_000D3100(void*);
 extern "C" void* func_000D9040(void*);
 extern "C" void* func_000E5B40(void*);
-extern "C" void func_00481EE0(void* p0) {
+extern "C" void MAutoSave_vfunc02(void* p0) {
     void* r1 = func_00481FA0(p0);
     void* r2 = func_000FC870();
     *(u32*)((u8*)p0 + 56) = (u32)(void*)0;

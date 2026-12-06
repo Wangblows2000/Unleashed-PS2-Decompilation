@@ -55,7 +55,7 @@ extern "C" void func_002C2510(void* p);
 extern "C" void func_00539F80(void* p, void (*f)(), void* o);
 extern "C" void func_002C2570();
 extern "C" void func_002C1FC0(void* a, s32 b, s32 c);
-extern "C" void func_004D8250(Self* self, f32 f) {
+extern "C" void EnmDarkGaiaEye_vfunc03(Self* self, f32 f) {
     if (func_00164710(self->unk5E8)) {
         func_004D8A10(self, D_00804F98[0]);
         func_004D87E0(self);
@@ -90,3 +90,4 @@ extern "C" void func_004D8250(Self* self, f32 f) {
         }
     }
 }
+/* EnmDarkGaiaEye_vfunc03 was func_004D8250 (address 0x004D8250); evidence: analysis/naming/names.csv */

@@ -6,16 +6,16 @@ extern "C" u8 D_00877120[];
 extern "C" u8 D_00853060[];
 extern "C" u8 D_00856DC0[];
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" u8 D_00891250[];
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void* func_000E5540(void*, int);
 extern "C" void TObject_Construct(void*, void*);
-extern "C" O* func_003CE690(O* p, void* a) {
+extern "C" O* CSonicEffectRipple_Construct(O* p, void* a) {
   if (!D_00872CD8) {
     if (!D_00872C48) {
       TMainTask_Construct(D_00877120);
-      func_00539F80(D_00877120, (void*)func_000E4CE0, D_00891250);
+      func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00891250);
       D_00872C48 = 1;
     }
     D_00872CD8 = D_00877120;
@@ -27,3 +27,4 @@ extern "C" O* func_003CE690(O* p, void* a) {
   p->vp = D_00856DC0;
   return p;
 }
+/* CSonicEffectRipple_Construct was func_003CE690 (address 0x003CE690); evidence: analysis/naming/names.csv */

@@ -27,8 +27,8 @@
     "func_002F70D0": "0x002F70D0",
     "func_002F7280": "0x002F7280",
     "func_00552A30": "0x00552A30",
-    "func_00595780": "0x00595780",
-    "func_0059DE20": "0x0059DE20"
+    "hkpCapsuleShape_Construct": "0x00595780",
+    "hkpSphereShape_Construct": "0x0059DE20"
   },
   "relocations": [
     {
@@ -59,7 +59,7 @@
     {
       "offset": "0x9c",
       "type": "R_MIPS_26",
-      "symbol": "func_00595780"
+      "symbol": "hkpCapsuleShape_Construct"
     },
     {
       "offset": "0xa8",
@@ -104,7 +104,7 @@
     {
       "offset": "0x12c",
       "type": "R_MIPS_26",
-      "symbol": "func_00595780"
+      "symbol": "hkpCapsuleShape_Construct"
     },
     {
       "offset": "0x138",
@@ -149,7 +149,7 @@
     {
       "offset": "0x188",
       "type": "R_MIPS_26",
-      "symbol": "func_0059DE20"
+      "symbol": "hkpSphereShape_Construct"
     },
     {
       "offset": "0x194",
@@ -194,7 +194,7 @@
     {
       "offset": "0x1e4",
       "type": "R_MIPS_26",
-      "symbol": "func_0059DE20"
+      "symbol": "hkpSphereShape_Construct"
     },
     {
       "offset": "0x1f0",
@@ -239,7 +239,7 @@
     {
       "offset": "0x244",
       "type": "R_MIPS_26",
-      "symbol": "func_0059DE20"
+      "symbol": "hkpSphereShape_Construct"
     },
     {
       "offset": "0x250",
@@ -499,11 +499,11 @@
     "executable_sha256": "fb0287538e53a2031a4c67eed7608f3a9f7383c1be63c0caacc3e4be23cfbd95",
     "original_bytes_sha256": "c515941a49a099bf65ff76083c2b12268dc9882f96ec480130714028cdfb341b",
     "source": "src/overlays/t30_func_009842D0.cpp",
-    "source_sha256": "5c6d43403281e95c3bc2d4287c578788b2199808071894d2017fe2a0698560f4",
+    "source_sha256": "773501cef9e9248673993e3a5507f9ec8c67d640fb04c601e653d2254cf2f6f4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a3e021651d49db784256efb1d34d8685f14ea8e92c130047e5454d8a132b1aed",
+    "object_sha256": "eb11aa67c6ad300f70eb91f7d3111de3c6dcfbc4e47720cef86c1a04cdda1420",
     "compiled_function_sha256": "04d1b897020b0461216fe01c482a6d86f762fe4a70caed3acbcb2411975a37b0"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

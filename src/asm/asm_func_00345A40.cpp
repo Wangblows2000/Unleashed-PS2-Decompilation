@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_0033F990(void);
 extern "C" void func_00504790(void);
-extern "C" void func_00509170(void);
+extern "C" void CTextureSwap_Construct(void);
 extern "C" void func_005095F0(void);
 extern "C" void func_005096A0(void);
 extern "C" void func_00539F80(void);
@@ -33,7 +33,7 @@ extern "C" asm void func_00345A40(void) {
     nop
     lui a0, 0x87
     addiu a0, a0, 0x7240
-    jal func_00509170
+    jal CTextureSwap_Construct
     nop
     lui a0, 0x87
     addiu a0, a0, 0x7240
@@ -98,7 +98,7 @@ L00345B54:
     nop
     lui a0, 0x87
     addiu a0, a0, 0x7240
-    jal func_00509170
+    jal CTextureSwap_Construct
     nop
     lui a0, 0x87
     addiu a0, a0, 0x7240

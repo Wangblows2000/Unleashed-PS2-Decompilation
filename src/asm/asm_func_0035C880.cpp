@@ -5,7 +5,7 @@ extern "C" void func_001FA490(void);
 extern "C" void func_003227C0(void);
 extern "C" void func_0035C040(void);
 #pragma schedule off
-extern "C" asm void func_0035C880(void) {
+extern "C" asm void MovePathSystem_vfunc01(void) {
     addiu sp, sp, -0x30
     lui a1, 0x7C
     sd ra, 0x20(sp)
@@ -145,4 +145,4 @@ L0035CA5C:
     addiu sp, sp, 0x30
 }
 #pragma schedule on
-
+/* MovePathSystem_vfunc01 was func_0035C880 (address 0x0035C880); evidence: analysis/naming/names.csv */

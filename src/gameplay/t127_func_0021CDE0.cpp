@@ -22,16 +22,16 @@ public:
     C_00850390(void* s, s32 a, s32 b, s32 k) : Bs(s, a, b, k) {}
     virtual void v0(); char pad[0x4];
 };
-extern "C" void func_00286430(const C_00850390&, s32);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(const C_00850390&, s32);
 static inline s32 arg(void* v, s32 n, s32 i) { s32 r = 0; if (n >= i) sq_getstring(v, i, &r); return r; }
 extern "C" s32 func_0021CDE0(void* self, void* v) {
     s32 n = func_00119AD0(v);
     if (n == 2) {
-        func_00286430(C_00850390(self, arg(v, n, 2)), 0);
+        CSDLIB_RCPtrAbs_Construct2(C_00850390(self, arg(v, n, 2)), 0);
         return 0;
     } else if (n == 3) {
         s32 a = arg(v, n, 2);
-        func_00286430(C_00850390(self, a, arg(v, n, 3), 1), 0);
+        CSDLIB_RCPtrAbs_Construct2(C_00850390(self, a, arg(v, n, 3), 1), 0);
         return 0;
     } else if (n == 4) {
         CO_000DCC90_000D2760 s(arg(v, n, 4));
@@ -46,7 +46,7 @@ extern "C" s32 func_0021CDE0(void* self, void* v) {
         else if (!func_00100740(&s, D_007C5540)) k = 0;
         else return sq_throwerror(v, D_007C5550);
         s32 a = arg(v, n, 2);
-        func_00286430(C_00850390(self, a, arg(v, n, 3), k), 0);
+        CSDLIB_RCPtrAbs_Construct2(C_00850390(self, a, arg(v, n, 3), k), 0);
         return 0;
     }
     return sq_throwerror(v, D_007C5580);

@@ -4,17 +4,17 @@
 /* SLUS_218.46 0x004853E0 (80 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_004853E0
+// SYMBOL: GimSonicDamagable2_Construct
 #include "common.h"
-extern "C" void* func_00461740(void*);
-extern "C" void* func_003D7E60(void*);
+extern "C" void* GimSonicDamagable_Construct(void*);
+extern "C" void* NNMotion_Construct(void*);
 extern u8 D_0085A910[];
 extern u8 D_0085A940[];
-extern "C" void* func_004853E0(void* p0) {
-    void* r1 = func_00461740(p0);
+extern "C" void* GimSonicDamagable2_Construct(void* p0) {
+    void* r1 = GimSonicDamagable_Construct(p0);
     *(u32*)((u8*)p0 + 28) = (u32)(void*)D_0085A910;
     *(u32*)((u8*)p0 + 72) = (u32)(void*)D_0085A940;
-    void* r2 = func_003D7E60((void*)((u8*)p0 + 496));
+    void* r2 = NNMotion_Construct((void*)((u8*)p0 + 496));
     *(u8*)((u8*)p0 + 536) = (u8)(u32)(void*)0;
     *(u8*)((u8*)p0 + 537) = (u8)(u32)(void*)0;
     return p0;

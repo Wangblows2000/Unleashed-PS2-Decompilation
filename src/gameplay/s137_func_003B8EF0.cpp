@@ -9,7 +9,7 @@ void func_00217990(void* a, void* b, void* c);
 void func_00217920(void* a, void* b);
 void func_002178B0(void* a, void* b);
 void func_002194A0(void* d, void* s, void* a, void* b, int n);
-void func_00286430(void* p, int f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 }
 struct S16 { u32 w0; char c[4]; u32 p; };
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };

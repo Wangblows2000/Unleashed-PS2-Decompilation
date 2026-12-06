@@ -2,8 +2,8 @@
 extern "C" void func_000D6C10(void*);
 extern "C" void func_000D6700(void*);
 extern "C" void func_00539630(void*, void (*)());
-extern "C" void func_0048D110();
-extern "C" void func_000DB3D0();
+extern "C" void CVector_Destruct86();
+extern "C" void CVector_Destruct();
 extern "C" void func_0067ECC8(void*, int, int);
 struct E { char p[4]; u16 h4; };
 struct X { void** p0; void* p4; void* p8; int pc; u32 n10; };
@@ -21,13 +21,13 @@ extern "C" void func_0048CF50(T* s) {
         if (s->arr[i]) {
             for (u32 j = 0; j < s->arr[i]->n10; j++) {
                 if (s->arr[i]->p0[j]) {
-                    func_00539630(s->arr[i]->p0[j], func_0048D110);
+                    func_00539630(s->arr[i]->p0[j], CVector_Destruct86);
                     s->arr[i]->p0[j] = 0;
                 }
             }
             if (s->arr[i]->p0) { func_000D6C10(s->arr[i]->p0); s->arr[i]->p0 = 0; }
             if (s->arr[i]->p4) { func_000D6C10(s->arr[i]->p4); s->arr[i]->p4 = 0; }
-            if (s->arr[i]->p8) { func_00539630(s->arr[i]->p8, func_000DB3D0); s->arr[i]->p8 = 0; }
+            if (s->arr[i]->p8) { func_00539630(s->arr[i]->p8, CVector_Destruct); s->arr[i]->p8 = 0; }
             if (s->arr[i]) { func_000D6700(s->arr[i]); s->arr[i] = 0; }
         }
     }

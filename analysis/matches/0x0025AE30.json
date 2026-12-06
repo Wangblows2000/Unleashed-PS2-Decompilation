@@ -2,7 +2,7 @@
   "function": "0x0025AE30",
   "module": "SLUS_218.46",
   "size": 124,
-  "symbol": "func_0025AE30",
+  "symbol": "SimpleViewerObject_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,13 +10,13 @@
   "words_total": 31,
   "reasons": [],
   "symbols": {
+    "CSonicViewObject_Construct": "0x0025AF20",
+    "CTransformObject_Construct": "0x0025AF70",
     "D_00851710": "0x00851710",
     "D_00851740": "0x00851740",
-    "func_000DA100": "0x000DA100",
+    "NNTexList_Construct": "0x000DA100",
     "func_000E5540": "0x000E5540",
-    "func_000E5920": "0x000E5920",
-    "func_0025AF20": "0x0025AF20",
-    "func_0025AF70": "0x0025AF70"
+    "func_000E5920": "0x000E5920"
   },
   "relocations": [
     {
@@ -32,7 +32,7 @@
     {
       "offset": "0x24",
       "type": "R_MIPS_26",
-      "symbol": "func_0025AF70"
+      "symbol": "CTransformObject_Construct"
     },
     {
       "offset": "0x2c",
@@ -57,12 +57,12 @@
     {
       "offset": "0x44",
       "type": "R_MIPS_26",
-      "symbol": "func_0025AF20"
+      "symbol": "CSonicViewObject_Construct"
     },
     {
       "offset": "0x4c",
       "type": "R_MIPS_26",
-      "symbol": "func_000DA100"
+      "symbol": "NNTexList_Construct"
     }
   ],
   "word_diffs": [
@@ -117,13 +117,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c373cbfaf2ca5ee75fcca02ad208f996da4d12824b42b7fffa90895c5af301ed",
     "source": "src/unsorted/w15_func_0025AE30.cpp",
-    "source_sha256": "4e10a5fead62fd8e6020c7292b49c88ef53a7f523c1ffd5139ff2e5497f14771",
+    "source_sha256": "adccca92682792f83100e6dd6ed40e3a02bdbac23e0bca884385ccb8e0152d2e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "99f218173ff958e3fdb4e0328e4958da4f19b323fdbbc6e2cd01da5eb628f8b5",
+    "object_sha256": "bd7572871d7c07dc72c688ca5a2ebdd91a5994aef39de6daa269e8f353957795",
     "compiled_function_sha256": "7d2ecbfbca58e249d2ba5ad3a8e54f1dd48788cada920aeffe76b66fe9b4749a"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

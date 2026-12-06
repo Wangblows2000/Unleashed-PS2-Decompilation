@@ -2,30 +2,30 @@
 #include "common.h"
 extern "C" void func_000D15C0(void);
 extern "C" void func_000D2760(void);
-extern "C" void func_000D2930(void);
+extern "C" void DisplayerBase_Construct2(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DCC90(void);
 extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000E9D30(void);
-extern "C" void func_00109CD0(void);
+extern "C" void CMessageManager_Construct(void);
 extern "C" void func_00109F00(void);
 extern "C" void func_001ECFB0(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_001FA490(void);
-extern "C" void func_002147D0(void);
+extern "C" void CRigidBody_Construct2(void);
 extern "C" void func_002157C0(void);
-extern "C" void func_0023ABD0(void);
+extern "C" void CGameObject3D_Construct(void);
 extern "C" void func_0023AD20(void);
 extern "C" void func_0023AD70(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_0059DE20(void);
-extern "C" void func_005D07D0(void);
+extern "C" void hkpSphereShape_Construct(void);
+extern "C" void hkpRigidBody_Construct(void);
 extern "C" void func_005D16F0(void);
 extern "C" void func_005F4340(void);
 #pragma schedule off
-extern "C" asm void func_002D9CB0(void) {
+extern "C" asm void EnemyShot_Construct(void) {
     addiu sp, sp, -0x150
     sd ra, 0x50(sp)
     sq s3, 0x40(sp)
@@ -64,7 +64,7 @@ L002D9D30:
     jal func_000E5540
     addiu a1, zero, 0x7
     daddu a1, v0, zero
-    jal func_0023ABD0
+    jal CGameObject3D_Construct
     daddu a0, s1, zero
     lui v1, 0x85
     lui v0, 0x85
@@ -117,7 +117,7 @@ L002D9D30:
     lw v0, 0x94(s2)
     sw v0, 0x94(s0)
     sw zero, 0x100(s1)
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     sw zero, 0x104(s1)
     lui v0, 0x85
     addiu a0, sp, 0x120
@@ -140,7 +140,7 @@ L002D9E50:
     bnez v0, L002D9E98
     nop
     lui a0, 0x88
-    jal func_00109CD0
+    jal CMessageManager_Construct
     addiu a0, a0, -0x3840
     lui a0, 0x88
     lui a1, 0x11
@@ -168,7 +168,7 @@ L002D9EA8:
     daddu a0, v0, zero
     beqz a0, L002D9EE0
     sh v1, 0x4(v0)
-    jal func_0059DE20
+    jal hkpSphereShape_Construct
     lwc1 $f12, 0xE8(s1)
     daddu a0, v0, zero
 L002D9EE0:
@@ -187,7 +187,7 @@ L002D9EE0:
     beqz s0, L002D9F28
     sh v1, 0x4(v0)
     daddu a0, s0, zero
-    jal func_005D07D0
+    jal hkpRigidBody_Construct
     addiu a1, sp, 0x60
     daddu s0, v0, zero
 L002D9F28:
@@ -216,7 +216,7 @@ L002D9F28:
     addiu a1, s1, 0x20
 L002D9F84:
     daddu a0, s3, zero
-    jal func_002147D0
+    jal CRigidBody_Construct2
     daddu a2, s0, zero
     daddu s3, v0, zero
     addiu a0, zero, 0x20
@@ -365,4 +365,4 @@ L002DA130:
     addiu sp, sp, 0x150
 }
 #pragma schedule on
-
+/* EnemyShot_Construct was func_002D9CB0 (address 0x002D9CB0); evidence: analysis/naming/names.csv */

@@ -11,8 +11,8 @@ extern "C" void func_0011A930(void* L, s32 i, void* out);
 extern "C" void SquirrelObject_ConstructFromHandle(void* s, s64 v);
 extern "C" void func_00119B70(void* L);
 extern "C" void SquirrelObject_CopyConstruct(void* d, void* s);
-extern "C" void func_001F4700(void* s, s32 f);
-extern "C" s32 func_001F46C0(void* s);
+extern "C" void SquirrelObject_Destruct(void* s, s32 f);
+extern "C" s32 SquirrelObject_Construct(void* s);
 extern "C" void func_001FA490(void* a, void* b);
 extern "C" void func_003073C0(void);
 extern "C" s32 func_0030F520(void* out, void* L, const char* name, void* arg) {
@@ -54,8 +54,8 @@ extern "C" s32 func_0030F520(void* out, void* L, const char* name, void* arg) {
         SquirrelObject_ConstructFromHandle(tmp, v);
         func_00119B70(L);
         SquirrelObject_CopyConstruct(out, tmp);
-        func_001F4700(tmp, -1);
+        SquirrelObject_Destruct(tmp, -1);
         return 0;
     }
-    return func_001F46C0(out);
+    return SquirrelObject_Construct(out);
 }

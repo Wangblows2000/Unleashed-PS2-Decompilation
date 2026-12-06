@@ -6,7 +6,7 @@ extern "C" void func_002173B0(void);
 extern "C" void func_002178B0(void);
 extern "C" void func_002194A0(void);
 extern "C" void func_00232C20(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_00312420(void);
 #pragma schedule off
 extern "C" asm void func_003A4430(void) {
@@ -37,7 +37,7 @@ extern "C" asm void func_003A4430(void) {
     addiu a0, sp, 0x28
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x28(sp)
     b L003A4598
     nop
@@ -93,7 +93,7 @@ L003A4548:
     addiu a0, sp, 0x20
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x20(sp)
     b L003A458C
     nop

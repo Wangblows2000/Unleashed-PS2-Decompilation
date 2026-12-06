@@ -6,7 +6,7 @@
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_0010C4C0
+// SYMBOL: boost_detail_sp_counted_impl_p_CMessageProcess_MessageCallBase_vfunc01
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -18,7 +18,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_0010C4C0(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_CMessageProcess_MessageCallBase_vfunc01(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -28,7 +28,7 @@ extern "C" void func_0010C4C0(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_001927D0
+// SYMBOL: boost_detail_sp_counted_impl_p_CMatrixNodeNormal_vfunc01
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -40,7 +40,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_001927D0(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_CMatrixNodeNormal_vfunc01(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -50,7 +50,7 @@ extern "C" void func_001927D0(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_001CEE30
+// SYMBOL: boost_detail_sp_counted_impl_p_CSonicContext_vfunc01
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -62,7 +62,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_001CEE30(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_CSonicContext_vfunc01(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -72,7 +72,7 @@ extern "C" void func_001CEE30(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_001E8690
+// SYMBOL: boost_detail_sp_counted_impl_p_CSonicProxyListener_vfunc01
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -84,7 +84,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_001E8690(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_CSonicProxyListener_vfunc01(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -160,7 +160,7 @@ extern "C" void func_002022A0(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_002158B0
+// SYMBOL: boost_detail_sp_counted_impl_p_CRigidBody_vfunc01
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -172,7 +172,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_002158B0(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_CRigidBody_vfunc01(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -182,7 +182,7 @@ extern "C" void func_002158B0(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_00229460
+// SYMBOL: boost_detail_sp_counted_impl_p_KeyframedPathScene_vfunc01
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -194,7 +194,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_00229460(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_KeyframedPathScene_vfunc01(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -204,7 +204,7 @@ extern "C" void func_00229460(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_002294A0
+// SYMBOL: boost_detail_sp_counted_impl_p_KeyframedPathManager_vfunc01
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -216,7 +216,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_002294A0(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_KeyframedPathManager_vfunc01(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -226,7 +226,7 @@ extern "C" void func_002294A0(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_002294E0
+// SYMBOL: boost_detail_sp_counted_impl_p_PathAnimation_Entity_vfunc01
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -238,7 +238,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_002294E0(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_PathAnimation_Entity_vfunc01(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -248,7 +248,7 @@ extern "C" void func_002294E0(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_00229520
+// SYMBOL: boost_detail_sp_counted_impl_p_KeyframedPath_vfunc01
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -260,7 +260,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_00229520(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_KeyframedPath_vfunc01(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -270,7 +270,7 @@ extern "C" void func_00229520(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_0022A490
+// SYMBOL: boost_detail_sp_counted_impl_p_PathAnimation_Controller_vfunc01
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -282,7 +282,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_0022A490(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_PathAnimation_Controller_vfunc01(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -358,7 +358,7 @@ extern "C" void func_0022DD00(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_002793A0
+// SYMBOL: boost_detail_sp_counted_impl_p_EnmSearchEye_vfunc01
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -370,7 +370,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_002793A0(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_EnmSearchEye_vfunc01(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -380,7 +380,7 @@ extern "C" void func_002793A0(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_002D01B0
+// SYMBOL: boost_detail_sp_counted_impl_p_boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_vfunc01
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -392,7 +392,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_002D01B0(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_vfunc01(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif
@@ -402,7 +402,7 @@ extern "C" void func_002D01B0(W4UnkHolder18* self) {
 // Family template: deletes a polymorphic object held at this+0x18 whose virtual destructor is its first
 // virtual function (vtable +0x8), vptr at +0. Called with flags 1 (deleting). No relocations.
 // Enclosing class and real names unknown; free function with the address-based name.
-// SYMBOL: func_0049C3B0
+// SYMBOL: boost_detail_sp_counted_impl_p_CSSonicContext_vfunc01
 #include "common.h"
 #ifndef DEF_W4_DELETE_M18_VSLOT8
 #define DEF_W4_DELETE_M18_VSLOT8
@@ -414,7 +414,7 @@ struct W4UnkHolder18 {
     W4UnkPoly0* unk18;
 };
 #endif
-extern "C" void func_0049C3B0(W4UnkHolder18* self) {
+extern "C" void boost_detail_sp_counted_impl_p_CSSonicContext_vfunc01(W4UnkHolder18* self) {
     delete self->unk18;
 }
 #endif

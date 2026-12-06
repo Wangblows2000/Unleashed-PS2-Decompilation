@@ -10,13 +10,13 @@
   "words_total": 50,
   "reasons": [],
   "symbols": {
+    "CTextureSwap_Construct": "0x00509170",
+    "CTextureSwap_Destruct": "0x005091C0",
     "D_00815CA0": "0x00815CA0",
     "D_00872C60": "0x00872C60",
     "D_00873C08": "0x00873C08",
     "D_00877240": "0x00877240",
     "D_00886A50": "0x00886A50",
-    "func_00509170": "0x00509170",
-    "func_005091C0": "0x005091C0",
     "func_005096A0": "0x005096A0",
     "func_00539F80": "0x00539F80"
   },
@@ -54,7 +54,7 @@
     {
       "offset": "0x4c",
       "type": "R_MIPS_26",
-      "symbol": "func_00509170"
+      "symbol": "CTextureSwap_Construct"
     },
     {
       "offset": "0x54",
@@ -69,12 +69,12 @@
     {
       "offset": "0x5c",
       "type": "R_MIPS_HI16",
-      "symbol": "func_005091C0"
+      "symbol": "CTextureSwap_Destruct"
     },
     {
       "offset": "0x60",
       "type": "R_MIPS_LO16",
-      "symbol": "func_005091C0"
+      "symbol": "CTextureSwap_Destruct"
     },
     {
       "offset": "0x64",
@@ -229,13 +229,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a9c51c488f6a717f33df8a15243e59b3904cef9d6e3dbb9e7454d1a9f0c56ef8",
     "source": "src/gameplay/s80_func_00343BB0.cpp",
-    "source_sha256": "d84aa84117633c755dc124d011f1a638c766fcab138eafd03e41271302ce5fd5",
+    "source_sha256": "82cb2e74beb43e4dfa1fb40478434913cc3b0eb6fc0cfe4acfec492c06c68a6b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O0 -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "4881afc856e1ec7345912003f038b67d3636d49f934d4a216b8082671151adf8",
+    "object_sha256": "c7250e6dffe6771f331c058aef40e34d9478a56ee2c69f8382045ba3ce77a818",
     "compiled_function_sha256": "b32ec0bd40376482ef0995ef2bf1f7e91b266f08a8e3a02863efc38c609eb0ef"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

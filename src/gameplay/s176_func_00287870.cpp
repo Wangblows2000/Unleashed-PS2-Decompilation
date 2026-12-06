@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" u8 D_00850380[];
-extern "C" void func_00286410(void*);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void*);
 extern "C" void func_00286560(void*, int);
 struct R {
     char b[0x10];
-    R() { func_00286410(this); *(void**)this = D_00850380; func_00286560(this, 0); }
+    R() { CSDLIB_RCPtrAbs_Construct(this); *(void**)this = D_00850380; func_00286560(this, 0); }
     R(const R&);
 };
 struct T { f32 x, y, z; };

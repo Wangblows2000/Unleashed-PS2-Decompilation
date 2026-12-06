@@ -1,5 +1,5 @@
 #include "common.h"
-// Constructor (TENTATIVE): bases func_00161170 and func_000DA100 (+0x1D0), vptrs D_0084B2D0/+0xE4
+// Constructor (TENTATIVE): bases CSonicMotionExtend_Construct and NNTexList_Construct (+0x1D0), vptrs D_0084B2D0/+0xE4
 // D_0084B2E8/+0x160 D_0084B310/+0x1D0 D_0084B320, member func_0029BB30 (+0x1F0), and two callbacks
 // (+0x228, +0x23C) bound to this via func_0015FB30/func_0015FBA0.
 class O {
@@ -13,8 +13,8 @@ extern "C" u8 D_0084B2D0[];
 extern "C" u8 D_0084B2E8[];
 extern "C" u8 D_0084B310[];
 extern "C" u8 D_0084B320[];
-extern "C" void func_00161170(void* p);
-extern "C" void func_000DA100(void* p);
+extern "C" void CSonicMotionExtend_Construct(void* p);
+extern "C" void NNTexList_Construct(void* p);
 extern "C" void func_0029BB30(void* p);
 extern "C" Bind func_0015FB30(PM pm, void* o);
 extern "C" Bind func_0015FBA0(PM pm, void* o);
@@ -24,9 +24,9 @@ extern "C" void func_0015E560(void* f);
 extern "C" void func_0015E440(void* f, const Bind& b);
 inline void set1(char* f, Bind b) { func_0015E6A0(f); func_0015E5B0(f, b); }
 inline void set2(char* f, Bind b) { func_0015E560(f); func_0015E440(f, b); }
-extern "C" char* func_0015E310(char* self) {
-    func_00161170(self);
-    func_000DA100(self + 0x1D0);
+extern "C" char* CSonicAnimation_Construct(char* self) {
+    CSonicMotionExtend_Construct(self);
+    NNTexList_Construct(self + 0x1D0);
     *(u8**)(self + 0) = D_0084B2D0;
     *(u8**)(self + 0xE4) = D_0084B2E8;
     *(u8**)(self + 0x160) = D_0084B310;
@@ -46,3 +46,4 @@ extern "C" char* func_0015E310(char* self) {
     *(s32*)(self + 0x258) = 0;
     return self;
 }
+/* CSonicAnimation_Construct was func_0015E310 (address 0x0015E310); evidence: analysis/naming/names.csv */

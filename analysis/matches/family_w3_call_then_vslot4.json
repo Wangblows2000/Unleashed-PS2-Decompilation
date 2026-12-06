@@ -2,7 +2,7 @@
  "template": "src/templates/w3_call_then_vslot4.cpp",
  "template_sha256": "a338cec901860d8177483814edfe5ea04a01255d4cce03bb0103fd19aacb530e",
  "generated_source": "src/families/w3_call_then_vslot4.cpp",
- "generated_source_sha256": "f114330ab5e0465b06e5bc1a06dea6cb94b60becb507c9433230a64bdb560789",
+ "generated_source_sha256": "432d0be057b429c01acdc0fa2ff32f131bada38e78a0cb6b66858b2e2366f3e0",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -112,7 +112,7 @@
    "module": "SLUS_218.46",
    "function": "0x002B7030",
    "size": 52,
-   "symbol": "func_002B7030",
+   "symbol": "CPlayer3DNormalCamera3_vfunc08",
    "instance": 6,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -144,7 +144,7 @@
    "module": "SLUS_218.46",
    "function": "0x002D9370",
    "size": 52,
-   "symbol": "func_002D9370",
+   "symbol": "CPlayer3DForwardCamera_vfunc08",
    "instance": 8,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -176,7 +176,7 @@
    "module": "SLUS_218.46",
    "function": "0x00303D10",
    "size": 52,
-   "symbol": "func_00303D10",
+   "symbol": "CSonicPathCamera_vfunc08",
    "instance": 10,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -350,5 +350,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

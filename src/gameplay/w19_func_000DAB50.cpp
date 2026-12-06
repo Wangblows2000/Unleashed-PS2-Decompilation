@@ -5,16 +5,16 @@ extern W19M D_00877240;
 extern W19B D_0087C220;
 extern W19M* D_00873C08;
 extern s8 D_00872C60;
-extern "C" void func_00509170(W19M* m);
-extern "C" void func_005091C0();
+extern "C" void CTextureSwap_Construct(W19M* m);
+extern "C" void CTextureSwap_Destruct();
 extern "C" void func_00539F80(W19M* m, void (*d)(), W19B* b);
 extern u32 D_00815CA0[]; extern "C" s32 func_005096A0(W19M* m, u32* h); extern "C" s32 func_00509500(W19M* m, u32* h, s32 a); extern "C" s32 func_0051EDE0(s32 a);
 extern "C" s32 func_000DAB50(u8* s) {
     if (*(u32*)(s + 0x10) != D_00815CA0[0]) {
     if (!D_00873C08) {
         if (!D_00872C60) {
-            func_00509170(&D_00877240);
-            func_00539F80(&D_00877240, func_005091C0, &D_0087C220);
+            CTextureSwap_Construct(&D_00877240);
+            func_00539F80(&D_00877240, CTextureSwap_Destruct, &D_0087C220);
             D_00872C60 = 1;
         }
         D_00873C08 = &D_00877240;

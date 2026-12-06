@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_00539F80(void*, void (*)(), void*);
-extern "C" void func_00109CD0(void*);
-extern "C" void func_00109D60();
+extern "C" void CMessageManager_Construct(void*);
+extern "C" void CMessageManager_Destruct();
 extern "C" void func_000E1670(void*);
 extern "C" void func_000E16E0();
 extern "C" void func_000E1750(void*);
@@ -23,8 +23,8 @@ extern "C" u8 D_0084A2C0[];
 static inline char* instA() {
     if (D_00872D88 == 0) {
         if (!D_00872D50) {
-            func_00109CD0(D_0087C7C0);
-            func_00539F80(D_0087C7C0, func_00109D60, D_00880290);
+            CMessageManager_Construct(D_0087C7C0);
+            func_00539F80(D_0087C7C0, CMessageManager_Destruct, D_00880290);
             D_00872D50 = 1;
         }
         D_00872D88 = D_0087C7C0;
@@ -54,7 +54,7 @@ struct S1E {
     char pad18C[0x198 - 0x18C]; void* vt198; char pad19C[0x11A0 - 0x19C];
     int x11A0, x11A4, x11A8, x11AC, x11B0, x11B4;
 };
-extern "C" S1E* func_001EC510(S1E* self) {
+extern "C" S1E* CVector_Construct11(S1E* self) {
     self->vt198 = D_0084F0B0;
     self->p0.b = 0; self->p0.f = 1.0f; self->p0.a = 0; self->p0.c = 0;
     self->p1.b = 0; self->p1.f = 1.0f; self->p1.a = 0; self->p1.c = 0;
@@ -77,3 +77,4 @@ extern "C" S1E* func_001EC510(S1E* self) {
     func_001ECFE0(self);
     return self;
 }
+/* CVector_Construct11 was func_001EC510 (address 0x001EC510); evidence: analysis/naming/names.csv */

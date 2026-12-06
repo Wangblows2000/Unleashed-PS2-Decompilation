@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_nv_body_call_mem_del_mem3oo.cpp",
  "template_sha256": "89c6befb97ec39fb711c41e2ea4b09b066e2b051243578a748294428781af10c",
  "generated_source": "src/families/w7_dt_nv_body_call_mem_del_mem3oo.cpp",
- "generated_source_sha256": "20ef5542c86dd91b077c18de9e68ac879cb30fd3e5ed96ef3e0cbe0ab64b5ae3",
+ "generated_source_sha256": "1a46bcc1ac6e9b5f49edfe02418d3e621afc97ab33abcf2523a69b74dcdf3fff",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,10 +22,10 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CSDLIB_RCPtr_CSDLIB_CTexList_Destruct": "0x00216D00",
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000FD0C0Fv": "0x000FD0C0",
     "__dt__11CD_00222E30Fv": "0x00222E30",
-    "func_00216D00": "0x00216D00",
     "func_00216E70": "0x00216E70"
    },
    "original_bytes_sha256": "4ab5d46f08f13bea676c86219fea8795dbf00fb8b59981b0db1ac9e41444b703",
@@ -34,5 +34,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

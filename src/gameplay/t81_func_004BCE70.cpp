@@ -1,11 +1,11 @@
 #include "common.h"
 struct O { u8 pad[0x2C]; u8 m2C[0x2C4 - 0x2C]; u8 b2C4; u8 pad2[3]; f32 f2C8; s32 i2CC; s16 h2D0; };
 extern "C" void func_000FD090(O* o);
-extern "C" void func_000DA100(void* p);
+extern "C" void NNTexList_Construct(void* p);
 extern "C" void func_004BCFF0(O* o, f32 x, f32 y, s32 i);
 extern "C" O* func_004BCE70(O* o) {
     func_000FD090(o);
-    func_000DA100(o->m2C);
+    NNTexList_Construct(o->m2C);
     o->b2C4 = 0;
     o->f2C8 = -104.0f;
     o->i2CC = 0;

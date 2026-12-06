@@ -4,13 +4,13 @@
 /* SLUS_218.46 0x003BE800 (72 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_003BE800
+// SYMBOL: CSonicStatePluginBobsleigh_vfunc02
 #include "common.h"
 extern "C" void* func_00168CE0();
 extern "C" void* func_00188F50(void*, void*);
 extern "C" void* func_00188DC0(void*, void*);
 extern void* D_008731D0;
-extern "C" void* func_003BE800() {
+extern "C" void* CSonicStatePluginBobsleigh_vfunc02() {
     void* r1 = func_00168CE0();
     void* r2 = func_00188F50(r1, (void*)4);
     void* q1;

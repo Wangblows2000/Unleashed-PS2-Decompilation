@@ -22,7 +22,7 @@ extern "C" void func_002C2510(void);
 extern "C" void func_002C5000(void);
 extern "C" void func_00327F90(void);
 extern "C" void func_00448130(void);
-extern "C" void func_00448FB0(void);
+extern "C" void GimSonicBreakablePiece_Construct(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_00693480(void);
 #pragma schedule off
@@ -204,7 +204,7 @@ L004488E8:
     addiu a2, sp, 0x70
     mtc1 v0, $f12
     addiu a3, sp, 0x270
-    jal func_00448FB0
+    jal GimSonicBreakablePiece_Construct
     addiu s2, zero, 0x1
 L00448960:
     beql s2, zero, L00448978

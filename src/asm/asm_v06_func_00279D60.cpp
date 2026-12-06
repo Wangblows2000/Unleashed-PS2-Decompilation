@@ -14,7 +14,7 @@ extern "C" void func_0025EAF0(void);
 extern "C" void func_0025EB40(void);
 extern "C" void func_00545E70(void);
 #pragma schedule off
-extern "C" asm void func_00279D60(void) {
+extern "C" asm void ChkaBoneSpring_vfunc00(void) {
     addiu sp, sp, -0x110
     addiu v1, zero, 0x2
     sd ra, 0x80(sp)
@@ -221,4 +221,4 @@ L0027A044:
     addiu sp, sp, 0x110
 }
 #pragma schedule on
-
+/* ChkaBoneSpring_vfunc00 was func_00279D60 (address 0x00279D60); evidence: analysis/naming/names.csv */

@@ -17,9 +17,9 @@ extern "C" void func_000EBA80(void);
 extern "C" void func_000EDC30(void);
 extern "C" void func_000EDD20(void);
 extern "C" void func_000EDD30(void);
-extern "C" void func_000EDD50(void);
+extern "C" void Message_MsgIsDead_Destruct(void);
 extern "C" void func_000EDE10(void);
-extern "C" void func_000EDE20(void);
+extern "C" void Message_MsgIsDead_Construct(void);
 extern "C" void func_000EDE90(void);
 extern "C" void func_000EDEA0(void);
 extern "C" void func_000EDEB0(void);
@@ -445,7 +445,7 @@ L000EDA00:
     c.eq.s $f0, $f1
     bc1f L000EDAB0
     nop
-    jal func_000EDE20
+    jal Message_MsgIsDead_Construct
     addiu a0, sp, 0x40
     jal func_000E77B0
     nop
@@ -483,7 +483,7 @@ L000EDA8C:
     sb v0, 0x6C(s1)
     addiu a0, sp, 0x40
 L000EDAA0:
-    jal func_000EDD50
+    jal Message_MsgIsDead_Destruct
     addiu a1, zero, -0x1
     b L000EDB60
     nop

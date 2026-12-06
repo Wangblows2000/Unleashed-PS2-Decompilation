@@ -4,8 +4,8 @@ extern "C" void func_000F6230(void);
 extern "C" void func_000F6240(void);
 extern "C" void func_000F6A30(void);
 extern "C" void func_00119AD0(void);
-extern "C" void func_001F46C0(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Construct(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5460(void);
@@ -13,10 +13,10 @@ extern "C" void func_00304CA0(void);
 extern "C" void func_00307300(void);
 extern "C" void func_00307330(void);
 extern "C" void func_0030A730(void);
-extern "C" void func_003171F0(void);
-extern "C" void func_00317340(void);
+extern "C" void CVectorSq_Destruct(void);
+extern "C" void CVectorSq_Construct3(void);
 extern "C" void func_003173C0(void);
-extern "C" void func_003177C0(void);
+extern "C" void CVectorSq_Construct4(void);
 #pragma schedule off
 extern "C" asm void func_00306E00(void) {
     addiu sp, sp, -0x1F0
@@ -83,7 +83,7 @@ L00306EBC:
     b L003072D8
     nop
 L00306EF4:
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     nop
     daddu a1, s2, zero
     addiu a0, sp, 0x1D8
@@ -123,19 +123,19 @@ L00306F80:
     addiu s1, sp, 0x174
     daddu a0, s1, zero
     mov.s $f13, $f12
-    jal func_00317340
+    jal CVectorSq_Construct3
     mov.s $f14, $f12
     mtc1 zero, $f12
     lui v0, 0x3F80
     mtc1 v0, $f13
     addiu a0, s1, 0x8
-    jal func_00317340
+    jal CVectorSq_Construct3
     mov.s $f14, $f12
     lui v0, 0x3F80
     addiu a0, s1, 0x10
     mtc1 zero, $f12
     mtc1 v0, $f14
-    jal func_00317340
+    jal CVectorSq_Construct3
     mov.s $f13, $f12
     lui v0, 0xBF80
     lui a2, 0x7D
@@ -166,13 +166,13 @@ L00306F80:
     swc1 $f0, 0x160(sp)
     sw v0, 0x16C(sp)
     swc1 $f20, 0x164(sp)
-    jal func_003177C0
+    jal CVectorSq_Construct4
     swc1 $f21, 0x168(sp)
     daddu a0, s1, zero
     jal func_003173C0
     addiu a1, sp, 0x1C0
     addiu a0, sp, 0x1C0
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     lui v0, 0x85
     lui a2, 0x7D
@@ -186,7 +186,7 @@ L00306F80:
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x1B0
     addiu a0, sp, 0x1B0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lui a1, 0x7D
     addiu a0, sp, 0x1C8
@@ -209,13 +209,13 @@ L00306F80:
     swc1 $f0, 0x150(sp)
     sw v0, 0x15C(sp)
     swc1 $f20, 0x154(sp)
-    jal func_003177C0
+    jal CVectorSq_Construct4
     swc1 $f21, 0x158(sp)
     addiu a0, sp, 0x17C
     jal func_003173C0
     addiu a1, sp, 0x1A8
     addiu a0, sp, 0x1A8
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     lui v0, 0x85
     lui a2, 0x7D
@@ -229,7 +229,7 @@ L00306F80:
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x198
     addiu a0, sp, 0x198
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lui a1, 0x7D
     addiu a0, sp, 0x1C8
@@ -252,13 +252,13 @@ L00306F80:
     swc1 $f0, 0x140(sp)
     sw v0, 0x14C(sp)
     swc1 $f20, 0x144(sp)
-    jal func_003177C0
+    jal CVectorSq_Construct4
     swc1 $f21, 0x148(sp)
     addiu a0, sp, 0x184
     jal func_003173C0
     addiu a1, sp, 0x190
     addiu a0, sp, 0x190
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     lui v0, 0x85
     addiu v0, v0, -0x5D40
@@ -317,24 +317,24 @@ L0030725C:
     sw v0, 0x7C(sp)
     addiu a0, sp, 0x1C8
 L0030728C:
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x184
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x17C
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x174
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x1D8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L003072D8
     daddu v0, zero, zero
 L003072CC:
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu v0, zero, -0x1
 L003072D8:

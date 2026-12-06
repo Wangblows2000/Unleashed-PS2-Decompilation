@@ -35,11 +35,11 @@ extern "C" void* D_00872FAC;
 extern "C" const void* const D_00978288[];
 extern "C" u8 D_007C2DC0[];
 extern "C" H* func_00552A30(void* h, int sz, int tag);
-extern "C" H* func_00595780(H* p, V4* a, V4* b, f32 r);
+extern "C" H* hkpCapsuleShape_Construct(H* p, V4* a, V4* b, f32 r);
 extern "C" void* func_001FE860(B16*, s32, s32, s32);
 extern "C" void* func_001FE9D0(B16*, s32, s32);
 extern "C" void* func_001FEF90(void*, void*, void*);
-extern "C" Obj* func_0020EFE0(void* o, BB* owner, void* shape, void* pos, void* rot, void* f, void* d);
+extern "C" Obj* CCharacterProxy_Construct(void* o, BB* owner, void* shape, void* pos, void* rot, void* f, void* d);
 extern "C" void func_00201C40(void* o, const CO_008D6760_008D7720& n);
 extern "C" void func_00213000(void* o, f32 v);
 extern "C" f32 func_00213010(void* o);
@@ -54,7 +54,7 @@ extern "C" void func_00909BE0(S* t) {
         if (t->pA6C == 0) {
             H* p = func_00552A30(D_00872F58, 0x40, 0x26);
             p->sz = 0x40;
-            if (p) p = func_00595780(p, &a, &b, r);
+            if (p) p = hkpCapsuleShape_Construct(p, &a, &b, r);
             t->pA6C = p;
         }
         void* ka = func_001FE860(&B16(), 8, 0x2B, 0x25);
@@ -64,7 +64,7 @@ extern "C" void func_00909BE0(S* t) {
         Obj* o = (Obj*)func_000D6BD0(0x1B0);
         if (o) {
             u8* rot = t->m530;
-            o = func_0020EFE0(o, (BB*)t, t->pA6C, &c, rot, k, t->m10A0);
+            o = CCharacterProxy_Construct(o, (BB*)t, t->pA6C, &c, rot, k, t->m10A0);
         }
         t->pA70 = o;
         func_00201C40(t->pA70, CO_008D6760_008D7720(D_00978288[0]));

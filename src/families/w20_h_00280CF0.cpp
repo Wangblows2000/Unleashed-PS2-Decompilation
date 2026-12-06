@@ -4,10 +4,10 @@
 /* SLUS_218.46 0x00280CF0 (80 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_00280CF0
+// SYMBOL: CSDLIB_CMotionPattern_vfunc01
 #include "common.h"
 extern "C" void* CsdmRCPtr_Assign(void*, void*);
-extern "C" void func_00280CF0(void* p0, void* p1) {
+extern "C" void CSDLIB_CMotionPattern_vfunc01(void* p0, void* p1) {
     void* r1 = CsdmRCPtr_Assign((void*)((u8*)p0 + 4), (void*)((u8*)p1 + 4));
     void* t1 = *(void**)((u8*)p1 + 12);
     *(u32*)((u8*)p0 + 12) = (u32)t1;

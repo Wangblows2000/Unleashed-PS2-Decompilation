@@ -5,7 +5,7 @@ extern "C" void func_00164070(void);
 extern "C" void func_0016D9A0(void);
 extern "C" void func_001D1710(void);
 extern "C" void func_001F93C0(void);
-extern "C" void func_0020EFE0(void);
+extern "C" void CCharacterProxy_Construct(void);
 extern "C" void func_00266320(void);
 extern "C" void func_0032A490(void);
 extern "C" void func_0032A700(void);
@@ -13,7 +13,7 @@ extern "C" void func_0032A820(void);
 extern "C" void func_0032AFB0(void);
 extern "C" void func_00517E30(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_0059DE20(void);
+extern "C" void hkpSphereShape_Construct(void);
 extern "C" void func_0067AFC8(void);
 #pragma schedule off
 extern "C" asm void func_0032A210(void) {
@@ -118,7 +118,7 @@ L0032A318:
     beqz a2, L0032A3A8
     sh v1, 0x4(v0)
     lwc1 $f12, -0x65A8(gp)
-    jal func_0059DE20
+    jal hkpSphereShape_Construct
     daddu a0, a2, zero
     daddu a2, v0, zero
 L0032A3A8:
@@ -133,7 +133,7 @@ L0032A3B4:
     daddu a0, s2, zero
     daddu a1, s0, zero
     addiu t0, t0, 0x2DC0
-    jal func_0020EFE0
+    jal CCharacterProxy_Construct
     daddu t2, a3, zero
     daddu s2, v0, zero
     daddu a1, s2, zero

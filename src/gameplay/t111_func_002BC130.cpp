@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" {
 void func_002194A0(void* d, void* s, void* a, s32 b, s32 n);
-void func_00286430(void* p, int f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 s32 func_00119AD0(void* L);
 void sq_getstring(void* L, s32 i, void* out);
 s32 sq_throwerror(void* L, char* m);
@@ -42,7 +42,7 @@ extern "C" s32 func_002BC130(Self* self, void* L) {
             s32 lt2 = top < 2;
             if (!lt2) sq_getstring(L, 2, &v);
             C_00850390 a(self->f4C->f10, n, v, k);
-            func_00286430(&a, 0);
+            CSDLIB_RCPtrAbs_Construct2(&a, 0);
         }
         func_000D2760(&s, -1);
         return 0;

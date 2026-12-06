@@ -75,11 +75,11 @@ extern f32 D_00872E4C;
 extern void* D_00872F48;
 extern void* D_00872F58;
 extern char D_007C2DD0[], D_007C2DC0[];
-void func_0016DDA0(O* o, s32 a, s32 b, void* c);
+void CPlayerContext_vfunc01(O* o, s32 a, s32 b, void* c);
 void func_001785D0(void* p);
 void func_002D5A90(void* p, O* o);
 void func_002F1820(void* p, O* o);
-X* func_00178670(void* p, s32 a);
+X* CBitSet_unsigned_int_Construct(void* p, s32 a);
 void func_001856D0(O* o, s32 a);
 void* func_000FDA10(void* p, s32 a);
 void* func_001ECFA0(void* p);
@@ -89,7 +89,7 @@ void func_0017F770(const CO_0017F7A0_0017E2C0& t, void* m);
 s32 func_00167510(void* a, void** p, f32* f, s32 id);
 f32 func_00167660(void* p);
 char* func_00552A30(void* pool, s32 a, s32 b);
-char* func_0059DE20(char* p, f32 f);
+char* hkpSphereShape_Construct(char* p, f32 f);
 void* func_001FE690(void* p);
 void* Bitset128_ConstructWithBit(void* p, s32 a);
 void* func_001FEE70(void* a, void* b);
@@ -103,14 +103,14 @@ inline f32 K(O* o, s32 id) {
     return D_00872E4C;
 }
 extern "C" void func_0017F4E0(O* self, s32 a1, s32 a2, void* a3) {
-    func_0016DDA0(self, a1, a2, a3);
+    CPlayerContext_vfunc01(self, a1, a2, a3);
     self->v16();
     func_001785D0(self->m120);
     func_002D5A90(self->m3FC, self);
     func_002F1820(self->m410, self);
     {
         X* p = (X*)func_000D6BD0(0x10);
-        if (p) p = func_00178670(p, self->m530);
+        if (p) p = CBitSet_unsigned_int_Construct(p, self->m530);
         self->m37C.reset(p);
     }
     func_001856D0(self, 0);
@@ -130,7 +130,7 @@ extern "C" void func_0017F4E0(O* self, s32 a1, s32 a2, void* a3) {
         if (r) {
             w = func_00552A30(D_00872F58, 0x20, 0x26);
             *(s16*)(w + 4) = 0x20;
-            if (w) w = func_0059DE20(w, f);
+            if (w) w = hkpSphereShape_Construct(w, f);
             void* g = func_001ECFA0(D_00872F48);
             char b[0x18];
             char a[0x10];

@@ -7,7 +7,7 @@ extern "C" void func_000FAF80(void*);
 extern "C" void func_000D6BF0(void*);
 extern "C" void func_004A8B60(void*);
 extern "C" void func_00108F90(void*);
-extern "C" void func_001089E0(void*, int);
+extern "C" void Gimmick_Destruct(void*, int);
 extern "C" char D_00874A00[];
 extern "C" char D_00898380[];
 extern "C" char D_00898360[];
@@ -29,7 +29,7 @@ static inline Inst* I() {
     }
     return (Inst*)D_00873264;
 }
-extern "C" char* func_004A8630(char* s, s16 n) {
+extern "C" char* GimSonicDGFeeler_Destruct(char* s, s16 n) {
     if (s) {
         *(void**)(s + 0x1C) = D_0085B9D0;
         *(void**)(s + 0x48) = D_0085BA00;
@@ -51,8 +51,9 @@ extern "C" char* func_004A8630(char* s, s16 n) {
                 *(u8*)(s + 0x170) = 0;
             }
         }
-        func_001089E0(s, 0);
+        Gimmick_Destruct(s, 0);
         if (n > 0) func_000D6BF0(s);
     }
     return s;
 }
+/* GimSonicDGFeeler_Destruct was func_004A8630 (address 0x004A8630); evidence: analysis/naming/names.csv */

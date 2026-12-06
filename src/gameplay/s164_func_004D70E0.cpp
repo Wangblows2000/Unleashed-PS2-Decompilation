@@ -36,7 +36,7 @@ extern "C" void func_002AF3C0(void* p);
 extern "C" void func_002AF400();
 extern "C" void func_00539F80(void* p, void (*f)(), void* o);
 extern "C" void* func_000D6BD0(u32 n);
-extern "C" P* func_004D5040(void* p, Self* s);
+extern "C" P* clConsoleModel_Construct(void* p, Self* s);
 extern "C" void func_004D60A0(P* p, void* a);
 extern "C" void func_004D65B0(P* p, s32 a, s32 b, s32 c, f32 f);
 extern "C" void func_003F4660(P* p, const C_0084A2C0& v);
@@ -58,7 +58,7 @@ inline void* inst() {
 }
 extern "C" void func_004D70E0(Self* self, void* a) {
     void* p = func_000D6BD0(0x570);
-    if (p) p = func_004D5040(p, self);
+    if (p) p = clConsoleModel_Construct(p, self);
     self->p50 = (P*)p;
     func_004D60A0(self->p50, a);
     self->p50->b4B8 = 0;

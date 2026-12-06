@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D2990(void);
 #pragma schedule off
-extern "C" asm void func_00242E50(void) {
+extern "C" asm void NepsTask_vfunc02(void) {
     addiu sp, sp, -0x10
     sd ra, 0x0(sp)
     lbu v1, 0x184(a0)
@@ -33,3 +33,4 @@ L_00242EB0:
     jr ra
     addiu sp, sp, 0x10
 }
+/* NepsTask_vfunc02 was func_00242E50 (address 0x00242E50); evidence: analysis/naming/names.csv */

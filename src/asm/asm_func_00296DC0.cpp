@@ -19,7 +19,7 @@ extern "C" void func_000E6280(void);
 extern "C" void func_000E6290(void);
 extern "C" void func_000F6A30(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
-extern "C" void func_0028F820(void);
+extern "C" void CVector_Construct36(void);
 extern "C" void func_00296C50(void);
 extern "C" void func_00296D00(void);
 extern "C" void func_00299DE0(void);
@@ -294,7 +294,7 @@ L00297190:
     addiu a0, sp, 0xB0
     jal func_000E6270
     addiu a0, sp, 0xB0
-    jal func_0028F820
+    jal CVector_Construct36
     addiu a0, sp, 0xB0
     jal func_000E6260
     addiu a0, sp, 0xB0

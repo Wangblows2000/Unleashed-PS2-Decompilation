@@ -2,7 +2,7 @@
   "function": "0x0041E2B0",
   "module": "SLUS_218.46",
   "size": 112,
-  "symbol": "func_0041E2B0",
+  "symbol": "GimAdsorbRing_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -12,13 +12,13 @@
   "symbols": {
     "D_008588F0": "0x008588F0",
     "D_00858920": "0x00858920",
-    "func_0041D3F0": "0x0041D3F0"
+    "GimRing_Construct": "0x0041D3F0"
   },
   "relocations": [
     {
       "offset": "0x24",
       "type": "R_MIPS_26",
-      "symbol": "func_0041D3F0"
+      "symbol": "GimRing_Construct"
     },
     {
       "offset": "0x2c",
@@ -73,13 +73,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1f5f199dc543e3246f47c79507a19ef0d921fb2ec5d2a7b71d0d4fd3adcf0feb",
     "source": "src/unsorted/w15_func_0041E2B0.cpp",
-    "source_sha256": "ec7fecb3dbe8036e71728af1b27b2536012811525e7d33dee8f1dbdb941e35aa",
+    "source_sha256": "a44b48dc90a4e2a0dbfa708cfc627866474cbcf93213acf107e1362ac6636db1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "d1f8c068aa9d1de86f3e521fb1d1070a46fdd37966a3b3e50d8ab9108992b65a",
+    "object_sha256": "7af132470c8a34af8d07f6ae754cd70e30f7cef2e1f124a23355b9fe92ff3607",
     "compiled_function_sha256": "570baeb251088b2a1172403b3813e26bf4410325ccc2347db9c09947e1b671c7"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

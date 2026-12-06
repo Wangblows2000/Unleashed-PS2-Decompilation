@@ -4,7 +4,7 @@ extern "C" void BasicString_AssignCStr(void* d, void* s);
 extern "C" void func_00232C20(void* d, void* s);
 extern "C" void SquirrelObject_GetValueInt(void* d, void* a, void* b);
 extern "C" void* func_001F5580(void* d, void* s);
-extern "C" void func_001F4700(void* d, s32 f);
+extern "C" void SquirrelObject_Destruct(void* d, s32 f);
 extern char D_00801D00[], D_00801DC0[], D_00801DB8[], D_00801DE0[];
 extern "C" char* func_004A2FD0(char* self, void* a1) {
     M10 loc;
@@ -12,7 +12,7 @@ extern "C" char* func_004A2FD0(char* self, void* a1) {
     func_00232C20(self + 0x3E4, D_00801DC0);
     SquirrelObject_GetValueInt(&loc, self + 0x210, a1);
     func_00232C20(self + 0x3E4, func_001F5580(&loc, D_00801DB8));
-    func_001F4700(&loc, -1);
+    SquirrelObject_Destruct(&loc, -1);
     func_00232C20(self + 0x3E4, D_00801DE0);
     if (*(u32*)(self + 0x3E4) & 1) return *(char**)(self + 0x3EC);
     return self + 0x3E5;

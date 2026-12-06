@@ -13,7 +13,7 @@ extern "C" void func_001D9340(void);
 extern "C" void func_001E42E0(void);
 extern "C" void func_00393A90(void);
 #pragma schedule off
-extern "C" asm void func_003936A0(void) {
+extern "C" asm void CSonicStatePluginSpinStarting_vfunc02(void) {
     addiu sp, sp, -0xB0
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -257,4 +257,4 @@ L00393A0C:
     addiu sp, sp, 0xB0
 }
 #pragma schedule on
-
+/* CSonicStatePluginSpinStarting_vfunc02 was func_003936A0 (address 0x003936A0); evidence: analysis/naming/names.csv */

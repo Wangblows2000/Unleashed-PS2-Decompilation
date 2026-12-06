@@ -40,7 +40,7 @@ struct Cls {
     OP attributes;
 };
 #define OBJREL(o) { if (o) { (o)->ref--; if ((o)->ref == 0) (o)->Release(); (o) = 0; } }
-extern "C" void func_001216D0(Cls* c) {
+extern "C" void SQClass_vfunc03(Cls* c) {
     c->attributes = D_00872DC0;
     c->defaults.resize(0);
     c->methods.resize(0);
@@ -48,3 +48,4 @@ extern "C" void func_001216D0(Cls* c) {
     OBJREL(c->members);
     if (c->base) { OBJREL(c->base); }
 }
+/* SQClass_vfunc03 was func_001216D0 (address 0x001216D0); evidence: analysis/naming/names.csv */

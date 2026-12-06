@@ -24,8 +24,8 @@ struct CC_00277820 : public UnkA_0099C350, public UnkB_0099C350 {
     CC_00277820(s32, f32, f32);
 };
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
-extern "C" void func_00109CD0(void* obj);
-extern "C" void func_00109D60(void* obj, s32 flags);
+extern "C" void CMessageManager_Construct(void* obj);
+extern "C" void CMessageManager_Destruct(void* obj, s32 flags);
 extern "C" void func_00109F00(void*, s32, void*);
 extern void* D_00872D88;
 extern s8 D_00874454;
@@ -34,8 +34,8 @@ extern u8 D_009A0380[];
 static inline void* Mgr2() {
     if (!D_00872D88) {
         if (!D_00874454) {
-            func_00109CD0(D_009A0030);
-            __register_global_object(D_009A0030, (void*)func_00109D60, D_009A0380);
+            CMessageManager_Construct(D_009A0030);
+            __register_global_object(D_009A0030, (void*)CMessageManager_Destruct, D_009A0380);
             D_00874454 = 1;
         }
         D_00872D88 = D_009A0030;

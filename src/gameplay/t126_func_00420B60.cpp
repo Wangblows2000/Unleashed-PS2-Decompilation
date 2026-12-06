@@ -23,7 +23,7 @@ extern "C" void func_002C2510(Snd* m);
 extern "C" void func_002C2570();
 extern "C" void func_002C4FC0(void* h, int id, int v, int a, int b, int c);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_000E1E50(Mgr* m, int a, void* b, int c);
 static inline Mgr* inst() {
     if (!D_00872CC0) {
@@ -67,7 +67,7 @@ extern "C" void func_00420B60(S* self, void* a) {
     }
     {
         C_00850390 o(self->n10, (self->f14 & 1) ? self->p1C : (char*)&self->f14 + 1);
-        func_00286430(&o, 0);
+        CSDLIB_RCPtrAbs_Construct2(&o, 0);
     }
     func_000E1E50(inst(), 0, &D_00872028, 1);
 }

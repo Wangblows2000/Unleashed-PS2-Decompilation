@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_g_0038DE90.cpp",
  "template_sha256": "fb3c7b2a4ca22ff59ec76741e2f936fa28d0e62d8130279fdaf2e939861f94ae",
  "generated_source": "src/families/w20_g_0038DE90.cpp",
- "generated_source_sha256": "e885337b6c8bce66cf085c0c6fdac10082bfe8be5afe6d9a1f27614a2684b644",
+ "generated_source_sha256": "6d84cc4f8bfa0be34ec1653484c984102e84987b1c8cdde9e5b24a19fe6b2397",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x0038DE90",
    "size": 80,
-   "symbol": "func_0038DE90",
+   "symbol": "CNutsScenario_Construct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -31,5 +31,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

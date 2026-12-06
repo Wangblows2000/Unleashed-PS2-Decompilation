@@ -5,7 +5,7 @@ extern "C" s8 D_00872C48;
 extern "C" char D_00877120[];
 extern "C" char D_008B4060[];
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0(void*);
+extern "C" void TMainTask_Destruct(void*);
 extern "C" void func_00539F80(void*, void (*)(void*), void*);
 extern "C" int func_000E5540(void*, int);
 extern "C" void func_00691B00(void*);
@@ -15,7 +15,7 @@ static inline int get_00691910() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, func_000E4CE0, D_008B4060);
+            func_00539F80(D_00877120, TMainTask_Destruct, D_008B4060);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -43,3 +43,4 @@ C_00861D40::C_00861D40(u32* src) : CC_00108940(src, get_00691910()) {
     func_00691B00(this);
     func_001F80F0(this, func_001F9D00((char*)this + 0xC0));
 }
+/* GimSonicCollision2_Construct was func_00691910 (address 0x00691910); evidence: analysis/naming/names.csv */

@@ -5,7 +5,7 @@ extern "C" void func_000DCC90(void);
 extern "C" void func_001932B0(void);
 extern "C" void func_001D1B40(void);
 extern "C" void func_001E99B0(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void func_00307EC0(void);
 extern "C" void func_00307F60(void);
 extern "C" void func_00307FF0(void);
@@ -702,7 +702,7 @@ L0049CF5C:
     jal func_00307FF0
     daddu a0, s0, zero
     addiu a0, sp, 0x2E0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x30(sp)
     lq s2, 0x20(sp)

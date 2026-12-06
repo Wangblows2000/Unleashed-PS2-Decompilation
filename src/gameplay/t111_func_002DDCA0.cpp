@@ -27,7 +27,7 @@ void func_00178640(char* p, s32 n);
 void func_00185F10(f32 f, char* o, V* a, V* b);
 void func_00186020(char* o, V* c);
 }
-extern "C" void func_002DDCA0(Self* self, Arr* arr) {
+extern "C" void CSonicProxyListener_vfunc01(Self* self, Arr* arr) {
     V v;
     func_0016E880(self->f10, &v);
     for (s32 i = 0; i < arr->n; i++) {
@@ -49,3 +49,4 @@ extern "C" void func_002DDCA0(Self* self, Arr* arr) {
         }
     }
 }
+/* CSonicProxyListener_vfunc01 was func_002DDCA0 (address 0x002DDCA0); evidence: analysis/naming/names.csv */

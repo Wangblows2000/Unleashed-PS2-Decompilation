@@ -4,14 +4,14 @@
 /* SLUS_218.46 0x0047D7F0 (68 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0047D7F0
+// SYMBOL: CSonicStateHangOnFerrisWheelJump_vfunc04
 #include "common.h"
 extern "C" void* func_00164070(void*);
-extern "C" void* func_001B6A80(void*);
+extern "C" void* CSonicStateJumpBall_vfunc04(void*);
 extern "C" void* func_0016E2C0(void*, void*);
-extern "C" void func_0047D7F0(void* p0) {
+extern "C" void CSonicStateHangOnFerrisWheelJump_vfunc04(void* p0) {
     void* r1 = func_00164070(p0);
-    void* r2 = func_001B6A80(p0);
+    void* r2 = CSonicStateJumpBall_vfunc04(p0);
     void* r3 = func_0016E2C0(r1, (void*)46);
 }
 #endif

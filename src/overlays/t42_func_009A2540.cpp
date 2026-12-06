@@ -32,7 +32,7 @@ extern "C" void func_002153F0(Qv*, const void*);
 extern "C" void func_002152F0(Qv*, const void*);
 extern "C" void func_0023AD20(S*);
 extern "C" char* func_00552A30(void*, int, int);
-extern "C" char* func_00594890(char*, f32, const V4&);
+extern "C" char* hkpBoxShape_Construct(char*, f32, const V4&);
 extern "C" s32 func_0023AD70(S*, CO_00990B00_00991A50*, char*, void*, void*);
 extern "C" void func_0023B0A0(S*, s32);
 extern "C" void* D_00872F58;
@@ -42,15 +42,15 @@ extern "C" void* D_00872D88;
 extern "C" s8 D_00874354;
 extern "C" u8 D_009A6480[];
 extern "C" u8 D_009A6960[];
-extern "C" void func_00109CD0(void*);
-extern "C" void func_00109D60();
+extern "C" void CMessageManager_Construct(void*);
+extern "C" void CMessageManager_Destruct();
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_00109F00(void*, s32, void*);
 static inline void* mgr() {
     if (D_00872D88 == 0) {
         if (D_00874354 == 0) {
-            func_00109CD0(D_009A6480);
-            func_00539F80(D_009A6480, (void*)func_00109D60, D_009A6960);
+            CMessageManager_Construct(D_009A6480);
+            func_00539F80(D_009A6480, (void*)CMessageManager_Destruct, D_009A6960);
             D_00874354 = 1;
         }
         D_00872D88 = D_009A6480;
@@ -81,7 +81,7 @@ extern "C" void func_009A2540(S* s) {
     *(s16*)(p + 4) = 0x30;
     if (p) {
         V4 v(2.0f, 2.5f, 1.0f, 0.0f);
-        p = func_00594890(p, 0.05f, v);
+        p = hkpBoxShape_Construct(p, 0.05f, v);
     }
     s->u250 = p;
     T t50, t40;

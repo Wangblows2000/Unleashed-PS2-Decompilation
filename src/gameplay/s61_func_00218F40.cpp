@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_002843D0(void* d, void* s, int t);
 extern "C" int func_00286520(void* p);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_00287870(void* d, void* s, void* t);
 extern "C" void* func_002864C0(void* p);
 extern "C" void* func_00282A30(void* p);
@@ -19,16 +19,16 @@ extern "C" void* func_00218F40(void** self, int t, void* u) {
             if (func_00286520(&b)) {
                 void* r = func_00282A30(func_002864C0(&b));
                 b.vp = D_00850380;
-                func_00286430(&b, 0);
+                CSDLIB_RCPtrAbs_Construct2(&b, 0);
                 a.vp = D_00850390;
-                func_00286430(&a, 0);
+                CSDLIB_RCPtrAbs_Construct2(&a, 0);
                 return r;
             }
             b.vp = D_00850380;
-            func_00286430(&b, 0);
+            CSDLIB_RCPtrAbs_Construct2(&b, 0);
         }
         a.vp = D_00850390;
-        func_00286430(&a, 0);
+        CSDLIB_RCPtrAbs_Construct2(&a, 0);
     }
     return D_007C5300;
 }

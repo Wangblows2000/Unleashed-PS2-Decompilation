@@ -2,7 +2,7 @@
   "function": "0x004F5680",
   "module": "SLUS_218.46",
   "size": 372,
-  "symbol": "func_004F5680",
+  "symbol": "GimCommonRestartPoint_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,10 +10,10 @@
   "words_total": 93,
   "reasons": [],
   "symbols": {
+    "CMessageManager_Construct": "0x00109CD0",
+    "Gimmick_Construct2": "0x00108940",
     "TMainTask_Construct": "0x000E4C90",
     "func_000E5540": "0x000E5540",
-    "func_00108940": "0x00108940",
-    "func_00109CD0": "0x00109CD0",
     "func_00109F00": "0x00109F00",
     "func_001F80F0": "0x001F80F0",
     "func_001F9D00": "0x001F9D00",
@@ -38,12 +38,12 @@
     {
       "offset": "0x7c",
       "type": "R_MIPS_26",
-      "symbol": "func_00108940"
+      "symbol": "Gimmick_Construct2"
     },
     {
       "offset": "0xf0",
       "type": "R_MIPS_26",
-      "symbol": "func_00109CD0"
+      "symbol": "CMessageManager_Construct"
     },
     {
       "offset": "0x10c",
@@ -118,11 +118,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "02220d20b9ce6c849624cefe0408c5a143b95eb956868fb4fa2f00a413a4daff",
     "source": "src/asm/asm_func_004F5680.cpp",
-    "source_sha256": "3810b4f882e3840796fff0a44432c5c3a2a3d0bf1ec679830c8f246a360c2ada",
+    "source_sha256": "b3e5be7842598da6b57ac4bbbf1705b3e929d39a52474ad6bffa07c9eacfd17a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "8792c88325c38ab18a875dae095fc3d5dbabdb1ef72c141b9e76a015ff7c19f6",
+    "object_sha256": "666a25ece93df1f27d63f92cdd080d0c37aaf2978148f9c040e05e6a0d942d17",
     "compiled_function_sha256": "ad4a5b8146d599bbdce48bd108af9825354d6810e0f9da14c567d2d768d68b48"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

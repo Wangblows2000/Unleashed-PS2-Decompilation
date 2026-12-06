@@ -1,8 +1,8 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_00216E60(void);
-extern "C" void func_002170C0(void);
-extern "C" void func_00217830(void);
+extern "C" void CSDLIB_RCPtr_CSDLIB_CScene_Construct(void);
+extern "C" void CSDLIB_RCPtr_CSDLIB_CNode_Construct(void);
 extern "C" void func_00218430(void);
 extern "C" void func_00218440(void);
 extern "C" void func_002184A0(void);
@@ -103,10 +103,10 @@ L004AB3E8:
     lwc1 $f0, 0xCC(sp)
     addiu a1, zero, -0x1
     swc1 $f1, 0xD8(sp)
-    jal func_00217830
+    jal CSDLIB_RCPtr_CSDLIB_CNode_Construct
     swc1 $f0, 0xDC(sp)
     addiu a0, sp, 0xC0
-    jal func_002170C0
+    jal CSDLIB_RCPtr_CSDLIB_CScene_Construct
     addiu a1, zero, -0x1
     daddu s0, s1, zero
     lw a0, 0x518(s4)
@@ -186,10 +186,10 @@ L004AB580:
     lwc1 $f0, 0xB4(sp)
     addiu a1, zero, -0x1
     swc1 $f1, 0xD0(sp)
-    jal func_00217830
+    jal CSDLIB_RCPtr_CSDLIB_CNode_Construct
     swc1 $f0, 0xD4(sp)
     addiu a0, sp, 0xA8
-    jal func_002170C0
+    jal CSDLIB_RCPtr_CSDLIB_CScene_Construct
     addiu a1, zero, -0x1
     addu v0, s4, s5
     lw a1, 0x288(v0)

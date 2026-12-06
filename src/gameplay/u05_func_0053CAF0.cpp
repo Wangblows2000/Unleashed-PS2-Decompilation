@@ -6,7 +6,7 @@ extern "C" char D_0085DB50[];
 extern "C" char D_0085D730[];
 extern "C" char D_00872F58[];
 #pragma schedule on
-extern "C" asm void func_0053CAF0(void) {
+extern "C" asm void hkBaseObject_Construct11(void) {
     addiu sp, sp, -0x20
     sd ra, 0x10(sp)
     sq s0, 0x0(sp)
@@ -37,3 +37,4 @@ L53C418:
     jr ra
     addiu sp, sp, 0x20
 }
+/* hkBaseObject_Construct11 was func_0053CAF0 (address 0x0053CAF0); evidence: analysis/naming/names.csv */

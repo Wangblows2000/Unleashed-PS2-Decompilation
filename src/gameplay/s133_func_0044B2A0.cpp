@@ -2,8 +2,8 @@
 extern "C" char* func_000FDA10(void* o, int i);
 extern "C" void* func_000D6BE0(unsigned n);
 extern "C" void* func_00539830(void* m, void* c, void* d, int sz, unsigned n);
-extern "C" void func_003D7AB0();
-extern "C" void func_003D7AE0();
+extern "C" void NNModel_Construct();
+extern "C" void NNModel_Destruct();
 extern "C" void func_003D7B70(void* o, int a, int b);
 extern "C" void func_000DA540(void* o, void* b, void* c);
 extern "C" int func_0044B2A0(char* self, char* src) {
@@ -13,7 +13,7 @@ extern "C" int func_0044B2A0(char* self, char* src) {
     *(unsigned*)(self + 0x170) = n;
     if (n > 1) *(unsigned*)(self + 0x170) = n >> 1;
     unsigned c = *(unsigned*)(self + 0x170);
-    *(void**)(self + 0x178) = func_00539830(func_000D6BE0(c * 32 + 0x10), (void*)func_003D7AB0, (void*)func_003D7AE0, 0x20, c);
+    *(void**)(self + 0x178) = func_00539830(func_000D6BE0(c * 32 + 0x10), (void*)NNModel_Construct, (void*)NNModel_Destruct, 0x20, c);
     unsigned i = 0;
     goto test;
 body:

@@ -11,4 +11,5 @@ public:
     }
     virtual void v0() {}
 };
-extern "C" C_0084ADA0* func_000FF080() { return new C_0084ADA0(); }
+extern "C" C_0084ADA0* NeParticle_ModelMan_vfunc01() { return new C_0084ADA0(); }
+/* NeParticle_ModelMan_vfunc01 was func_000FF080 (address 0x000FF080); evidence: analysis/naming/names.csv */

@@ -7,7 +7,7 @@ extern Hd36 D_00872DC0;
 static inline RC36* P(f32* v) { return *(RC36**)v; }
 static inline void inc(f32* v) { P(v)->rc++; }
 static inline void dec(f32* v) { RC36* p = P(v); if (--p->rc == 0) p->v1(); }
-extern "C" void func_001230B0(S36A* self) {
+extern "C" void SQInstance_vfunc03(S36A* self) {
     u32 i;
     u32 n = self->l->n;
     if (self->l) {
@@ -24,3 +24,4 @@ extern "C" void func_001230B0(S36A* self) {
         if (of & 0x08000000) dec(&ov);
     }
 }
+/* SQInstance_vfunc03 was func_001230B0 (address 0x001230B0); evidence: analysis/naming/names.csv */

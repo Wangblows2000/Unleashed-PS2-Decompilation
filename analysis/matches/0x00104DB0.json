@@ -2,7 +2,7 @@
   "function": "0x00104DB0",
   "module": "SLUS_218.46",
   "size": 124,
-  "symbol": "func_00104DB0",
+  "symbol": "NeParticle_CEffectPlayData_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -41,13 +41,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "60eccc2aacc3395e8b372df7b7190f4d16a94be5ad3a0b91dd32a3a33ae136a6",
     "source": "src/unsorted/w15_func_00104DB0.cpp",
-    "source_sha256": "05b2100d0d9fbe95421c09a71f526f97b7ff4b05f19d6f69b7962d231f3b0b30",
+    "source_sha256": "a929ad187b08baf01639324b096f4a1423756d4825401a8c177310e398f53fc6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "328e7e1d686033a16d90e68b30f563004e834d7c378d14f1941268a46b542144",
+    "object_sha256": "719ba4b0248c9cbf7db3921db5068e1e9bea43bc58420392c4b8b4cef7eed553",
     "compiled_function_sha256": "26c6ff8662875df0609b87633ea399b3daddcb55472508a5cdbedd8332010525"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

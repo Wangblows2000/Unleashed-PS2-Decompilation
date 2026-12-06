@@ -7,10 +7,11 @@ static inline void dt(char* o) {
     st(o + 0x10);
     st(o);
 }
-extern "C" void func_002E9E60(char* p) {
+extern "C" void CVector_Destruct55(char* p) {
     char* o = *(char**)(p + 0x18);
     if (o) {
         dt(o);
         func_000D6BF0(o);
     }
 }
+/* CVector_Destruct55 was func_002E9E60 (address 0x002E9E60); evidence: analysis/naming/names.csv */

@@ -1,6 +1,6 @@
 #include "common.h"
-extern "C" void func_003171F0(void*, s32);
-struct R { char b[8]; ~R() { func_003171F0(this, -1); } };
+extern "C" void CVectorSq_Destruct(void*, s32);
+struct R { char b[8]; ~R() { CVectorSq_Destruct(this, -1); } };
 extern "C" {
 extern char D_007F2A08[];
 extern char D_007F2A18[];

@@ -2,7 +2,7 @@
   "function": "0x002A9660",
   "module": "SLUS_218.46",
   "size": 132,
-  "symbol": "func_002A9660",
+  "symbol": "CBoostCameraPlugin_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,12 +10,12 @@
   "words_total": 33,
   "reasons": [],
   "symbols": {
+    "CStateMachineBase_Construct": "0x00161C20",
     "D_0084A2C0": "0x0084A2C0",
     "D_00852690": "0x00852690",
     "D_008526B0": "0x008526B0",
     "D_008526D0": "0x008526D0",
     "D_008526F0": "0x008526F0",
-    "func_00161C20": "0x00161C20",
     "func_00168BD0": "0x00168BD0",
     "func_001F94C0": "0x001F94C0"
   },
@@ -73,7 +73,7 @@
     {
       "offset": "0x58",
       "type": "R_MIPS_26",
-      "symbol": "func_00161C20"
+      "symbol": "CStateMachineBase_Construct"
     },
     {
       "offset": "0x60",
@@ -158,13 +158,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9c8eef325663ff8aec9f4bc39a4b56174aef7fe5ad3050f97c8e899663af16ff",
     "source": "src/gameplay/s26_func_002A9660.cpp",
-    "source_sha256": "3ac2a5078166d3e243cdea7e58702d2ade20ec92c20054ef270e0674a8a5a396",
+    "source_sha256": "8fcbb39cd46cbcf0030cee23fe63b5d081e3ed87e6fc02f3826858bf6ec9c80d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "832a124102ae39d41a172c68ba1854929589872e9aa518d42d65b0c83e219c41",
+    "object_sha256": "a383003604569ccb4ef24e20fe430ebde046af347316d4ac2337965715f80360",
     "compiled_function_sha256": "3abd43f92074a6f0129a74a98a3b53c38bd439ee80de436c84e145a4d3db8ffa"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

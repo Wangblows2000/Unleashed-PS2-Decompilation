@@ -14,29 +14,29 @@ extern const char D_007CB570[];
 s32 func_00681AF0(const char*);
 char* func_0028DEF0(int, const char*, int);
 void func_006819D8(char*, const char*);
-void func_00286410(void*);
+void CSDLIB_RCPtrAbs_Construct(void*);
 void func_002865A0(void*, void*);
 void func_00286560(void*, void*);
 void func_002863D0(void*, s8);
 void func_002863E0(void*, s8);
-void func_00286430(void*, int);
+void CSDLIB_RCPtrAbs_Construct2(void*, int);
 void CsdmRCPtr_Assign(void*, void*);
 char* func_002864C0(void*);
 Alloc* func_0028DEE0();
-void func_00219E20(void*);
+void CSDLIB_CResourceBase_CSDLIB_Scene_Construct(void*);
 void func_00219DE0(void*);
 void func_00219DD0(void*);
 void func_00219DA0(void*);
-void func_00219D60(void*);
-void func_00219D00(void*);
+void CSDLIB_RCPtr_CSDLIB_CNode_Construct2(void*);
+void CSDLIB_CSceneMotionRepeat_Construct2(void*);
 void func_00219CD0(void*);
-void func_00219C90(void*);
+void CSDLIB_RCPtr_char_Construct2(void*);
 void func_00286C50(void*);
 void func_00288050(void*, Obj*, void*, s32, f32);
 void func_00284830(Obj*, void*);
 }
 static inline void ctora(H* h, void* p, Z z) {
-    func_00286410(h);
+    CSDLIB_RCPtrAbs_Construct(h);
     h->vt = D_00850370;
     func_002865A0(h, p);
     if (h->p) func_002863D0(h->p, (s8)z.c);
@@ -44,7 +44,7 @@ static inline void ctora(H* h, void* p, Z z) {
 static inline void resetb(H* h, Z z) {
     char* p = func_0028DEE0()->v3(0xF8, D_007CB570, 0x4C0);
     if (p) {
-        func_00219E20(p);
+        CSDLIB_CResourceBase_CSDLIB_Scene_Construct(p);
         func_00219DE0(p + 0x10);
         func_00219DD0(p + 0x20);
         *(void**)p = D_00851FB0;
@@ -55,10 +55,10 @@ static inline void resetb(H* h, Z z) {
         func_00219DA0(p + 0x50);
         func_00219DA0(p + 0x60);
         func_00219DA0(p + 0x70);
-        func_00219D60(p + 0xA4);
-        func_00219D00(p + 0xB4);
+        CSDLIB_RCPtr_CSDLIB_CNode_Construct2(p + 0xA4);
+        CSDLIB_CSceneMotionRepeat_Construct2(p + 0xB4);
         func_00219CD0(p + 0xD4);
-        func_00219C90(p + 0xE8);
+        CSDLIB_RCPtr_char_Construct2(p + 0xE8);
         *(s32*)(p + 0xF4) = 0;
         func_00286C50(p);
     }
@@ -71,7 +71,7 @@ extern "C" s32 func_00284F30(H* out, Obj* o, const char* str, Src* src, f32 f) {
     char* buf = func_0028DEF0(func_00681AF0(str) + 1, D_007CB570, 0x4B5);
     func_006819D8(buf, str);
     ctora(&a, buf, Z());
-    func_00286410(&b);
+    CSDLIB_RCPtrAbs_Construct(&b);
     b.vt = D_00850390;
     func_00286560(&b, 0);
     if (src) {
@@ -83,12 +83,12 @@ extern "C" s32 func_00284F30(H* out, Obj* o, const char* str, Src* src, f32 f) {
     char* pa = func_002864C0(&a);
     func_00288050(func_002864C0(&b), o, pa, o->f38, f);
     func_00284830(o, &b);
-    func_00286410(out);
+    CSDLIB_RCPtrAbs_Construct(out);
     out->vt = D_00850390;
     CsdmRCPtr_Assign(out, &b);
     b.vt = D_00850390;
-    func_00286430(&b, 0);
+    CSDLIB_RCPtrAbs_Construct2(&b, 0);
     a.vt = D_00850370;
-    func_00286430(&a, 0);
+    CSDLIB_RCPtrAbs_Construct2(&a, 0);
     return 0;
 }

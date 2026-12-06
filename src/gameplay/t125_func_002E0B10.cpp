@@ -19,7 +19,7 @@ extern "C" void func_0018B670(void);
 extern "C" void func_0018BCE0(void);
 extern "C" void func_001F9300(void);
 extern char D_0084A2C0[];
-extern "C" asm void func_002E0B10(void) {
+extern "C" asm void CPlayerSpeedPosturePluginOnWater_vfunc00(void) {
     addiu sp, sp, -0xD0
     sd ra, 0x30(sp)
     sq s1, 0x20(sp)
@@ -203,3 +203,4 @@ L_002E0D68:
     jr ra
     addiu sp, sp, 0xD0
 }
+/* CPlayerSpeedPosturePluginOnWater_vfunc00 was func_002E0B10 (address 0x002E0B10); evidence: analysis/naming/names.csv */

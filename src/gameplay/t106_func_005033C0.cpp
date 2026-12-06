@@ -30,7 +30,7 @@ extern "C" void func_0066EC58(s32, s32, char*);
 extern "C" void func_0066EB90(s32, s32, char*);
 extern "C" void func_000D6700(void*);
 extern "C" void func_0067ECC8(void*, s32, u32);
-extern "C" void func_0025AAC0(void*);
+extern "C" void CAnalysisPadBase_vfunc02(void*);
 inline void* operator new[](unsigned int, void* p) { return p; }
 extern "C" void func_005033C0(T5033C0* s) {
     switch (func_0066E6E0(s->w288, s->w28C)) {
@@ -66,7 +66,7 @@ extern "C" void func_005033C0(T5033C0* s) {
             s->p27C = 0;
         }
         func_0067ECC8(s->o240, 0, 0x20);
-        func_0025AAC0(s);
+        CAnalysisPadBase_vfunc02(s);
         s->b10C = 0;
         s->b284 = 0;
         s->b285 = 0;

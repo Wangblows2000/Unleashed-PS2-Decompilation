@@ -2,7 +2,7 @@
   "function": "0x0032BB80",
   "module": "SLUS_218.46",
   "size": 356,
-  "symbol": "func_0032BB80",
+  "symbol": "GimSonicJumpPole_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -17,19 +17,19 @@
     "D_00872CD8": "0x00872CD8",
     "D_00877120": "0x00877120",
     "D_00886920": "0x00886920",
+    "Gimmick_Construct2": "0x00108940",
+    "NNModel_Construct": "0x003D7AB0",
+    "NNMotion_Construct": "0x003D7E60",
+    "NNTexList_Construct": "0x000DA100",
     "TMainTask_Construct": "0x000E4C90",
+    "TMainTask_Destruct": "0x000E4CE0",
     "__vt__10C_0084A2C0": "0x0084A2C0",
-    "func_000DA100": "0x000DA100",
-    "func_000E4CE0": "0x000E4CE0",
     "func_000E5540": "0x000E5540",
-    "func_00108940": "0x00108940",
     "func_001F80F0": "0x001F80F0",
     "func_001F9D00": "0x001F9D00",
     "func_001FA490": "0x001FA490",
     "func_0032BE60": "0x0032BE60",
     "func_0032C010": "0x0032C010",
-    "func_003D7AB0": "0x003D7AB0",
-    "func_003D7E60": "0x003D7E60",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
@@ -71,12 +71,12 @@
     {
       "offset": "0x3c",
       "type": "R_MIPS_HI16",
-      "symbol": "func_000E4CE0"
+      "symbol": "TMainTask_Destruct"
     },
     {
       "offset": "0x48",
       "type": "R_MIPS_LO16",
-      "symbol": "func_000E4CE0"
+      "symbol": "TMainTask_Destruct"
     },
     {
       "offset": "0x40",
@@ -126,7 +126,7 @@
     {
       "offset": "0x7c",
       "type": "R_MIPS_26",
-      "symbol": "func_00108940"
+      "symbol": "Gimmick_Construct2"
     },
     {
       "offset": "0x84",
@@ -151,17 +151,17 @@
     {
       "offset": "0xc4",
       "type": "R_MIPS_26",
-      "symbol": "func_003D7AB0"
+      "symbol": "NNModel_Construct"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_26",
-      "symbol": "func_000DA100"
+      "symbol": "NNTexList_Construct"
     },
     {
       "offset": "0xd4",
       "type": "R_MIPS_26",
-      "symbol": "func_003D7E60"
+      "symbol": "NNMotion_Construct"
     },
     {
       "offset": "0xe0",
@@ -391,11 +391,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8aba4a7bd45d8709ad01aed2674715d733f055230e49e81a525664de0617bbe0",
     "source": "src/gameplay/s97_func_0032BB80.cpp",
-    "source_sha256": "cf0b674aeea08fc4b19315e618da7c49a6d77d9710d54e5ac5ca8b743dd4e4b3",
+    "source_sha256": "83783368f4052fb9f8d48848f1f07337f400f5ac141e6bbe68133358c15f0018",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "1f433a1153bc2e091cfce7a3e540c2490b3f1028a99557ce589c3bab7d0b7dbf",
+    "object_sha256": "5785d38738ad1e17a47dcbe7b5026aac616b8e0ed413b137c2bd3e0561c4fc44",
     "compiled_function_sha256": "072da05b68412f7737953612cda734d6b61ecfe0a94d9b490f8727e2d49bfa00"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

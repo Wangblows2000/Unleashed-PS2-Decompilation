@@ -1,13 +1,13 @@
 #include "common.h"
 extern "C" void HeapStack_Push(int);
 extern "C" void* func_000D6BD0(int);
-extern "C" void* func_000F1A30(void*, int, int);
+extern "C" void* Message_MsgSetStartTransform_Construct(void*, int, int);
 extern "C" void HeapStack_Pop();
 extern "C" void func_000F1870(void*, void*);
 extern "C" void func_000F17E0(void* s, int a, int b) {
     HeapStack_Push(2);
     void* p = func_000D6BD0(0x30);
-    if (p) p = func_000F1A30(p, a, b);
+    if (p) p = Message_MsgSetStartTransform_Construct(p, a, b);
     HeapStack_Pop();
     func_000F1870(s, p);
 }

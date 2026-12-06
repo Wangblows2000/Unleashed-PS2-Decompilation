@@ -15,7 +15,7 @@ struct S {
     s32 a12C, a130;
 };
 extern "C" void func_000DB420(V* r, V* a, V* b);
-extern "C" void func_000DB3D0(V* r, s32 f);
+extern "C" void CVector_Destruct(V* r, s32 f);
 extern "C" void func_0029FA10(Sub* a, Sub* b);
 extern "C" S* func_0029F8A0(S* d, S* o) {
     V t1;
@@ -25,9 +25,9 @@ extern "C" S* func_0029F8A0(S* d, S* o) {
     d->a24 = o->a24; d->a28 = o->a28; d->a2C = o->a2C; d->a30 = o->a30;
     d->b34 = o->b34;
     func_000DB420(&t1, &d->v40, &o->v40);
-    func_000DB3D0(&t1, -1);
+    CVector_Destruct(&t1, -1);
     func_000DB420(&t2, &d->v50, &o->v50);
-    func_000DB3D0(&t2, -1);
+    CVector_Destruct(&t2, -1);
     func_0029FA10(&d->s60, &o->s60);
     func_0029FA10(&d->sA0, &o->sA0);
     d->bE0 = o->bE0;

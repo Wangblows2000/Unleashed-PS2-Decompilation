@@ -5,7 +5,7 @@ extern "C" void func_001DA790(void);
 extern "C" void func_001F94F0(void);
 extern "C" void func_002178B0(void);
 extern "C" void func_00217920(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002864C0(void);
 extern "C" void func_00287E30(void);
 extern "C" void func_00288000(void);
@@ -13,7 +13,7 @@ extern "C" void func_0029FBA0(void);
 extern "C" void func_0029FDA0(void);
 extern "C" void func_002B88E0(void);
 extern "C" void func_002B9750(void);
-extern "C" void func_003171F0(void);
+extern "C" void CVectorSq_Destruct(void);
 extern "C" void func_00317830(void);
 extern "C" void func_005182E0(void);
 #pragma schedule off
@@ -137,7 +137,7 @@ L002CAE0C:
     addiu a0, sp, 0xE8
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xE8(sp)
     lw v0, 0xDC(s3)
     addu v0, v0, s0
@@ -174,7 +174,7 @@ L002CAE70:
     addiu a0, sp, 0xE0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xE0(sp)
     lw a1, 0xD0(s3)
     jal func_002B9750
@@ -188,7 +188,7 @@ L002CAE70:
     daddu a1, v0, zero
     mov.s $f22, $f0
     addiu a0, sp, 0xD8
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     lui v1, 0x4280
     mtc1 v1, $f0

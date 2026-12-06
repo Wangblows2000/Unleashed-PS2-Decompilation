@@ -3,9 +3,9 @@ struct S8 { s32 x, y; };
 class CD_001F4700 { public: s32 a; S8 b; s32 pad; CD_001F4700(const CD_001F4700&); ~CD_001F4700(); };
 struct CO_001F5B10_001F4700 { u32 a, b, c; CO_001F5B10_001F4700(); ~CO_001F5B10_001F4700(); };
 extern "C" void* func_000D6BD0(unsigned int n);
-extern "C" void func_00286410(void* p);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void* p);
 extern "C" void func_002865A0(void* p, s32 n);
-extern "C" void* func_0029F280(void* p);
+extern "C" void* SimpleModel_Construct(void* p);
 extern "C" s32 func_00119AD0(void* L);
 struct P { s32 x, y; P(const S8& s) { y = s.y; x = s.x; } };
 extern "C" char D_007CCD60[];
@@ -54,7 +54,7 @@ extern "C" s32 func_002A1770(void* L) {
     void* v;
     if (func_00119AD0(L) == 1) {
     void* p = func_000D6BD0(0x120);
-    if (p) p = func_0029F280(p);
+    if (p) p = SimpleModel_Construct(p);
     CO_001F47C0_001F4700 o(get(L));
     reg(L, o, p, v);
     sq_setinstanceup(L, 1, p);

@@ -71,9 +71,9 @@ extern "C" s32 func_0045A610() {
 #if FAMILY_INSTANCE == 6
 // Family template: a function returning the constant 1 (`jr $ra; daddu/addiu $v0`), e.g. get_deleter-style
 // stubs and boolean queries. Arguments do not affect the code. Owners unknown; address-based free function.
-// SYMBOL: func_004FF420
+// SYMBOL: PS2Skeleton_vfunc05
 #include "common.h"
-extern "C" s32 func_004FF420() {
+extern "C" s32 PS2Skeleton_vfunc05() {
     return 1;
 }
 #endif

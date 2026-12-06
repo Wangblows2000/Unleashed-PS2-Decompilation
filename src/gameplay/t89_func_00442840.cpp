@@ -3,7 +3,7 @@ extern "C" char D_007FA878[];
 extern "C" char D_007FA868[];
 extern "C" char D_007FA8C8[];
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_00681230(char*, char*);
 extern "C" s32 func_00217A50(void*, char*);
 extern "C" s32 func_00217440(void*, char*, char*);
@@ -27,7 +27,7 @@ extern "C" void func_00442840(Obj* o) {
     char* p;
     for (i = 0; (p = t2[i]) != 0; i++) {
         C_00850390 a(o->m80C, p);
-        func_00286430(&a, 0);
+        CSDLIB_RCPtrAbs_Construct2(&a, 0);
         func_00217920(o->m80C, p);
     }
     if (D_008736DC) func_003432D0(o->f264);

@@ -7,7 +7,7 @@ void sq_pushobject(void*, P8);
 void CreateFunction(L*, int, int, int);
 void func_00119B60(void*, int);
 void SquirrelObject_CopyConstruct(void*, L*);
-void func_001F4700(L*, int);
+void SquirrelObject_Destruct(L*, int);
 }
 extern "C" int CreateFunction_InObject(void* self, char* p, int a, int b, int c) {
     L l;
@@ -15,7 +15,7 @@ extern "C" int CreateFunction_InObject(void* self, char* p, int a, int b, int c)
     CreateFunction(&l, a, b, c);
     func_00119B60(D_00872F70, 1);
     SquirrelObject_CopyConstruct(self, &l);
-    func_001F4700(&l, -1);
+    SquirrelObject_Destruct(&l, -1);
     return 0;
 }
 /* CreateFunction_InObject was func_001F5D40 (address 0x001F5D40); evidence: analysis/naming/names.csv */

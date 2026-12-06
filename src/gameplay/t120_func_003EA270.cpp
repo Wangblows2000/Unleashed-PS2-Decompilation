@@ -13,7 +13,7 @@ extern "C" void* func_001FE7A0(void* out, int a, int b);
 extern "C" void* func_001FE6E0(void* out);
 extern "C" void* func_001FEE70(void* a, void* b);
 extern "C" Obj* func_00552A30(void* g, int a, int b);
-extern "C" Obj* func_0059A750(Obj* p, V4* a, V4* b, f32 x, f32 y);
+extern "C" Obj* hkpCylinderShape_Construct(Obj* p, V4* a, V4* b, f32 x, f32 y);
 extern "C" void* func_003EA670(S3E* s);
 extern "C" void* func_001F7D20(void* p);
 extern "C" Node* func_000FDA10(void* p, int i);
@@ -34,7 +34,7 @@ extern "C" void func_003EA270(S3E* self) {
     if (p) {
         s.b = self->m268; s.a = 0; s.c = 0; s.d = 0;
         t.a = 0; t.b = 0; t.c = 0; t.d = 0;
-        q = func_0059A750(p, &t, &s, D_008708A0, 0.05f);
+        q = hkpCylinderShape_Construct(p, &t, &s, D_008708A0, 0.05f);
     }
     self->m264 = q;
     {

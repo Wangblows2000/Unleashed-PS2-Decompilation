@@ -11,7 +11,7 @@ extern "C" int func_0010D330(void* a);
 extern "C" int func_001ED7D0(u32 a, int b, int c);
 extern "C" int func_001ED970(u32 a);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_000DCC90(void* a, void* b);
 extern "C" void func_00312420(void* a, s8 c);
 extern "C" void func_002178B0(void* a, void* b);
@@ -24,13 +24,13 @@ extern "C" void func_003A5CA0(u8* self) {
     Str buf;
     self[0xA47] = 0;
     if (func_0010D330(D_0087F7B0)) {
-        C_00850390 a(self + 0x854, D_007EFF08, D_007F04A8); func_00286430(&a, 0);
+        C_00850390 a(self + 0x854, D_007EFF08, D_007F04A8); CSDLIB_RCPtrAbs_Construct2(&a, 0);
     } else {
-        C_00850390 a(*(void**)(self + 0x86C), D_007EFF08, D_007F04A8); func_00286430(&a, 0);
+        C_00850390 a(*(void**)(self + 0x86C), D_007EFF08, D_007F04A8); CSDLIB_RCPtrAbs_Construct2(&a, 0);
     }
     if (!func_001ED7D0(D_00872F48, 0, 0)) {
-        C_00850390 b(*(void**)(self + 0x86C), D_007F0638, D_007F0648); func_00286430(&b, 0);
-        C_00850390 c(*(void**)(self + 0x86C), D_007F0658, D_007F0648); func_00286430(&c, 0);
+        C_00850390 b(*(void**)(self + 0x86C), D_007F0638, D_007F0648); CSDLIB_RCPtrAbs_Construct2(&b, 0);
+        C_00850390 c(*(void**)(self + 0x86C), D_007F0658, D_007F0648); CSDLIB_RCPtrAbs_Construct2(&c, 0);
         for (u32 i = 0; i < 6; i++) {
             func_000DCC90(&buf, D_007F0668);
             func_00312420(&buf, i + 0x31);

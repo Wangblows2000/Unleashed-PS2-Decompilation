@@ -3,8 +3,8 @@ extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_002AF3C0(void* obj);
 extern "C" void func_002AF400(void* obj, s32 flags);
 extern "C" s32 func_002AF780(void* mgr, s32 id, void* m, s32 a, s32 b);
-extern "C" void func_00109CD0(void* obj);
-extern "C" void func_00109D60(void* obj, s32 flags);
+extern "C" void CMessageManager_Construct(void* obj);
+extern "C" void CMessageManager_Destruct(void* obj, s32 flags);
 extern "C" void func_00109F00(void* mgr, s32 a, void* p);
 extern void* D_00873234;
 extern s8 D_008742D4;
@@ -28,8 +28,8 @@ static inline void* T16Mgr() {
 static inline void* T16Mgr2() {
     if (!D_00872D88) {
         if (!D_008742D0) {
-            func_00109CD0(D_0099FE30);
-            __register_global_object(D_0099FE30, (void*)func_00109D60, D_009A01D0);
+            CMessageManager_Construct(D_0099FE30);
+            __register_global_object(D_0099FE30, (void*)CMessageManager_Destruct, D_009A01D0);
             D_008742D0 = 1;
         }
         D_00872D88 = D_0099FE30;

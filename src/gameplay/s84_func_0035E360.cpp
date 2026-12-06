@@ -6,7 +6,7 @@ extern "C" void* D_00872F58;
 extern "C" void* D_00872F48;
 extern "C" f32 D_008711E0;
 extern "C" H* func_00552A30(void* g, s32 a, s32 b);
-extern "C" void* func_0059A750(H* h, Q* a, Q* b, f32 f, f32 g);
+extern "C" void* hkpCylinderShape_Construct(H* h, Q* a, Q* b, f32 f, f32 g);
 extern "C" void* func_000D6BD0(unsigned n);
 extern "C" void func_001ECFB0(void* g, void* p);
 class CC_001FD0A0 {
@@ -22,7 +22,7 @@ extern "C" void func_0035E360(O* o) {
         H* h = func_00552A30(D_00872F58, 0x60, 0x26);
         h->n = 0x60;
         void* r = h;
-        if (h) r = func_0059A750(h, &a, &b, o->f8, D_008711E0);
+        if (h) r = hkpCylinderShape_Construct(h, &a, &b, o->f8, D_008711E0);
         o->r24 = r;
     }
     if (!o->r28) {

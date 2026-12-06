@@ -10,6 +10,8 @@
   "words_total": 259,
   "reasons": [],
   "symbols": {
+    "CVector_Construct29": "0x00266870",
+    "CVector_Construct36": "0x0028F820",
     "func_000DB420": "0x000DB420",
     "func_000E5FA0": "0x000E5FA0",
     "func_000E5FD0": "0x000E5FD0",
@@ -44,11 +46,9 @@
     "func_00266760": "0x00266760",
     "func_002667F0": "0x002667F0",
     "func_00266860": "0x00266860",
-    "func_00266870": "0x00266870",
     "func_002668F0": "0x002668F0",
     "func_00266900": "0x00266900",
     "func_00266910": "0x00266910",
-    "func_0028F820": "0x0028F820",
     "func_00298800": "0x00298800"
   },
   "relocations": [
@@ -80,7 +80,7 @@
     {
       "offset": "0x5c",
       "type": "R_MIPS_26",
-      "symbol": "func_0028F820"
+      "symbol": "CVector_Construct36"
     },
     {
       "offset": "0x64",
@@ -170,7 +170,7 @@
     {
       "offset": "0x150",
       "type": "R_MIPS_26",
-      "symbol": "func_00266870"
+      "symbol": "CVector_Construct29"
     },
     {
       "offset": "0x15c",
@@ -540,13 +540,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0142f73fac4012db37b739b4ca2694103e7915c7012fb3693069884df3272a7b",
     "source": "src/asm/asm_s12f_func_0043F0B0.cpp",
-    "source_sha256": "8f59d95b58c3043cfe627959c68333e9af7c3790e5b69f9667d8e2cd03a7fb33",
+    "source_sha256": "efd2dd67a5d4c61a6241e2c4045fa4304f5b9a334b25e592872507b1fedefc60",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "0f90b8664aff79d31e574e6da805fcb36478427005d55c751b2fd520d6200e80",
+    "object_sha256": "6a19bc636e2425e7e1f8046d965c3da14ea0f7d0b22dcb4e8e69a1c216b16ec7",
     "compiled_function_sha256": "e1b3f57d78e6e16bbd37ed7c0a0410984fde3dad25b019010dd9692c790f7f21"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

@@ -4,7 +4,7 @@ extern "C" void func_000D6BF0(void);
 extern "C" void func_000DD560(void);
 extern "C" void func_000FC870(void);
 extern "C" void func_000FD0C0(void);
-extern "C" void func_00216D00(void);
+extern "C" void CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(void);
 extern "C" void func_00222E30(void);
 extern "C" void func_003B7C50(void);
 #pragma schedule off
@@ -58,13 +58,13 @@ L0044DB64:
     jal func_00222E30
     addiu a1, zero, -0x1
     addiu a0, s1, 0xF0
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0xD8
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0xC0
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0xB0
     beql a0, zero, L0044DBB0

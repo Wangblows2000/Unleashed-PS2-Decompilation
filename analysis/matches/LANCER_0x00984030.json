@@ -10,13 +10,16 @@
   "words_total": 704,
   "reasons": [],
   "symbols": {
+    "CMessageManager_Construct": "0x00109CD0",
+    "CSonicBossBatteryController_Construct": "0x0048CE70",
+    "CSonicBossShotController_Construct": "0x0048FE90",
+    "CStateMachineBase_Construct": "0x00161C20",
+    "EnemyOpt_Construct": "0x00417440",
     "func_000D6BD0": "0x000D6BD0",
     "func_000DA520": "0x000DA520",
     "func_000FDA10": "0x000FDA10",
-    "func_00109CD0": "0x00109CD0",
     "func_00109ED0": "0x00109ED0",
     "func_0010BB70": "0x0010BB70",
-    "func_00161C20": "0x00161C20",
     "func_00161CB0": "0x00161CB0",
     "func_00163B50": "0x00163B50",
     "func_001EDFC0": "0x001EDFC0",
@@ -28,9 +31,6 @@
     "func_00278B20": "0x00278B20",
     "func_00278B80": "0x00278B80",
     "func_00388D30": "0x00388D30",
-    "func_00417440": "0x00417440",
-    "func_0048CE70": "0x0048CE70",
-    "func_0048FE90": "0x0048FE90",
     "func_00516E40": "0x00516E40",
     "func_00517E30": "0x00517E30",
     "func_00539F80": "0x00539F80",
@@ -60,12 +60,12 @@
     {
       "offset": "0x2c",
       "type": "R_MIPS_26",
-      "symbol": "func_00417440"
+      "symbol": "EnemyOpt_Construct"
     },
     {
       "offset": "0xb8",
       "type": "R_MIPS_26",
-      "symbol": "func_00161C20"
+      "symbol": "CStateMachineBase_Construct"
     },
     {
       "offset": "0xf4",
@@ -75,12 +75,12 @@
     {
       "offset": "0x10c",
       "type": "R_MIPS_26",
-      "symbol": "func_0048CE70"
+      "symbol": "CSonicBossBatteryController_Construct"
     },
     {
       "offset": "0x114",
       "type": "R_MIPS_26",
-      "symbol": "func_0048FE90"
+      "symbol": "CSonicBossShotController_Construct"
     },
     {
       "offset": "0x11c",
@@ -120,7 +120,7 @@
     {
       "offset": "0x39c",
       "type": "R_MIPS_26",
-      "symbol": "func_00109CD0"
+      "symbol": "CMessageManager_Construct"
     },
     {
       "offset": "0x3b8",
@@ -955,13 +955,13 @@
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "bfb221c41e49a0bb7c3523a01bc091e58ff732612c0dd6f86a3dd9577bdda456",
     "source": "src/asm/asm_LANCER_func_00984030.cpp",
-    "source_sha256": "9c349f68533f1a1fccee5f40985def42b513e6a359e72b2481084a0a1e87b96a",
+    "source_sha256": "ce02dbc8788d69fb791bf6fe5b4e9d914b38c6c7d5bacd0981b3846cce068d5a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9acc91aa7ffad9c5f753eb49f53871b4be6d1817c04f6af873b20441f94f4bbf",
+    "object_sha256": "1e0b1c0ecefb2a9312a07686a557cf82ac5981c56a3aa0dac363d67c4bc1622e",
     "compiled_function_sha256": "c945e7a05a9d8eb4d24131c1d5c92afaef3bb2a0afe00184637d2460a462b2ad"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

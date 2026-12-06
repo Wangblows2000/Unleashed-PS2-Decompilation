@@ -8,8 +8,8 @@ extern "C" void func_00100740(void);
 extern "C" void sq_pushobject(void);
 extern "C" void sq_call(void);
 extern "C" void func_001F46B0(void);
-extern "C" void func_001F46C0(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Construct(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5C00(void);
@@ -20,14 +20,14 @@ extern "C" void func_00218A70(void);
 extern "C" void func_00219270(void);
 extern "C" void func_002194A0(void);
 extern "C" void func_002393F0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002B9660(void);
 extern "C" void func_002B99D0(void);
 extern "C" void func_002B99E0(void);
 extern "C" void func_002C8120(void);
 extern "C" void func_002CA680(void);
 extern "C" void func_002CA6E0(void);
-extern "C" void func_002CA740(void);
+extern "C" void std_basic_streambuf_char_std_char_traits_char_Destruct(void);
 extern "C" void func_002CA7B0(void);
 extern "C" void func_002CA810(void);
 extern "C" void func_002CA990(void);
@@ -37,7 +37,7 @@ extern "C" void func_002CB880(void);
 extern "C" void func_002CD140(void);
 extern "C" void func_002CD550(void);
 extern "C" void func_002CDA70(void);
-extern "C" void func_002CDE00(void);
+extern "C" void boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct(void);
 extern "C" void func_002E1CD0(void);
 extern "C" void func_002E2130(void);
 extern "C" void func_002E24E0(void);
@@ -181,7 +181,7 @@ L002C84F0:
     jal func_0030A580
     addiu a3, a3, -0x1850
     addiu a0, sp, 0x830
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x8E0
     jal func_002E1CD0
@@ -195,13 +195,13 @@ L002C84F0:
     jal func_0030A630
     addiu a1, s4, 0x40
     addiu a0, sp, 0x820
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x4D4
 L002C8588:
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     addiu s0, sp, 0x4D0
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     addiu a0, sp, 0x4E0
     lw v0, -0x5000(gp)
     jal func_001F5C00
@@ -218,7 +218,7 @@ L002C8588:
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x518
     addiu a0, sp, 0x518
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ldr a1, 0x4E4(sp)
     ldl a1, 0x4EB(sp)
@@ -239,10 +239,10 @@ L002C8588:
     jal func_001F46B0
     dsra32 a0, a0, 24
     addiu a0, sp, 0x4E0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x4D4
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu v1, zero, 0xE7
     daddu v0, zero, zero
@@ -288,7 +288,7 @@ L002C86B0:
     addiu a0, sp, 0x818
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x818(sp)
     lui a2, 0x7D
     lui a3, 0x7D
@@ -302,7 +302,7 @@ L002C86B0:
     addiu a0, sp, 0x810
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x810(sp)
     lui a2, 0x7D
     lui a3, 0x7D
@@ -316,7 +316,7 @@ L002C86B0:
     addiu a0, sp, 0x808
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x808(sp)
 L002C8754:
     b L002C87FC
@@ -355,7 +355,7 @@ L002C87B8:
     addiu a0, sp, 0x7E0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x7E0(sp)
     addiu a0, sp, 0x7E8
     jal func_000D2760
@@ -431,7 +431,7 @@ L002C88CC:
     addiu a0, sp, 0x7B8
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x7B8(sp)
     addiu a0, sp, 0x7C0
     jal func_000D2760
@@ -512,7 +512,7 @@ L002C89F4:
     addiu a0, sp, 0x790
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x790(sp)
     addiu a0, sp, 0x798
     jal func_000D2760
@@ -709,7 +709,7 @@ L002C8B30:
     addiu a1, v0, 0x3C
     lui a1, 0x7D
     addiu a0, sp, 0x460
-    jal func_002CDE00
+    jal boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct
     addiu a1, a1, -0x17B0
     addiu a0, sp, 0x460
     jal func_002CB880
@@ -742,7 +742,7 @@ L002C8D3C:
     jal func_002CA7B0
     addiu a1, zero, -0x1
     addiu a0, sp, 0x498
-    jal func_002CA740
+    jal std_basic_streambuf_char_std_char_traits_char_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x488
     jal func_000D2760
@@ -799,7 +799,7 @@ L002C8E34:
     addiu a0, sp, 0x748
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x748(sp)
     addiu a0, sp, 0x750
     jal func_000D2760
@@ -878,7 +878,7 @@ L002C8F50:
     addiu a0, sp, 0x720
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x720(sp)
     addiu a0, sp, 0x728
     jal func_000D2760
@@ -932,7 +932,7 @@ L002C8FF0:
     addiu a0, sp, 0x6F8
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x6F8(sp)
     lui a1, 0x7D
     addiu a0, s4, 0x84
@@ -950,7 +950,7 @@ L002C8FF0:
     addiu a0, sp, 0x6F0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x6F0(sp)
     lui v0, 0x7D
     lw s0, -0x1880(v0)
@@ -958,7 +958,7 @@ L002C8FF0:
     daddu s1, zero, zero
 L002C90A0:
     addiu a0, sp, 0x3F0
-    jal func_002CDE00
+    jal boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct
     addiu a1, a1, -0x1740
     addiu v0, s1, 0x1
     addiu a0, sp, 0x3F0
@@ -972,7 +972,7 @@ L002C90A0:
     jal func_002CA7B0
     addiu a1, zero, -0x1
     addiu a0, sp, 0x428
-    jal func_002CA740
+    jal std_basic_streambuf_char_std_char_traits_char_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x418
     jal func_000D2760
@@ -1007,7 +1007,7 @@ L002C9138:
     addiu a0, sp, 0x6E8
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x6E8(sp)
     lw a0, 0xE8(s4)
     lw v0, 0x890(sp)
@@ -1063,7 +1063,7 @@ L002C91D4:
     addiu a0, sp, 0x6E0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x6E0(sp)
     b L002C9250
     lw v0, 0xE8(s4)
@@ -1094,7 +1094,7 @@ L002C9250:
     addiu a0, sp, 0x6D8
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x6D8(sp)
     b L002C92C0
     nop
@@ -1147,7 +1147,7 @@ L002C933C:
     addiu a0, sp, 0x6B0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x6B0(sp)
     addiu a0, sp, 0x6B8
     jal func_000D2760
@@ -1167,7 +1167,7 @@ L002C933C:
     addiu a0, sp, 0x6A8
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x6A8(sp)
     lui v0, 0x7D
     lw s0, -0x1880(v0)
@@ -1175,7 +1175,7 @@ L002C933C:
     daddu s1, zero, zero
 L002C93CC:
     addiu a0, sp, 0x380
-    jal func_002CDE00
+    jal boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct
     addiu a1, a1, -0x1740
     addiu v0, s1, 0x1
     addiu a0, sp, 0x380
@@ -1189,7 +1189,7 @@ L002C93CC:
     jal func_002CA7B0
     addiu a1, zero, -0x1
     addiu a0, sp, 0x3B8
-    jal func_002CA740
+    jal std_basic_streambuf_char_std_char_traits_char_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x3A8
     jal func_000D2760
@@ -1225,7 +1225,7 @@ L002C946C:
     addiu a0, sp, 0x6A0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x6A0(sp)
     addiu a0, sp, 0x880
     jal func_000D2760
@@ -1260,7 +1260,7 @@ L002C94C0:
     addiu a0, sp, 0x698
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x698(sp)
     lui a2, 0x7D
     lui a3, 0x7D
@@ -1274,7 +1274,7 @@ L002C94C0:
     addiu a0, sp, 0x690
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x690(sp)
 L002C9550:
     lw v0, 0x4(s4)
@@ -1318,7 +1318,7 @@ L002C95C8:
     addiu a0, sp, 0x668
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x668(sp)
     addiu a0, sp, 0x670
     jal func_000D2760
@@ -1387,7 +1387,7 @@ L002C96C8:
     addiu a0, sp, 0x640
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x640(sp)
     addiu a0, sp, 0x648
     jal func_000D2760
@@ -1397,7 +1397,7 @@ L002C96C8:
     addiu a1, zero, -0x1
     lui a1, 0x7D
     addiu a0, sp, 0x310
-    jal func_002CDE00
+    jal boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct
     addiu a1, a1, -0x17B0
     addiu a0, sp, 0x310
     jal func_002CB880
@@ -1429,7 +1429,7 @@ L002C9750:
     jal func_002CA7B0
     addiu a1, zero, -0x1
     addiu a0, sp, 0x348
-    jal func_002CA740
+    jal std_basic_streambuf_char_std_char_traits_char_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x338
     jal func_000D2760
@@ -1584,7 +1584,7 @@ L002C9948:
     addiu a0, sp, 0x608
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x608(sp)
 L002C99C8:
     daddu s1, zero, zero
@@ -1619,7 +1619,7 @@ L002C99CC:
     addiu a0, sp, 0x5F0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x5F0(sp)
 L002C9A4C:
     addiu s1, s1, 0x1
@@ -1643,7 +1643,7 @@ L002C9A50:
     daddu s1, zero, zero
 L002C9A94:
     addiu a0, sp, 0x2A0
-    jal func_002CDE00
+    jal boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct
     addiu a1, a1, -0x1740
     addiu v0, s1, 0x1
     addiu a0, sp, 0x2A0
@@ -1678,7 +1678,7 @@ L002C9AF8:
     addiu a0, sp, 0x5D8
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x5D8(sp)
     addiu a0, sp, 0x5E0
     jal func_000D2760
@@ -1687,7 +1687,7 @@ L002C9AF8:
     jal func_002CA7B0
     addiu a1, zero, -0x1
     addiu a0, sp, 0x2D8
-    jal func_002CA740
+    jal std_basic_streambuf_char_std_char_traits_char_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x2C8
     jal func_000D2760
@@ -1795,11 +1795,11 @@ L002C9C90:
     addiu a0, sp, 0x5D0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x5D0(sp)
     lui a1, 0x7D
     addiu a0, sp, 0x230
-    jal func_002CDE00
+    jal boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct
     addiu a1, a1, -0x1740
     addiu a0, sp, 0x230
     jal func_002CB7E0
@@ -1822,7 +1822,7 @@ L002C9CFC:
     jal func_002CA7B0
     addiu a1, zero, -0x1
     addiu a0, sp, 0x268
-    jal func_002CA740
+    jal std_basic_streambuf_char_std_char_traits_char_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x258
     jal func_000D2760
@@ -1837,7 +1837,7 @@ L002C9CFC:
     daddu s1, zero, zero
 L002C9D54:
     addiu a0, sp, 0x1C0
-    jal func_002CDE00
+    jal boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct
     addiu a1, a1, -0x1740
     addiu v0, s1, 0x1
     addiu a0, sp, 0x1C0
@@ -1851,7 +1851,7 @@ L002C9D54:
     jal func_002CA7B0
     addiu a1, zero, -0x1
     addiu a0, sp, 0x1F8
-    jal func_002CA740
+    jal std_basic_streambuf_char_std_char_traits_char_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x1E8
     jal func_000D2760
@@ -1884,7 +1884,7 @@ L002C9DE8:
     addiu a0, sp, 0x5B8
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x5B8(sp)
     bgtzl s3, L002C9E28
     addu v0, s1, s0
@@ -1970,7 +1970,7 @@ L002C9F08:
     addiu v0, zero, 0x1
 L002C9F28:
     addiu a0, sp, 0x150
-    jal func_002CDE00
+    jal boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct
     addiu a1, a1, -0x1740
     addiu a0, sp, 0x150
     jal func_002CB7E0
@@ -1993,7 +1993,7 @@ L002C9F60:
     jal func_002CA7B0
     addiu a1, zero, -0x1
     addiu a0, sp, 0x188
-    jal func_002CA740
+    jal std_basic_streambuf_char_std_char_traits_char_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x178
     jal func_000D2760
@@ -2023,7 +2023,7 @@ L002C9F60:
     addiu a0, sp, 0x5A0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x5A0(sp)
     b L002CA01C
     lw v0, 0xE8(s4)
@@ -2054,7 +2054,7 @@ L002CA01C:
     addiu a0, sp, 0x598
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x598(sp)
     b L002CA08C
     nop
@@ -2069,7 +2069,7 @@ L002CA08C:
     daddu s1, zero, zero
 L002CA09C:
     addiu a0, sp, 0xE0
-    jal func_002CDE00
+    jal boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct
     addiu a1, a1, -0x1740
     addiu v0, s1, 0x1
     addiu a0, sp, 0xE0
@@ -2083,7 +2083,7 @@ L002CA09C:
     jal func_002CA7B0
     addiu a1, zero, -0x1
     addiu a0, sp, 0x118
-    jal func_002CA740
+    jal std_basic_streambuf_char_std_char_traits_char_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x108
     jal func_000D2760
@@ -2119,7 +2119,7 @@ L002CA13C:
     addiu a0, sp, 0x590
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x590(sp)
     lw a0, 0xE8(s4)
     lw v0, 0x860(sp)
@@ -2201,7 +2201,7 @@ L002CA258:
     addiu a0, sp, 0x568
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x568(sp)
     addiu a0, sp, 0x570
     jal func_000D2760
@@ -2221,7 +2221,7 @@ L002CA258:
     addiu a0, sp, 0x560
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x560(sp)
     lui v0, 0x7D
     lw s0, -0x1880(v0)
@@ -2229,7 +2229,7 @@ L002CA258:
     daddu s1, zero, zero
 L002CA2E8:
     addiu a0, sp, 0x70
-    jal func_002CDE00
+    jal boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Destruct
     addiu a1, a1, -0x1740
     addiu v0, s1, 0x1
     addiu a0, sp, 0x70
@@ -2255,7 +2255,7 @@ L002CA328:
     addiu a0, sp, 0x548
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x548(sp)
     addiu a0, sp, 0x550
     jal func_000D2760
@@ -2264,7 +2264,7 @@ L002CA328:
     jal func_002CA7B0
     addiu a1, zero, -0x1
     addiu a0, sp, 0xA8
-    jal func_002CA740
+    jal std_basic_streambuf_char_std_char_traits_char_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x98
     jal func_000D2760
@@ -2305,7 +2305,7 @@ L002CA3C0:
     addiu a0, sp, 0x540
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x540(sp)
     lui a2, 0x7D
     lui a3, 0x7D
@@ -2319,7 +2319,7 @@ L002CA3C0:
     addiu a0, sp, 0x538
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x538(sp)
 L002CA450:
     lui a1, 0x7D
@@ -2372,7 +2372,7 @@ L002CA4D8:
     addiu a0, sp, 0x530
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x530(sp)
     lui a2, 0x7D
     lui a3, 0x7D
@@ -2386,7 +2386,7 @@ L002CA4D8:
     addiu a0, sp, 0x528
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x528(sp)
 L002CA548:
     lui a1, 0x7D

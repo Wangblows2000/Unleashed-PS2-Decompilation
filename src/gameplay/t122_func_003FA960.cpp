@@ -6,7 +6,7 @@ extern void* D_00872CD8; extern s8 D_00872C48; extern u8 D_00877120[]; extern u8
 extern char D_007A6CD8[];
 void func_000E1670(void* p); void func_000E16E0(void* p, s32 f);
 void func_000D2F60(void* p); void func_000D2F90(void* p, s32 f);
-void TMainTask_Construct(void* p); void func_000E4CE0(void* p, s32 f);
+void TMainTask_Construct(void* p); void TMainTask_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void* func_000D6BD0(unsigned int n);
 void func_0031B570(void* p);
@@ -36,7 +36,7 @@ inline void* NAME() { \
 }
 MGR(Mgr1, D_00872CC0, D_00872C34, D_00874C40, func_000E1670, func_000E16E0, D_00891608)
 MGR(Mgr2, D_00872C64, D_00872C54, D_008771D0, func_000D2F60, func_000D2F90, D_00891618)
-MGR(Mgr3, D_00872CD8, D_00872C48, D_00877120, TMainTask_Construct, func_000E4CE0, D_008915F8)
+MGR(Mgr3, D_00872CD8, D_00872C48, D_00877120, TMainTask_Construct, TMainTask_Destruct, D_008915F8)
 struct CC_0030A4A0 {
     char pad[4];
     CC_0030A4A0();

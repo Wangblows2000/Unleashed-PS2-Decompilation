@@ -2,11 +2,11 @@
 #include "common.h"
 extern "C" void Heap_Alloc(void);
 extern "C" void func_000D6BD0(void);
-extern "C" void func_000DACB0(void);
+extern "C" void NNMotionObject_Construct(void);
 extern "C" void func_000DB830(void);
 extern "C" void func_000DB920(void);
 extern "C" void func_000DBA30(void);
-extern "C" void func_000DBD60(void);
+extern "C" void NNObject_Construct(void);
 extern "C" void func_000F01E0(void);
 extern "C" void func_001103F0(void);
 extern "C" void func_00113AD0(void);
@@ -72,7 +72,7 @@ extern "C" asm void func_00113070(void) {
     sw v0, 0x24(s3)
     beql v0, zero, L0011314C
     sw v0, 0x70(s3)
-    jal func_000DACB0
+    jal NNMotionObject_Construct
     daddu a0, v0, zero
     sw v0, 0x70(s3)
 L0011314C:
@@ -83,7 +83,7 @@ L00113154:
     nop
     beql v0, zero, L00113170
     sw v0, 0x6C(s3)
-    jal func_000DBD60
+    jal NNObject_Construct
     daddu a0, v0, zero
     sw v0, 0x6C(s3)
 L00113170:

@@ -17,7 +17,7 @@ static inline bool chk(S* s) {
     if (f1 < 0.0f) f1 = 0.0f;
     if (f1 <= s->f244) return true; return false;
 }
-extern "C" void func_00407780(S* s, float dt) {
+extern "C" void TNPCModel_vfunc03(S* s, float dt) {
     if (s->idx >= 0) {
         float f1 = s->arr[s->idx].e->f8 - 1.0f;
         if (f1 < 0.0f) f1 = 0.0f;
@@ -45,3 +45,4 @@ extern "C" void func_00407780(S* s, float dt) {
         }
     }
 }
+/* TNPCModel_vfunc03 was func_00407780 (address 0x00407780); evidence: analysis/naming/names.csv */

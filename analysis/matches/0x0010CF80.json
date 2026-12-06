@@ -10,13 +10,13 @@
   "words_total": 38,
   "reasons": [],
   "symbols": {
+    "CGameSetting_CNutsMission_Construct": "0x0010DEB0",
     "func_000FD090": "0x000FD090",
     "func_0010D210": "0x0010D210",
     "func_0010D4A0": "0x0010D4A0",
     "func_0010D4D0": "0x0010D4D0",
     "func_0010D4E0": "0x0010D4E0",
-    "func_0010D640": "0x0010D640",
-    "func_0010DEB0": "0x0010DEB0"
+    "func_0010D640": "0x0010D640"
   },
   "relocations": [
     {
@@ -32,7 +32,7 @@
     {
       "offset": "0x20",
       "type": "R_MIPS_26",
-      "symbol": "func_0010DEB0"
+      "symbol": "CGameSetting_CNutsMission_Construct"
     },
     {
       "offset": "0x2c",
@@ -107,13 +107,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "329913b15f6779ae13dfd13e49f5d6182ae421eb6017033547deb724c3d31ec6",
     "source": "src/unsorted/w15_func_0010CF80.cpp",
-    "source_sha256": "fe21b46e01217476add500789b922cd4e86f17007e7a2552f66463dce6baad70",
+    "source_sha256": "778e18f7a738bdcfffb650cb61ae4c295b5b2ae02cf3587048178dcecb2f72eb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "d1a0f41d6b0c171f30c1e65732d0a6fbbe59a793358e73cb62213724a058019f",
+    "object_sha256": "aa24c78f1908d532d56e735b7f3a597ad2e2dfe52b8f101fe42b28db90374fc4",
     "compiled_function_sha256": "e8e56b4ff2b5d006bbba3fcab6d3f865f5de2a177fe3dbf353bd2d58c7f3d441"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

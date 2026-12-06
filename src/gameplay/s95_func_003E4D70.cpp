@@ -6,7 +6,7 @@ extern "C" char D_007F4DF0[];
 extern "C" void func_00681230(void* d, void* f, int n);
 extern "C" int func_00217530(void* a, void* b, int c);
 extern "C" void func_002194A0(void* d, void* s, void* a, int b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, void* nm, int a) { func_002194A0(this, s, nm, a, 1); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, void* nm, int a) : Bs(s, nm, a) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_003E4D70(char* self) {
@@ -23,7 +23,7 @@ extern "C" void func_003E4D70(char* self) {
     body:
         if (func_00217530(self + 0x474, buf, ((int*)arr)[j])) {
             C_00850390 a(self + 0x474, buf, ((int*)arr)[0]);
-            func_00286430(&a, 0);
+            CSDLIB_RCPtrAbs_Construct2(&a, 0);
         }
         j++;
     test:

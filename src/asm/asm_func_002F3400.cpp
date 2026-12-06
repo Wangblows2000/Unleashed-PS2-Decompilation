@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void Heap_Alloc(void);
 extern "C" void func_000D6700(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
@@ -11,7 +11,7 @@ extern "C" void func_002A46F0(void);
 extern "C" void func_0067ECC8(void);
 extern "C" void func_00681230(void);
 #pragma schedule off
-extern "C" asm void func_002F3400(void) {
+extern "C" asm void CNutsEvilMotion_vfunc00(void) {
     addiu sp, sp, -0x90
     sd ra, 0x60(sp)
     sq s5, 0x50(sp)
@@ -60,7 +60,7 @@ L002F3460:
     addiu s2, s0, 0xAC
     sw v0, 0x0(s2)
     addiu a0, sp, 0x80
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lw v0, 0x0(s2)
     daddu a1, zero, zero
@@ -159,4 +159,4 @@ L002F35FC:
     addiu sp, sp, 0x90
 }
 #pragma schedule on
-
+/* CNutsEvilMotion_vfunc00 was func_002F3400 (address 0x002F3400); evidence: analysis/naming/names.csv */

@@ -3,7 +3,7 @@
 extern "C" void func_000D6BF0(void);
 extern "C" void func_00116D90(void);
 extern "C" void func_00119AD0(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void func_001F96E0(void);
 extern "C" void func_0021FFA0(void);
 extern "C" void func_0021FFD0(void);
@@ -14,7 +14,7 @@ extern "C" void func_00316070(void);
 extern "C" void func_00317550(void);
 extern "C" void func_0031ACE0(void);
 #pragma schedule off
-extern "C" asm void func_0031ABA0(void) {
+extern "C" asm void CVector_Destruct59(void) {
     addiu sp, sp, -0x70
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -51,7 +51,7 @@ extern "C" asm void func_0031ABA0(void) {
     addiu a1, sp, 0x48
     daddu s0, v0, zero
     addiu a0, sp, 0x48
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lw a0, 0x5C(sp)
     lui v0, 0x85
@@ -101,4 +101,4 @@ L0031ACC0:
     addiu sp, sp, 0x70
 }
 #pragma schedule on
-
+/* CVector_Destruct59 was func_0031ABA0 (address 0x0031ABA0); evidence: analysis/naming/names.csv */

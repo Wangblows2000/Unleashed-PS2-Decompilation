@@ -19,7 +19,7 @@ extern "C" void func_002021F0(void);
 extern "C" void func_00202200(void);
 extern "C" void func_002750F0(void);
 #pragma schedule off
-extern "C" asm void func_0031DB20(void) {
+extern "C" asm void CPyramidCatch_vfunc01(void) {
     addiu sp, sp, -0x150
     sd ra, 0xA0(sp)
     sq fp, 0x90(sp)
@@ -375,4 +375,4 @@ L0031E02C:
     addiu sp, sp, 0x150
 }
 #pragma schedule on
-
+/* CPyramidCatch_vfunc01 was func_0031DB20 (address 0x0031DB20); evidence: analysis/naming/names.csv */

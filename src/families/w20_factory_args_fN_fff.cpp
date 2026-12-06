@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: factory: builds a 0x38-byte argument block with func_00265B20(&args, 0x38, (N4<<16)|32, self),
 // sets three fields (0, 10.0f, 10.0f) at +0x2C, operator-new(432) and, if allocated, constructs it with
-// func_004D4C10(p, &args); returns p. Real names unknown.
+// GimSonicCollision_Construct(p, &args); returns p. Real names unknown.
 // SYMBOL: func_004D4B70
 #include "common.h"
 extern "C" void* __nw__FUi(unsigned n);
@@ -16,7 +16,7 @@ struct W20FactoryArgs_004D4B70 {
     u32 f30;
     u32 f34;
 };
-extern "C" void* func_004D4C10(void* p, W20FactoryArgs_004D4B70* a);
+extern "C" void* GimSonicCollision_Construct(void* p, W20FactoryArgs_004D4B70* a);
 extern "C" void* func_004D4B70(void* self) {
     W20FactoryArgs_004D4B70 args;
     func_00265B20(&args, 0x38, ((u32)4098 << 16) | 32, self);
@@ -24,7 +24,7 @@ extern "C" void* func_004D4B70(void* self) {
     args.f30 = (u32)16256 << 16;
     args.f34 = (u32)16256 << 16;
     void* p = __nw__FUi(432);
-    if (p) p = func_004D4C10(p, &args);
+    if (p) p = GimSonicCollision_Construct(p, &args);
     return p;
 }
 #endif

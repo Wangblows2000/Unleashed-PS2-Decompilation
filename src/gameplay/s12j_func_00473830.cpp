@@ -27,19 +27,19 @@ extern "C" char D_0085A460[];
 extern "C" char D_0084A2C0[];
 extern "C" char D_007FDA00[];
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0(void);
-extern "C" void func_00109CD0(void*);
-extern "C" void func_00109D60(void);
+extern "C" void TMainTask_Destruct(void);
+extern "C" void CMessageManager_Construct(void*);
+extern "C" void CMessageManager_Destruct(void);
 extern "C" void func_00539F80(void*, void (*)(void), void*);
 extern "C" int func_000E5540(void*, int);
-extern "C" void func_004E1F80(void*, void*, int, int);
-extern "C" void func_00161C20(void*);
-extern "C" void func_000D2930(void*);
+extern "C" void CTransformGimmickOpt_Construct(void*, void*, int, int);
+extern "C" void CStateMachineBase_Construct(void*);
+extern "C" void DisplayerBase_Construct2(void*);
 extern "C" void func_002F37A0(void*);
-extern "C" void func_002F36C0(void*);
+extern "C" void CVector_Construct49(void*);
 extern "C" void func_001F94C0(void*);
 extern "C" void func_004CC6D0(void*);
-extern "C" void func_00488FA0(void*);
+extern "C" void CNutsSonicShrineRobo_Construct(void*);
 extern "C" void func_00109F00(void*, int, void*);
 extern "C" void* func_001F7D20(int);
 extern "C" void func_000DCC90(Str*, const char*);
@@ -57,26 +57,26 @@ extern "C" void func_00473150(void*, const Q&);
 extern "C" void func_00473110(void*, void*);
 extern "C" void func_001FA130(void*, const C_0084A2C0&, const Q&, const C_0084A2C0&);
 extern "C" void* func_000D6BD0(u32);
-extern "C" void* func_004CB6D0(void*, void*);
+extern "C" void* CVector_Construct88(void*, void*);
 extern "C" void* func_004CC7D0(void*);
 extern "C" void func_004CC750(void*);
 extern "C" void func_0067ECC8(void*, int, int);
-extern "C" char* func_00473830(char* t, B48* src) {
+extern "C" char* GimSonicShrineRobo_Construct(char* t, B48* src) {
     if (D_00872CD8 == 0) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, func_000E4CE0, D_00897F30);
+            func_00539F80(D_00877120, TMainTask_Destruct, D_00897F30);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
-    func_004E1F80(t, src, func_000E5540(D_00872CD8, 6), 1);
+    CTransformGimmickOpt_Construct(t, src, func_000E5540(D_00872CD8, 6), 1);
     *(void**)(t + 0x1C) = D_0085A3C0;
     *(void**)(t + 0x48) = D_0085A3F0;
     *(u8*)(t + 0x4D0) = 0;
     *(B48*)(t + 0x4D4) = *src;
     char* m = t + 0x504;
-    func_00161C20(m);
+    CStateMachineBase_Construct(m);
     *(void**)m = D_0085A460;
     *(s32*)(t + 0x55C) = 0;
     *(u8*)(t + 0x568) = 0;
@@ -85,13 +85,13 @@ extern "C" char* func_00473830(char* t, B48* src) {
     *(u8*)(t + 0x56B) = 3;
     *(u8*)(t + 0x56C) = 3;
     *(u8*)(t + 0x56E) = 0;
-    func_000D2930(t + 0x57C);
+    DisplayerBase_Construct2(t + 0x57C);
     *(s32*)(t + 0x5AC) = 0;
     *(f32*)(t + 0x5B0) = 0.2f;
     *(s32*)(t + 0x5B4) = 0;
     *(u8*)(t + 0x5B8) = 0;
     func_002F37A0(t + 0x5BA);
-    func_002F36C0(t + 0x5C0);
+    CVector_Construct49(t + 0x5C0);
     *(s32*)(t + 0x5F8) = 0;
     *(u8*)(t + 0x600) = 0;
     *(void**)(t + 0x63C) = D_0084A2C0;
@@ -103,15 +103,15 @@ extern "C" char* func_00473830(char* t, B48* src) {
     *(u8*)(t + 0x64D) = 0;
     *(u8*)(t + 0x64E) = 0;
     func_004CC6D0(t + 0x650);
-    func_00488FA0(t + 0x680);
+    CNutsSonicShrineRobo_Construct(t + 0x680);
     *(s32*)(t + 0x6E8) = 0;
     D_008737E0 = t;
     char* b = t;
     if (t) b = t + 0x20;
     if (D_00872D88 == 0) {
         if (!D_00872D50) {
-            func_00109CD0(D_0087C7C0);
-            func_00539F80(D_0087C7C0, func_00109D60, D_00897F40);
+            CMessageManager_Construct(D_0087C7C0);
+            func_00539F80(D_0087C7C0, CMessageManager_Destruct, D_00897F40);
             D_00872D50 = 1;
         }
         D_00872D88 = D_0087C7C0;
@@ -139,7 +139,7 @@ extern "C" char* func_00473830(char* t, B48* src) {
     f32 g;
     func_001FA130(t + 0xC0, C_0084A2C0(t + 0x4DC), func_00516E40(t + 0x4E8), C_0084A2C0(g = *(f32*)(t + 0x500), g, g));
     void* p = func_000D6BD0(0xC0);
-    if (p) p = func_004CB6D0(p, t);
+    if (p) p = CVector_Construct88(p, t);
     *(void**)(t + 0x5A8) = p;
     func_0067ECC8(t + 0x674, 0, 0xC);
     func_0067ECC8(t + 0x668, 0, 0xC);
@@ -162,3 +162,4 @@ extern "C" char* func_00473830(char* t, B48* src) {
     func_0067ECC8(t + 0x604, -1, 0x24);
     return t;
 }
+/* GimSonicShrineRobo_Construct was func_00473830 (address 0x00473830); evidence: analysis/naming/names.csv */

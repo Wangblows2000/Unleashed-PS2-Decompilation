@@ -2,7 +2,7 @@
  "template": "src/templates/w20_vcall25_26_27_if_two_or.cpp",
  "template_sha256": "4e78d65c724ce943ec4837da76d023e52c7abe8b03df50779962aac691297058",
  "generated_source": "src/families/w20_vcall25_26_27_if_two_or.cpp",
- "generated_source_sha256": "f82c5afad3878008b4846ebf957fb3bfe3b9ce17f12e6c316ccbb354950ac301",
+ "generated_source_sha256": "8205a3eb1e4548d9f92b59f380abcd1741addbb4a0b727efc37db60c7ab0c645",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x0040DA10",
    "size": 112,
-   "symbol": "func_0040DA10",
+   "symbol": "MLoad_vfunc04",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -33,7 +33,7 @@
    "module": "SLUS_218.46",
    "function": "0x004819F0",
    "size": 112,
-   "symbol": "func_004819F0",
+   "symbol": "MSaveMain_vfunc04",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -48,5 +48,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

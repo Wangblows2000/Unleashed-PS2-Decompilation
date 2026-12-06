@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
 extern "C" void func_000D6BF0(void);
-extern "C" void func_0016DC10(void);
+extern "C" void CPlayerContext_Destruct(void);
 extern "C" void func_00190830(void);
 extern "C" void func_00193BD0(void);
 extern "C" void func_00193F20(void);
@@ -10,7 +10,7 @@ extern "C" void func_002D5A10(void);
 extern "C" void func_002F17D0(void);
 extern "C" void func_005396D0(void);
 #pragma schedule off
-extern "C" asm void func_0017E6C0(void) {
+extern "C" asm void CPlayerSpeedContext_Destruct(void) {
     addiu sp, sp, -0x40
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -970,7 +970,7 @@ L0017F414:
 L0017F440:
     daddu a0, s1, zero
 L0017F444:
-    jal func_0016DC10
+    jal CPlayerContext_Destruct
     daddu a1, zero, zero
     dsll32 v0, s0, 16
     dsra32 v0, v0, 16
@@ -989,4 +989,4 @@ L0017F468:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* CPlayerSpeedContext_Destruct was func_0017E6C0 (address 0x0017E6C0); evidence: analysis/naming/names.csv */

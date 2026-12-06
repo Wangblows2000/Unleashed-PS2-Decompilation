@@ -2,17 +2,17 @@
 #include "common.h"
 extern "C" void func_000D6BF0(void);
 extern "C" void func_000FAF80(void);
-extern "C" void func_001089E0(void);
+extern "C" void Gimmick_Destruct(void);
 extern "C" void func_002C2510(void);
 extern "C" void func_002C5000(void);
-extern "C" void func_003D7EA0(void);
+extern "C" void NNMotion_Destruct(void);
 extern "C" void func_003DA530(void);
 extern "C" void func_003DA690(void);
 extern "C" void func_003DA730(void);
 extern "C" void func_005396D0(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_003DA150(void) {
+extern "C" asm void GimEvilLever_Destruct(void) {
     addiu sp, sp, -0x50
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -126,7 +126,7 @@ L003DA2C8:
     sw v0, 0x25C(s3)
     addiu a0, s3, 0x220
 L003DA2E0:
-    jal func_003D7EA0
+    jal NNMotion_Destruct
     addiu a1, zero, -0x1
     lui a1, 0xE
     addiu a0, s3, 0x1F0
@@ -141,7 +141,7 @@ L003DA2E0:
     jal func_005396D0
     addiu a3, zero, 0x2
     daddu a0, s3, zero
-    jal func_001089E0
+    jal Gimmick_Destruct
     daddu a1, zero, zero
     dsll32 v0, s2, 16
     dsra32 v0, v0, 16
@@ -161,4 +161,4 @@ L003DA340:
     addiu sp, sp, 0x50
 }
 #pragma schedule on
-
+/* GimEvilLever_Destruct was func_003DA150 (address 0x003DA150); evidence: analysis/naming/names.csv */

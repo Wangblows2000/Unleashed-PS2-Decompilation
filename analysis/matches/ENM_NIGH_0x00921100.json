@@ -21,7 +21,7 @@
     "func_002F7090": "0x002F7090",
     "func_002F72F0": "0x002F72F0",
     "func_00552A30": "0x00552A30",
-    "func_00595780": "0x00595780"
+    "hkpCapsuleShape_Construct": "0x00595780"
   },
   "relocations": [
     {
@@ -67,7 +67,7 @@
     {
       "offset": "0xa0",
       "type": "R_MIPS_26",
-      "symbol": "func_00595780"
+      "symbol": "hkpCapsuleShape_Construct"
     },
     {
       "offset": "0xac",
@@ -162,13 +162,13 @@
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "5c28612dec149e97e864fa868ba62b97e64cc34e4b2e7ba3f509a3fc12675ec1",
     "source": "src/overlays/ENM_NIGH/w17_00921100.cpp",
-    "source_sha256": "17a7f39ed9f3c15590585d2c633e76ede8d402ea71cbd95ce3b0d9bc7d66d193",
+    "source_sha256": "9d37ad3c07e3952988872a19a8b455b4c7d80afb8b716cc84cd51485c0696324",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b6c458023c5fa33f65b5da8ab5004855264794e63d0f8f7a6b2722175a49b9e5",
+    "object_sha256": "d21474607de3e985709b81d4681aa3951d83ed2b8e86cff83082cc4a7306c595",
     "compiled_function_sha256": "aac490fc397efa734639ef0053de679592855bbbfbf80e1b8d93883bcd9c450e"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

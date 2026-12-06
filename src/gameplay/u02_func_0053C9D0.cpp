@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" char D_00872F58[];
 extern "C" void func_00552A30();
-extern "C" void func_0053C750();
+extern "C" void hkDebugDisplay_Construct();
 #pragma schedule on
 extern "C" asm void* func_0053C9D0(void) {
     addiu sp, sp, -0x20
@@ -16,7 +16,7 @@ extern "C" asm void* func_0053C9D0(void) {
     daddu s0, v0, zero
     beqz v0, @skip
     sh v1, 0x4(v0)
-    jal func_0053C750
+    jal hkDebugDisplay_Construct
     daddu a0, v0, zero
 @skip:
     daddu v0, s0, zero

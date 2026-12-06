@@ -1,7 +1,7 @@
 #include "common.h"
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" u8 D_00850400[];
-struct M { int a; ~M() { *(void**)this = D_00850400; func_00286430(this, 0); } };
+struct M { int a; ~M() { *(void**)this = D_00850400; CSDLIB_RCPtrAbs_Construct2(this, 0); } };
 struct Val { int k; M m; };
 struct ENode {
     ENode* left;
@@ -34,7 +34,7 @@ struct EIter {
 };
 extern "C" void func_0010B550(ENode* n, ENode* root);
 extern "C" void func_000D6BF0(void* p);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" u8 D_00850400[];
 extern "C" void func_002884B0(ETree* t, EIter it) {
     ENode* n = it.node;

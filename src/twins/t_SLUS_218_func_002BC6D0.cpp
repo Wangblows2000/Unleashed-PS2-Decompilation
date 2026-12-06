@@ -1,9 +1,9 @@
 #include "common.h"
 extern char D_007C5B68[];
 extern "C" void func_0021FF90();
-extern "C" void func_003171F0(void*, int);
+extern "C" void CVectorSq_Destruct(void*, int);
 struct O { char p; };
-struct R { char b[8]; ~R() { func_003171F0(this, -1); } };
+struct R { char b[8]; ~R() { CVectorSq_Destruct(this, -1); } };
 struct V3 { f32 x, y, z; };
 typedef R (O::*PM)();
 extern "C" int func_00119AD0(void*);

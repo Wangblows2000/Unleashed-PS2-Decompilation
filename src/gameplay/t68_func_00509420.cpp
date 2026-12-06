@@ -1,8 +1,8 @@
 #include "common.h"
-extern "C" void func_005098B0(void* t, void* x);
-extern "C" void func_00509950(void* t, s32 f);
+extern "C" void CSwapTexList_Construct(void* t, void* x);
+extern "C" void CSwapTexList_Destruct(void* t, s32 f);
 extern "C" void* func_00509850();
-struct T { char b[0x34]; T(void* x) { func_005098B0(this, x); } ~T() { func_00509950(this, -1); } };
+struct T { char b[0x34]; T(void* x) { CSwapTexList_Construct(this, x); } ~T() { CSwapTexList_Destruct(this, -1); } };
 struct Node { char pad[0x10]; s32 m10; char pad14[0x20 - 0x14]; u32 m20; };
 struct It { Node* p; It(Node* n) : p(n) {} It(const It& o) : p(o.p) {} };
 struct Obj { s32 m0; u32 m4; s32 m8; char padC[0x14 - 0xC]; s32 list; Node* head; };

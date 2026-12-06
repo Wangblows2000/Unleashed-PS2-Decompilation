@@ -2,7 +2,7 @@
   "function": "0x002E0DD0",
   "module": "SLUS_218.46",
   "size": 2156,
-  "symbol": "func_002E0DD0",
+  "symbol": "CPlayerSpeedPosturePluginOnWater_vfunc02",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -886,13 +886,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "807b66de8e324a2c02969d3f87822e834eb939cbc828b562a5139356e4013681",
     "source": "src/asm/asm_func_002E0DD0.cpp",
-    "source_sha256": "6b0ed1f5aaee0f118db8b38ddd4b9380da034d849512882d7aee5a5752dfb4ee",
+    "source_sha256": "ae0be55280690c258b13712fdfb761b9a6aa5b7c25d704664b86294c4580e3fe",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b98c593375779472a90040e7787c980469639f90b60ae6a3561a1a68d82a89a0",
+    "object_sha256": "e43cd5d60b09d86298413cd796169ac6cfa76fd050ab1475cc010afad095afc5",
     "compiled_function_sha256": "e1cb018d34d5caf5fc1fe131f3af49bfbc4e63d134412de6b8fa1f19fcec1692"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

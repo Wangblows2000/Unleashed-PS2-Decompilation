@@ -3,7 +3,7 @@ struct S8 { s32 x, y; };
 class CD_001F4700 { public: s32 a; S8 b; s32 pad; CD_001F4700(const CD_001F4700&); ~CD_001F4700(); };
 struct CO_001F5B10_001F4700 { u32 a, b, c; CO_001F5B10_001F4700(); ~CO_001F5B10_001F4700(); };
 extern "C" void* func_000D6BD0(unsigned int n);
-extern "C" void func_00286410(void* p);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void* p);
 extern "C" void func_002865A0(void* p, s32 n);
 struct O { s32 w0; s32 w4; u8 b8; };
 extern "C" s32 func_00119AD0(void* L);

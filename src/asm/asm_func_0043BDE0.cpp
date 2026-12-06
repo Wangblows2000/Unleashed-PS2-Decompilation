@@ -6,7 +6,7 @@ extern "C" void func_00119AD0(void);
 extern "C" void func_00119B70(void);
 extern "C" void func_0011A930(void);
 extern "C" void func_0011AB60(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_ConstructFromHandle(void);
 extern "C" void func_001F4DF0(void);
 extern "C" void func_001F5340(void);
@@ -117,12 +117,12 @@ L0043BEE0:
     sw v0, 0xB8(sp)
     addiu a0, sp, 0x90
     addiu a1, zero, -0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     nop
 L0043BF70:
     addiu a0, sp, 0xA0
     addiu a1, zero, -0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     nop
     lw a0, 0xD0(sp)
     jal func_00119B70

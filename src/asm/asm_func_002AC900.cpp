@@ -31,7 +31,7 @@ extern "C" void func_002ADF70(void);
 extern "C" void func_002AE0F0(void);
 extern "C" void func_002AE2A0(void);
 #pragma schedule off
-extern "C" asm void func_002AC900(void) {
+extern "C" asm void CPyramidCollision_vfunc01(void) {
     addiu sp, sp, -0x430
     sd ra, 0xA0(sp)
     sq fp, 0x90(sp)
@@ -1017,4 +1017,4 @@ L002AD768:
     addiu sp, sp, 0x430
 }
 #pragma schedule on
-
+/* CPyramidCollision_vfunc01 was func_002AC900 (address 0x002AC900); evidence: analysis/naming/names.csv */

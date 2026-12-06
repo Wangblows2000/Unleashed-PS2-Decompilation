@@ -1,18 +1,18 @@
 #include "common.h"
-// Constructor (TENTATIVE): base func_000DBD60, vptr D_00851800, counters/handles cleared, two 4-entry
+// Constructor (TENTATIVE): base NNObject_Construct, vptr D_00851800, counters/handles cleared, two 4-entry
 // handle arrays set to -1, vector member at +0xA0 (vptr D_0084A2C0 at +0xAC) initialised by
 // func_001F94C0 and func_000DB420(.., D_007C2DD0), colour at +0xB0 copied from D_007C2DC0.
 extern "C" u8 D_00851800[];
 extern "C" u8 D_0084A2C0[];
 extern "C" f32 D_007C2DC0[4];
 extern "C" u8 D_007C2DD0[];
-extern "C" void func_000DBD60(void* p);
+extern "C" void NNObject_Construct(void* p);
 extern "C" void func_001F94C0(void* p);
 extern "C" void func_000DB420(void* r, void* a, void* b);
 struct T85H_0025DEB0 { char pad0[0x4C]; s32 a[4]; char pad5C[8]; s32 b[4]; };
-extern "C" char* func_0025DEB0(char* self) {
+extern "C" char* NNhkMotionObject_Construct(char* self) {
     u32 tmp[4];
-    func_000DBD60(self);
+    NNObject_Construct(self);
     *(u8**)(self + 0) = D_00851800;
     *(s32*)(self + 0x1C) = 0;
     *(s32*)(self + 0x20) = 8;
@@ -51,3 +51,4 @@ extern "C" char* func_0025DEB0(char* self) {
     *(s32*)(self + 0x24) = 0;
     return self;
 }
+/* NNhkMotionObject_Construct was func_0025DEB0 (address 0x0025DEB0); evidence: analysis/naming/names.csv */

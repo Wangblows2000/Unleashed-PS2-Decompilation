@@ -8,7 +8,7 @@ extern "C" void func_00389480(Loc*);
 extern "C" P* func_001106F0(void*, int, Loc*);
 extern "C" void func_00389200(O*, Loc*, int, f32);
 extern "C" void func_00389520(void*, void*, void*, int, f32);
-extern "C" void func_003890C0(O* t, int key) {
+extern "C" void CLCubeMovable_vfunc01(O* t, int key) {
     if (D_00872D94) {
         Loc loc;
         func_00389480(&loc);
@@ -26,3 +26,4 @@ extern "C" void func_003890C0(O* t, int key) {
         }
     }
 }
+/* CLCubeMovable_vfunc01 was func_003890C0 (address 0x003890C0); evidence: analysis/naming/names.csv */

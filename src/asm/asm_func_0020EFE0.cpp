@@ -4,7 +4,7 @@ extern "C" void func_001ECFB0(void);
 extern "C" void func_001F1180(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9760(void);
-extern "C" void func_001FA840(void);
+extern "C" void CAabbAndCastUnit_Construct(void);
 extern "C" void func_002115A0(void);
 extern "C" void func_00211700(void);
 extern "C" void func_00213020(void);
@@ -13,7 +13,7 @@ extern "C" void func_005F4090(void);
 extern "C" void func_005F4430(void);
 extern "C" void func_0067AFC8(void);
 #pragma schedule off
-extern "C" asm void func_0020EFE0(void) {
+extern "C" asm void CCharacterProxy_Construct(void) {
     addiu sp, sp, -0x90
     sd ra, 0x60(sp)
     sq s5, 0x50(sp)
@@ -28,7 +28,7 @@ extern "C" asm void func_0020EFE0(void) {
     sq s0, 0x0(sp)
     daddu s1, t0, zero
     daddu s0, t1, zero
-    jal func_001FA840
+    jal CAabbAndCastUnit_Construct
     daddu a3, s0, zero
     lui v0, 0x85
     lui a1, 0x4120
@@ -223,4 +223,4 @@ L0020F2E8:
     addiu sp, sp, 0x90
 }
 #pragma schedule on
-
+/* CCharacterProxy_Construct was func_0020EFE0 (address 0x0020EFE0); evidence: analysis/naming/names.csv */

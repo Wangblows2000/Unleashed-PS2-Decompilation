@@ -10,7 +10,7 @@ struct S9C {
 extern "C" int func_00441000(void*, u32);
 extern "C" Fr* func_0039CD70(S9C*, int);
 extern "C" int func_00440F50(void*, int, f32, Ob4*);
-extern "C" void func_002904A0(void*);
+extern "C" void CNNExtractMotion_vfunc04(void*);
 extern "C" void func_0067EB10(int, int, int);
 extern "C" void func_0039C9E0(S9C* self, u32 idx, int a2, int a3, f32 f) {
     s32 ok = idx < self->x104;
@@ -48,7 +48,7 @@ extern "C" void func_0039C9E0(S9C* self, u32 idx, int a2, int a3, f32 f) {
         if (s != 1) self->x124 = 0;
         if (a3) self->x124 |= 2;
         if (a2) self->x124 |= 1;
-        func_002904A0(self->o20);
+        CNNExtractMotion_vfunc04(self->o20);
         self->x120 = idx;
         self->x128 = 0;
         func_0067EB10(self->xF4, self->xF0, self->p4->n * 48);

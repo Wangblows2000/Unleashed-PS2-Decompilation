@@ -1,6 +1,6 @@
 /* ASM FALLBACK: 6 C attempts; stack slot layout of the type temp not reproduced */
 #include "common.h"
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_CopyConstruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F4940(void);
@@ -97,7 +97,7 @@ L003FD020:
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x198
     addiu a0, sp, 0x198
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     jal func_001F5C00
     nop
@@ -110,7 +110,7 @@ L003FD020:
     jal SqObject_RawSetStringObject
     addiu a2, sp, 0x1B8
     addiu a0, sp, 0x1A8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     dsll32 a2, s5, 0
 L003FD0C0:
@@ -119,7 +119,7 @@ L003FD0C0:
     jal func_001F4BE0
     dsra32 a2, a2, 0
     addiu a0, sp, 0x1B8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lw a2, 0x184(sp)
     dsll32 v0, s5, 0
@@ -147,7 +147,7 @@ L003FD0C0:
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x1E8
     addiu a0, sp, 0x1E8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lui a2, 0x1F
     lui a3, 0x7C
@@ -159,7 +159,7 @@ L003FD0C0:
     jal CreateFunction_InObject
     addiu t0, t0, 0x7778
     addiu a0, sp, 0x1D8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lui a2, 0x1F
     lui a3, 0x7C
@@ -171,14 +171,14 @@ L003FD0C0:
     jal CreateFunction_InObject
     addiu t0, t0, 0x7768
     addiu a0, sp, 0x1C8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     daddu a0, s1, zero
     jal func_001F4940
     addiu a1, sp, 0x1F8
     addiu a0, sp, 0x1F8
 L003FD1BC:
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x60(sp)
     lq s5, 0x50(sp)

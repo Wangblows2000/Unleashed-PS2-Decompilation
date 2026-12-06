@@ -15,7 +15,7 @@ public:
     s32 n34; H* a38; s32 n3C; H* a40; s32 n44; H* a48; s32 n4C; E4* a50; s32 n54;
 };
 extern "C" void __dla__FPv_thunk(T*, s32);
-extern "C" void func_00139890(T* self) {
+extern "C" void SQFunctionProto_vfunc01(T* self) {
     s32 i;
     for (i = 0; i < self->n34; i++) self->a38[i].~H();
     for (i = 0; i < self->n3C; i++) self->a40[i].~H();
@@ -32,3 +32,4 @@ extern "C" void func_00139890(T* self) {
     self->~T();
     __dla__FPv_thunk(self, sz);
 }
+/* SQFunctionProto_vfunc01 was func_00139890 (address 0x00139890); evidence: analysis/naming/names.csv */

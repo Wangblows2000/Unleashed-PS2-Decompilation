@@ -103,13 +103,15 @@ def applied_names() -> dict[str, str]:
     """func_<ADDR> -> evidence-backed name, from config/symbols.txt entries written by tools/naming/apply.py.
     The matcher verifies those names at their addresses through the same file, so renaming does not weaken R6."""
     global _NAMES
-    if _NAMES is None:
-        _NAMES = {}
+    names = _NAMES
+    if names is None:
+        names = {}
         for line in (REPO / "config" / "symbols.txt").read_text().splitlines():
             m = re.match(r"\s*([A-Za-z_]\w*)\s*=\s*0x([0-9A-Fa-f]{8});.*tools/naming", line)
             if m:
-                _NAMES[f"func_{m.group(2).upper()}"] = m.group(1)
-    return _NAMES
+                names[f"func_{m.group(2).upper()}"] = m.group(1)
+        _NAMES = names              # assign only when complete (thread-safe for readers)
+    return names
 
 
 def apply_names(s: str) -> str:

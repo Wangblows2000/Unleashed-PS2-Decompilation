@@ -70,6 +70,7 @@ struct C_0084A2C0 { f32 x, y, z; virtual ~C_0084A2C0() {} };
 struct W21M { u8 pad[0x10]; C_0084A2C0 v; };
 struct W21P { u32 w0; UnkSharedPtr sp; u8 padA[0x10 - 0xC]; W21M m; u8 padB[0x70 - 0x30]; C_0084A2C0 v70; };
 struct W21S { u8 pad[0x18]; W21P* unk18; };
-extern "C" void func_002368D0(W21S* self) {
+extern "C" void boost_detail_sp_counted_impl_p_SplinePath_Instance_vfunc01(W21S* self) {
     delete self->unk18;
 }
+/* boost_detail_sp_counted_impl_p_SplinePath_Instance_vfunc01 was func_002368D0 (address 0x002368D0); evidence: analysis/naming/names.csv */

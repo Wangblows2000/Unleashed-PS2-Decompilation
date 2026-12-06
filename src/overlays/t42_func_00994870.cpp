@@ -12,7 +12,7 @@ struct S {
 };
 extern "C" void func_00991A50(void*, s32);
 extern "C" char* func_00552A30(void*, int, int);
-extern "C" char* func_0059DE20(char*, f32);
+extern "C" char* hkpSphereShape_Construct(char*, f32);
 extern "C" s32 func_0023AD70(S*, CO_00990B00_00991A50*, char*, s32, void*);
 extern "C" void func_0023B070(S*, s32, s32);
 extern "C" void func_0023B100(S*, s32, s32, s32);
@@ -65,7 +65,7 @@ extern "C" void func_00994870(S* s, const C_0086CAC8* p) {
     func_0023B100(s, 0, s->u638, 0);
     char* q = func_00552A30(D_00872F58, 0x20, 0x26);
     *(s16*)(q + 4) = 0x20;
-    if (q) q = func_0059DE20(q, 2.1f);
+    if (q) q = hkpSphereShape_Construct(q, 2.1f);
     s->u5D4 = q;
     hlp(s);
     s->u654 = 1;

@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void* func_000D6BD0(u32);
-extern "C" void func_001F46C0(void*);
+extern "C" void SquirrelObject_Construct(void*);
 extern "C" void func_001F5800();
 extern "C" void func_001F5750(s32);
 extern "C" u8 D_00873318;
@@ -9,7 +9,7 @@ extern "C" s32 D_00873320;
 extern "C" void** func_0030A4A0(void** self) {
     void* p;
     if ((p = func_000D6BD0(0x20)) != 0) {
-        func_001F46C0(p);
+        SquirrelObject_Construct(p);
     }
     *self = p;
     func_001F5800();

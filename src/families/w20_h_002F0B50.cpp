@@ -4,14 +4,14 @@
 /* SLUS_218.46 0x002F0B50 (96 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_002F0B50
+// SYMBOL: boost_detail_sp_counted_impl_p_CNutsFireChargePosition_vfunc01
 #include "common.h"
 extern "C" void* func_005396D0(void*, void*, void*, void*);
 extern "C" void* func_002A34F0(void*, void*);
 extern "C" void* func_000D6BF0(void*);
 extern u8 D_000DB3D0[];
 extern u8 D_00869520[];
-extern "C" void func_002F0B50(void* p0) {
+extern "C" void boost_detail_sp_counted_impl_p_CNutsFireChargePosition_vfunc01(void* p0) {
     void* t1 = *(void**)((u8*)p0 + 24);
     if (t1) {
         *(u32*)((u8*)t1 + 8) = (u32)(void*)D_00869520;

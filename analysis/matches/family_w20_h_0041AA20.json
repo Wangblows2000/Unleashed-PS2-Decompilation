@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_h_0041AA20.cpp",
  "template_sha256": "25f06f8ef1100e63e0851227657f3c61e0d4911cd7b10b3395969289fdd9c92f",
  "generated_source": "src/families/w20_h_0041AA20.cpp",
- "generated_source_sha256": "1849949214fe2627e62a3a9c3d0f01a53ffd52ab74b75e7149be6bc3162b2c74",
+ "generated_source_sha256": "12d7595d3621663e2087a8d9fa55b9ab494ec2563e789e9d752acb3d508d05a7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x0041AA20",
    "size": 100,
-   "symbol": "func_0041AA20",
+   "symbol": "GimTriggerPlaneDead_Construct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,9 +24,9 @@
    "symbols": {
     "D_00858510": "0x00858510",
     "D_00858540": "0x00858540",
+    "GimTriggerPlane_Construct": "0x0041B470",
     "func_000E5580": "0x000E5580",
-    "func_0041B450": "0x0041B450",
-    "func_0041B470": "0x0041B470"
+    "func_0041B450": "0x0041B450"
    },
    "original_bytes_sha256": "3e2fbe6cf88e05d3503020b6eb94d545764ed44300a593018fa14f46f63587ad",
    "compiled_function_sha256": "16ca07e0a18d0760bd30e17af5de9d46a56b81a31f4530df3cdfd299a4549ba1",
@@ -34,5 +34,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

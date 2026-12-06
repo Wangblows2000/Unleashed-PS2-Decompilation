@@ -26,7 +26,7 @@ void func_000E16E0(void* p, s32 f);
 void func_000D2F60(void* p);
 void func_000D2F90(void* p, s32 f);
 void TMainTask_Construct(void* p);
-void func_000E4CE0(void* p, s32 f);
+void TMainTask_Destruct(void* p, s32 f);
 void func_000D8FB0(void);
 void func_000E1BB0(void* p, s32 a);
 void func_000D61D0(s32 a);
@@ -62,14 +62,14 @@ static inline void* Get3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_0087C5B8);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_0087C5B8);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
     return D_00872CD8;
 }
-extern "C" void func_000E6A30(void* p) {
+extern "C" void MTestHavok_vfunc00(void* p) {
     func_000D8FB0();
     func_000E1BB0(Get1(), 0);
     func_000D61D0(1);
@@ -79,3 +79,4 @@ extern "C" void func_000E6A30(void* p) {
     func_000E5300(Get3());
     func_000E52E0(Get3());
 }
+/* MTestHavok_vfunc00 was func_000E6A30 (address 0x000E6A30); evidence: analysis/naming/names.csv */

@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" s32* func_0013EAD0(unsigned int n);
-extern "C" void func_00118E30(void* o);
+extern "C" void SQCollectable_Construct(void* o);
 extern "C" void func_00118E10(void* o);
 extern "C" void func_00118DF0(void* o);
 extern "C" void func_00118DB0(void* t, s32 a);
@@ -11,7 +11,7 @@ extern "C" u8 D_0084B150[];
 extern "C" s32* func_00118CF0(s32* t, s32 a) {
     s32* o = func_0013EAD0(0x34);
     if (o) {
-        func_00118E30(o);
+        SQCollectable_Construct(o);
         *(void**)o = D_0084B150;
         func_00118E10(o + 6);
         func_00118E10(o + 8);

@@ -14,8 +14,8 @@ extern "C" void func_0011A930(void*, int, K*);
 extern "C" void SquirrelObject_ConstructFromHandle(void*, K);
 extern "C" void func_00119B70(void*);
 extern "C" void SquirrelObject_CopyConstruct(void*, void*);
-extern "C" void func_001F4700(void*, int);
-extern "C" int func_001F46C0(void*);
+extern "C" void SquirrelObject_Destruct(void*, int);
+extern "C" int SquirrelObject_Construct(void*);
 extern "C" int func_003160A0(void* ret, void* L, void* name, F4** src) {
     int s0 = func_00119AD0(L);
     func_00118F20(L);
@@ -50,8 +50,8 @@ extern "C" int func_003160A0(void* ret, void* L, void* name, F4** src) {
         SquirrelObject_ConstructFromHandle(o, k);
         func_00119B70(L);
         SquirrelObject_CopyConstruct(ret, o);
-        func_001F4700(o, -1);
+        SquirrelObject_Destruct(o, -1);
         return 0;
     }
-    return func_001F46C0(ret);
+    return SquirrelObject_Construct(ret);
 }

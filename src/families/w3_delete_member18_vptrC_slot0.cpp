@@ -6,7 +6,7 @@
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00112650
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgDead_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -19,7 +19,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00112650(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgDead_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -29,7 +29,7 @@ extern "C" void func_00112650(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001949D0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetPathDistance_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -42,7 +42,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001949D0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetPathDistance_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -52,7 +52,7 @@ extern "C" void func_001949D0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00194A10
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateInfo_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -65,7 +65,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00194A10(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateInfo_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -75,7 +75,7 @@ extern "C" void func_00194A10(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00194A50
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgExternalTakeExit_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -88,7 +88,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00194A50(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgExternalTakeExit_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -98,7 +98,7 @@ extern "C" void func_00194A50(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00194A90
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGet2DPath_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -111,7 +111,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00194A90(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGet2DPath_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -121,7 +121,7 @@ extern "C" void func_00194A90(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0019F650
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -134,7 +134,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0019F650(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgShakeCamera_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -144,7 +144,7 @@ extern "C" void func_0019F650(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0019F690
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgEndBoost_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -157,7 +157,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0019F690(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgEndBoost_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -167,7 +167,7 @@ extern "C" void func_0019F690(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0019F6D0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgBeginBoost_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -180,7 +180,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0019F6D0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgBeginBoost_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -190,7 +190,7 @@ extern "C" void func_0019F6D0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001B3A60
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgCameraEndQuickStep_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -203,7 +203,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001B3A60(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgCameraEndQuickStep_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -213,7 +213,7 @@ extern "C" void func_001B3A60(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001B3AA0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgCameraBeginQuickStep_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -226,7 +226,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001B3AA0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgCameraBeginQuickStep_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -236,7 +236,7 @@ extern "C" void func_001B3AA0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001B8480
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -249,7 +249,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001B8480(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -259,7 +259,7 @@ extern "C" void func_001B8480(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001B84C0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgResultJumpSelector_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -272,7 +272,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001B84C0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgResultJumpSelector_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -282,7 +282,7 @@ extern "C" void func_001B84C0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001BBD80
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgDecideHomingAttackTarget_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -295,7 +295,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001BBD80(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgDecideHomingAttackTarget_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -305,7 +305,7 @@ extern "C" void func_001BBD80(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001CFAB0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -318,7 +318,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001CFAB0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -328,7 +328,7 @@ extern "C" void func_001CFAB0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001CFAF0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOff_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -341,7 +341,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001CFAF0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOff_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -351,7 +351,7 @@ extern "C" void func_001CFAF0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001CFB30
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetVariable_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -364,7 +364,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001CFB30(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetVariable_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -374,7 +374,7 @@ extern "C" void func_001CFB30(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001CFB70
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -387,7 +387,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001CFB70(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -397,7 +397,7 @@ extern "C" void func_001CFB70(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001CFBB0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSwitchOn_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -410,7 +410,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001CFBB0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSwitchOn_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -420,7 +420,7 @@ extern "C" void func_001CFBB0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001EBA00
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPosition_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -433,7 +433,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001EBA00(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPosition_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -443,7 +443,7 @@ extern "C" void func_001EBA00(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001EBA40
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -456,7 +456,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001EBA40(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -466,7 +466,7 @@ extern "C" void func_001EBA40(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001EBA80
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPriority_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -479,7 +479,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001EBA80(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPriority_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -489,7 +489,7 @@ extern "C" void func_001EBA80(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001EBAC0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -502,7 +502,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001EBAC0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetPosition_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -512,7 +512,7 @@ extern "C" void func_001EBAC0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001EBB00
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPriority_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -525,7 +525,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001EBB00(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPriority_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -535,7 +535,7 @@ extern "C" void func_001EBB00(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001EBB40
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgChangeAdsorbRing_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -548,7 +548,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001EBB40(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgChangeAdsorbRing_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -558,7 +558,7 @@ extern "C" void func_001EBB40(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001EBB80
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathIsWallWalk_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -571,7 +571,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001EBB80(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathIsWallWalk_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -581,7 +581,7 @@ extern "C" void func_001EBB80(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001EBBC0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathController_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -594,7 +594,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001EBBC0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathController_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -604,7 +604,7 @@ extern "C" void func_001EBBC0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001EBC00
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetPathContainerAndIndex_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -617,7 +617,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001EBC00(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetPathContainerAndIndex_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -627,7 +627,7 @@ extern "C" void func_001EBC00(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001F0B80
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgHitRigidBody_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -640,7 +640,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001F0B80(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgHitRigidBody_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -650,7 +650,7 @@ extern "C" void func_001F0B80(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001F0BC0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBody_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -663,7 +663,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001F0BC0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBody_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -673,7 +673,7 @@ extern "C" void func_001F0BC0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001FD020
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -686,7 +686,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001FD020(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -696,7 +696,7 @@ extern "C" void func_001FD020(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_001FD060
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -709,7 +709,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_001FD060(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgHitEventCollision_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -719,7 +719,7 @@ extern "C" void func_001FD060(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00209CA0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgStartCrashWall_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -732,7 +732,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00209CA0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgStartCrashWall_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -742,7 +742,7 @@ extern "C" void func_00209CA0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00214240
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgIsBrokenForecast_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -755,7 +755,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00214240(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgIsBrokenForecast_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -765,7 +765,7 @@ extern "C" void func_00214240(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00230A10
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgHitForwardPath_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -778,7 +778,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00230A10(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgHitForwardPath_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -788,7 +788,7 @@ extern "C" void func_00230A10(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00230A50
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetWallWalkVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -801,7 +801,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00230A50(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetWallWalkVelocity_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -811,7 +811,7 @@ extern "C" void func_00230A50(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00230A90
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetOldVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -824,7 +824,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00230A90(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetOldVelocity_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -834,7 +834,7 @@ extern "C" void func_00230A90(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00230AD0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetOldPosition_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -847,7 +847,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00230AD0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetOldPosition_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -857,7 +857,7 @@ extern "C" void func_00230AD0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00230B10
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -870,7 +870,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00230B10(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetVelocity_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -880,7 +880,7 @@ extern "C" void func_00230B10(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00231ED0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgHit2DPath_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -893,7 +893,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00231ED0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgHit2DPath_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -926,7 +926,7 @@ extern "C" void func_00232CB0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00257180
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgPlayCSD_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -939,7 +939,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00257180(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgPlayCSD_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -949,7 +949,7 @@ extern "C" void func_00257180(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002571C0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetDamageSuccessInfo_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -962,7 +962,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002571C0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetDamageSuccessInfo_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -972,7 +972,7 @@ extern "C" void func_002571C0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00257200
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetAttackerPosition_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -985,7 +985,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00257200(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetAttackerPosition_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -995,7 +995,7 @@ extern "C" void func_00257200(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00257240
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1008,7 +1008,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00257240(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1018,7 +1018,7 @@ extern "C" void func_00257240(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00257280
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgExitEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1031,7 +1031,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00257280(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgExitEvilAction_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1041,7 +1041,7 @@ extern "C" void func_00257280(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002572C0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgIsFloating_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1054,7 +1054,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002572C0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgIsFloating_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1064,7 +1064,7 @@ extern "C" void func_002572C0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002759E0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgCatchBarStatus_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1077,7 +1077,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002759E0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgCatchBarStatus_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1087,7 +1087,7 @@ extern "C" void func_002759E0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00275A20
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetActionInfoEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1100,7 +1100,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00275A20(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetActionInfoEvilAction_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1110,7 +1110,7 @@ extern "C" void func_00275A20(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00275A60
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgCanCatching_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1123,7 +1123,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00275A60(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgCanCatching_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1133,7 +1133,7 @@ extern "C" void func_00275A60(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00275AA0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgForReadyEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1146,7 +1146,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00275AA0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgForReadyEvilAction_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1156,7 +1156,7 @@ extern "C" void func_00275AA0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002795D0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1169,7 +1169,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002795D0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1179,7 +1179,7 @@ extern "C" void func_002795D0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0029AA40
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1192,7 +1192,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0029AA40(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1202,7 +1202,7 @@ extern "C" void func_0029AA40(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0029AA80
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetGroundInfo_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1215,7 +1215,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0029AA80(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetGroundInfo_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1225,7 +1225,7 @@ extern "C" void func_0029AA80(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0029AAC0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetRestartInfo_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1238,7 +1238,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0029AAC0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetRestartInfo_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1248,7 +1248,7 @@ extern "C" void func_0029AAC0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0029AB00
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgIsDead_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1261,7 +1261,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0029AB00(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgIsDead_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1271,7 +1271,7 @@ extern "C" void func_0029AB00(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0029AB40
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1284,7 +1284,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0029AB40(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1294,7 +1294,7 @@ extern "C" void func_0029AB40(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0029AB80
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgChange2DMode_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1307,7 +1307,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0029AB80(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgChange2DMode_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1317,7 +1317,7 @@ extern "C" void func_0029AB80(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0029ABC0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgChange3DMode_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1330,7 +1330,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0029ABC0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgChange3DMode_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1340,7 +1340,7 @@ extern "C" void func_0029ABC0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0029D2D0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgFinishCrashWall_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1353,7 +1353,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0029D2D0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgFinishCrashWall_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1363,7 +1363,7 @@ extern "C" void func_0029D2D0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002AE5C0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetPathController_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1376,7 +1376,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002AE5C0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetPathController_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1386,7 +1386,7 @@ extern "C" void func_002AE5C0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002AE600
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetPathPosFrom1DPos_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1399,7 +1399,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002AE600(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetPathPosFrom1DPos_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1409,7 +1409,7 @@ extern "C" void func_002AE600(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002AE640
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetMaxPathLength_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1422,7 +1422,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002AE640(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetMaxPathLength_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1432,7 +1432,7 @@ extern "C" void func_002AE640(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002B29E0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGet2DPathNT_Position_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1445,7 +1445,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002B29E0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGet2DPathNT_Position_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1455,7 +1455,7 @@ extern "C" void func_002B29E0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002B2A20
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGet2DPathPNT_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1468,7 +1468,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002B2A20(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGet2DPathPNT_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1478,7 +1478,7 @@ extern "C" void func_002B2A20(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002B74E0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetFrontDirection_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1491,7 +1491,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002B74E0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetFrontDirection_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1501,7 +1501,7 @@ extern "C" void func_002B74E0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002B7520
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetCameraTargetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1514,7 +1514,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002B7520(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetCameraTargetPosition_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1524,7 +1524,7 @@ extern "C" void func_002B7520(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002BE820
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetCatchedRigidBody_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1537,7 +1537,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002BE820(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetCatchedRigidBody_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1547,7 +1547,7 @@ extern "C" void func_002BE820(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002D9680
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathRunningInfo_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1560,7 +1560,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002D9680(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathRunningInfo_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1570,7 +1570,7 @@ extern "C" void func_002D9680(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002DE310
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgExitedExternalControl_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1583,7 +1583,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002DE310(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgExitedExternalControl_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1593,7 +1593,7 @@ extern "C" void func_002DE310(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002DF6E0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgPushCameraController_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1606,7 +1606,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002DF6E0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgPushCameraController_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1616,7 +1616,7 @@ extern "C" void func_002DF6E0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_002FB5F0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgCanAttack_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1629,7 +1629,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_002FB5F0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgCanAttack_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1639,7 +1639,7 @@ extern "C" void func_002FB5F0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0031FA70
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetYouAreReleased_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1652,7 +1652,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0031FA70(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetYouAreReleased_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1662,7 +1662,7 @@ extern "C" void func_0031FA70(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0031FAB0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetCatchingInfo_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1675,7 +1675,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0031FAB0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetCatchingInfo_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1685,7 +1685,7 @@ extern "C" void func_0031FAB0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0031FAF0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetYouEscaped_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1698,7 +1698,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0031FAF0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetYouEscaped_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1708,7 +1708,7 @@ extern "C" void func_0031FAF0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0031FB30
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatched_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1721,7 +1721,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0031FB30(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatched_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1731,7 +1731,7 @@ extern "C" void func_0031FB30(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003240C0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetEventChangeCameraInfo_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1744,7 +1744,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003240C0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetEventChangeCameraInfo_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1754,7 +1754,7 @@ extern "C" void func_003240C0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00329FD0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetUpDirection_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1767,7 +1767,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00329FD0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetUpDirection_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1777,7 +1777,7 @@ extern "C" void func_00329FD0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0032D960
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOn_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1790,7 +1790,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0032D960(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOn_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1800,7 +1800,7 @@ extern "C" void func_0032D960(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0032D9A0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOff_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1813,7 +1813,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0032D9A0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOff_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1823,7 +1823,7 @@ extern "C" void func_0032D9A0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0032F910
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgApplyImpulse_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1836,7 +1836,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0032F910(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgApplyImpulse_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1846,7 +1846,7 @@ extern "C" void func_0032F910(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0032F950
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgActionChain_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1859,7 +1859,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0032F950(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgActionChain_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1869,7 +1869,7 @@ extern "C" void func_0032F950(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0032F990
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetSonicGearMinVelicity_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1882,7 +1882,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0032F990(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetSonicGearMinVelicity_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1892,7 +1892,7 @@ extern "C" void func_0032F990(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0032F9D0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1905,7 +1905,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0032F9D0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1915,7 +1915,7 @@ extern "C" void func_0032F9D0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0033C7D0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishAction_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1928,7 +1928,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0033C7D0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishAction_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1938,7 +1938,7 @@ extern "C" void func_0033C7D0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0033C810
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishReactionEnd_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1951,7 +1951,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0033C810(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishReactionEnd_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1961,7 +1961,7 @@ extern "C" void func_0033C810(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0033C850
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgTellCSD_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1974,7 +1974,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0033C850(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgTellCSD_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -1984,7 +1984,7 @@ extern "C" void func_0033C850(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0034EE80
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetExternalTakeOnInfo_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -1997,7 +1997,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0034EE80(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetExternalTakeOnInfo_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2007,7 +2007,7 @@ extern "C" void func_0034EE80(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003642F0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgYouGoOutFromSwitchID_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2020,7 +2020,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003642F0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgYouGoOutFromSwitchID_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2030,7 +2030,7 @@ extern "C" void func_003642F0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00364330
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgYouGoIntoSwitchID_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2043,7 +2043,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00364330(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgYouGoIntoSwitchID_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2053,7 +2053,7 @@ extern "C" void func_00364330(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00390D70
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgPlayPlayer_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2066,7 +2066,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00390D70(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgPlayPlayer_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2076,7 +2076,7 @@ extern "C" void func_00390D70(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00390DB0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotion_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2089,7 +2089,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00390DB0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotion_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2099,7 +2099,7 @@ extern "C" void func_00390DB0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00390DF0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetPlayerAutoWalk_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2112,7 +2112,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00390DF0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetPlayerAutoWalk_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2122,7 +2122,7 @@ extern "C" void func_00390DF0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00390E30
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgDisplayInvisible_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2135,7 +2135,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00390E30(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgDisplayInvisible_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2145,7 +2145,7 @@ extern "C" void func_00390E30(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00390E70
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgPlayActorRelease_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2158,7 +2158,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00390E70(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgPlayActorRelease_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2168,7 +2168,7 @@ extern "C" void func_00390E70(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00390EB0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgIsAbsoluteStop_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2181,7 +2181,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00390EB0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgIsAbsoluteStop_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2191,7 +2191,7 @@ extern "C" void func_00390EB0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00390EF0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotionCheck_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2204,7 +2204,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00390EF0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotionCheck_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2214,7 +2214,7 @@ extern "C" void func_00390EF0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00390F30
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetMoveIdle_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2227,7 +2227,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00390F30(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetMoveIdle_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2237,7 +2237,7 @@ extern "C" void func_00390F30(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00392D30
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetRestartInfo_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2250,7 +2250,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00392D30(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetRestartInfo_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2260,7 +2260,7 @@ extern "C" void func_00392D30(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003961A0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOn_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2273,7 +2273,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003961A0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOn_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2283,7 +2283,7 @@ extern "C" void func_003961A0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00398D30
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetExternalTakeOnVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2296,7 +2296,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00398D30(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetExternalTakeOnVelocity_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2306,7 +2306,7 @@ extern "C" void func_00398D30(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003B7D20
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetActionLinkInfo_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2319,7 +2319,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003B7D20(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetActionLinkInfo_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2329,7 +2329,7 @@ extern "C" void func_003B7D20(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003BB2C0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetBattleStatus_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2342,7 +2342,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003BB2C0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetBattleStatus_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2352,7 +2352,7 @@ extern "C" void func_003BB2C0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003BB300
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetBattleChain_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2365,7 +2365,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003BB300(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetBattleChain_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2375,7 +2375,7 @@ extern "C" void func_003BB300(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003C2920
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgEndEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2388,7 +2388,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003C2920(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgEndEvilAction_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2398,7 +2398,7 @@ extern "C" void func_003C2920(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003C2960
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetRatioEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2411,7 +2411,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003C2960(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetRatioEvilAction_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2421,7 +2421,7 @@ extern "C" void func_003C2960(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003C29A0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgStartEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2434,7 +2434,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003C29A0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgStartEvilAction_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2444,7 +2444,7 @@ extern "C" void func_003C29A0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003C68F0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2457,7 +2457,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003C68F0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2467,7 +2467,7 @@ extern "C" void func_003C68F0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003C6930
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetCenterPosition_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2480,7 +2480,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003C6930(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetCenterPosition_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2490,7 +2490,7 @@ extern "C" void func_003C6930(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003CE490
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgChaosEnergyLevel_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2503,7 +2503,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003CE490(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgChaosEnergyLevel_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2513,7 +2513,7 @@ extern "C" void func_003CE490(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003CE4D0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgIsBoost_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2526,7 +2526,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003CE4D0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgIsBoost_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2536,7 +2536,7 @@ extern "C" void func_003CE4D0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003CE510
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgIsDrift_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2549,7 +2549,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003CE510(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgIsDrift_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2559,7 +2559,7 @@ extern "C" void func_003CE510(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003CE550
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgIsBoostSpin_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2572,7 +2572,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003CE550(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgIsBoostSpin_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2582,7 +2582,7 @@ extern "C" void func_003CE550(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003CE590
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetHomingTargetID_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2595,7 +2595,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003CE590(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetHomingTargetID_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2605,7 +2605,7 @@ extern "C" void func_003CE590(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003CE5D0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetPlayerGimmickUsageCondition_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2618,7 +2618,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003CE5D0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetPlayerGimmickUsageCondition_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2628,7 +2628,7 @@ extern "C" void func_003CE5D0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003CE610
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetMaxSpeed_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2641,7 +2641,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003CE610(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetMaxSpeed_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2651,7 +2651,7 @@ extern "C" void func_003CE610(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003CE650
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2664,7 +2664,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003CE650(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocity_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2674,7 +2674,7 @@ extern "C" void func_003CE650(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003D0B00
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2687,7 +2687,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003D0B00(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetPosition_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2697,7 +2697,7 @@ extern "C" void func_003D0B00(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003D0B40
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgIsGround_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2710,7 +2710,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003D0B40(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgIsGround_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2720,7 +2720,7 @@ extern "C" void func_003D0B40(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003D22E0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgChangeCamera_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2733,7 +2733,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003D22E0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgChangeCamera_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2743,7 +2743,7 @@ extern "C" void func_003D22E0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_003F1280
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgTakeObject_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2756,7 +2756,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_003F1280(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgTakeObject_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2766,7 +2766,7 @@ extern "C" void func_003F1280(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00401110
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgHitJumpSelector_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2779,7 +2779,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00401110(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgHitJumpSelector_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2789,7 +2789,7 @@ extern "C" void func_00401110(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00401150
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgFireJumpSelector_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2802,7 +2802,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00401150(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgFireJumpSelector_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2812,7 +2812,7 @@ extern "C" void func_00401150(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00402F60
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgHitReactionPlate_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2825,7 +2825,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00402F60(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgHitReactionPlate_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2835,7 +2835,7 @@ extern "C" void func_00402F60(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00402FA0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2848,7 +2848,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00402FA0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2858,7 +2858,7 @@ extern "C" void func_00402FA0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0041A870
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgStartPathKeepRun_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2871,7 +2871,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0041A870(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgStartPathKeepRun_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2881,7 +2881,7 @@ extern "C" void func_0041A870(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0041A8B0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOff_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2894,7 +2894,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0041A8B0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOff_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2904,7 +2904,7 @@ extern "C" void func_0041A8B0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0041A8F0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOn_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2917,7 +2917,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0041A8F0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOn_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2927,7 +2927,7 @@ extern "C" void func_0041A8F0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_0041A930
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgFinishPathKeepRun_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2940,7 +2940,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_0041A930(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgFinishPathKeepRun_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2950,7 +2950,7 @@ extern "C" void func_0041A930(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_004286D0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgRideOnUpdate_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2963,7 +2963,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_004286D0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgRideOnUpdate_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2973,7 +2973,7 @@ extern "C" void func_004286D0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00428710
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetPositionOnDodaiForEvil_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -2986,7 +2986,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00428710(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetPositionOnDodaiForEvil_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -2996,7 +2996,7 @@ extern "C" void func_00428710(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00428750
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetPositionPeculiarForSonic_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -3009,7 +3009,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00428750(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetPositionPeculiarForSonic_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -3019,7 +3019,7 @@ extern "C" void func_00428750(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00428790
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetRotation_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -3032,7 +3032,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00428790(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetRotation_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -3042,7 +3042,7 @@ extern "C" void func_00428790(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_004287D0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgGetRotation_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -3055,7 +3055,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_004287D0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgGetRotation_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -3065,7 +3065,7 @@ extern "C" void func_004287D0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00432650
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgHitTrickJump_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -3078,7 +3078,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00432650(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgHitTrickJump_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -3088,7 +3088,7 @@ extern "C" void func_00432650(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00484EE0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgExternalTakeAddVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -3101,7 +3101,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00484EE0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgExternalTakeAddVelocity_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -3111,7 +3111,7 @@ extern "C" void func_00484EE0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00484F20
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgExternalTakeGetVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -3124,7 +3124,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00484F20(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgExternalTakeGetVelocity_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -3134,7 +3134,7 @@ extern "C" void func_00484F20(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_004A07F0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgHomingAttackTargetInfo_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -3147,7 +3147,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_004A07F0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgHomingAttackTargetInfo_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -3157,7 +3157,7 @@ extern "C" void func_004A07F0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_004D2E40
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatchObjectDeleted_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -3170,7 +3170,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_004D2E40(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatchObjectDeleted_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -3180,7 +3180,7 @@ extern "C" void func_004D2E40(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_004F5FD0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetRestartPoint_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -3193,7 +3193,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_004F5FD0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetRestartPoint_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -3203,7 +3203,7 @@ extern "C" void func_004F5FD0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_006933B0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgPlayQuickStepQTE_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -3216,7 +3216,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_006933B0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgPlayQuickStepQTE_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -3226,7 +3226,7 @@ extern "C" void func_006933B0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_006933F0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSetPosSlidingQTE_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -3239,7 +3239,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_006933F0(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSetPosSlidingQTE_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -3249,7 +3249,7 @@ extern "C" void func_006933F0(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00693430
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgPlaySlidingQTE_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -3262,7 +3262,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00693430(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgPlaySlidingQTE_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif
@@ -3272,7 +3272,7 @@ extern "C" void func_00693430(UnkHolder18VptrC* self) {
 // Family template: deletes a polymorphic object held at this+0x18. The pointee's vptr is at +0xC (after 0xC
 // bytes of data) and its virtual destructor is the first virtual (vtable +8), called with flags 1 (deleting).
 // No relocations: all instances are byte-identical. Enclosing class and real names unknown.
-// SYMBOL: func_00694E50
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgSonicReactionAttackPosition_vfunc01
 #include "common.h"
 #ifndef DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
 #define DEF_W3_DELETE_MEMBER18_VPTRC_SLOT0
@@ -3285,7 +3285,7 @@ struct UnkHolder18VptrC {
     UnkPolyVptrC* unk18;
 };
 #endif
-extern "C" void func_00694E50(UnkHolder18VptrC* self) {
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgSonicReactionAttackPosition_vfunc01(UnkHolder18VptrC* self) {
     delete self->unk18;
 }
 #endif

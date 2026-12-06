@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" {
 void TMainTask_Construct(void* p);
-void func_000E4CE0();
+void TMainTask_Destruct();
 void func_00539F80(void* p, void* a, void* b);
 void* func_000E5540(void* p, int n);
-void func_00109CD0(void* p);
-void func_00109D60();
+void CMessageManager_Construct(void* p);
+void CMessageManager_Destruct();
 void func_00109F00(void* p, int n, void* q);
 void* func_001F7DA0(int n);
 char* func_000FDA10(void* p, int n);
@@ -23,7 +23,7 @@ static inline void* get1() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_008981C0);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_008981C0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -33,8 +33,8 @@ static inline void* get1() {
 static inline void* get2() {
     if (!D_00872D88) {
         if (!D_00872D50) {
-            func_00109CD0(D_0087C7C0);
-            func_00539F80(D_0087C7C0, (void*)func_00109D60, D_008981D0);
+            CMessageManager_Construct(D_0087C7C0);
+            func_00539F80(D_0087C7C0, (void*)CMessageManager_Destruct, D_008981D0);
             D_00872D50 = 1;
         }
         D_00872D88 = D_0087C7C0;
@@ -90,3 +90,4 @@ C_0085AC20::C_0085AC20(s32 a) : CC_0023ABD0(func_000E5540(get1(), 7)), f1A8(0), 
         func_0023AF90(this, f260, 0);
     }
 }
+/* CSonicBossShot_Construct was func_0048F5A0 (address 0x0048F5A0); evidence: analysis/naming/names.csv */

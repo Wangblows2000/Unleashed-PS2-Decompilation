@@ -6,7 +6,7 @@ extern "C" void func_000FD0C0(void* p, int f);
 extern "C" void TObject_Destruct(void* p, int f);
 extern "C" void func_000D6BF0(void* p);
 class UnkVirt_0068F210 { public: char pad[0x1C]; virtual ~UnkVirt_0068F210(); };
-extern "C" void* func_0068F210(char* t, short fl) {
+extern "C" void* IChangeScreen_Destruct2(char* t, short fl) {
     if (t) {
       *(void**)(t + 0x1C) = D_00861C70;
       if (t) {
@@ -29,3 +29,4 @@ extern "C" void* func_0068F210(char* t, short fl) {
     }
     return t;
 }
+/* IChangeScreen_Destruct2 was func_0068F210 (address 0x0068F210); evidence: analysis/naming/names.csv */

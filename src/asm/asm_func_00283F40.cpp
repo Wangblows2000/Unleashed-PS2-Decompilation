@@ -3,13 +3,13 @@
 extern "C" void func_0027F570(void);
 extern "C" void func_0027F610(void);
 extern "C" void func_0027F8F0(void);
-extern "C" void func_00282540(void);
-extern "C" void func_00283E20(void);
+extern "C" void CSDLIB_CResourceBase_CSDLIB_FontList_Construct(void);
+extern "C" void CSDLIB_CFontList_Construct(void);
 extern "C" void func_00283ED0(void);
 extern "C" void func_00283EE0(void);
 extern "C" void func_002851D0(void);
 extern "C" void func_00285230(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002864C0(void);
 extern "C" void func_00286520(void);
 extern "C" void func_0028CE20(void);
@@ -63,13 +63,13 @@ extern "C" asm void func_00283F40(void) {
     daddu a0, s3, zero
     lw a1, 0xC(v0)
     addiu a0, sp, 0x70
-    jal func_00283E20
+    jal CSDLIB_CFontList_Construct
     addiu a2, s3, 0x4
     daddu a0, s3, zero
     jal func_00285230
     addiu a1, sp, 0x70
     addiu a0, sp, 0x70
-    jal func_00282540
+    jal CSDLIB_CResourceBase_CSDLIB_FontList_Construct
     addiu a1, zero, -0x1
     lw v0, 0x19C(sp)
 L00284010:
@@ -143,7 +143,7 @@ L002840F4:
     addiu a0, sp, 0x188
     addiu v0, v0, -0x5EE0
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x188(sp)
     daddu v0, s1, zero
 L00284120:

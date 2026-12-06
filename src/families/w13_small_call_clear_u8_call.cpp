@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x002A9450 (48 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: calls func_00168CE0(this), clears the u8 at +20, then calls func_002A9590(this). Real names unknown.
-// SYMBOL: func_002A9450
+// SYMBOL: CSonicStatePluginWater_vfunc00
 #include "common.h"
 extern "C" void func_00168CE0(void* p);
 extern "C" void func_002A9590(void* p);
-extern "C" void func_002A9450(u8* self) {
+extern "C" void CSonicStatePluginWater_vfunc00(u8* self) {
     func_00168CE0(self);
     *(self + 20) = 0;
     func_002A9590(self);

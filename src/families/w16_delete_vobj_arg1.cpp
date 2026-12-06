@@ -5,13 +5,13 @@
 #if FAMILY_INSTANCE == 0
 // Family template: f(self, p): delete p through the virtual deleting destructor (vtable + 0xC, after one virtual),
 // guarded by an explicit null check. Roles TENTATIVE.
-// SYMBOL: func_002228F0
+// SYMBOL: CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase_RCObjectImp_vfunc01
 #include "common.h"
 struct W16DvObj {
     virtual void v0();
     virtual ~W16DvObj();
 };
-extern "C" void func_002228F0(void* self, W16DvObj* p) {
+extern "C" void CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase_RCObjectImp_vfunc01(void* self, W16DvObj* p) {
     if (p) delete p;
 }
 #endif
@@ -20,13 +20,13 @@ extern "C" void func_002228F0(void* self, W16DvObj* p) {
 #if FAMILY_INSTANCE == 1
 // Family template: f(self, p): delete p through the virtual deleting destructor (vtable + 0xC, after one virtual),
 // guarded by an explicit null check. Roles TENTATIVE.
-// SYMBOL: func_00283A90
+// SYMBOL: CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_RCObjectImp_vfunc01
 #include "common.h"
 struct W16DvObj {
     virtual void v0();
     virtual ~W16DvObj();
 };
-extern "C" void func_00283A90(void* self, W16DvObj* p) {
+extern "C" void CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_RCObjectImp_vfunc01(void* self, W16DvObj* p) {
     if (p) delete p;
 }
 #endif

@@ -2,7 +2,7 @@
   "function": "0x0041E630",
   "module": "SLUS_218.46",
   "size": 468,
-  "symbol": "func_0041E630",
+  "symbol": "GimDroppedRing_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,14 +10,14 @@
   "words_total": 117,
   "reasons": [],
   "symbols": {
+    "Gimmick_Construct": "0x00108840",
+    "StaticGimRing_Construct": "0x0041C0B0",
     "TMainTask_Construct": "0x000E4C90",
     "func_000D6BD0": "0x000D6BD0",
     "func_000E5540": "0x000E5540",
-    "func_00108840": "0x00108840",
     "func_001F9760": "0x001F9760",
     "func_001F9D70": "0x001F9D70",
     "func_00265B20": "0x00265B20",
-    "func_0041C0B0": "0x0041C0B0",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
@@ -39,7 +39,7 @@
     {
       "offset": "0x88",
       "type": "R_MIPS_26",
-      "symbol": "func_00108840"
+      "symbol": "Gimmick_Construct"
     },
     {
       "offset": "0xcc",
@@ -49,7 +49,7 @@
     {
       "offset": "0xdc",
       "type": "R_MIPS_26",
-      "symbol": "func_0041C0B0"
+      "symbol": "StaticGimRing_Construct"
     },
     {
       "offset": "0xf8",
@@ -119,11 +119,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e9b60013115b5f6bcaeb392b318df36285aa4e4f9012b4fca9639da3d6ff23e4",
     "source": "src/asm/asm_func_0041E630.cpp",
-    "source_sha256": "c29f7a712fde6887855305a3f9d86787ef3ecce9cad66ce1a641074b08bb9048",
+    "source_sha256": "66e2fc50c88d114335d22faf98fe288b591ed04bf8832714591ebee09ec0f596",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "79967a9663b6ce3ce217265bce1aa32640a18a4bd721af48329c07e0757e47e4",
+    "object_sha256": "42c10360647cfb06e44cb029960311a31902bf43ab82635044535a50d661a77a",
     "compiled_function_sha256": "44731819c56a5fec9a5e7bbcb5f679dfd531379dc0ebc74d5a3a869419883617"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -1,7 +1,7 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_0010B540(void);
-extern "C" void func_001171C0(void);
+extern "C" void SQArray_Construct(void);
 extern "C" void sq_throwerror(void);
 extern "C" void func_0011CBE0(void);
 extern "C" void func_0013EAD0(void);
@@ -105,7 +105,7 @@ L0011F050:
     lui v0, 0x100
     daddu a0, v0, zero
     daddu a1, s2, zero
-    jal func_001171C0
+    jal SQArray_Construct
     daddu a2, s1, zero
     lui v0, 0x100
 L0011F088:

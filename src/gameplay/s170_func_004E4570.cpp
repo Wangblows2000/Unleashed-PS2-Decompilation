@@ -11,13 +11,13 @@ extern char* D_0087F7BC[];
 extern u8 D_0085D140[];
 extern u8 D_0084A2C0[];
 void TMainTask_Construct(void* p);
-void func_000E4CE0(void* p, s32 f);
+void TMainTask_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void* func_000E5540(void* p, int n);
 void TObject_Construct(void* p, void* a);
-void func_000D2930(void* p);
-void func_003D7AB0(void* p);
-void func_000DA100(void* p);
+void DisplayerBase_Construct2(void* p);
+void NNModel_Construct(void* p);
+void NNTexList_Construct(void* p);
 void func_001F94C0(void* p);
 void* func_000F0130(void* a, void* b);
 void func_000FE1A0(void* l, void* r);
@@ -28,24 +28,24 @@ void func_000DA540(void* a, void* b, void* l);
 void func_000FD0C0(void* l, int f);
 }
 struct L { char b[0x30]; };
-extern "C" char* func_004E4570(char* p) {
+extern "C" char* ClassRadarMap_Construct(char* p) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_008988D0);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_008988D0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
     TObject_Construct(p, func_000E5540(D_00872CD8, 14));
     *(void**)(p + 0x1C) = D_0085D140;
-    func_000D2930(p + 0x20);
-    func_003D7AB0(p + 0x2A4);
-    func_003D7AB0(p + 0x2C4);
-    func_003D7AB0(p + 0x2E4);
-    func_003D7AB0(p + 0x304);
-    func_000DA100(p + 0x324);
-    func_000DA100(p + 0x33C);
+    DisplayerBase_Construct2(p + 0x20);
+    NNModel_Construct(p + 0x2A4);
+    NNModel_Construct(p + 0x2C4);
+    NNModel_Construct(p + 0x2E4);
+    NNModel_Construct(p + 0x304);
+    NNTexList_Construct(p + 0x324);
+    NNTexList_Construct(p + 0x33C);
     *(void**)(p + 0x36C) = D_0084A2C0;
     func_001F94C0(p + 0x360);
     *(void**)(p + 0x37C) = D_0084A2C0;
@@ -70,3 +70,4 @@ extern "C" char* func_004E4570(char* p) {
     func_000FD0C0(&l, -1);
     return p;
 }
+/* ClassRadarMap_Construct was func_004E4570 (address 0x004E4570); evidence: analysis/naming/names.csv */

@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x003BE7A0 (96 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: o = func_00168CE0(); tmp(D_00871D38); func_0016E590(o, &tmp); ~tmp; func_001DC4E0(o, 1); func_00188DC0(o, D_008731D0).
-// SYMBOL: func_003BE7A0
+// SYMBOL: CSonicStatePluginBobsleigh_vfunc00
 #include "common.h"
 #ifndef DEF_W20_STR16
 #define DEF_W20_STR16
@@ -18,7 +18,7 @@ extern "C" void* func_00168CE0();
 extern "C" void func_0016E590(void* o, W20Str16* s);
 extern "C" void func_001DC4E0(void* o, int v);
 extern "C" void func_00188DC0(void* o, void* p);
-extern "C" void func_003BE7A0() {
+extern "C" void CSonicStatePluginBobsleigh_vfunc00() {
     void* o = func_00168CE0();
     W20Str16 tmp;
     func_000DCC90(&tmp, D_00871D38);

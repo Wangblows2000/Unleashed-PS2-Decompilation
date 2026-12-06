@@ -20,9 +20,9 @@ struct O {
 extern "C" {
 void TMainTask_Construct(void* p);
 void func_00539F80(void* p, void* a, void* b);
-void func_000E4CE0();
+void TMainTask_Destruct();
 void* func_000E5540(void* p, s32 n);
-void func_00233000(O* self, void* r, s32 a, s32 b, Str* c, void* d, Mode e, f32 f);
+void CObjPathBase_Construct(O* self, void* r, s32 a, s32 b, Str* c, void* d, Mode e, f32 f);
 void func_000F98C0(Str* d, Str* s);
 u32 func_000DCDC0(Str* s, char* a, u32 pos);
 Str* func_000DCE20(Str* s, u32 pos, u32 n, char* first, char* last, Tag t);
@@ -44,18 +44,18 @@ static inline void release(Cnt* c) {
         if (--c->weak == 0) c->destroy();
     }
 }
-extern "C" O* func_00232140(O* self, s32 a, s32 b, Str* c, Prm* p, s32 flag) {
+extern "C" O* CObjGrindPath_Construct(O* self, s32 a, s32 b, Str* c, Prm* p, s32 flag) {
     void* g = flag ? D_00872FE4 : D_00872FE0;
     Mode nf = flag ? M0 : M1;
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00880DB0);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00880DB0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
-    func_00233000(self, func_000E5540(D_00872CD8, 0xB), a, b, c, g, nf, 1.0f);
+    CObjPathBase_Construct(self, func_000E5540(D_00872CD8, 0xB), a, b, c, g, nf, 1.0f);
     self->vt1C = D_00850A90;
     self->vt48 = D_00850AC0;
     self->b140 = 0;
@@ -90,3 +90,4 @@ extern "C" O* func_00232140(O* self, s32 a, s32 b, Str* c, Prm* p, s32 flag) {
     }
     return self;
 }
+/* CObjGrindPath_Construct was func_00232140 (address 0x00232140); evidence: analysis/naming/names.csv */

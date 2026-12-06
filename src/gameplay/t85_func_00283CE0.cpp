@@ -12,7 +12,7 @@ extern "C" UnkVirt_00283CE0* func_0028DEE0(void);
 extern "C" void CsdmRCPtr_Assign(void* d, void* s);
 extern "C" void func_002865A0(void* p, s32 n);
 extern "C" void func_00286560(void* p, s32 n);
-extern "C" void func_00286410(void* p);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void* p);
 extern "C" u8 D_00851F40[];
 extern "C" u8 D_00851F30[];
 extern "C" u8 D_0084A130[];
@@ -45,7 +45,7 @@ extern "C" void func_00283CE0(T85S_00283CE0* self, T85S_00283CE0* src) {
             o = src->p38;
             *(u8**)n = D_00851F40;
             char* m = n + 4;
-            func_00286410(m);
+            CSDLIB_RCPtrAbs_Construct(m);
             *(u8**)m = D_0084A130;
             func_002865A0(m, 0);
             func_00286560(m, 0);

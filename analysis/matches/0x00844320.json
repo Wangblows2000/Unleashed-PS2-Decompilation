@@ -25,7 +25,7 @@
     "func_005BE880": "0x005BE880",
     "func_005BE890": "0x005BE890",
     "func_005BE8E0": "0x005BE8E0",
-    "func_005BE910": "0x005BE910"
+    "hkpPrismaticConstraintData_Destruct": "0x005BE910"
   },
   "relocations": [
     {
@@ -136,7 +136,7 @@
     {
       "offset": "0x88",
       "type": "R_MIPS_26",
-      "symbol": "func_005BE910"
+      "symbol": "hkpPrismaticConstraintData_Destruct"
     },
     {
       "offset": "0x90",
@@ -466,13 +466,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3ea275660ea21d0b0145547385a0ad2198b6b49cc2923a9be7b856f8acf307be",
     "source": "src/sinit/func_00844320.cpp",
-    "source_sha256": "5b886bab0de505de75b89682273aa79b4460760b5ed518e1e274202e5d51f0de",
+    "source_sha256": "6d66f8083408bb048c6f04801a2ce92e2a317ed6a15060db47fdf46145c1d273",
     "compiler": "mwcps2-3.0b52-030722",
     "compiler_sha256": "4a9d1289d2b444e240d79dd7f579eb2c0179f15d191fe51c0ac7d387e6de646c",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "6dba28b6aa4cf0836427886c262a5eef49f214adbb8d13b392e8b72d98027992",
+    "object_sha256": "324d9a92f2aed778bccbb9686fb26bcc57f88cc66fd0822132bb34d3517f3e97",
     "compiled_function_sha256": "dcf2c5b7377dfd328f39547afc914b572de8685d79f16f0080b14cdbfb7649c6"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

@@ -5,7 +5,7 @@
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_000F7190
+// SYMBOL: CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -19,7 +19,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_000F7190(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -32,7 +32,7 @@ extern "C" s32 func_000F7190(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_000F71E0
+// SYMBOL: CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgShakeCamera_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -46,7 +46,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_000F71E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgShakeCamera_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -59,7 +59,7 @@ extern "C" s32 func_000F71E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_000F7230
+// SYMBOL: CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraProjectionInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -73,7 +73,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_000F7230(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraProjectionInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -86,7 +86,7 @@ extern "C" s32 func_000F7230(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_000F7280
+// SYMBOL: CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraNameListOnStack_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -100,7 +100,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_000F7280(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraNameListOnStack_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -113,7 +113,7 @@ extern "C" s32 func_000F7280(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_000F72D0
+// SYMBOL: CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetCameraTarget_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -127,7 +127,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_000F72D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetCameraTarget_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -140,7 +140,7 @@ extern "C" s32 func_000F72D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_000F7320
+// SYMBOL: CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgCameraReset_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -154,7 +154,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_000F7320(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgCameraReset_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -167,7 +167,7 @@ extern "C" s32 func_000F7320(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_000F7370
+// SYMBOL: CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgClearCameraStack_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -181,7 +181,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_000F7370(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgClearCameraStack_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -194,7 +194,7 @@ extern "C" s32 func_000F7370(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_000F73C0
+// SYMBOL: CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPopCameraController_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -208,7 +208,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_000F73C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPopCameraController_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -221,7 +221,7 @@ extern "C" s32 func_000F73C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_000F7410
+// SYMBOL: CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPushCameraController_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -235,7 +235,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_000F7410(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPushCameraController_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -248,7 +248,7 @@ extern "C" s32 func_000F7410(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_000F7460
+// SYMBOL: CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCameraController_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -262,7 +262,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_000F7460(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCameraController_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -275,7 +275,7 @@ extern "C" s32 func_000F7460(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00112380
+// SYMBOL: CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoOutFromSwitchID_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -289,7 +289,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00112380(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoOutFromSwitchID_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -302,7 +302,7 @@ extern "C" s32 func_00112380(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001123D0
+// SYMBOL: CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoIntoSwitchID_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -316,7 +316,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001123D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoIntoSwitchID_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -329,7 +329,7 @@ extern "C" s32 func_001123D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00112420
+// SYMBOL: CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -343,7 +343,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00112420(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -356,7 +356,7 @@ extern "C" s32 func_00112420(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0016D4B0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRestartInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -370,7 +370,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0016D4B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRestartInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -383,7 +383,7 @@ extern "C" s32 func_0016D4B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0016D500
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetRestartInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -397,7 +397,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0016D500(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetRestartInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -410,7 +410,7 @@ extern "C" s32 func_0016D500(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0016D550
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayer_Message_MsgResetForRestartStage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -424,7 +424,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0016D550(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayer_Message_MsgResetForRestartStage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -437,7 +437,7 @@ extern "C" s32 func_0016D550(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0016D5A0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetStartTransform_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -451,7 +451,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0016D5A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetStartTransform_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -464,7 +464,7 @@ extern "C" s32 func_0016D5A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0016D5F0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetCameraTargetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -478,7 +478,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0016D5F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetCameraTargetPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -491,7 +491,7 @@ extern "C" s32 func_0016D5F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0016D640
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrixReflectOneTimeRotation_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -505,7 +505,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0016D640(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrixReflectOneTimeRotation_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -518,7 +518,7 @@ extern "C" s32 func_0016D640(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0016D690
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrix_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -532,7 +532,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0016D690(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrix_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -545,7 +545,7 @@ extern "C" s32 func_0016D690(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0016D6E0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -559,7 +559,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0016D6E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -572,7 +572,7 @@ extern "C" s32 func_0016D6E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0016D730
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRotation_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -586,7 +586,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0016D730(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRotation_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -599,7 +599,7 @@ extern "C" s32 func_0016D730(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0016D780
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -613,7 +613,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0016D780(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -626,7 +626,7 @@ extern "C" s32 func_0016D780(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C520
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPlayerAutoWalk_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -640,7 +640,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C520(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPlayerAutoWalk_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -653,7 +653,7 @@ extern "C" s32 func_0017C520(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C570
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetAirLimitationVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -667,7 +667,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C570(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetAirLimitationVelocity_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -680,7 +680,7 @@ extern "C" s32 func_0017C570(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C5C0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsGround_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -694,7 +694,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C5C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsGround_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -707,7 +707,7 @@ extern "C" s32 func_0017C5C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C610
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetWallWalkVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -721,7 +721,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C610(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetWallWalkVelocity_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -734,7 +734,7 @@ extern "C" s32 func_0017C610(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C660
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearMinVelicity_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -748,7 +748,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C660(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearMinVelicity_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -761,7 +761,7 @@ extern "C" s32 func_0017C660(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C6B0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearType_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -775,7 +775,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C6B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearType_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -788,7 +788,7 @@ extern "C" s32 func_0017C6B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C700
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -802,7 +802,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C700(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldVelocity_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -815,7 +815,7 @@ extern "C" s32 func_0017C700(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C750
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -829,7 +829,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C750(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -842,7 +842,7 @@ extern "C" s32 func_0017C750(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C7A0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetRotation_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -856,7 +856,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C7A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetRotation_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -869,7 +869,7 @@ extern "C" s32 func_0017C7A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C7F0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -883,7 +883,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C7F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -896,7 +896,7 @@ extern "C" s32 func_0017C7F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C840
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishSideViewPathHoldingMode_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -910,7 +910,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C840(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishSideViewPathHoldingMode_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -923,7 +923,7 @@ extern "C" s32 func_0017C840(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C890
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartSideViewPathHoldingMode_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -937,7 +937,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C890(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartSideViewPathHoldingMode_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -950,7 +950,7 @@ extern "C" s32 func_0017C890(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C8E0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGravity_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -964,7 +964,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C8E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGravity_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -977,7 +977,7 @@ extern "C" s32 func_0017C8E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C930
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgChangeMotionInExternalControl_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -991,7 +991,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C930(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgChangeMotionInExternalControl_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1004,7 +1004,7 @@ extern "C" s32 func_0017C930(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C980
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishExternalControl_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1018,7 +1018,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C980(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishExternalControl_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1031,7 +1031,7 @@ extern "C" s32 func_0017C980(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017C9D0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartExternalControl_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1045,7 +1045,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017C9D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartExternalControl_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1058,7 +1058,7 @@ extern "C" s32 func_0017C9D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CA20
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgPlayerGoal_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1072,7 +1072,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CA20(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgPlayerGoal_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1085,7 +1085,7 @@ extern "C" s32 func_0017CA20(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CA70
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsDead_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1099,7 +1099,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CA70(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsDead_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1112,7 +1112,7 @@ extern "C" s32 func_0017CA70(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CAC0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgDead_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1126,7 +1126,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CAC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgDead_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1139,7 +1139,7 @@ extern "C" s32 func_0017CAC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CB10
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetDeadHeight_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1153,7 +1153,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CB10(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetDeadHeight_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1166,7 +1166,7 @@ extern "C" s32 func_0017CB10(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CB60
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitTrickJump_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1180,7 +1180,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CB60(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitTrickJump_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1193,7 +1193,7 @@ extern "C" s32 func_0017CB60(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CBB0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitReactionPlate_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1207,7 +1207,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CBB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitReactionPlate_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1220,7 +1220,7 @@ extern "C" s32 func_0017CBB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CC00
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsExternalTakeOn_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1234,7 +1234,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CC00(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsExternalTakeOn_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1247,7 +1247,7 @@ extern "C" s32 func_0017CC00(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CC50
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetExternalTakeOnVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1261,7 +1261,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CC50(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetExternalTakeOnVelocity_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1274,7 +1274,7 @@ extern "C" s32 func_0017CC50(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CCA0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeMidstCommand_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1288,7 +1288,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CCA0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeMidstCommand_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1301,7 +1301,7 @@ extern "C" s32 func_0017CCA0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CCF0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOff_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1315,7 +1315,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CCF0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOff_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1328,7 +1328,7 @@ extern "C" s32 func_0017CCF0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CD40
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOn_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1342,7 +1342,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CD40(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOn_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1355,7 +1355,7 @@ extern "C" s32 func_0017CD40(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CD90
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGroundInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1369,7 +1369,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CD90(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGroundInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1382,7 +1382,7 @@ extern "C" s32 func_0017CD90(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CDE0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgApplyImpulse_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1396,7 +1396,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CDE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgApplyImpulse_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1409,7 +1409,7 @@ extern "C" s32 func_0017CDE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CE30
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgWideSpringImpulse_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1423,7 +1423,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CE30(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgWideSpringImpulse_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1436,7 +1436,7 @@ extern "C" s32 func_0017CE30(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CE80
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSpringImpulse_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1450,7 +1450,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CE80(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSpringImpulse_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1463,7 +1463,7 @@ extern "C" s32 func_0017CE80(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CED0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetRightDirection_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1477,7 +1477,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CED0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetRightDirection_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1490,7 +1490,7 @@ extern "C" s32 func_0017CED0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CF20
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetFrontDirection_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1504,7 +1504,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CF20(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetFrontDirection_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1517,7 +1517,7 @@ extern "C" s32 func_0017CF20(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CF70
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetUpDirection_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1531,7 +1531,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CF70(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetUpDirection_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1544,7 +1544,7 @@ extern "C" s32 func_0017CF70(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017CFC0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1558,7 +1558,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017CFC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1571,7 +1571,7 @@ extern "C" s32 func_0017CFC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017D010
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgResetVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1585,7 +1585,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017D010(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgResetVelocity_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1598,7 +1598,7 @@ extern "C" s32 func_0017D010(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0017D060
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1612,7 +1612,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0017D060(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetVelocity_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1625,7 +1625,7 @@ extern "C" s32 func_0017D060(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD080
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishPathKeepRun_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1639,7 +1639,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD080(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishPathKeepRun_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1652,7 +1652,7 @@ extern "C" s32 func_001CD080(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD0D0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartPathKeepRun_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1666,7 +1666,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD0D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartPathKeepRun_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1679,7 +1679,7 @@ extern "C" s32 func_001CD0D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD120
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunIsEnableJump_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1693,7 +1693,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD120(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunIsEnableJump_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1706,7 +1706,7 @@ extern "C" s32 func_001CD120(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD170
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunEnableJump_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1720,7 +1720,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD170(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunEnableJump_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1733,7 +1733,7 @@ extern "C" s32 func_001CD170(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD1C0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetPositionPeculiarForSonic_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1747,7 +1747,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD1C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetPositionPeculiarForSonic_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1760,7 +1760,7 @@ extern "C" s32 func_001CD1C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD210
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayCSD_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1774,7 +1774,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD210(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayCSD_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1787,7 +1787,7 @@ extern "C" s32 func_001CD210(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD260
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsAbsoluteStop_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1801,7 +1801,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD260(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsAbsoluteStop_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1814,7 +1814,7 @@ extern "C" s32 func_001CD260(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD2B0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsStomping_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1828,7 +1828,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD2B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsStomping_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1841,7 +1841,7 @@ extern "C" s32 func_001CD2B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD300
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsInvincible_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1855,7 +1855,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD300(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsInvincible_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1868,7 +1868,7 @@ extern "C" s32 func_001CD300(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD350
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgDisplayInvisible_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1882,7 +1882,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD350(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgDisplayInvisible_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1895,7 +1895,7 @@ extern "C" s32 func_001CD350(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD3A0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableSliding_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1909,7 +1909,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD3A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableSliding_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1922,7 +1922,7 @@ extern "C" s32 func_001CD3A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD3F0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableRunQuickStep_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1936,7 +1936,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD3F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableRunQuickStep_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1949,7 +1949,7 @@ extern "C" s32 func_001CD3F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD440
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioGetFinishMotionForSonic_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1963,7 +1963,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD440(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioGetFinishMotionForSonic_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -1976,7 +1976,7 @@ extern "C" s32 func_001CD440(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD490
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioPlayMotionForSonic_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -1990,7 +1990,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD490(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioPlayMotionForSonic_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2003,7 +2003,7 @@ extern "C" s32 func_001CD490(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD4E0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgSonicActionMoveStop_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2017,7 +2017,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD4E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgSonicActionMoveStop_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2030,7 +2030,7 @@ extern "C" s32 func_001CD4E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD530
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetOutOfControl_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2044,7 +2044,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD530(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetOutOfControl_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2057,7 +2057,7 @@ extern "C" s32 func_001CD530(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD580
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgActionChain_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2071,7 +2071,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD580(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgActionChain_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2084,7 +2084,7 @@ extern "C" s32 func_001CD580(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD5D0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsQuickStep_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2098,7 +2098,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD5D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsQuickStep_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2111,7 +2111,7 @@ extern "C" s32 func_001CD5D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD620
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleighInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2125,7 +2125,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD620(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleighInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2138,7 +2138,7 @@ extern "C" s32 func_001CD620(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD670
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleigh_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2152,7 +2152,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD670(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleigh_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2165,7 +2165,7 @@ extern "C" s32 func_001CD670(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD6C0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsWallWalk_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2179,7 +2179,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD6C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsWallWalk_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2192,7 +2192,7 @@ extern "C" s32 func_001CD6C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD710
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamDirectionInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2206,7 +2206,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD710(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamDirectionInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2219,7 +2219,7 @@ extern "C" s32 func_001CD710(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD760
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsForwardAutoRunMode_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2233,7 +2233,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD760(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsForwardAutoRunMode_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2246,7 +2246,7 @@ extern "C" s32 func_001CD760(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD7B0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamTargetInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2260,7 +2260,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD7B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamTargetInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2273,7 +2273,7 @@ extern "C" s32 func_001CD7B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD800
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishForwardAutoRunMode_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2287,7 +2287,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD800(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishForwardAutoRunMode_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2300,7 +2300,7 @@ extern "C" s32 func_001CD800(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD850
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunChangeSpeed_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2314,7 +2314,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD850(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunChangeSpeed_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2327,7 +2327,7 @@ extern "C" s32 func_001CD850(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD8A0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunMode_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2341,7 +2341,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD8A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunMode_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2354,7 +2354,7 @@ extern "C" s32 func_001CD8A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD8F0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgChaosEnergyLevel_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2368,7 +2368,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD8F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgChaosEnergyLevel_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2381,7 +2381,7 @@ extern "C" s32 func_001CD8F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD940
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerVelocityPenalty_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2395,7 +2395,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD940(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerVelocityPenalty_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2408,7 +2408,7 @@ extern "C" s32 func_001CD940(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD990
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerGimmickUsageCondition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2422,7 +2422,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD990(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerGimmickUsageCondition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2435,7 +2435,7 @@ extern "C" s32 func_001CD990(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CD9E0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetActionLinkInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2449,7 +2449,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CD9E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetActionLinkInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2462,7 +2462,7 @@ extern "C" s32 func_001CD9E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDA30
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishBoostSpin_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2476,7 +2476,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDA30(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishBoostSpin_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2489,7 +2489,7 @@ extern "C" s32 func_001CDA30(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDA80
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartBoostSpin_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2503,7 +2503,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDA80(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartBoostSpin_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2516,7 +2516,7 @@ extern "C" s32 func_001CDA80(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDAD0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOff_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2530,7 +2530,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDAD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOff_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2543,7 +2543,7 @@ extern "C" s32 func_001CDAD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDB20
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOn_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2557,7 +2557,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDB20(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOn_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2570,7 +2570,7 @@ extern "C" s32 func_001CDB20(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDB70
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerPad_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2584,7 +2584,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDB70(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerPad_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2597,7 +2597,7 @@ extern "C" s32 func_001CDB70(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDBC0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerAppear_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2611,7 +2611,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDBC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerAppear_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2624,7 +2624,7 @@ extern "C" s32 func_001CDBC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDC10
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerDisappear_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2638,7 +2638,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDC10(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerDisappear_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2651,7 +2651,7 @@ extern "C" s32 func_001CDC10(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDC60
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMoveIdle_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2665,7 +2665,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDC60(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMoveIdle_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2678,7 +2678,7 @@ extern "C" s32 func_001CDC60(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDCB0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2692,7 +2692,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDCB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2705,7 +2705,7 @@ extern "C" s32 func_001CDCB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDD00
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageStartAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2719,7 +2719,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDD00(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageStartAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2732,7 +2732,7 @@ extern "C" s32 func_001CDD00(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDD50
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishReactionEnd_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2746,7 +2746,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDD50(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishReactionEnd_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2759,7 +2759,7 @@ extern "C" s32 func_001CDD50(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDDA0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishGoalPoseEnd_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2773,7 +2773,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDDA0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishGoalPoseEnd_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2786,7 +2786,7 @@ extern "C" s32 func_001CDDA0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDDF0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayPlayer_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2800,7 +2800,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDDF0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayPlayer_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2813,7 +2813,7 @@ extern "C" s32 func_001CDDF0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDE40
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnablePlayerPad_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2827,7 +2827,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDE40(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnablePlayerPad_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2840,7 +2840,7 @@ extern "C" s32 func_001CDE40(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDE90
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeState_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2854,7 +2854,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDE90(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeState_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2867,7 +2867,7 @@ extern "C" s32 func_001CDE90(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDEE0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2881,7 +2881,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDEE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxVelocity_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2894,7 +2894,7 @@ extern "C" s32 func_001CDEE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDF30
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgAddExternalForceReserve_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2908,7 +2908,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDF30(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgAddExternalForceReserve_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2921,7 +2921,7 @@ extern "C" s32 func_001CDF30(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDF80
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeEventCollisionTypeInExternalControl_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2935,7 +2935,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDF80(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeEventCollisionTypeInExternalControl_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2948,7 +2948,7 @@ extern "C" s32 func_001CDF80(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CDFD0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgApplyImpulse_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2962,7 +2962,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CDFD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgApplyImpulse_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -2975,7 +2975,7 @@ extern "C" s32 func_001CDFD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE020
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnterWater_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -2989,7 +2989,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE020(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnterWater_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3002,7 +3002,7 @@ extern "C" s32 func_001CE020(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE070
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCameraTargetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3016,7 +3016,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE070(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCameraTargetPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3029,7 +3029,7 @@ extern "C" s32 func_001CE070(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE0C0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3043,7 +3043,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE0C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamageSuccess_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3056,7 +3056,7 @@ extern "C" s32 func_001CE0C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE110
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForCamera3DState_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3070,7 +3070,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE110(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForCamera3DState_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3083,7 +3083,7 @@ extern "C" s32 func_001CE110(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE160
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishKeepRunning_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3097,7 +3097,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE160(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishKeepRunning_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3110,7 +3110,7 @@ extern "C" s32 func_001CE160(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE1B0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartKeepRunning_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3124,7 +3124,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE1B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartKeepRunning_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3137,7 +3137,7 @@ extern "C" s32 func_001CE1B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE200
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsPlayerDamaging_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3151,7 +3151,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE200(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsPlayerDamaging_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3164,7 +3164,7 @@ extern "C" s32 func_001CE200(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE250
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingTargetID_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3178,7 +3178,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE250(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingTargetID_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3191,7 +3191,7 @@ extern "C" s32 func_001CE250(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE2A0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingAttackTargetInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3205,7 +3205,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE2A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingAttackTargetInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3218,7 +3218,7 @@ extern "C" s32 func_001CE2A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE2F0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxSpeed_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3232,7 +3232,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE2F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxSpeed_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3245,7 +3245,7 @@ extern "C" s32 func_001CE2F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE340
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetBoostMaxSpeed_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3259,7 +3259,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE340(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetBoostMaxSpeed_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3272,7 +3272,7 @@ extern "C" s32 func_001CE340(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE390
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpBoard_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3286,7 +3286,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE390(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpBoard_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3299,7 +3299,7 @@ extern "C" s32 func_001CE390(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE3E0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsSquat_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3313,7 +3313,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE3E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsSquat_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3326,7 +3326,7 @@ extern "C" s32 func_001CE3E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE430
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsGrind_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3340,7 +3340,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE430(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsGrind_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3353,7 +3353,7 @@ extern "C" s32 func_001CE430(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE480
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoostSpin_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3367,7 +3367,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE480(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoostSpin_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3380,7 +3380,7 @@ extern "C" s32 func_001CE480(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE4D0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoost_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3394,7 +3394,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE4D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoost_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3407,7 +3407,7 @@ extern "C" s32 func_001CE4D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE520
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsJump_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3421,7 +3421,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE520(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsJump_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3434,7 +3434,7 @@ extern "C" s32 func_001CE520(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE570
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsDrift_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3448,7 +3448,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE570(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsDrift_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3461,7 +3461,7 @@ extern "C" s32 func_001CE570(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE5C0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetDriftState_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3475,7 +3475,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE5C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetDriftState_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3488,7 +3488,7 @@ extern "C" s32 func_001CE5C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE610
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgSpringImpulse_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3502,7 +3502,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE610(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgSpringImpulse_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3515,7 +3515,7 @@ extern "C" s32 func_001CE610(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE660
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3529,7 +3529,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE660(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3542,7 +3542,7 @@ extern "C" s32 func_001CE660(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE6B0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgIs2DMode_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3556,7 +3556,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE6B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgIs2DMode_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3569,7 +3569,7 @@ extern "C" s32 func_001CE6B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE700
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpSelector_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3583,7 +3583,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE700(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpSelector_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3596,7 +3596,7 @@ extern "C" s32 func_001CE700(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE750
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitSelectJump_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3610,7 +3610,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE750(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitSelectJump_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3623,7 +3623,7 @@ extern "C" s32 func_001CE750(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE7A0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathRunningInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3637,7 +3637,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE7A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathRunningInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3650,7 +3650,7 @@ extern "C" s32 func_001CE7A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE7F0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3664,7 +3664,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE7F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3677,7 +3677,7 @@ extern "C" s32 func_001CE7F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE840
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHorzVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3691,7 +3691,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE840(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHorzVelocity_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3704,7 +3704,7 @@ extern "C" s32 func_001CE840(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE890
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetRingNum_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3718,7 +3718,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE890(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetRingNum_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3731,7 +3731,7 @@ extern "C" s32 func_001CE890(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE8E0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyGauge_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3745,7 +3745,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE8E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyGauge_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3758,7 +3758,7 @@ extern "C" s32 func_001CE8E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE930
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyRate_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3772,7 +3772,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE930(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyRate_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3785,7 +3785,7 @@ extern "C" s32 func_001CE930(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE980
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3799,7 +3799,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE980(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3812,7 +3812,7 @@ extern "C" s32 func_001CE980(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CE9D0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgTakeObject_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3826,7 +3826,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CE9D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgTakeObject_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3839,7 +3839,7 @@ extern "C" s32 func_001CE9D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CEA20
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBossLookDownMode_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3853,7 +3853,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CEA20(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBossLookDownMode_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3866,7 +3866,7 @@ extern "C" s32 func_001CEA20(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CEA70
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss3DMode_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3880,7 +3880,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CEA70(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss3DMode_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3893,7 +3893,7 @@ extern "C" s32 func_001CEA70(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CEAC0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss2DMode_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3907,7 +3907,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CEAC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss2DMode_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3920,7 +3920,7 @@ extern "C" s32 func_001CEAC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CEB10
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeForwardMode_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3934,7 +3934,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CEB10(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeForwardMode_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3947,7 +3947,7 @@ extern "C" s32 func_001CEB10(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CEB60
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange3DMode_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3961,7 +3961,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CEB60(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange3DMode_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -3974,7 +3974,7 @@ extern "C" s32 func_001CEB60(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CEBB0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange2DMode_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -3988,7 +3988,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CEBB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange2DMode_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4001,7 +4001,7 @@ extern "C" s32 func_001CEBB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CEC00
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitGrindPath_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4015,7 +4015,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CEC00(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitGrindPath_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4028,7 +4028,7 @@ extern "C" s32 func_001CEC00(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CEC50
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitForwardPath_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4042,7 +4042,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CEC50(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitForwardPath_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4055,7 +4055,7 @@ extern "C" s32 func_001CEC50(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CECA0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgHit2DPath_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4069,7 +4069,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CECA0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgHit2DPath_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4082,7 +4082,7 @@ extern "C" s32 func_001CECA0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CECF0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathNT_Position_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4096,7 +4096,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CECF0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathNT_Position_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4109,7 +4109,7 @@ extern "C" s32 func_001CECF0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CED40
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathPNT_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4123,7 +4123,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CED40(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathPNT_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4136,7 +4136,7 @@ extern "C" s32 func_001CED40(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CED90
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCollisionRadius_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4150,7 +4150,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CED90(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCollisionRadius_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4163,7 +4163,7 @@ extern "C" s32 func_001CED90(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_001CEDE0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCenterPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4177,7 +4177,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001CEDE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCenterPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4190,7 +4190,7 @@ extern "C" s32 func_001CEDE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0022FE60
+// SYMBOL: CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathIsWallWalk_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4204,7 +4204,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0022FE60(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathIsWallWalk_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4217,7 +4217,7 @@ extern "C" s32 func_0022FE60(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0022FEB0
+// SYMBOL: CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathController_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4231,7 +4231,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0022FEB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathController_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4244,7 +4244,7 @@ extern "C" s32 func_0022FEB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0022FF00
+// SYMBOL: CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4258,7 +4258,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0022FF00(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4271,7 +4271,7 @@ extern "C" s32 func_0022FF00(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002319F0
+// SYMBOL: CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGetPathDistance_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4285,7 +4285,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002319F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGetPathDistance_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4298,7 +4298,7 @@ extern "C" s32 func_002319F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00231A40
+// SYMBOL: CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGet2DPath_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4312,7 +4312,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00231A40(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGet2DPath_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4325,7 +4325,7 @@ extern "C" s32 func_00231A40(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00231A90
+// SYMBOL: CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4339,7 +4339,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00231A90(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4352,7 +4352,7 @@ extern "C" s32 func_00231A90(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00232910
+// SYMBOL: CMessageProcess_CMessageCallImp_CObjGrindPath_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4366,7 +4366,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00232910(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CObjGrindPath_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4379,7 +4379,7 @@ extern "C" s32 func_00232910(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00233A30
+// SYMBOL: CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathContainerAndIndex_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4393,7 +4393,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00233A30(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathContainerAndIndex_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4406,7 +4406,7 @@ extern "C" s32 func_00233A30(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00233A80
+// SYMBOL: CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathController_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4420,7 +4420,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00233A80(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathController_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4433,7 +4433,7 @@ extern "C" s32 func_00233A80(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00233AD0
+// SYMBOL: CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathDistance_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4447,7 +4447,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00233AD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathDistance_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4460,7 +4460,7 @@ extern "C" s32 func_00233AD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00234CC0
+// SYMBOL: CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetMaxPathLength_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4474,7 +4474,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00234CC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetMaxPathLength_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4487,7 +4487,7 @@ extern "C" s32 func_00234CC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00234D10
+// SYMBOL: CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathPosFrom1DPos_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4501,7 +4501,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00234D10(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathPosFrom1DPos_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4514,7 +4514,7 @@ extern "C" s32 func_00234D10(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00234D60
+// SYMBOL: CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathController_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4528,7 +4528,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00234D60(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathController_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4541,7 +4541,7 @@ extern "C" s32 func_00234D60(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00234DB0
+// SYMBOL: CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathDistance_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4555,7 +4555,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00234DB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathDistance_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4568,7 +4568,7 @@ extern "C" s32 func_00234DB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255210
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPlayerAutoWalk_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4582,7 +4582,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255210(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPlayerAutoWalk_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4595,7 +4595,7 @@ extern "C" s32 func_00255210(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255260
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDisplayInvisible_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4609,7 +4609,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255260(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDisplayInvisible_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4622,7 +4622,7 @@ extern "C" s32 func_00255260(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002552B0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetYouAreCatchObjectDeleted_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4636,7 +4636,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002552B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetYouAreCatchObjectDeleted_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4649,7 +4649,7 @@ extern "C" s32 func_002552B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255300
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamagePosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4663,7 +4663,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255300(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamagePosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4676,7 +4676,7 @@ extern "C" s32 func_00255300(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255350
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGround_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4690,7 +4690,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255350(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGround_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4703,7 +4703,7 @@ extern "C" s32 func_00255350(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002553A0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRestartInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4717,7 +4717,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002553A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRestartInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4730,7 +4730,7 @@ extern "C" s32 func_002553A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002553F0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsAbsoluteStop_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4744,7 +4744,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002553F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsAbsoluteStop_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4757,7 +4757,7 @@ extern "C" s32 func_002553F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255440
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMoveIdle_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4771,7 +4771,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255440(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMoveIdle_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4784,7 +4784,7 @@ extern "C" s32 func_00255440(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255490
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsBerserk_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4798,7 +4798,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255490(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsBerserk_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4811,7 +4811,7 @@ extern "C" s32 func_00255490(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002554E0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRankTime_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4825,7 +4825,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002554E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRankTime_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4838,7 +4838,7 @@ extern "C" s32 func_002554E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255530
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetSecretNum_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4852,7 +4852,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255530(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetSecretNum_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4865,7 +4865,7 @@ extern "C" s32 func_00255530(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255580
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetKillNum_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4879,7 +4879,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255580(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetKillNum_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4892,7 +4892,7 @@ extern "C" s32 func_00255580(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002555D0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgTakeObject_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4906,7 +4906,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002555D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgTakeObject_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4919,7 +4919,7 @@ extern "C" s32 func_002555D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255620
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCollisionRadius_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4933,7 +4933,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255620(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCollisionRadius_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4946,7 +4946,7 @@ extern "C" s32 func_00255620(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255670
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCenterPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4960,7 +4960,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255670(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCenterPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -4973,7 +4973,7 @@ extern "C" s32 func_00255670(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002556C0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetOutOfControl_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -4987,7 +4987,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002556C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetOutOfControl_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5000,7 +5000,7 @@ extern "C" s32 func_002556C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255710
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsLiftingSomething_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5014,7 +5014,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255710(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsLiftingSomething_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5027,7 +5027,7 @@ extern "C" s32 func_00255710(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255760
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsFrozen_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5041,7 +5041,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255760(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsFrozen_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5054,7 +5054,7 @@ extern "C" s32 func_00255760(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002557B0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRatioEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5068,7 +5068,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002557B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRatioEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5081,7 +5081,7 @@ extern "C" s32 func_002557B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255800
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgEndEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5095,7 +5095,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255800(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgEndEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5108,7 +5108,7 @@ extern "C" s32 func_00255800(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255850
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgStartEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5122,7 +5122,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255850(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgStartEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5135,7 +5135,7 @@ extern "C" s32 func_00255850(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002558A0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilBerserkOrb_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5149,7 +5149,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002558A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilBerserkOrb_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5162,7 +5162,7 @@ extern "C" s32 func_002558A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002558F0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilLifeOrb_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5176,7 +5176,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002558F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilLifeOrb_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5189,7 +5189,7 @@ extern "C" s32 func_002558F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255940
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRestartInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5203,7 +5203,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255940(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRestartInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5216,7 +5216,7 @@ extern "C" s32 func_00255940(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255990
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDead_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5230,7 +5230,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255990(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDead_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5243,7 +5243,7 @@ extern "C" s32 func_00255990(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002559E0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerDamaging_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5257,7 +5257,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002559E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerDamaging_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5270,7 +5270,7 @@ extern "C" s32 func_002559E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255A30
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStageBeforeSet_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5284,7 +5284,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255A30(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStageBeforeSet_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5297,7 +5297,7 @@ extern "C" s32 func_00255A30(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255A80
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5311,7 +5311,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255A80(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5324,7 +5324,7 @@ extern "C" s32 func_00255A80(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255AD0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsDead_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5338,7 +5338,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255AD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsDead_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5351,7 +5351,7 @@ extern "C" s32 func_00255AD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255B20
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRingNum_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5365,7 +5365,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255B20(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRingNum_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5378,7 +5378,7 @@ extern "C" s32 func_00255B20(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255B70
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerInput_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5392,7 +5392,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255B70(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerInput_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5405,7 +5405,7 @@ extern "C" s32 func_00255B70(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255BC0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleStatus_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5419,7 +5419,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255BC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleStatus_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5432,7 +5432,7 @@ extern "C" s32 func_00255BC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255C10
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayPlayer_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5446,7 +5446,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255C10(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayPlayer_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5459,7 +5459,7 @@ extern "C" s32 func_00255C10(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255C60
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleChain_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5473,7 +5473,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255C60(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleChain_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5486,7 +5486,7 @@ extern "C" s32 func_00255C60(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255CB0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerAppear_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5500,7 +5500,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255CB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerAppear_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5513,7 +5513,7 @@ extern "C" s32 func_00255CB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255D00
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerDisappear_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5527,7 +5527,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255D00(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerDisappear_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5540,7 +5540,7 @@ extern "C" s32 func_00255D00(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255D50
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGuarding_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5554,7 +5554,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255D50(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGuarding_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5567,7 +5567,7 @@ extern "C" s32 func_00255D50(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255DA0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgAddExternalForceReserve_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5581,7 +5581,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255DA0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgAddExternalForceReserve_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5594,7 +5594,7 @@ extern "C" s32 func_00255DA0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255DF0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamageInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5608,7 +5608,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255DF0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamageInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5621,7 +5621,7 @@ extern "C" s32 func_00255DF0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255E40
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5635,7 +5635,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255E40(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5648,7 +5648,7 @@ extern "C" s32 func_00255E40(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255E90
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5662,7 +5662,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255E90(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamageSuccess_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5675,7 +5675,7 @@ extern "C" s32 func_00255E90(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255EE0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBerserk_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5689,7 +5689,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255EE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBerserk_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5702,7 +5702,7 @@ extern "C" s32 func_00255EE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255F30
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetEvilLife_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5716,7 +5716,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255F30(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetEvilLife_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5729,7 +5729,7 @@ extern "C" s32 func_00255F30(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255F80
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5743,7 +5743,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255F80(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetVelocity_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5756,7 +5756,7 @@ extern "C" s32 func_00255F80(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00255FD0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetGroundInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5770,7 +5770,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00255FD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetGroundInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5783,7 +5783,7 @@ extern "C" s32 func_00255FD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00256020
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPositionOnDodaiForEvil_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5797,7 +5797,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00256020(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPositionOnDodaiForEvil_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5810,7 +5810,7 @@ extern "C" s32 func_00256020(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00256070
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMatrix_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5824,7 +5824,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00256070(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMatrix_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5837,7 +5837,7 @@ extern "C" s32 func_00256070(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002560C0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRotation_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5851,7 +5851,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002560C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRotation_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5864,7 +5864,7 @@ extern "C" s32 func_002560C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00256110
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRotation_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5878,7 +5878,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00256110(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRotation_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5891,7 +5891,7 @@ extern "C" s32 func_00256110(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00256160
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5905,7 +5905,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00256160(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5918,7 +5918,7 @@ extern "C" s32 func_00256160(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002561B0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5932,7 +5932,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002561B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5945,7 +5945,7 @@ extern "C" s32 func_002561B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00256200
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgLeaveEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5959,7 +5959,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00256200(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgLeaveEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5972,7 +5972,7 @@ extern "C" s32 func_00256200(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00256250
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -5986,7 +5986,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00256250(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -5999,7 +5999,7 @@ extern "C" s32 func_00256250(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002DA790
+// SYMBOL: CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6013,7 +6013,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002DA790(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6026,7 +6026,7 @@ extern "C" s32 func_002DA790(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002DA7E0
+// SYMBOL: CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6040,7 +6040,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002DA7E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6053,7 +6053,7 @@ extern "C" s32 func_002DA7E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002FB370
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6067,7 +6067,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002FB370(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6080,7 +6080,7 @@ extern "C" s32 func_002FB370(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_002FB3C0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6094,7 +6094,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002FB3C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6107,7 +6107,7 @@ extern "C" s32 func_002FB3C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00328580
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6121,7 +6121,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00328580(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgDamageSuccess_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6134,7 +6134,7 @@ extern "C" s32 func_00328580(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003285D0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgGetDamageInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6148,7 +6148,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003285D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgGetDamageInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6161,7 +6161,7 @@ extern "C" s32 func_003285D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0032D370
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicJumpPole_Message_MsgGetExternalTakeOnInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6175,7 +6175,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0032D370(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicJumpPole_Message_MsgGetExternalTakeOnInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6188,7 +6188,7 @@ extern "C" s32 func_0032D370(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003516E0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgGetDamageInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6202,7 +6202,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003516E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgGetDamageInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6215,7 +6215,7 @@ extern "C" s32 func_003516E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00351730
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6229,7 +6229,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00351730(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6242,7 +6242,7 @@ extern "C" s32 func_00351730(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00359C80
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6256,7 +6256,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00359C80(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgDamageSuccess_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6269,7 +6269,7 @@ extern "C" s32 func_00359C80(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00359CD0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgGetDamageInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6283,7 +6283,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00359CD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgGetDamageInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6296,7 +6296,7 @@ extern "C" s32 func_00359CD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0037BA60
+// SYMBOL: CMessageProcess_CMessageCallImp_CEntrance_Message_MsgPlayerHaveDisappeared_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6310,7 +6310,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0037BA60(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEntrance_Message_MsgPlayerHaveDisappeared_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6323,7 +6323,7 @@ extern "C" s32 func_0037BA60(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00380AF0
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgNightMareEliteOrder_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6337,7 +6337,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00380AF0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgNightMareEliteOrder_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6350,7 +6350,7 @@ extern "C" s32 func_00380AF0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00380B40
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgIsFloating_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6364,7 +6364,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00380B40(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgIsFloating_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6377,7 +6377,7 @@ extern "C" s32 func_00380B40(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00380B90
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetDamageInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6391,7 +6391,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00380B90(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetDamageInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6404,7 +6404,7 @@ extern "C" s32 func_00380B90(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00380BE0
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetCatchingInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6418,7 +6418,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00380BE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetCatchingInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6431,7 +6431,7 @@ extern "C" s32 func_00380BE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00380C30
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreReleased_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6445,7 +6445,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00380C30(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreReleased_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6458,7 +6458,7 @@ extern "C" s32 func_00380C30(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00380C80
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreCatched_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6472,7 +6472,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00380C80(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreCatched_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6485,7 +6485,7 @@ extern "C" s32 func_00380C80(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00380CD0
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgCanCatching_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6499,7 +6499,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00380CD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgCanCatching_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6512,7 +6512,7 @@ extern "C" s32 func_00380CD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00380D20
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6526,7 +6526,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00380D20(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6539,7 +6539,7 @@ extern "C" s32 func_00380D20(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00380D70
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6553,7 +6553,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00380D70(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6566,7 +6566,7 @@ extern "C" s32 func_00380D70(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00380DC0
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6580,7 +6580,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00380DC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6593,7 +6593,7 @@ extern "C" s32 func_00380DC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0038FA80
+// SYMBOL: CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgTellCSD_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6607,7 +6607,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0038FA80(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgTellCSD_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6620,7 +6620,7 @@ extern "C" s32 func_0038FA80(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0038FAD0
+// SYMBOL: CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6634,7 +6634,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0038FAD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6647,7 +6647,7 @@ extern "C" s32 func_0038FAD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00395BE0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicBobsleigh_Message_MsgBobsleighTakeOff_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6661,7 +6661,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00395BE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicBobsleigh_Message_MsgBobsleighTakeOff_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6674,7 +6674,7 @@ extern "C" s32 func_00395BE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00398950
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgExternalTakeExit_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6688,7 +6688,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00398950(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgExternalTakeExit_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6701,7 +6701,7 @@ extern "C" s32 func_00398950(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003989A0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgGetExternalTakeOnInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6715,7 +6715,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003989A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgGetExternalTakeOnInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6728,7 +6728,7 @@ extern "C" s32 func_003989A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00399B40
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicRocketWall_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6742,7 +6742,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00399B40(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicRocketWall_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6755,7 +6755,7 @@ extern "C" s32 func_00399B40(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003B7120
+// SYMBOL: CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgSetPosSlidingQTE_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6769,7 +6769,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003B7120(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgSetPosSlidingQTE_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6782,7 +6782,7 @@ extern "C" s32 func_003B7120(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003B7170
+// SYMBOL: CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlaySlidingQTE_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6796,7 +6796,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003B7170(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlaySlidingQTE_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6809,7 +6809,7 @@ extern "C" s32 func_003B7170(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003B71C0
+// SYMBOL: CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQuickStepQTE_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6823,7 +6823,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003B71C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQuickStepQTE_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6836,7 +6836,7 @@ extern "C" s32 func_003B71C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003B7210
+// SYMBOL: CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgActionLinkFinishCombo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6850,7 +6850,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003B7210(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgActionLinkFinishCombo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6863,7 +6863,7 @@ extern "C" s32 func_003B7210(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003B7260
+// SYMBOL: CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgHomingAttackTargetInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6877,7 +6877,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003B7260(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgHomingAttackTargetInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6890,7 +6890,7 @@ extern "C" s32 func_003B7260(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003B72B0
+// SYMBOL: CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerEnd_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6904,7 +6904,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003B72B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerEnd_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6917,7 +6917,7 @@ extern "C" s32 func_003B72B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003B7300
+// SYMBOL: CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerStart_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6931,7 +6931,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003B7300(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerStart_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6944,7 +6944,7 @@ extern "C" s32 func_003B7300(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003B7350
+// SYMBOL: CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetCSD_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6958,7 +6958,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003B7350(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetCSD_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6971,7 +6971,7 @@ extern "C" s32 func_003B7350(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003B73A0
+// SYMBOL: CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayCSD_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -6985,7 +6985,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003B73A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayCSD_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -6998,7 +6998,7 @@ extern "C" s32 func_003B73A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003B73F0
+// SYMBOL: CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQTE_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7012,7 +7012,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003B73F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQTE_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7025,7 +7025,7 @@ extern "C" s32 func_003B73F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003B7440
+// SYMBOL: CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayGimmickQTE_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7039,7 +7039,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003B7440(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayGimmickQTE_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7052,7 +7052,7 @@ extern "C" s32 func_003B7440(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003B7490
+// SYMBOL: CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetRingNum_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7066,7 +7066,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003B7490(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetRingNum_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7079,7 +7079,7 @@ extern "C" s32 func_003B7490(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003C2270
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgExitEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7093,7 +7093,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003C2270(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgExitEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7106,7 +7106,7 @@ extern "C" s32 func_003C2270(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003C22C0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgForReadyEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7120,7 +7120,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003C22C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgForReadyEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7133,7 +7133,7 @@ extern "C" s32 func_003C22C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003C2310
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgGetActionInfoEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7147,7 +7147,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003C2310(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgGetActionInfoEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7160,7 +7160,7 @@ extern "C" s32 func_003C2310(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003D3EB0
+// SYMBOL: CMessageProcess_CMessageCallImp_CExpOrb_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7174,7 +7174,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003D3EB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CExpOrb_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7187,7 +7187,7 @@ extern "C" s32 func_003D3EB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003DBA40
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgExitEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7201,7 +7201,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003DBA40(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgExitEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7214,7 +7214,7 @@ extern "C" s32 func_003DBA40(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003DBA90
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgForReadyEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7228,7 +7228,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003DBA90(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgForReadyEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7241,7 +7241,7 @@ extern "C" s32 func_003DBA90(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003DBAE0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgGetActionInfoEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7255,7 +7255,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003DBAE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgGetActionInfoEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7268,7 +7268,7 @@ extern "C" s32 func_003DBAE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003FE780
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7282,7 +7282,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003FE780(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7295,7 +7295,7 @@ extern "C" s32 func_003FE780(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_003FE7D0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPriority_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7309,7 +7309,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_003FE7D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPriority_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7322,7 +7322,7 @@ extern "C" s32 func_003FE7D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00400BE0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicJumpSelector_Message_MsgResultJumpSelector_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7336,7 +7336,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00400BE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicJumpSelector_Message_MsgResultJumpSelector_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7349,7 +7349,7 @@ extern "C" s32 func_00400BE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004029E0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateActorID_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7363,7 +7363,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004029E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateActorID_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7376,7 +7376,7 @@ extern "C" s32 func_004029E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00402A30
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7390,7 +7390,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00402A30(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7403,7 +7403,7 @@ extern "C" s32 func_00402A30(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00402A80
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgDeactivate_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7417,7 +7417,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00402A80(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgDeactivate_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7430,7 +7430,7 @@ extern "C" s32 func_00402A80(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00405BB0
+// SYMBOL: CMessageProcess_CMessageCallImp_CEnemyLinker_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7444,7 +7444,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00405BB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CEnemyLinker_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7457,7 +7457,7 @@ extern "C" s32 func_00405BB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00412EC0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgExitEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7471,7 +7471,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00412EC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgExitEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7484,7 +7484,7 @@ extern "C" s32 func_00412EC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00412F10
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgForReadyEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7498,7 +7498,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00412F10(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgForReadyEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7511,7 +7511,7 @@ extern "C" s32 func_00412F10(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00412F60
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgGetActionInfoEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7525,7 +7525,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00412F60(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgGetActionInfoEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7538,7 +7538,7 @@ extern "C" s32 func_00412F60(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00415020
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7552,7 +7552,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00415020(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7565,7 +7565,7 @@ extern "C" s32 func_00415020(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00415070
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPriority_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7579,7 +7579,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00415070(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPriority_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7592,7 +7592,7 @@ extern "C" s32 func_00415070(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004150C0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgDeactivate_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7606,7 +7606,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004150C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgDeactivate_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7619,7 +7619,7 @@ extern "C" s32 func_004150C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00415110
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgExternalTakeExit_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7633,7 +7633,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00415110(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgExternalTakeExit_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7646,7 +7646,7 @@ extern "C" s32 func_00415110(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00415160
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetExternalTakeOnInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7660,7 +7660,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00415160(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetExternalTakeOnInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7673,7 +7673,7 @@ extern "C" s32 func_00415160(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004170F0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgExternalTakeExit_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7687,7 +7687,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004170F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgExternalTakeExit_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7700,7 +7700,7 @@ extern "C" s32 func_004170F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00417140
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetExternalTakeOnInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7714,7 +7714,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00417140(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetExternalTakeOnInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7727,7 +7727,7 @@ extern "C" s32 func_00417140(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00417190
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7741,7 +7741,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00417190(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7754,7 +7754,7 @@ extern "C" s32 func_00417190(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004171E0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPriority_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7768,7 +7768,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004171E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPriority_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7781,7 +7781,7 @@ extern "C" s32 func_004171E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00419A10
+// SYMBOL: CMessageProcess_CMessageCallImp_GimTriggerPlaneChangeCamera_Message_MsgGetEventChangeCameraInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7795,7 +7795,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00419A10(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimTriggerPlaneChangeCamera_Message_MsgGetEventChangeCameraInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7808,7 +7808,7 @@ extern "C" s32 func_00419A10(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0041F320
+// SYMBOL: CMessageProcess_CMessageCallImp_GimRing_Message_MsgChangeAdsorbRing_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7822,7 +7822,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0041F320(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimRing_Message_MsgChangeAdsorbRing_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7835,7 +7835,7 @@ extern "C" s32 func_0041F320(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0041F370
+// SYMBOL: CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7849,7 +7849,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0041F370(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7862,7 +7862,7 @@ extern "C" s32 func_0041F370(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0041F3C0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPriority_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7876,7 +7876,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0041F3C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPriority_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7889,7 +7889,7 @@ extern "C" s32 func_0041F3C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00432260
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgExternalTakeExit_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7903,7 +7903,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00432260(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgExternalTakeExit_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7916,7 +7916,7 @@ extern "C" s32 func_00432260(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004322B0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgGetExternalTakeOnInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7930,7 +7930,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004322B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgGetExternalTakeOnInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7943,7 +7943,7 @@ extern "C" s32 func_004322B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00436220
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeGetVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7957,7 +7957,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00436220(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeGetVelocity_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7970,7 +7970,7 @@ extern "C" s32 func_00436220(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00436270
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeAddVelocity_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -7984,7 +7984,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00436270(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeAddVelocity_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -7997,7 +7997,7 @@ extern "C" s32 func_00436270(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004362C0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeExit_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8011,7 +8011,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004362C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeExit_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8024,7 +8024,7 @@ extern "C" s32 func_004362C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00436310
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgGetExternalTakeOnInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8038,7 +8038,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00436310(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgGetExternalTakeOnInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8051,7 +8051,7 @@ extern "C" s32 func_00436310(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00442360
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8065,7 +8065,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00442360(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8078,7 +8078,7 @@ extern "C" s32 func_00442360(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004423B0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPriority_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8092,7 +8092,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004423B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPriority_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8105,7 +8105,7 @@ extern "C" s32 func_004423B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00442400
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgExternalTakeExit_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8119,7 +8119,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00442400(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgExternalTakeExit_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8132,7 +8132,7 @@ extern "C" s32 func_00442400(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00442450
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetExternalTakeOnInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8146,7 +8146,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00442450(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetExternalTakeOnInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8159,7 +8159,7 @@ extern "C" s32 func_00442450(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0044B8A0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8173,7 +8173,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0044B8A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8186,7 +8186,7 @@ extern "C" s32 func_0044B8A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0044B8F0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgIsBrokenForecast_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8200,7 +8200,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0044B8F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgIsBrokenForecast_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8213,7 +8213,7 @@ extern "C" s32 func_0044B8F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0044B940
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8227,7 +8227,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0044B940(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8240,7 +8240,7 @@ extern "C" s32 func_0044B940(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0044B990
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPriority_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8254,7 +8254,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0044B990(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPriority_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8267,7 +8267,7 @@ extern "C" s32 func_0044B990(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0044B9E0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8281,7 +8281,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0044B9E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8294,7 +8294,7 @@ extern "C" s32 func_0044B9E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0044CDB0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgGetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8308,7 +8308,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0044CDB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgGetPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8321,7 +8321,7 @@ extern "C" s32 func_0044CDB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0044CE00
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8335,7 +8335,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0044CE00(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8348,7 +8348,7 @@ extern "C" s32 func_0044CE00(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004610F0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilNeedleCommon_Message_MsgGetDamageInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8362,7 +8362,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004610F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilNeedleCommon_Message_MsgGetDamageInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8375,7 +8375,7 @@ extern "C" s32 func_004610F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00464F90
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8389,7 +8389,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00464F90(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgDamageSuccess_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8402,7 +8402,7 @@ extern "C" s32 func_00464F90(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00464FE0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgGetDamageInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8416,7 +8416,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00464FE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgGetDamageInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8429,7 +8429,7 @@ extern "C" s32 func_00464FE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00465D60
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8443,7 +8443,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00465D60(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgDamageSuccess_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8456,7 +8456,7 @@ extern "C" s32 func_00465D60(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00465DB0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgGetDamageInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8470,7 +8470,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00465DB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgGetDamageInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8483,7 +8483,7 @@ extern "C" s32 func_00465DB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004672F0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgGetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8497,7 +8497,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004672F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgGetPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8510,7 +8510,7 @@ extern "C" s32 func_004672F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00467340
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8524,7 +8524,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00467340(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8537,7 +8537,7 @@ extern "C" s32 func_00467340(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00477590
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8551,7 +8551,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00477590(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamageSuccess_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8564,7 +8564,7 @@ extern "C" s32 func_00477590(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004775E0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgGetDamageInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8578,7 +8578,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004775E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgGetDamageInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8591,7 +8591,7 @@ extern "C" s32 func_004775E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00477630
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8605,7 +8605,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00477630(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8618,7 +8618,7 @@ extern "C" s32 func_00477630(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00477680
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8632,7 +8632,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00477680(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8645,7 +8645,7 @@ extern "C" s32 func_00477680(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004871C0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgExternalTakeExit_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8659,7 +8659,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004871C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgExternalTakeExit_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8672,7 +8672,7 @@ extern "C" s32 func_004871C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00487210
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetExternalTakeOnInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8686,7 +8686,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00487210(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetExternalTakeOnInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8699,7 +8699,7 @@ extern "C" s32 func_00487210(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00487260
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8713,7 +8713,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00487260(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8726,7 +8726,7 @@ extern "C" s32 func_00487260(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004872B0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPriority_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8740,7 +8740,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004872B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPriority_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8753,7 +8753,7 @@ extern "C" s32 func_004872B0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0048F1E0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicBossBattery_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8767,7 +8767,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0048F1E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicBossBattery_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8780,7 +8780,7 @@ extern "C" s32 func_0048F1E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0048F230
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8794,7 +8794,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0048F230(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgDamageSuccess_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8807,7 +8807,7 @@ extern "C" s32 func_0048F230(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0048F280
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8821,7 +8821,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0048F280(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8834,7 +8834,7 @@ extern "C" s32 func_0048F280(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00490B70
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8848,7 +8848,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00490B70(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgDamageSuccess_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8861,7 +8861,7 @@ extern "C" s32 func_00490B70(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_00490BC0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8875,7 +8875,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00490BC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8888,7 +8888,7 @@ extern "C" s32 func_00490BC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049BDC0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRockHitData_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8902,7 +8902,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049BDC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRockHitData_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8915,7 +8915,7 @@ extern "C" s32 func_0049BDC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049BE10
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRingConsume_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8929,7 +8929,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049BE10(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRingConsume_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8942,7 +8942,7 @@ extern "C" s32 func_0049BE10(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049BE60
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetMoveRadius_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8956,7 +8956,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049BE60(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetMoveRadius_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8969,7 +8969,7 @@ extern "C" s32 func_0049BE60(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049BEB0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetFlyAttackMode_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -8983,7 +8983,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049BEB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetFlyAttackMode_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -8996,7 +8996,7 @@ extern "C" s32 func_0049BEB0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049BF00
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCenterPos_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9010,7 +9010,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049BF00(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCenterPos_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9023,7 +9023,7 @@ extern "C" s32 func_0049BF00(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049BF50
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCamMoveRad_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9037,7 +9037,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049BF50(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCamMoveRad_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9050,7 +9050,7 @@ extern "C" s32 func_0049BF50(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049BFA0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetAttackDisable_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9064,7 +9064,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049BFA0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetAttackDisable_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9077,7 +9077,7 @@ extern "C" s32 func_0049BFA0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049BFF0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetChipTalkPlayFlag_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9091,7 +9091,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049BFF0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetChipTalkPlayFlag_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9104,7 +9104,7 @@ extern "C" s32 func_0049BFF0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049C040
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsChipTalkPlay_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9118,7 +9118,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049C040(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsChipTalkPlay_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9131,7 +9131,7 @@ extern "C" s32 func_0049C040(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049C090
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsDisableBallHit_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9145,7 +9145,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049C090(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsDisableBallHit_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9158,7 +9158,7 @@ extern "C" s32 func_0049C090(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049C0E0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsBallReflect_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9172,7 +9172,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049C0E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsBallReflect_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9185,7 +9185,7 @@ extern "C" s32 func_0049C0E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049C130
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkTgtStartPos_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9199,7 +9199,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049C130(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkTgtStartPos_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9212,7 +9212,7 @@ extern "C" s32 func_0049C130(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049C180
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMtx_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9226,7 +9226,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049C180(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMtx_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9239,7 +9239,7 @@ extern "C" s32 func_0049C180(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049C1D0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMoveMtx_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9253,7 +9253,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049C1D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMoveMtx_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9266,7 +9266,7 @@ extern "C" s32 func_0049C1D0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049C220
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAttackSpeed_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9280,7 +9280,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049C220(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAttackSpeed_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9293,7 +9293,7 @@ extern "C" s32 func_0049C220(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049C270
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsAtkData_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9307,7 +9307,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049C270(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsAtkData_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9320,7 +9320,7 @@ extern "C" s32 func_0049C270(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049C2C0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkRingNum_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9334,7 +9334,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049C2C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkRingNum_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9347,7 +9347,7 @@ extern "C" s32 func_0049C2C0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049C310
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetConsumeRingInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9361,7 +9361,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049C310(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetConsumeRingInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9374,7 +9374,7 @@ extern "C" s32 func_0049C310(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_0049C360
+// SYMBOL: CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9388,7 +9388,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_0049C360(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9401,7 +9401,7 @@ extern "C" s32 func_0049C360(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004A7620
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmDarkGaiaFlyingHand_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9415,7 +9415,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004A7620(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmDarkGaiaFlyingHand_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9428,7 +9428,7 @@ extern "C" s32 func_004A7620(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004A8C80
+// SYMBOL: CMessageProcess_CMessageCallImp_GimSonicDGFeeler_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9442,7 +9442,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004A8C80(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimSonicDGFeeler_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9455,7 +9455,7 @@ extern "C" s32 func_004A8C80(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D2800
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsBrokenForecast_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9469,7 +9469,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D2800(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsBrokenForecast_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9482,7 +9482,7 @@ extern "C" s32 func_004D2800(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D2850
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgRideOnUpdate_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9496,7 +9496,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D2850(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgRideOnUpdate_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9509,7 +9509,7 @@ extern "C" s32 func_004D2850(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D28A0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsGround_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9523,7 +9523,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D28A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsGround_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9536,7 +9536,7 @@ extern "C" s32 func_004D28A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D28F0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreReleased_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9550,7 +9550,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D28F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreReleased_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9563,7 +9563,7 @@ extern "C" s32 func_004D28F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D2940
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetCatchingInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9577,7 +9577,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D2940(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetCatchingInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9590,7 +9590,7 @@ extern "C" s32 func_004D2940(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D2990
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreCatched_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9604,7 +9604,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D2990(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreCatched_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9617,7 +9617,7 @@ extern "C" s32 func_004D2990(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D29E0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetRotation_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9631,7 +9631,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D29E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetRotation_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9644,7 +9644,7 @@ extern "C" s32 func_004D29E0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D2A30
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetRotation_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9658,7 +9658,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D2A30(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetRotation_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9671,7 +9671,7 @@ extern "C" s32 func_004D2A30(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D2A80
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9685,7 +9685,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D2A80(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9698,7 +9698,7 @@ extern "C" s32 func_004D2A80(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D2AD0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9712,7 +9712,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D2AD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9725,7 +9725,7 @@ extern "C" s32 func_004D2AD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D2B20
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetCenterPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9739,7 +9739,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D2B20(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetCenterPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9752,7 +9752,7 @@ extern "C" s32 func_004D2B20(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D2B70
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgCanCatching_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9766,7 +9766,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D2B70(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgCanCatching_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9779,7 +9779,7 @@ extern "C" s32 func_004D2B70(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D2BC0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9793,7 +9793,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D2BC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9806,7 +9806,7 @@ extern "C" s32 func_004D2BC0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D2C10
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDead_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9820,7 +9820,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D2C10(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDead_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9833,7 +9833,7 @@ extern "C" s32 func_004D2C10(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D47A0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9847,7 +9847,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D47A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamageSuccess_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9860,7 +9860,7 @@ extern "C" s32 func_004D47A0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D47F0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgGetDamageInfo_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9874,7 +9874,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D47F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgGetDamageInfo_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9887,7 +9887,7 @@ extern "C" s32 func_004D47F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D4840
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9901,7 +9901,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D4840(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9914,7 +9914,7 @@ extern "C" s32 func_004D4840(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D8E40
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgSwitchOn_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9928,7 +9928,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D8E40(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgSwitchOn_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9941,7 +9941,7 @@ extern "C" s32 func_004D8E40(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D8E90
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgDamage_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9955,7 +9955,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D8E90(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgDamage_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9968,7 +9968,7 @@ extern "C" s32 func_004D8E90(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D8EE0
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPosition_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -9982,7 +9982,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D8EE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPosition_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -9995,7 +9995,7 @@ extern "C" s32 func_004D8EE0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D8F30
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPriority_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -10009,7 +10009,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D8F30(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPriority_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -10022,7 +10022,7 @@ extern "C" s32 func_004D8F30(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D8F80
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetVariable_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -10036,7 +10036,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D8F80(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetVariable_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -10049,7 +10049,7 @@ extern "C" s32 func_004D8F80(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004D8FD0
+// SYMBOL: CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgHitEventCollision_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -10063,7 +10063,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004D8FD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgHitEventCollision_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -10076,7 +10076,7 @@ extern "C" s32 func_004D8FD0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004F52F0
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgExitEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -10090,7 +10090,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004F52F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgExitEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -10103,7 +10103,7 @@ extern "C" s32 func_004F52F0(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004F5340
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgForReadyEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -10117,7 +10117,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004F5340(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgForReadyEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -10130,7 +10130,7 @@ extern "C" s32 func_004F5340(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004F5390
+// SYMBOL: CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgGetActionInfoEvilAction_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -10144,7 +10144,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004F5390(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgGetActionInfoEvilAction_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);
@@ -10157,7 +10157,7 @@ extern "C" s32 func_004F5390(UnkDelegate* self, UnkIface* obj, s32 arg) {
 // Family template: invoke a stored pointer-to-member (12-byte MW PMF at +4) on an object reached by
 // static_cast from an interface at +0x20 of the target class; flag at +0x10 forces a "handled" result of 1.
 // Delegate/handler template instance; real names unknown.
-// SYMBOL: func_004F5990
+// SYMBOL: CMessageProcess_CMessageCallImp_GimCommonRestartPoint_Message_MsgSetRestartPoint_vfunc01
 #include "common.h"
 #ifndef DEF_PTMF_INVOKE_BASE20
 #define DEF_PTMF_INVOKE_BASE20
@@ -10171,7 +10171,7 @@ struct UnkDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004F5990(UnkDelegate* self, UnkIface* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_GimCommonRestartPoint_Message_MsgSetRestartPoint_vfunc01(UnkDelegate* self, UnkIface* obj, s32 arg) {
     UnkTarget* target = static_cast<UnkTarget*>(obj);
     if (self->unk10) {
         (target->*self->unk4)(arg);

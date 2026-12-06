@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_00280180(void*, int);
+extern "C" void CSDLIB_CTexListNN_Construct(void*, int);
 class UnkVirt_004F67D0 { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(void*); };
 extern "C" UnkVirt_004F67D0* func_0028DEE0();
 class B_004F67D0 {
@@ -16,5 +16,6 @@ public:
 };
 C_0085D4F0::~C_0085D4F0() {
     if (m) { v7(m); m = 0; }
-    func_00280180(this, 0);
+    CSDLIB_CTexListNN_Construct(this, 0);
 }
+/* CSDLIB_CTexListPS2_Construct2 was func_004F67D0 (address 0x004F67D0); evidence: analysis/naming/names.csv */

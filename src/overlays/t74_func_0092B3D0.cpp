@@ -92,7 +92,7 @@ extern u8 D_0097BB60[];
 extern u8 D_0097BB90[];
 extern u8 D_0097BB98[];
 u8 func_00278A50(void* p);
-Info func_002F36C0();
+Info CVector_Construct49();
 SPD func_008D67F0(const Info& i);
 void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 s32 func_00406070(void* a, s32 b);
@@ -118,7 +118,7 @@ extern "C" s32 func_0092B3D0(u8* self, u8* p) {
     if (!func_00278A50(self) && *(s32*)(self + 0xD78) != 0) return 0;
     if (*(s32*)(self + 0xDA0) == 0) return 0;
     if (*(s32*)(self + 0x1060) == 3) return 0;
-    Info info = func_002F36C0();
+    Info info = CVector_Construct49();
     InvokeTargetByIdWithFileLine(self + 0x20, D_0097BBF0, 0x324, *(s32*)p, func_008D67F0(info));
     if (func_00278A50(self) && *(s32*)(self + 0xD84) == 0 && *(s32*)(self + 0xD9C) != 0 &&
         func_002A6730(0xB, *(s32*)(p + 0x10))) {

@@ -15,7 +15,7 @@ extern "C" void Mainframe_PlayAnimation(void* s, char* a);
 extern "C" void func_00467540(void* s, char* a);
 extern "C" void func_00217920(void* a, char* s);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_00218A70(void* a, char* b, char* c, int d);
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
@@ -27,20 +27,20 @@ extern "C" void func_00467650(Obj* self) {
             func_00467540(self, D_007FCA68);
         } else {
             C_00850390 a(self->s3ec, D_007FC9D0, D_007FCA78);
-            func_00286430(&a, 0);
+            CSDLIB_RCPtrAbs_Construct2(&a, 0);
             func_00217920(self->s430, D_007FC9D0);
             C_00850390 b(self->s430, D_007FC9D0, D_007FCA88);
-            func_00286430(&b, 0);
+            CSDLIB_RCPtrAbs_Construct2(&b, 0);
             C_00850390 c(self->s430, D_007FCA20, D_007FCA88);
-            func_00286430(&c, 0);
+            CSDLIB_RCPtrAbs_Construct2(&c, 0);
             func_00217920(self->s430, D_007FC9E0);
             func_00217920(self->s430, D_007FCA00);
             C_00850390 d(self->s430, D_007FC9E0, D_007FCA68);
-            func_00286430(&d, 0);
+            CSDLIB_RCPtrAbs_Construct2(&d, 0);
             C_00850390 e(self->s430, D_007FCA00, D_007FCA78);
-            func_00286430(&e, 0);
+            CSDLIB_RCPtrAbs_Construct2(&e, 0);
             C_00850390 f(self->s430, D_007FCA30, D_007FCA78);
-            func_00286430(&f, 0);
+            CSDLIB_RCPtrAbs_Construct2(&f, 0);
         }
         func_00218A70(self->s430, D_007FC9D0, D_007FCA98, 10);
     } else {

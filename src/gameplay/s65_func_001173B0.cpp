@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void* func_0013EAD0(u32);
-extern "C" void func_00120E30(void*, void*, void*);
+extern "C" void SQClass_Construct(void*, void*, void*);
 extern "C" void func_00157540(void*);
 extern "C" struct HH* func_00157770(void*, int);
 extern "C" void SQVM_Push(void*, void*);
@@ -21,7 +21,7 @@ extern "C" int func_001173B0(char* self, int n) {
     }
     char* s2 = *(char**)(self + 0x80);
     void* o = func_0013EAD0(0x5C);
-    if (o) func_00120E30(o, s2, s3);
+    if (o) SQClass_Construct(o, s2, s3);
     if (s3) func_00157540(self);
     {
         H h; h.flags = 0x8004000; h.p = (RC*)o;

@@ -10,6 +10,8 @@
   "words_total": 141,
   "reasons": [],
   "symbols": {
+    "CVector_Construct29": "0x00266870",
+    "CVector_Construct36": "0x0028F820",
     "func_000E5FA0": "0x000E5FA0",
     "func_000E5FD0": "0x000E5FD0",
     "func_000E6010": "0x000E6010",
@@ -41,11 +43,9 @@
     "func_00266760": "0x00266760",
     "func_002667F0": "0x002667F0",
     "func_00266860": "0x00266860",
-    "func_00266870": "0x00266870",
     "func_002668F0": "0x002668F0",
     "func_00266900": "0x00266900",
     "func_00266910": "0x00266910",
-    "func_0028F820": "0x0028F820",
     "func_003178C0": "0x003178C0"
   },
   "relocations": [
@@ -67,7 +67,7 @@
     {
       "offset": "0x30",
       "type": "R_MIPS_26",
-      "symbol": "func_0028F820"
+      "symbol": "CVector_Construct36"
     },
     {
       "offset": "0x38",
@@ -172,7 +172,7 @@
     {
       "offset": "0x160",
       "type": "R_MIPS_26",
-      "symbol": "func_00266870"
+      "symbol": "CVector_Construct29"
     },
     {
       "offset": "0x16c",
@@ -447,13 +447,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4aa300195ff76d0f1bcdf945c3dc61a3afbed1ead0815ec1de7c2cc9826c3b12",
     "source": "src/asm/asm_func_00304CA0.cpp",
-    "source_sha256": "1f944f41d6fd4d891558bb3b04cffa73e5ee11e93f4500b4f0705f0d94b8dcac",
+    "source_sha256": "ec6d8e9ef7febc2e7f77d3e989dad3f32885e7faf6cfa3e4e84b80fbedcf2bcc",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "fecc5549b774784cc9d0416ddc5336a64fd3cf582786f051cb5ebc495ce635c6",
+    "object_sha256": "41fbabe3894fe4f3a8c59bddb02f1b1b54f1973cd4cbc20b0736ed101cd2a2c9",
     "compiled_function_sha256": "fa5a79610d3cf797566e8bcedcbf6cef2688f46819160c70799632e87aeb6c09"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

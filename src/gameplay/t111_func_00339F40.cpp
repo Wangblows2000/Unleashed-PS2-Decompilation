@@ -5,7 +5,7 @@ void func_00218D20(void* a, void* b, void* c, char* d);
 void func_002178B0(void* a, void* b);
 void func_00217920(void* a, void* b);
 void func_002194A0(void* d, void* s, void* a, void* b, int n);
-void func_00286430(void* p, int f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 void func_00339300(void*);
 void func_003390C0(void*);
 void func_003391E0(void*);
@@ -49,6 +49,6 @@ extern "C" void func_00339F40(char* self) {
     func_002178B0(self + 0x1A4, D_007D50E0);
     func_002178B0(self + 0x1A4, D_007D50B0);
     func_002178B0(self + 0x1A4, D_007D50F0);
-    { C_00850390 a(self + 0x18C, D_007D5320, D_007D4FB0); func_00286430(&a, 0); }
+    { C_00850390 a(self + 0x18C, D_007D5320, D_007D4FB0); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
     func_00217920(self + 0x18C, D_007D5320);
 }

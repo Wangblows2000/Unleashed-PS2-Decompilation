@@ -7,7 +7,7 @@ extern "C" void* D_00872F58;
 extern "C" void* D_00872B20;
 extern "C" void func_0023AD20(S*);
 extern "C" void* func_00552A30(void*, s32, s32);
-extern "C" void* func_0059DE20(void*, f32);
+extern "C" void* hkpSphereShape_Construct(void*, f32);
 extern "C" void* func_001FE690(Q*);
 extern "C" void* Bitset128_ConstructWithBit(Q*, s32);
 extern "C" void* func_001FEE70(void*, void*);
@@ -19,7 +19,7 @@ extern "C" void func_0099C3A0(S* s) {
         U* u = (U*)func_00552A30(D_00872F58, 0x20, 0x26);
         u->h4 = 0x20;
         void* r = u;
-        if (u) r = func_0059DE20(u, 2.2f);
+        if (u) r = hkpSphereShape_Construct(u, 2.2f);
         s->u54 = r;
     }
     {

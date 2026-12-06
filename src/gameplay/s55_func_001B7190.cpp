@@ -9,7 +9,7 @@ extern "C" void func_001832D0(void* a, void* b);
 extern "C" void func_00184130(void* a, void* b);
 extern "C" void func_001859B0(void* a, void* b);
 extern "C" void func_001B7B70(void* a, s32 b);
-extern "C" void func_001B7190(u8* self) {
+extern "C" void CSonicStateJumpSelector_vfunc04(u8* self) {
     void* o = func_00164070();
     if (func_001856C0(o, 0x20)) return;
     func_0016E2C0(o, 0x83);
@@ -28,3 +28,4 @@ extern "C" void func_001B7190(u8* self) {
     self[0xC6] = 0;
     func_001B7B70(self, 0);
 }
+/* CSonicStateJumpSelector_vfunc04 was func_001B7190 (address 0x001B7190); evidence: analysis/naming/names.csv */

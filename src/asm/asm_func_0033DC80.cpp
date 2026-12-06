@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
 extern "C" void func_000D2760(void);
-extern "C" void func_000D2930(void);
+extern "C" void DisplayerBase_Construct2(void);
 extern "C" void func_000D2990(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DCC90(void);
@@ -21,14 +21,14 @@ extern "C" void sq_pushobject(void);
 extern "C" void sq_call(void);
 extern "C" void func_001ED9C0(void);
 extern "C" void func_001F46B0(void);
-extern "C" void func_001F46C0(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Construct(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5C00(void);
 extern "C" void func_0029DFE0(void);
 extern "C" void func_002A3540(void);
-extern "C" void func_002B9350(void);
+extern "C" void FreeCursor_Construct(void);
 extern "C" void func_002B9640(void);
 extern "C" void func_002E1CD0(void);
 extern "C" void func_002E2130(void);
@@ -48,7 +48,7 @@ extern "C" void func_003654E0(void);
 extern "C" void func_00372820(void);
 extern "C" void func_004620D0(void);
 extern "C" void func_004632F0(void);
-extern "C" void func_004F24B0(void);
+extern "C" void TWorld_Construct(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
 extern "C" asm void AdventureScript_Update(void) {
@@ -253,7 +253,7 @@ L0033DEEC:
     jal func_0030A580
     addiu a3, a3, 0x5730
     addiu a0, sp, 0xE0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x120
     jal func_002E1CD0
@@ -273,7 +273,7 @@ L0033DEEC:
     jal func_0030A630
     addiu a0, sp, 0xD0
     addiu a0, sp, 0xD0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     jal func_000D6BD0
     addiu a0, zero, 0x4C
@@ -311,7 +311,7 @@ L0033E024:
     lui v0, 0x85
     addiu a0, s0, 0x20
     addiu v0, v0, 0x48E0
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     sw v0, 0x1C(s0)
     lw v0, -0x64A0(gp)
     lui a3, 0x76
@@ -327,9 +327,9 @@ L0033E070:
 L0033E074:
     addiu a0, sp, 0x74
 L0033E078:
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     addiu s0, sp, 0x70
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     addiu a0, sp, 0x80
     lw v0, -0x5000(gp)
     jal func_001F5C00
@@ -346,7 +346,7 @@ L0033E078:
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0xC0
     addiu a0, sp, 0xC0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ldr a1, 0x84(sp)
     ldl a1, 0x8B(sp)
@@ -367,10 +367,10 @@ L0033E078:
     jal func_001F46B0
     dsra32 a0, a0, 24
     addiu a0, sp, 0x80
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x74
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     jal func_00364F90
     nop
@@ -460,7 +460,7 @@ L0033E254:
     nop
     daddu a0, v0, zero
     addiu a1, sp, 0x50
-    jal func_002B9350
+    jal FreeCursor_Construct
     addiu s0, zero, 0x1
     sw v0, 0x1C(s1)
 L0033E284:
@@ -490,7 +490,7 @@ L0033E2D4:
     lw a3, 0x1C(s1)
     daddu a0, v0, zero
     addiu a2, s1, 0x400
-    jal func_004F24B0
+    jal TWorld_Construct
     addiu t0, s1, 0x24
     sw v0, 0x20(s1)
     b L0033E4B8
@@ -560,7 +560,7 @@ L0033E3C4:
     nop
     daddu a0, v0, zero
     addiu a1, sp, 0x30
-    jal func_002B9350
+    jal FreeCursor_Construct
     addiu s0, zero, 0x1
     sw v0, 0x1C(s1)
 L0033E3F4:
@@ -590,7 +590,7 @@ L0033E444:
     lw a3, 0x1C(s1)
     daddu a0, v0, zero
     addiu a2, s1, 0x400
-    jal func_004F24B0
+    jal TWorld_Construct
     addiu t0, s1, 0x24
     sw v0, 0x20(s1)
     b L0033E4B8

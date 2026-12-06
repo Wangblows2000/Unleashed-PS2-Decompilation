@@ -6,7 +6,7 @@ extern "C" char D_00885EB0[];
 extern "C" char D_00885EA0[];
 extern "C" void* D_00885EBC[];
 extern "C" u8 D_0084A2C0[];
-extern "C" void func_000DB3D0();
+extern "C" void CVector_Destruct();
 extern "C" void func_001F94C0(void* p);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_001F92E0(C_0084A2C0* d, const C_0084A2C0* s);
@@ -19,7 +19,7 @@ extern "C" C_0084A2C0* func_002FADD0(S* self, f32 a, f32 b) {
     if (!D_008732D4) {
         D_00885EBC[0] = D_0084A2C0;
         func_001F94C0(D_00885EB0);
-        func_00539F80(D_00885EB0, (void*)func_000DB3D0, D_00885EA0);
+        func_00539F80(D_00885EB0, (void*)CVector_Destruct, D_00885EA0);
         D_008732D4 = 1;
     }
     int n = (int)(60.0f * a / b);

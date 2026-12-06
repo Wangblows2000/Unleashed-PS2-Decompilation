@@ -8,9 +8,10 @@ class UnkVirt_0040E310 { public:
 };
 extern "C" int func_0040E160(UnkVirt_0040E310* s);
 extern "C" int func_004CA990();
-extern "C" void func_0040E310(UnkVirt_0040E310* s) {
+extern "C" void MSave_vfunc04(UnkVirt_0040E310* s) {
     if (func_0040E160(s) == 1 || func_004CA990()) {
         s->v19();
         s->v20();
     }
 }
+/* MSave_vfunc04 was func_0040E310 (address 0x0040E310); evidence: analysis/naming/names.csv */

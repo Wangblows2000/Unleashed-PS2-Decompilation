@@ -7,13 +7,13 @@ extern "C" void func_001FE730(void);
 extern "C" void Bitset128_ConstructWithBit(void);
 extern "C" void func_001FECE0(void);
 extern "C" void func_001FEF90(void);
-extern "C" void func_0020EFE0(void);
+extern "C" void CCharacterProxy_Construct(void);
 extern "C" void func_002115A0(void);
 extern "C" void func_00211700(void);
 extern "C" void func_00213000(void);
 extern "C" void func_00213010(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_00595780(void);
+extern "C" void hkpCapsuleShape_Construct(void);
 #pragma schedule off
 extern "C" asm void func_0037ED30(void) {
     addiu sp, sp, -0xC0
@@ -45,7 +45,7 @@ extern "C" asm void func_0037ED30(void) {
     sh v1, 0x4(v0)
     lwc1 $f12, -0x7994(gp)
     addiu a1, sp, 0xB0
-    jal func_00595780
+    jal hkpCapsuleShape_Construct
     addiu a2, sp, 0xA0
     daddu a0, v0, zero
 L0037EDB0:
@@ -97,7 +97,7 @@ L0037EE58:
     daddu t1, s1, zero
     daddu a0, v0, zero
     addiu a3, sp, 0x90
-    jal func_0020EFE0
+    jal CCharacterProxy_Construct
     addiu t2, s0, 0xA90
     lwc1 $f12, -0x79A4(gp)
 L0037EE74:

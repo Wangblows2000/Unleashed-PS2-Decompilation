@@ -2,7 +2,7 @@
  "template": "src/templates/w2_set_member_word.cpp",
  "template_sha256": "24157bd04d1e0ed228c8f2d85e265cf649a8880b3e3566bd5f270b76d8de99b9",
  "generated_source": "src/families/w2_set_member_word.cpp",
- "generated_source_sha256": "864166d132ff543d725cd0a4ae372f121a343e6ea31aeda7a52ee3fd8cae2f3f",
+ "generated_source_sha256": "23e2640efba87adf8b559a8d65a8e80d4d56522037d596841426498ff7c5a8af",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -520,7 +520,7 @@
    "module": "SLUS_218.46",
    "function": "0x0025AAB0",
    "size": 8,
-   "symbol": "func_0025AAB0",
+   "symbol": "CAnalysisPadBase_vfunc01",
    "instance": 36,
    "category": "EXACT",
    "symbols_verified": true,
@@ -1190,5 +1190,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

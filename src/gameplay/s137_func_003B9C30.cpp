@@ -8,7 +8,7 @@ extern "C" f32 func_00218290(void*, char*);
 extern "C" f32 func_002181F0(void*, char*);
 extern "C" void func_00343AC0(void*, f32);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_003B94B0(void*);
 extern "C" void PauseMenu_ConfirmSelection(void*);
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
@@ -30,10 +30,10 @@ extern "C" void func_003B9C30(char* self) {
             if (func_002173B0(self + 0x3A8, a[i])) {
                 if (i == *(int*)(self + 0xD24)) {
                     C_00850390 t(self + 0x3A8, a[i], D_007F1970);
-                    func_00286430(&t, 0);
+                    CSDLIB_RCPtrAbs_Construct2(&t, 0);
                 } else {
                     C_00850390 t(self + 0x3A8, a[i], D_007F1880);
-                    func_00286430(&t, 0);
+                    CSDLIB_RCPtrAbs_Construct2(&t, 0);
                 }
                 func_00343AC0(*(void**)(self + 0x588), 1.0f);
             }

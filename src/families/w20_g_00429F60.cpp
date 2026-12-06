@@ -4,17 +4,17 @@
 /* SLUS_218.46 0x00429F60 (88 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_00429F60
+// SYMBOL: GimCommonFloor5_Construct
 #include "common.h"
-extern "C" void* func_00425360(void*);
-extern "C" void* func_003D7E60(void*);
+extern "C" void* GimCommonFloor_Construct(void*);
+extern "C" void* NNMotion_Construct(void*);
 extern u8 D_00858F80[];
 extern u8 D_00858FB0[];
-extern "C" void* func_00429F60(void* p0) {
-    void* r1 = func_00425360(p0);
+extern "C" void* GimCommonFloor5_Construct(void* p0) {
+    void* r1 = GimCommonFloor_Construct(p0);
     *(u32*)((u8*)p0 + 28) = (u32)(void*)D_00858F80;
     *(u32*)((u8*)p0 + 72) = (u32)(void*)D_00858FB0;
-    void* r2 = func_003D7E60((void*)((u8*)p0 + 528));
+    void* r2 = NNMotion_Construct((void*)((u8*)p0 + 528));
     *(u8*)((u8*)p0 + 568) = (u8)(u32)(void*)0;
     *(u8*)((u8*)p0 + 569) = (u8)(u32)(void*)0;
     *(u32*)((u8*)p0 + 572) = (u32)(void*)0;

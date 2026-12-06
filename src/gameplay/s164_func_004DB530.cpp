@@ -29,25 +29,25 @@ extern "C" char* D_00872CE8;
 extern "C" char D_008056F0[];
 extern "C" char D_00805700[];
 extern "C" void CStateMachineBase_CStateBase_Construct(char* s);
-extern "C" void func_00161C20(void* p);
-extern "C" void func_004E1B10(void* p);
+extern "C" void CStateMachineBase_Construct(void* p);
+extern "C" void CNutsDarkGaiaEye_Construct(void* p);
 extern "C" N* func_000FDA10(void* p, s32 i);
 extern "C" void func_000FE160(CO_000FD090_000FD0C0* l, N* n);
 extern "C" s32 func_00681AF0(const char* s);
 extern "C" s32 func_00681DD8(const char* a, const char* b, s32 n);
 extern "C" void func_002A3540(void* p, s32 a);
-extern "C" char* func_004DB530(char* self) {
+extern "C" char* CVector_Construct90(char* self) {
     CStateMachineBase_CStateBase_Construct(self);
     *(void**)self = D_0084B4B0;
     *(void**)self = D_0084BD20;
     *(s64*)(self + 0x60) = 0;
     *(void**)self = D_0085CDA0;
     char* m = self + 0x68;
-    func_00161C20(m);
+    CStateMachineBase_Construct(m);
     *(void**)m = D_0084D070;
     *(void**)(self + 0xCC) = D_0084A2C0;
     func_001F94C0((C_0084A2C0*)(self + 0xC0));
-    func_004E1B10(self + 0xD0);
+    CNutsDarkGaiaEye_Construct(self + 0xD0);
     ((UnkVirt_004DB530*)(self + 0x68))->v2(self);
     *(s32*)(self + 0x184) = D_0087F7BC[0] - 1;
     s32 k;
@@ -74,3 +74,4 @@ extern "C" char* func_004DB530(char* self) {
     }
     return self;
 }
+/* CVector_Construct90 was func_004DB530 (address 0x004DB530); evidence: analysis/naming/names.csv */

@@ -7,9 +7,9 @@ extern "C" void func_000D6700(void*);
 extern "C" void func_000D6BF0(void*);
 extern "C" void func_005396D0(void*, void*, int, int);
 extern "C" void func_004A9CE0(void*);
-extern "C" void func_00216D00(void*);
+extern "C" void CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(void*);
 extern "C" void func_000FD0C0(void*);
-extern "C" void func_00421F70(void*, int);
+extern "C" void CsdCursor_Destruct(void*, int);
 extern "C" void func_00222E30(void*, int);
 extern "C" void func_0031B510(void*, int);
 extern "C" void func_000E2C20(void*, int);
@@ -50,9 +50,9 @@ extern "C" char* func_004A9D90(char* s, s16 n) {
             func_000D6700(*(void**)(s + 0x518));
             func_005396D0(s + 0x268, (void*)func_004A9CE0, 0x30, 0xE);
         }
-        func_005396D0(s + 0x210, (void*)func_00216D00, 0x18, 3);
+        func_005396D0(s + 0x210, (void*)CSDLIB_RCPtr_CSDLIB_CTexList_Destruct, 0x18, 3);
         func_005396D0(s + 0x18C, (void*)func_000FD0C0, 0x2C, 3);
-        func_00421F70(s + 0x138, -1);
+        CsdCursor_Destruct(s + 0x138, -1);
         func_00222E30(s + 0x128, -1);
         func_0031B510(s + 0x124, -1);
         func_000E2C20(s, -1);

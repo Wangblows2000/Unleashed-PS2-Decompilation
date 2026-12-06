@@ -6,7 +6,7 @@ extern "C" s32 D_00873C08;
 extern "C" s8 D_00872C60;
 extern "C" char D_00877240[];
 extern "C" char D_0089B340[];
-extern "C" void func_005091C0();
+extern "C" void CTextureSwap_Destruct();
 extern "C" void func_00671C70(s32, s32, s16, s16);
 extern "C" void func_005371C0(s32, s32);
 extern "C" void func_00502740(void);
@@ -15,7 +15,7 @@ extern "C" void func_004FED60(Self*);
 extern "C" void func_004FFF90(Self*);
 extern "C" void func_004FFE80(Self*);
 extern "C" void func_00672800(s32);
-extern "C" void func_00509170(void*);
+extern "C" void CTextureSwap_Construct(void*);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_00509700(s32);
 extern "C" void func_00509740(s32);
@@ -31,8 +31,8 @@ extern "C" void func_00521690(Prm*);
 static inline s32 inst() {
     if (D_00873C08 == 0) {
         if (D_00872C60 == 0) {
-            func_00509170(D_00877240);
-            func_00539F80(D_00877240, (void*)func_005091C0, D_0089B340);
+            CTextureSwap_Construct(D_00877240);
+            func_00539F80(D_00877240, (void*)CTextureSwap_Destruct, D_0089B340);
             D_00872C60 = 1;
         }
         D_00873C08 = (s32)D_00877240;

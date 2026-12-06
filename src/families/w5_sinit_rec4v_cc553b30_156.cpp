@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00818540: 4-word record built by an inline constructor {name, function 0053EF10, function 0053EF60, result of
-//     func_0053EF90()} (the call is made first), and
+//     hkaInterleavedSkeletalAnimation_Destruct()} (the call is made first), and
 //   - D_00818570: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00818B60, size 40, 0, 0, 0, 0, array D_00818550, count 1, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -14,7 +14,7 @@
 extern "C" char D_0076C970[];
 extern "C" void func_0053EF10(void*);
 extern "C" void func_0053EF60(void*);
-extern "C" void* func_0053EF90();
+extern "C" void* hkaInterleavedSkeletalAnimation_Destruct();
 extern u8 D_00818550[];
 extern u8 D_00818B60[];
 struct UnkRec4 {
@@ -26,7 +26,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00818540(D_0076C970, (void*)func_0053EF10, (void*)func_0053EF60, func_0053EF90());
+UnkRec4 D_00818540(D_0076C970, (void*)func_0053EF10, (void*)func_0053EF60, hkaInterleavedSkeletalAnimation_Destruct());
 CC_00553B30 D_00818570(D_0076C970, D_00818B60, 40, 0, 0, 0, 0, D_00818550, 1, 0, 0, 0);
 #endif
 
@@ -34,7 +34,7 @@ CC_00553B30 D_00818570(D_0076C970, D_00818B60, 40, 0, 0, 0, 0, D_00818550, 1, 0,
 #if FAMILY_INSTANCE == 1
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00818FD0: 4-word record built by an inline constructor {name, function 005426C0, function 00542710, result of
-//     func_00542740()} (the call is made first), and
+//     hkaDefaultAnimatedReferenceFrame_Destruct()} (the call is made first), and
 //   - D_00819040: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00819070, size 64, 0, 0, 0, 0, array D_00818FE0, count 4, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -43,7 +43,7 @@ CC_00553B30 D_00818570(D_0076C970, D_00818B60, 40, 0, 0, 0, 0, D_00818550, 1, 0,
 extern "C" char D_0076D1F0[];
 extern "C" void func_005426C0(void*);
 extern "C" void func_00542710(void*);
-extern "C" void* func_00542740();
+extern "C" void* hkaDefaultAnimatedReferenceFrame_Destruct();
 extern u8 D_00818FE0[];
 extern u8 D_00819070[];
 struct UnkRec4 {
@@ -55,7 +55,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00818FD0(D_0076D1F0, (void*)func_005426C0, (void*)func_00542710, func_00542740());
+UnkRec4 D_00818FD0(D_0076D1F0, (void*)func_005426C0, (void*)func_00542710, hkaDefaultAnimatedReferenceFrame_Destruct());
 CC_00553B30 D_00819040(D_0076D1F0, D_00819070, 64, 0, 0, 0, 0, D_00818FE0, 4, 0, 0, 0);
 #endif
 
@@ -63,7 +63,7 @@ CC_00553B30 D_00819040(D_0076D1F0, D_00819070, 64, 0, 0, 0, 0, D_00818FE0, 4, 0,
 #if FAMILY_INSTANCE == 2
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00819BF0: 4-word record built by an inline constructor {name, function 00553130, function 00553160, result of
-//     func_00553190()} (the call is made first), and
+//     hkReferencedObject_Destruct()} (the call is made first), and
 //   - D_00819C30: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00819BB0, size 8, 0, 0, 0, 0, array D_00819C00, count 2, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -72,7 +72,7 @@ CC_00553B30 D_00819040(D_0076D1F0, D_00819070, 64, 0, 0, 0, 0, D_00818FE0, 4, 0,
 extern "C" char D_0076DC70[];
 extern "C" void func_00553130(void*);
 extern "C" void func_00553160(void*);
-extern "C" void* func_00553190();
+extern "C" void* hkReferencedObject_Destruct();
 extern u8 D_00819C00[];
 extern u8 D_00819BB0[];
 struct UnkRec4 {
@@ -84,7 +84,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00819BF0(D_0076DC70, (void*)func_00553130, (void*)func_00553160, func_00553190());
+UnkRec4 D_00819BF0(D_0076DC70, (void*)func_00553130, (void*)func_00553160, hkReferencedObject_Destruct());
 CC_00553B30 D_00819C30(D_0076DC70, D_00819BB0, 8, 0, 0, 0, 0, D_00819C00, 2, 0, 0, 0);
 #endif
 
@@ -498,7 +498,7 @@ CC_00553B30 D_0081FBF0(D_00772F40, D_0081FD20, 112, 0, 0, 0, 0, D_0081FBA0, 3, 0
 #if FAMILY_INSTANCE == 17
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00822370: 4-word record built by an inline constructor {name, function 005BD6E0, function 005BD730, result of
-//     func_005BD760()} (the call is made first), and
+//     hkpLinearParametricCurve_Destruct()} (the call is made first), and
 //   - D_00822400: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00822430, size 64, 0, 0, 0, 0, array D_00822380, count 5, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -507,7 +507,7 @@ CC_00553B30 D_0081FBF0(D_00772F40, D_0081FD20, 112, 0, 0, 0, 0, D_0081FBA0, 3, 0
 extern "C" char D_00774940[];
 extern "C" void func_005BD6E0(void*);
 extern "C" void func_005BD730(void*);
-extern "C" void* func_005BD760();
+extern "C" void* hkpLinearParametricCurve_Destruct();
 extern u8 D_00822380[];
 extern u8 D_00822430[];
 struct UnkRec4 {
@@ -519,7 +519,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00822370(D_00774940, (void*)func_005BD6E0, (void*)func_005BD730, func_005BD760());
+UnkRec4 D_00822370(D_00774940, (void*)func_005BD6E0, (void*)func_005BD730, hkpLinearParametricCurve_Destruct());
 CC_00553B30 D_00822400(D_00774940, D_00822430, 64, 0, 0, 0, 0, D_00822380, 5, 0, 0, 0);
 #endif
 
@@ -556,7 +556,7 @@ CC_00553B30 D_00822F40(D_00775130, D_008244C0, 44, 0, 0, 0, 0, D_00822E80, 8, 0,
 #if FAMILY_INSTANCE == 19
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00823870: 4-word record built by an inline constructor {name, function 005C3620, function 005C3670, result of
-//     func_005C36A0()} (the call is made first), and
+//     hkpConstraintChainInstanceAction_Destruct()} (the call is made first), and
 //   - D_008238A0: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_008208B0, size 28, 0, 0, 0, 0, array D_00823880, count 1, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -565,7 +565,7 @@ CC_00553B30 D_00822F40(D_00775130, D_008244C0, 44, 0, 0, 0, 0, D_00822E80, 8, 0,
 extern "C" char D_007756B0[];
 extern "C" void func_005C3620(void*);
 extern "C" void func_005C3670(void*);
-extern "C" void* func_005C36A0();
+extern "C" void* hkpConstraintChainInstanceAction_Destruct();
 extern u8 D_00823880[];
 extern u8 D_008208B0[];
 struct UnkRec4 {
@@ -577,7 +577,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00823870(D_007756B0, (void*)func_005C3620, (void*)func_005C3670, func_005C36A0());
+UnkRec4 D_00823870(D_007756B0, (void*)func_005C3620, (void*)func_005C3670, hkpConstraintChainInstanceAction_Destruct());
 CC_00553B30 D_008238A0(D_007756B0, D_008208B0, 28, 0, 0, 0, 0, D_00823880, 1, 0, 0, 0);
 #endif
 
@@ -585,7 +585,7 @@ CC_00553B30 D_008238A0(D_007756B0, D_008208B0, 28, 0, 0, 0, 0, D_00823880, 1, 0,
 #if FAMILY_INSTANCE == 20
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_008238D0: 4-word record built by an inline constructor {name, function 005C3700, function 005C3750, result of
-//     func_005C3780()} (the call is made first), and
+//     hkpConstraintChainInstance_Destruct()} (the call is made first), and
 //   - D_00823910: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00824690, size 60, 0, 0, 0, 0, array D_008238E0, count 2, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -594,7 +594,7 @@ CC_00553B30 D_008238A0(D_007756B0, D_008208B0, 28, 0, 0, 0, 0, D_00823880, 1, 0,
 extern "C" char D_00775700[];
 extern "C" void func_005C3700(void*);
 extern "C" void func_005C3750(void*);
-extern "C" void* func_005C3780();
+extern "C" void* hkpConstraintChainInstance_Destruct();
 extern u8 D_008238E0[];
 extern u8 D_00824690[];
 struct UnkRec4 {
@@ -606,7 +606,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_008238D0(D_00775700, (void*)func_005C3700, (void*)func_005C3750, func_005C3780());
+UnkRec4 D_008238D0(D_00775700, (void*)func_005C3700, (void*)func_005C3750, hkpConstraintChainInstance_Destruct());
 CC_00553B30 D_00823910(D_00775700, D_00824690, 60, 0, 0, 0, 0, D_008238E0, 2, 0, 0, 0);
 #endif
 
@@ -672,7 +672,7 @@ CC_00553B30 D_00823D70(D_00775930, D_008244C0, 32, 0, 0, 0, 0, D_00823D20, 3, 0,
 #if FAMILY_INSTANCE == 23
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00823F60: 4-word record built by an inline constructor {name, function 005C6C40, function 005C6C90, result of
-//     func_005C6CC0()} (the call is made first), and
+//     hkpPositionConstraintMotor_Destruct()} (the call is made first), and
 //   - D_00823FD0: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00824230, size 36, 0, 0, 0, 0, array D_00823F70, count 4, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -681,7 +681,7 @@ CC_00553B30 D_00823D70(D_00775930, D_008244C0, 32, 0, 0, 0, 0, D_00823D20, 3, 0,
 extern "C" char D_00775B60[];
 extern "C" void func_005C6C40(void*);
 extern "C" void func_005C6C90(void*);
-extern "C" void* func_005C6CC0();
+extern "C" void* hkpPositionConstraintMotor_Destruct();
 extern u8 D_00823F70[];
 extern u8 D_00824230[];
 struct UnkRec4 {
@@ -693,7 +693,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00823F60(D_00775B60, (void*)func_005C6C40, (void*)func_005C6C90, func_005C6CC0());
+UnkRec4 D_00823F60(D_00775B60, (void*)func_005C6C40, (void*)func_005C6C90, hkpPositionConstraintMotor_Destruct());
 CC_00553B30 D_00823FD0(D_00775B60, D_00824230, 36, 0, 0, 0, 0, D_00823F70, 4, 0, 0, 0);
 #endif
 
@@ -701,7 +701,7 @@ CC_00553B30 D_00823FD0(D_00775B60, D_00824230, 36, 0, 0, 0, 0, D_00823F70, 4, 0,
 #if FAMILY_INSTANCE == 24
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00824030: 4-word record built by an inline constructor {name, function 005C6E70, function 005C6EC0, result of
-//     func_005C6EF0()} (the call is made first), and
+//     hkpSpringDamperConstraintMotor_Destruct()} (the call is made first), and
 //   - D_00824070: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00824230, size 28, 0, 0, 0, 0, array D_00824040, count 2, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -710,7 +710,7 @@ CC_00553B30 D_00823FD0(D_00775B60, D_00824230, 36, 0, 0, 0, 0, D_00823F70, 4, 0,
 extern "C" char D_00775BC0[];
 extern "C" void func_005C6E70(void*);
 extern "C" void func_005C6EC0(void*);
-extern "C" void* func_005C6EF0();
+extern "C" void* hkpSpringDamperConstraintMotor_Destruct();
 extern u8 D_00824040[];
 extern u8 D_00824230[];
 struct UnkRec4 {
@@ -722,7 +722,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00824030(D_00775BC0, (void*)func_005C6E70, (void*)func_005C6EC0, func_005C6EF0());
+UnkRec4 D_00824030(D_00775BC0, (void*)func_005C6E70, (void*)func_005C6EC0, hkpSpringDamperConstraintMotor_Destruct());
 CC_00553B30 D_00824070(D_00775BC0, D_00824230, 28, 0, 0, 0, 0, D_00824040, 2, 0, 0, 0);
 #endif
 
@@ -730,7 +730,7 @@ CC_00553B30 D_00824070(D_00775BC0, D_00824230, 28, 0, 0, 0, 0, D_00824040, 2, 0,
 #if FAMILY_INSTANCE == 25
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_008240D0: 4-word record built by an inline constructor {name, function 005C70B0, function 005C7100, result of
-//     func_005C7130()} (the call is made first), and
+//     hkpVelocityConstraintMotor_Destruct()} (the call is made first), and
 //   - D_00824130: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00824230, size 32, 0, 0, 0, 0, array D_008240E0, count 3, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -739,7 +739,7 @@ CC_00553B30 D_00824070(D_00775BC0, D_00824230, 28, 0, 0, 0, 0, D_00824040, 2, 0,
 extern "C" char D_00775C50[];
 extern "C" void func_005C70B0(void*);
 extern "C" void func_005C7100(void*);
-extern "C" void* func_005C7130();
+extern "C" void* hkpVelocityConstraintMotor_Destruct();
 extern u8 D_008240E0[];
 extern u8 D_00824230[];
 struct UnkRec4 {
@@ -751,7 +751,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_008240D0(D_00775C50, (void*)func_005C70B0, (void*)func_005C7100, func_005C7130());
+UnkRec4 D_008240D0(D_00775C50, (void*)func_005C70B0, (void*)func_005C7100, hkpVelocityConstraintMotor_Destruct());
 CC_00553B30 D_00824130(D_00775C50, D_00824230, 32, 0, 0, 0, 0, D_008240E0, 3, 0, 0, 0);
 #endif
 
@@ -817,7 +817,7 @@ CC_00553B30 D_00825610(D_00776F90, D_008256F0, 352, 0, 0, 0, 0, D_008255F0, 1, 0
 #if FAMILY_INSTANCE == 28
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00826FC0: 4-word record built by an inline constructor {name, function 006153F0, function 00615430, result of
-//     func_006155C0()} (the call is made first), and
+//     hkpConvexPieceStreamData_Destruct()} (the call is made first), and
 //   - D_00827020: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00819C30, size 44, 0, 0, 0, 0, array D_00826FD0, count 3, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -826,7 +826,7 @@ CC_00553B30 D_00825610(D_00776F90, D_008256F0, 352, 0, 0, 0, 0, D_008255F0, 1, 0
 extern "C" char D_00779390[];
 extern "C" void func_006153F0(void*);
 extern "C" void func_00615430(void*);
-extern "C" void* func_006155C0();
+extern "C" void* hkpConvexPieceStreamData_Destruct();
 extern u8 D_00826FD0[];
 extern u8 D_00819C30[];
 struct UnkRec4 {
@@ -838,7 +838,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00826FC0(D_00779390, (void*)func_006153F0, (void*)func_00615430, func_006155C0());
+UnkRec4 D_00826FC0(D_00779390, (void*)func_006153F0, (void*)func_00615430, hkpConvexPieceStreamData_Destruct());
 CC_00553B30 D_00827020(D_00779390, D_00819C30, 44, 0, 0, 0, 0, D_00826FD0, 3, 0, 0, 0);
 #endif
 
@@ -846,7 +846,7 @@ CC_00553B30 D_00827020(D_00779390, D_00819C30, 44, 0, 0, 0, 0, D_00826FD0, 3, 0,
 #if FAMILY_INSTANCE == 29
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00827A20: 4-word record built by an inline constructor {name, function 006468F0, function 00646940, result of
-//     func_00646970()} (the call is made first), and
+//     hkpAngularDashpotAction_Destruct()} (the call is made first), and
 //   - D_00827A80: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_008209B0, size 64, 0, 0, 0, 0, array D_00827A30, count 3, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -855,7 +855,7 @@ CC_00553B30 D_00827020(D_00779390, D_00819C30, 44, 0, 0, 0, 0, D_00826FD0, 3, 0,
 extern "C" char D_00779AC0[];
 extern "C" void func_006468F0(void*);
 extern "C" void func_00646940(void*);
-extern "C" void* func_00646970();
+extern "C" void* hkpAngularDashpotAction_Destruct();
 extern u8 D_00827A30[];
 extern u8 D_008209B0[];
 struct UnkRec4 {
@@ -867,7 +867,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00827A20(D_00779AC0, (void*)func_006468F0, (void*)func_00646940, func_00646970());
+UnkRec4 D_00827A20(D_00779AC0, (void*)func_006468F0, (void*)func_00646940, hkpAngularDashpotAction_Destruct());
 CC_00553B30 D_00827A80(D_00779AC0, D_008209B0, 64, 0, 0, 0, 0, D_00827A30, 3, 0, 0, 0);
 #endif
 
@@ -875,7 +875,7 @@ CC_00553B30 D_00827A80(D_00779AC0, D_008209B0, 64, 0, 0, 0, 0, D_00827A30, 3, 0,
 #if FAMILY_INSTANCE == 30
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00827AE0: 4-word record built by an inline constructor {name, function 00646EA0, function 00646F20, result of
-//     func_00646F50()} (the call is made first), and
+//     hkpDashpotAction_Destruct()} (the call is made first), and
 //   - D_00827B50: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_008209B0, size 96, 0, 0, 0, 0, array D_00827AF0, count 4, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -884,7 +884,7 @@ CC_00553B30 D_00827A80(D_00779AC0, D_008209B0, 64, 0, 0, 0, 0, D_00827A30, 3, 0,
 extern "C" char D_00779B30[];
 extern "C" void func_00646EA0(void*);
 extern "C" void func_00646F20(void*);
-extern "C" void* func_00646F50();
+extern "C" void* hkpDashpotAction_Destruct();
 extern u8 D_00827AF0[];
 extern u8 D_008209B0[];
 struct UnkRec4 {
@@ -896,7 +896,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00827AE0(D_00779B30, (void*)func_00646EA0, (void*)func_00646F20, func_00646F50());
+UnkRec4 D_00827AE0(D_00779B30, (void*)func_00646EA0, (void*)func_00646F20, hkpDashpotAction_Destruct());
 CC_00553B30 D_00827B50(D_00779B30, D_008209B0, 96, 0, 0, 0, 0, D_00827AF0, 4, 0, 0, 0);
 #endif
 
@@ -904,7 +904,7 @@ CC_00553B30 D_00827B50(D_00779B30, D_008209B0, 96, 0, 0, 0, 0, D_00827AF0, 4, 0,
 #if FAMILY_INSTANCE == 31
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00827BB0: 4-word record built by an inline constructor {name, function 00647340, function 00647390, result of
-//     func_006473C0()} (the call is made first), and
+//     hkpMotorAction_Destruct()} (the call is made first), and
 //   - D_00827C20: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00820A30, size 64, 0, 0, 0, 0, array D_00827BC0, count 4, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -913,7 +913,7 @@ CC_00553B30 D_00827B50(D_00779B30, D_008209B0, 96, 0, 0, 0, 0, D_00827AF0, 4, 0,
 extern "C" char D_00779B80[];
 extern "C" void func_00647340(void*);
 extern "C" void func_00647390(void*);
-extern "C" void* func_006473C0();
+extern "C" void* hkpMotorAction_Destruct();
 extern u8 D_00827BC0[];
 extern u8 D_00820A30[];
 struct UnkRec4 {
@@ -925,7 +925,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00827BB0(D_00779B80, (void*)func_00647340, (void*)func_00647390, func_006473C0());
+UnkRec4 D_00827BB0(D_00779B80, (void*)func_00647340, (void*)func_00647390, hkpMotorAction_Destruct());
 CC_00553B30 D_00827C20(D_00779B80, D_00820A30, 64, 0, 0, 0, 0, D_00827BC0, 4, 0, 0, 0);
 #endif
 
@@ -962,7 +962,7 @@ CC_00553B30 D_00827D50(D_00779C70, D_00820A30, 96, 0, 0, 0, 0, D_00827C90, 8, 0,
 #if FAMILY_INSTANCE == 33
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00827DB0: 4-word record built by an inline constructor {name, function 006484B0, function 00648500, result of
-//     func_00648530()} (the call is made first), and
+//     hkpReorientAction_Destruct()} (the call is made first), and
 //   - D_00827E20: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00820A30, size 80, 0, 0, 0, 0, array D_00827DC0, count 4, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -971,7 +971,7 @@ CC_00553B30 D_00827D50(D_00779C70, D_00820A30, 96, 0, 0, 0, 0, D_00827C90, 8, 0,
 extern "C" char D_00779CE0[];
 extern "C" void func_006484B0(void*);
 extern "C" void func_00648500(void*);
-extern "C" void* func_00648530();
+extern "C" void* hkpReorientAction_Destruct();
 extern u8 D_00827DC0[];
 extern u8 D_00820A30[];
 struct UnkRec4 {
@@ -983,7 +983,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00827DB0(D_00779CE0, (void*)func_006484B0, (void*)func_00648500, func_00648530());
+UnkRec4 D_00827DB0(D_00779CE0, (void*)func_006484B0, (void*)func_00648500, hkpReorientAction_Destruct());
 CC_00553B30 D_00827E20(D_00779CE0, D_00820A30, 80, 0, 0, 0, 0, D_00827DC0, 4, 0, 0, 0);
 #endif
 
@@ -991,7 +991,7 @@ CC_00553B30 D_00827E20(D_00779CE0, D_00820A30, 80, 0, 0, 0, 0, D_00827DC0, 4, 0,
 #if FAMILY_INSTANCE == 34
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00827E80: 4-word record built by an inline constructor {name, function 00648A50, function 00648AA0, result of
-//     func_00648AD0()} (the call is made first), and
+//     hkpSpringAction_Destruct()} (the call is made first), and
 //   - D_00827F50: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_008209B0, size 96, 0, 0, 0, 0, array D_00827E90, count 8, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -1000,7 +1000,7 @@ CC_00553B30 D_00827E20(D_00779CE0, D_00820A30, 80, 0, 0, 0, 0, D_00827DC0, 4, 0,
 extern "C" char D_00779D90[];
 extern "C" void func_00648A50(void*);
 extern "C" void func_00648AA0(void*);
-extern "C" void* func_00648AD0();
+extern "C" void* hkpSpringAction_Destruct();
 extern u8 D_00827E90[];
 extern u8 D_008209B0[];
 struct UnkRec4 {
@@ -1012,7 +1012,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00827E80(D_00779D90, (void*)func_00648A50, (void*)func_00648AA0, func_00648AD0());
+UnkRec4 D_00827E80(D_00779D90, (void*)func_00648A50, (void*)func_00648AA0, hkpSpringAction_Destruct());
 CC_00553B30 D_00827F50(D_00779D90, D_008209B0, 96, 0, 0, 0, 0, D_00827E90, 8, 0, 0, 0);
 #endif
 
@@ -1049,7 +1049,7 @@ CC_00553B30 D_008286C0(D_0077A200, D_0081CF30, 192, 0, 0, 0, 0, D_00828690, 2, 0
 #if FAMILY_INSTANCE == 36
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00828720: 4-word record built by an inline constructor {name, function 0064B600, function 0064B650, result of
-//     func_0064B680()} (the call is made first), and
+//     hkpPhysicsSystemWithContacts_Destruct()} (the call is made first), and
 //   - D_00828750: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00825D10, size 80, 0, 0, 0, 0, array D_00828730, count 1, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -1058,7 +1058,7 @@ CC_00553B30 D_008286C0(D_0077A200, D_0081CF30, 192, 0, 0, 0, 0, D_00828690, 2, 0
 extern "C" char D_0077A250[];
 extern "C" void func_0064B600(void*);
 extern "C" void func_0064B650(void*);
-extern "C" void* func_0064B680();
+extern "C" void* hkpPhysicsSystemWithContacts_Destruct();
 extern u8 D_00828730[];
 extern u8 D_00825D10[];
 struct UnkRec4 {
@@ -1070,7 +1070,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00828720(D_0077A250, (void*)func_0064B600, (void*)func_0064B650, func_0064B680());
+UnkRec4 D_00828720(D_0077A250, (void*)func_0064B600, (void*)func_0064B650, hkpPhysicsSystemWithContacts_Destruct());
 CC_00553B30 D_00828750(D_0077A250, D_00825D10, 80, 0, 0, 0, 0, D_00828730, 1, 0, 0, 0);
 #endif
 
@@ -1078,7 +1078,7 @@ CC_00553B30 D_00828750(D_0077A250, D_00825D10, 80, 0, 0, 0, 0, D_00828730, 1, 0,
 #if FAMILY_INSTANCE == 37
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00828A80: 4-word record built by an inline constructor {name, function 0064BC50, function 0064BC90, result of
-//     func_0064BD40()} (the call is made first), and
+//     hkpSerializedDisplayMarker_Destruct()} (the call is made first), and
 //   - D_00828AB0: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00819C30, size 80, 0, 0, 0, 0, array D_00828A90, count 1, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -1087,7 +1087,7 @@ CC_00553B30 D_00828750(D_0077A250, D_00825D10, 80, 0, 0, 0, 0, D_00828730, 1, 0,
 extern "C" char D_0077A500[];
 extern "C" void func_0064BC50(void*);
 extern "C" void func_0064BC90(void*);
-extern "C" void* func_0064BD40();
+extern "C" void* hkpSerializedDisplayMarker_Destruct();
 extern u8 D_00828A90[];
 extern u8 D_00819C30[];
 struct UnkRec4 {
@@ -1099,7 +1099,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00828A80(D_0077A500, (void*)func_0064BC50, (void*)func_0064BC90, func_0064BD40());
+UnkRec4 D_00828A80(D_0077A500, (void*)func_0064BC50, (void*)func_0064BC90, hkpSerializedDisplayMarker_Destruct());
 CC_00553B30 D_00828AB0(D_0077A500, D_00819C30, 80, 0, 0, 0, 0, D_00828A90, 1, 0, 0, 0);
 #endif
 
@@ -1107,7 +1107,7 @@ CC_00553B30 D_00828AB0(D_0077A500, D_00819C30, 80, 0, 0, 0, 0, D_00828A90, 1, 0,
 #if FAMILY_INSTANCE == 38
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00828B00: 4-word record built by an inline constructor {name, function 0064BD90, function 0064BDD0, result of
-//     func_0064BF60()} (the call is made first), and
+//     hkpSerializedDisplayMarkerList_Destruct()} (the call is made first), and
 //   - D_00828B30: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00819C30, size 20, 0, 0, 0, 0, array D_00828B10, count 1, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -1116,7 +1116,7 @@ CC_00553B30 D_00828AB0(D_0077A500, D_00819C30, 80, 0, 0, 0, 0, D_00828A90, 1, 0,
 extern "C" char D_0077A530[];
 extern "C" void func_0064BD90(void*);
 extern "C" void func_0064BDD0(void*);
-extern "C" void* func_0064BF60();
+extern "C" void* hkpSerializedDisplayMarkerList_Destruct();
 extern u8 D_00828B10[];
 extern u8 D_00819C30[];
 struct UnkRec4 {
@@ -1128,7 +1128,7 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00828B00(D_0077A530, (void*)func_0064BD90, (void*)func_0064BDD0, func_0064BF60());
+UnkRec4 D_00828B00(D_0077A530, (void*)func_0064BD90, (void*)func_0064BDD0, hkpSerializedDisplayMarkerList_Destruct());
 CC_00553B30 D_00828B30(D_0077A530, D_00819C30, 20, 0, 0, 0, 0, D_00828B10, 1, 0, 0, 0);
 #endif
 
@@ -1136,7 +1136,7 @@ CC_00553B30 D_00828B30(D_0077A530, D_00819C30, 20, 0, 0, 0, 0, D_00828B10, 1, 0,
 #if FAMILY_INSTANCE == 39
 // Family template: static initialiser (MW library code in the Havok range) defining
 //   - D_00828E00: 4-word record built by an inline constructor {name, function 0064C490, function 0064C4D0, result of
-//     func_0064C500()} (the call is made first), and
+//     hkpPhysicsData_Destruct()} (the call is made first), and
 //   - D_00828E40: object built by the out-of-line 13-argument constructor at 0x00553B30
 //     (name, D_00819C30, size 24, 0, 0, 0, 0, array D_00828E10, count 2, 0, 0, 0); no destructor registered.
 // Matches only with pre-3.0.1b87 compilers (see w5_sinit_rec4_cc553b30_136.cpp).
@@ -1145,7 +1145,7 @@ CC_00553B30 D_00828B30(D_0077A530, D_00819C30, 20, 0, 0, 0, 0, D_00828B10, 1, 0,
 extern "C" char D_0077A730[];
 extern "C" void func_0064C490(void*);
 extern "C" void func_0064C4D0(void*);
-extern "C" void* func_0064C500();
+extern "C" void* hkpPhysicsData_Destruct();
 extern u8 D_00828E10[];
 extern u8 D_00819C30[];
 struct UnkRec4 {
@@ -1157,6 +1157,6 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00828E00(D_0077A730, (void*)func_0064C490, (void*)func_0064C4D0, func_0064C500());
+UnkRec4 D_00828E00(D_0077A730, (void*)func_0064C490, (void*)func_0064C4D0, hkpPhysicsData_Destruct());
 CC_00553B30 D_00828E40(D_0077A730, D_00819C30, 24, 0, 0, 0, 0, D_00828E10, 2, 0, 0, 0);
 #endif

@@ -5,7 +5,7 @@ extern "C" u8 D_0084A630[];
 extern "C" u8 D_0084A640[];
 extern "C" u8 D_0084F180[];
 extern "C" u8 D_0084A2C0[];
-extern "C" void* func_001F0A30(char* p, int a, int b, int c) {
+extern "C" void* Message_MsgHitRigidBody_Construct(char* p, int a, int b, int c) {
     *(void**)(p + 0xC) = D_0084A630;
     *(int*)p = 0;
     *(void**)(p + 0xC) = D_0084A640;
@@ -16,3 +16,4 @@ extern "C" void* func_001F0A30(char* p, int a, int b, int c) {
     func_001F9760(p + 0x30, c);
     return p;
 }
+/* Message_MsgHitRigidBody_Construct was func_001F0A30 (address 0x001F0A30); evidence: analysis/naming/names.csv */

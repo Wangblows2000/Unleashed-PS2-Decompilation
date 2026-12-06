@@ -22,7 +22,7 @@ extern u8 D_0085BCE0[];
 void func_002C2510(void* p);
 void func_002C2570(void* p, s32 f);
 void TMainTask_Construct(void* p);
-void func_000E4CE0(void* p, s32 f);
+void TMainTask_Destruct(void* p, s32 f);
 void func_000D2F60(void* p);
 void func_000D2F90(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
@@ -38,10 +38,10 @@ void func_000E53B0(void* p);
 void func_000D3100(void* p);
 void func_000D9040(void* p);
 void func_004BCF80(void* p, s32 f);
-void func_00216D00(void* p, s32 f);
+void CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(void* p, s32 f);
 void func_000FD0C0(void* p, s32 f);
 void func_00222E30(void* p, s32 f);
-void func_00421F70(void* p, s32 f);
+void CsdCursor_Destruct(void* p, s32 f);
 void func_0031B510(void* p, s32 f);
 void func_000E2C20(void* p, s32 f);
 void func_000D6BF0(void* p);
@@ -63,7 +63,7 @@ static inline UnkVirt_004AE470* MgrB() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00898430);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00898430);
             D_00872C48 = 1;
         }
         D_00872CD8 = (UnkVirt_004AE470*)D_00877120;
@@ -81,7 +81,7 @@ static inline void* MgrC() {
     }
     return D_00872C64;
 }
-extern "C" void* func_004AE470(char* self, s16 flag) {
+extern "C" void* MGalleryTop_Destruct(char* self, s16 flag) {
     if (self) {
         *(void**)self = D_0085BCE0;
         if (*(void**)((char*)MgrA() + 8)) {
@@ -102,19 +102,19 @@ extern "C" void* func_004AE470(char* self, s16 flag) {
         char* p = *(char**)(self + 4);
         if (p) {
             func_004BCF80(p + 0x2FC, -1);
-            func_00216D00(p + 0x2E4, -1);
+            CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(p + 0x2E4, -1);
             func_000FD0C0(p + 0x2B8, -1);
             func_000FD0C0(p + 0x288, -1);
             func_000FD0C0(p + 0x258, -1);
-            func_00216D00(p + 0x240, -1);
+            CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(p + 0x240, -1);
             func_000FD0C0(p + 0x214, -1);
-            if (p + 0x210) func_00216D00(*(void**)(p + 0x210), 1);
+            if (p + 0x210) CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(*(void**)(p + 0x210), 1);
             func_000FD0C0(p + 0x1E4, -1);
-            func_00216D00(p + 0x1CC, -1);
+            CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(p + 0x1CC, -1);
             func_000FD0C0(p + 0x1A0, -1);
             func_00222E30(p + 0x18C, -1);
             func_00222E30(p + 0x17C, -1);
-            func_00421F70(p + 0x12C, -1);
+            CsdCursor_Destruct(p + 0x12C, -1);
             func_0031B510(p + 0x128, -1);
             func_000E2C20(p + 4, -1);
             func_000D6BF0(p);
@@ -126,3 +126,4 @@ extern "C" void* func_004AE470(char* self, s16 flag) {
     }
     return self;
 }
+/* MGalleryTop_Destruct was func_004AE470 (address 0x004AE470); evidence: analysis/naming/names.csv */

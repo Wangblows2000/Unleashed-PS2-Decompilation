@@ -10,7 +10,7 @@ extern "C" char D_00824F60[];
 extern "C" void func_005D1B90(void*);
 extern "C" void func_005D1BA0(void*);
 extern "C" void func_005D1BF0(void*);
-extern "C" void* func_005D1C20();
+extern "C" void* hkpSpatialRigidBodyDeactivator_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -22,5 +22,5 @@ struct CC_00553B30 {
 };
 UnkRec4 D_00824EE0(D_00776AD0, 0, (void*)func_005D1B90, 0);
 CC_00553B30 D_00824F20(D_00776AD0, 0, 0x20, 0, 0, 0, 0, D_00824EF0, 0x2, 0, 0, 0);
-UnkRec4 D_00824F50(D_00776B00, (void*)func_005D1BA0, (void*)func_005D1BF0, func_005D1C20());
+UnkRec4 D_00824F50(D_00776B00, (void*)func_005D1BA0, (void*)func_005D1BF0, hkpSpatialRigidBodyDeactivator_Destruct());
 CC_00553B30 D_00825010(D_00776B00, D_00824E80, 0x70, 0, 0, 0, 0, D_00824F60, 0x7, 0, 0, 0);

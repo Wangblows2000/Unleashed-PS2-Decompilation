@@ -7,13 +7,13 @@ extern "C" u8 D_00859F70[];
 extern "C" u8 D_00859FA0[];
 extern "C" s16 D_007FC742[];
 extern "C" char D_00897E70[];
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" void TMainTask_Construct(void* a);
 extern "C" void func_00539F80(void* a, void (*b)(), void* c);
 extern "C" int func_000E5540(void* a, int b);
-extern "C" void func_00108940(void* a, void* b, int c);
-extern "C" void func_000DA100(void* a);
-extern "C" void func_002F36C0(void* a);
+extern "C" void Gimmick_Construct2(void* a, void* b, int c);
+extern "C" void NNTexList_Construct(void* a);
+extern "C" void CVector_Construct49(void* a);
 extern "C" void func_00466500(void* a);
 extern "C" void func_00466690(void* a);
 extern "C" void func_004667D0(void* a);
@@ -26,25 +26,25 @@ static inline Mgr* get() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(&D_00877120);
-            func_00539F80(&D_00877120, func_000E4CE0, D_00897E70);
+            func_00539F80(&D_00877120, TMainTask_Destruct, D_00897E70);
             D_00872C48 = 1;
         }
         D_00872CD8 = &D_00877120;
     }
     return D_00872CD8;
 }
-extern "C" char* func_004661D0(char* self, S56* src) {
-    func_00108940(self, src, func_000E5540(get(), 8));
+extern "C" char* GimEvilBreakable2_Construct(char* self, S56* src) {
+    Gimmick_Construct2(self, src, func_000E5540(get(), 8));
     *(void**)(self + 0x1C) = D_00859F70;
     *(void**)(self + 0x48) = D_00859FA0;
     *(u8*)(self + 0x170) = 0;
     *(S56*)(self + 0x174) = *src;
     *(int*)(self + 0x1AC) = 0;
     *(int*)(self + 0x1B0) = 0;
-    func_000DA100(self + 0x1B4);
+    NNTexList_Construct(self + 0x1B4);
     *(s16*)(self + 0x1CC) = 0;
     *(s16*)(self + 0x1CE) = 0;
-    func_002F36C0(self + 0x1D0);
+    CVector_Construct49(self + 0x1D0);
     func_00466500(self);
     func_00466690(self);
     func_004667D0(self);
@@ -56,3 +56,4 @@ extern "C" char* func_004661D0(char* self, S56* src) {
     else ((UnkVirt_004661D0*)self)->v19(2, 0x7D0);
     return self;
 }
+/* GimEvilBreakable2_Construct was func_004661D0 (address 0x004661D0); evidence: analysis/naming/names.csv */

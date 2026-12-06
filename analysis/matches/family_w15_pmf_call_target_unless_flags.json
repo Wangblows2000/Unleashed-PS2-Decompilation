@@ -2,7 +2,7 @@
  "template": "src/templates/w15_pmf_call_target_unless_flags.cpp",
  "template_sha256": "c33d7e074558df872cdd88127512ad5857924c588c462664b1456488c1d04d57",
  "generated_source": "src/families/w15_pmf_call_target_unless_flags.cpp",
- "generated_source_sha256": "a1f85254206c2406ee00fd59ad5a68373996d63f3fc5cc80e6a8d6a0a7bcaf32",
+ "generated_source_sha256": "945fb0841760d602a25391dc388569b190aec95746097f7044420971d2f55643",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x000D28B0",
    "size": 60,
-   "symbol": "func_000D28B0",
+   "symbol": "DisplayerBase_vfunc01",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -32,7 +32,7 @@
    "module": "SLUS_218.46",
    "function": "0x000D28F0",
    "size": 60,
-   "symbol": "func_000D28F0",
+   "symbol": "DisplayerBase_vfunc02",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -46,5 +46,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

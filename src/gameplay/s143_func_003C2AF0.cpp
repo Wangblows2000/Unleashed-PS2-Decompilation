@@ -17,26 +17,26 @@ extern s8 D_00872D50;
 extern void* D_00871D4C;
 extern void* D_00872CF0;
 extern "C" void TMainTask_Construct(S509*);
-extern "C" void func_000E4CE0();
-extern "C" void func_00109CD0(S509*);
-extern "C" void func_00109D60();
+extern "C" void TMainTask_Destruct();
+extern "C" void CMessageManager_Construct(S509*);
+extern "C" void CMessageManager_Destruct();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" int func_000E5540(S509*, int);
-extern "C" void func_00108840(void*, int);
+extern "C" void Gimmick_Construct(void*, int);
 extern "C" void func_00109F00(S509*, int, void*);
 extern "C" void func_003C2E40(void*);
 extern "C" void func_003C3040(void*);
 extern "C" void func_001F80F0(void*, void*);
-extern "C" void* func_003C2AF0(char* t, B88* src) {
+extern "C" void* GimEvilGroundBox_Construct(char* t, B88* src) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(&D_00877120);
-            func_00539F80(&D_00877120, func_000E4CE0, &D_008910A0);
+            func_00539F80(&D_00877120, TMainTask_Destruct, &D_008910A0);
             D_00872C48 = 1;
         }
         D_00872CD8 = &D_00877120;
     }
-    func_00108840(t, func_000E5540(D_00872CD8, 8));
+    Gimmick_Construct(t, func_000E5540(D_00872CD8, 8));
     *(void**)(t + 0x1C) = D_00856860;
     *(void**)(t + 0x48) = D_00856890;
     *(B88*)(t + 0x170) = *src;
@@ -49,8 +49,8 @@ extern "C" void* func_003C2AF0(char* t, B88* src) {
     if (t) m = t + 0x20;
     if (!D_00872D88) {
         if (!D_00872D50) {
-            func_00109CD0(&D_0087C7C0);
-            func_00539F80(&D_0087C7C0, func_00109D60, &D_008910B0);
+            CMessageManager_Construct(&D_0087C7C0);
+            func_00539F80(&D_0087C7C0, CMessageManager_Destruct, &D_008910B0);
             D_00872D50 = 1;
         }
         D_00872D88 = &D_0087C7C0;
@@ -63,3 +63,4 @@ extern "C" void* func_003C2AF0(char* t, B88* src) {
     func_001F80F0(t, &v);
     return t;
 }
+/* GimEvilGroundBox_Construct was func_003C2AF0 (address 0x003C2AF0); evidence: analysis/naming/names.csv */

@@ -3,7 +3,7 @@ struct S { f32 w[28]; };
 #define F(a) s.w[((a) - 0x10) / 4]
 extern "C" void func_00265B20(void* p, s32 n, s32 flags, void* self);
 extern "C" void* func_000D6BD0(s32 n);
-extern "C" void* func_0037C230(void* p, void* s);
+extern "C" void* EnmBraveHeart_Construct(void* p, void* s);
 extern "C" void* func_0037C140(void* self) {
     S s;
     func_00265B20(&s, 0x70, 0x20000013, self);
@@ -24,6 +24,6 @@ extern "C" void* func_0037C140(void* self) {
     F(0x74) = 0.0f;
     F(0x7C) = 0.0f;
     void* p = func_000D6BD0(0xE30);
-    if (p) p = func_0037C230(p, &s);
+    if (p) p = EnmBraveHeart_Construct(p, &s);
     return p;
 }

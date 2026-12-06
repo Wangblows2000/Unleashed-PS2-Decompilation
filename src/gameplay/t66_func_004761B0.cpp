@@ -16,7 +16,7 @@ struct O4761B0 {
     char pad[4]; u16 h4; char pad6[0x5A8 - 6]; void* p5A8; char pad5ac[0x648 - 0x5AC];
     f32 f648; char pad64c[0x650 - 0x64C]; char s650[0x14]; void* p664; char pad668[0x694 - 0x668]; P4761B0* p694;
 };
-extern "C" void func_004761B0(O4761B0* self) {
+extern "C" void GimSonicShrineRobo_vfunc02(O4761B0* self) {
     if (D_0087F7BC[0]) {
         self->h4 |= 1;
         return;
@@ -33,3 +33,4 @@ extern "C" void func_004761B0(O4761B0* self) {
     func_004CC9C0(self->p664, self->s650, 0);
     func_003CC1C0(func_001ED970(D_00872F48), 1.0f);
 }
+/* GimSonicShrineRobo_vfunc02 was func_004761B0 (address 0x004761B0); evidence: analysis/naming/names.csv */

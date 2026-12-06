@@ -161,7 +161,7 @@ extern "C" void func_002B24D0(UnkVSlots32* self) {
 #if FAMILY_INSTANCE == 6
 // Family template: calls virtual slot 6 on this, then func_00163EE0(this) (vptr at offset 0; virtual slot 6 = vtable +0x20). Typical of an
 // override that chains a base implementation and another virtual. Real class and names unknown.
-// SYMBOL: func_002B6FF0
+// SYMBOL: CPlayer3DNormalCamera3_vfunc07
 #include "common.h"
 #ifndef DEF_W3_UNKVSLOTS32
 #define DEF_W3_UNKVSLOTS32
@@ -177,7 +177,7 @@ struct UnkVSlots32 {
 };
 #endif
 extern "C" void func_00163EE0(UnkVSlots32* self);
-extern "C" void func_002B6FF0(UnkVSlots32* self) {
+extern "C" void CPlayer3DNormalCamera3_vfunc07(UnkVSlots32* self) {
     self->v6();
     func_00163EE0(self);
 }
@@ -213,7 +213,7 @@ extern "C" void func_002D6CD0(UnkVSlots32* self) {
 #if FAMILY_INSTANCE == 8
 // Family template: calls virtual slot 6 on this, then func_00163EE0(this) (vptr at offset 0; virtual slot 6 = vtable +0x20). Typical of an
 // override that chains a base implementation and another virtual. Real class and names unknown.
-// SYMBOL: func_002D9330
+// SYMBOL: CPlayer3DForwardCamera_vfunc07
 #include "common.h"
 #ifndef DEF_W3_UNKVSLOTS32
 #define DEF_W3_UNKVSLOTS32
@@ -229,7 +229,7 @@ struct UnkVSlots32 {
 };
 #endif
 extern "C" void func_00163EE0(UnkVSlots32* self);
-extern "C" void func_002D9330(UnkVSlots32* self) {
+extern "C" void CPlayer3DForwardCamera_vfunc07(UnkVSlots32* self) {
     self->v6();
     func_00163EE0(self);
 }
@@ -265,7 +265,7 @@ extern "C" void func_002DDAD0(UnkVSlots32* self) {
 #if FAMILY_INSTANCE == 10
 // Family template: calls virtual slot 6 on this, then func_00163EE0(this) (vptr at offset 0; virtual slot 6 = vtable +0x20). Typical of an
 // override that chains a base implementation and another virtual. Real class and names unknown.
-// SYMBOL: func_00303CD0
+// SYMBOL: CSonicPathCamera_vfunc07
 #include "common.h"
 #ifndef DEF_W3_UNKVSLOTS32
 #define DEF_W3_UNKVSLOTS32
@@ -281,7 +281,7 @@ struct UnkVSlots32 {
 };
 #endif
 extern "C" void func_00163EE0(UnkVSlots32* self);
-extern "C" void func_00303CD0(UnkVSlots32* self) {
+extern "C" void CSonicPathCamera_vfunc07(UnkVSlots32* self) {
     self->v6();
     func_00163EE0(self);
 }

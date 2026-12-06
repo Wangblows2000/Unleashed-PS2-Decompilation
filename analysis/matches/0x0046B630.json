@@ -10,6 +10,7 @@
   "words_total": 226,
   "reasons": [],
   "symbols": {
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
     "D_007FCBC0": "0x007FCBC0",
     "D_007FCBE8": "0x007FCBE8",
     "D_007FCBF0": "0x007FCBF0",
@@ -22,7 +23,6 @@
     "D_007FCC58": "0x007FCC58",
     "__vt__10C_00850390": "0x00850390",
     "func_002194A0": "0x002194A0",
-    "func_00286430": "0x00286430",
     "func_00364F90": "0x00364F90",
     "func_00367270": "0x00367270",
     "func_0046BD50": "0x0046BD50",
@@ -87,7 +87,7 @@
     {
       "offset": "0x70",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x84",
@@ -137,7 +137,7 @@
     {
       "offset": "0xd0",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0xe0",
@@ -187,7 +187,7 @@
     {
       "offset": "0x12c",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x134",
@@ -237,7 +237,7 @@
     {
       "offset": "0x184",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x190",
@@ -292,7 +292,7 @@
     {
       "offset": "0x1f0",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x200",
@@ -342,7 +342,7 @@
     {
       "offset": "0x24c",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x254",
@@ -392,7 +392,7 @@
     {
       "offset": "0x2a4",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x2b0",
@@ -447,7 +447,7 @@
     {
       "offset": "0x310",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x320",
@@ -497,7 +497,7 @@
     {
       "offset": "0x36c",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     }
   ],
   "word_diffs": [
@@ -977,13 +977,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "09db1bc986880ee6d6c90e1da9828eaac9cc1c73c9954762a6a834f7d6f5f2d7",
     "source": "src/gameplay/v22_func_0046B630.cpp",
-    "source_sha256": "7b4f5ed8682425180ee92233fd73ed2a2f636d496a6a1e93af5eeb594a427faf",
+    "source_sha256": "55829d75d3c1b5ec86572a648832b9cf73081ee4b970795daba7e0c567410c4a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "0fb7600a8aa222a18a7ec5b9ef29e8c565f6fd1b2759d6d20068b28205b00d16",
+    "object_sha256": "712cef9799f1c73855ff4699381e99a83436263f32d6d7a521a0f3147f4725f9",
     "compiled_function_sha256": "fb692f1285e1e35d789200a417ee7fe9ab657d5b131de56b040ee7588e326623"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

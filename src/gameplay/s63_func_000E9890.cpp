@@ -12,7 +12,7 @@ void func_000E9BA0(void*, char*);
 void func_000E9C70(void*);
 void* func_000E9C00(void*, char*);
 void* func_000E9A80(void*, void*);
-void* func_003B3F00(void*, void*);
+void* CsdDisp_Construct(void*, void*);
 void func_000E9A10(void*, int);
 void func_000E8710(void*, int);
 void* func_000E77B0();
@@ -37,7 +37,7 @@ void func_000E9890(S* s, int a1) {
         f4 = 1;
         func_000E9C70(t0);
         f3 = f4;
-        r = func_003B3F00(r, func_000E9A80(func_000E9C00(t0, s->f7f4), t1));
+        r = CsdDisp_Construct(r, func_000E9A80(func_000E9C00(t0, s->f7f4), t1));
     }
     if (f3) func_000E9A10(t0, -1);
     if (f4) func_000E8710(t1, -1);

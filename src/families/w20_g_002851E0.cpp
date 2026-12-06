@@ -6,11 +6,11 @@
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
 // SYMBOL: func_002851E0
 #include "common.h"
-extern "C" void* func_00286410(void*, void*);
+extern "C" void* CSDLIB_RCPtrAbs_Construct(void*, void*);
 extern "C" void* CsdmRCPtr_Assign(void*, void*);
 extern u8 D_0084A120[];
 extern "C" void func_002851E0(void* p0, void* p1) {
-    void* r1 = func_00286410(p0, p1);
+    void* r1 = CSDLIB_RCPtrAbs_Construct(p0, p1);
     *(u32*)((u8*)p0 + 0) = (u32)(void*)D_0084A120;
     void* r2 = CsdmRCPtr_Assign(p0, (void*)((u8*)p1 + 48));
 }

@@ -9,8 +9,8 @@ extern "C" void func_002AF3C0(S5*);
 extern "C" void func_002AF400(void);
 extern "C" void func_00539F80(S5*, void (*)(), void*);
 extern "C" void func_002AFD50(S5*, int);
-extern "C" void func_000D2850(void*, int);
-extern "C" void func_00107970(void*, int);
+extern "C" void DisplayerBase_Destruct(void*, int);
+extern "C" void NeParticle_CPlayEffect_Destruct(void*, int);
 extern "C" void TObject_Destruct(void*, int);
 extern "C" void func_000D6BF0(void*);
 extern u8 D_00880F10[];
@@ -25,17 +25,18 @@ inline S5* getS() {
     }
     return D_00873234;
 }
-extern "C" char* func_00242D50(char* s, s16 f) {
+extern "C" char* NepsTask_Destruct(char* s, s16 f) {
     if (s) {
         *(void**)(s + 0x1C) = D_00850EF0;
         if (*(int*)(s + 0x17C)) {
             func_002AFD50(getS(), *(int*)(s + 0x17C));
             *(int*)(s + 0x17C) = 0;
         }
-        func_000D2850(s + 0x140, -1);
-        func_00107970(s + 0xD0, -1);
+        DisplayerBase_Destruct(s + 0x140, -1);
+        NeParticle_CPlayEffect_Destruct(s + 0xD0, -1);
         TObject_Destruct(s, 0);
         if (f > 0) func_000D6BF0(s);
     }
     return s;
 }
+/* NepsTask_Destruct was func_00242D50 (address 0x00242D50); evidence: analysis/naming/names.csv */

@@ -3,7 +3,7 @@ extern "C" const s32 D_00816298[];
 extern "C" const s32 D_008162B8[];
 extern "C" char D_008166D8[];
 extern "C" void func_002194A0(void* d, void* s, const char* a, const char* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, const char* a, const char* b) { func_002194A0(this, s, a, b, 1); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, const char* a, const char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 struct Obj { char pad[0x96]; u8 b96; char pad2[0x9D - 0x97]; u8 b9D; u8 b9E; char pad3[0x6B0 - 0x9F]; char m6B0[4]; };
@@ -20,8 +20,8 @@ extern "C" void func_004F9340(void* m, s32 n, s32 a);
 extern "C" void func_004FA2F0(void* m, s32 n, s32 a);
 extern "C" void func_00513B40(Obj* p, s32 n);
 extern "C" void func_00513250(Obj* p, u32* names, s32 n, u8 i);
-extern "C" void func_004F9150(void*);
-extern "C" void func_004F9220(void*, s32);
+extern "C" void CMemoryCard_Construct(void*);
+extern "C" void CMemoryCard_Destruct(void*, s32);
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void* D_008739FC;
 extern s8 D_00872C40;
@@ -30,8 +30,8 @@ extern u8 D_0089C060[];
 static inline void* Mgr() {
     if (!D_008739FC) {
         if (!D_00872C40) {
-            func_004F9150(D_008759C0);
-            __register_global_object(D_008759C0, (void*)func_004F9220, D_0089C060);
+            CMemoryCard_Construct(D_008759C0);
+            __register_global_object(D_008759C0, (void*)CMemoryCard_Destruct, D_0089C060);
             D_00872C40 = 1;
         }
         D_008739FC = D_008759C0;
@@ -66,7 +66,7 @@ extern "C" void func_0050B960(Obj* self) {
         if (func_00513B90(self, &self->b9E, 0x40, 0x80, 0, 1, 0) == 1) {
             func_00445C80(self);
             C_00850390 c(self->m6B0, (const char*)names[(s8)self->b9E], D_008166D8);
-            func_00286430(&c, 0);
+            CSDLIB_RCPtrAbs_Construct2(&c, 0);
             self->b96++;
         }
         break;

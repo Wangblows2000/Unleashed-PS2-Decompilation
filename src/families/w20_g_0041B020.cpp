@@ -4,14 +4,14 @@
 /* SLUS_218.46 0x0041B020 (88 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0041B020
+// SYMBOL: GimTriggerSolidFlag_Construct
 #include "common.h"
-extern "C" void* func_0041AC70(void*);
+extern "C" void* GimTriggerSolid_Construct(void*);
 extern "C" void* func_0041B450(void*, void*, void*, void*, void*);
 extern u8 D_00858610[];
 extern u8 D_00858640[];
-extern "C" void* func_0041B020(void* p0) {
-    void* r1 = func_0041AC70(p0);
+extern "C" void* GimTriggerSolidFlag_Construct(void* p0) {
+    void* r1 = GimTriggerSolid_Construct(p0);
     *(u32*)((u8*)p0 + 28) = (u32)(void*)D_00858610;
     *(u32*)((u8*)p0 + 72) = (u32)(void*)D_00858640;
     void* r2 = func_0041B450(p0, (void*)128, (void*)255, (void*)255, (void*)255);

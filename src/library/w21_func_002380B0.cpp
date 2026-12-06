@@ -68,6 +68,7 @@ struct UnkSharedPtr {
 #endif
 struct W21X { UnkSharedPtr a; UnkSharedPtr b; };
 struct W21S { u8 pad[0x18]; W21X* unk18; };
-extern "C" void func_002380B0(W21S* self) {
+extern "C" void boost_detail_sp_counted_impl_p_CPathController_vfunc01(W21S* self) {
     delete self->unk18;
 }
+/* boost_detail_sp_counted_impl_p_CPathController_vfunc01 was func_002380B0 (address 0x002380B0); evidence: analysis/naming/names.csv */

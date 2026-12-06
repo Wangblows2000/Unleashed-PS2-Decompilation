@@ -31,7 +31,7 @@ static inline M* inst() {
     }
     return D_00872C08;
 }
-extern "C" void func_003A8470(S* s) {
+extern "C" void CsdDisp_vfunc02(S* s) {
     s32 c = inst()->f28 == 4;
     if (!c) {
         s->f50->f588 = new CC_003457F0(s);
@@ -45,3 +45,4 @@ extern "C" void func_003A8470(S* s) {
     b->b94 = 0;
     b->fA4 = 0;
 }
+/* CsdDisp_vfunc02 was func_003A8470 (address 0x003A8470); evidence: analysis/naming/names.csv */

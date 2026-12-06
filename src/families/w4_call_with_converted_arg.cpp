@@ -81,14 +81,14 @@ extern "C" void func_002A23D0(void* self, void* arg) {
 
 /* SLUS_218.46 0x002A2410 (52 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: `func_003177C0(this, func_001EF220(arg));` -- convert/look up the argument, then pass the
+// Family template: `CVectorSq_Construct4(this, func_001EF220(arg));` -- convert/look up the argument, then pass the
 // result to a member-style call on this. Real names and types unknown.
 // SYMBOL: func_002A2410
 #include "common.h"
 extern "C" void* func_001EF220(void* arg);
-extern "C" void func_003177C0(void* self, void* v);
+extern "C" void CVectorSq_Construct4(void* self, void* v);
 extern "C" void func_002A2410(void* self, void* arg) {
-    func_003177C0(self, func_001EF220(arg));
+    CVectorSq_Construct4(self, func_001EF220(arg));
 }
 #endif
 
@@ -107,14 +107,14 @@ extern "C" void func_002A2450(void* self, void* arg) {
 
 /* SLUS_218.46 0x002A2490 (52 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: `func_003177C0(this, func_001EF290(arg));` -- convert/look up the argument, then pass the
+// Family template: `CVectorSq_Construct4(this, func_001EF290(arg));` -- convert/look up the argument, then pass the
 // result to a member-style call on this. Real names and types unknown.
 // SYMBOL: func_002A2490
 #include "common.h"
 extern "C" void* func_001EF290(void* arg);
-extern "C" void func_003177C0(void* self, void* v);
+extern "C" void CVectorSq_Construct4(void* self, void* v);
 extern "C" void func_002A2490(void* self, void* arg) {
-    func_003177C0(self, func_001EF290(arg));
+    CVectorSq_Construct4(self, func_001EF290(arg));
 }
 #endif
 

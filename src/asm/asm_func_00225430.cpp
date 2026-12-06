@@ -5,25 +5,25 @@ extern "C" void func_000D6BD0(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_00109BB0(void);
 extern "C" void func_001F25A0(void);
-extern "C" void func_001FD0A0(void);
+extern "C" void CShapeCollision_Construct(void);
 extern "C" void func_001FE690(void);
 extern "C" void Bitset128_ConstructWithBit(void);
 extern "C" void func_001FEE70(void);
 extern "C" void func_00200B20(void);
 extern "C" void func_00200B60(void);
 extern "C" void func_00200FE0(void);
-extern "C" void func_002147D0(void);
+extern "C" void CRigidBody_Construct2(void);
 extern "C" void func_00225DC0(void);
 extern "C" void func_00225F70(void);
 extern "C" void func_00552A30(void);
 extern "C" void func_00553B80(void);
-extern "C" void func_00554BF0(void);
-extern "C" void func_00555B10(void);
+extern "C" void hkErrStream_Construct2(void);
+extern "C" void hkBaseObject_Construct36(void);
 extern "C" void func_00555C20(void);
 extern "C" void func_005BAE50(void);
 extern "C" void func_005F4340(void);
 extern "C" void func_005F4430(void);
-extern "C" void func_0064FB80(void);
+extern "C" void hkBinaryPackfileReader_Construct(void);
 extern "C" void func_00654FF0(void);
 extern "C" void func_00657D30(void);
 #pragma schedule off
@@ -55,7 +55,7 @@ extern "C" asm void func_00225430(void) {
     daddu s0, v0, zero
     beqz s0, L002254A8
     sh v1, 0x4(v0)
-    jal func_0064FB80
+    jal hkBinaryPackfileReader_Construct
     daddu a0, s0, zero
     daddu s0, v0, zero
 L002254A8:
@@ -72,7 +72,7 @@ L002254A8:
     lw t9, 0x0(s0)
     addiu a0, sp, 0x388
     addiu a1, sp, 0x160
-    jal func_00554BF0
+    jal hkErrStream_Construct2
     addiu a2, zero, 0x200
     lui a1, 0x7C
     addiu a0, sp, 0x388
@@ -92,7 +92,7 @@ L002254A8:
     addiu a0, sp, 0x388
     addiu v0, v0, -0xE20
     daddu a1, zero, zero
-    jal func_00555B10
+    jal hkBaseObject_Construct36
     sw v0, 0x388(sp)
     lw t9, 0x0(s0)
 L00225538:
@@ -176,7 +176,7 @@ L0022562C:
     sw v0, 0x3C4(sp)
     lw a1, 0x138(sp)
     daddu a0, v0, zero
-    jal func_002147D0
+    jal CRigidBody_Construct2
     daddu a2, s0, zero
     sw v0, 0x3C4(sp)
 L00225674:
@@ -409,7 +409,7 @@ L00225988:
     sw v0, 0xC(s0)
     daddu a1, s5, zero
     daddu a2, s3, zero
-    jal func_001FD0A0
+    jal CShapeCollision_Construct
     daddu a0, v0, zero
     sw v0, 0xC(s0)
 L002259B8:

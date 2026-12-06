@@ -2,7 +2,7 @@
   "function": "0x001B7270",
   "module": "SLUS_218.46",
   "size": 1388,
-  "symbol": "func_001B7270",
+  "symbol": "CSonicStateJumpSelector_vfunc05",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -280,13 +280,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b5eceb4d49f9afb3d7d33ebadd37fcabeb57e4d48a40298c7f6ea9e37412babc",
     "source": "src/asm/asm_func_001B7270.cpp",
-    "source_sha256": "51c4be929b695a1a41c2dbf3f3e6db14d682b302e83520b7fab089c72cf952b6",
+    "source_sha256": "a6a81a01ea6d5885321eb82a3cde62c7e3c90629610d00cd5fbc64fb492a014b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "1907d006964f00166c52e9873207cf2723781e6938b29ee2eea7e02e2933b4a7",
+    "object_sha256": "2aa1fa144e5b6cd24d7015ee54f2361d6f73d65f3d120eb312a5f45b9e82b0f7",
     "compiled_function_sha256": "b668b32097116f75f3879010ea6674df1187f2fb1b05667a5d4dd028318ef355"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

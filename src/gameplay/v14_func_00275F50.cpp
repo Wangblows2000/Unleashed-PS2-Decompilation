@@ -32,7 +32,7 @@ extern "C" u8 D_0084A2C0[];
 extern "C" {
 void func_000FC870();
 void TMainTask_Construct(I3*);
-void func_000E4CE0();
+void TMainTask_Destruct();
 void func_000D2F60(I2*);
 void func_000D2F90();
 void func_00539F80(void* m, void (*d)(), Node* b);
@@ -43,14 +43,14 @@ void func_000D9040(void*);
 void func_0030A500(char*, int);
 void func_002E1CD0(char*, int);
 void func_000D2760(char*, int);
-void func_000D31A0(char*, int);
+void FadeAdaptor_Destruct(char*, int);
 void func_000D6BF0(void*);
 }
 static inline I3* i3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(&D_00877120);
-            func_00539F80(&D_00877120, func_000E4CE0, &D_00881260);
+            func_00539F80(&D_00877120, TMainTask_Destruct, &D_00881260);
             D_00872C48 = 1;
         }
         D_00872CD8 = &D_00877120;
@@ -72,7 +72,7 @@ static inline void cnt_dt(Base** c) { if (c) { Base* pi = *c; if (pi) pi->releas
 static inline void sp_dt(char* p) { if (p) cnt_dt((Base**)(p + 4)); }
 static inline void own_dt(P2C** p) { if (p) delete *p; }
 static inline void v_dt(char* p) { if (p) *(void**)(p + 0xC) = D_0084A2C0; }
-extern "C" char* func_00275F50(char* self, s16 flag) {
+extern "C" char* CVector_Destruct42(char* self, s16 flag) {
     if (self) {
         func_000FC870();
         i3()->v3(1.0f);
@@ -87,8 +87,9 @@ extern "C" char* func_00275F50(char* self, s16 flag) {
         own_dt((P2C**)(self + 0x2C));
         sp_dt(self + 0x24);
         sp_dt(self + 0x1C);
-        func_000D31A0(self + 8, -1);
+        FadeAdaptor_Destruct(self + 8, -1);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;
 }
+/* CVector_Destruct42 was func_00275F50 (address 0x00275F50); evidence: analysis/naming/names.csv */

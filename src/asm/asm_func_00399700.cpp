@@ -6,7 +6,7 @@ extern "C" void func_001F94C0(void);
 extern "C" void func_002152F0(void);
 extern "C" void func_003D7DF0(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_00594890(void);
+extern "C" void hkpBoxShape_Construct(void);
 #pragma schedule off
 extern "C" asm void func_00399700(void) {
     addiu sp, sp, -0x80
@@ -56,7 +56,7 @@ extern "C" asm void func_00399700(void) {
     lwc1 $f12, -0x6D90(gp)
     swc1 $f2, 0x20(sp)
     swc1 $f1, 0x24(sp)
-    jal func_00594890
+    jal hkpBoxShape_Construct
     swc1 $f0, 0x28(sp)
     daddu a1, v0, zero
 L003997C8:

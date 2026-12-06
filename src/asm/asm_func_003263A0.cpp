@@ -7,8 +7,8 @@ extern "C" void func_001FE6E0(void);
 extern "C" void func_001FE730(void);
 extern "C" void func_001FEE70(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_00595780(void);
-extern "C" void func_0059DE20(void);
+extern "C" void hkpCapsuleShape_Construct(void);
+extern "C" void hkpSphereShape_Construct(void);
 #pragma schedule off
 extern "C" asm void func_003263A0(void) {
     addiu sp, sp, -0xB0
@@ -62,7 +62,7 @@ L00326410:
     sw zero, 0x90(sp)
     sw zero, 0x94(sp)
     sw zero, 0x98(sp)
-    jal func_00595780
+    jal hkpCapsuleShape_Construct
     sw zero, 0x9C(sp)
     daddu a0, v0, zero
 L00326470:
@@ -86,7 +86,7 @@ L00326470:
     sw zero, 0x70(sp)
     sw zero, 0x74(sp)
     sw zero, 0x78(sp)
-    jal func_00595780
+    jal hkpCapsuleShape_Construct
     sw zero, 0x7C(sp)
     daddu a0, v0, zero
 L003264CC:
@@ -147,7 +147,7 @@ L003264CC:
     daddu a0, v0, zero
     beqz a0, L003265BC
     sh v1, 0x4(v0)
-    jal func_0059DE20
+    jal hkpSphereShape_Construct
     lwc1 $f12, -0x791C(gp)
     daddu a0, v0, zero
 L003265BC:

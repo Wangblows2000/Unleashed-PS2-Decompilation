@@ -2,7 +2,7 @@
  "template": "src/templates/w12_member_if_free_arg.cpp",
  "template_sha256": "4059b664d1d33dab8cb758f7e6feddb22cfb4ecef4fd7a60b893466717018090",
  "generated_source": "src/families/w12_member_if_free_arg.cpp",
- "generated_source_sha256": "789a244fe080a5a8d7fe2dc8332a8d87d3bec6214fd7fb8f678b5ce1611eab90",
+ "generated_source_sha256": "6c5658b0090bc3e75416ecfa29233bd9050196c6e663aae4fd595335640da163",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x000D26D0",
    "size": 32,
-   "symbol": "func_000D26D0",
+   "symbol": "CSDLIB_RCPtr_unsigned_char_RCObjectImp_vfunc01",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -32,7 +32,7 @@
    "module": "SLUS_218.46",
    "function": "0x002224E0",
    "size": 32,
-   "symbol": "func_002224E0",
+   "symbol": "CSDLIB_RCPtr_char_RCObjectImp_vfunc01",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -48,7 +48,7 @@
    "module": "SLUS_218.46",
    "function": "0x00280B30",
    "size": 32,
-   "symbol": "func_00280B30",
+   "symbol": "CSDLIB_RCPtr_CSDLIB_MATRIX1_RCObjectImp_vfunc01",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -62,5 +62,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

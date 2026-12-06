@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x00407740 (64 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_00407740
+// SYMBOL: TNPCModel_vfunc02
 #include "common.h"
 extern "C" void* func_000D2990(void*, void*, void*, void*, void*);
 extern u8 D_007638E8[];
-extern "C" void func_00407740(void* p0) {
+extern "C" void TNPCModel_vfunc02(void* p0) {
     u8 t1 = *(u8*)((u8*)p0 + 76);
     if ((u32)(void*)(u32)t1 == (u32)(void*)1) {
         void* r1 = func_000D2990((void*)((u8*)p0 + 32), p0, (void*)11, (void*)D_007638E8, (void*)0);

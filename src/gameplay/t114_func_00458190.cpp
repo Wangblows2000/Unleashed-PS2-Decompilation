@@ -12,7 +12,7 @@ extern f32 D_00872200;
 extern f32 D_00872204;
 void func_00217920(void*, char*);
 void func_002194A0(void* d, void* s, char* a, char* b, s32 n);
-void func_00286430(const void* p, s32 f);
+void CSDLIB_RCPtrAbs_Construct2(const void* p, s32 f);
 void func_00218A70(void*, char*, char*, s32);
 void func_00219030(void*, char*, f32, f32);
 }
@@ -24,7 +24,7 @@ struct W { char pad[0xF0]; void* wF0; };
 struct S { char pad[0x64]; s32 w64; char pad68[0xA0]; W* w108; };
 extern "C" void func_00458190(S* self, s32 v) {
     func_00217920(self->w108->wF0, D_007FBCA0);
-    func_00286430(&(const C_00850390&)C_00850390(self->w108->wF0, D_007FBCA0), 0);
+    CSDLIB_RCPtrAbs_Construct2(&(const C_00850390&)C_00850390(self->w108->wF0, D_007FBCA0), 0);
     if (D_00872248) {
         v = self->w64 - 3;
         func_00218A70(self->w108->wF0, D_007FBCA0, D_007FBD00, v);
@@ -33,7 +33,7 @@ extern "C" void func_00458190(S* self, s32 v) {
         func_00218A70(self->w108->wF0, D_007FBCA0, D_007FBD00, v);
         func_00218A70(self->w108->wF0, D_007FBCA0, D_007FBD10, v);
     }
-    func_00286430(&(const C_00850390&)C_00850390(self->w108->wF0, D_007FBCC0), 0);
+    CSDLIB_RCPtrAbs_Construct2(&(const C_00850390&)C_00850390(self->w108->wF0, D_007FBCC0), 0);
     func_00217920(self->w108->wF0, D_007FBCC0);
     func_00219030(self->w108->wF0, D_007FBCC0, sx(320.0f), sy(364.0f));
     char* tab[3] = { D_007FBCE0, D_007FBCF0, 0 };

@@ -10,7 +10,7 @@ extern "C" void func_00216330(void*);
 extern "C" R* func_000E5920(...);
 extern "C" Q* func_000E65B0(void*);
 extern "C" void func_00216440(void*);
-extern "C" void func_002162C0(void* a) {
+extern "C" void MTitle_vfunc03(void* a) {
     func_000E1A70(func_000E5A40(), D_008709A8);
     func_00216330(a);
     func_000E5920()->v3(D_008709A8);
@@ -18,3 +18,4 @@ extern "C" void func_002162C0(void* a) {
     q->n = q->n + 1;
     func_00216440(a);
 }
+/* MTitle_vfunc03 was func_002162C0 (address 0x002162C0); evidence: analysis/naming/names.csv */

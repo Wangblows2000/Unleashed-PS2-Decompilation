@@ -2,7 +2,7 @@
   "function": "0x00211550",
   "module": "SLUS_218.46",
   "size": 76,
-  "symbol": "func_00211550",
+  "symbol": "hkpAllCdPointCollector_Construct2",
   "category": "EXACT",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -17,13 +17,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8af4db8167c94c96c7f340d4710aca2df6dec2b1900e4d73c7e915fb4f3fa8a4",
     "source": "src/asm/asm_func_00211550.cpp",
-    "source_sha256": "67d23981f5e65108b24ea108bfdeaa2df3664681a5d636b4d0e21fa18733655f",
+    "source_sha256": "8e7db16d3f1ebdc2cb33083af019c3cbfc7d4dfe87ae5361903d11e05f5228df",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "efa5640154449f42638e1cf4e9c64237a2f2f2e2e4d7b6c7565dd1a72277a623",
+    "object_sha256": "5f962c9eb49d5295119dd476437236af54f2c20bd7a294a436b8fe056ef7ce89",
     "compiled_function_sha256": "8af4db8167c94c96c7f340d4710aca2df6dec2b1900e4d73c7e915fb4f3fa8a4"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

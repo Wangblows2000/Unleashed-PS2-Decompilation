@@ -10,7 +10,7 @@ extern "C" UnkVirt_001B6AE0* func_00164070(void*);
 extern "C" s32 func_001E6A50(void*);
 extern "C" s32 func_001DBE00(void*, void*);
 extern "C" void func_00178130(void*);
-extern "C" void func_001B6AE0(void* self) {
+extern "C" void CSonicStateJumpBall_vfunc05(void* self) {
     UnkVirt_001B6AE0* p = func_00164070(self);
     if (func_001E6A50(p)) {
         if (func_001DBE00(p, self)) return;
@@ -19,3 +19,4 @@ extern "C" void func_001B6AE0(void* self) {
     }
     func_00178130(self);
 }
+/* CSonicStateJumpBall_vfunc05 was func_001B6AE0 (address 0x001B6AE0); evidence: analysis/naming/names.csv */

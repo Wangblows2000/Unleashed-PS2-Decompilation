@@ -4,17 +4,18 @@ extern "C" u8 D_0084FA40[];
 extern "C" u8 D_0084A2C0[];
 class C_0084FA40 { public: virtual void v0(); virtual void v1(); virtual void v2(void*); };
 extern "C" void func_00170040(void*);
-extern "C" void func_00161C20(void*);
+extern "C" void CStateMachineBase_Construct(void*);
 extern "C" void func_001F94C0(void*);
-extern "C" char* func_00260DA0(char* self) {
+extern "C" char* CVector_Construct26(char* self) {
     func_00170040(self);
     char* m = self + 0x60;
     *(void**)self = D_00851980;
     self[0x5C] = 0;
-    func_00161C20(m);
+    CStateMachineBase_Construct(m);
     *(void**)m = D_0084FA40;
     *(void**)(self + 0xCC) = D_0084A2C0;
     func_001F94C0(self + 0xC0);
     ((C_0084FA40*)(self + 0x60))->v2(self);
     return self;
 }
+/* CVector_Construct26 was func_00260DA0 (address 0x00260DA0); evidence: analysis/naming/names.csv */

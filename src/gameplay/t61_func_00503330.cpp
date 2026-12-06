@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_0067ECC8(void* p, s32 v, s32 n);
-extern "C" void func_0025AAC0(void* p);
+extern "C" void CAnalysisPadBase_vfunc02(void* p);
 class O;
 typedef void (O::*PM)();
 class O {
@@ -20,7 +20,7 @@ extern "C" void func_00503330(O* o, u32* m) {
     case 2:
     case 6:
         func_0067ECC8(o->buf, 0, 0x20);
-        func_0025AAC0(o);
+        CAnalysisPadBase_vfunc02(o);
         o->b10C = 1;
         o->pm = &O::func_005031D0;
         break;

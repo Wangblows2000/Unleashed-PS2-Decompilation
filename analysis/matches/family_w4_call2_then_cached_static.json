@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_call2_then_cached_static.cpp",
  "template_sha256": "2e68d02fc022888320c7d16d84f48c747a440de8623c764592eebce6312b67ea",
  "generated_source": "src/families/w4_call2_then_cached_static.cpp",
- "generated_source_sha256": "7436ffb76ada842815943e66ae5827048cb553548e59148460b81097b01f34c6",
+ "generated_source_sha256": "b904dd7cd54eab6b31c097d907c6d30e8f5c4a6a11bb68c1e3903285a628c13e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -27,8 +27,8 @@
     "D_00877120": "0x00877120",
     "D_00886980": "0x00886980",
     "TMainTask_Construct": "0x000E4C90",
+    "TMainTask_Destruct": "0x000E4CE0",
     "__register_global_object": "0x00539F80",
-    "func_000E4CE0": "0x000E4CE0",
     "func_000E55B0": "0x000E55B0",
     "func_00330F00": "0x00330F00",
     "func_00330FB0": "0x00330FB0"
@@ -52,8 +52,8 @@
     "D_00877120": "0x00877120",
     "D_00897C90": "0x00897C90",
     "TMainTask_Construct": "0x000E4C90",
+    "TMainTask_Destruct": "0x000E4CE0",
     "__register_global_object": "0x00539F80",
-    "func_000E4CE0": "0x000E4CE0",
     "func_000E55B0": "0x000E55B0",
     "func_00451940": "0x00451940",
     "func_00451AD0": "0x00451AD0"
@@ -77,8 +77,8 @@
     "D_00877120": "0x00877120",
     "D_00897CE0": "0x00897CE0",
     "TMainTask_Construct": "0x000E4C90",
+    "TMainTask_Destruct": "0x000E4CE0",
     "__register_global_object": "0x00539F80",
-    "func_000E4CE0": "0x000E4CE0",
     "func_000E55B0": "0x000E55B0",
     "func_004578E0": "0x004578E0",
     "func_00457A60": "0x00457A60"
@@ -102,8 +102,8 @@
     "D_00877120": "0x00877120",
     "D_008983C0": "0x008983C0",
     "TMainTask_Construct": "0x000E4C90",
+    "TMainTask_Destruct": "0x000E4CE0",
     "__register_global_object": "0x00539F80",
-    "func_000E4CE0": "0x000E4CE0",
     "func_000E55B0": "0x000E55B0",
     "func_004ADAB0": "0x004ADAB0",
     "func_004ADB60": "0x004ADB60"
@@ -127,8 +127,8 @@
     "D_00877120": "0x00877120",
     "D_00898430": "0x00898430",
     "TMainTask_Construct": "0x000E4C90",
+    "TMainTask_Destruct": "0x000E4CE0",
     "__register_global_object": "0x00539F80",
-    "func_000E4CE0": "0x000E4CE0",
     "func_000E55B0": "0x000E55B0",
     "func_004AEE90": "0x004AEE90",
     "func_004AF1A0": "0x004AF1A0"
@@ -152,8 +152,8 @@
     "D_00877120": "0x00877120",
     "D_00898500": "0x00898500",
     "TMainTask_Construct": "0x000E4C90",
+    "TMainTask_Destruct": "0x000E4CE0",
     "__register_global_object": "0x00539F80",
-    "func_000E4CE0": "0x000E4CE0",
     "func_000E55B0": "0x000E55B0",
     "func_004C1180": "0x004C1180",
     "func_004C1280": "0x004C1280"

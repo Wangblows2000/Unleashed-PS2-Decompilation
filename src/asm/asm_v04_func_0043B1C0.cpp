@@ -4,7 +4,7 @@ extern "C" void Heap_Alloc(void);
 extern "C" void func_000D6700(void);
 extern "C" void func_000FD9C0(void);
 extern "C" void func_00504520(void);
-extern "C" void func_00509170(void);
+extern "C" void CTextureSwap_Construct(void);
 extern "C" void func_00509280(void);
 extern "C" void func_0051ED40(void);
 extern "C" void func_0051ED60(void);
@@ -153,7 +153,7 @@ L0043B3A4:
     nop
     lui a0, 0x87
     addiu a0, a0, 0x7240
-    jal func_00509170
+    jal CTextureSwap_Construct
     nop
     lui a0, 0x87
     addiu a0, a0, 0x7240

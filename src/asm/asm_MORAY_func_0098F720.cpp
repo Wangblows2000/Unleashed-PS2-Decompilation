@@ -12,7 +12,7 @@ extern "C" void func_002AFC50(void);
 extern "C" void func_002C5000(void);
 extern "C" void func_002C5D30(void);
 extern "C" void func_002EFB60(void);
-extern "C" void func_002F36C0(void);
+extern "C" void CVector_Construct49(void);
 extern "C" void func_0039CCF0(void);
 extern "C" void func_003BFB10(void);
 extern "C" void func_003BFB50(void);
@@ -43,7 +43,7 @@ extern "C" asm void func_0098F720(void) {
     b L009906A0
     daddu v0, zero, zero
 L0098F750:
-    jal func_002F36C0
+    jal CVector_Construct49
     addiu a0, sp, 0xB0
     addiu a0, sp, 0x198
     jal func_00990E50

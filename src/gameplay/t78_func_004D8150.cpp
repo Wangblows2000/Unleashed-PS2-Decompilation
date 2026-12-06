@@ -29,7 +29,7 @@ extern "C" void* func_000F01E0(void* p, int a);
 extern "C" M_004D8150 func_005182E0(void* p);
 extern "C" M_004D8150 func_001FA500(const M_004D8150& a, const M_004D8150& b);
 extern void* D_00872CE8;
-extern "C" void func_004D8150(S_004D8150* self) {
+extern "C" void EnmDarkGaiaEye_vfunc02(S_004D8150* self) {
     void* q = func_001F7C90(1, 0x34);
     func_004D84C0(self, q);
     func_004D85E0(self, q);
@@ -42,3 +42,4 @@ extern "C" void func_004D8150(S_004D8150* self) {
     M_004D8150 m = func_005182E0(func_000F01E0(D_00872CE8, k));
     self->m690 = func_001FA500(m, self->m690);
 }
+/* EnmDarkGaiaEye_vfunc02 was func_004D8150 (address 0x004D8150); evidence: analysis/naming/names.csv */

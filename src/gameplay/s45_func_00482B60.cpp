@@ -12,7 +12,7 @@ public:
 extern "C" s32 func_004821E0(void* p);
 extern "C" s32 func_004CA990();
 extern "C" s32 func_00462130();
-extern "C" void func_00482B60(UnkVirt_00482B60* t) {
+extern "C" void MAutoSave_vfunc04(UnkVirt_00482B60* t) {
     if (func_004821E0(t) != 3 && !func_004CA990() && !func_00462130()) {
         return;
     }
@@ -20,3 +20,4 @@ extern "C" void func_00482B60(UnkVirt_00482B60* t) {
     t->v26();
     t->v27();
 }
+/* MAutoSave_vfunc04 was func_00482B60 (address 0x00482B60); evidence: analysis/naming/names.csv */

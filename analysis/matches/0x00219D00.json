@@ -2,7 +2,7 @@
   "function": "0x00219D00",
   "module": "SLUS_218.46",
   "size": 92,
-  "symbol": "func_00219D00",
+  "symbol": "CSDLIB_CSceneMotionRepeat_Construct2",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -94,13 +94,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3a9debf5c5ae383d2dee01fe2c5ec56dff7a5adb946600b433a3173be14bd9c2",
     "source": "src/unsorted/w15_func_00219D00.cpp",
-    "source_sha256": "4dd39c39d71d1478ed68dc00267ca90004f83050780b0134c62fecb14d75ba4c",
+    "source_sha256": "e6f24a6cb983e109990165c65d3066f8e951e3dcf7cdd815dc6b17a9fe963dc2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "7a3dbf05b7be604a59b97920837c5cac3264504bb8c14407ec34f204e67ed23e",
+    "object_sha256": "3e48c43cb4a0f4ac3f9aaad022f2e3e65a98ef720a900293de42eb9dde21710f",
     "compiled_function_sha256": "f74c566b085ccd9d7d6b25feffc0ad6ffc90c6e96537144d14628c292dff13d9"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

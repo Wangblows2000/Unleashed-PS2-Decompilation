@@ -22,14 +22,14 @@ extern u8 D_00868D90[];
 extern u8 D_00866548[];
 void func_00921310(u8* p);
 void func_00921350(u8* p);
-void func_000DA130(void* p, s32 f);
-void func_0039BD80(void* p, s32 f);
-void func_002F6F40(void* p, s32 f);
+void NNTexList_Destruct(void* p, s32 f);
+void NNOptMotionObject_Destruct(void* p, s32 f);
+void CVector_Destruct56(void* p, s32 f);
 void func_0029BB80(void* p, s32 f);
 void func_0041BB40(void* p, s32 f);
 void func_00405C70(void* p, s32 f);
 void func_00388DD0(void* p, s32 f);
-void func_004174B0(void* p, s32 f);
+void EnemyOpt_Destruct(void* p, s32 f);
 void func_000D6BF0(void* p);
 }
 inline void RefReset(R** pp) {
@@ -57,8 +57,8 @@ extern "C" u8* func_00920B30(u8* p, s16 f) {
             }
         }
         RefReset((R**)(p + 0xA40));
-        func_000DA130(p + 0xF10, -1);
-        func_0039BD80(p + 0xDC0, -1);
+        NNTexList_Destruct(p + 0xF10, -1);
+        NNOptMotionObject_Destruct(p + 0xDC0, -1);
         VD(p + 0xD10);
         VD(p + 0xD00);
         VD(p + 0xCF0);
@@ -66,7 +66,7 @@ extern "C" u8* func_00920B30(u8* p, s16 f) {
         VD(p + 0xCD0);
         VD(p + 0xCC0);
         VD(p + 0xCB0);
-        func_002F6F40(p + 0xB40, -1);
+        CVector_Destruct56(p + 0xB40, -1);
         func_0029BB80(p + 0xB00, -1);
         func_0041BB40(p + 0xA88, -1);
         func_00405C70(p + 0xA80, -1);
@@ -78,7 +78,7 @@ extern "C" u8* func_00920B30(u8* p, s16 f) {
                 if (pi) pi->release();
             }
         }
-        func_004174B0(p, 0);
+        EnemyOpt_Destruct(p, 0);
         if (f > 0) func_000D6BF0(p);
     }
     return p;

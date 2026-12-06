@@ -2,7 +2,7 @@
 extern "C" void func_00266910(void* a, void* b);
 extern "C" void func_00266900(void* a, void* b);
 extern "C" void func_002668F0(void* a, void* b);
-extern "C" void func_00266870(void* a, void* b);
+extern "C" void CVector_Construct29(void* a, void* b);
 extern "C" void func_00266860(void* a, void* b);
 extern "C" void func_002667F0(void* a, void* b);
 extern "C" void func_00266760(void* a, void* b);
@@ -26,7 +26,7 @@ extern "C" void func_00266C70(S90D* dst, char* src, s32 idx) {
     func_00266910(&dst->m, s);
     func_00266900(&dst->m, s);
     func_002668F0(&dst->m, s);
-    func_00266870(&dst->m, s);
+    CVector_Construct29(&dst->m, s);
     func_00266860(&dst->m, s);
     func_002667F0(&dst->m, s);
     func_00266760(&dst->m, s);

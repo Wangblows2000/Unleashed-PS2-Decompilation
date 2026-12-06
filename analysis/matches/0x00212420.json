@@ -14,17 +14,17 @@
   "symbols": {
     "@79": "0x008700E0",
     "D_008501B0": "0x008501B0",
-    "func_001FDBB0": "0x001FDBB0",
     "func_001FDD40": "0x001FDD40",
     "func_0020F630": "0x0020F630",
     "func_00211530": "0x00211530",
-    "func_00211550": "0x00211550",
     "func_00213020": "0x00213020",
     "func_0054A410": "0x0054A410",
     "func_0054A4D0": "0x0054A4D0",
     "func_0054A510": "0x0054A510",
     "func_005F38B0": "0x005F38B0",
-    "func_005F38C0": "0x005F38C0"
+    "func_005F38C0": "0x005F38C0",
+    "hkpAllCdPointCollector_Construct2": "0x00211550",
+    "hkpCdPointCollector_Construct3": "0x001FDBB0"
   },
   "relocations": [
     {
@@ -90,7 +90,7 @@
     {
       "offset": "0x104",
       "type": "R_MIPS_26",
-      "symbol": "func_00211550"
+      "symbol": "hkpAllCdPointCollector_Construct2"
     },
     {
       "offset": "0x10c",
@@ -130,7 +130,7 @@
     {
       "offset": "0x15c",
       "type": "R_MIPS_26",
-      "symbol": "func_001FDBB0"
+      "symbol": "hkpCdPointCollector_Construct3"
     }
   ],
   "word_diffs": [
@@ -245,13 +245,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "de57f829742d240bba8672827c1aa7583d051de54a5e8aea79ef5f4c04dd719b",
     "source": "src/gameplay/s83_func_00212420.cpp",
-    "source_sha256": "698e6b5775e091d653a2d06d0d07e30c2ded66c5f8140b487e3109b36d015528",
+    "source_sha256": "533b80633a0c4bbfad5beb7fd2fe561ddd27f11a2b0e1aa7665abbc208425527",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a931786012c224932fc2ec17c4fe438a939fceae459c4562c0f11b618ab4b302",
+    "object_sha256": "f676cc718c21fe9dc63ce076ebcaf47520e9c7f126c89273214933095d2a8a2c",
     "compiled_function_sha256": "954a29993d96aa437bcd7b1e7e321a1105de7cdb251acbfb7954266233cb880f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

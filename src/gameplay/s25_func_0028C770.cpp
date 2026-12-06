@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_00286410(void* p);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void* p);
 extern "C" void func_002865A0(void* p, void* q);
 extern "C" u8 D_0084A120[];
 struct S25N {
@@ -11,7 +11,7 @@ struct S25N {
 extern "C" S25N* func_0028C770(S25N* t) {
     t->a = 0; t->b = 0; t->c = 0;
     void** s = t->sub;
-    func_00286410(s);
+    CSDLIB_RCPtrAbs_Construct(s);
     *s = D_0084A120;
     func_002865A0(s, 0);
     t->z0 = 0;

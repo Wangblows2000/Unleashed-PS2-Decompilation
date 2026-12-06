@@ -23,7 +23,7 @@ struct Self {
 extern "C" void func_00149B80(Val* v, void* ctx);
 extern "C" void func_00149EA0(void* a, void* b);
 extern "C" void func_00149E70(void* a, void* b);
-extern "C" void func_001443A0(Self* s, void* ctx) {
+extern "C" void SQClass_vfunc02(Self* s, void* ctx) {
     if (s->flags & 0x80000000) return;
     s->flags |= 0x80000000;
     s->f18->v2(ctx);
@@ -42,3 +42,4 @@ extern "C" void func_001443A0(Self* s, void* ctx) {
     func_00149EA0(s->f14 + 0x3C, s);
     func_00149E70(ctx, s);
 }
+/* SQClass_vfunc02 was func_001443A0 (address 0x001443A0); evidence: analysis/naming/names.csv */

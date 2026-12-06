@@ -1,6 +1,6 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
@@ -11,7 +11,7 @@ extern "C" void func_002A4170(void);
 extern "C" void func_002A4650(void);
 extern "C" void func_00517F30(void);
 #pragma schedule off
-extern "C" asm void func_004F2780(void) {
+extern "C" asm void CNutsWorld_vfunc00(void) {
     addiu sp, sp, -0x80
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -230,7 +230,7 @@ L004F2A84:
     addiu a0, sp, 0x70
     sw v0, 0x54(s1)
     addiu a0, sp, 0x70
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L004F2C20
     daddu s3, zero, zero
@@ -350,7 +350,7 @@ L004F2C54:
     addiu a0, sp, 0x60
     sw v0, 0x164(s1)
     addiu a0, sp, 0x60
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L004F2DE4
     daddu s3, zero, zero
@@ -523,7 +523,7 @@ L004F2EEC:
     addiu a0, sp, 0x50
     sw v0, 0x258(s1)
     addiu a0, sp, 0x50
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L004F3088
     daddu s3, zero, zero
@@ -710,4 +710,4 @@ L004F31D4:
     addiu sp, sp, 0x80
 }
 #pragma schedule on
-
+/* CNutsWorld_vfunc00 was func_004F2780 (address 0x004F2780); evidence: analysis/naming/names.csv */

@@ -4,12 +4,12 @@
 /* SLUS_218.46 0x0031C9F0 (96 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0031C9F0
+// SYMBOL: AIXPlayer_vfunc01
 #include "common.h"
 extern "C" void* HeapStack_Push(void*);
 extern "C" void* func_000D66E0(void*, void*, void*, void*);
 extern "C" void* HeapStack_Pop();
-extern "C" void func_0031C9F0(void* p0) {
+extern "C" void AIXPlayer_vfunc01(void* p0) {
     void* r1 = HeapStack_Push((void*)1);
     void* t1 = *(void**)((u8*)p0 + 44);
     if (!t1) {

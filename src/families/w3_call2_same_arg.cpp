@@ -257,11 +257,11 @@ extern "C" void func_003AFBA0(void* a) {
 #if FAMILY_INSTANCE == 18
 // Family template: calls two functions in turn with the same single argument (kept in $s0); no return value.
 // Possibly an inlined constructor/initialiser chain; real names and types unknown.
-// SYMBOL: func_003C2FF0
+// SYMBOL: GimEvilGroundBox_vfunc02
 #include "common.h"
 extern "C" void func_003C3090(void* a);
 extern "C" void func_003C3040(void* a);
-extern "C" void func_003C2FF0(void* a) {
+extern "C" void GimEvilGroundBox_vfunc02(void* a) {
     func_003C3090(a);
     func_003C3040(a);
 }
@@ -481,13 +481,13 @@ extern "C" void func_00470520(void* a) {
 #if FAMILY_INSTANCE == 34
 // Family template: calls two functions in turn with the same single argument (kept in $s0); no return value.
 // Possibly an inlined constructor/initialiser chain; real names and types unknown.
-// SYMBOL: func_0047D840
+// SYMBOL: CSonicStateHangOnFerrisWheelJump_vfunc05
 #include "common.h"
 extern "C" void func_00164070(void* a);
-extern "C" void func_001B6AE0(void* a);
-extern "C" void func_0047D840(void* a) {
+extern "C" void CSonicStateJumpBall_vfunc05(void* a);
+extern "C" void CSonicStateHangOnFerrisWheelJump_vfunc05(void* a) {
     func_00164070(a);
-    func_001B6AE0(a);
+    CSonicStateJumpBall_vfunc05(a);
 }
 #endif
 
@@ -495,13 +495,13 @@ extern "C" void func_0047D840(void* a) {
 #if FAMILY_INSTANCE == 35
 // Family template: calls two functions in turn with the same single argument (kept in $s0); no return value.
 // Possibly an inlined constructor/initialiser chain; real names and types unknown.
-// SYMBOL: func_0047D870
+// SYMBOL: CSonicStateHangOnFerrisWheelJump_vfunc06
 #include "common.h"
 extern "C" void func_00164070(void* a);
-extern "C" void func_001B6B60(void* a);
-extern "C" void func_0047D870(void* a) {
+extern "C" void CSonicStateJumpBall_vfunc06(void* a);
+extern "C" void CSonicStateHangOnFerrisWheelJump_vfunc06(void* a) {
     func_00164070(a);
-    func_001B6B60(a);
+    CSonicStateJumpBall_vfunc06(a);
 }
 #endif
 
@@ -509,11 +509,11 @@ extern "C" void func_0047D870(void* a) {
 #if FAMILY_INSTANCE == 36
 // Family template: calls two functions in turn with the same single argument (kept in $s0); no return value.
 // Possibly an inlined constructor/initialiser chain; real names and types unknown.
-// SYMBOL: func_004830F0
+// SYMBOL: CSonicPosturePluginForwardAutoRunQuickStep_vfunc01
 #include "common.h"
 extern "C" void func_00168CE0(void* a);
 extern "C" void func_00483B30(void* a);
-extern "C" void func_004830F0(void* a) {
+extern "C" void CSonicPosturePluginForwardAutoRunQuickStep_vfunc01(void* a) {
     func_00168CE0(a);
     func_00483B30(a);
 }

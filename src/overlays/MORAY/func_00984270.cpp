@@ -11,9 +11,9 @@ extern "C" void* func_001FE690(Q*);
 extern "C" void* Bitset128_ConstructWithBit(Q*, s32);
 extern "C" void* func_001FEF90(void*, void*, void*);
 extern "C" void* func_00552A30(void*, s32, s32);
-extern "C" void* func_0059A750(void*, V4*, V4*, f32, f32);
+extern "C" void* hkpCylinderShape_Construct(void*, V4*, V4*, f32, f32);
 extern "C" void* operator new(unsigned int);
-extern "C" void* func_001FD0A0(void*, void*, void*);
+extern "C" void* CShapeCollision_Construct(void*, void*, void*);
 extern "C" void func_001ECFB0(void*, void*);
 extern char D_007C2DE0[];
 extern "C" void func_001FA490(void*, const void*);
@@ -37,11 +37,11 @@ extern "C" void func_00984270(S* s) {
         v30.y = 0.0f;
         v30.z = 0.0f;
         v30.w = 0.0f;
-        p = func_0059A750(u, &v30, &v40, 18.0f, D_008711E0);
+        p = hkpCylinderShape_Construct(u, &v30, &v40, 18.0f, D_008711E0);
     }
     s->wB60 = p;
     void* n = ::operator new(0x44);
-    if (n) n = func_001FD0A0(n, s->wB60, y);
+    if (n) n = CShapeCollision_Construct(n, s->wB60, y);
     s->wB64 = n;
     func_001ECFB0(D_00872F48, s->wB64);
     func_001FA490(s->uB70, D_007C2DE0);

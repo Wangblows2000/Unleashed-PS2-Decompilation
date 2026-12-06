@@ -1,20 +1,20 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original (blez+nop vs blezl delay-slot store) */
 #include "common.h"
 extern "C" void func_000D6BF0(void);
-extern "C" void func_000F4F80(void);
+extern "C" void CStateMachineBase_Destruct(void);
 extern "C" void func_000FAF80(void);
 extern "C" void func_0029BB80(void);
-extern "C" void func_002F6F40(void);
+extern "C" void CVector_Destruct56(void);
 extern "C" void func_0037CF50(void);
 extern "C" void func_0037D6E0(void);
 extern "C" void func_0037E600(void);
 extern "C" void func_00380570(void);
 extern "C" void func_00388DD0(void);
 extern "C" void func_00405C70(void);
-extern "C" void func_004174B0(void);
+extern "C" void EnemyOpt_Destruct(void);
 extern "C" void func_0041BB40(void);
 #pragma schedule off
-extern "C" asm void func_0037C6B0(void) {
+extern "C" asm void EnmBraveHeart_Destruct(void) {
     addiu sp, sp, -0x40
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -135,7 +135,7 @@ L0037C828:
 L0037C854:
     addiu a0, s2, 0xCF0
 L0037C858:
-    jal func_002F6F40
+    jal CVector_Destruct56
     addiu a1, zero, -0x1
     addiu a0, s2, 0xCB0
     jal func_0029BB80
@@ -146,7 +146,7 @@ L0037C858:
     lui v0, 0x85
     daddu a1, zero, zero
     addiu v0, v0, 0x5280
-    jal func_000F4F80
+    jal CStateMachineBase_Destruct
     sw v0, 0xC04(s2)
     addiu a0, s2, 0xBF8
 L0037C890:
@@ -253,7 +253,7 @@ L0037C998:
 L0037C9F8:
     daddu a0, s2, zero
 L0037C9FC:
-    jal func_004174B0
+    jal EnemyOpt_Destruct
     daddu a1, zero, zero
     dsll32 v0, s1, 16
     dsra32 v0, v0, 16
@@ -272,4 +272,4 @@ L0037CA20:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* EnmBraveHeart_Destruct was func_0037C6B0 (address 0x0037C6B0); evidence: analysis/naming/names.csv */

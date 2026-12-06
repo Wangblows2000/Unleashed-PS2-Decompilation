@@ -37,7 +37,7 @@ static inline const char* c_str(Str* s) {
     if (s->unk0 & 1) return s->unk8;
     return (const char*)s + 1;
 }
-extern "C" void func_000DC850(UnkVirt_000DC850* self, const char* name) {
+extern "C" void NepsTexture_vfunc01(UnkVirt_000DC850* self, const char* name) {
     Str s(name);
     func_000DCD50(&s, size(&s) - 3, 3, D_007A6A50);
     for (unsigned long pos = func_000DCDC0(&s, D_007A6A58, 0); pos != (unsigned long)-1; pos = func_000DCDC0(&s, D_007A6A58, pos)) {
@@ -59,3 +59,4 @@ extern "C" void func_000DC850(UnkVirt_000DC850* self, const char* name) {
         func_000E4060(f);
     }
 }
+/* NepsTexture_vfunc01 was func_000DC850 (address 0x000DC850); evidence: analysis/naming/names.csv */

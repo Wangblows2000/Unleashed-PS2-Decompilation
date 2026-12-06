@@ -37,7 +37,7 @@ extern "C" f32 D_0087046C;
 extern "C" char D_007FEEB0[];
 extern "C" void func_0023AF60(void*, s32);
 extern "C" void* func_00552A30(void*, s32, s32);
-extern "C" UnkVirt_0048A690* func_00595780(void*, const V4_48&, const V4_48&, f32);
+extern "C" UnkVirt_0048A690* hkpCapsuleShape_Construct(void*, const V4_48&, const V4_48&, f32);
 extern "C" void func_001FA500(M48*, void*, void*);
 extern "C" void func_000DCC90(S48*, const char*);
 extern "C" s32 func_0023AD70(void*, S48*, void*, s32, M48*);
@@ -62,7 +62,7 @@ extern "C" void func_0048A690(T48A690* s) {
     if (m) {
         hv.y = s->f454; hv.x = 0.0f; hv.z = 0.0f; hv.w = 0.0f;
         zv.x = 0.0f; zv.y = 0.0f; zv.z = 0.0f; zv.w = 0.0f;
-        m = func_00595780(m, zv, hv, s->f450);
+        m = hkpCapsuleShape_Construct(m, zv, hv, s->f450);
     }
     s->p328 = m;
     func_001FA500(&mt, s->o360, s->o3A0);

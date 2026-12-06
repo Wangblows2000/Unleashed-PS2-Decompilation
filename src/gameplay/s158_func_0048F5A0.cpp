@@ -1,17 +1,17 @@
 #include "common.h"
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" u8 D_00898180[], D_008981D0[];
 extern "C" void TMainTask_Construct(void*);
 extern "C" void func_00539F80(void*, void(*)(), void*);
 extern "C" void* func_000E5540(void*, int);
-extern "C" void func_0023ABD0(void*, void*);
-extern "C" void func_000DACB0(void*);
-extern "C" void func_000DA100(void*);
-extern "C" void func_000D2930(void*);
+extern "C" void CGameObject3D_Construct(void*, void*);
+extern "C" void NNMotionObject_Construct(void*);
+extern "C" void NNTexList_Construct(void*);
+extern "C" void DisplayerBase_Construct2(void*);
 extern "C" void func_001FA490(void*, void*);
 extern "C" void func_001F94C0(void*);
-extern "C" void func_00109CD0(void*);
-extern "C" void func_00109D60();
+extern "C" void CMessageManager_Construct(void*);
+extern "C" void CMessageManager_Destruct();
 extern "C" void func_00109F00(void*, int, void*);
 extern "C" void* func_001F7DA0(int);
 extern "C" char* func_000FDA10(void*, int);
@@ -36,7 +36,7 @@ static inline void* G() {
     if (!D_008722D8) {
         if (!D_00872248) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, func_000E4CE0, D_00898180);
+            func_00539F80(D_00877120, TMainTask_Destruct, D_00898180);
             D_00872248 = 1;
         }
         D_008722D8 = D_00877120;
@@ -46,8 +46,8 @@ static inline void* G() {
 static inline void* H() {
     if (!D_00872D88) {
         if (!D_00872D50) {
-            func_00109CD0(D_0087C7C0);
-            func_00539F80(D_0087C7C0, func_00109D60, D_008981D0);
+            CMessageManager_Construct(D_0087C7C0);
+            func_00539F80(D_0087C7C0, CMessageManager_Destruct, D_008981D0);
             D_00872D50 = 1;
         }
         D_00872D88 = D_0087C7C0;
@@ -58,15 +58,15 @@ class V50 { public: virtual void v0(); virtual void v1(); virtual void v2(void*)
 struct M64 { int w[16]; };
 struct L { char p[16]; L(void* s) { func_000DCC90(this, s); } ~L() { func_000D2760(this, -1); } };
 struct T { char p0[0x1C]; void* v1c; char p1[0x28]; void* v48; char p2[4]; V50 o50; };
-extern "C" void* func_0048F5A0(char* s, s32 a1) {
-    func_0023ABD0(s, func_000E5540(G(), 7));
+extern "C" void* CSonicBossShot_Construct(char* s, s32 a1) {
+    CGameObject3D_Construct(s, func_000E5540(G(), 7));
     *(void**)(s + 0x1C) = D_0085AC20;
     *(void**)(s + 0x48) = D_0085AC50;
-    func_000DACB0(s + 0x50);
-    func_000DA100(s + 0x190);
+    NNMotionObject_Construct(s + 0x50);
+    NNTexList_Construct(s + 0x190);
     *(s32*)(s + 0x1A8) = 0;
     *(s32*)(s + 0x1AC) = a1;
-    func_000D2930(s + 0x1B0);
+    DisplayerBase_Construct2(s + 0x1B0);
     func_001FA490(s + 0x1E0, D_007C2DE0);
     func_001FA490(s + 0x220, D_007C2DE0);
     *(s32*)(s + 0x260) = -1;

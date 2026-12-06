@@ -23,7 +23,7 @@ static inline Inst* I() {
     }
     return (Inst*)D_00873264;
 }
-extern "C" char* func_004BDA60(char* s, s16 n) {
+extern "C" char* TSoundGallery_Destruct(char* s, s16 n) {
     if (s) {
         *(void**)(s + 0x1C) = D_0085BD70;
         if (I()->f8) func_002C07B0(I()->f8);
@@ -34,3 +34,4 @@ extern "C" char* func_004BDA60(char* s, s16 n) {
     }
     return s;
 }
+/* TSoundGallery_Destruct was func_004BDA60 (address 0x004BDA60); evidence: analysis/naming/names.csv */

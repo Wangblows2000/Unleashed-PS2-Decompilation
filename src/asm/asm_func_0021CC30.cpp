@@ -2,9 +2,9 @@
 #include "common.h"
 extern "C" void func_000D2760(void);
 extern "C" void func_000D6BF0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 #pragma schedule off
-extern "C" asm void func_0021CC30(void) {
+extern "C" asm void CSDLIB_RCPtr_CSDLIB_CTexList_Destruct3(void) {
     addiu sp, sp, -0x20
     sd ra, 0x10(sp)
     beqz a0, L0021CCE8
@@ -50,7 +50,7 @@ L0021CCB0:
     lui v0, 0x85
     daddu a1, zero, zero
     addiu v0, v0, -0x5EE0
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x4(s0)
     daddu a0, s0, zero
 L0021CCE0:
@@ -65,4 +65,4 @@ L0021CCEC:
     addiu sp, sp, 0x20
 }
 #pragma schedule on
-
+/* CSDLIB_RCPtr_CSDLIB_CTexList_Destruct3 was func_0021CC30 (address 0x0021CC30); evidence: analysis/naming/names.csv */

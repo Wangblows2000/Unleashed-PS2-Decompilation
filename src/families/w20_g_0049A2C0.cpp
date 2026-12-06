@@ -4,13 +4,13 @@
 /* SLUS_218.46 0x0049A2C0 (76 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0049A2C0
+// SYMBOL: CSuperSonic_Construct
 #include "common.h"
-extern "C" void* func_001BF2F0(void*);
+extern "C" void* CSonic_Construct(void*);
 extern u8 D_0085B280[];
 extern u8 D_0085B2B0[];
-extern "C" void* func_0049A2C0(void* p0) {
-    void* r1 = func_001BF2F0(p0);
+extern "C" void* CSuperSonic_Construct(void* p0) {
+    void* r1 = CSonic_Construct(p0);
     *(u32*)((u8*)p0 + 28) = (u32)(void*)D_0085B280;
     *(u32*)((u8*)p0 + 72) = (u32)(void*)D_0085B2B0;
     *(u8*)((u8*)p0 + 1344) = (u8)(u32)(void*)0;

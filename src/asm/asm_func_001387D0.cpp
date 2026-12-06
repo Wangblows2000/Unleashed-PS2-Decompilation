@@ -4,7 +4,7 @@ extern "C" void func_0010B540(void);
 extern "C" void func_00118E10(void);
 extern "C" void func_00139080(void);
 extern "C" void func_001390A0(void);
-extern "C" void func_001390C0(void);
+extern "C" void SQFunctionProto_Construct(void);
 extern "C" void func_0013EAD0(void);
 extern "C" void func_0014BD40(void);
 extern "C" void func_0067EB10(void);
@@ -52,7 +52,7 @@ extern "C" asm void func_001387D0(void) {
     daddu a1, s4, zero
     beql v0, zero, L00138884
     sll v0, s3, 3
-    jal func_001390C0
+    jal SQFunctionProto_Construct
     daddu a0, v0, zero
     sll v0, s3, 3
 L00138884:

@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_00539F80(void*, void (*)(), void*);
-extern "C" void func_0023B970(void*);
-extern "C" void func_0023B990();
+extern "C" void MovieManager_Construct(void*);
+extern "C" void MovieManager_Destruct();
 extern "C" void func_000D2F60(void*);
 extern "C" void func_000D2F90();
 extern "C" s8 D_008730B4;
@@ -15,8 +15,8 @@ extern "C" char D_00881010[];
 static inline char* instA() {
     if (D_008730B0 == 0) {
         if (!D_008730B4) {
-            func_0023B970(D_00880E70);
-            func_00539F80(D_00880E70, func_0023B990, D_00881030);
+            MovieManager_Construct(D_00880E70);
+            func_00539F80(D_00880E70, MovieManager_Destruct, D_00881030);
             D_008730B4 = 1;
         }
         D_008730B0 = D_00880E70;

@@ -10,6 +10,7 @@
   "words_total": 182,
   "reasons": [],
   "symbols": {
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
     "D_007C54D8": "0x007C54D8",
     "D_007C54E0": "0x007C54E0",
     "D_007C54F0": "0x007C54F0",
@@ -27,7 +28,6 @@
     "func_00119AD0": "0x00119AD0",
     "func_00216FD0": "0x00216FD0",
     "func_002194A0": "0x002194A0",
-    "func_00286430": "0x00286430",
     "sq_getstring": "0x001192E0",
     "sq_throwerror": "0x0011AB80"
   },
@@ -60,7 +60,7 @@
     {
       "offset": "0x74",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x9c",
@@ -90,7 +90,7 @@
     {
       "offset": "0xec",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x100",
@@ -280,7 +280,7 @@
     {
       "offset": "0x294",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x2a0",
@@ -560,11 +560,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "aa71adfbcbd1a45d2c3445bc24f1d2bce730cf74af99bd30c301e57c743994ad",
     "source": "src/gameplay/t127_func_0021CDE0.cpp",
-    "source_sha256": "12dbf4a82490c64a055756c5b8e74a145497cd86cff5957eae0f455ca10ffbd6",
+    "source_sha256": "093073d6337276f89a74796a185c9f7cfd5eb1ea16e35013e8c0c3e3f759cb6c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "6b363efdb137fe09246ff49467f785b5c901d23dd04ca88e1108115d0b143ca8",
+    "object_sha256": "f891b11a6b5427801954b940c7acb7755838f874ec04c04f53815dba12ac3851",
     "compiled_function_sha256": "36c40904493fb46aa42c0ffb2921331b697adbda0cfe4ee89aac0ce536944a36"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -265,7 +265,7 @@ struct V10Obj003D8890 {
 extern "C" f32 func_002A3640(V10Obj003D8890* self, void* src, const char* name, f32 def);
 extern "C" s32 func_002A4650(V10Obj003D8890* self, void* src, const char* name, s32 def);
 extern "C" s32 func_002A4170(V10Obj003D8890* self, void* src, const char* name, s32 def);
-extern "C" void func_003D8890(V10Obj003D8890* self, void* src) {
+extern "C" void CNutsEvil_vfunc00(V10Obj003D8890* self, void* src) {
     self->unkC = -func_002A3640(self, src, D_007F3618, 9.8f);
     self->unk10 = func_002A3640(self, src, D_007F3620, -40.0f);
     self->unk14 = func_002A3640(self, src, D_007F3640, 2.2f);
@@ -402,3 +402,4 @@ extern "C" void func_003D8890(V10Obj003D8890* self, void* src) {
     self->unk204 = func_002A3640(self, src, D_007F43C0, 1.0f);
     self->unk208 = func_002A3640(self, src, D_007F43E0, 1.5f);
 }
+/* CNutsEvil_vfunc00 was func_003D8890 (address 0x003D8890); evidence: analysis/naming/names.csv */

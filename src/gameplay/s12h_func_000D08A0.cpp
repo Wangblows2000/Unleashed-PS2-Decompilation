@@ -16,8 +16,8 @@ extern "C" s32 D_0087C330[];
 extern "C" s32 D_0087C32C[];
 extern "C" void func_000D0230(void* p);
 extern "C" void func_000D02D0(void* p);
-extern "C" void func_004F9150(void* p);
-extern "C" void func_004F9220(void* p);
+extern "C" void CMemoryCard_Construct(void* p);
+extern "C" void CMemoryCard_Destruct(void* p);
 extern "C" void func_00539F80(void* o, void (*d)(void*), void* c);
 extern "C" s32 func_000D8D70(void* p);
 extern "C" void func_004F93B0(I2* p);
@@ -37,8 +37,8 @@ inline I1* inst1() {
 inline I2* inst2() {
     if (!D_008739FC) {
         if (!D_00872C40) {
-            func_004F9150(D_008759C0);
-            func_00539F80(D_008759C0, func_004F9220, D_00875990);
+            CMemoryCard_Construct(D_008759C0);
+            func_00539F80(D_008759C0, CMemoryCard_Destruct, D_00875990);
             D_00872C40 = 1;
         }
         D_008739FC = (I2*)D_008759C0;

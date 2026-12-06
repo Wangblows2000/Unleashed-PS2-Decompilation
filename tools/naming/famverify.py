@@ -21,7 +21,9 @@ def reverify(evp: Path) -> tuple[bool, str]:
     ev = json.loads(evp.read_text())
     src = R / ev['generated_source']
     symmap = mwmatch.load_symbol_map(mf.SYMBOLS)
-    fam._NAMES = None
+    if getattr(fam, '_SYMS_MTIME', None) != mf.SYMBOLS.stat().st_mtime_ns:
+        fam._NAMES = None
+        fam._SYMS_MTIME = mf.SYMBOLS.stat().st_mtime_ns
     results, bad = [], []
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
@@ -39,7 +41,10 @@ def reverify(evp: Path) -> tuple[bool, str]:
                     return False, 'instance %d compile failed: %s' % (it['instance'], log[:300])
             sym = fam.apply_names(it['symbol']) if it.get('symbol') else it.get('symbol')
             mod, addr, size = it['module'], int(it['function'], 16), it['size']
-            comp = mwmatch.read_object(obj, sym)
+            try:
+                comp = mwmatch.read_object(obj, sym)
+            except ValueError as e:
+                bad.append('%s %s' % (it['function'], e)); continue
             orig = fam.orig_bytes(mod, addr, size)
             r = mwmatch.compare(orig, comp, addr, symmap,
                                 read_mem=lambda x, n, m=mod: mwmatch.read_image(R / 'orig' / m, x, n))

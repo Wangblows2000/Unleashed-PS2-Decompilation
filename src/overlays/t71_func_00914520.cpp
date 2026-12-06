@@ -56,7 +56,7 @@ extern u8 D_00978FB8[];
 extern void* D_00872F48;
 u8 func_00278A50(void* p);
 u8 func_00278870(void* p, f32 f);
-Info func_002F36C0();
+Info CVector_Construct49();
 SPD func_008D67F0(const Info& i);
 void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 s32 func_00406070(void* a, s32 b);
@@ -70,7 +70,7 @@ void func_00913ED0(void* p);
 static inline bool Ne(s32 a, s32 b) { return a != b; }
 extern "C" s32 func_00914520(u8* self, u8* p) {
     if (*(s32*)(self + 0x117C) == 0 || !func_00278A50(self) || *(s32*)(self + 0x1140) == 0 || *(s32*)(self + 0x1144) == 0) return 0;
-    Info info = func_002F36C0();
+    Info info = CVector_Construct49();
     InvokeTargetByIdWithFileLine(self + 0x20, D_009790C0, 0x75C, *(s32*)p, func_008D67F0(info));
     if (func_00406070(self + 0xD08, info.h.aC) != 0) return 0;
     *(Info*)(self + 0xA80) = info;

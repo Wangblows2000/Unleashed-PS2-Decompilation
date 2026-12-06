@@ -30,7 +30,7 @@ extern "C" void func_00688688(void);
 extern "C" void func_00688B18(void);
 extern "C" void func_00689188(void);
 #pragma schedule off
-extern "C" asm void func_0037D900(void) {
+extern "C" asm void EnmBraveHeart_vfunc03(void) {
     addiu sp, sp, -0xE0
     sd ra, 0x40(sp)
     sq s2, 0x30(sp)
@@ -438,4 +438,4 @@ L0037DE9C:
     addiu sp, sp, 0xE0
 }
 #pragma schedule on
-
+/* EnmBraveHeart_vfunc03 was func_0037D900 (address 0x0037D900); evidence: analysis/naming/names.csv */

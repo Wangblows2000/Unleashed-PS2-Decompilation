@@ -4,14 +4,14 @@
 /* SLUS_218.46 0x00419B50 (88 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_00419B50
+// SYMBOL: GimTriggerPlaneControlSonic_Construct
 #include "common.h"
-extern "C" void* func_0041B470(void*);
+extern "C" void* GimTriggerPlane_Construct(void*);
 extern "C" void* func_0041B450(void*, void*, void*, void*, void*);
 extern u8 D_008583D0[];
 extern u8 D_00858400[];
-extern "C" void* func_00419B50(void* p0) {
-    void* r1 = func_0041B470(p0);
+extern "C" void* GimTriggerPlaneControlSonic_Construct(void* p0) {
+    void* r1 = GimTriggerPlane_Construct(p0);
     *(u32*)((u8*)p0 + 28) = (u32)(void*)D_008583D0;
     *(u32*)((u8*)p0 + 72) = (u32)(void*)D_00858400;
     void* r2 = func_0041B450(p0, (void*)64, (void*)0, (void*)0, (void*)255);

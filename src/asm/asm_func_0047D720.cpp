@@ -3,9 +3,9 @@
 extern "C" void func_000D6BF0(void);
 extern "C" void func_000FAF80(void);
 extern "C" void func_00178550(void);
-extern "C" void func_001B6940(void);
+extern "C" void CSonicStateJumpBall_vfunc02(void);
 #pragma schedule off
-extern "C" asm void func_0047D720(void) {
+extern "C" asm void CSonicStateJumpBall_Destruct2(void) {
     addiu sp, sp, -0x30
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -34,14 +34,14 @@ L0047D77C:
 L0047D780:
     daddu a0, s1, zero
 L0047D784:
-    jal func_001B6940
+    jal CSonicStateJumpBall_vfunc02
     nop
     beql s1, zero, L0047D7B8
     dsll32 v0, s0, 16
     lui v0, 0x85
     daddu a0, s1, zero
     addiu v0, v0, -0x1FC0
-    jal func_001B6940
+    jal CSonicStateJumpBall_vfunc02
     sw v0, 0x0(s1)
     daddu a0, s1, zero
     jal func_00178550
@@ -63,4 +63,4 @@ L0047D7D0:
     addiu sp, sp, 0x30
 }
 #pragma schedule on
-
+/* CSonicStateJumpBall_Destruct2 was func_0047D720 (address 0x0047D720); evidence: analysis/naming/names.csv */

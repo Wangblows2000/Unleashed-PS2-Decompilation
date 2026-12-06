@@ -10,6 +10,7 @@
   "words_total": 296,
   "reasons": [],
   "symbols": {
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
     "func_0010D330": "0x0010D330",
     "func_0010D340": "0x0010D340",
     "func_002173B0": "0x002173B0",
@@ -17,7 +18,6 @@
     "func_00218A70": "0x00218A70",
     "func_00218D20": "0x00218D20",
     "func_002194A0": "0x002194A0",
-    "func_00286430": "0x00286430",
     "func_00445760": "0x00445760",
     "func_00681230": "0x00681230"
   },
@@ -55,7 +55,7 @@
     {
       "offset": "0x104",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x120",
@@ -85,7 +85,7 @@
     {
       "offset": "0x1d0",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x1ec",
@@ -100,7 +100,7 @@
     {
       "offset": "0x244",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x264",
@@ -250,13 +250,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d6cd51ff367c496590562ab1ea3a481d2f931b7b2da4179cbe0b06f23d9efc14",
     "source": "src/asm/asm_m09_func_003B4190.cpp",
-    "source_sha256": "2311c4ad0b77f3a5f86276936c6d101739e7ab9624fa8bc91a348bd6432292d6",
+    "source_sha256": "11856fe8f2e4ad2157ec105bf760e6bd6e24449fffc02ce4b8f73071715dda3c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a6f53ab1b546f2eb8e07773025f45f3f65d120139a677a25d9362559b6e7436d",
+    "object_sha256": "359abd9adfb34bdcafb7ea78a63395363c7cdb94c99a39d8e843a9645ca0f878",
     "compiled_function_sha256": "495570fc4fc43ab9337a1270b357e4b6de760fab51baad2c2fafe3d3bdee06c3"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

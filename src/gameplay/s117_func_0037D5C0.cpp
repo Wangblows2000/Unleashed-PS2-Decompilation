@@ -34,7 +34,7 @@ extern "C" void* func_001FE730(void* out, int a);
 extern "C" void* func_001FE6E0(void* out);
 extern "C" void* func_001FEE70(void* a, void* b);
 extern "C" Obj* func_00552A30(void* g, int a, int b);
-extern "C" Obj* func_00595780(Obj* p, V4* a, V4* b, f32 x);
+extern "C" Obj* hkpCapsuleShape_Construct(Obj* p, V4* a, V4* b, f32 x);
 extern "C" void func_0023AD20(void* self);
 extern "C" void func_000DCC90(void* d, void* s);
 extern "C" void func_0023AD70(void* self, void* s, void* a, void* b, int c);
@@ -58,7 +58,7 @@ extern "C" void func_0037D5C0(UnkVirt_0037D5C0* self) {
         Obj* p = func_00552A30(D_00872F58, 0x40, 0x26);
         Obj* q = p;
         p->h = 0x40;
-        if (p) q = func_00595780(p, &t, &s, D_008705DC);
+        if (p) q = hkpCapsuleShape_Construct(p, &t, &s, D_008705DC);
         *(Obj**)(c + 0xD8C) = q;
     }
     func_0023AD20(self);

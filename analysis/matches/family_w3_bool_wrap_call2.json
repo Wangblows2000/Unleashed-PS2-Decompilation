@@ -2,7 +2,7 @@
  "template": "src/templates/w3_bool_wrap_call2.cpp",
  "template_sha256": "acfbaa38512227794ee9792955e2407bf25e1ff848420926e42054dd01eceb74",
  "generated_source": "src/families/w3_bool_wrap_call2.cpp",
- "generated_source_sha256": "058887a1543a4e0f95be14816be6a1dd2770e060bb7d678c1dbc58b94c791774",
+ "generated_source_sha256": "cfb487d816581c7734cf6aafef24b879306e3b1cdbf4e1f8dd65ad6b36799601",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -80,13 +80,13 @@
    "module": "SLUS_218.46",
    "function": "0x001B6870",
    "size": 52,
-   "symbol": "func_001B6870",
+   "symbol": "CSonicStateJumpBall_vfunc00",
    "instance": 4,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_001B68B0": "0x001B68B0"
+    "CSonicStateJumpBall_vfunc01": "0x001B68B0"
    },
    "original_bytes_sha256": "a438469316d40e240d729bde4d91b24a28de4f21583a689b354e9e160a2e98cd",
    "compiled_function_sha256": "059a7b7877b2ed4c87ed8863b75fd8fca9ccb3b9b825ab2dce33dfa9cc094c79",
@@ -96,13 +96,13 @@
    "module": "SLUS_218.46",
    "function": "0x001B6EC0",
    "size": 52,
-   "symbol": "func_001B6EC0",
+   "symbol": "CSonicStateJumpSelector_vfunc00",
    "instance": 5,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_001B6F00": "0x001B6F00"
+    "CSonicStateJumpSelector_vfunc01": "0x001B6F00"
    },
    "original_bytes_sha256": "2c3b7234a34fc5a39fbe3aee2255d10250545f8e75b516436979b71e3666bc4b",
    "compiled_function_sha256": "059a7b7877b2ed4c87ed8863b75fd8fca9ccb3b9b825ab2dce33dfa9cc094c79",
@@ -112,13 +112,13 @@
    "module": "SLUS_218.46",
    "function": "0x001BB0F0",
    "size": 52,
-   "symbol": "func_001BB0F0",
+   "symbol": "CSonicStateHomingAttack_vfunc00",
    "instance": 6,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_001BB130": "0x001BB130"
+    "CSonicStateHomingAttack_vfunc01": "0x001BB130"
    },
    "original_bytes_sha256": "e46e366004028a8986dd3b40bad536a4ada0fad72a2f2350e7fecc4e8546782e",
    "compiled_function_sha256": "059a7b7877b2ed4c87ed8863b75fd8fca9ccb3b9b825ab2dce33dfa9cc094c79",
@@ -208,13 +208,13 @@
    "module": "SLUS_218.46",
    "function": "0x002B0B20",
    "size": 52,
-   "symbol": "func_002B0B20",
+   "symbol": "CPlayer2DNormalCameraNew_vfunc00",
    "instance": 12,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_002B0B60": "0x002B0B60"
+    "CPlayer2DNormalCameraNew_vfunc01": "0x002B0B60"
    },
    "original_bytes_sha256": "b8a267e6792070892f4cf5f6b19bc283982c17845d0946a8be1f2aafa91f7ae6",
    "compiled_function_sha256": "059a7b7877b2ed4c87ed8863b75fd8fca9ccb3b9b825ab2dce33dfa9cc094c79",
@@ -224,13 +224,13 @@
    "module": "SLUS_218.46",
    "function": "0x002B2B50",
    "size": 52,
-   "symbol": "func_002B2B50",
+   "symbol": "CPlayer3DNormalCamera3_vfunc00",
    "instance": 13,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_002B2B90": "0x002B2B90"
+    "CPlayer3DNormalCamera3_vfunc01": "0x002B2B90"
    },
    "original_bytes_sha256": "757efd004ed3548a16471cac1fcbbf9c57e491e28acf686ca25200a0d0e6d509",
    "compiled_function_sha256": "059a7b7877b2ed4c87ed8863b75fd8fca9ccb3b9b825ab2dce33dfa9cc094c79",
@@ -240,13 +240,13 @@
    "module": "SLUS_218.46",
    "function": "0x002D6D50",
    "size": 52,
-   "symbol": "func_002D6D50",
+   "symbol": "CPlayer3DForwardCamera_vfunc00",
    "instance": 14,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_002D6D90": "0x002D6D90"
+    "CPlayer3DForwardCamera_vfunc01": "0x002D6D90"
    },
    "original_bytes_sha256": "a638dc41fc9d6024f41bd4d1f31e9052f86c789edd251621d1d25f07366b2669",
    "compiled_function_sha256": "059a7b7877b2ed4c87ed8863b75fd8fca9ccb3b9b825ab2dce33dfa9cc094c79",
@@ -288,13 +288,13 @@
    "module": "SLUS_218.46",
    "function": "0x00300430",
    "size": 52,
-   "symbol": "func_00300430",
+   "symbol": "CSonicPathCamera_vfunc00",
    "instance": 17,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_00300470": "0x00300470"
+    "CSonicPathCamera_vfunc01": "0x00300470"
    },
    "original_bytes_sha256": "c79d77c491cbac785d72dded83a1169db1bceea8d9afe0a19c0e4fc2a3ebe8c8",
    "compiled_function_sha256": "059a7b7877b2ed4c87ed8863b75fd8fca9ccb3b9b825ab2dce33dfa9cc094c79",
@@ -704,13 +704,13 @@
    "module": "SLUS_218.46",
    "function": "0x0047D590",
    "size": 52,
-   "symbol": "func_0047D590",
+   "symbol": "CSonicStateHangOnFerrisWheelJump_vfunc00",
    "instance": 43,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_0047D5D0": "0x0047D5D0"
+    "CSonicStateHangOnFerrisWheelJump_vfunc01": "0x0047D5D0"
    },
    "original_bytes_sha256": "4fabc181e125d78e056d4c6e585144670908064b69e7b96c1eae1387101ffee9",
    "compiled_function_sha256": "059a7b7877b2ed4c87ed8863b75fd8fca9ccb3b9b825ab2dce33dfa9cc094c79",
@@ -832,13 +832,13 @@
    "module": "SLUS_218.46",
    "function": "0x004D9E20",
    "size": 52,
-   "symbol": "func_004D9E20",
+   "symbol": "CSonicStateHomingAttackDG_vfunc00",
    "instance": 51,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_004D9E60": "0x004D9E60"
+    "CSonicStateHomingAttackDG_vfunc01": "0x004D9E60"
    },
    "original_bytes_sha256": "81f01ea75ebf000ee9d95e1df2c2da04622a0c276ecda277d275e427e43e78c2",
    "compiled_function_sha256": "059a7b7877b2ed4c87ed8863b75fd8fca9ccb3b9b825ab2dce33dfa9cc094c79",
@@ -864,13 +864,13 @@
    "module": "SLUS_218.46",
    "function": "0x00694040",
    "size": 52,
-   "symbol": "func_00694040",
+   "symbol": "CPlayerSpeedStateReactionAttack_vfunc00",
    "instance": 53,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_00694080": "0x00694080"
+    "CPlayerSpeedStateReactionAttack_vfunc01": "0x00694080"
    },
    "original_bytes_sha256": "a9fb1adf88a9351cc561644be8c15a75ffae6eab1efad4925486f2095c54d151",
    "compiled_function_sha256": "059a7b7877b2ed4c87ed8863b75fd8fca9ccb3b9b825ab2dce33dfa9cc094c79",
@@ -1918,5 +1918,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

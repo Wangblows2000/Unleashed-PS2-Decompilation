@@ -11,7 +11,7 @@ extern "C" void func_001B7B70(void);
 extern "C" void func_001B7F50(void);
 extern "C" void func_001F93C0(void);
 #pragma schedule off
-extern "C" asm void func_001B7270(void) {
+extern "C" asm void CSonicStateJumpSelector_vfunc05(void) {
     addiu sp, sp, -0x80
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -393,4 +393,4 @@ L001B77CC:
     addiu sp, sp, 0x80
 }
 #pragma schedule on
-
+/* CSonicStateJumpSelector_vfunc05 was func_001B7270 (address 0x001B7270); evidence: analysis/naming/names.csv */

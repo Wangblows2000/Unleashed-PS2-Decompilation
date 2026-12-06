@@ -12,7 +12,7 @@ C func_000ED300(const C& a, const C& b);
 s32 func_004C9000(void* s);
 void func_004C96F0(void* s, C* e);
 void* func_000D6BD0(u32 n);
-void func_0041D5C0(void* p, C* e, s32 z);
+void GimRing_Construct2(void* p, C* e, s32 z);
 extern u8 D_0085C210[];
 extern u8 D_0085C240[];
 void func_004C8E80(char* self) {
@@ -30,7 +30,7 @@ void func_004C8E80(char* self) {
             func_004C96F0(self, &e);
             char* p;
             if ((p = (char*)func_000D6BD0(0x1B0)) != 0) {
-                func_0041D5C0(p, &e, 0);
+                GimRing_Construct2(p, &e, 0);
                 *(void**)(p + 0x1C) = D_0085C210;
                 *(void**)(p + 0x48) = D_0085C240;
             }

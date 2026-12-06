@@ -11,7 +11,7 @@ extern "C" char D_00822A00[];
 extern "C" char D_008244C0[];
 extern "C" void func_005BEEE0(void*);
 extern "C" void func_005BEEF0(void*);
-extern "C" void func_005BEF00(void*);
+extern "C" void hkpRagdollConstraintData_Destruct(void*);
 extern "C" void func_005BEFB0(void*);
 extern "C" void* func_005BEFE0();
 struct UnkRec4 {
@@ -25,5 +25,5 @@ struct CC_00553B30 {
 };
 UnkRec4 D_00822900(D_00774DA0, (void*)func_005BEEE0, (void*)func_005BEEF0, 0);
 CC_00553B30 D_008229C0(D_00774DA0, 0, 0x130, 0, 0, D_008228E0, 0x1, D_00822910, 0x7, 0, 0, 0);
-UnkRec4 D_008229F0(D_00774DC0, (void*)func_005BEF00, (void*)func_005BEFB0, func_005BEFE0());
+UnkRec4 D_008229F0(D_00774DC0, (void*)hkpRagdollConstraintData_Destruct, (void*)func_005BEFB0, func_005BEFE0());
 CC_00553B30 D_00822A20(D_00774DC0, D_008244C0, 0x140, 0, 0, D_008228A0, 0x1, D_00822A00, 0x1, 0, 0, 0);

@@ -4,12 +4,12 @@
 /* SLUS_218.46 0x0040DA10 (112 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: if (func_0040D820(self) == 2 || func_004CA990()) { self->v25(); self->v26(); self->v27(); }
-// SYMBOL: func_0040DA10
+// SYMBOL: MLoad_vfunc04
 #include "common.h"
 struct W20O_0040DA10 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); };
 extern "C" int func_0040D820(void* o);
 extern "C" int func_004CA990();
-extern "C" void func_0040DA10(W20O_0040DA10* self) {
+extern "C" void MLoad_vfunc04(W20O_0040DA10* self) {
     if (func_0040D820(self) == 2 || func_004CA990()) { self->v25(); self->v26(); self->v27(); }
 }
 #endif
@@ -17,12 +17,12 @@ extern "C" void func_0040DA10(W20O_0040DA10* self) {
 /* SLUS_218.46 0x004819F0 (112 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: if (func_004814F0(self) == 2 || func_004CA990()) { self->v25(); self->v26(); self->v27(); }
-// SYMBOL: func_004819F0
+// SYMBOL: MSaveMain_vfunc04
 #include "common.h"
 struct W20O_004819F0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); };
 extern "C" int func_004814F0(void* o);
 extern "C" int func_004CA990();
-extern "C" void func_004819F0(W20O_004819F0* self) {
+extern "C" void MSaveMain_vfunc04(W20O_004819F0* self) {
     if (func_004814F0(self) == 2 || func_004CA990()) { self->v25(); self->v26(); self->v27(); }
 }
 #endif

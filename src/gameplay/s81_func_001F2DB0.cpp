@@ -21,7 +21,7 @@ extern "C" R8 func_001F1AE0(void* s, Frame* f);
 extern "C" f32 D_00880300[], D_00880304[], D_00880308[], D_00880320[], D_00880324[], D_00880328[];
 struct N { char pad[0xC]; N* next; };
 struct S { char pad[8]; void* f8; };
-extern "C" void func_001F2DB0(S* self, N* node, char* vec) {
+extern "C" void CPhysicsWorld_CRayHitCollector_vfunc00(S* self, N* node, char* vec) {
     Frame fr;
     while (node->next) node = node->next;
     fr.r = func_001F12D0(node);
@@ -33,3 +33,4 @@ extern "C" void func_001F2DB0(S* self, N* node, char* vec) {
     fr.b.z = D_00880308[0] + t * (D_00880328[0] - D_00880308[0]);
     func_001F1AE0(self->f8, &fr);
 }
+/* CPhysicsWorld_CRayHitCollector_vfunc00 was func_001F2DB0 (address 0x001F2DB0); evidence: analysis/naming/names.csv */

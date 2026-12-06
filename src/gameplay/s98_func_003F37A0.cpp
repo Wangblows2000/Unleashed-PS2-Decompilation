@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void* func_000D6BD0(u32 n);
-extern "C" void* func_004D5040(void*, void*);
+extern "C" void* clConsoleModel_Construct(void*, void*);
 extern "C" void* func_003457F0(void*, void*);
 extern "C" void func_000E5580(void*, s32);
 extern "C" void func_003F5890(void*);
@@ -8,7 +8,7 @@ extern "C" void BasicString_AssignCStr(void*, void*);
 extern "C" u8 D_007F5810[];
 extern "C" void func_003F37A0(u8* self, void* a1) {
     void* p = func_000D6BD0(0x570);
-    if (p) p = func_004D5040(p, a1);
+    if (p) p = clConsoleModel_Construct(p, a1);
     *(void**)(self + 0x88) = p;
     void* q = func_000D6BD0(0xD0);
     if (q) q = func_003457F0(q, a1);

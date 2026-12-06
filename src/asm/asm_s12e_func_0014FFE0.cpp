@@ -1,7 +1,7 @@
 /* ASM FALLBACK: 3 C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_0010B540(void);
-extern "C" void func_001169A0(void);
+extern "C" void SQClosure_Construct(void);
 extern "C" void func_00135EF0(void);
 extern "C" void func_0013EAD0(void);
 extern "C" void func_0013EAE0(void);
@@ -32,7 +32,7 @@ extern "C" asm void func_0014FFE0(void) {
     lw s6, 0x4C(s7)
     daddu a0, v0, zero
     daddu a1, s0, zero
-    jal func_001169A0
+    jal SQClosure_Construct
     daddu a2, s7, zero
     lw s6, 0x4C(s7)
 L0015004C:

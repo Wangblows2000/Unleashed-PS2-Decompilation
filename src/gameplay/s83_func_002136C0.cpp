@@ -5,7 +5,7 @@ extern "C" char* func_00213880(void*);
 extern "C" void func_00213830(void*, void*);
 extern "C" int func_00213800(int);
 extern "C" int func_002137F0(int);
-extern "C" void func_00587740(void*, void*);
+extern "C" void hkpAllCdPointCollector_vfunc01(void*, void*);
 extern "C" void func_003040C0(void*, void*);
 extern "C" void func_002136C0(char* a, char* b) {
     char* p = *(char**)(b + 0x24);
@@ -22,7 +22,7 @@ extern "C" void func_002136C0(char* a, char* b) {
         *(int*)(s0 + 0x2C) = func_002137F0(*(int*)(b + 0x24));
     }
     if (!c5F) {
-        func_00587740(a, b);
+        hkpAllCdPointCollector_vfunc01(a, b);
         char* o = *(char**)(a + 0x340);
         if (o) {
             if (*(f32*)(o + 0x58) > *(f32*)(b + 4)) {

@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_0010B540(void);
 extern "C" void func_001162C0(void);
-extern "C" void func_001171C0(void);
+extern "C" void SQArray_Construct(void);
 extern "C" void func_001179D0(void);
 extern "C" void func_00118C60(void);
 extern "C" void func_00118E10(void);
@@ -17,7 +17,7 @@ extern "C" void func_0013EAD0(void);
 extern "C" void func_0013EAE0(void);
 extern "C" void func_0013EFC0(void);
 extern "C" void func_0013F4D0(void);
-extern "C" void func_0014ADD0(void);
+extern "C" void SQTable_Construct(void);
 extern "C" void func_0014B650(void);
 extern "C" void func_0014C2E0(void);
 extern "C" void func_0014C440(void);
@@ -40,7 +40,7 @@ extern "C" void func_001508F0(void);
 extern "C" void func_001509E0(void);
 extern "C" void func_00154A00(void);
 extern "C" void func_00154A30(void);
-extern "C" void func_00154A90(void);
+extern "C" void SQGenerator_Construct(void);
 extern "C" void func_00154C20(void);
 extern "C" void func_00154C30(void);
 extern "C" void func_00154E50(void);
@@ -572,7 +572,7 @@ L00151388:
     daddu a0, s0, zero
     daddu a0, v0, zero
     daddu a1, s7, zero
-    jal func_00154A90
+    jal SQGenerator_Construct
     daddu a2, s6, zero
     daddu a0, s0, zero
 L001513D0:
@@ -2293,7 +2293,7 @@ L00152CC4:
     lui v0, 0xA00
     daddu a1, s5, zero
     daddu a2, s6, zero
-    jal func_0014ADD0
+    jal SQTable_Construct
     daddu a0, s1, zero
     lui v0, 0xA00
 L00152D4C:
@@ -2375,7 +2375,7 @@ L00152E08:
     lui v0, 0x800
     daddu a0, v0, zero
     daddu a1, s5, zero
-    jal func_001171C0
+    jal SQArray_Construct
     daddu a2, zero, zero
     lui v0, 0x800
 L00152E80:

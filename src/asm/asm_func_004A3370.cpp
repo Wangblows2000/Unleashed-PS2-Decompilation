@@ -4,7 +4,7 @@ extern "C" void func_000D6700(void);
 extern "C" void func_000FD190(void);
 extern "C" void func_004A39F0(void);
 extern "C" void func_00504790(void);
-extern "C" void func_00509170(void);
+extern "C" void CTextureSwap_Construct(void);
 extern "C" void func_005095F0(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
@@ -84,7 +84,7 @@ L004A3458:
     bnez v0, L004A34B8
     nop
     lui a0, 0x87
-    jal func_00509170
+    jal CTextureSwap_Construct
     addiu a0, a0, 0x7240
     lui a0, 0x87
     lui a1, 0x51

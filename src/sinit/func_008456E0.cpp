@@ -11,7 +11,7 @@ extern "C" void func_005C72F0(void*);
 extern "C" void func_005C7300(void*);
 extern "C" void func_005C7310(void*);
 extern "C" void func_005C7360(void*);
-extern "C" void* func_005C7390();
+extern "C" void* hkpPulleyConstraintData_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -23,5 +23,5 @@ struct CC_00553B30 {
 };
 UnkRec4 D_00824290(D_00775DA0, (void*)func_005C72F0, (void*)func_005C7300, 0);
 CC_00553B30 D_008242D0(D_00775DA0, 0, 0x70, 0, 0, 0, 0, D_008242A0, 0x2, 0, 0, 0);
-UnkRec4 D_00824300(D_00775DC0, (void*)func_005C7310, (void*)func_005C7360, func_005C7390());
+UnkRec4 D_00824300(D_00775DC0, (void*)func_005C7310, (void*)func_005C7360, hkpPulleyConstraintData_Destruct());
 CC_00553B30 D_00824330(D_00775DC0, D_008244C0, 0x80, 0, 0, 0, 0, D_00824310, 0x1, 0, 0, 0);

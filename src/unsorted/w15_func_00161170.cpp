@@ -1,4 +1,4 @@
-// func_00161170 (SLUS_218.46, 184 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// CSonicMotionExtend_Construct (SLUS_218.46, 184 bytes): straight-line function reconstructed from the original instruction sequence by a small
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
@@ -6,11 +6,11 @@
 extern "C" u8 D_0084B370[];
 extern "C" u8 D_0084B388[];
 extern "C" u8 D_0084B3B0[];
-extern "C" void func_0039BCD0(void*);
-extern "C" void func_00160820(void*);
-extern "C" u8* func_00161170(u8* p0) {
-    func_0039BCD0(p0);
-    func_00160820(p0 + 0x150);
+extern "C" void NNOptMotionObject_Construct(void*);
+extern "C" void CSonicAnimationInfo_Construct(void*);
+extern "C" u8* CSonicMotionExtend_Construct(u8* p0) {
+    NNOptMotionObject_Construct(p0);
+    CSonicAnimationInfo_Construct(p0 + 0x150);
     *(void**)p0 = D_0084B370;
     *(void**)(p0 + 0xE4) = D_0084B388;
     *(void**)(p0 + 0x160) = D_0084B3B0;
@@ -39,3 +39,4 @@ extern "C" u8* func_00161170(u8* p0) {
     *(u8*)(p0 + 0x1C4) = 0;
     return p0;
 }
+/* CSonicMotionExtend_Construct was func_00161170 (address 0x00161170); evidence: analysis/naming/names.csv */

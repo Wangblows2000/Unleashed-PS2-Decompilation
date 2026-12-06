@@ -8,7 +8,7 @@ extern "C" s32 func_00441000(void* p, s32 a);
 extern "C" void func_0067EB10(void* d, const void* s, u32 n);
 extern "C" s32 func_00160AF0(void* p, s32 a);
 extern "C" void func_00161880(O* o, void* p, s32 a, s32 b, s32 r, f32 g);
-extern "C" void func_002904A0(void* p);
+extern "C" void CNNExtractMotion_vfunc04(void* p);
 static inline bool Check(O* o, s32 a) {
     if (!func_0039C900(o)) return false;
     if (!func_00441000(o->m140, a)) return false;
@@ -26,7 +26,7 @@ extern "C" s32 func_00161640(O* o, s32 a, s32 b, f32 f, f32 g) {
         o->b1C4 = 0;
     }
     func_00161880(o, o->m164, a, b, func_00160AF0(o->m150, a), g);
-    func_002904A0(o->m20);
+    CNNExtractMotion_vfunc04(o->m20);
     o->u120 = a;
     return 1;
 }

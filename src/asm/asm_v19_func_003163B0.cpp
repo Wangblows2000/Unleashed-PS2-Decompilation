@@ -3,7 +3,7 @@
 extern "C" void func_000D6BF0(void);
 extern "C" void func_00119AD0(void);
 extern "C" void sq_throwerror(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void func_0021FFA0(void);
 extern "C" void func_0021FFD0(void);
 extern "C" void func_00223900(void);
@@ -60,7 +60,7 @@ L00316400:
     addiu a1, sp, 0xA8
     daddu s0, v0, zero
     addiu a0, sp, 0xA8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     jal func_000D6BF0
     lw a0, 0xF8(sp)
@@ -106,7 +106,7 @@ L00316494:
     addiu a1, sp, 0x90
     daddu s0, v0, zero
     addiu a0, sp, 0x90
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     jal func_000D6BF0
     lw a0, 0xF4(sp)
@@ -159,7 +159,7 @@ L00316570:
     addiu a1, sp, 0x78
     daddu s0, v0, zero
     addiu a0, sp, 0x78
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     jal func_000D6BF0
     lw a0, 0xF0(sp)
@@ -226,7 +226,7 @@ L00316668:
     addiu a1, sp, 0x60
     daddu s0, v0, zero
     addiu a0, sp, 0x60
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     jal func_000D6BF0
     lw a0, 0xEC(sp)

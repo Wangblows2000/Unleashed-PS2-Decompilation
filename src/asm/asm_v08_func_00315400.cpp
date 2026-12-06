@@ -10,7 +10,7 @@ extern "C" void sq_pushobject(void);
 extern "C" void func_0011AB60(void);
 extern "C" void sq_throwerror(void);
 extern "C" void sq_setreleasehook(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_ConstructFromHandle(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SqObject_RawSetStringObject(void);
@@ -110,7 +110,7 @@ L00315508:
     jal func_00119B70
     daddu a0, s1, zero
     addiu a0, sp, 0xD0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu s3, s3, 0x1
 L0031555C:
@@ -120,10 +120,10 @@ L0031555C:
     addiu a0, sp, 0xD0
     addiu a0, sp, 0xE0
 L00315570:
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0xF0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     daddu a2, s0, zero
     daddu a0, s1, zero
@@ -135,7 +135,7 @@ L00315570:
     jal sq_setreleasehook
     addiu a2, a2, 0x59E0
     addiu a0, sp, 0x140
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L003159B4
     addiu v0, zero, 0x1
@@ -236,7 +236,7 @@ L003156E4:
     jal func_00119B70
     daddu a0, s1, zero
     addiu a0, sp, 0x98
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu s3, s3, 0x1
 L00315738:
@@ -246,10 +246,10 @@ L00315738:
     addiu a0, sp, 0x98
     addiu a0, sp, 0xA8
 L0031574C:
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0xB8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     daddu a2, s0, zero
     daddu a0, s1, zero
@@ -261,7 +261,7 @@ L0031574C:
     jal sq_setreleasehook
     addiu a2, a2, 0x59E0
     addiu a0, sp, 0x128
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L003159B4
     addiu v0, zero, 0x1
@@ -374,7 +374,7 @@ L003158F0:
     jal func_00119B70
     daddu a0, s1, zero
     addiu a0, sp, 0x60
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu s3, s3, 0x1
 L00315944:
@@ -384,10 +384,10 @@ L00315944:
     addiu a0, sp, 0x60
     addiu a0, sp, 0x70
 L00315958:
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x80
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     daddu a2, s0, zero
     daddu a0, s1, zero
@@ -399,7 +399,7 @@ L00315958:
     jal sq_setreleasehook
     addiu a2, a2, 0x59E0
     addiu a0, sp, 0x110
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L003159B4
     addiu v0, zero, 0x1

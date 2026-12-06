@@ -11,7 +11,7 @@ extern "C" void sq_pushobject(void);
 extern "C" void func_0011AB60(void);
 extern "C" void sq_throwerror(void);
 extern "C" void sq_setreleasehook(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_ConstructFromHandle(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SqObject_RawSetStringObject(void);
@@ -19,7 +19,7 @@ extern "C" void SqObject_RawSetIntUserPointer(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5B10(void);
-extern "C" void func_002B9350(void);
+extern "C" void FreeCursor_Construct(void);
 #pragma schedule off
 extern "C" asm void func_002BBAB0(void) {
     addiu sp, sp, -0xD0
@@ -57,7 +57,7 @@ L002BBB14:
     nop
     daddu a0, s2, zero
     addiu a1, sp, 0x60
-    jal func_002B9350
+    jal FreeCursor_Construct
     addiu s3, zero, 0x1
     daddu s2, v0, zero
 L002BBB44:
@@ -123,7 +123,7 @@ L002BBBEC:
     jal func_00119B70
     daddu a0, s4, zero
     addiu a0, sp, 0x80
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu s1, s1, 0x1
 L002BBC40:
@@ -133,10 +133,10 @@ L002BBC40:
     addiu a0, sp, 0x80
     addiu a0, sp, 0x90
 L002BBC54:
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0xA0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     daddu a2, s2, zero
     daddu a0, s4, zero
@@ -148,7 +148,7 @@ L002BBC54:
     jal sq_setreleasehook
     addiu a2, a2, -0x4310
     addiu a0, sp, 0xC0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     beql s3, zero, L002BBCC4
     addiu v0, zero, 0x1

@@ -1,14 +1,14 @@
 #include "common.h"
 extern "C" u8 D_00850390[];
 extern "C" void func_002843D0(void* l, void* a, void* b);
-extern "C" void func_00286430(void* l, s32 f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* l, s32 f);
 extern "C" s32 func_00286520(void* l);
 extern "C" char* func_002864C0(void* l);
 extern "C" s32 func_00217440(void* a, void* b, void* c);
 struct L217530 {
     char b[8];
     L217530(void* a, void* c) { func_002843D0(this, a, c); }
-    ~L217530() { *(void**)this = D_00850390; func_00286430(this, 0); }
+    ~L217530() { *(void**)this = D_00850390; CSDLIB_RCPtrAbs_Construct2(this, 0); }
     bool bad() { return !(func_00286520(this) != 0); }
 };
 static inline bool chk217530(void** self, void* a) {

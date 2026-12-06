@@ -8,13 +8,13 @@ extern "C" void BasicString_AssignCStr(void*, const char*);
 extern "C" void func_00232C20(void*, const char*);
 extern "C" void SquirrelObject_GetValueInt(void*, void*, s32);
 extern "C" const char* func_001F5580(void*, const char*);
-extern "C" void func_001F4700(void*, s32);
+extern "C" void SquirrelObject_Destruct(void*, s32);
 extern "C" void* func_004DEE60(const char*);
 extern "C" void func_000FD460(void*, void*, s32, s32, s32);
 struct T {
     char b[16];
     T(void* a, s32 n) { SquirrelObject_GetValueInt(this, a, n); }
-    ~T() { func_001F4700(this, -1); }
+    ~T() { SquirrelObject_Destruct(this, -1); }
 };
 struct Str { u32 w; u32 pad; char* p; };
 static inline const char* cs(Str* s) { return (s->w & 1) ? s->p : (char*)s + 1; }

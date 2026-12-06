@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
 extern "C" void func_000D2760(void);
-extern "C" void func_000D3160(void);
+extern "C" void FadeAdaptor_Construct(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_000DD520(void);
@@ -581,7 +581,7 @@ L004F2034:
     addiu a0, zero, 0x14
     beqz v0, L004F2060
     daddu s1, v0, zero
-    jal func_000D3160
+    jal FadeAdaptor_Construct
     daddu a0, s1, zero
     lui v0, 0x86
     addiu v0, v0, -0x2DE0

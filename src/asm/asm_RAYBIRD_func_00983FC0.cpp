@@ -6,7 +6,7 @@ extern "C" void func_000FD0C0(void);
 extern "C" void func_000FDA10(void);
 extern "C" void func_000FE040(void);
 extern "C" void func_000FE1A0(void);
-extern "C" void func_00109CD0(void);
+extern "C" void CMessageManager_Construct(void);
 extern "C" void func_00109F00(void);
 extern "C" void func_001ECFA0(void);
 extern "C" void func_001F7C90(void);
@@ -28,20 +28,20 @@ extern "C" void func_002F3A00(void);
 extern "C" void func_00388D30(void);
 extern "C" void func_0039C850(void);
 extern "C" void func_0039C910(void);
-extern "C" void func_00417440(void);
+extern "C" void EnemyOpt_Construct(void);
 extern "C" void func_0048C360(void);
-extern "C" void func_0048CE70(void);
+extern "C" void CSonicBossBatteryController_Construct(void);
 extern "C" void func_0048DA40(void);
 extern "C" void func_0048DA80(void);
 extern "C" void func_0048DAD0(void);
 extern "C" void func_0048DB20(void);
 extern "C" void func_0048DB70(void);
-extern "C" void func_0048FE90(void);
+extern "C" void CSonicBossShotController_Construct(void);
 extern "C" void func_00516E40(void);
 extern "C" void func_00517E30(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_0059DE20(void);
+extern "C" void hkpSphereShape_Construct(void);
 extern "C" void func_0067ECC8(void);
 extern "C" void func_0098B630(void);
 extern "C" void func_0098C4B0(void);
@@ -57,7 +57,7 @@ extern "C" asm void func_00983FC0(void) {
     lwc1 $f12, 0x30(a1)
     daddu s0, a1, zero
     lwc1 $f13, 0x34(a1)
-    jal func_00417440
+    jal EnemyOpt_Construct
     addiu a1, zero, 0x1
     lui v1, 0x87
     lui v0, 0x87
@@ -103,9 +103,9 @@ L00984048:
     sw zero, 0xAB4(s2)
     sw zero, 0xABC(s2)
     sw zero, 0xAC0(s2)
-    jal func_0048CE70
+    jal CSonicBossBatteryController_Construct
     sw zero, 0xAC4(s2)
-    jal func_0048FE90
+    jal CSonicBossShotController_Construct
     addiu a0, s2, 0xB10
     lui v0, 0x87
     sw zero, 0xBA4(s2)
@@ -170,7 +170,7 @@ L00984188:
     bnez v0, L009841D0
     nop
     lui a0, 0x99
-    jal func_00109CD0
+    jal CMessageManager_Construct
     addiu a0, a0, -0x25D0
     lui a0, 0x99
     lui a1, 0x11
@@ -716,7 +716,7 @@ L009849D0:
     sh v1, 0x4(v0)
     lui v0, 0x4000
     mtc1 v0, $f12
-    jal func_0059DE20
+    jal hkpSphereShape_Construct
     nop
     daddu a0, v0, zero
 L00984A18:

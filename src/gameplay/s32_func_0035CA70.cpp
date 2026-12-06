@@ -5,10 +5,11 @@ extern u8 D_007C2DE0[];
 extern "C" void func_001FA490(void*, void*);
 extern "C" s32 func_003227C0(void*, void*, f32);
 extern "C" void func_001F9D70(void*, void*);
-extern "C" void func_0035CA70(O32* self, f32 t) {
+extern "C" void MovePathSystem_vfunc02(O32* self, f32 t) {
     func_001FA490(&self->m80, D_007C2DE0);
     self->t = t;
     if (func_003227C0(self->m20, &self->m80, self->t) == 0) {
         func_001F9D70(&self->m80, &self->m70);
     }
 }
+/* MovePathSystem_vfunc02 was func_0035CA70 (address 0x0035CA70); evidence: analysis/naming/names.csv */

@@ -11,7 +11,7 @@ extern "C" void func_005BF1D0(void*);
 extern "C" void func_005BF1E0(void*);
 extern "C" void func_005BF1F0(void*);
 extern "C" void func_005BF240(void*);
-extern "C" void* func_005BF270();
+extern "C" void* hkpStiffSpringConstraintData_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -23,5 +23,5 @@ struct CC_00553B30 {
 };
 UnkRec4 D_00822A80(D_00774E20, (void*)func_005BF1D0, (void*)func_005BF1E0, 0);
 CC_00553B30 D_00822AC0(D_00774E20, 0, 0x40, 0, 0, 0, 0, D_00822A90, 0x2, 0, 0, 0);
-UnkRec4 D_00822AF0(D_00774E50, (void*)func_005BF1F0, (void*)func_005BF240, func_005BF270());
+UnkRec4 D_00822AF0(D_00774E50, (void*)func_005BF1F0, (void*)func_005BF240, hkpStiffSpringConstraintData_Destruct());
 CC_00553B30 D_00822B20(D_00774E50, D_008244C0, 0x50, 0, 0, 0, 0, D_00822B00, 0x1, 0, 0, 0);

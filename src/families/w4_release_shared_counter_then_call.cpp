@@ -81,17 +81,17 @@ extern "C" void func_00232030(u8* self) {
 
 /* SLUS_218.46 0x0047D670 (96 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: w4_release_shared_counter followed by func_001B6940(this): drop one reference (byte flag at
+// Family template: w4_release_shared_counter followed by CSonicStateJumpBall_vfunc02(this): drop one reference (byte flag at
 // this+136, small-data counter D_008737F4; at zero call func_000FAF80(&D_00897FB0) and clear D_008737F0), then call
-// func_001B6940(this). Real names unknown.
-// SYMBOL: func_0047D670
+// CSonicStateJumpBall_vfunc02(this). Real names unknown.
+// SYMBOL: CSonicStateHangOnFerrisWheelJump_vfunc02
 #include "common.h"
 extern "C" void func_000FAF80(void* obj);
-extern "C" void func_001B6940(void* self);
+extern "C" void CSonicStateJumpBall_vfunc02(void* self);
 extern s32 D_008737F4;
 extern u8 D_008737F0;
 extern u8 D_00897FB0[];
-extern "C" void func_0047D670(u8* self) {
+extern "C" void CSonicStateHangOnFerrisWheelJump_vfunc02(u8* self) {
     if (self[136]) {
         if (D_008737F4 > 0) {
             if (--D_008737F4 == 0) {
@@ -101,7 +101,7 @@ extern "C" void func_0047D670(u8* self) {
             self[136] = 0;
         }
     }
-    func_001B6940(self);
+    CSonicStateJumpBall_vfunc02(self);
 }
 #endif
 

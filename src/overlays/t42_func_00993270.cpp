@@ -9,13 +9,13 @@ struct C_0086CAC8 {
 };
 struct M { u8 b[64]; };
 struct P { C_0086CAC8 v0; C_0086CAC8 v1; s32 a; s32 b; f32 c; f32 d; f32 e; };
-extern "C" void func_002774F0(void*);
+extern "C" void Enemy_Construct(void*);
 extern "C" u8 D_0086CC50[];
 extern "C" u8 D_0086CC80[];
 struct Bs {
     s32 u0; u8 p4[0x4D0 - 4]; M u4D0; u8 p510[0x10]; u8 u520[0x10]; u8 p530[0x590 - 0x530];
     Bs() {
-        func_002774F0(this);
+        Enemy_Construct(this);
         *(void**)((char*)this + 0x1C) = D_0086CC50;
         *(void**)((char*)this + 0x48) = D_0086CC80;
     }
@@ -28,8 +28,8 @@ extern "C" void* D_00872D88;
 extern "C" s8 D_00874354;
 extern "C" u8 D_009A6480[];
 extern "C" u8 D_009A64D0[];
-extern "C" void func_00109CD0(void*);
-extern "C" void func_00109D60();
+extern "C" void CMessageManager_Construct(void*);
+extern "C" void CMessageManager_Destruct();
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_00109F00(void*, s32, void*);
 extern "C" C_0086CAC8 func_00984220(const C_0086CAC8*, const C_0086CAC8*);
@@ -39,8 +39,8 @@ extern "C" void func_001FA0B0(M*, const C_0086CAC8*);
 static inline void* mgr() {
     if (D_00872D88 == 0) {
         if (D_00874354 == 0) {
-            func_00109CD0(D_009A6480);
-            func_00539F80(D_009A6480, (void*)func_00109D60, D_009A64D0);
+            CMessageManager_Construct(D_009A6480);
+            func_00539F80(D_009A6480, (void*)CMessageManager_Destruct, D_009A64D0);
             D_00874354 = 1;
         }
         D_00872D88 = D_009A6480;

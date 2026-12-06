@@ -4,33 +4,33 @@
 /* SLUS_218.46 0x00449470 (116 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: func_000DA190(self + 380); for (i < word[368]) func_003D7B40(arr + i*32) where arr = ptr[376]; if (arr)
-// { __destroy_new_array(arr, func_003D7AE0); ptr[376] = 0; }. Names UNKNOWN (TENTATIVE).
+// { __destroy_new_array(arr, NNModel_Destruct); ptr[376] = 0; }. Names UNKNOWN (TENTATIVE).
 // SYMBOL: func_00449470
 #include "common.h"
 extern "C" void* func_000DA190(void* p);
 extern "C" void func_003D7B40(void* p);
 extern "C" void __destroy_new_array(void* p, void* d);
-extern "C" void func_003D7AE0();
+extern "C" void NNModel_Destruct();
 extern "C" void func_00449470(u8* self) {
     func_000DA190(self + 380);
     for (u32 i = 0; i < *(u32*)(self + 368); i++) func_003D7B40(*(u8**)(self + 376) + i * 32);
-    if (*(u8**)(self + 376)) { __destroy_new_array(*(u8**)(self + 376), (void*)func_003D7AE0); *(u8**)(self + 376) = 0; }
+    if (*(u8**)(self + 376)) { __destroy_new_array(*(u8**)(self + 376), (void*)NNModel_Destruct); *(u8**)(self + 376) = 0; }
 }
 #endif
 
 /* SLUS_218.46 0x0044B3C0 (116 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: func_000DA190(self + 380); for (i < word[368]) func_003D7B40(arr + i*32) where arr = ptr[376]; if (arr)
-// { __destroy_new_array(arr, func_003D7AE0); ptr[376] = 0; }. Names UNKNOWN (TENTATIVE).
+// { __destroy_new_array(arr, NNModel_Destruct); ptr[376] = 0; }. Names UNKNOWN (TENTATIVE).
 // SYMBOL: func_0044B3C0
 #include "common.h"
 extern "C" void* func_000DA190(void* p);
 extern "C" void func_003D7B40(void* p);
 extern "C" void __destroy_new_array(void* p, void* d);
-extern "C" void func_003D7AE0();
+extern "C" void NNModel_Destruct();
 extern "C" void func_0044B3C0(u8* self) {
     func_000DA190(self + 380);
     for (u32 i = 0; i < *(u32*)(self + 368); i++) func_003D7B40(*(u8**)(self + 376) + i * 32);
-    if (*(u8**)(self + 376)) { __destroy_new_array(*(u8**)(self + 376), (void*)func_003D7AE0); *(u8**)(self + 376) = 0; }
+    if (*(u8**)(self + 376)) { __destroy_new_array(*(u8**)(self + 376), (void*)NNModel_Destruct); *(u8**)(self + 376) = 0; }
 }
 #endif

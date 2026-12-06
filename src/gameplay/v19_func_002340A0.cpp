@@ -37,11 +37,11 @@ extern s8 D_00872C48;
 extern u8 D_00877120[];
 extern u8 D_00880E10[];
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0(void*, s32);
+extern "C" void TMainTask_Destruct(void*, s32);
 extern "C" void* func_000E5540(void*, s32);
-extern "C" void func_00241110(S* self, void* a);
-extern "C" void func_002392E0(L* l, void* a);
-extern "C" void func_00239300(L* l, int f);
+extern "C" void CPathObject_Construct(S* self, void* a);
+extern "C" void CPathDatabaseWrapper_Construct(L* l, void* a);
+extern "C" void CPathDatabaseWrapper_Destruct(L* l, int f);
 extern "C" SP func_00239350(L* l, const char* s);
 extern "C" int func_002375B0(void* p, int a);
 extern "C" SP func_00237630(void* p, int a);
@@ -51,15 +51,15 @@ static inline void* getInst() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00880E10);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00880E10);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
     return D_00872CD8;
 }
-extern "C" S* func_002340A0(S* self, void* a1, Str* name, int t0, int t1, const Mtx* m, f32 f) {
-    func_00241110(self, func_000E5540(getInst(), 11));
+extern "C" S* CObjHangPath_Construct(S* self, void* a1, Str* name, int t0, int t1, const Mtx* m, f32 f) {
+    CPathObject_Construct(self, func_000E5540(getInst(), 11));
     self->vt1C = D_00850C80;
     self->vt48 = D_00850CB0;
     self->b110 = 0;
@@ -73,13 +73,14 @@ extern "C" S* func_002340A0(S* self, void* a1, Str* name, int t0, int t1, const 
     func_001FA490(&self->m140, *m);
     self->f1C0 = f;
     L l;
-    func_002392E0(&l, a1);
+    CPathDatabaseWrapper_Construct(&l, a1);
     self->sp114 = func_00239350(&l, name->c_str());
     if (name->c_str() == D_007C6E30) self->i134 = 1; else self->i134 = 0;
     self->i11C = func_002375B0(self->sp114.px, t0);
     self->sp120 = func_00237630(self->sp114.px, self->i11C);
     func_001FA490(&self->m180, func_001F9E20(&self->m140));
     self->f1C4 = 1.0f;
-    func_00239300(&l, -1);
+    CPathDatabaseWrapper_Destruct(&l, -1);
     return self;
 }
+/* CObjHangPath_Construct was func_002340A0 (address 0x002340A0); evidence: analysis/naming/names.csv */

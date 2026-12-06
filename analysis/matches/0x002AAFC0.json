@@ -2,7 +2,7 @@
   "function": "0x002AAFC0",
   "module": "SLUS_218.46",
   "size": 580,
-  "symbol": "func_002AAFC0",
+  "symbol": "CShakeCameraPlugin_vfunc00",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -222,13 +222,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1c6558371576351383c48c203893900e2029cc67faee92aab4a1dd1f7b637704",
     "source": "src/gameplay/t117_func_002AAFC0.cpp",
-    "source_sha256": "1e781ea542cb4a6d17489ad545126c7f34bc326e0c4f5caab3de524712bd049b",
+    "source_sha256": "b2917533e980874fd062247bc7e11706982b22515991fd7285cb5fe29c0a0084",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9b7d512ddd5ce08ab3f91e5c2b21bd5a8f1001e22326bd94cf9efbc7ae9bf665",
+    "object_sha256": "d33a0dc74aaa8c05f44fb8a0e25faf04725e12fac69e6e149ed68bbc8bda92a1",
     "compiled_function_sha256": "88b1e10604ef44afbcf1d53523b0ffb807513af6d3fde4b59cca59a514ff68a1"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

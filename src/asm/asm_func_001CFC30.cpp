@@ -1,22 +1,22 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
-extern "C" void func_0017DB20(void);
+extern "C" void CPlayerSpeedContext_Construct(void);
 extern "C" void func_001D0230(void);
-extern "C" void func_001D0270(void);
+extern "C" void CVector_Construct9(void);
 extern "C" void func_001EA0C0(void);
 extern "C" void func_001EA4C0(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_0067ECC8(void);
 #pragma schedule off
-extern "C" asm void func_001CFC30(void) {
+extern "C" asm void CSonicContext_Construct(void) {
     addiu sp, sp, -0x40
     addiu a2, zero, 0x13
     sd ra, 0x20(sp)
     addiu a3, zero, 0x5E
     sq s1, 0x10(sp)
     daddu s1, a0, zero
-    jal func_0017DB20
+    jal CPlayerSpeedContext_Construct
     sq s0, 0x0(sp)
     lui v1, 0x85
     addiu v0, s1, 0xEC0
@@ -152,7 +152,7 @@ L001CFE1C:
     addiu s0, s1, 0x1130
     sw zero, 0x1120(s1)
     daddu a0, s0, zero
-    jal func_001D0270
+    jal CVector_Construct9
     sw zero, 0x1124(s1)
     jal func_001D0230
     addiu a0, s0, 0x80
@@ -221,4 +221,4 @@ L001CFE1C:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* CSonicContext_Construct was func_001CFC30 (address 0x001CFC30); evidence: analysis/naming/names.csv */

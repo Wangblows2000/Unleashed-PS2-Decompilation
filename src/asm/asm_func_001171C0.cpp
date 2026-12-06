@@ -3,7 +3,7 @@
 extern "C" void func_0013EAE0(void);
 extern "C" void func_00149E70(void);
 #pragma schedule off
-extern "C" asm void func_001171C0(void) {
+extern "C" asm void SQArray_Construct(void) {
     addiu sp, sp, -0x60
     lui v0, 0x85
     sd ra, 0x40(sp)
@@ -141,4 +141,4 @@ L00117378:
     addiu sp, sp, 0x60
 }
 #pragma schedule on
-
+/* SQArray_Construct was func_001171C0 (address 0x001171C0); evidence: analysis/naming/names.csv */

@@ -3,7 +3,7 @@
 extern "C" void func_000D6BF0(void);
 extern "C" void func_000D6C10(void);
 extern "C" void func_000FD0C0(void);
-extern "C" void func_00216D00(void);
+extern "C" void CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(void);
 extern "C" void func_00222E30(void);
 #pragma schedule off
 extern "C" asm void func_004A3D40(void) {
@@ -34,7 +34,7 @@ L004A3D80:
     addiu a0, s1, 0x9C
 L004A3D9C:
     addiu a1, zero, -0x1
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     sw zero, 0x64(s1)
     addiu a0, s1, 0x70
     jal func_000FD0C0

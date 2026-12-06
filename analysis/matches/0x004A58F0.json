@@ -2,7 +2,7 @@
   "function": "0x004A58F0",
   "module": "SLUS_218.46",
   "size": 700,
-  "symbol": "func_004A58F0",
+  "symbol": "EnmDarkGaiaFlyingHand_Destruct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,6 +10,7 @@
   "words_total": 175,
   "reasons": [],
   "symbols": {
+    "CStateMachineBase_Destruct": "0x000F4F80",
     "D_0084A2C0": "0x0084A2C0",
     "D_0085B860": "0x0085B860",
     "D_0085B890": "0x0085B890",
@@ -21,14 +22,13 @@
     "D_0087C600": "0x0087C600",
     "D_00898310": "0x00898310",
     "D_00898330": "0x00898330",
+    "EnemyOpt_Destruct": "0x004174B0",
     "func_000D6BF0": "0x000D6BF0",
-    "func_000F4F80": "0x000F4F80",
     "func_000FAF80": "0x000FAF80",
     "func_0023AF60": "0x0023AF60",
     "func_002AF3C0": "0x002AF3C0",
     "func_002AF400": "0x002AF400",
     "func_002AFBD0": "0x002AFBD0",
-    "func_004174B0": "0x004174B0",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
@@ -385,12 +385,12 @@
     {
       "offset": "0x278",
       "type": "R_MIPS_26",
-      "symbol": "func_000F4F80"
+      "symbol": "CStateMachineBase_Destruct"
     },
     {
       "offset": "0x284",
       "type": "R_MIPS_26",
-      "symbol": "func_004174B0"
+      "symbol": "EnemyOpt_Destruct"
     },
     {
       "offset": "0x29c",
@@ -770,13 +770,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3cf4e7eac51066dcb6a5d4daed6a16c61433dc0929624d4e5686cda5165dad2a",
     "source": "src/gameplay/t126_func_004A58F0.cpp",
-    "source_sha256": "a0bf320d3fa46329a683a67399a72d84665b4ab78bd98d8305708a817a24923c",
+    "source_sha256": "64509212120fc42d533c08f04f1a498428a18567269cbb9f6cc8253bedba1cff",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "fc9ab19f052732a8013ae60b8fe7ffd51ecaad440608478408895364fb36ce6b",
+    "object_sha256": "1e7d399b55adc5c68c1bb275a11b120aed8d90e3d21808d3b99b153c922d33ec",
     "compiled_function_sha256": "dc2f669e1e92b817f5e1dae7aa350cab6fba428882a8d5a7f9502347503dd199"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

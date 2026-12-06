@@ -2,7 +2,7 @@
   "function": "0x004FF350",
   "module": "SLUS_218.46",
   "size": 208,
-  "symbol": "func_004FF350",
+  "symbol": "PS2Skeleton_vfunc04",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -262,13 +262,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9c07f36645c04d509d465d575859c4aaef1784919560fdefadbdfae8e6a188ce",
     "source": "src/gameplay/t68_func_004FF350.cpp",
-    "source_sha256": "b00bd8d2c9b1879d35bfa7488a410474840938402f52d160e3f8acb8b33c7f78",
+    "source_sha256": "d24047781ff9a6b755832a3474ea59f7ba2a04691201f2dd54c928d4cecaf451",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "becd0e134b2db348508867fede915407574cfa151a8b7b42710ece62c26a8627",
+    "object_sha256": "718b466d1c6491c9d404b317dce4bfd8c2c89d5ceb98ae698e623868f146f422",
     "compiled_function_sha256": "0ba3c93cceca73dac8aec6c033406c10e6a79b12c9f277c2385d44c56e6415d1"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

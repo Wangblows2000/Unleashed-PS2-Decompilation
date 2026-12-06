@@ -1,4 +1,4 @@
-// func_0028F9C0 (SLUS_218.46, 124 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// CVector_Construct38 (SLUS_218.46, 124 bytes): straight-line function reconstructed from the original instruction sequence by a small
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
@@ -6,7 +6,7 @@
 extern "C" u8 D_0084A2C0[];
 extern "C" u8 D_007C2DD0[];
 extern "C" void func_001F9760(void*, void*);
-extern "C" u8* func_0028F9C0(u8* p0) {
+extern "C" u8* CVector_Construct38(u8* p0) {
     *(u8*)p0 = 0;
     *(void**)(p0 + 0x1C) = D_0084A2C0;
     func_001F9760(p0 + 0x10, D_007C2DD0);
@@ -16,3 +16,4 @@ extern "C" u8* func_0028F9C0(u8* p0) {
     func_001F9760(p0 + 0x30, D_007C2DD0);
     return p0;
 }
+/* CVector_Construct38 was func_0028F9C0 (address 0x0028F9C0); evidence: analysis/naming/names.csv */

@@ -13,7 +13,7 @@ struct CC_001FE960 { u8 b[0x10]; CC_001FE960(s32 a); };
 extern void* D_00872F58;
 extern "C" u8 D_007C2DC0[];
 extern "C" H* func_00552A30(void* h, int sz, int tag);
-extern "C" void* func_0059DE20(H* p, f32 r);
+extern "C" void* hkpSphereShape_Construct(H* p, f32 r);
 extern "C" s32 func_001FEE70(const CC_001FE690& a, const CC_001FE960& b);
 extern "C" void* func_000D6BD0(int);
 struct Q { u8 b[0x10]; };
@@ -32,7 +32,7 @@ public:
 void S::f(f32 r) {
     H* p = func_00552A30(D_00872F58, 0x20, 0x26);
     p->sz = 0x20;
-    if (p) p = (H*)func_0059DE20(p, r);
+    if (p) p = (H*)hkpSphereShape_Construct(p, r);
     m5D8 = p;
     s32 fl = func_001FEE70(CC_001FE690(), CC_001FE960(0xB));
     m5DC = new CC_0020EFE0(this, m5D8, pos(), rot(), fl, C_0086CAC8(0.0f, 0.0f, 0.0f));

@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_g_002CFEE0.cpp",
  "template_sha256": "42743a545e3e182d658bd44680e18da0892893a666e1c7aabb1eb04482562404",
  "generated_source": "src/families/w20_g_002CFEE0.cpp",
- "generated_source_sha256": "961f8139d56d0ca9328fb9574c32e757b3fe68af26448c26c9022afef31ed94d",
+ "generated_source_sha256": "e81ec0f90ad0a1ce4b406aae9761222b773d42ab7a3c60c6b1725ed55e81a227",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x002CFEE0",
    "size": 68,
-   "symbol": "func_002CFEE0",
+   "symbol": "boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Construct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -31,5 +31,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

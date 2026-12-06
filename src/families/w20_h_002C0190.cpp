@@ -7,7 +7,7 @@
 // SYMBOL: func_002C0190
 #include "common.h"
 extern "C" void* func_000D6BD0(void*);
-extern "C" void* func_002C01D0(void*);
+extern "C" void* SoundStreamManager_Construct(void*);
 extern void* D_00873260;
 extern "C" void* func_002C0190() {
     void* t1 = D_00873260;
@@ -16,7 +16,7 @@ extern "C" void* func_002C0190() {
         void* r1 = func_000D6BD0((void*)448);
         void* q1;
         if (r1) {
-            void* r2 = func_002C01D0(r1);
+            void* r2 = SoundStreamManager_Construct(r1);
             D_00873260 = r2;
             q1 = r2;
         } else {

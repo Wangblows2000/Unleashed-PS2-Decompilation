@@ -22,24 +22,24 @@ extern "C" char* D_00872CD8;
 extern "C" s8 D_00872C48;
 extern "C" char D_00880D50[];
 extern "C" void TMainTask_Construct(void* p);
-extern "C" void func_000E4CE0(void* p);
+extern "C" void TMainTask_Destruct(void* p);
 extern "C" void* __register_global_object(void* o, void* d, void* n);
 extern "C" void* func_000E5540(void* p, int n);
-extern "C" void func_00241110(S* s, void* p);
+extern "C" void CPathObject_Construct(S* s, void* p);
 extern "C" char D_00850850[], D_00850880[];
 extern "C" SP func_00239350(CO_002392E0_00239300* l, const char* s);
 extern "C" void* func_002375B0(void* p, void* a);
 extern "C" SP func_00237630(void* p, void* a);
-extern "C" S* func_0022EA60(S* s, void* a1, Str* a2, void* a3, s32 t0, u8 t1, u8 t2, f32 f) {
+extern "C" S* CObjForwardPath_Construct(S* s, void* a1, Str* a2, void* a3, s32 t0, u8 t1, u8 t2, f32 f) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00880D50);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00880D50);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
-    func_00241110(s, func_000E5540(D_00872CD8, 0xB));
+    CPathObject_Construct(s, func_000E5540(D_00872CD8, 0xB));
     s->vt1C = D_00850850;
     s->vt48 = D_00850880;
     s->b110 = 0;
@@ -53,3 +53,4 @@ extern "C" S* func_0022EA60(S* s, void* a1, Str* a2, void* a3, s32 t0, u8 t1, u8
     s->b = func_00237630(s->a.px, s->x11C);
     return s;
 }
+/* CObjForwardPath_Construct was func_0022EA60 (address 0x0022EA60); evidence: analysis/naming/names.csv */

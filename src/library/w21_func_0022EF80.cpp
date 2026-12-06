@@ -73,10 +73,10 @@ struct W21T { u8 pad[0x114]; u32 unk114; u32 unk118; u32 unk11C; u8 pad2[0x130 -
 extern "C" u32 func_00238EF0(void* a);
 extern "C" s32 func_00238FD0(void* a);
 extern "C" void func_001FA490(void* p, u32 s);
-extern "C" UnkSharedPtr func_0022D050(void* a, u32 b, f32 c, u32 d, const W21Tmp& e, s32 f);
+extern "C" UnkSharedPtr std_exception_Destruct7(void* a, u32 b, f32 c, u32 d, const W21Tmp& e, s32 f);
 extern "C" void func_0022EF80(W21T* self, W21Dst* dst) {
     void* o = *(void**)((u8*)self + 0x120);
     W21Tmp t;
     func_001FA490(&t, func_00238EF0(o));
-    dst->sp = func_0022D050((u8*)self + 0x114, self->unk11C, self->unk130, self->unk134, t, func_00238FD0(o));
+    dst->sp = std_exception_Destruct7((u8*)self + 0x114, self->unk11C, self->unk130, self->unk134, t, func_00238FD0(o));
 }

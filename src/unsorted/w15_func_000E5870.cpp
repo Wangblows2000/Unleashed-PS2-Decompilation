@@ -1,4 +1,4 @@
-// func_000E5870 (SLUS_218.46, 172 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// TESTACTION_vfunc00 (SLUS_218.46, 172 bytes): straight-line function reconstructed from the original instruction sequence by a small
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
@@ -18,7 +18,7 @@ extern "C" s32 func_000FC820();
 extern "C" s32 func_000E5920();
 extern "C" void func_000E5300(s32);
 extern "C" s32 func_000E52F0(s32, s32);
-extern "C" s32 func_000E5870(u8* p0) {
+extern "C" s32 TESTACTION_vfunc00(u8* p0) {
     func_000E5AD0(p0);
     func_000D8FB0(p0);
     s32 r2 = func_000E5A40();
@@ -39,3 +39,4 @@ extern "C" s32 func_000E5870(u8* p0) {
     s32 r15 = func_000E52F0(r14, 2);
     return r15;
 }
+/* TESTACTION_vfunc00 was func_000E5870 (address 0x000E5870); evidence: analysis/naming/names.csv */

@@ -2,7 +2,7 @@
   "function": "0x000DD7A0",
   "module": "SLUS_218.46",
   "size": 164,
-  "symbol": "func_000DD7A0",
+  "symbol": "NepsModelMan_Destruct2",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -14,11 +14,11 @@
     "D_0084A380": "0x0084A380",
     "D_00872D80": "0x00872D80",
     "D_00872D84": "0x00872D84",
+    "NeParticle_ModelMan_Destruct": "0x000FF540",
+    "NeParticle_TextureMan_Destruct": "0x00100C50",
     "func_000D6BF0": "0x000D6BF0",
     "func_000DBF90": "0x000DBF90",
-    "func_000DD9C0": "0x000DD9C0",
-    "func_000FF540": "0x000FF540",
-    "func_00100C50": "0x00100C50"
+    "func_000DD9C0": "0x000DD9C0"
   },
   "relocations": [
     {
@@ -54,7 +54,7 @@
     {
       "offset": "0x4c",
       "type": "R_MIPS_26",
-      "symbol": "func_00100C50"
+      "symbol": "NeParticle_TextureMan_Destruct"
     },
     {
       "offset": "0x60",
@@ -69,7 +69,7 @@
     {
       "offset": "0x6c",
       "type": "R_MIPS_26",
-      "symbol": "func_000FF540"
+      "symbol": "NeParticle_ModelMan_Destruct"
     },
     {
       "offset": "0x84",
@@ -139,13 +139,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1693115a6a155b6fb3956ff58a8a0f41b6cae17a15c3bde66cae4b2403e7b1ff",
     "source": "src/gameplay/s24_func_000DD7A0.cpp",
-    "source_sha256": "af66c7d7b0136f638742afdbae1377e8e35533137afe493362c1606e5a29abb1",
+    "source_sha256": "c72454702682054131e9e2eeaf81a586ca9f51814ec177c716f06623d3e124f4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "78b2a06fca11d2c5edcdeab7de0abbf482e9aa29da01db4515484e39aefc6d7d",
+    "object_sha256": "8f4ad2158c5d6896257b6b32fe996135513dae96df27a1a195eda93d5cf4a5d2",
     "compiled_function_sha256": "fdd6a79e9b398275bf240fd2a836827ea8340c7d06a2fd37d0a19a4ab1df3966"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

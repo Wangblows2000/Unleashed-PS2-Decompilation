@@ -17,7 +17,7 @@ extern "C" void func_0015C020(void);
 extern "C" void func_0015C0A0(void);
 extern "C" void func_001F42A0(void);
 extern "C" void func_001F4670(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_CopyConstruct(void);
 extern "C" void SquirrelObject_ConstructFromHandle(void);
 extern "C" void func_001F48E0(void);
@@ -81,7 +81,7 @@ L002E63CC:
     jal SquirrelObject_CopyConstruct
     addiu a1, sp, 0xA0
     addiu a0, sp, 0xA0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L002E65FC
     daddu v0, zero, zero
@@ -193,13 +193,13 @@ L002E6560:
     jal SquirrelObject_CopyConstruct
     addiu a1, sp, 0x70
     addiu a0, sp, 0x70
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x80
     jal func_000D2760
     addiu a1, zero, -0x1
     addiu a0, sp, 0x90
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L002E65FC
     daddu v0, zero, zero

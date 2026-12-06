@@ -4,12 +4,12 @@
 /* SLUS_218.46 0x00500F10 (36 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_00500F10
+// SYMBOL: PS2Skeleton_vfunc11
 #include "common.h"
 extern "C" void* func_00537170(void*);
 extern "C" void* func_005381F0(void*);
 extern void* D_00873B00;
-extern "C" void func_00500F10() {
+extern "C" void PS2Skeleton_vfunc11() {
     void* r1 = func_00537170((void*)0);
     void* t1 = D_00873B00;
     void* r2 = func_005381F0(t1);

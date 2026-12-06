@@ -2,7 +2,7 @@
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void* func_000D6BD0(u32 n);
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0(void*, s32);
+extern "C" void TMainTask_Destruct(void*, s32);
 extern void* D_00872CD8;
 extern s8 D_00872C48;
 extern u8 D_00877120[];
@@ -32,14 +32,14 @@ static inline void* inst() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00885AC0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00885AC0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
     return D_00872CD8;
 }
-extern "C" S* func_002CAFF0(S* s, void* p) {
+extern "C" S* WorldMap_Construct(S* s, void* p) {
     TObject_Construct(s, func_000E5540(inst(), 0xE));
     s->vt = D_00852DE0;
     s->f20 = new CC_002C72F0(s, p);
@@ -49,3 +49,4 @@ extern "C" S* func_002CAFF0(S* s, void* p) {
     func_001EC990(D_00872F48, 1.0f);
     return s;
 }
+/* WorldMap_Construct was func_002CAFF0 (address 0x002CAFF0); evidence: analysis/naming/names.csv */

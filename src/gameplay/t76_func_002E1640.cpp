@@ -53,7 +53,7 @@ extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0& v, f32 f);
 extern "C" void func_00189070(UnkVirt_002E1640* o, const C_0084A2C0& v);
 extern "C" C_0084A2C0 func_00183250(UnkVirt_002E1640* o);
 extern "C" void func_001856E0(UnkVirt_002E1640* o, s32 n);
-extern "C" void func_002E1640(S* s) {
+extern "C" void CPlayerSpeedPosturePluginOnWater_vfunc01(S* s) {
     UnkVirt_002E1640* o = func_00168CE0(s);
     func_00189070(o, func_0016F6D0(func_00189010(o), s->f18));
     bool big = func_00183250(o).y > 10.0f;
@@ -63,3 +63,4 @@ extern "C" void func_002E1640(S* s) {
     }
     func_001856E0(o, 0x11);
 }
+/* CPlayerSpeedPosturePluginOnWater_vfunc01 was func_002E1640 (address 0x002E1640); evidence: analysis/naming/names.csv */

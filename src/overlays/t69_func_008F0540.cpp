@@ -74,16 +74,16 @@ extern void* D_00872D88;
 extern s8 D_00873F8C;
 extern u8 D_00948130[];
 extern u8 D_00948780[];
-void func_00109CD0(void* p);
-void func_00109D60(void* p, s32 f);
+void CMessageManager_Construct(void* p);
+void CMessageManager_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_00109F00(void* m, s32 a, BB* b);
-void func_00417440(void* p, s32 a, s32 b, f32 c, f32 d);
+void EnemyOpt_Construct(void* p, s32 a, s32 b, f32 c, f32 d);
 void func_0029BB30(void* p);
 void func_001F9760(void* d, const void* s);
 void func_001FA490(void* d, const void* s);
 void func_008F3D50(void* p, const E1& a, const E2& b);
-void func_000D2930(void* p);
+void DisplayerBase_Construct2(void* p);
 void func_00388D30(void* p, s32 a, s32 b);
 void func_001FA0B0(void* m, const C_008621F8& v);
 Q8F0540 func_00516E40(const void* p);
@@ -101,8 +101,8 @@ void func_008F3320(void* p);
 inline void* GetMgr() {
     if (!D_00872D88) {
         if (!D_00873F8C) {
-            func_00109CD0(D_00948130);
-            func_00539F80(D_00948130, (void*)func_00109D60, D_00948780);
+            CMessageManager_Construct(D_00948130);
+            func_00539F80(D_00948130, (void*)CMessageManager_Destruct, D_00948780);
             D_00873F8C = 1;
         }
         D_00872D88 = D_00948130;
@@ -112,7 +112,7 @@ inline void* GetMgr() {
 extern "C" u8* func_008F0540(u8* p, Prm8F0540* a, s32 b) {
     E1 e1;
     E2 e2;
-    func_00417440(p, 1, 0, ((volatile f32*)a)[12], 0.0f);
+    EnemyOpt_Construct(p, 1, 0, ((volatile f32*)a)[12], 0.0f);
     *(void**)(p + 0x1C) = D_00863750;
     *(void**)(p + 0x48) = D_00863780;
     p[0x990] = 0;
@@ -180,7 +180,7 @@ extern "C" u8* func_008F0540(u8* p, Prm8F0540* a, s32 b) {
     func_00388D30(p + 0xBE0, 0, 1);
     *(s32*)(p + 0xBE8) = 0;
     *(s32*)(p + 0xBEC) = 0;
-    func_000D2930(p + 0xBF0);
+    DisplayerBase_Construct2(p + 0xBF0);
     BB* bb = (BB*)(SS*)p;
     func_00109F00(GetMgr(), 1, bb);
     func_001FA0B0(p + 0x4D0, C_008621F8(p + 0x99C));

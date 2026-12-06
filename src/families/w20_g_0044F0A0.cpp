@@ -4,12 +4,12 @@
 /* SLUS_218.46 0x0044F0A0 (88 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0044F0A0
+// SYMBOL: TItemGet_vfunc02
 #include "common.h"
 extern "C" void* func_000D2990(void*, void*, void*, void*, void*);
 extern u8 D_007655F0[];
 extern u8 D_00765600[];
-extern "C" void func_0044F0A0(void* p0) {
+extern "C" void TItemGet_vfunc02(void* p0) {
     void* r1 = func_000D2990((void*)((u8*)p0 + 48), p0, (void*)11, (void*)D_007655F0, (void*)1000);
     void* r2 = func_000D2990((void*)((u8*)p0 + 92), p0, (void*)7, (void*)D_00765600, (void*)1000);
 }

@@ -6,7 +6,7 @@ extern "C" f32 func_00286FC0(void* o);
 extern "C" void func_00286FB0(void* o, f32 v);
 extern "C" void func_00284350(void* p);
 struct S { char pad[0x10]; int mode; };
-extern "C" void func_00288B20(S* s, char* o) {
+extern "C" void CSDLIB_CSceneMotionRepeat_vfunc01(S* s, char* o) {
     switch (s->mode) {
     case 0:
         func_00287FC0(o);
@@ -22,3 +22,4 @@ extern "C" void func_00288B20(S* s, char* o) {
         break;
     }
 }
+/* CSDLIB_CSceneMotionRepeat_vfunc01 was func_00288B20 (address 0x00288B20); evidence: analysis/naming/names.csv */

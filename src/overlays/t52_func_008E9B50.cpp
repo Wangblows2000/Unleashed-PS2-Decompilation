@@ -33,8 +33,8 @@ s32 func_002AF860(void* m, s32 id);
 void func_002AFBD0(void* m, s32 id);
 void func_002C5D30(s32 id, const C_00866548& v, s32 a, s32 b, f32 k);
 void func_008D7790(void* p);
-void func_000D2850(void* p, s32 a);
-void func_00277AB0(void* p, s32 a);
+void DisplayerBase_Destruct(void* p, s32 a);
+void Enemy_Destruct(void* p, s32 a);
 void func_000D6BF0(void* p);
 }
 inline void* GetMgr() {
@@ -93,7 +93,7 @@ extern "C" u8* func_008E9B50(u8* self, s16 flag) {
         ((C_00866548*)(self + 0x6C0))->C_00866548::~C_00866548();
         ((C_00866548*)(self + 0x6B0))->C_00866548::~C_00866548();
         ((C_00866548*)(self + 0x6A0))->C_00866548::~C_00866548();
-        func_000D2850(self + 0x660, -1);
+        DisplayerBase_Destruct(self + 0x660, -1);
         ((C_00866548*)(self + 0x650))->C_00866548::~C_00866548();
         if (self + 0x5A0) {
             ((C_00866548*)(self + 0x610))->C_00866548::~C_00866548();
@@ -102,7 +102,7 @@ extern "C" u8* func_008E9B50(u8* self, s16 flag) {
                 ((C_00866548*)(self + 0x5B0))->C_00866548::~C_00866548();
             }
         }
-        func_00277AB0(self, 0);
+        Enemy_Destruct(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;

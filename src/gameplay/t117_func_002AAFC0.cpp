@@ -90,7 +90,7 @@ struct S {
     s32 m54;
     UnkVirt_002AAFC0 m58;
 };
-extern "C" void func_002AAFC0(S* self) {
+extern "C" void CShakeCameraPlugin_vfunc00(S* self) {
     func_001F94C0(self->m40);
     self->m50 = self->m14;
     self->m54 = self->m1C;
@@ -98,3 +98,4 @@ extern "C" void func_002AAFC0(S* self) {
     SP sp(new C_00852760);
     func_00162200(&self->m58, sp, 0.0f);
 }
+/* CShakeCameraPlugin_vfunc00 was func_002AAFC0 (address 0x002AAFC0); evidence: analysis/naming/names.csv */

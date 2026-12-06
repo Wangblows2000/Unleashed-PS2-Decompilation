@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void sq_setinstanceup(void);
 extern "C" void sq_setreleasehook(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_ConstructFromHandle(void);
 extern "C" void func_00223730(void);
 extern "C" void func_00223880(void);
@@ -44,7 +44,7 @@ extern "C" asm void func_00223680(void) {
     jal sq_setreleasehook
     addiu a1, zero, 0x1
     addiu a0, sp, 0x50
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x30(sp)
     addiu v0, zero, 0x1

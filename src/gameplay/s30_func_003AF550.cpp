@@ -2,7 +2,7 @@
 extern "C" char D_007F07C8[], D_007EFED0[];
 extern "C" int func_00217440(int h, void* a, void* b);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(int s) { func_002194A0(this, (void*)s, D_007F07C8, D_007EFED0, 1); } };
 class C_00850390 : public Bs { public: C_00850390(int s) : Bs(s) {} virtual void v0(); char pad[0x4]; };
 struct P { char pad[0x86C]; int h; };
@@ -10,6 +10,6 @@ struct S { char pad[0x50]; P* p; };
 extern "C" void func_003AF550(S* s) {
     if (!func_00217440(s->p->h, D_007F07C8, D_007EFED0)) {
         C_00850390 a(s->p->h);
-        func_00286430(&a, 0);
+        CSDLIB_RCPtrAbs_Construct2(&a, 0);
     }
 }

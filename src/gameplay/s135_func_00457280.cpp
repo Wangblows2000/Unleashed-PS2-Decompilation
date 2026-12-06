@@ -13,7 +13,7 @@ extern "C" void func_002C2510(void*);
 extern "C" void func_002C2570();
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_002C1FC0(void*, s32, s32);
-extern "C" void func_00216D00(void*, s32);
+extern "C" void CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(void*, s32);
 extern "C" void func_00222E30(void*, s32);
 extern "C" void func_000FD0C0(void*, s32);
 extern "C" void func_000D6BF0(void*);
@@ -29,9 +29,9 @@ extern "C" S135Obj* func_00457280(S135Obj* self, s16 flag) {
             D_00873264 = (S135Single*)D_00874A00;
         }
         func_002C1FC0(D_00873264->f8, 9, 0);
-        if (&self->fF4) func_00216D00(self->fF4, 1);
-        if (&self->fF0) func_00216D00(self->fF0, 1);
-        if (&self->fEC) func_00216D00(self->fEC, 1);
+        if (&self->fF4) CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(self->fF4, 1);
+        if (&self->fF0) CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(self->fF0, 1);
+        if (&self->fEC) CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(self->fEC, 1);
         func_00222E30((char*)self + 0xDC, -1);
         func_000FD0C0((char*)self + 0xB0, -1);
         func_000FD0C0((char*)self + 0x84, -1);

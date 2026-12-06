@@ -1,48 +1,48 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
-extern "C" void func_000D2930(void);
+extern "C" void DisplayerBase_Construct2(void);
 extern "C" void func_000D6BD0(void);
-extern "C" void func_000DA100(void);
+extern "C" void NNTexList_Construct(void);
 extern "C" void func_000DB420(void);
 extern "C" void func_000E5580(void);
 extern "C" void func_000FD090(void);
 extern "C" void func_000FD0C0(void);
 extern "C" void func_000FE160(void);
 extern "C" void func_000FE1A0(void);
-extern "C" void func_00109CD0(void);
+extern "C" void CMessageManager_Construct(void);
 extern "C" void func_00109F00(void);
-extern "C" void func_0016A210(void);
+extern "C" void CPlayer_Construct(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_0024BB60(void);
 extern "C" void func_0024BF30(void);
 extern "C" void func_00252860(void);
-extern "C" void func_00252A10(void);
+extern "C" void CVector_Construct23(void);
 extern "C" void func_00253650(void);
-extern "C" void func_002536C0(void);
+extern "C" void CVector_Construct24(void);
 extern "C" void func_00253910(void);
-extern "C" void func_00253A60(void);
-extern "C" void func_0025DEB0(void);
-extern "C" void func_00265CA0(void);
-extern "C" void func_00267100(void);
+extern "C" void CVector_Construct25(void);
+extern "C" void NNhkMotionObject_Construct(void);
+extern "C" void CVector_Construct27(void);
+extern "C" void CVector_Construct30(void);
 extern "C" void func_0029BB30(void);
-extern "C" void func_002AC6B0(void);
-extern "C" void func_002BE860(void);
+extern "C" void CVector_Construct40(void);
+extern "C" void CVector_Construct42(void);
 extern "C" void func_002F14C0(void);
-extern "C" void func_002F32C0(void);
-extern "C" void func_002F6EB0(void);
+extern "C" void CNutsEvilMotion_Construct(void);
+extern "C" void CVector_Construct50(void);
 extern "C" void func_00303F30(void);
 extern "C" void func_0034EEC0(void);
-extern "C" void func_0035D9F0(void);
+extern "C" void CVector_Construct61(void);
 extern "C" void func_00388D30(void);
-extern "C" void func_003D8850(void);
+extern "C" void CNutsEvil_Construct(void);
 extern "C" void func_003D9970(void);
-extern "C" void func_003D9A50(void);
+extern "C" void CVector_Construct69(void);
 extern "C" void func_003EAC80(void);
 extern "C" void func_003EB510(void);
 extern "C" void func_003EBA60(void);
 extern "C" void func_003EBBA0(void);
 extern "C" void func_003EBC30(void);
-extern "C" void func_003EC2D0(void);
+extern "C" void CVector_Construct70(void);
 extern "C" void func_003ECB50(void);
 extern "C" void func_003ECB70(void);
 extern "C" void func_003ECCA0(void);
@@ -52,11 +52,11 @@ extern "C" void func_003ED2A0(void);
 extern "C" void func_003ED470(void);
 extern "C" void func_003ED590(void);
 extern "C" void func_003ED630(void);
-extern "C" void func_003ED820(void);
+extern "C" void CVector_Construct72(void);
 extern "C" void func_003EDBC0(void);
 extern "C" void func_0042D110(void);
 extern "C" void func_004E2CF0(void);
-extern "C" void func_004E3C10(void);
+extern "C" void ClassLifeGaugeManage_Construct(void);
 extern "C" void __construct_array(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
@@ -73,7 +73,7 @@ extern "C" asm void CEvilSonic_Construct(void) {
     daddu s2, a1, zero
     sq s0, 0x0(sp)
     daddu s1, a2, zero
-    jal func_0016A210
+    jal CPlayer_Construct
     daddu s0, a3, zero
     lui v0, 0x85
     lui v1, 0x85
@@ -112,11 +112,11 @@ extern "C" asm void CEvilSonic_Construct(void) {
     addiu a0, s3, 0x504
     jal func_000FD090
     addiu a0, s3, 0x530
-    jal func_00252A10
+    jal CVector_Construct23
     addiu a0, s3, 0x580
     jal func_0034EEC0
     addiu a0, s3, 0x5B0
-    jal func_00265CA0
+    jal CVector_Construct27
     addiu a0, s3, 0x650
     lui a1, 0x28
     lui a2, 0x28
@@ -134,25 +134,25 @@ extern "C" asm void CEvilSonic_Construct(void) {
     addiu a3, zero, 0x90
     jal __construct_array
     addiu t0, zero, 0x2
-    jal func_0025DEB0
+    jal NNhkMotionObject_Construct
     addiu a0, s3, 0x860
-    jal func_000DA100
+    jal NNTexList_Construct
     addiu a0, s3, 0x920
     jal func_0029BB30
     addiu a0, s3, 0x938
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s3, 0x96C
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s3, 0x998
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s3, 0x9C4
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s3, 0x9F0
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s3, 0xA1C
-    jal func_00267100
+    jal CVector_Construct30
     addiu a0, s3, 0xA50
-    jal func_003D8850
+    jal CNutsEvil_Construct
     addiu a0, s3, 0x1260
     lui v0, 0x85
     addiu a0, s3, 0x1480
@@ -174,13 +174,13 @@ extern "C" asm void CEvilSonic_Construct(void) {
     addiu v0, v0, -0x5D40
     jal func_001F94C0
     sw v0, 0x14CC(s3)
-    jal func_002AC6B0
+    jal CVector_Construct40
     addiu a0, s3, 0x14D0
-    jal func_002AC6B0
+    jal CVector_Construct40
     addiu a0, s3, 0x1680
-    jal func_002AC6B0
+    jal CVector_Construct40
     addiu a0, s3, 0x1830
-    jal func_002BE860
+    jal CVector_Construct42
     addiu a0, s3, 0x19E0
     lui a1, 0x2B
     lui a2, 0x2B
@@ -217,7 +217,7 @@ extern "C" asm void CEvilSonic_Construct(void) {
     addiu v0, v0, -0x5D40
     jal func_001F94C0
     sw v0, 0x1DFC(s3)
-    jal func_00253A60
+    jal CVector_Construct25
     addiu a0, s3, 0x1E00
     lui a1, 0x2F
     lui a2, 0x2F
@@ -227,9 +227,9 @@ extern "C" asm void CEvilSonic_Construct(void) {
     addiu a3, zero, 0x90
     jal __construct_array
     addiu t0, zero, 0xC
-    jal func_002F6EB0
+    jal CVector_Construct50
     addiu a0, s3, 0x2520
-    jal func_002F6EB0
+    jal CVector_Construct50
     addiu a0, s3, 0x25B0
     jal func_00253650
     addiu a0, s3, 0x2640
@@ -241,12 +241,12 @@ extern "C" asm void CEvilSonic_Construct(void) {
     sw v0, 0x26EC(s3)
     jal func_003D9970
     addiu a0, s3, 0x2700
-    jal func_003D9A50
+    jal CVector_Construct69
     addiu a0, s3, 0x2710
     jal func_00303F30
     addiu a0, s3, 0x2740
     addiu a0, s3, 0x27B0
-    jal func_0035D9F0
+    jal CVector_Construct61
     sw zero, 0x279C(s3)
     addiu a0, s3, 0x2810
     daddu a1, zero, zero
@@ -260,7 +260,7 @@ extern "C" asm void CEvilSonic_Construct(void) {
     addiu a0, s3, 0x2830
     jal func_003ED2A0
     addiu a0, s3, 0x2A90
-    jal func_002536C0
+    jal CVector_Construct24
     addiu a0, s3, 0x2AB0
     lui a1, 0x25
     lui a2, 0x24
@@ -288,7 +288,7 @@ L002457C4:
     nop
     jal func_003EBBA0
     addiu a0, s3, 0x2EC0
-    jal func_003EC2D0
+    jal CVector_Construct70
     addiu a0, s3, 0x2ED0
     jal func_003ECB50
     addiu a0, s3, 0x2EF0
@@ -296,7 +296,7 @@ L002457C4:
     addiu a0, s3, 0x2F00
     jal func_004E2CF0
     addiu a0, s3, 0x2F14
-    jal func_004E3C10
+    jal ClassLifeGaugeManage_Construct
     addiu a0, s3, 0x2F40
     jal func_003ECE70
     addiu a0, s3, 0x33B0
@@ -324,7 +324,7 @@ L0024581C:
     sw zero, 0x340C(s3)
     jal func_003ED630
     addiu a0, s3, 0x34B0
-    jal func_003ED820
+    jal CVector_Construct72
     addiu a0, s3, 0x3500
     jal func_003EDBC0
     addiu a0, s3, 0x3520
@@ -436,7 +436,7 @@ L00245984:
     sw zero, 0x560(s3)
     beql v0, zero, L00245A3C
     sw v0, 0x564(s3)
-    jal func_002F32C0
+    jal CNutsEvilMotion_Construct
     daddu a0, v0, zero
     sw v0, 0x564(s3)
 L00245A3C:
@@ -483,7 +483,7 @@ L00245AC8:
     bnez v0, L00245B10
     nop
     lui a0, 0x88
-    jal func_00109CD0
+    jal CMessageManager_Construct
     addiu a0, a0, -0x3840
     lui a0, 0x88
     lui a1, 0x11

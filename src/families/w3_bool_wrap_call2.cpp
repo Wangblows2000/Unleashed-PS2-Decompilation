@@ -66,12 +66,12 @@ extern "C" bool func_00178A60(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_001B6870
+// SYMBOL: CSonicStateJumpBall_vfunc00
 #include "common.h"
-extern "C" s32 func_001B68B0(void* a, void* b);
-extern "C" bool func_001B6870(void* a, void* b) {
+extern "C" s32 CSonicStateJumpBall_vfunc01(void* a, void* b);
+extern "C" bool CSonicStateJumpBall_vfunc00(void* a, void* b) {
     bool r = false;
-    if (func_001B68B0(a, b)) r = true;
+    if (CSonicStateJumpBall_vfunc01(a, b)) r = true;
     return r;
 }
 #endif
@@ -81,12 +81,12 @@ extern "C" bool func_001B6870(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_001B6EC0
+// SYMBOL: CSonicStateJumpSelector_vfunc00
 #include "common.h"
-extern "C" s32 func_001B6F00(void* a, void* b);
-extern "C" bool func_001B6EC0(void* a, void* b) {
+extern "C" s32 CSonicStateJumpSelector_vfunc01(void* a, void* b);
+extern "C" bool CSonicStateJumpSelector_vfunc00(void* a, void* b) {
     bool r = false;
-    if (func_001B6F00(a, b)) r = true;
+    if (CSonicStateJumpSelector_vfunc01(a, b)) r = true;
     return r;
 }
 #endif
@@ -96,12 +96,12 @@ extern "C" bool func_001B6EC0(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_001BB0F0
+// SYMBOL: CSonicStateHomingAttack_vfunc00
 #include "common.h"
-extern "C" s32 func_001BB130(void* a, void* b);
-extern "C" bool func_001BB0F0(void* a, void* b) {
+extern "C" s32 CSonicStateHomingAttack_vfunc01(void* a, void* b);
+extern "C" bool CSonicStateHomingAttack_vfunc00(void* a, void* b) {
     bool r = false;
-    if (func_001BB130(a, b)) r = true;
+    if (CSonicStateHomingAttack_vfunc01(a, b)) r = true;
     return r;
 }
 #endif
@@ -186,12 +186,12 @@ extern "C" bool func_00243910(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_002B0B20
+// SYMBOL: CPlayer2DNormalCameraNew_vfunc00
 #include "common.h"
-extern "C" s32 func_002B0B60(void* a, void* b);
-extern "C" bool func_002B0B20(void* a, void* b) {
+extern "C" s32 CPlayer2DNormalCameraNew_vfunc01(void* a, void* b);
+extern "C" bool CPlayer2DNormalCameraNew_vfunc00(void* a, void* b) {
     bool r = false;
-    if (func_002B0B60(a, b)) r = true;
+    if (CPlayer2DNormalCameraNew_vfunc01(a, b)) r = true;
     return r;
 }
 #endif
@@ -201,12 +201,12 @@ extern "C" bool func_002B0B20(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_002B2B50
+// SYMBOL: CPlayer3DNormalCamera3_vfunc00
 #include "common.h"
-extern "C" s32 func_002B2B90(void* a, void* b);
-extern "C" bool func_002B2B50(void* a, void* b) {
+extern "C" s32 CPlayer3DNormalCamera3_vfunc01(void* a, void* b);
+extern "C" bool CPlayer3DNormalCamera3_vfunc00(void* a, void* b) {
     bool r = false;
-    if (func_002B2B90(a, b)) r = true;
+    if (CPlayer3DNormalCamera3_vfunc01(a, b)) r = true;
     return r;
 }
 #endif
@@ -216,12 +216,12 @@ extern "C" bool func_002B2B50(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_002D6D50
+// SYMBOL: CPlayer3DForwardCamera_vfunc00
 #include "common.h"
-extern "C" s32 func_002D6D90(void* a, void* b);
-extern "C" bool func_002D6D50(void* a, void* b) {
+extern "C" s32 CPlayer3DForwardCamera_vfunc01(void* a, void* b);
+extern "C" bool CPlayer3DForwardCamera_vfunc00(void* a, void* b) {
     bool r = false;
-    if (func_002D6D90(a, b)) r = true;
+    if (CPlayer3DForwardCamera_vfunc01(a, b)) r = true;
     return r;
 }
 #endif
@@ -261,12 +261,12 @@ extern "C" bool func_002F7D70(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_00300430
+// SYMBOL: CSonicPathCamera_vfunc00
 #include "common.h"
-extern "C" s32 func_00300470(void* a, void* b);
-extern "C" bool func_00300430(void* a, void* b) {
+extern "C" s32 CSonicPathCamera_vfunc01(void* a, void* b);
+extern "C" bool CSonicPathCamera_vfunc00(void* a, void* b) {
     bool r = false;
-    if (func_00300470(a, b)) r = true;
+    if (CSonicPathCamera_vfunc01(a, b)) r = true;
     return r;
 }
 #endif
@@ -651,12 +651,12 @@ extern "C" bool func_00465ED0(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_0047D590
+// SYMBOL: CSonicStateHangOnFerrisWheelJump_vfunc00
 #include "common.h"
-extern "C" s32 func_0047D5D0(void* a, void* b);
-extern "C" bool func_0047D590(void* a, void* b) {
+extern "C" s32 CSonicStateHangOnFerrisWheelJump_vfunc01(void* a, void* b);
+extern "C" bool CSonicStateHangOnFerrisWheelJump_vfunc00(void* a, void* b) {
     bool r = false;
-    if (func_0047D5D0(a, b)) r = true;
+    if (CSonicStateHangOnFerrisWheelJump_vfunc01(a, b)) r = true;
     return r;
 }
 #endif
@@ -771,12 +771,12 @@ extern "C" bool func_004D7320(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_004D9E20
+// SYMBOL: CSonicStateHomingAttackDG_vfunc00
 #include "common.h"
-extern "C" s32 func_004D9E60(void* a, void* b);
-extern "C" bool func_004D9E20(void* a, void* b) {
+extern "C" s32 CSonicStateHomingAttackDG_vfunc01(void* a, void* b);
+extern "C" bool CSonicStateHomingAttackDG_vfunc00(void* a, void* b) {
     bool r = false;
-    if (func_004D9E60(a, b)) r = true;
+    if (CSonicStateHomingAttackDG_vfunc01(a, b)) r = true;
     return r;
 }
 #endif
@@ -801,12 +801,12 @@ extern "C" bool func_004F3560(void* a, void* b) {
 // Family template: forwards its two arguments unchanged to one function and converts the result to a bool via
 // a local flag (`r = false; if (f(a, b)) r = true;`), which gives the $s0 save/restore and beql shape.
 // Argument types and real names unknown (the callee at the seed uses $a0 and $a1).
-// SYMBOL: func_00694040
+// SYMBOL: CPlayerSpeedStateReactionAttack_vfunc00
 #include "common.h"
-extern "C" s32 func_00694080(void* a, void* b);
-extern "C" bool func_00694040(void* a, void* b) {
+extern "C" s32 CPlayerSpeedStateReactionAttack_vfunc01(void* a, void* b);
+extern "C" bool CPlayerSpeedStateReactionAttack_vfunc00(void* a, void* b) {
     bool r = false;
-    if (func_00694080(a, b)) r = true;
+    if (CPlayerSpeedStateReactionAttack_vfunc01(a, b)) r = true;
     return r;
 }
 #endif

@@ -6,7 +6,7 @@ extern "C" int func_00324B20(int);
 extern "C" int func_002173B0(void* a, void* b);
 extern "C" int func_00217440(void* a, void* b, void* c);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_000DCC90(void* t, void* s);
 extern "C" void func_00312420(void* t, s8 c);
 extern "C" void func_000D2760(void* t, int f);
@@ -24,7 +24,7 @@ extern "C" void func_003B1A00(char* self) {
             if (func_002173B0(self + 0x7C4, CSTR(t))) {
                 if ((func_00217440(self + 0x7C4, CSTR(t), D_007EFED8) || func_00217440(self + 0x7C4, CSTR(t), D_007EFEE8)) && !*(u8*)(self + 0xB88)) {
                     C_00850390 a(self + 0x7C4, CSTR(t), D_007EFEE8);
-                    func_00286430(&a, 0);
+                    CSDLIB_RCPtrAbs_Construct2(&a, 0);
                 }
             }
             func_000D2760(&t, -1);

@@ -10,28 +10,28 @@
   "words_total": 488,
   "reasons": [],
   "symbols": {
+    "CSonicEffectBoostOnWater_Construct": "0x003CC280",
+    "CSonicEffectBoost_Construct": "0x002D5010",
+    "CSonicEffectBrakeS_Construct": "0x002E8A10",
+    "CSonicEffectDriftSpark_Construct": "0x00424760",
+    "CSonicEffectDrift_Construct": "0x002E8DC0",
+    "CSonicEffectGrindSpark_Construct": "0x003874D0",
+    "CSonicEffectHomingAttack_Construct": "0x00387070",
+    "CSonicEffectInvincible_Construct": "0x00483C90",
+    "CSonicEffectLightSpeedDash_Construct": "0x002EA290",
+    "CSonicEffectRipple_Construct": "0x003CE690",
+    "CSonicEffectRubHandSpark_Construct": "0x00387A10",
+    "CSonicEffectRun_Construct": "0x002E80C0",
+    "CSonicEffectSpin_Construct": "0x00393230",
+    "CSonicEffectStompingFollow_Construct": "0x002D5630",
+    "CSonicEffectTraceLine_Construct": "0x003BB340",
+    "CSonicEffectWalk_Construct": "0x003DD1B0",
+    "CSonicEffectWaterWalk_Construct": "0x004E2420",
     "TMainTask_Construct": "0x000E4C90",
     "TObject_Construct": "0x000E4520",
     "func_000D6BD0": "0x000D6BD0",
     "func_000E5540": "0x000E5540",
-    "func_002D5010": "0x002D5010",
-    "func_002D5630": "0x002D5630",
     "func_002D6770": "0x002D6770",
-    "func_002E80C0": "0x002E80C0",
-    "func_002E8A10": "0x002E8A10",
-    "func_002E8DC0": "0x002E8DC0",
-    "func_002EA290": "0x002EA290",
-    "func_00387070": "0x00387070",
-    "func_003874D0": "0x003874D0",
-    "func_00387A10": "0x00387A10",
-    "func_00393230": "0x00393230",
-    "func_003BB340": "0x003BB340",
-    "func_003CC280": "0x003CC280",
-    "func_003CE690": "0x003CE690",
-    "func_003DD1B0": "0x003DD1B0",
-    "func_00424760": "0x00424760",
-    "func_00483C90": "0x00483C90",
-    "func_004E2420": "0x004E2420",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
@@ -43,7 +43,7 @@
     {
       "offset": "0x2c",
       "type": "R_MIPS_26",
-      "symbol": "func_002D5010"
+      "symbol": "CSonicEffectBoost_Construct"
     },
     {
       "offset": "0x44",
@@ -58,7 +58,7 @@
     {
       "offset": "0x60",
       "type": "R_MIPS_26",
-      "symbol": "func_003CC280"
+      "symbol": "CSonicEffectBoostOnWater_Construct"
     },
     {
       "offset": "0x7c",
@@ -133,7 +133,7 @@
     {
       "offset": "0x218",
       "type": "R_MIPS_26",
-      "symbol": "func_002D5630"
+      "symbol": "CSonicEffectStompingFollow_Construct"
     },
     {
       "offset": "0x234",
@@ -148,7 +148,7 @@
     {
       "offset": "0x250",
       "type": "R_MIPS_26",
-      "symbol": "func_003DD1B0"
+      "symbol": "CSonicEffectWalk_Construct"
     },
     {
       "offset": "0x26c",
@@ -163,7 +163,7 @@
     {
       "offset": "0x288",
       "type": "R_MIPS_26",
-      "symbol": "func_002E80C0"
+      "symbol": "CSonicEffectRun_Construct"
     },
     {
       "offset": "0x2a4",
@@ -178,7 +178,7 @@
     {
       "offset": "0x2c0",
       "type": "R_MIPS_26",
-      "symbol": "func_002E8DC0"
+      "symbol": "CSonicEffectDrift_Construct"
     },
     {
       "offset": "0x2dc",
@@ -193,7 +193,7 @@
     {
       "offset": "0x2f8",
       "type": "R_MIPS_26",
-      "symbol": "func_00424760"
+      "symbol": "CSonicEffectDriftSpark_Construct"
     },
     {
       "offset": "0x314",
@@ -208,7 +208,7 @@
     {
       "offset": "0x330",
       "type": "R_MIPS_26",
-      "symbol": "func_002E8A10"
+      "symbol": "CSonicEffectBrakeS_Construct"
     },
     {
       "offset": "0x34c",
@@ -223,7 +223,7 @@
     {
       "offset": "0x368",
       "type": "R_MIPS_26",
-      "symbol": "func_002EA290"
+      "symbol": "CSonicEffectLightSpeedDash_Construct"
     },
     {
       "offset": "0x384",
@@ -238,7 +238,7 @@
     {
       "offset": "0x3a0",
       "type": "R_MIPS_26",
-      "symbol": "func_00387070"
+      "symbol": "CSonicEffectHomingAttack_Construct"
     },
     {
       "offset": "0x3bc",
@@ -253,7 +253,7 @@
     {
       "offset": "0x3d8",
       "type": "R_MIPS_26",
-      "symbol": "func_003874D0"
+      "symbol": "CSonicEffectGrindSpark_Construct"
     },
     {
       "offset": "0x3f4",
@@ -268,7 +268,7 @@
     {
       "offset": "0x410",
       "type": "R_MIPS_26",
-      "symbol": "func_00387A10"
+      "symbol": "CSonicEffectRubHandSpark_Construct"
     },
     {
       "offset": "0x42c",
@@ -283,7 +283,7 @@
     {
       "offset": "0x448",
       "type": "R_MIPS_26",
-      "symbol": "func_00393230"
+      "symbol": "CSonicEffectSpin_Construct"
     },
     {
       "offset": "0x464",
@@ -298,7 +298,7 @@
     {
       "offset": "0x480",
       "type": "R_MIPS_26",
-      "symbol": "func_003BB340"
+      "symbol": "CSonicEffectTraceLine_Construct"
     },
     {
       "offset": "0x49c",
@@ -313,7 +313,7 @@
     {
       "offset": "0x4b8",
       "type": "R_MIPS_26",
-      "symbol": "func_003CE690"
+      "symbol": "CSonicEffectRipple_Construct"
     },
     {
       "offset": "0x4d4",
@@ -328,7 +328,7 @@
     {
       "offset": "0x4f0",
       "type": "R_MIPS_26",
-      "symbol": "func_00483C90"
+      "symbol": "CSonicEffectInvincible_Construct"
     },
     {
       "offset": "0x50c",
@@ -373,7 +373,7 @@
     {
       "offset": "0x5e8",
       "type": "R_MIPS_26",
-      "symbol": "func_004E2420"
+      "symbol": "CSonicEffectWaterWalk_Construct"
     },
     {
       "offset": "0x604",
@@ -853,11 +853,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9522cfc0fc6aebeaa4ddea329c55f5a7e3ebc969dc137469c0d05777ca878566",
     "source": "src/asm/asm_func_002D5A90.cpp",
-    "source_sha256": "427651dbc6340997410eee43a9b23e7564f4c9061229b332a10383f82008153c",
+    "source_sha256": "981d86c1675da37c532636bd2e3f12e355a06942c4c988c8d429257f54733864",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b374f71713830a0289ddf5787a90e28537a10104b852530e5a5babb9a47bb7e3",
+    "object_sha256": "eafae54f937c6a078ff8355a2b7281f5332b8202bf4641cceea325091f7b7c5c",
     "compiled_function_sha256": "3123bac9383e26ff70dbf55fa760d8d06b4f52c5c973d0d480a09049340a314b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

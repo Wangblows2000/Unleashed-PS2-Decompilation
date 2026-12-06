@@ -3,7 +3,7 @@ extern "C" void* func_000D6BD0(unsigned int n);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 class CC_00216C70 { public: char pad[0x18]; CC_00216C70(); };
 extern "C" void LoadNcpFilesFromArchive(void* a, void* b);
-extern "C" void func_00216D00(void* a, int b);
+extern "C" void CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(void* a, int b);
 extern "C" void* func_00222FE0(void* a, void* b);
 extern "C" void func_00216E00(void* a, void* b);
 extern "C" void func_00216F00(void* a);
@@ -14,7 +14,7 @@ extern "C" char D_007F86F0[];
 struct T { char pad[0x18]; char* o; };
 static inline void* setp(void** slot, void* n) {
     if (*slot != n) {
-        func_00216D00(*slot, 1);
+        CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(*slot, 1);
         *slot = n;
     }
     return *slot;

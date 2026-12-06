@@ -20,14 +20,14 @@ extern "C" void func_001F9760(void);
 extern "C" void func_001F9F50(void);
 extern "C" void func_001FA490(void);
 extern "C" void func_001FA590(void);
-extern "C" void func_0020EFE0(void);
+extern "C" void CCharacterProxy_Construct(void);
 extern "C" void func_002383A0(void);
 extern "C" void func_002384D0(void);
 extern "C" void func_00238B10(void);
 extern "C" void func_00266320(void);
 extern "C" void func_0027E7D0(void);
 extern "C" void func_0027E7F0(void);
-extern "C" void func_002A9660(void);
+extern "C" void CBoostCameraPlugin_Construct(void);
 extern "C" void func_002A9BE0(void);
 extern "C" void func_002B2FB0(void);
 extern "C" void func_002B3CC0(void);
@@ -36,10 +36,10 @@ extern "C" void func_00301590(void);
 extern "C" void func_00301660(void);
 extern "C" void func_00517E30(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_0059DE20(void);
+extern "C" void hkpSphereShape_Construct(void);
 extern "C" void func_0067AFC8(void);
 #pragma schedule off
-extern "C" asm void func_00300C40(void) {
+extern "C" asm void CSonicPathCamera_vfunc04(void) {
     addiu sp, sp, -0x400
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -66,7 +66,7 @@ L00300C90:
     addiu a0, zero, 0xA0
     beql v0, zero, L00300CAC
     daddu a1, v0, zero
-    jal func_002A9660
+    jal CBoostCameraPlugin_Construct
     daddu a0, v0, zero
     daddu a1, v0, zero
 L00300CAC:
@@ -127,7 +127,7 @@ L00300D4C:
     beqz a2, L00300D90
     sh v1, 0x4(v0)
     lwc1 $f12, -0x65FC(gp)
-    jal func_0059DE20
+    jal hkpSphereShape_Construct
     daddu a0, a2, zero
     daddu a2, v0, zero
 L00300D90:
@@ -141,7 +141,7 @@ L00300D9C:
     lui t0, 0x7C
     daddu a0, s2, zero
     addiu t0, t0, 0x2DC0
-    jal func_0020EFE0
+    jal CCharacterProxy_Construct
     daddu t2, a3, zero
     daddu s2, v0, zero
     daddu a1, s2, zero
@@ -662,4 +662,4 @@ L0030152C:
     addiu sp, sp, 0x400
 }
 #pragma schedule on
-
+/* CSonicPathCamera_vfunc04 was func_00300C40 (address 0x00300C40); evidence: analysis/naming/names.csv */

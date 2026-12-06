@@ -70,6 +70,7 @@ struct W21T { u8 pad[0x1C]; virtual ~W21T(); };
 struct W21N { W21T* m; ~W21N() { delete m; } };
 struct W21P { UnkSharedPtr a; UnkSharedPtr b; W21N n; };
 struct W21S { u8 pad[0x3C]; W21P* unk3C; };
-extern "C" void func_0033EEE0(W21S* self) {
+extern "C" void MAdventure_vfunc02(W21S* self) {
     delete self->unk3C;
 }
+/* MAdventure_vfunc02 was func_0033EEE0 (address 0x0033EEE0); evidence: analysis/naming/names.csv */

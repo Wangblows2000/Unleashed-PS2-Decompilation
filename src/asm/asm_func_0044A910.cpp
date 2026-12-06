@@ -12,7 +12,7 @@ extern "C" void func_002C2510(void);
 extern "C" void func_002C5000(void);
 extern "C" void func_00327F90(void);
 extern "C" void func_0044A820(void);
-extern "C" void func_0044B000(void);
+extern "C" void GimSonicBoxPiece_Construct(void);
 extern "C" void func_0044BA30(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_00693480(void);
@@ -83,7 +83,7 @@ L0044A948:
     lui v0, 0x4080
     addiu a2, sp, 0x90
     mtc1 v0, $f12
-    jal func_0044B000
+    jal GimSonicBoxPiece_Construct
     addiu a3, sp, 0xA0
 L0044AA18:
     beqz s3, L0044AA2C
@@ -129,7 +129,7 @@ L0044AA44:
     lui v0, 0x4080
     addiu a2, sp, 0x70
     mtc1 v0, $f12
-    jal func_0044B000
+    jal GimSonicBoxPiece_Construct
     addiu a3, sp, 0x80
 L0044AAC4:
     beqz s3, L0044AAD8

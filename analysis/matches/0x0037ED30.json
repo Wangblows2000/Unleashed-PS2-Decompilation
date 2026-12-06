@@ -11,19 +11,19 @@
   "reasons": [],
   "symbols": {
     "Bitset128_ConstructWithBit": "0x001FE960",
+    "CCharacterProxy_Construct": "0x0020EFE0",
     "func_000D6BD0": "0x000D6BD0",
     "func_001F9760": "0x001F9760",
     "func_001FE690": "0x001FE690",
     "func_001FE730": "0x001FE730",
     "func_001FECE0": "0x001FECE0",
     "func_001FEF90": "0x001FEF90",
-    "func_0020EFE0": "0x0020EFE0",
     "func_002115A0": "0x002115A0",
     "func_00211700": "0x00211700",
     "func_00213000": "0x00213000",
     "func_00213010": "0x00213010",
     "func_00552A30": "0x00552A30",
-    "func_00595780": "0x00595780"
+    "hkpCapsuleShape_Construct": "0x00595780"
   },
   "relocations": [
     {
@@ -34,7 +34,7 @@
     {
       "offset": "0x74",
       "type": "R_MIPS_26",
-      "symbol": "func_00595780"
+      "symbol": "hkpCapsuleShape_Construct"
     },
     {
       "offset": "0x88",
@@ -79,7 +79,7 @@
     {
       "offset": "0x138",
       "type": "R_MIPS_26",
-      "symbol": "func_0020EFE0"
+      "symbol": "CCharacterProxy_Construct"
     },
     {
       "offset": "0x148",
@@ -184,11 +184,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e02defa5e8839a869b7088abf79aa8cfb0a462d6e3809e3afbacc3784fbed6f9",
     "source": "src/asm/asm_func_0037ED30.cpp",
-    "source_sha256": "a02c5d904fc63120f4322b01a48879669dedaaf8bc30bf77818eba64fdd2ff31",
+    "source_sha256": "4ae70d8ef4b31f1c5f52628ff8cd5baf96f851329786200a849513abc49e9cf5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "1d8b12dc18c18e4fb75a5340da04a3cd766c95d86e6483efa5261605dd1d5f11",
+    "object_sha256": "70395adf3259336db5e063ae4c4c5d6507bb977ef058029e679c66e915b97c67",
     "compiled_function_sha256": "3d9386fb42d45233cdc5ad0334043fbde453dc9b0d3b5126f7a2977c46571348"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

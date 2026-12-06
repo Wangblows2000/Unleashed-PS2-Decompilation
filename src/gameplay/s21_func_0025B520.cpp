@@ -1,7 +1,7 @@
 #include "common.h"
 class CC_000D85D0 { public: virtual void v0() {} CC_000D85D0(); };
 extern "C" void func_000E57E0(void* p);
-extern "C" void func_000EBD60(void* p);
+extern "C" void CVector_Construct2(void* p);
 struct T25B520 { s32 v; };
 extern "C" s32 func_000E57D0(T25B520* t, s32 a);
 extern "C" void func_000E57C0(void* p, s32 v);
@@ -21,8 +21,8 @@ C_008516B0::C_008516B0() {
     f4 = 0; f8 = 0; fC = 0; f10 = 0; f14 = 0; f18 = 0;
     func_000E57E0(o24);
     f2C = 0;
-    func_000EBD60(o30);
-    func_000EBD60(o40);
+    CVector_Construct2(o30);
+    CVector_Construct2(o40);
     if (!D_008730D8) D_008730D8 = this;
     f20 = 0;
     f1C = 0;

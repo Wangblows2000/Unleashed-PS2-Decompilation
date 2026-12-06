@@ -19,7 +19,7 @@ extern "C" void func_001F9F90(void);
 extern "C" void func_001FA0A0(void);
 extern "C" void func_001FA0B0(void);
 extern "C" void func_001FA490(void);
-extern "C" void func_0041D5C0(void);
+extern "C" void GimRing_Construct2(void);
 extern "C" void func_004C96F0(void);
 extern "C" void func_004C9760(void);
 extern "C" void func_00516E40(void);
@@ -330,7 +330,7 @@ L004C9628:
     daddu s3, v0, zero
     daddu a0, s3, zero
     addiu a1, sp, 0x110
-    jal func_0041D5C0
+    jal GimRing_Construct2
     daddu a2, zero, zero
     lui a0, 0x86
     lui v1, 0x86

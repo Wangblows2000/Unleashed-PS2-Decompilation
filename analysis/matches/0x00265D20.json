@@ -2,7 +2,7 @@
   "function": "0x00265D20",
   "module": "SLUS_218.46",
   "size": 116,
-  "symbol": "func_00265D20",
+  "symbol": "ChkaLookAtIK_vfunc00",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -85,13 +85,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "10ffd88f0280f572e4e2a0fad40898b843b49596527bd6e2af412942b9fc71d2",
     "source": "src/gameplay/s23_func_00265D20.cpp",
-    "source_sha256": "1f78c269929d131d707f97fe887dcaed58aa2f521743bb96529a14161f6e468b",
+    "source_sha256": "bcdd7195d8836fa8a40aa48f5b466866631950e3c9f432ea268ac197cf5cd72f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "7b542c0590ecb3e1350d679023d90e06eda3eeb8db552329672e1e2f9f75489c",
+    "object_sha256": "7244baa169966764b8dd8541355a83d0f2c8f8ac26682666942cf293c616cf97",
     "compiled_function_sha256": "3d049e9be5caae9bc44376c9efac3795c471bd4fb7fa89c765926ee088d9fb87"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

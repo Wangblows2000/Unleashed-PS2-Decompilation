@@ -353,10 +353,10 @@ extern "C" void func_0025A890(u8* self) {
 #if FAMILY_INSTANCE == 29
 // Family template: forward the address of the member at offset 12 of `this` to another function, compiled as a
 // tail jump (`j func; addiu $a0, $a0, N`), e.g. a wrapper forwarding to a sub-object. 000E1400 the callee.
-// SYMBOL: func_0025AAC0
+// SYMBOL: CAnalysisPadBase_vfunc02
 #include "common.h"
 extern "C" void func_000E1400(void* p);
-extern "C" void func_0025AAC0(u8* self) {
+extern "C" void CAnalysisPadBase_vfunc02(u8* self) {
     func_000E1400(self + 12);
 }
 #endif

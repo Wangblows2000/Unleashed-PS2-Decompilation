@@ -3,8 +3,8 @@
 extern "C" void func_000D6BF0(void);
 extern "C" void func_0020EE00(void);
 extern "C" void func_0029BB80(void);
-extern "C" void func_003F8DA0(void);
-extern "C" void func_004174B0(void);
+extern "C" void CVector_Destruct82(void);
+extern "C" void EnemyOpt_Destruct(void);
 extern "C" void func_004CC700(void);
 extern "C" void func_009846F0(void);
 extern "C" void func_00984D20(void);
@@ -44,7 +44,7 @@ L009848E0:
     lw a0, 0xEDC(v0)
     beqz a0, L009848FC
     addiu s5, v0, 0xEDC
-    jal func_003F8DA0
+    jal CVector_Destruct82
     addiu a1, zero, 0x1
     sw zero, 0x0(s5)
 L009848FC:
@@ -146,7 +146,7 @@ L009849FC:
 L00984A5C:
     daddu a0, s4, zero
 L00984A60:
-    jal func_004174B0
+    jal EnemyOpt_Destruct
     daddu a1, zero, zero
     dsll32 v0, s3, 16
     dsra32 v0, v0, 16

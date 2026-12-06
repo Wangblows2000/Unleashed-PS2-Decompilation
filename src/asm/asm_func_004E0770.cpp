@@ -10,12 +10,12 @@ extern "C" void sq_pushobject(void);
 extern "C" void sq_call(void);
 extern "C" void func_001ED970(void);
 extern "C" void func_001F4550(void);
-extern "C" void func_001F46C0(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Construct(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5C00(void);
-extern "C" void func_0023B970(void);
+extern "C" void MovieManager_Construct(void);
 extern "C" void func_0023BE20(void);
 extern "C" void func_0023BF70(void);
 extern "C" void func_002CB510(void);
@@ -39,7 +39,7 @@ extern "C" void func_0040E580(void);
 extern "C" void func_0040E670(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_004E0770(void) {
+extern "C" asm void CScenarioMovie_vfunc03(void) {
     addiu sp, sp, -0x100
     sd ra, 0x30(sp)
     sq s1, 0x20(sp)
@@ -56,7 +56,7 @@ extern "C" asm void func_004E0770(void) {
     bnez v0, L004E07DC
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24
@@ -128,7 +128,7 @@ L004E0810:
     jal func_0030A580
     addiu a3, a3, 0x3E50
     addiu a0, sp, 0xB8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0xF8
     jal func_002E1CD0
@@ -161,14 +161,14 @@ L004E0810:
     jal func_0030A630
     addiu a0, sp, 0xA8
     addiu a0, sp, 0xA8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu v0, zero, 0x1
     addiu a0, sp, 0x64
     sw v0, 0x64(s0)
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     addiu s1, sp, 0x60
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     addiu a0, sp, 0x70
     lw v0, -0x5000(gp)
     jal func_001F5C00
@@ -185,7 +185,7 @@ L004E0810:
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x98
     addiu a0, sp, 0x98
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ldr a1, 0x74(sp)
     ldl a1, 0x7B(sp)
@@ -209,10 +209,10 @@ L004E0810:
     jal func_00119B60
     addiu a1, zero, 0x2
     addiu a0, sp, 0x70
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x64
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L004E0EAC
     ld ra, 0x30(sp)
@@ -226,9 +226,9 @@ L004E0A28:
     addiu s1, sp, 0x40
     addiu v0, v0, 0x1
     sw v0, 0x98(s0)
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     swc1 $f20, 0x9C(s0)
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     addiu a0, sp, 0x50
     lw v0, -0x5000(gp)
     jal func_001F5C00
@@ -245,7 +245,7 @@ L004E0A28:
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x88
     addiu a0, sp, 0x88
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ldr a1, 0x54(sp)
     ldl a1, 0x5B(sp)
@@ -269,10 +269,10 @@ L004E0A28:
     jal func_00119B60
     addiu a1, zero, 0x2
     addiu a0, sp, 0x50
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x44
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lw v1, 0x64(s0)
 L004E0B08:
@@ -288,7 +288,7 @@ L004E0B08:
     bnez v0, L004E0B64
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24
@@ -316,7 +316,7 @@ L004E0B74:
     bnez v0, L004E0BCC
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24
@@ -534,4 +534,4 @@ L004E0EAC:
     addiu sp, sp, 0x100
 }
 #pragma schedule on
-
+/* CScenarioMovie_vfunc03 was func_004E0770 (address 0x004E0770); evidence: analysis/naming/names.csv */

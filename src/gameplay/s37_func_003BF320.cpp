@@ -18,7 +18,7 @@ struct L {
 };
 extern "C" void func_00265C10(void* l, s32 a, s32 b, int c);
 extern "C" void* func_000D6BD0(u32 n);
-extern "C" void func_0037C230(void* p, void* l);
+extern "C" void EnmBraveHeart_Construct(void* p, void* l);
 extern "C" void func_003BF320(int a, int b) {
     L l;
     func_00265C10(&l, 0x70, 0x20000013, b);
@@ -37,5 +37,5 @@ extern "C" void func_003BF320(int a, int b) {
     l.m70 = 0;
     struct Z { void* q; };
     Z z; z.q = func_000D6BD0(0xe30);
-    if (z.q) func_0037C230(z.q, &l);
+    if (z.q) EnmBraveHeart_Construct(z.q, &l);
 }

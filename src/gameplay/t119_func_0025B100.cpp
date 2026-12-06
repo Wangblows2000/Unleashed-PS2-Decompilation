@@ -15,9 +15,9 @@ char* Heap_Alloc(s32 n, s32 a, s32 b, s32 c);
 void func_0039C910(void* a, s32 i, char* p, s32 q);
 s32 func_00239D70(void* n);
 void func_006819D8(char* d, s32 s);
-void func_000ED340(Vv*, f32, f32, f32);
+void CVector_Construct3(Vv*, f32, f32, f32);
 void func_001EF1E0(void* s, Vv* v);
-void func_000DB3D0(Vv*, int);
+void CVector_Destruct(Vv*, int);
 void* func_000E59B0();
 void* func_000D3110(void*, int);
 extern char D_0075DFC0[];
@@ -43,9 +43,9 @@ extern "C" void func_0025B100(char* self, void* node) {
         func_006819D8(*(char**)(self + 0x294) + (i << 5), func_00239D70(func_000FDA10(s1, i)));
     }
     Vv v;
-    func_000ED340(&v, 0.0f, 0.0f, 0.0f);
+    CVector_Construct3(&v, 0.0f, 0.0f, 0.0f);
     func_001EF1E0(self, &v);
-    func_000DB3D0(&v, -1);
+    CVector_Destruct(&v, -1);
     if (*(void**)(self + 0x28C) == 0) {
         *(void**)(self + 0x28C) = new CC_000D27D0(self, func_000D3110(func_000E59B0(), 2), D_0075DFC0);
     }

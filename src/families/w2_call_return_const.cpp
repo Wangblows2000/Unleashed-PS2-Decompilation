@@ -109,10 +109,10 @@ extern "C" s32 func_00487020() {
 #if FAMILY_INSTANCE == 8
 // Family template: call another function with the arguments unchanged, discard its result and return the
 // constant 1 (`jal f; ...; addiu $v0, $zero, N`). 004FE6E0 the callee.
-// SYMBOL: func_004FF310
+// SYMBOL: PS2Skeleton_vfunc02
 #include "common.h"
 extern "C" void func_004FE6E0();
-extern "C" s32 func_004FF310() {
+extern "C" s32 PS2Skeleton_vfunc02() {
     func_004FE6E0();
     return 1;
 }
@@ -122,10 +122,10 @@ extern "C" s32 func_004FF310() {
 #if FAMILY_INSTANCE == 9
 // Family template: call another function with the arguments unchanged, discard its result and return the
 // constant 1 (`jal f; ...; addiu $v0, $zero, N`). 000E4320 the callee.
-// SYMBOL: func_004FF5D0
+// SYMBOL: PS2Skeleton_vfunc07
 #include "common.h"
 extern "C" void func_000E4320();
-extern "C" s32 func_004FF5D0() {
+extern "C" s32 PS2Skeleton_vfunc07() {
     func_000E4320();
     return 1;
 }
@@ -135,10 +135,10 @@ extern "C" s32 func_004FF5D0() {
 #if FAMILY_INSTANCE == 10
 // Family template: call another function with the arguments unchanged, discard its result and return the
 // constant 1 (`jal f; ...; addiu $v0, $zero, N`). 000E3EF0 the callee.
-// SYMBOL: func_004FF5F0
+// SYMBOL: PS2Skeleton_vfunc09
 #include "common.h"
 extern "C" void func_000E3EF0();
-extern "C" s32 func_004FF5F0() {
+extern "C" s32 PS2Skeleton_vfunc09() {
     func_000E3EF0();
     return 1;
 }

@@ -37,7 +37,7 @@ extern "C" void func_003651B0(void*, int, int);
 extern "C" char D_007A6CD8[];
 extern "C" int D_00872C0C;
 struct S48 { char pad[0x38]; int x38; char pad3C[4]; int x40; char pad44[0xC]; char* x50; };
-extern "C" void func_00480E00(S48* self) {
+extern "C" void MSaveMain_vfunc00(S48* self) {
     func_000E5AD0(self);
     func_000D8FB0(self);
     func_000E1750(func_000E5A40());
@@ -62,3 +62,4 @@ extern "C" void func_00480E00(S48* self) {
     func_00365180(func_00364F90());
     func_003651B0(func_00364F90(), 5, 2);
 }
+/* MSaveMain_vfunc00 was func_00480E00 (address 0x00480E00); evidence: analysis/naming/names.csv */

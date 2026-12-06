@@ -10,10 +10,10 @@
   "words_total": 235,
   "reasons": [],
   "symbols": {
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
     "func_000D0230": "0x000D0230",
     "func_00218A70": "0x00218A70",
     "func_002194A0": "0x002194A0",
-    "func_00286430": "0x00286430",
     "func_002C5C30": "0x002C5C30",
     "func_00364F90": "0x00364F90",
     "func_00367270": "0x00367270",
@@ -81,7 +81,7 @@
     {
       "offset": "0xd0",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0xf0",
@@ -91,7 +91,7 @@
     {
       "offset": "0x108",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x114",
@@ -116,7 +116,7 @@
     {
       "offset": "0x1a8",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x210",
@@ -126,7 +126,7 @@
     {
       "offset": "0x228",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x264",
@@ -331,13 +331,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b3e06438e1ac2d541b2cf0acdef9f531a43ce1e8775a09ac8db507bf73b3d161",
     "source": "src/asm/asm_func_0046BE50.cpp",
-    "source_sha256": "e0f8fb795ca24afa43451944a34ac4cfd5c9eff956424356594de5bb1310af55",
+    "source_sha256": "84075f6c2e639a4279080b26adfd8387e7eed2436d6d7799a4491bef032110a4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "7fdb675202ff64213ef586097c267495dac76bf1a7ee95c7356402f128b87030",
+    "object_sha256": "a782bacd117717d60ee187225029392301e9a938e9ea8881e54f81a4e499a81e",
     "compiled_function_sha256": "feb5d303f6e379f2df90a4cf7521e996e6327d2a34c81dbf65150e42e801af45"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

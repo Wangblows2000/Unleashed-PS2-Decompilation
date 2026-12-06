@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void* func_0013EAD0(u32 n);
-extern "C" void func_00118E30(void* p);
+extern "C" void SQCollectable_Construct(void* p);
 extern "C" void func_00118DF0(void* p);
 extern "C" void func_00118E10(void* p);
 extern "C" void func_001179D0(void* a, void* b, void* c);
@@ -12,7 +12,7 @@ extern "C" u8 D_0084B190[];
 extern "C" N38* func_00156A50(u8* owner, void* arg) {
     N38* o = (N38*)func_0013EAD0(0x24);
     if (o) {
-        func_00118E30(o);
+        SQCollectable_Construct(o);
         *(void**)o = D_0084B190;
         func_00118DF0(&o->sub);
         char tmp[8];

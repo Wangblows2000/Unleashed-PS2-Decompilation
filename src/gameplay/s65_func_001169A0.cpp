@@ -14,7 +14,7 @@ static inline void asg(H& d, const H& s) {
 extern "C" void func_00149E70(void*, void*);
 extern "C" u8 D_0084B1E0[], D_0084B0A0[], D_0084B150[];
 struct O { void* vt; int a4, a8, aC, a10; char* a14; int a18, a1C; H h20; int a28, a2C, a30; };
-extern "C" O* func_001169A0(O* t, char* s0, RC* a2) {
+extern "C" O* SQClosure_Construct(O* t, char* s0, RC* a2) {
     t->vt = D_0084B1E0; t->a4 = 0; t->a8 = 0;
     t->vt = D_0084B0A0;
     t->vt = D_0084B150;
@@ -30,3 +30,4 @@ extern "C" O* func_001169A0(O* t, char* s0, RC* a2) {
     func_00149E70(s0 + 0x3C, t);
     return t;
 }
+/* SQClosure_Construct was func_001169A0 (address 0x001169A0); evidence: analysis/naming/names.csv */

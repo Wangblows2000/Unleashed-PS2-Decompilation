@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_001ED970(void);
 extern "C" void Mainframe_PlayAnimation(void);
-extern "C" void func_004F9150(void);
+extern "C" void CMemoryCard_Construct(void);
 extern "C" void func_004F9340(void);
 extern "C" void func_004FD200(void);
 extern "C" void func_004FD360(void);
@@ -52,7 +52,7 @@ extern "C" asm void func_0050BE30(void) {
     bnez v0, L0050BED0
     nop
     lui a0, 0x87
-    jal func_004F9150
+    jal CMemoryCard_Construct
     addiu a0, a0, 0x59C0
     lui a0, 0x87
     lui a1, 0x50
@@ -122,7 +122,7 @@ L0050BF74:
     bnez v0, L0050BFD4
     nop
     lui a0, 0x87
-    jal func_004F9150
+    jal CMemoryCard_Construct
     addiu a0, a0, 0x59C0
     lui a0, 0x87
     lui a1, 0x50
@@ -328,7 +328,7 @@ L0050C270:
     bnez v0, L0050C2B8
     nop
     lui a0, 0x87
-    jal func_004F9150
+    jal CMemoryCard_Construct
     addiu a0, a0, 0x59C0
     lui a0, 0x87
     lui a1, 0x50
@@ -402,7 +402,7 @@ L0050C374:
     bnez v0, L0050C3C4
     nop
     lui a0, 0x87
-    jal func_004F9150
+    jal CMemoryCard_Construct
     addiu a0, a0, 0x59C0
     lui a0, 0x87
     lui a1, 0x50

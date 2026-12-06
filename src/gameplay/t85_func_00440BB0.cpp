@@ -22,7 +22,7 @@ struct T85L_00440BB0 {
     char pad18[0xC];
     T85N_00440BB0* head;
 };
-extern "C" char* func_00440BB0(char* self, s16 f) {
+extern "C" char* CObjNnOptMotBank_Destruct(char* self, s16 f) {
     if (self) {
         *(u8**)(self + 0x1C) = D_00859420;
         D_008736C4 = 0;
@@ -62,3 +62,4 @@ extern "C" char* func_00440BB0(char* self, s16 f) {
     }
     return self;
 }
+/* CObjNnOptMotBank_Destruct was func_00440BB0 (address 0x00440BB0); evidence: analysis/naming/names.csv */

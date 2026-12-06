@@ -11,7 +11,7 @@ extern "C" void func_000D0780();
 extern "C" int func_000D06B0(int a);
 extern "C" void func_000D0520();
 extern "C" void func_000D9250(void* p, int a);
-extern "C" int func_0025B940(UnkVirt_0025B940* self) {
+extern "C" int ModeSonicMotionViewer_vfunc01(UnkVirt_0025B940* self) {
     int r = 0;
     self->v6();
     for (u32 n = D_008709A4; (bool)n && r == 0; n--) {
@@ -33,3 +33,4 @@ extern "C" int func_0025B940(UnkVirt_0025B940* self) {
     }
     return r;
 }
+/* ModeSonicMotionViewer_vfunc01 was func_0025B940 (address 0x0025B940); evidence: analysis/naming/names.csv */

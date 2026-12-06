@@ -16,9 +16,9 @@ extern "C" u8 D_0084F1E0[];
 extern "C" char D_0082B1E0[];
 extern "C" void func_00650090(CO_0064FB80_0064FC40*, void*, void*);
 extern "C" s32 func_00657D30(CO_0064FB80_0064FC40*, void*);
-extern "C" void func_00554BF0(Y25F750*, char*, s32);
+extern "C" void hkErrStream_Construct2(Y25F750*, char*, s32);
 extern "C" void func_00555C20(Y25F750*, const char*);
-extern "C" void func_00555B10(Y25F750*, s32);
+extern "C" void hkBaseObject_Construct36(Y25F750*, s32);
 extern "C" R25F750* func_0064FFA0(CO_0064FB80_0064FC40*);
 extern "C" void* func_00553B80(void*);
 extern "C" s32 func_00654FF0(void*, void*, s32);
@@ -28,11 +28,11 @@ extern "C" s32 func_0025F750(void*, void* a, void* b, void*, void* c) {
     char buf[0x200];
     func_00650090(&x, a, b);
     if (func_00657D30(&x, D_00872F60)) {
-        func_00554BF0(&y, buf, 0x200);
+        hkErrStream_Construct2(&y, buf, 0x200);
         func_00555C20(&y, D_007CA260);
         D_00872F5C->v3(1, 0, buf, D_007CA290, 0x2D2);
         *(void**)&y = D_0084F1E0;
-        func_00555B10(&y, 0);
+        hkBaseObject_Construct36(&y, 0);
     }
     R25F750* p = func_0064FFA0(&x);
     if (p->h4) p->h6++;

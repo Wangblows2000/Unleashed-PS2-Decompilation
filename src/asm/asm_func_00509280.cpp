@@ -3,8 +3,8 @@
 extern "C" void func_00509700(void);
 extern "C" void func_00509740(void);
 extern "C" void func_00509850(void);
-extern "C" void func_005098B0(void);
-extern "C" void func_00509950(void);
+extern "C" void CSwapTexList_Construct(void);
+extern "C" void CSwapTexList_Destruct(void);
 extern "C" void func_005099B0(void);
 extern "C" void func_00509A40(void);
 extern "C" void func_00509C50(void);
@@ -57,7 +57,7 @@ L00509314:
     jal func_00509850
     daddu a0, s3, zero
     daddu a1, v0, zero
-    jal func_005098B0
+    jal CSwapTexList_Construct
     addiu a0, sp, 0x60
     addiu v0, s3, 0x18
     addiu a0, sp, 0x94
@@ -67,7 +67,7 @@ L00509314:
     jal func_0050A170
     addiu a3, sp, 0x60
     addiu a0, sp, 0x60
-    jal func_00509950
+    jal CSwapTexList_Destruct
     addiu a1, zero, -0x1
     addiu v0, zero, 0x1
     beq s1, v0, L0050937C

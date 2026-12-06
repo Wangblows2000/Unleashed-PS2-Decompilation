@@ -9,7 +9,7 @@ struct T { char pad[0x80]; S* p80; };
 extern "C" s32 func_00135630(T*, s32, s32, s32, H*, s32, u8);
 extern "C" RC* func_0013EAD0(s32);
 extern "C" void* func_0010B540(s32, RC*);
-extern "C" void func_001169A0(void*, S*, RC*);
+extern "C" void SQClosure_Construct(void*, S*, RC*);
 extern "C" void SQVM_Push(T*, H*);
 extern "C" s32 func_00116810(T* t, s32 a, s32 b, s32 c, s32 d) {
     H r;
@@ -22,7 +22,7 @@ extern "C" s32 func_00116810(T* t, s32 a, s32 b, s32 c, s32 d) {
         s = t->p80;
         RC* o = func_0013EAD0(0x34);
         void* m = func_0010B540(0x34, o);
-        if (m) func_001169A0(m, s, rp);
+        if (m) SQClosure_Construct(m, s, rp);
         H h;
         h.p = o;
         h.flags = 0x8000100;

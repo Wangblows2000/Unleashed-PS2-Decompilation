@@ -1,12 +1,12 @@
 #include "common.h"
 inline void* operator new(unsigned int, void* p) { return p; }
-extern "C" void func_00286410(void*);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void*);
 extern "C" void func_002865A0(void*, s32);
 extern "C" void func_00286560(void*, s32);
 extern "C" u8 D_0084A130[];
 struct Sub { void* vt; char pad[4]; };
 static inline void initSub(Sub& r) {
-    func_00286410(&r);
+    CSDLIB_RCPtrAbs_Construct(&r);
     r.vt = D_0084A130;
     func_002865A0(&r, 0);
     func_00286560(&r, 0);
@@ -55,7 +55,7 @@ struct S {
 };
 extern "C" void CsdmRCPtr_Assign(void*, const void*);
 extern "C" void func_00286FD0(S*);
-extern "C" void func_00286A50(S* d, const S* s) {
+extern "C" void CSDLIB_CScene_vfunc01(S* d, const S* s) {
     CsdmRCPtr_Assign(d->f4, s->f4);
     d->wC = s->wC;
     if (d->p84) {
@@ -81,3 +81,4 @@ extern "C" void func_00286A50(S* d, const S* s) {
     d->wC8 = s->wC8;
     d->wCC = s->wCC;
 }
+/* CSDLIB_CScene_vfunc01 was func_00286A50 (address 0x00286A50); evidence: analysis/naming/names.csv */

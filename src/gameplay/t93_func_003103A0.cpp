@@ -1,8 +1,8 @@
 #include "common.h"
 struct O { char p; };
 struct L;
-extern "C" void func_003171F0(void*, int);
-struct R { char b[8]; R(const R& o); ~R() { func_003171F0(this, -1); } };
+extern "C" void CVectorSq_Destruct(void*, int);
+struct R { char b[8]; R(const R& o); ~R() { CVectorSq_Destruct(this, -1); } };
 typedef R (O::*PM)(void*);
 extern "C" void func_0021FF90();
 extern "C" char D_007C5B68[];

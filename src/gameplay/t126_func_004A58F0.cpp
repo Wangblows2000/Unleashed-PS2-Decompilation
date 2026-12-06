@@ -16,8 +16,8 @@ extern "C" void func_002AF400();
 extern "C" void func_00539F80(Mgr* m, void (*d)(), W* b);
 extern "C" void func_002AFBD0(Mgr* m, u32 id);
 extern "C" void func_000FAF80(char* p);
-extern "C" void func_000F4F80(char* p, int f);
-extern "C" void func_004174B0(char* p, int f);
+extern "C" void CStateMachineBase_Destruct(char* p, int f);
+extern "C" void EnemyOpt_Destruct(char* p, int f);
 extern "C" void func_000D6BF0(void* p);
 static inline Mgr* inst() {
     if (!D_00873234) {
@@ -35,7 +35,7 @@ static inline void rel(UnkVirt_004A58F0* p) {
         if (p->n4 != 0 && --p->n6 == 0 && p) p->v0(1);
     }
 }
-extern "C" char* func_004A58F0(char* self, s16 flag) {
+extern "C" char* EnmDarkGaiaFlyingHand_Destruct(char* self, s16 flag) {
     if (self) {
         *(void**)(self + 0x1C) = D_0085B860;
         *(void**)(self + 0x48) = D_0085B890;
@@ -58,10 +58,11 @@ extern "C" char* func_004A58F0(char* self, s16 flag) {
         if (self + 0xAA0) *(void**)(self + 0xAAC) = D_0084A2C0;
         if (self + 0xA24) {
             *(void**)(self + 0xA24) = D_0085B910;
-            func_000F4F80(self + 0xA24, 0);
+            CStateMachineBase_Destruct(self + 0xA24, 0);
         }
-        func_004174B0(self, 0);
+        EnemyOpt_Destruct(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;
 }
+/* EnmDarkGaiaFlyingHand_Destruct was func_004A58F0 (address 0x004A58F0); evidence: analysis/naming/names.csv */

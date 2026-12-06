@@ -1,13 +1,13 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_001F94F0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002864C0(void);
 extern "C" void func_00286520(void);
 extern "C" void func_00287DA0(void);
 extern "C" void func_002B88E0(void);
-extern "C" void func_003171F0(void);
-extern "C" void func_00317340(void);
+extern "C" void CVectorSq_Destruct(void);
+extern "C" void CVectorSq_Construct3(void);
 extern "C" void func_00317400(void);
 extern "C" void func_00317410(void);
 extern "C" void func_00317830(void);
@@ -53,7 +53,7 @@ L00421168:
     lui v0, 0x85
     daddu a1, zero, zero
     addiu v0, v0, 0x390
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xA8(sp)
     beql s0, zero, L004215E8
     ld ra, 0x70(sp)
@@ -86,7 +86,7 @@ L004211F8:
     addu v0, v0, s1
     lwc1 $f12, 0x0(v0)
     lwc1 $f13, 0x4(v0)
-    jal func_00317340
+    jal CVectorSq_Construct3
     addiu a0, sp, 0xC0
     jal func_00317830
     addiu a0, sp, 0xC0
@@ -121,7 +121,7 @@ L00421280:
     beql v1, zero, L0042129C
     addiu a0, sp, 0xC0
     addiu a0, sp, 0xC0
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     b L004213CC
     addiu s2, s2, 0x1
@@ -206,7 +206,7 @@ L00421344:
 L004213BC:
     addiu a0, sp, 0xC0
 L004213C0:
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     addiu s2, s2, 0x1
 L004213CC:
@@ -221,16 +221,16 @@ L004213CC:
     addu v0, v0, v1
     lwc1 $f12, 0x0(v0)
     lwc1 $f13, 0x4(v0)
-    jal func_00317340
+    jal CVectorSq_Construct3
     addiu a0, sp, 0xA0
     lw a0, 0x0(s4)
     jal func_00422310
     addiu a1, sp, 0xA0
     addiu a0, sp, 0xA0
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0xC8
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     lbu v0, 0x3C(s4)
 L00421428:
@@ -243,7 +243,7 @@ L00421428:
     jal func_00422210
     addiu a1, sp, 0xB8
     addiu a0, sp, 0xB8
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     b L00421530
     nop
@@ -304,7 +304,7 @@ L00421504:
 L00421524:
     addiu a0, sp, 0xB0
 L00421528:
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
 L00421530:
     addiu a0, s4, 0x30
@@ -349,7 +349,7 @@ L00421598:
     addiu a0, sp, 0x98
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x98(sp)
     b L004215E4
     nop

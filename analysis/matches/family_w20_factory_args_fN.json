@@ -2,7 +2,7 @@
  "template": "src/templates/w20_factory_args_fN.cpp",
  "template_sha256": "1dc461e462e596049f45f4c0c073a15f3cb22ebe3e4b649da1403589ad78ec49",
  "generated_source": "src/families/w20_factory_args_fN.cpp",
- "generated_source_sha256": "e95ad114ee4f683ed7225ef8869902eb1dd6d4a98db52db918d8b1267cd82415",
+ "generated_source_sha256": "a31c47110a17a12e2b952f39d08722c7a6593eb21cf913752e9699cc4fc0d32f",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,9 +22,9 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "GimSonicST2Floor_Construct": "0x003CF550",
     "__nw__FUi": "0x000D6BD0",
-    "func_00265B20": "0x00265B20",
-    "func_003CF550": "0x003CF550"
+    "func_00265B20": "0x00265B20"
    },
    "original_bytes_sha256": "c0610a9e0c58ba8b1113b233fb46012ca008f7956a859f3bb2d7fe2b6ad8dcfc",
    "compiled_function_sha256": "9d40ac74bc74e8d5679dabfccbfafcd5aa9e8b043500e9878b38ed57cee5a88c",
@@ -32,5 +32,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

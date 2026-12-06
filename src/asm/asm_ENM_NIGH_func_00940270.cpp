@@ -25,7 +25,7 @@ extern "C" void func_00508CC0(void);
 extern "C" void Matrix4_Multiply(void);
 extern "C" void func_005188F0(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_00595780(void);
+extern "C" void hkpCapsuleShape_Construct(void);
 extern "C" void func_008D6760(void);
 extern "C" void func_008D7720(void);
 extern "C" void func_0093F050(void);
@@ -121,7 +121,7 @@ L00940340:
     sh v1, 0x4(v0)
     mov.s $f12, $f21
     addiu a1, sp, 0xC0
-    jal func_00595780
+    jal hkpCapsuleShape_Construct
     addiu a2, sp, 0xB0
     daddu a0, v0, zero
 L009403CC:

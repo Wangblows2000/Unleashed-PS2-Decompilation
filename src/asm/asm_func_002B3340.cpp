@@ -14,11 +14,11 @@ extern "C" void func_001ED790(void);
 extern "C" void func_001F93A0(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9760(void);
-extern "C" void func_0020EFE0(void);
+extern "C" void CCharacterProxy_Construct(void);
 extern "C" void func_00266320(void);
 extern "C" void func_0027E7D0(void);
 extern "C" void func_0027E7F0(void);
-extern "C" void func_002A9660(void);
+extern "C" void CBoostCameraPlugin_Construct(void);
 extern "C" void func_002A9BE0(void);
 extern "C" void func_002B2A60(void);
 extern "C" void func_002B2F00(void);
@@ -28,13 +28,13 @@ extern "C" void func_002B3BD0(void);
 extern "C" void func_002B3C00(void);
 extern "C" void func_002B3CC0(void);
 extern "C" void func_002B3CF0(void);
-extern "C" void func_003CC6A0(void);
+extern "C" void CSonicFovAnimPlugin_Construct(void);
 extern "C" void func_00517E30(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_0059DE20(void);
+extern "C" void hkpSphereShape_Construct(void);
 extern "C" void func_0067AFC8(void);
 #pragma schedule off
-extern "C" asm void func_002B3340(void) {
+extern "C" asm void CPlayer3DNormalCamera3_vfunc04(void) {
     addiu sp, sp, -0x340
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -57,7 +57,7 @@ L002B3384:
     addiu a0, zero, 0xA0
     beql v0, zero, L002B33A0
     daddu a1, v0, zero
-    jal func_002A9660
+    jal CBoostCameraPlugin_Construct
     daddu a0, v0, zero
     daddu a1, v0, zero
 L002B33A0:
@@ -108,7 +108,7 @@ L002B3440:
     nop
     beql v0, zero, L002B345C
     daddu a1, v0, zero
-    jal func_003CC6A0
+    jal CSonicFovAnimPlugin_Construct
     daddu a0, v0, zero
     daddu a1, v0, zero
 L002B345C:
@@ -169,7 +169,7 @@ L002B34FC:
     beqz a2, L002B3540
     sh v1, 0x4(v0)
     lwc1 $f12, -0x6A80(gp)
-    jal func_0059DE20
+    jal hkpSphereShape_Construct
     daddu a0, a2, zero
     daddu a2, v0, zero
 L002B3540:
@@ -183,7 +183,7 @@ L002B354C:
     lui t0, 0x7C
     daddu a0, s0, zero
     addiu t0, t0, 0x2DC0
-    jal func_0020EFE0
+    jal CCharacterProxy_Construct
     daddu t2, a3, zero
     daddu s0, v0, zero
     daddu a1, s0, zero
@@ -548,4 +548,4 @@ L002B3A54:
     addiu sp, sp, 0x340
 }
 #pragma schedule on
-
+/* CPlayer3DNormalCamera3_vfunc04 was func_002B3340 (address 0x002B3340); evidence: analysis/naming/names.csv */

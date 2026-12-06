@@ -27,10 +27,10 @@ extern f32 D_008709A8;
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_000E1670(void* p);
 void func_000E16E0(void* p, s32 f);
-void func_0023B970(void* p);
-void func_0023B990(void* p, s32 f);
+void MovieManager_Construct(void* p);
+void MovieManager_Destruct(void* p, s32 f);
 void TMainTask_Construct(void* p);
-void func_000E4CE0(void* p, s32 f);
+void TMainTask_Destruct(void* p, s32 f);
 void func_000D0230(void* p);
 void func_000D02D0(void* p, s32 f);
 void func_000E1A70(void* p, f32 t);
@@ -52,8 +52,8 @@ static inline void* Get1() {
 static inline void* Get4() {
     if (!D_008730B0) {
         if (!D_008730B4) {
-            func_0023B970(D_00880E70);
-            func_00539F80(D_00880E70, (void*)func_0023B990, D_00881030);
+            MovieManager_Construct(D_00880E70);
+            func_00539F80(D_00880E70, (void*)MovieManager_Destruct, D_00881030);
             D_008730B4 = 1;
         }
         D_008730B0 = D_00880E70;
@@ -64,7 +64,7 @@ static inline UnkVirt_0025CE60* Get3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00881020);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00881020);
             D_00872C48 = 1;
         }
         D_00872CD8 = (UnkVirt_0025CE60*)D_00877120;

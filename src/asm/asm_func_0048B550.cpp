@@ -1,28 +1,28 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
-extern "C" void func_000D2930(void);
-extern "C" void func_000DA100(void);
+extern "C" void DisplayerBase_Construct2(void);
+extern "C" void NNTexList_Construct(void);
 extern "C" void func_000DA520(void);
 extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000FDA10(void);
-extern "C" void func_00109CD0(void);
+extern "C" void CMessageManager_Construct(void);
 extern "C" void func_00109F00(void);
 extern "C" void func_001F7D60(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9D70(void);
 extern "C" void func_001F9EC0(void);
 extern "C" void func_001FA490(void);
-extern "C" void func_0023ABD0(void);
+extern "C" void CGameObject3D_Construct(void);
 extern "C" void func_0023AD20(void);
-extern "C" void func_0039BCD0(void);
+extern "C" void NNOptMotionObject_Construct(void);
 extern "C" void func_0039C850(void);
 extern "C" void func_0039C910(void);
 extern "C" void func_0048C6C0(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_0067ECC8(void);
 #pragma schedule off
-extern "C" asm void func_0048B550(void) {
+extern "C" asm void CSonicBossBattery_Construct(void) {
     addiu sp, sp, -0x290
     sd ra, 0x40(sp)
     sq s2, 0x30(sp)
@@ -61,7 +61,7 @@ L0048B5D0:
     jal func_000E5540
     addiu a1, zero, 0x7
     daddu a1, v0, zero
-    jal func_0023ABD0
+    jal CGameObject3D_Construct
     daddu a0, s0, zero
     lui v1, 0x86
     lui v0, 0x86
@@ -73,12 +73,12 @@ L0048B5D0:
     sw s2, 0x50(s0)
     swc1 $f21, 0x54(s0)
     swc1 $f20, 0x58(s0)
-    jal func_0039BCD0
+    jal NNOptMotionObject_Construct
     sw zero, 0x5C(s0)
-    jal func_000DA100
+    jal NNTexList_Construct
     addiu a0, s0, 0x1B0
     addiu a0, s0, 0x1CC
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     sw zero, 0x1C8(s0)
     lui a1, 0x7C
     addiu a0, s0, 0x200
@@ -583,7 +583,7 @@ L0048BDD8:
     bnez v0, L0048BE1C
     nop
     lui a0, 0x88
-    jal func_00109CD0
+    jal CMessageManager_Construct
     addiu a0, a0, -0x3840
     lui a0, 0x88
     lui a1, 0x11
@@ -616,4 +616,4 @@ L0048BE2C:
     addiu sp, sp, 0x290
 }
 #pragma schedule on
-
+/* CSonicBossBattery_Construct was func_0048B550 (address 0x0048B550); evidence: analysis/naming/names.csv */

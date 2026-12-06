@@ -9,10 +9,11 @@ extern "C" void func_000F2490(void*);
 extern f32 D_008709A8;
 struct Q8 { int a, b; };
 extern Q8 D_00872C0C;
-extern "C" void func_000F2370(void* self) {
+extern "C" void MDebugSelect_vfunc03(void* self) {
     func_000E1A70(func_000E5A40(self), D_008709A8);
     func_000E5920()->v3(D_008709A8);
     int* p = func_000E65B0(&D_00872C0C);
     p[9] = p[9] + 1;
     func_000F2490(self);
 }
+/* MDebugSelect_vfunc03 was func_000F2370 (address 0x000F2370); evidence: analysis/naming/names.csv */

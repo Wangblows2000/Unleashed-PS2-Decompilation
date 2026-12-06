@@ -10,13 +10,13 @@
   "words_total": 62,
   "reasons": [],
   "symbols": {
+    "CMessageManager_Construct": "0x00109CD0",
+    "CMessageManager_Destruct": "0x00109D60",
     "D_00872D50": "0x00872D50",
     "D_00872D88": "0x00872D88",
     "D_0087C7C0": "0x0087C7C0",
     "D_0087F790": "0x0087F790",
     "__vt__10C_0084A2C0": "0x0084A2C0",
-    "func_00109CD0": "0x00109CD0",
-    "func_00109D60": "0x00109D60",
     "func_00109F00": "0x00109F00",
     "func_001F9E80": "0x001F9E80",
     "func_001FA0A0": "0x001FA0A0",
@@ -104,7 +104,7 @@
     {
       "offset": "0x9c",
       "type": "R_MIPS_26",
-      "symbol": "func_00109CD0"
+      "symbol": "CMessageManager_Construct"
     },
     {
       "offset": "0xa4",
@@ -119,12 +119,12 @@
     {
       "offset": "0xa8",
       "type": "R_MIPS_HI16",
-      "symbol": "func_00109D60"
+      "symbol": "CMessageManager_Destruct"
     },
     {
       "offset": "0xb4",
       "type": "R_MIPS_LO16",
-      "symbol": "func_00109D60"
+      "symbol": "CMessageManager_Destruct"
     },
     {
       "offset": "0xac",
@@ -324,13 +324,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "dc3cdcd65438db29484d0b2418124ddd9ceb80a86e346bc1254839102afc7936",
     "source": "src/gameplay/s31_func_00108C50.cpp",
-    "source_sha256": "fd9aa2e8d02ad4dd2356478c994897cd58bdb46d8191a39445b45518299f645a",
+    "source_sha256": "b6ddaa18c454b7624f83866b2df30e94b7a3aa5c205b3632c6b6af90dc3a49f7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "4b4e51614894708675817db35e6ee229ac67f58e697897d51d0a03bae93dae40",
+    "object_sha256": "bd7beff9a37e1d58d930ec8e3d376d763d7002918cb259092682c6545a08dd33",
     "compiled_function_sha256": "ee8d2a78bcc3ae8dced48f116c3759291ed6b48bdbacab957a6287f24032abfc"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

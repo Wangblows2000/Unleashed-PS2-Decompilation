@@ -34,7 +34,7 @@ void func_000D2F90(void* p, s32 n);
 void DisplayerListArray_Create(void* p);
 s32 func_000FC820();
 void TMainTask_Construct(void* p);
-void func_000E4CE0(void* p, s32 n);
+void TMainTask_Destruct(void* p, s32 n);
 void func_000E5300(void* p);
 void func_000E52F0(void* p, s32 n);
 void func_000E52E0(void* p);
@@ -66,7 +66,7 @@ static inline void* inst3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00886840);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00886840);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;

@@ -3,20 +3,20 @@
 extern "C" void func_000D15C0(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000E9D30(void);
-extern "C" void func_0016D880(void);
+extern "C" void CPlayerContext_Construct(void);
 extern "C" void func_001785C0(void);
 extern "C" void func_00193F60(void);
 extern "C" void func_00194460(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_001FA490(void);
-extern "C" void func_00214680(void);
+extern "C" void CMatrixNodeNormal_Construct(void);
 extern "C" void func_002D59D0(void);
 extern "C" void func_002F17C0(void);
 extern "C" void func_00303F30(void);
 extern "C" void __construct_array(void);
 #pragma schedule off
-extern "C" asm void func_0017DB20(void) {
+extern "C" asm void CPlayerSpeedContext_Construct(void) {
     addiu sp, sp, -0x70
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -25,7 +25,7 @@ extern "C" asm void func_0017DB20(void) {
     daddu s2, a2, zero
     sq s0, 0x0(sp)
     daddu s1, a0, zero
-    jal func_0016D880
+    jal CPlayerContext_Construct
     daddu s0, a3, zero
     daddu a1, s2, zero
     jal func_001785C0
@@ -278,7 +278,7 @@ extern "C" asm void func_0017DB20(void) {
     daddu s3, v0, zero
     beql s3, zero, L0017DF44
     sw s3, 0x4FC(s1)
-    jal func_00214680
+    jal CMatrixNodeNormal_Construct
     daddu a0, s3, zero
     daddu s3, v0, zero
     sw s3, 0x4FC(s1)
@@ -329,7 +329,7 @@ L0017DFD0:
     daddu s3, v0, zero
     beql s3, zero, L0017E000
     sw s3, 0x504(s1)
-    jal func_00214680
+    jal CMatrixNodeNormal_Construct
     daddu a0, s3, zero
     daddu s3, v0, zero
     sw s3, 0x504(s1)
@@ -512,4 +512,4 @@ L0017E08C:
     addiu sp, sp, 0x70
 }
 #pragma schedule on
-
+/* CPlayerSpeedContext_Construct was func_0017DB20 (address 0x0017DB20); evidence: analysis/naming/names.csv */

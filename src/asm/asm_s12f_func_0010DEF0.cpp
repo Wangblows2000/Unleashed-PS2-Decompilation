@@ -7,7 +7,7 @@ extern "C" void func_000D6C10(void);
 extern "C" void func_00119B70(void);
 extern "C" void sq_pushobject(void);
 extern "C" void func_001F4430(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5230(void);
@@ -15,7 +15,7 @@ extern "C" void func_001F5340(void);
 extern "C" void func_002A36E0(void);
 extern "C" void func_002A4650(void);
 #pragma schedule off
-extern "C" asm void func_0010DEF0(void) {
+extern "C" asm void CGameSetting_CNutsMission_vfunc00(void) {
     addiu sp, sp, -0xC0
     sd ra, 0x50(sp)
     sq s4, 0x40(sp)
@@ -52,7 +52,7 @@ L0010DF40:
     addiu a0, sp, 0x98
     sw v0, 0x10(s4)
     addiu a0, sp, 0x98
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     jal HeapStack_Push
     addiu a0, zero, 0x1
@@ -75,7 +75,7 @@ L0010DFB0:
     jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     addiu a0, sp, 0x88
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     sll v1, s2, 4
     lw v0, 0xC(s4)
@@ -177,7 +177,7 @@ L0010E0C4:
     jal func_00119B70
     dsra32 s1, s1, 24
     addiu a0, sp, 0x78
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     dsll32 v0, s1, 24
     dsra32 v0, v0, 24
@@ -210,7 +210,7 @@ L0010E180:
     jal func_00119B70
     dsra32 s1, s1, 24
     addiu a0, sp, 0x68
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     dsll32 v0, s1, 24
     dsra32 v0, v0, 24
@@ -268,7 +268,7 @@ L0010E29C:
     sh v0, 0x36(s0)
     addiu a0, sp, 0xA8
 L0010E2B8:
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu s2, s2, 0x1
 L0010E2C4:
@@ -289,4 +289,4 @@ L0010E2D4:
     addiu sp, sp, 0xC0
 }
 #pragma schedule on
-
+/* CGameSetting_CNutsMission_vfunc00 was func_0010DEF0 (address 0x0010DEF0); evidence: analysis/naming/names.csv */

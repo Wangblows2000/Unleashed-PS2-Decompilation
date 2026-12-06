@@ -21,7 +21,7 @@ struct T116 { void* f[0x4C/4]; };
 void func_006819D8(void*, const char*);
 int func_000E3D60(void*);
 extern const char D_00815BC8[];
-bool func_004FF4D0() {
+bool PS2Skeleton_vfunc08() {
     struct L { T116 t; char x[0x20]; } l;
     l.t.f[0] = (void*)func_00501FC0;
     l.t.f[2] = (void*)func_00501F30;
@@ -44,3 +44,4 @@ bool func_004FF4D0() {
     return (u8)func_000E3D60(&l.t) != 0;
 }
 }
+/* PS2Skeleton_vfunc08 was func_004FF4D0 (address 0x004FF4D0); evidence: analysis/naming/names.csv */

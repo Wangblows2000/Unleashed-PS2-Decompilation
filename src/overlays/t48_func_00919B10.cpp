@@ -7,13 +7,13 @@ extern "C" u8 D_00948130[];
 extern "C" u8 D_00948960[];
 extern "C" void* D_00872D88;
 extern "C" s8 D_00873F8C;
-extern "C" void func_00277820(char* self, s32 a, f32 x, f32 y);
-extern "C" void func_000D2930(char* p);
+extern "C" void Enemy_Construct2(char* self, s32 a, f32 x, f32 y);
+extern "C" void DisplayerBase_Construct2(char* p);
 extern "C" void func_001F94C0(char* p);
 extern "C" void func_001F9760(char* p, const void* s);
 extern "C" void func_0067ECC8(char* p, s32 v, s32 n);
-extern "C" void func_00109CD0(void* p);
-extern "C" void func_00109D60(void* p);
+extern "C" void CMessageManager_Construct(void* p);
+extern "C" void CMessageManager_Destruct(void* p);
 extern "C" void func_00539F80(void* p, void (*d)(void*), void* c);
 extern "C" void func_00109F00(void* p, s32 a, char* b);
 extern "C" char* func_001F7C90(s32 a, s32 b);
@@ -29,14 +29,14 @@ public:
 };
 struct M { u8 b[0x40]; };
 extern "C" char* func_00919B10(char* self, const void* m, const void* m2, const void* v, s32 n, f32 f) {
-    func_00277820(self, 0, 0.0f, 0.0f);
+    Enemy_Construct2(self, 0, 0.0f, 0.0f);
     *(void**)(self + 0x1C) = D_008653C0;
     *(void**)(self + 0x48) = D_008653F0;
     *(s32*)(self + 0x5D0) = -1;
     *(s32*)(self + 0x5D4) = 0;
     *(s32*)(self + 0x5D8) = 0;
     *(s32*)(self + 0x5DC) = 0;
-    func_000D2930(self + 0x5E0);
+    DisplayerBase_Construct2(self + 0x5E0);
     *(f32*)(self + 0x614) = f;
     *(s32*)(self + 0x61C) = 1;
     *(s32*)(self + 0x620) = -1;
@@ -65,8 +65,8 @@ extern "C" char* func_00919B10(char* self, const void* m, const void* m2, const 
     }
     if (!D_00872D88) {
         if (!D_00873F8C) {
-            func_00109CD0(D_00948130);
-            func_00539F80(D_00948130, func_00109D60, D_00948960);
+            CMessageManager_Construct(D_00948130);
+            func_00539F80(D_00948130, CMessageManager_Destruct, D_00948960);
             D_00873F8C = 1;
         }
         D_00872D88 = D_00948130;

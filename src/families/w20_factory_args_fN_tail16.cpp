@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: factory: builds a 0x48-byte argument block with func_00265B20(&args, 0x48, (N4<<16)|3, self),
 // sets three fields (0, 10.0f, 10.0f) at +0x2C, operator-new(528) and, if allocated, constructs it with
-// func_00419060(p, &args); returns p. Real names unknown.
+// GimTriggerPlaneBobsleigh_Construct(p, &args); returns p. Real names unknown.
 // SYMBOL: func_00418FC0
 #include "common.h"
 extern "C" void* __nw__FUi(unsigned n);
@@ -17,7 +17,7 @@ struct W20FactoryArgs_00418FC0 {
     u32 f34;
     u8 tail[0x10];
 };
-extern "C" void* func_00419060(void* p, W20FactoryArgs_00418FC0* a);
+extern "C" void* GimTriggerPlaneBobsleigh_Construct(void* p, W20FactoryArgs_00418FC0* a);
 extern "C" void* func_00418FC0(void* self) {
     W20FactoryArgs_00418FC0 args;
     func_00265B20(&args, 0x48, ((u32)4101 << 16) | 3, self);
@@ -25,7 +25,7 @@ extern "C" void* func_00418FC0(void* self) {
     args.f30 = (u32)16672 << 16;
     args.f34 = 0;
     void* p = __nw__FUi(528);
-    if (p) p = func_00419060(p, &args);
+    if (p) p = GimTriggerPlaneBobsleigh_Construct(p, &args);
     return p;
 }
 #endif
@@ -34,7 +34,7 @@ extern "C" void* func_00418FC0(void* self) {
 #if FAMILY_INSTANCE == 1
 // Family template: factory: builds a 0x48-byte argument block with func_00265B20(&args, 0x48, (N4<<16)|8, self),
 // sets three fields (0, 10.0f, 10.0f) at +0x2C, operator-new(544) and, if allocated, constructs it with
-// func_0041F860(p, &args); returns p. Real names unknown.
+// GimTriggerPlaneLapTimer_Construct(p, &args); returns p. Real names unknown.
 // SYMBOL: func_0041F7C0
 #include "common.h"
 extern "C" void* __nw__FUi(unsigned n);
@@ -46,7 +46,7 @@ struct W20FactoryArgs_0041F7C0 {
     u32 f34;
     u8 tail[0x10];
 };
-extern "C" void* func_0041F860(void* p, W20FactoryArgs_0041F7C0* a);
+extern "C" void* GimTriggerPlaneLapTimer_Construct(void* p, W20FactoryArgs_0041F7C0* a);
 extern "C" void* func_0041F7C0(void* self) {
     W20FactoryArgs_0041F7C0 args;
     func_00265B20(&args, 0x48, ((u32)4101 << 16) | 8, self);
@@ -54,7 +54,7 @@ extern "C" void* func_0041F7C0(void* self) {
     args.f30 = (u32)16672 << 16;
     args.f34 = 0;
     void* p = __nw__FUi(544);
-    if (p) p = func_0041F860(p, &args);
+    if (p) p = GimTriggerPlaneLapTimer_Construct(p, &args);
     return p;
 }
 #endif

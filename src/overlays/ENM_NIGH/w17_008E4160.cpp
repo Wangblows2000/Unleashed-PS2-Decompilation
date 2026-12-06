@@ -6,7 +6,7 @@ extern "C" u8 D_00866DC0[];
 extern "C" u8 D_00866548[];
 extern "C" u32 D_009749F0[];
 extern "C" void func_008DE440(u8* self);
-extern "C" void func_00161C20(void* p);
+extern "C" void CStateMachineBase_Construct(void* p);
 extern "C" void func_00388D30(void* p, s32 a, s32 b);
 extern "C" void func_001F94C0(void* p);
 extern "C" void func_00406020(void* p);
@@ -17,7 +17,7 @@ extern "C" u8* func_008E4160(u8* self) {
     *(void**)(self + 0x48) = D_00866D40;
     u8* m = self + 0xC14;
     self[0xC10] = 0;
-    func_00161C20(m);
+    CStateMachineBase_Construct(m);
     *(void**)m = D_00866DC0;
     func_00388D30(self + 0xC6C, 0, 1);
     *(u32*)(self + 0xC80) = 0;

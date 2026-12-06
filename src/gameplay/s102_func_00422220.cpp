@@ -5,7 +5,7 @@ extern "C" f32 func_00317410(void* p);
 extern "C" void func_00317430(void* p, f32 v);
 extern "C" void func_00317440(void* p, f32 v);
 extern "C" void func_00317450(void* p, f32 v);
-extern "C" void func_003172D0(void* a, void* b);
+extern "C" void CVectorSq_Construct2(void* a, void* b);
 struct O { char pad[4]; f32 x; f32 y; };
 struct P { char pad[0x4C]; O* o; };
 extern "C" int func_00422220(void* self, P* o2) {
@@ -15,6 +15,6 @@ extern "C" int func_00422220(void* self, P* o2) {
     h = o2->o->y;
     func_00317440(&l, h / 2.0f + h * func_00317410((char*)o2->o + 0x24) / 2.0f);
     func_00317450(&l, 0.0f);
-    func_003172D0(self, &l);
+    CVectorSq_Construct2(self, &l);
     return 0;
 }

@@ -52,7 +52,7 @@ void func_0041BB40(void* p, s32 a);
 void func_00405C70(void* p, s32 a);
 void func_00388DD0(void* p, s32 a);
 void func_008E44F0(void* p, s32 a);
-void func_004174B0(void* p, s32 a);
+void EnemyOpt_Destruct(void* p, s32 a);
 void func_000D6BF0(void* p);
 }
 inline void* GetMgr() {
@@ -129,7 +129,7 @@ extern "C" u8* func_0093FCE0(u8* self, s16 flag) {
             *(void**)(self + 0xA20) = D_0086A050;
             func_008E44F0(self + 0xA20, 0);
         }
-        func_004174B0(self, 0);
+        EnemyOpt_Destruct(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;

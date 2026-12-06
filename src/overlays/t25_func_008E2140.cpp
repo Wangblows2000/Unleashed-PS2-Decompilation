@@ -24,7 +24,7 @@ extern "C" void func_008E2E80(u8* self, s32 a);
 extern "C" void func_008D4320(void* p);
 extern "C" void func_00388DD0(void* p, s32 a);
 extern "C" void func_008CFB60(void* p, s32 a);
-extern "C" void func_004174B0(void* p, s32 a);
+extern "C" void EnemyOpt_Destruct(void* p, s32 a);
 extern "C" void func_000D6BF0(void* p);
 extern "C" u8* func_008E2140(u8* self, s16 flag) {
     if (self) {
@@ -62,7 +62,7 @@ extern "C" u8* func_008E2140(u8* self, s16 flag) {
             *(void**)(self + 0xA24) = D_00862E50;
             func_008CFB60(self + 0xA24, 0);
         }
-        func_004174B0(self, 0);
+        EnemyOpt_Destruct(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;

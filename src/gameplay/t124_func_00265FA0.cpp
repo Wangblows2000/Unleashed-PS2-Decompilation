@@ -25,8 +25,8 @@ R func_00266320(E*);
 C_0084A2C0 func_000DB420(void*, C_0084A2C0*);
 void* func_000D6BD0(u32);
 void* func_00552A30(void*, s32, s32);
-void* func_0059DE20(void*, f32);
-void* func_0020EFE0(void*, EB2*, void*, char*, char*, void*, char*);
+void* hkpSphereShape_Construct(void*, f32);
+void* CCharacterProxy_Construct(void*, EB2*, void*, char*, char*, void*, char*);
 void func_00266250(CD_0016D9A0*, void*);
 void func_001D1710(CD_0016D9A0*, H**);
 f32 func_0067AFC8(f32);
@@ -59,8 +59,8 @@ extern "C" void func_00265FA0(O* self) {
         if (p) {
             void* q = func_00552A30(D_00872F58, 0x20, 0x26);
             ((u16*)q)[2] = 0x20;
-            if (q) q = func_0059DE20(q, self->m94.s.f);
-            p = func_0020EFE0(p, e, q, D_007C2DD0, D_007C2DC0, D_00872FD4, D_007C2DD0);
+            if (q) q = hkpSphereShape_Construct(q, self->m94.s.f);
+            p = CCharacterProxy_Construct(p, e, q, D_007C2DD0, D_007C2DC0, D_00872FD4, D_007C2DD0);
         }
         {
             CD_0016D9A0 h;

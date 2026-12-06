@@ -25,7 +25,7 @@ extern "C" s32* func_0042D110();
 extern "C" void func_00218A70(void* o, void* a, void* b, int n);
 extern "C" void func_00681230(void* k, const char* s, int n);
 extern "C" void func_002194A0(void* d, void* s, void* a, const void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 
 struct K { char pad[0x28]; K(const char* s, int n) { func_00681230(this, s, n); } };
 struct Bs { Bs(void* o, void* k, const void* d) { func_002194A0(this, o, k, d, 1); } };
@@ -84,7 +84,7 @@ extern "C" void func_0045D460(S* s, int mode) {
         for (u32 n = 0; n < cnt; n++) {
             K k(D_007FBC60, n + D_00872304);
             C_00850390 ev(s->f108->fF0, &k, D_007FBE00);
-            func_00286430(&ev, 0);
+            CSDLIB_RCPtrAbs_Construct2(&ev, 0);
         }
         break;
     }

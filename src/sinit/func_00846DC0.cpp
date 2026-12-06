@@ -13,7 +13,7 @@ extern "C" void func_0062DAA0(void*);
 extern "C" void func_0062DAB0(void*);
 extern "C" void func_0062DAC0(void*);
 extern "C" void func_0062DB00(void*);
-extern "C" void* func_0062DB30();
+extern "C" void* hkpMoppCode_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -27,5 +27,5 @@ UnkRec4 D_008272D0(D_00779550, 0, (void*)func_0062DAA0, 0);
 CC_00553B30 D_00827310(D_00779550, 0, 0x8, 0, 0, 0, 0, D_008272E0, 0x2, 0, 0, 0);
 UnkRec4 D_00827340(D_00779570, 0, (void*)func_0062DAB0, 0);
 CC_00553B30 D_00827370(D_00779570, 0, 0x10, 0, 0, 0, 0, D_00827350, 0x1, 0, 0, 0);
-UnkRec4 D_008273A0(D_00779588, (void*)func_0062DAC0, (void*)func_0062DB00, func_0062DB30());
+UnkRec4 D_008273A0(D_00779588, (void*)func_0062DAC0, (void*)func_0062DB00, hkpMoppCode_Destruct());
 CC_00553B30 D_008273E0(D_00779588, D_00819C30, 0x30, 0, 0, 0, 0, D_008273B0, 0x2, 0, 0, 0);

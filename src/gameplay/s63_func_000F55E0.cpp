@@ -1,16 +1,16 @@
 #include "common.h"
 extern "C" {
 extern u8 D_0084A820[]; extern u8 D_0084A940[]; extern u8 D_0084A970[]; extern u8 D_0084A98C[];
-void TObject_Construct(char*); void func_0010BA30(char*); void func_00161C20(char*);
+void TObject_Construct(char*); void CMessageActor_Construct(char*); void CStateMachineBase_Construct(char*);
 void func_000FAA90(char*, int*, int*); void func_000FAF60(char*, int*, int*);
 void func_000F9BA0(char*); void func_000DF2A0(char*); void func_000F5D60(char*); void func_000E5580(char*, int);
 void __construct_array(void*, void (*)(), void (*)(), int, int); void func_000E5EE0(); void func_000E5E20();
-char* func_000F55E0(char* p, int a1, int a2) {
+char* TObjCamera_Construct(char* p, int a1, int a2) {
     int t1, t2, t3, t4;
     TObject_Construct(p);
-    func_0010BA30(p + 0x20);
+    CMessageActor_Construct(p + 0x20);
     char* q = p + 0x4C;
-    func_00161C20(q);
+    CStateMachineBase_Construct(q);
     *(void**)q = D_0084A820;
     *(void**)(p + 0x1C) = D_0084A940;
     *(void**)(p + 0x48) = D_0084A970;
@@ -31,3 +31,4 @@ char* func_000F55E0(char* p, int a1, int a2) {
     return p;
 }
 }
+/* TObjCamera_Construct was func_000F55E0 (address 0x000F55E0); evidence: analysis/naming/names.csv */

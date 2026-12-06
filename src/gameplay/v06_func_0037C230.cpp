@@ -12,21 +12,21 @@ extern "C" u8 D_00855200[];
 extern "C" u8 D_00855280[];
 extern "C" u8 D_0084A2C0[];
 extern "C" void* D_007ECDB8[];
-extern "C" void func_00417440(void* t, f32 x, f32 y, s32 a, s32 b);
+extern "C" void EnemyOpt_Construct(void* t, f32 x, f32 y, s32 a, s32 b);
 extern "C" void func_001F94C0(void* v);
 extern "C" void func_002F37A0(void* p);
 extern "C" void func_00406020(void* p);
 extern "C" void func_00405C40(void* p, s32 a);
 extern "C" void func_0041BB00(void* p);
-extern "C" void func_00161C20(void* p);
+extern "C" void CStateMachineBase_Construct(void* p);
 extern "C" void func_0034EEC0(void* p);
 extern "C" void func_0029BB30(void* p);
-extern "C" void func_002F6EB0(void* p);
-extern "C" void func_002F36C0(void* p);
+extern "C" void CVector_Construct50(void* p);
+extern "C" void CVector_Construct49(void* p);
 extern "C" void func_00388D30(void* p, s32 a, s32 b);
 extern "C" void func_00303F30(void* p);
-extern "C" void func_00109CD0(S509*);
-extern "C" void func_00109D60();
+extern "C" void CMessageManager_Construct(S509*);
+extern "C" void CMessageManager_Destruct();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" void func_00109F00(S509*, int, void*);
 extern "C" void func_0037CD40(void* t);
@@ -44,8 +44,8 @@ extern "C" void func_00278400(void* t, void* u, void* p, void* q, f32 f);
 extern "C" void func_00278A20(void* t, s32 a);
 extern "C" s32 func_00405CD0(void* p);
 #define VAT(o) (*(void**)(t + (o)))
-extern "C" char* func_0037C230(char* t, Prm* p) {
-    func_00417440(t, p->f30, p->f34, 1, p->n2C);
+extern "C" char* EnmBraveHeart_Construct(char* t, Prm* p) {
+    EnemyOpt_Construct(t, p->f30, p->f34, 1, p->n2C);
     VAT(0x1C) = D_008551D0;
     VAT(0x48) = D_00855200;
     t[0x990] = 0;
@@ -68,13 +68,13 @@ extern "C" char* func_0037C230(char* t, Prm* p) {
     func_0041BB00(t + 0xBF8);
     {
         char* c = t + 0xC04;
-        func_00161C20(c);
+        CStateMachineBase_Construct(c);
         *(void**)c = D_00855280;
     }
     func_0034EEC0(t + 0xC60);
     func_0029BB30(t + 0xCB0);
-    func_002F6EB0(t + 0xCF0);
-    func_002F36C0(t + 0xD90);
+    CVector_Construct50(t + 0xCF0);
+    CVector_Construct49(t + 0xD90);
     func_00388D30(t + 0xDC4, 0, 1);
     func_00303F30(t + 0xDCC);
     VAT(0) = D_007ECDB8[0];
@@ -82,8 +82,8 @@ extern "C" char* func_0037C230(char* t, Prm* p) {
     if (t) m = t + 0x20;
     if (!D_00872D88) {
         if (!D_00872D50) {
-            func_00109CD0(&D_0087C7C0);
-            func_00539F80(&D_0087C7C0, func_00109D60, &D_00890CB0);
+            CMessageManager_Construct(&D_0087C7C0);
+            func_00539F80(&D_0087C7C0, CMessageManager_Destruct, &D_00890CB0);
             D_00872D50 = 1;
         }
         D_00872D88 = &D_0087C7C0;
@@ -104,3 +104,4 @@ extern "C" char* func_0037C230(char* t, Prm* p) {
     if (func_00405CD0(t + 0xBF0) == 0) t[0xB0C] = 1;
     return t;
 }
+/* EnmBraveHeart_Construct was func_0037C230 (address 0x0037C230); evidence: analysis/naming/names.csv */

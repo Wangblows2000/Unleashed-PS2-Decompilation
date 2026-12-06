@@ -9,7 +9,7 @@ extern "C" void func_004D6700(void*, const char*, int, int, f32);
 extern "C" void func_004D69F0(void*, void*, void*);
 extern "C" void func_00351970(void*, f32);
 extern "C" void func_0020EF40(void*, void*, f32);
-extern "C" void func_004D5450(char* self, f32 f) {
+extern "C" void clConsoleModel_vfunc03(char* self, f32 f) {
     if (*(u8*)(self + 0x468)) {
         if (*(u8*)(self + 0x4BA)) {
             if (*(int*)(self + 0x55C)) {
@@ -42,3 +42,4 @@ extern "C" void func_004D5450(char* self, f32 f) {
         }
     }
 }
+/* clConsoleModel_vfunc03 was func_004D5450 (address 0x004D5450); evidence: analysis/naming/names.csv */

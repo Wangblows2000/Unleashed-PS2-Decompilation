@@ -4,13 +4,13 @@
 /* SLUS_218.46 0x002A9540 (72 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_002A9540
+// SYMBOL: CSonicStatePluginWater_vfunc01
 #include "common.h"
 extern "C" void* func_00168CE0(void*);
 extern "C" void* func_002A9630(void*);
 extern "C" void* func_0016EA50(void*, void*);
 extern u8 D_007C2DE0[];
-extern "C" void func_002A9540(void* p0) {
+extern "C" void CSonicStatePluginWater_vfunc01(void* p0) {
     void* r1 = func_00168CE0(p0);
     void* r2 = func_002A9630(p0);
     void* r3 = func_0016EA50(r1, (void*)D_007C2DE0);

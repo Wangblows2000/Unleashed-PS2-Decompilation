@@ -2,7 +2,7 @@
  "template": "src/templates/w19_vptr_loop3_zero_six.cpp",
  "template_sha256": "16fa227f1f9bd4f8bb3f92c71a34e507d8cb1aa230830909c60fa235d0b24b84",
  "generated_source": "src/families/w19_vptr_loop3_zero_six.cpp",
- "generated_source_sha256": "5b94144bf41899bb15fb6b64df67412fb461a84052d0008efe0968452c0528c6",
+ "generated_source_sha256": "a5ee65d952fdb9cffd645d6ed356750bd8630b28d20f2667354779f387c10e77",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x001006F0",
    "size": 76,
-   "symbol": "func_001006F0",
+   "symbol": "NeParticle_Model_Construct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -30,5 +30,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

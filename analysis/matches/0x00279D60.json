@@ -2,7 +2,7 @@
   "function": "0x00279D60",
   "module": "SLUS_218.46",
   "size": 784,
-  "symbol": "func_00279D60",
+  "symbol": "ChkaBoneSpring_vfunc00",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -223,13 +223,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cbe562f70441e62baa5cdafd93821462bdecf721cca13bf647b0c64fe76a004d",
     "source": "src/asm/asm_v06_func_00279D60.cpp",
-    "source_sha256": "c87578c48469275e3f401e147994c9d00999b348f9353c8cba549a448e3a03af",
+    "source_sha256": "b574a89199efdbda142e6524951ce219de740f4b2cf40e85142095b639b20094",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "55f5eef5bc53625aa708ff62d0a0f5756e9dfbbfad3e77cc91771d9e8a7dd120",
+    "object_sha256": "c92d7126472055f15a831d50dac356895943941dea82bbb214a1c151cf490c55",
     "compiled_function_sha256": "956ca870564573e3bf30acb2efd5191a7a1107571b4138eb448704608e587a71"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

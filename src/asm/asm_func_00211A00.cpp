@@ -6,7 +6,7 @@ extern "C" void func_001F11E0(void);
 extern "C" void func_001F12D0(void);
 extern "C" void func_001F17F0(void);
 extern "C" void func_001F94C0(void);
-extern "C" void func_001FDBB0(void);
+extern "C" void hkpCdPointCollector_Construct3(void);
 extern "C" void func_001FDD40(void);
 extern "C" void func_002100B0(void);
 extern "C" void func_002103B0(void);
@@ -20,7 +20,7 @@ extern "C" void func_00211480(void);
 extern "C" void func_002114A0(void);
 extern "C" void func_002114E0(void);
 extern "C" void func_00211530(void);
-extern "C" void func_00211550(void);
+extern "C" void hkpAllCdPointCollector_Construct2(void);
 extern "C" void func_00212320(void);
 extern "C" void func_002123E0(void);
 extern "C" void func_00212420(void);
@@ -42,7 +42,7 @@ extern "C" asm void func_00211A00(void) {
     swc1 $f20, 0x0(sp)
     daddu s0, a1, zero
     mov.s $f20, $f12
-    jal func_00211550
+    jal hkpAllCdPointCollector_Construct2
     addiu a0, sp, 0x1A0
     lui v0, 0x85
     addiu a0, sp, 0x350
@@ -617,7 +617,7 @@ L0021224C:
     jal func_001FDD40
     sw v0, 0x1A0(sp)
     addiu a0, sp, 0x1A0
-    jal func_001FDBB0
+    jal hkpCdPointCollector_Construct3
     daddu a1, zero, zero
     ld ra, 0x50(sp)
     lwc1 $f20, 0x0(sp)

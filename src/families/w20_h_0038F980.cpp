@@ -4,10 +4,10 @@
 /* SLUS_218.46 0x0038F980 (60 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0038F980
+// SYMBOL: CNutsTestScripName_vfunc00
 #include "common.h"
 extern "C" void* func_001F5230(void*, void*);
-extern "C" void func_0038F980(void* p0, void* p1) {
+extern "C" void CNutsTestScripName_vfunc00(void* p0, void* p1) {
     void* r1 = func_001F5230(p1, (void*)((u8*)p0 + 20));
     if (r1) {
         *(u32*)((u8*)p0 + 16) = (u32)(void*)1;

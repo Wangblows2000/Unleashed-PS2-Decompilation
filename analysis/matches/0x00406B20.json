@@ -10,6 +10,8 @@
   "words_total": 89,
   "reasons": [],
   "symbols": {
+    "CTextureSwap_Construct": "0x00509170",
+    "CTextureSwap_Destruct": "0x005091C0",
     "D_00815CA0": "0x00815CA0",
     "D_00872C60": "0x00872C60",
     "D_00873C08": "0x00873C08",
@@ -19,8 +21,6 @@
     "func_000D6700": "0x000D6700",
     "func_000FD9C0": "0x000FD9C0",
     "func_00504520": "0x00504520",
-    "func_00509170": "0x00509170",
-    "func_005091C0": "0x005091C0",
     "func_00509280": "0x00509280",
     "func_0051ED40": "0x0051ED40",
     "func_0051ED60": "0x0051ED60",
@@ -85,7 +85,7 @@
     {
       "offset": "0xd8",
       "type": "R_MIPS_26",
-      "symbol": "func_00509170"
+      "symbol": "CTextureSwap_Construct"
     },
     {
       "offset": "0xe0",
@@ -100,12 +100,12 @@
     {
       "offset": "0xe4",
       "type": "R_MIPS_HI16",
-      "symbol": "func_005091C0"
+      "symbol": "CTextureSwap_Destruct"
     },
     {
       "offset": "0xf0",
       "type": "R_MIPS_LO16",
-      "symbol": "func_005091C0"
+      "symbol": "CTextureSwap_Destruct"
     },
     {
       "offset": "0xe8",
@@ -315,11 +315,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "11b901a5f540b14159779d9e957ce48427b24dc58064d9177216dd712fe96097",
     "source": "src/gameplay/s129_func_00406B20.cpp",
-    "source_sha256": "62f837e810964c0b566d7c33b7136d75fd658f9e5e2dbfaee83c2d0993b52f23",
+    "source_sha256": "23e981634ad22d50ee066f0cd2b13525e4c19429855e18aa271f0f7b82390eb1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a4b861f1cfe478fecca7410c4b1046101ccc28ae1299bbed2ba0d72f1b3986c8",
+    "object_sha256": "0a69e804e082ce7f5b6f1a73b33e6d3f49eb32bac030d87c14d4171115353721",
     "compiled_function_sha256": "2e061bd6da6258d673ef9eaf901932786f4f03d31c291b912c842cd5a9f1e70e"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

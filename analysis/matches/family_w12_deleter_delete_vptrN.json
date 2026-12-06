@@ -2,7 +2,7 @@
  "template": "src/templates/w12_deleter_delete_vptrN.cpp",
  "template_sha256": "dfea6c08a4746165a9df12d261266b144d999d692602b3476a929a4890c7bf75",
  "generated_source": "src/families/w12_deleter_delete_vptrN.cpp",
- "generated_source_sha256": "ad97eb39df517f1701c383892e78645a605446f139e3818effb3a3fdf277bb2b",
+ "generated_source_sha256": "35ef3486d8f584529a0a17564afc68ef6ca3a54a4cb523ef8f2673d36231c78d",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -30,7 +30,7 @@
    "module": "SLUS_218.46",
    "function": "0x000DDAE0",
    "size": 44,
-   "symbol": "func_000DDAE0",
+   "symbol": "NepsModelMan_vfunc02",
    "instance": 1,
    "category": "EXACT",
    "symbols_verified": true,
@@ -44,7 +44,7 @@
    "module": "SLUS_218.46",
    "function": "0x000FF0F0",
    "size": 44,
-   "symbol": "func_000FF0F0",
+   "symbol": "NeParticle_ModelMan_vfunc02",
    "instance": 2,
    "category": "EXACT",
    "symbols_verified": true,
@@ -58,7 +58,7 @@
    "module": "SLUS_218.46",
    "function": "0x00100990",
    "size": 44,
-   "symbol": "func_00100990",
+   "symbol": "NeParticle_TextureMan_vfunc02",
    "instance": 3,
    "category": "EXACT",
    "symbols_verified": true,
@@ -70,5 +70,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

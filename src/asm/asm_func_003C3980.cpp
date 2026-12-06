@@ -7,7 +7,7 @@ extern "C" void func_001FE730(void);
 extern "C" void func_001FEE70(void);
 extern "C" void func_002152F0(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_0059A750(void);
+extern "C" void hkpCylinderShape_Construct(void);
 #pragma schedule off
 extern "C" asm void func_003C3980(void) {
     addiu sp, sp, -0x80
@@ -38,7 +38,7 @@ extern "C" asm void func_003C3980(void) {
     sw zero, 0x60(sp)
     sw zero, 0x64(sp)
     sw zero, 0x68(sp)
-    jal func_0059A750
+    jal hkpCylinderShape_Construct
     sw zero, 0x6C(sp)
     daddu a1, v0, zero
 L003C39FC:

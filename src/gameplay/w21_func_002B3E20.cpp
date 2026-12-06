@@ -69,8 +69,9 @@ struct UnkSharedPtr {
 struct W21Self { u8 unk0[0x60]; UnkSharedPtr a; UnkSharedPtr b; };
 extern "C" u8* func_00164070();
 extern "C" void func_00168500(void* p, UnkSharedPtr sp);
-extern "C" void func_002B3E20(W21Self* self) {
+extern "C" void CPlayer3DNormalCamera3_vfunc06(W21Self* self) {
     u8* e = func_00164070();
     func_00168500(e + 0xE0, self->a);
     func_00168500(e + 0xE0, self->b);
 }
+/* CPlayer3DNormalCamera3_vfunc06 was func_002B3E20 (address 0x002B3E20); evidence: analysis/naming/names.csv */

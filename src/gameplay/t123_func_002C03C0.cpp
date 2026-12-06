@@ -9,8 +9,8 @@ extern "C" void func_002C0660(void* p, int n);
 extern "C" void* func_000D6BD0(unsigned n);
 extern "C" void* func_000E5920();
 extern "C" void* func_000E5540(void* p, int n);
-extern "C" X* func_002C33C0(void* p, void* a, s8 b, int c);
-extern "C" X* func_002C6AD0(void* p, void* a, int b);
+extern "C" X* TObjBGM_Construct(void* p, void* a, s8 b, int c);
+extern "C" X* TObjVOICE_Construct(void* p, void* a, int b);
 extern "C" int func_000E4BD0(X* p);
 static inline void del(X*& p) { if (p) { delete p; p = 0; } }
 static inline void chk(X*& p) { if (p == 0 || func_000E4BD0(p) == 0) p = 0; }
@@ -25,7 +25,7 @@ extern "C" void func_002C03C0(S* self) {
     del(*pa);
     if (self->p1A0->v4(0)) {
         X* t = (X*)func_000D6BD0(0x1D8);
-        if (t) t = func_002C33C0(t, func_000E5540(func_000E5920(), 0), 0, 1);
+        if (t) t = TObjBGM_Construct(t, func_000E5540(func_000E5920(), 0), 0, 1);
         self->p1AC = t;
         if (t == 0 || func_000E4BD0(t) == 0) *pa = 0;
     }
@@ -34,7 +34,7 @@ extern "C" void func_002C03C0(S* self) {
         del(*pb);
         if (!self->p1A4->v4(i)) continue;
         X* t = (X*)func_000D6BD0(0x1D8);
-        if (t) t = func_002C33C0(t, func_000E5540(func_000E5920(), 0), i, 0);
+        if (t) t = TObjBGM_Construct(t, func_000E5540(func_000E5920(), 0), i, 0);
         *pb = t;
         if (t == 0 || func_000E4BD0(t) == 0) *pb = 0;
     }
@@ -42,7 +42,7 @@ extern "C" void func_002C03C0(S* self) {
     del(*pc);
     if (self->p1A8->v4(0)) {
         X* t = (X*)func_000D6BD0(0x34);
-        if (t) t = func_002C6AD0(t, func_000E5540(func_000E5920(), 0), 0);
+        if (t) t = TObjVOICE_Construct(t, func_000E5540(func_000E5920(), 0), 0);
         self->p1B8 = t;
         if (t == 0 || func_000E4BD0(t) == 0) *pc = 0;
     }

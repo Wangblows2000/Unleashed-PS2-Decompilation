@@ -5,7 +5,7 @@ extern "C" void func_000D6C10(void);
 extern "C" void func_00119B70(void);
 extern "C" void sq_pushobject(void);
 extern "C" void func_001F4520(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5230(void);
@@ -17,7 +17,7 @@ extern "C" void func_002A5500(void);
 extern "C" void func_002A5690(void);
 extern "C" void func_00539830(void);
 #pragma schedule off
-extern "C" asm void func_002FA310(void) {
+extern "C" asm void CNutsBattleField_vfunc00(void) {
     addiu sp, sp, -0xF0
     sd ra, 0x80(sp)
     sq s6, 0x70(sp)
@@ -53,7 +53,7 @@ L002FA35C:
     addiu a0, sp, 0xE0
     sw v0, 0x4C(s1)
     addiu a0, sp, 0xE0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lw s2, 0x4C(s1)
     sll v0, s2, 4
@@ -86,10 +86,10 @@ L002FA3E0:
     addiu a1, a1, 0x1BF8
     daddu s2, v0, zero
     addiu a0, sp, 0xC0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0xD0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     beql s2, zero, L002FA6D0
     addiu s4, s4, 0x1
@@ -121,13 +121,13 @@ L002FA3E0:
     jal func_00119B70
     mov.s $f20, $f0
     addiu a0, sp, 0x90
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0xA0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0xB0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lui v0, 0x4F00
     mtc1 v0, $f0
@@ -615,4 +615,4 @@ L002FABB4:
     addiu sp, sp, 0xF0
 }
 #pragma schedule on
-
+/* CNutsBattleField_vfunc00 was func_002FA310 (address 0x002FA310); evidence: analysis/naming/names.csv */

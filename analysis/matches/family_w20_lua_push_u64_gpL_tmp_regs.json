@@ -2,7 +2,7 @@
  "template": "src/templates/w20_lua_push_u64_gpL_tmp_regs.cpp",
  "template_sha256": "fb8b3709e351d8c1c1ddc433afdc651476b6242473faeb85d74919cb32a97e80",
  "generated_source": "src/families/w20_lua_push_u64_gpL_tmp_regs.cpp",
- "generated_source_sha256": "a2ff24dc739a5e68693a511aca9b7fab56ad481097a7bb73dd22e5eced5ea1a5",
+ "generated_source_sha256": "b69ea7ac94b6e5b67a46678a8cc3f588de55ae7bcb339d174b3f706ed90ca13b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,8 +24,8 @@
    "symbols": {
     "CreateFunction": "0x001F5C10",
     "D_00872F70": "0x00872F70",
+    "SquirrelObject_Destruct": "0x001F4700",
     "func_00119B60": "0x00119B60",
-    "func_001F4700": "0x001F4700",
     "sq_pushobject": "0x0011AAD0"
    },
    "original_bytes_sha256": "5ae34cbf9fa7e4fb4546b8035f99ae7f3715fb32b611928f6ffeb2c2da994c68",
@@ -44,8 +44,8 @@
    "symbols": {
     "CreateFunction": "0x001F5C10",
     "D_00872F70": "0x00872F70",
+    "SquirrelObject_Destruct": "0x001F4700",
     "func_00119B60": "0x00119B60",
-    "func_001F4700": "0x001F4700",
     "sq_pushobject": "0x0011AAD0"
    },
    "original_bytes_sha256": "5ae34cbf9fa7e4fb4546b8035f99ae7f3715fb32b611928f6ffeb2c2da994c68",

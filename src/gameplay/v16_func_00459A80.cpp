@@ -28,7 +28,7 @@ void func_00459740(S*);
 void func_00459FC0(S*);
 s32 func_00217440(void*, const char*, const char*);
 void func_002194A0(void* d, void* s, const char* a, const char* b, s32 n);
-void func_00286430(void* p, s32 f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, s32 f);
 f32 func_00459DC0(S*, f32);
 void func_00217710(void*, const char*, const char*, f32);
 }
@@ -64,11 +64,11 @@ extern "C" void func_00459A80(S* s) {
     } else {
         if (!func_00217440(s->u108->uF0, D_007FBC48, D_007FBBE0)) {
             C_00850390 a(s->u108->uF0, D_007FBC48, D_007FBBE0);
-            func_00286430(&a, 0);
+            CSDLIB_RCPtrAbs_Construct2(&a, 0);
         }
         if (!func_00217440(s->u108->uF0, D_007FBC50, D_007FBBE0)) {
             C_00850390 a(s->u108->uF0, D_007FBC50, D_007FBBE0);
-            func_00286430(&a, 0);
+            CSDLIB_RCPtrAbs_Construct2(&a, 0);
         }
     }
     if (D_0087372C) {

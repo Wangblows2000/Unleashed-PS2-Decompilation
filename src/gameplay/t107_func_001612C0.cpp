@@ -18,8 +18,8 @@ extern "C" void func_00161570(Obj* o, s32 n, void* p, f32 t, f32 x);
 extern "C" f32 func_001619E0(Obj* o, void* p, f32 x);
 extern "C" void func_0039BAD0(s32 a, Sub* b, s32 c, f32 f);
 extern "C" f32 func_001EC500(f32 t);
-extern "C" void func_0028FF60(void* p, s32 a, f32 f);
-extern "C" void func_00290020(void* p, s32 a, s32 b, f32 f, f32 g);
+extern "C" void CNNExtractMotion_vfunc01(void* p, s32 a, f32 f);
+extern "C" void CNNExtractMotion_vfunc02(void* p, s32 a, s32 b, f32 f, f32 g);
 extern "C" void func_0051DA10(s32 a, s32 b, s32 c, s32 d, f32 f);
 extern "C" void func_001612C0(Obj* self, F t, f32 x) {
     if (self->x140 && self->x4 != 0 && self->x168 != 0) {
@@ -36,12 +36,12 @@ extern "C" void func_001612C0(Obj* self, F t, f32 x) {
             func_0039BAD0(self->xF4, self->x4, self->x198, self->f19C);
             if (!func_00161A50(self)) func_00161570(self, 1, &self->m164, t.v, g);
             func_0039BAD0(self->xF8, self->x4, self->x16C, self->f170);
-            func_00290020((char*)self + 0x20, self->xF8, self->xF4, func_001EC500(t.v), r);
+            CNNExtractMotion_vfunc02((char*)self + 0x20, self->xF8, self->xF4, func_001EC500(t.v), r);
             func_0051DA10(self->xF0, self->xF4, self->xF8, self->x4->x28, r);
         } else {
             if (!func_00161A50(self)) func_001614A0(self, 1, &self->m164, t.v, x);
             func_0039BAD0(self->xF0, self->x4, self->x16C, self->f170);
-            func_0028FF60((char*)self + 0x20, self->xF0, func_001EC500(t.v));
+            CNNExtractMotion_vfunc01((char*)self + 0x20, self->xF0, func_001EC500(t.v));
         }
     }
 }

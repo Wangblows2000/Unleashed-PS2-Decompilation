@@ -7,7 +7,7 @@ extern "C" f32 func_002F60D0(void* a, void* b);
 extern "C" void func_000DAB40(void* s, f32 f);
 extern "C" void func_00112C90();
 extern "C" void func_00114ED0(T* t, f32 f, s32 n, s32 m);
-extern "C" void func_00112BF0(T* t, f32 f) {
+extern "C" void CStageChip_vfunc03(T* t, f32 f) {
     if (t->flag) {
         if (func_000DAA30(t->sub)) {
             t->flag = 0;
@@ -19,3 +19,4 @@ extern "C" void func_00112BF0(T* t, f32 f) {
         if (t->n > 0) func_00114ED0(t, f, t->n, t->m);
     }
 }
+/* CStageChip_vfunc03 was func_00112BF0 (address 0x00112BF0); evidence: analysis/naming/names.csv */

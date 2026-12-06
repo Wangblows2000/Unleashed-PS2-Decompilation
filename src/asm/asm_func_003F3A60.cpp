@@ -29,8 +29,8 @@ extern "C" void func_00344200(void);
 extern "C" void func_003444B0(void);
 extern "C" void func_003462C0(void);
 extern "C" void func_00346560(void);
-extern "C" void func_0035E460(void);
-extern "C" void func_0035E480(void);
+extern "C" void CSoundSq_Construct(void);
+extern "C" void CSoundSq_Destruct(void);
 extern "C" void func_0035E4D0(void);
 extern "C" void func_003F3590(void);
 extern "C" void func_003F4620(void);
@@ -59,7 +59,7 @@ extern "C" void func_004D6500(void);
 extern "C" void func_004D6540(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_003F3A60(void) {
+extern "C" asm void TChipTalk_vfunc03(void) {
     addiu sp, sp, -0x2E0
     sd ra, 0x30(sp)
     sq s1, 0x20(sp)
@@ -410,7 +410,7 @@ L003F3F84:
     daddu a0, s1, zero
     jal func_003F58A0
     addiu a2, zero, 0x1
-    jal func_0035E460
+    jal CSoundSq_Construct
     addiu a0, sp, 0x2DC
     jal func_003F50A0
     daddu a0, s1, zero
@@ -459,7 +459,7 @@ L003F4054:
 L003F4058:
     addiu a0, sp, 0x2DC
     sw v0, 0x94(s1)
-    jal func_0035E480
+    jal CSoundSq_Destruct
     addiu a1, zero, -0x1
     b L003F44C4
     nop
@@ -849,4 +849,4 @@ L003F4600:
     addiu sp, sp, 0x2E0
 }
 #pragma schedule on
-
+/* TChipTalk_vfunc03 was func_003F3A60 (address 0x003F3A60); evidence: analysis/naming/names.csv */

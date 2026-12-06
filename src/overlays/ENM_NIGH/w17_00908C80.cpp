@@ -4,7 +4,7 @@ struct W17Blk { s32 kind; u8 pad[0x4C]; s32 a; s32 b; f32 c; u8 pad2[4]; };
 extern "C" void func_003BF830(void* p);
 extern "C" void func_001FA490(void* p, s32 v);
 extern "C" void* func_000D6BD0(s32 n);
-extern "C" void* func_003BEF00(void* p, void* b);
+extern "C" void* EnemyGenerator_Construct(void* p, void* b);
 extern "C" void func_003BFAC0(void* p);
 struct W17Obj { u8 pad[0x1C]; virtual s32 f0(); virtual s32 f1(); virtual s32 f2(); virtual s32 f3(); virtual s32 f4(); virtual s32 f5(); virtual s32 f6(); virtual s32 f7(); virtual s32 f8(); virtual s32 f9(); virtual s32 f10(); virtual s32 f11(); virtual s32 f12(); virtual s32 f13(); virtual s32 f14(); virtual s32 f15(); virtual s32 f16(); virtual s32 f17(); virtual s32 f18(); virtual s32 f19(); virtual s32 f20(); virtual s32 f21(); virtual s32 f22(); virtual s32 f23(); virtual s32 f24(); };
 extern "C" void func_00908C80(u8* self) {
@@ -17,7 +17,7 @@ extern "C" void func_00908C80(u8* self) {
     blk.c = 0.5f;
     blk.b = 0;
     void* p = func_000D6BD0(0x2A0);
-    if (p) p = func_003BEF00(p, &blk);
+    if (p) p = EnemyGenerator_Construct(p, &blk);
     *(void**)(self + 0xC60) = p;
     func_003BFAC0(p);
 }

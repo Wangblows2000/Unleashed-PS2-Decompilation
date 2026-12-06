@@ -47,7 +47,7 @@ extern "C" void func_00238D70(void);
 extern "C" void func_002621C0(void);
 extern "C" void func_00263FC0(void);
 extern "C" void func_00264490(void);
-extern "C" void func_00265210(void);
+extern "C" void CVector_Destruct40(void);
 extern "C" void func_00265780(void);
 extern "C" void func_002657D0(void);
 extern "C" void func_0067AFC8(void);
@@ -324,7 +324,7 @@ L0026148C:
     addiu a2, zero, 0x1
     addiu a3, sp, 0x580
     sll v1, v1, 5
-    jal func_00265210
+    jal CVector_Destruct40
     addu a1, v0, v1
     b L002618A0
     lw s4, 0x62C(sp)
@@ -497,7 +497,7 @@ L002617D8:
     sb s0, 0x598(sp)
     addu a1, v0, v1
     swc1 $f0, 0x594(sp)
-    jal func_00265210
+    jal CVector_Destruct40
     swc1 $f26, 0x59C(sp)
     addiu a0, sp, 0x270
     addiu a1, sp, 0x540

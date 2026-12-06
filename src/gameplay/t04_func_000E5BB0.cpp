@@ -8,7 +8,7 @@ extern "C" s32 func_000D06B0(s32);
 extern "C" void func_000E5CA0(void*);
 extern "C" void func_000D9250(void*, s32);
 static inline bool zero(s32 n) { bool b = n != 0; return b ^ 1; }
-extern "C" s32 func_000E5BB0(UnkVirt_000E5BB0* self) {
+extern "C" s32 TESTACTION_vfunc01(UnkVirt_000E5BB0* self) {
     s32 r = 0;
     self->v6();
     s32 n = D_008709A4;
@@ -31,3 +31,4 @@ extern "C" s32 func_000E5BB0(UnkVirt_000E5BB0* self) {
     }
     return r;
 }
+/* TESTACTION_vfunc01 was func_000E5BB0 (address 0x000E5BB0); evidence: analysis/naming/names.csv */

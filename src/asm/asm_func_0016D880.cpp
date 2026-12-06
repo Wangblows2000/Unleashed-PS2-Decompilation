@@ -7,7 +7,7 @@ extern "C" void func_0016DA50(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9760(void);
 #pragma schedule off
-extern "C" asm void func_0016D880(void) {
+extern "C" asm void CPlayerContext_Construct(void) {
     addiu sp, sp, -0x40
     lui v0, 0x85
     sd ra, 0x30(sp)
@@ -82,4 +82,4 @@ L0016D960:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* CPlayerContext_Construct was func_0016D880 (address 0x0016D880); evidence: analysis/naming/names.csv */

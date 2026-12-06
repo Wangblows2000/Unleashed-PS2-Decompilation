@@ -10,7 +10,7 @@ extern "C" void LoadNcpFilesFromArchive(void* p, void* a);
 extern "C" void* func_00222FE0(void* p, void* a);
 extern "C" void* func_000D6BD0(int n);
 extern "C" void* func_00216C70(void* p);
-extern "C" void func_00216D00(void* p, int a);
+extern "C" void CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(void* p, int a);
 extern "C" void func_00216E00(void* p, void* a);
 extern "C" void func_00216F00(void* p);
 extern "C" void func_00217140(void* p);
@@ -18,7 +18,7 @@ extern "C" void func_00217220(void* p);
 extern "C" void func_002172B0(void* p);
 extern "C" void func_004C14E0(void* p);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, void* a) { func_002194A0(this, s, a, D_00803540, 1); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, void* a) : Bs(s, a) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_004C1300(char* self) {
@@ -29,7 +29,7 @@ extern "C" void func_004C1300(char* self) {
     void* p = func_000D6BD0(0x18);
     if (p) p = func_00216C70(p);
     if (*slot != p) {
-        func_00216D00(*slot, 1);
+        CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(*slot, 1);
         *slot = p;
     }
     void* q = *slot;
@@ -41,10 +41,10 @@ extern "C" void func_004C1300(char* self) {
     func_002172B0(*slot);
     func_004C14E0(*(void**)(self + 4));
     if (D_00872730) {
-        { C_00850390 l(*slot, D_00803530); func_00286430(&l, 0); }
-        { C_00850390 l(*slot, D_00803548); func_00286430(&l, 0); }
-        { C_00850390 l(*slot, D_00803558); func_00286430(&l, 0); }
-        { C_00850390 l(*slot, D_00803568); func_00286430(&l, 0); }
+        { C_00850390 l(*slot, D_00803530); CSDLIB_RCPtrAbs_Construct2(&l, 0); }
+        { C_00850390 l(*slot, D_00803548); CSDLIB_RCPtrAbs_Construct2(&l, 0); }
+        { C_00850390 l(*slot, D_00803558); CSDLIB_RCPtrAbs_Construct2(&l, 0); }
+        { C_00850390 l(*slot, D_00803568); CSDLIB_RCPtrAbs_Construct2(&l, 0); }
     } else {
         func_00216F00(*slot);
     }

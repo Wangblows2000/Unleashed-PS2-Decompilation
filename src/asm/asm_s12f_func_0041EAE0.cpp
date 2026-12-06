@@ -26,9 +26,9 @@ extern "C" void func_00211A00(void);
 extern "C" void func_00212DD0(void);
 extern "C" void func_00212E20(void);
 extern "C" void func_002152F0(void);
-extern "C" void func_0041D3F0(void);
+extern "C" void GimRing_Construct(void);
 extern "C" void func_0041DC30(void);
-extern "C" void func_0041EEF0(void);
+extern "C" void GimRingGet_Construct(void);
 #pragma schedule off
 extern "C" asm void func_0041EAE0(void) {
     addiu sp, sp, -0x1C0
@@ -220,7 +220,7 @@ L0041ED3C:
     lwc1 $f20, 0x1A8(s0)
     daddu a0, s1, zero
     lwc1 $f21, 0x1A4(s0)
-    jal func_0041D3F0
+    jal GimRing_Construct
     addiu a1, s0, 0x174
     lui v1, 0x86
     lui a0, 0x86
@@ -263,7 +263,7 @@ L0041EE1C:
     lw a2, 0x1A0(s0)
     daddu a0, s1, zero
     addiu a1, sp, 0x50
-    jal func_0041EEF0
+    jal GimRingGet_Construct
     addiu s2, zero, 0x1
 L0041EE78:
     beql s2, zero, L0041EE90

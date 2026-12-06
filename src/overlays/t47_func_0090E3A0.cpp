@@ -45,7 +45,7 @@ void func_00215510(void* p, const C_008621F8& a);
 void func_0023AF60(O90E3A0* o, s32 a);
 void func_002F72F0(void* p, s32 a, O90E3A0* o);
 void func_002F71D0(void* p, s32 a, BB* b);
-void func_002F6F40(void* p, s32 a);
+void CVector_Destruct56(void* p, s32 a);
 }
 extern "C" void func_0090E3A0(O90E3A0* self, const C_008621F8& p, f32 f) {
     if (self->i9A0) {
@@ -68,7 +68,7 @@ extern "C" void func_0090E3A0(O90E3A0* self, const C_008621F8& p, f32 f) {
         BB* bb = (BB*)(SS*)self;
         func_002F71D0(self->p994, 1, bb);
         if (self->p994) {
-            func_002F6F40(self->p994, 1);
+            CVector_Destruct56(self->p994, 1);
             self->p994 = 0;
         }
         self->i9A0 = 0;

@@ -4,20 +4,20 @@
 /* SLUS_218.46 0x004E1F80 (96 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_004E1F80
+// SYMBOL: CTransformGimmickOpt_Construct
 #include "common.h"
-extern "C" void* func_00472EF0(void*, void*, void*, void*);
-extern "C" void* func_0039BCD0(void*);
+extern "C" void* CTransformGimmick_Construct(void*, void*, void*, void*);
+extern "C" void* NNOptMotionObject_Construct(void*);
 extern u8 D_0085D000[];
 extern u8 D_0085D030[];
-extern "C" void* func_004E1F80(void* p0, void* p1, void* p2, void* p3) {
-    void* r1 = func_00472EF0(p0, p1, p2, p3);
+extern "C" void* CTransformGimmickOpt_Construct(void* p0, void* p1, void* p2, void* p3) {
+    void* r1 = CTransformGimmick_Construct(p0, p1, p2, p3);
     *(u32*)((u8*)p0 + 28) = (u32)(void*)D_0085D000;
     *(u32*)((u8*)p0 + 72) = (u32)(void*)D_0085D030;
     *(u32*)((u8*)p0 + 880) = (u32)p3;
     *(u32*)((u8*)p0 + 884) = (u32)(void*)0;
     *(u32*)((u8*)p0 + 888) = (u32)(void*)0;
-    void* r2 = func_0039BCD0((void*)((u8*)p0 + 896));
+    void* r2 = NNOptMotionObject_Construct((void*)((u8*)p0 + 896));
     return p0;
 }
 #endif

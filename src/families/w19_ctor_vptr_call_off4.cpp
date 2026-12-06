@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x001F46C0 (56 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: *(u32*)self = (u32)D_0084F410 (vtable); func_0011AB60(self + 4); return self. Real names unknown.
-// SYMBOL: func_001F46C0
+// SYMBOL: SquirrelObject_Construct
 #include "common.h"
 extern u8 D_0084F410[];
 extern "C" void func_0011AB60(void* p);
-extern "C" void* func_001F46C0(u8* self) {
+extern "C" void* SquirrelObject_Construct(u8* self) {
     *(u32*)self = (u32)D_0084F410;
     func_0011AB60(self + 4);
     return self;

@@ -8,7 +8,7 @@ extern "C" void func_002C2510(void);
 extern "C" void func_002C5410(void);
 extern "C" void func_00364F90(void);
 extern "C" void func_0036CE50(void);
-extern "C" void func_0038A150(void);
+extern "C" void CScenarioPlay_Construct(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
 extern "C" asm void func_00389B60(void) {
@@ -226,7 +226,7 @@ L00389E4C:
     daddu a2, s2, zero
     daddu a3, s1, zero
     daddu t0, s0, zero
-    jal func_0038A150
+    jal CScenarioPlay_Construct
     daddu a0, v0, zero
     ld ra, 0x40(sp)
 L00389E78:

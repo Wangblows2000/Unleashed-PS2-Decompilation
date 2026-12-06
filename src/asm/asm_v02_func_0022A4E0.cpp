@@ -1,11 +1,11 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_00552A30(void);
-extern "C" void func_00554D20(void);
-extern "C" void func_00554DE0(void);
+extern "C" void hkIArchive_Construct(void);
+extern "C" void hkBaseObject_Construct34(void);
 extern "C" void func_00555230(void);
-extern "C" void func_005896F0(void);
-extern "C" void func_005926D0(void);
+extern "C" void hkpExtendedMeshShape_Construct(void);
+extern "C" void hkpMoppBvTreeShape_Construct(void);
 extern "C" void func_00593080(void);
 extern "C" void func_00594300(void);
 extern "C" void func_00649D50(void);
@@ -30,7 +30,7 @@ extern "C" asm void func_0022A4E0(void) {
     sh v1, 0x4(v0)
     lui v0, 0x3F80
     mtc1 v0, $f12
-    jal func_005896F0
+    jal hkpExtendedMeshShape_Construct
     addiu a1, zero, 0xC
     daddu a0, v0, zero
 L0022A538:
@@ -73,7 +73,7 @@ L0022A538:
     daddu a1, s1, zero
     daddu a2, s0, zero
     addiu a0, sp, 0x70
-    jal func_00554D20
+    jal hkIArchive_Construct
     dsra32 a3, a3, 24
     addiu a0, sp, 0xC0
     jal func_00555230
@@ -107,7 +107,7 @@ L0022A64C:
     sw s0, 0xCC(sp)
     addiu a0, sp, 0x70
 L0022A654:
-    jal func_00554DE0
+    jal hkBaseObject_Construct34
     addiu a1, zero, -0x1
     b L0022A6DC
     lw a0, -0x5018(gp)
@@ -153,7 +153,7 @@ L0022A6DC:
     beqz a0, L0022A708
     sh v1, 0x4(v0)
     lw a2, 0xCC(sp)
-    jal func_005926D0
+    jal hkpMoppBvTreeShape_Construct
     lw a1, 0xC8(sp)
     daddu a0, v0, zero
 L0022A708:

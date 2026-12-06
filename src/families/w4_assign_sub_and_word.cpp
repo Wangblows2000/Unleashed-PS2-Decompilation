@@ -5,10 +5,10 @@
 #if FAMILY_INSTANCE == 0
 // Family template: member-wise assignment: CsdmRCPtr_Assign(this+4, &other+4) (sub-object assignment), then
 // copy the 32-bit member at +12. Real names and types unknown.
-// SYMBOL: func_0021FF10
+// SYMBOL: CSDLIB_CResourceBase_CSDLIB_Project_vfunc01
 #include "common.h"
 extern "C" void CsdmRCPtr_Assign(void* dst, const void* src);
-extern "C" void func_0021FF10(u8* self, const u8* other) {
+extern "C" void CSDLIB_CResourceBase_CSDLIB_Project_vfunc01(u8* self, const u8* other) {
     CsdmRCPtr_Assign(self + 4, other + 4);
     *(s32*)(self + 12) = *(const s32*)(other + 12);
 }
@@ -18,10 +18,10 @@ extern "C" void func_0021FF10(u8* self, const u8* other) {
 #if FAMILY_INSTANCE == 1
 // Family template: member-wise assignment: CsdmRCPtr_Assign(this+4, &other+4) (sub-object assignment), then
 // copy the 32-bit member at +12. Real names and types unknown.
-// SYMBOL: func_0021FF50
+// SYMBOL: CSDLIB_CResourceBase_CSDLIB_Scene_vfunc01
 #include "common.h"
 extern "C" void CsdmRCPtr_Assign(void* dst, const void* src);
-extern "C" void func_0021FF50(u8* self, const u8* other) {
+extern "C" void CSDLIB_CResourceBase_CSDLIB_Scene_vfunc01(u8* self, const u8* other) {
     CsdmRCPtr_Assign(self + 4, other + 4);
     *(s32*)(self + 12) = *(const s32*)(other + 12);
 }
@@ -44,10 +44,10 @@ extern "C" void func_00280510(u8* self, const u8* other) {
 #if FAMILY_INSTANCE == 3
 // Family template: member-wise assignment: CsdmRCPtr_Assign(this+4, &other+4) (sub-object assignment), then
 // copy the 32-bit member at +12. Real names and types unknown.
-// SYMBOL: func_002809C0
+// SYMBOL: CSDLIB_CResourceBase_CSDLIB_MotionPattern_vfunc01
 #include "common.h"
 extern "C" void CsdmRCPtr_Assign(void* dst, const void* src);
-extern "C" void func_002809C0(u8* self, const u8* other) {
+extern "C" void CSDLIB_CResourceBase_CSDLIB_MotionPattern_vfunc01(u8* self, const u8* other) {
     CsdmRCPtr_Assign(self + 4, other + 4);
     *(s32*)(self + 12) = *(const s32*)(other + 12);
 }

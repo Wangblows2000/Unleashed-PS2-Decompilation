@@ -12,7 +12,7 @@ extern "C" void func_0023A810(void);
 extern "C" void func_002BD420(void);
 extern "C" void func_002BD660(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_005992B0(void);
+extern "C" void hkpConvexVerticesShape_Construct(void);
 extern "C" void func_006461B0(void);
 #pragma schedule off
 extern "C" asm void func_002BD1C0(void) {
@@ -85,7 +85,7 @@ extern "C" asm void func_002BD1C0(void) {
     sh v1, 0x4(v0)
     lwc1 $f12, -0x6D90(gp)
     addiu a1, sp, 0xB0
-    jal func_005992B0
+    jal hkpConvexVerticesShape_Construct
     addiu a2, sp, 0xC0
     daddu a0, v0, zero
 L002BD2E0:

@@ -3,8 +3,8 @@ extern "C" void func_002C2510(void* p);
 extern "C" void func_002C2570(void* p);
 extern "C" void func_000D2F60(void* p);
 extern "C" void func_000D2F90(void* p);
-extern "C" void func_0023B970(void* p);
-extern "C" void func_0023B990(void* p);
+extern "C" void MovieManager_Construct(void* p);
+extern "C" void MovieManager_Destruct(void* p);
 extern "C" void func_00539F80(void* obj, void (*dtor)(void*), void* chain);
 extern "C" void func_002C1FC0(void* p, int a, int b);
 extern "C" void func_002C4C20(void* p);
@@ -63,8 +63,8 @@ static inline char* Inst2() {
 static inline char* Inst3() {
     if (!D_008730B0) {
         if (!D_008730B4) {
-            func_0023B970(D_00880E70);
-            func_00539F80(D_00880E70, func_0023B990, D_00898870);
+            MovieManager_Construct(D_00880E70);
+            func_00539F80(D_00880E70, MovieManager_Destruct, D_00898870);
             D_008730B4 = 1;
         }
         D_008730B0 = D_00880E70;

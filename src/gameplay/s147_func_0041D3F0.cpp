@@ -12,23 +12,23 @@ extern int D_0087366C;
 extern void* D_00873668;
 extern void* D_00872F48;
 extern "C" void TMainTask_Construct(S509*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" int func_000E5540(S509*, int);
-extern "C" void func_00108940(void*, void*, int);
+extern "C" void Gimmick_Construct2(void*, void*, int);
 extern "C" void func_001EDFF0(void*, int);
 extern "C" void* func_000D6BD0(int);
-extern "C" void* func_0041C0B0(void*);
-extern "C" void* func_0041D3F0(char* t, S48* a) {
+extern "C" void* StaticGimRing_Construct(void*);
+extern "C" void* GimRing_Construct(char* t, S48* a) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(&D_00877120);
-            func_00539F80(&D_00877120, func_000E4CE0, &D_00892290);
+            func_00539F80(&D_00877120, TMainTask_Destruct, &D_00892290);
             D_00872C48 = 1;
         }
         D_00872CD8 = &D_00877120;
     }
-    func_00108940(t, a, func_000E5540(D_00872CD8, 8));
+    Gimmick_Construct2(t, a, func_000E5540(D_00872CD8, 8));
     *(void**)(t + 0x1C) = D_00858980;
     *(void**)(t + 0x48) = D_008589B0;
     *(u8*)(t + 0x170) = 0;
@@ -47,8 +47,9 @@ extern "C" void* func_0041D3F0(char* t, S48* a) {
     D_0087366C++;
     if (!D_00873668) {
         void* p = func_000D6BD0(0xFFB0);
-        if (p) p = func_0041C0B0(p);
+        if (p) p = StaticGimRing_Construct(p);
         D_00873668 = p;
     }
     return t;
 }
+/* GimRing_Construct was func_0041D3F0 (address 0x0041D3F0); evidence: analysis/naming/names.csv */

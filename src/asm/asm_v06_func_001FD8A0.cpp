@@ -8,7 +8,7 @@ extern "C" void func_001F1180(void);
 extern "C" void func_001F12E0(void);
 extern "C" void func_001F1AE0(void);
 extern "C" void func_001FACF0(void);
-extern "C" void func_001FD810(void);
+extern "C" void hkpCdPointCollector_Construct2(void);
 extern "C" void func_001FDD40(void);
 extern "C" void func_001FE1E0(void);
 extern "C" void func_0054A410(void);
@@ -203,7 +203,7 @@ L001FDB44:
     jal func_001FDD40
     sw v0, 0xC0(sp)
     addiu a0, sp, 0xC0
-    jal func_001FD810
+    jal hkpCdPointCollector_Construct2
     daddu a1, zero, zero
     lui v0, 0x86
     addiu a0, sp, 0x270
@@ -212,7 +212,7 @@ L001FDB44:
     jal func_001FDD40
     sw v0, 0x260(sp)
     addiu a0, sp, 0x260
-    jal func_001FD810
+    jal hkpCdPointCollector_Construct2
     daddu a1, zero, zero
     ld ra, 0x60(sp)
     lq s5, 0x50(sp)

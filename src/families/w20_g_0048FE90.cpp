@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x0048FE90 (96 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0048FE90
+// SYMBOL: CSonicBossShotController_Construct
 #include "common.h"
 extern "C" void* func_002A34D0(void*);
 extern u8 D_0085AC10[];
-extern "C" void* func_0048FE90(void* p0) {
+extern "C" void* CSonicBossShotController_Construct(void* p0) {
     void* r1 = func_002A34D0(p0);
     *(u32*)((u8*)p0 + 8) = (u32)(void*)D_0085AC10;
     *(u32*)((u8*)p0 + 12) = (u32)(void*)0;

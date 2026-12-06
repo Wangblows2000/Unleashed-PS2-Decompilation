@@ -8,8 +8,8 @@ extern "C" char D_00880E70[];
 extern "C" char D_00886A10[];
 extern "C" char* D_008730B0;
 extern "C" s8 D_008730B4;
-extern "C" void func_0023B970(void* p);
-extern "C" void func_0023B990(void* p, s32 n);
+extern "C" void MovieManager_Construct(void* p);
+extern "C" void MovieManager_Destruct(void* p, s32 n);
 extern "C" void func_0023BC40(void* p);
 extern "C" char D_008771D0[];
 extern "C" char D_00886A00[];
@@ -21,8 +21,8 @@ extern "C" void func_000D3100(void* p);
 static inline char* GetA() {
     if (D_008730B0 == 0) {
         if (D_008730B4 == 0) {
-            func_0023B970(D_00880E70);
-            func_00539F80(D_00880E70, func_0023B990, D_00886A10);
+            MovieManager_Construct(D_00880E70);
+            func_00539F80(D_00880E70, MovieManager_Destruct, D_00886A10);
             D_008730B4 = 1;
         }
         D_008730B0 = D_00880E70;

@@ -20,7 +20,7 @@ extern "C" void func_001FEE70(void);
 extern "C" void func_001FEF90(void);
 extern "C" void func_00201C40(void);
 extern "C" void func_00201E80(void);
-extern "C" void func_0020EFE0(void);
+extern "C" void CCharacterProxy_Construct(void);
 extern "C" void func_002115A0(void);
 extern "C" void func_00211700(void);
 extern "C" void func_00213000(void);
@@ -53,15 +53,15 @@ extern "C" void func_003ED130(void);
 extern "C" void func_003ED170(void);
 extern "C" void func_003ED1E0(void);
 extern "C" void func_00424740(void);
-extern "C" void func_004E4570(void);
+extern "C" void ClassRadarMap_Construct(void);
 extern "C" void func_00539830(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_00594890(void);
-extern "C" void func_00595780(void);
-extern "C" void func_0059A750(void);
-extern "C" void func_0059DE20(void);
+extern "C" void hkpBoxShape_Construct(void);
+extern "C" void hkpCapsuleShape_Construct(void);
+extern "C" void hkpCylinderShape_Construct(void);
+extern "C" void hkpSphereShape_Construct(void);
 #pragma schedule off
-extern "C" asm void func_002465F0(void) {
+extern "C" asm void CEvilSonic_vfunc02(void) {
     addiu sp, sp, -0x360
     addiu a1, zero, 0x40
     sd ra, 0x40(sp)
@@ -97,7 +97,7 @@ extern "C" asm void func_002465F0(void) {
     sw zero, 0x1FC(sp)
     sw zero, 0x1E0(sp)
     sw zero, 0x1E8(sp)
-    jal func_00595780
+    jal hkpCapsuleShape_Construct
     sw zero, 0x1EC(sp)
     daddu a0, v0, zero
 L00246688:
@@ -135,7 +135,7 @@ L002466F0:
     daddu a0, v0, zero
     addiu a3, a3, 0x2DD0
     addiu t0, t0, 0x2DC0
-    jal func_0020EFE0
+    jal CCharacterProxy_Construct
     addiu t2, s1, 0x14C0
 L00246714:
     lui a1, 0x7C
@@ -395,7 +395,7 @@ L00246714:
     lwc1 $f12, -0x7DB8(gp)
     daddu a0, a2, zero
     addiu a1, sp, 0x310
-    jal func_00595780
+    jal hkpCapsuleShape_Construct
     addiu a2, sp, 0x300
     daddu a2, v0, zero
 L00246B24:
@@ -436,7 +436,7 @@ L00246B24:
     lwc1 $f12, -0x7DB8(gp)
     daddu a0, a2, zero
     addiu a1, sp, 0x2F0
-    jal func_00595780
+    jal hkpCapsuleShape_Construct
     addiu a2, sp, 0x2E0
     daddu a2, v0, zero
 L00246BC4:
@@ -478,7 +478,7 @@ L00246BC4:
     daddu a0, a2, zero
     lwc1 $f13, -0x6D90(gp)
     addiu a1, sp, 0x2D0
-    jal func_0059A750
+    jal hkpCylinderShape_Construct
     addiu a2, sp, 0x2C0
     daddu a2, v0, zero
 L00246C68:
@@ -523,7 +523,7 @@ L00246C68:
     daddu a0, a2, zero
     addiu a1, sp, 0x2B0
     mtc1 v0, $f12
-    jal func_0059A750
+    jal hkpCylinderShape_Construct
     addiu a2, sp, 0x2A0
     daddu a2, v0, zero
 L00246D18:
@@ -543,7 +543,7 @@ L00246D18:
     lwc1 $f12, -0x7DB8(gp)
     daddu a0, a2, zero
     addiu a1, sp, 0x2B0
-    jal func_00595780
+    jal hkpCapsuleShape_Construct
     addiu a2, sp, 0x2A0
     daddu a2, v0, zero
 L00246D64:
@@ -563,7 +563,7 @@ L00246D64:
     lwc1 $f12, -0x7DB8(gp)
     daddu a0, a2, zero
     addiu a1, sp, 0x2B0
-    jal func_00595780
+    jal hkpCapsuleShape_Construct
     addiu a2, sp, 0x2A0
     daddu a2, v0, zero
 L00246DB0:
@@ -582,7 +582,7 @@ L00246DB0:
     sh v1, 0x4(v0)
     lui v0, 0x3FC0
     mtc1 v0, $f12
-    jal func_0059DE20
+    jal hkpSphereShape_Construct
     daddu a0, a2, zero
     daddu a2, v0, zero
 L00246DF8:
@@ -618,7 +618,7 @@ L00246DF8:
     daddu a0, a2, zero
     lwc1 $f13, -0x6D90(gp)
     addiu a1, sp, 0x290
-    jal func_0059A750
+    jal hkpCylinderShape_Construct
     addiu a2, sp, 0x280
     daddu a2, v0, zero
 L00246E84:
@@ -661,7 +661,7 @@ L00246E84:
     sh v1, 0x4(v0)
     lui v0, 0x3F00
     mtc1 v0, $f12
-    jal func_0059DE20
+    jal hkpSphereShape_Construct
     daddu a0, a2, zero
     daddu a2, v0, zero
 L00246F2C:
@@ -691,7 +691,7 @@ L00246F2C:
     sh v1, 0x4(v0)
     lui v0, 0x3F00
     mtc1 v0, $f12
-    jal func_0059DE20
+    jal hkpSphereShape_Construct
     daddu a0, a2, zero
     daddu a2, v0, zero
 L00246FA0:
@@ -736,7 +736,7 @@ L00246FA0:
     daddu a0, a2, zero
     addiu a1, sp, 0x270
     mtc1 v0, $f12
-    jal func_0059A750
+    jal hkpCylinderShape_Construct
     addiu a2, sp, 0x260
     daddu a2, v0, zero
 L00247050:
@@ -768,7 +768,7 @@ L00247050:
     daddu a0, a2, zero
     addiu a1, sp, 0x250
     mtc1 v0, $f12
-    jal func_0059A750
+    jal hkpCylinderShape_Construct
     addiu a2, sp, 0x240
     daddu a2, v0, zero
 L002470CC:
@@ -803,7 +803,7 @@ L002470CC:
     sh v1, 0x4(v0)
     lwc1 $f12, -0x6D90(gp)
     daddu a0, a2, zero
-    jal func_00594890
+    jal hkpBoxShape_Construct
     addiu a1, sp, 0x230
     daddu a2, v0, zero
 L00247154:
@@ -895,7 +895,7 @@ L002471F4:
     addiu a0, zero, 0x380
     beql v0, zero, L002472B8
     sw v0, 0x570(s1)
-    jal func_004E4570
+    jal ClassRadarMap_Construct
     daddu a0, v0, zero
     sw v0, 0x570(s1)
 L002472B8:
@@ -1000,4 +1000,4 @@ L002473E8:
     addiu sp, sp, 0x360
 }
 #pragma schedule on
-
+/* CEvilSonic_vfunc02 was func_002465F0 (address 0x002465F0); evidence: analysis/naming/names.csv */

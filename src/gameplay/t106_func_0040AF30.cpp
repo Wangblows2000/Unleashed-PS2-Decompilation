@@ -24,9 +24,9 @@ extern "C" void func_0040BBA0(void*);
 extern "C" void func_0040B650(void*);
 extern "C" void func_003D8580(void*, s32);
 extern "C" void func_005396D0(void*, void*, u32, u32);
-extern "C" void func_000DA130(void*, s32);
-extern "C" void func_003D7AE0(void*, s32);
-extern "C" void func_001089E0(void*, s32);
+extern "C" void NNTexList_Destruct(void*, s32);
+extern "C" void NNModel_Destruct(void*, s32);
+extern "C" void Gimmick_Destruct(void*, s32);
 extern "C" void func_000D6BF0(void*);
 static inline Snd40* sndinst() {
     if (!D_00873264) {
@@ -52,7 +52,7 @@ static inline void stopsnd(s32 h) {
         if (p && p->b0 && p->p4) func_002C5000(p->p4, h, -1, -1);
     }
 }
-extern "C" T40AF30* func_0040AF30(T40AF30* s, s16 flag) {
+extern "C" T40AF30* GimCommonBeltConveyer_Destruct(T40AF30* s, s16 flag) {
     if (s) {
         s->vt1C = D_00857DC0;
         s->vt48 = D_00857DF0;
@@ -68,10 +68,11 @@ extern "C" T40AF30* func_0040AF30(T40AF30* s, s16 flag) {
             }
         }
         func_005396D0((char*)s + 0x258, (void*)func_003D8580, 0x10, 3);
-        func_005396D0((char*)s + 0x210, (void*)func_000DA130, 0x18, 3);
-        func_005396D0((char*)s + 0x1B0, (void*)func_003D7AE0, 0x20, 3);
-        func_001089E0(s, 0);
+        func_005396D0((char*)s + 0x210, (void*)NNTexList_Destruct, 0x18, 3);
+        func_005396D0((char*)s + 0x1B0, (void*)NNModel_Destruct, 0x20, 3);
+        Gimmick_Destruct(s, 0);
         if (flag > 0) func_000D6BF0(s);
     }
     return s;
 }
+/* GimCommonBeltConveyer_Destruct was func_0040AF30 (address 0x0040AF30); evidence: analysis/naming/names.csv */

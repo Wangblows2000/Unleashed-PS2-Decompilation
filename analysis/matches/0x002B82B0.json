@@ -10,8 +10,10 @@
   "words_total": 394,
   "reasons": [],
   "symbols": {
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
+    "CVectorSq_Construct3": "0x00317340",
+    "CVectorSq_Destruct": "0x003171F0",
     "func_001F94F0": "0x001F94F0",
-    "func_00286430": "0x00286430",
     "func_002864C0": "0x002864C0",
     "func_00286520": "0x00286520",
     "func_00287DA0": "0x00287DA0",
@@ -19,8 +21,6 @@
     "func_002B9740": "0x002B9740",
     "func_002B9750": "0x002B9750",
     "func_002B9840": "0x002B9840",
-    "func_003171F0": "0x003171F0",
-    "func_00317340": "0x00317340",
     "func_00317400": "0x00317400",
     "func_00317410": "0x00317410",
     "func_00317830": "0x00317830",
@@ -44,7 +44,7 @@
     {
       "offset": "0x7c",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0xb0",
@@ -99,7 +99,7 @@
     {
       "offset": "0x218",
       "type": "R_MIPS_26",
-      "symbol": "func_00317340"
+      "symbol": "CVectorSq_Construct3"
     },
     {
       "offset": "0x220",
@@ -114,7 +114,7 @@
     {
       "offset": "0x298",
       "type": "R_MIPS_26",
-      "symbol": "func_003171F0"
+      "symbol": "CVectorSq_Destruct"
     },
     {
       "offset": "0x2a8",
@@ -154,12 +154,12 @@
     {
       "offset": "0x3cc",
       "type": "R_MIPS_26",
-      "symbol": "func_003171F0"
+      "symbol": "CVectorSq_Destruct"
     },
     {
       "offset": "0x404",
       "type": "R_MIPS_26",
-      "symbol": "func_00317340"
+      "symbol": "CVectorSq_Construct3"
     },
     {
       "offset": "0x410",
@@ -169,12 +169,12 @@
     {
       "offset": "0x41c",
       "type": "R_MIPS_26",
-      "symbol": "func_003171F0"
+      "symbol": "CVectorSq_Destruct"
     },
     {
       "offset": "0x428",
       "type": "R_MIPS_26",
-      "symbol": "func_003171F0"
+      "symbol": "CVectorSq_Destruct"
     },
     {
       "offset": "0x440",
@@ -189,7 +189,7 @@
     {
       "offset": "0x458",
       "type": "R_MIPS_26",
-      "symbol": "func_003171F0"
+      "symbol": "CVectorSq_Destruct"
     },
     {
       "offset": "0x468",
@@ -209,7 +209,7 @@
     {
       "offset": "0x534",
       "type": "R_MIPS_26",
-      "symbol": "func_003171F0"
+      "symbol": "CVectorSq_Destruct"
     },
     {
       "offset": "0x540",
@@ -239,7 +239,7 @@
     {
       "offset": "0x5d4",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     }
   ],
   "word_diffs": [
@@ -459,13 +459,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "039ea42503d912b50a6e2ac127fe9154bd2b550028c4c9fba3c05d97ba120357",
     "source": "src/asm/asm_v09_func_002B82B0.cpp",
-    "source_sha256": "8813b402d59a7c5d915b0d33115f7402a56bda1c4e93a837b2f8fa6559d54380",
+    "source_sha256": "06bb265ec05013ee2a005da6f39348efd74a747304af6e4de7a99a73bf4b4d7c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "796ef7f5493d14b7f2900d91f796619687493da1ed6595846bad4764919e79e3",
+    "object_sha256": "ed06859487c0158ee90a098ace8e41639b7ba2453baf3885ce82ef0565815d5b",
     "compiled_function_sha256": "928a02664f8b0c7b016dea098df389f9f9eece327a346bfc91c8f5aafde6082f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

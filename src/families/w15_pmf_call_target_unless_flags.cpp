@@ -6,13 +6,13 @@
 // Family template: delegate call: if the target object at +0x28 is set and its u16 flags at +4 have neither
 // bit 0x01 nor 0x10, calls (target->*pmf)(this) with the pointer to member function stored at +0x1C (through
 // MW __ptmf_scall). Seed 0x000D28B0. Names UNKNOWN.
-// SYMBOL: func_000D28B0
+// SYMBOL: DisplayerBase_vfunc01
 #include "common.h"
 struct W15PmfTgt_000D28B0 { u32 unk0; u16 flags; };
 struct W15PmfDel_000D28B0;
 typedef void (W15PmfTgt_000D28B0::*W15PmfFn_000D28B0)(W15PmfDel_000D28B0* d);
 struct W15PmfDel_000D28B0 { u8 pad0[0x1C]; W15PmfFn_000D28B0 fn; W15PmfTgt_000D28B0* target; };
-extern "C" void func_000D28B0(W15PmfDel_000D28B0* d) {
+extern "C" void DisplayerBase_vfunc01(W15PmfDel_000D28B0* d) {
     W15PmfTgt_000D28B0* t = d->target;
     if (t) {
         if (!(t->flags & 0x11)) (t->*d->fn)(d);
@@ -25,13 +25,13 @@ extern "C" void func_000D28B0(W15PmfDel_000D28B0* d) {
 // Family template: delegate call: if the target object at +0x28 is set and its u16 flags at +4 have neither
 // bit 0x01 nor 0x10, calls (target->*pmf)(this) with the pointer to member function stored at +0x1C (through
 // MW __ptmf_scall). Seed 0x000D28B0. Names UNKNOWN.
-// SYMBOL: func_000D28F0
+// SYMBOL: DisplayerBase_vfunc02
 #include "common.h"
 struct W15PmfTgt_000D28F0 { u32 unk0; u16 flags; };
 struct W15PmfDel_000D28F0;
 typedef void (W15PmfTgt_000D28F0::*W15PmfFn_000D28F0)(W15PmfDel_000D28F0* d);
 struct W15PmfDel_000D28F0 { u8 pad0[0x1C]; W15PmfFn_000D28F0 fn; W15PmfTgt_000D28F0* target; };
-extern "C" void func_000D28F0(W15PmfDel_000D28F0* d) {
+extern "C" void DisplayerBase_vfunc02(W15PmfDel_000D28F0* d) {
     W15PmfTgt_000D28F0* t = d->target;
     if (t) {
         if (!(t->flags & 0x11)) (t->*d->fn)(d);

@@ -2,7 +2,7 @@
   "function": "0x004A8540",
   "module": "SLUS_218.46",
   "size": 232,
-  "symbol": "func_004A8540",
+  "symbol": "GimSonicDGFeeler_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -16,10 +16,10 @@
     "D_00872CD8": "0x00872CD8",
     "D_00877120": "0x00877120",
     "D_00898370": "0x00898370",
+    "Gimmick_Construct2": "0x00108940",
     "TMainTask_Construct": "0x000E4C90",
-    "func_000E4CE0": "0x000E4CE0",
+    "TMainTask_Destruct": "0x000E4CE0",
     "func_000E5540": "0x000E5540",
-    "func_00108940": "0x00108940",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
@@ -61,12 +61,12 @@
     {
       "offset": "0x3c",
       "type": "R_MIPS_HI16",
-      "symbol": "func_000E4CE0"
+      "symbol": "TMainTask_Destruct"
     },
     {
       "offset": "0x48",
       "type": "R_MIPS_LO16",
-      "symbol": "func_000E4CE0"
+      "symbol": "TMainTask_Destruct"
     },
     {
       "offset": "0x40",
@@ -116,7 +116,7 @@
     {
       "offset": "0x7c",
       "type": "R_MIPS_26",
-      "symbol": "func_00108940"
+      "symbol": "Gimmick_Construct2"
     },
     {
       "offset": "0x84",
@@ -261,11 +261,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "274e09d07bb85ca7f1af7b7b170528158bf62a5754d664fffbcdbfd8b8ee78d6",
     "source": "src/gameplay/s108_func_004A8540.cpp",
-    "source_sha256": "d50300f5797e515ffa8e124abf91c654d17c4ca3f030f98e87ad6387b67072ea",
+    "source_sha256": "178321db42f21f99f385a4be0a3ec5f9570eaf67ab2f32757858294b4fccb400",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "56d680cbf5dcb5b6df902225cec6891b16d5bc3ef3295e55382d7e48478998ba",
+    "object_sha256": "eb1e1aea7f2d146b25fff85bd4207359fbdc8bb28ba5448e94043cbc174ad813",
     "compiled_function_sha256": "8165bf0d9744dfa8bbc741e97e15d3913454685cca80d0e2ab384c23980436a3"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -2,7 +2,7 @@
   "function": "0x0031D720",
   "module": "SLUS_218.46",
   "size": 440,
-  "symbol": "func_0031D720",
+  "symbol": "CPyramidCatch_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -11,26 +11,26 @@
   "reasons": [],
   "symbols": {
     "Bitset128_ConstructWithBit": "0x001FE960",
+    "CPyramidBase_Construct": "0x002BD0A0",
+    "CShapeCollision_Construct": "0x001FD0A0",
     "func_000D6BD0": "0x000D6BD0",
     "func_000DB420": "0x000DB420",
     "func_001ECFB0": "0x001ECFB0",
     "func_001F94C0": "0x001F94C0",
-    "func_001FD0A0": "0x001FD0A0",
     "func_001FE690": "0x001FE690",
     "func_001FE9D0": "0x001FE9D0",
     "func_001FEE70": "0x001FEE70",
     "func_001FEF90": "0x001FEF90",
-    "func_002BD0A0": "0x002BD0A0",
     "func_002BD1C0": "0x002BD1C0",
     "func_002BD5D0": "0x002BD5D0",
     "func_00552A30": "0x00552A30",
-    "func_0059DE20": "0x0059DE20"
+    "hkpSphereShape_Construct": "0x0059DE20"
   },
   "relocations": [
     {
       "offset": "0x10",
       "type": "R_MIPS_26",
-      "symbol": "func_002BD0A0"
+      "symbol": "CPyramidBase_Construct"
     },
     {
       "offset": "0x30",
@@ -90,7 +90,7 @@
     {
       "offset": "0x154",
       "type": "R_MIPS_26",
-      "symbol": "func_0059DE20"
+      "symbol": "hkpSphereShape_Construct"
     },
     {
       "offset": "0x164",
@@ -100,7 +100,7 @@
     {
       "offset": "0x17c",
       "type": "R_MIPS_26",
-      "symbol": "func_001FD0A0"
+      "symbol": "CShapeCollision_Construct"
     },
     {
       "offset": "0x18c",
@@ -195,11 +195,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "16d9b8ff5e6c62d51dd922bb41d8d6a3cd432748be298bfa7fc7f603a2aa13c7",
     "source": "src/asm/asm_func_0031D720.cpp",
-    "source_sha256": "a9ceae0a9699574f9f0ea5b72d88a744bbaac1b298d832465c82df139bb4fd24",
+    "source_sha256": "86315afa7f50848fb4a9d7d2897cc74b7e3ff9c75ce9bea6164f078a46db2d77",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "05d089e302aac9d1c5d205d29d6b5df7182747c7e3c88def1080f0a5362c2597",
+    "object_sha256": "4d41a3e3dbed0b8fbe398b1256675d4e19934f0afcce6da6d06769a1eac63578",
     "compiled_function_sha256": "25f4fdf5d9390cc6b8fc2f1ee1be0433ffd20919f72bc0053b91b858fd7e2853"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

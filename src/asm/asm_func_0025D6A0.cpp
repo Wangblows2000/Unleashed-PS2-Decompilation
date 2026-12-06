@@ -11,12 +11,12 @@ extern "C" void func_000FE660(void);
 extern "C" void func_00119B70(void);
 extern "C" void sq_pushobject(void);
 extern "C" void func_001F4550(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_00220ED0(void);
-extern "C" void func_0023B970(void);
+extern "C" void MovieManager_Construct(void);
 extern "C" void func_0023BD30(void);
 extern "C" void func_0023BDB0(void);
 extern "C" void func_0023BE20(void);
@@ -180,7 +180,7 @@ L0025D85C:
     jal func_000D2760
     addiu a1, zero, -0x1
     addiu a0, sp, 0x70
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu s2, s2, 0x1
 L0025D8EC:
@@ -192,10 +192,10 @@ L0025D8EC:
     jal func_00307FF0
     daddu a0, s1, zero
     addiu a0, sp, 0x80
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x90
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu v0, zero, 0x18A
     daddu a0, zero, zero
@@ -269,7 +269,7 @@ L0025D9FC:
     bnez v0, L0025DA44
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24
@@ -309,7 +309,7 @@ L0025DA80:
     bnez v0, L0025DAD4
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24
@@ -349,7 +349,7 @@ L0025DB18:
     bnez v0, L0025DB5C
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24

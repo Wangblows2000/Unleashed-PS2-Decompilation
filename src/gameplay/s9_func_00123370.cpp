@@ -9,7 +9,7 @@ public:
     s32 x;
 };
 extern "C" void __dla__FPv_thunk(void* p, s32 x);
-extern "C" void func_00123370(UnkVirt_00123370* t) {
+extern "C" void SQInstance_vfunc01(UnkVirt_00123370* t) {
     t->cnt++;
     if (t->fn) t->fn(t->arg, 0);
     if (--t->cnt == 0) {
@@ -18,3 +18,4 @@ extern "C" void func_00123370(UnkVirt_00123370* t) {
         __dla__FPv_thunk(t, x);
     }
 }
+/* SQInstance_vfunc01 was func_00123370 (address 0x00123370); evidence: analysis/naming/names.csv */

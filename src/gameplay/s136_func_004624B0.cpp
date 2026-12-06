@@ -13,7 +13,7 @@ extern "C" void func_00216F00(void*);
 extern "C" void func_00217140(void*);
 extern "C" void func_00217220(void*);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_00462950(void*);
 extern "C" void func_00463020(void*, int);
 extern "C" void func_00463370(void*, int);
@@ -35,7 +35,7 @@ extern "C" void func_004624B0(char* self) {
             func_00217140(*(char**)(self + 0x50) + 0x38);
             func_00217220(*(char**)(self + 0x50) + 0x38);
             C_00850390 a(*(char**)(self + 0x50) + 0x38);
-            func_00286430(&a, 0);
+            CSDLIB_RCPtrAbs_Construct2(&a, 0);
             func_00462950(self);
             func_00463020(*(char**)(self + 0x50), 1);
             func_00463370(self, 0);

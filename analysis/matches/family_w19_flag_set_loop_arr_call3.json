@@ -2,7 +2,7 @@
  "template": "src/templates/w19_flag_set_loop_arr_call3.cpp",
  "template_sha256": "524a33ff51f4ff87ae9197d2da5f4e4c49ecc1050e2e571674fea02a8a1babe7",
  "generated_source": "src/families/w19_flag_set_loop_arr_call3.cpp",
- "generated_source_sha256": "681e6eeb0ca79413f988a5c978651e261cd37fba65582f3e460e5416c37f1797",
+ "generated_source_sha256": "405c38b5876a43d3897d6b43ce64376bf16575e3661b25faa90a01b296dfb2a8",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x00144690",
    "size": 152,
-   "symbol": "func_00144690",
+   "symbol": "SQClosure_vfunc02",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -34,7 +34,7 @@
    "module": "SLUS_218.46",
    "function": "0x00144730",
    "size": 152,
-   "symbol": "func_00144730",
+   "symbol": "SQNativeClosure_vfunc02",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -50,5 +50,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

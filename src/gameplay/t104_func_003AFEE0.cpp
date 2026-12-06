@@ -14,7 +14,7 @@ extern "C" s32 func_001ED7D0(void* p, s32 a, s32 b);
 extern "C" void func_00681230(char* d, const char* s);
 extern "C" s32 func_00217440(void* p, const char* n, s32 x);
 extern "C" void func_002194A0(void* d, void* s, const void* a, const void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_003B02B0(void* s);
 extern "C" void func_000D0230(void* p);
 extern "C" void func_000D02D0(void* p);
@@ -41,7 +41,7 @@ static inline void setup(char* self) {
     for (s32 i = 0; names[i]; i++) {
         if (!func_00217440(self + 0x2C0, names[i], 0)) {
             C_00850390 a(self + 0x2C0, names[i], buf, 1);
-            func_00286430(&a, 0);
+            CSDLIB_RCPtrAbs_Construct2(&a, 0);
             break;
         }
     }
@@ -49,7 +49,7 @@ static inline void setup(char* self) {
 static inline bool mode6() { return *(s32*)(inst() + 0x28) == 6; }
 static inline void extra(char* self) {
     C_00850390 b(self + 0x3EC, D_007F0E80, D_007EFF18, 5);
-    func_00286430(&b, 0);
+    CSDLIB_RCPtrAbs_Construct2(&b, 0);
     func_00217600(self + 0x3EC, D_007F0E80, 0.0f);
 }
 extern "C" void func_003AFEE0(char* self) {

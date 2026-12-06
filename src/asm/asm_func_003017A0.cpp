@@ -58,7 +58,7 @@ extern "C" void func_00688688(void);
 extern "C" void func_00688B18(void);
 extern "C" void func_00689188(void);
 #pragma schedule off
-extern "C" asm void func_003017A0(void) {
+extern "C" asm void CSonicPathCamera_vfunc05(void) {
     addiu sp, sp, -0xA90
     sd ra, 0x70(sp)
     sq s4, 0x60(sp)
@@ -2135,4 +2135,4 @@ L003034A4:
     addiu sp, sp, 0xA90
 }
 #pragma schedule on
-
+/* CSonicPathCamera_vfunc05 was func_003017A0 (address 0x003017A0); evidence: analysis/naming/names.csv */

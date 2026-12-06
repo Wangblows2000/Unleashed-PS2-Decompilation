@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_0010D210(void);
 extern "C" void func_002194A0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 #pragma schedule off
 extern "C" asm void func_00423490(void) {
     addiu sp, sp, -0x30
@@ -31,7 +31,7 @@ extern "C" asm void func_00423490(void) {
     addiu a0, sp, 0x28
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x28(sp)
     lui a0, 0x88
     addiu a1, zero, 0x12
@@ -52,7 +52,7 @@ L00423518:
     addiu a0, sp, 0x20
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x20(sp)
     lui a0, 0x88
     addiu a1, zero, 0x3C

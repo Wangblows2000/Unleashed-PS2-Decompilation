@@ -7,7 +7,7 @@ extern "C" char D_007FA8A0[];
 extern "C" char D_007FA8B0[];
 extern "C" char D_007FA8C0[];
 extern "C" void func_002194A0(void* d, void* s, const char* a, const char* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_00324900(int);
 extern "C" void func_00216F00(void*);
 extern "C" void func_00217140(void*);
@@ -31,7 +31,7 @@ extern "C" void func_004424F0(O* self) {
         const char* n;
         for (i = 0; (n = a[i]) != 0; i++) {
             C_00850390 l(self->m, n);
-            func_00286430(&l, 0);
+            CSDLIB_RCPtrAbs_Construct2(&l, 0);
             func_00217920(self->m, n);
         }
         const char* b[5] = { D_007FA888, D_007FA890, D_007FA8A0, D_007FA8B0, 0 };

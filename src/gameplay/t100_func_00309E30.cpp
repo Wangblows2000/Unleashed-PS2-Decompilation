@@ -7,8 +7,8 @@ extern "C" s32 func_0030A710(u32* out, void* self, s32 n);
 extern "C" s32 func_0030A730(void* o, void* self, s32 n);
 extern "C" void func_00309FD0(void* t, u32 a, const char* b, void* c);
 extern "C" void sq_pushobject(void* self, Pair p);
-extern "C" void func_001F46C0(void* o);
-extern "C" void func_001F4700(void* o, s32 n);
+extern "C" void SquirrelObject_Construct(void* o);
+extern "C" void SquirrelObject_Destruct(void* o, s32 n);
 extern "C" s32 func_00309E30(void* self) {
     u32 a2;
     u32 a3;
@@ -24,26 +24,26 @@ extern "C" s32 func_00309E30(void* self) {
         if (func_0030A720(&a2, self, 2)) {
             func_00309FD0(t2, a2, D_007D2880, 0);
             sq_pushobject(self, *(Pair*)&t2[1]);
-            func_001F4700(t2, -1);
+            SquirrelObject_Destruct(t2, -1);
             return 1;
         }
     } else if (k == 3) {
         if (func_0030A720(&a3, self, 2) && func_0030A710(&b3, self, 3)) {
             func_00309FD0(t3, a3, (const char*)b3, 0);
             sq_pushobject(self, *(Pair*)&t3[1]);
-            func_001F4700(t3, -1);
+            SquirrelObject_Destruct(t3, -1);
             return 1;
         }
     } else if (k == 4) {
-        func_001F46C0(o4);
+        SquirrelObject_Construct(o4);
         if (func_0030A720(&a4, self, 2) && func_0030A710(&b4, self, 3) && func_0030A730(o4, self, 4)) {
             func_00309FD0(t4, a4, (const char*)b4, o4);
             sq_pushobject(self, *(Pair*)&t4[1]);
-            func_001F4700(t4, -1);
-            func_001F4700(o4, -1);
+            SquirrelObject_Destruct(t4, -1);
+            SquirrelObject_Destruct(o4, -1);
             return 1;
         }
-        func_001F4700(o4, -1);
+        SquirrelObject_Destruct(o4, -1);
     }
     return -1;
 }

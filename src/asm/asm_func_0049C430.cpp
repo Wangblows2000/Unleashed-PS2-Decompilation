@@ -3,18 +3,18 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000E9D30(void);
 extern "C" void func_00166ED0(void);
-extern "C" void func_001CFC30(void);
+extern "C" void CSonicContext_Construct(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_002F6AD0(void);
 extern "C" void func_0049C5C0(void);
 #pragma schedule off
-extern "C" asm void func_0049C430(void) {
+extern "C" asm void CSSonicContext_Construct(void) {
     addiu sp, sp, -0x40
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
     sq s1, 0x10(sp)
     sq s0, 0x0(sp)
-    jal func_001CFC30
+    jal CSonicContext_Construct
     daddu s0, a0, zero
     lui v0, 0x86
     addiu v1, zero, 0x1
@@ -110,4 +110,4 @@ L0049C574:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* CSSonicContext_Construct was func_0049C430 (address 0x0049C430); evidence: analysis/naming/names.csv */

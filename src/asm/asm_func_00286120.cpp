@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DDCA0(void);
-extern "C" void func_00286410(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void);
 extern "C" void CsdmRCPtr_Assign(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
@@ -54,7 +54,7 @@ L002861BC:
     lwc1 $f0, 0x0(s2)
     addiu s0, v0, 0x4
     daddu a0, s0, zero
-    jal func_00286410
+    jal CSDLIB_RCPtrAbs_Construct
     swc1 $f0, 0x0(v0)
     lui v0, 0x85
     addiu a1, s2, 0x4

@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_g_004853E0.cpp",
  "template_sha256": "55a6c03395883f8a5066a38bfd0babe36e321463a241547ee33020f5aa3c36a2",
  "generated_source": "src/families/w20_g_004853E0.cpp",
- "generated_source_sha256": "c8db445d73fd4e64cfd1029e3c8aaa8473892194d8b747bf4bc6f758d08eb3f3",
+ "generated_source_sha256": "73c0856f67f92ba88ecc2f87ec2ae8c2b2c3d393dc418d0e2e1528cfe3d794f8",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x004853E0",
    "size": 80,
-   "symbol": "func_004853E0",
+   "symbol": "GimSonicDamagable2_Construct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,8 +24,8 @@
    "symbols": {
     "D_0085A910": "0x0085A910",
     "D_0085A940": "0x0085A940",
-    "func_003D7E60": "0x003D7E60",
-    "func_00461740": "0x00461740"
+    "GimSonicDamagable_Construct": "0x00461740",
+    "NNMotion_Construct": "0x003D7E60"
    },
    "original_bytes_sha256": "fa45cc73ee8912a498221f162a3492e5dda59a9b2dc1793a21c57dc1dbb514ac",
    "compiled_function_sha256": "0b02991441e980192b801304562c66562fbf3ab8f78c6e04df36d3fb81860340",
@@ -33,5 +33,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

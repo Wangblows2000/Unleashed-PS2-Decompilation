@@ -33,7 +33,7 @@ extern "C" void func_00368620(void);
 extern "C" void func_003686A0(void);
 extern "C" void func_0036B440(void);
 extern "C" void func_0036F790(void);
-extern "C" void func_003B3F00(void);
+extern "C" void CsdDisp_Construct(void);
 extern "C" void func_0040E580(void);
 extern "C" void func_0040E8D0(void);
 extern "C" void func_00462120(void);
@@ -159,7 +159,7 @@ L0048249C:
     jal func_000E9A80
     addiu a1, sp, 0x98
     daddu a0, s0, zero
-    jal func_003B3F00
+    jal CsdDisp_Construct
     daddu a1, v0, zero
     daddu s0, v0, zero
 L00482518:

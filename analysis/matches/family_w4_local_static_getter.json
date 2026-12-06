@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_local_static_getter.cpp",
  "template_sha256": "dcb67d9a2e706c6c9f4368a684fd5532326dcb30588d234006399e2b4af604ed",
  "generated_source": "src/families/w4_local_static_getter.cpp",
- "generated_source_sha256": "bfcc75773e516d4b988905fe94550ae59ee0fcd7d482740c243c4ac34e64789f",
+ "generated_source_sha256": "3dae2a1c4eee0907ae47d6b0a42d3e45fcb1fbe06a2b032b44eec562ae0ead48",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -26,8 +26,8 @@
     "D_00877120": "0x00877120",
     "D_0087C558": "0x0087C558",
     "TMainTask_Construct": "0x000E4C90",
-    "__register_global_object": "0x00539F80",
-    "func_000E4CE0": "0x000E4CE0"
+    "TMainTask_Destruct": "0x000E4CE0",
+    "__register_global_object": "0x00539F80"
    },
    "original_bytes_sha256": "59a447f28cd0e9373f5b71c2263e66e34cd8c439a700cde459aceb44c507f463",
    "compiled_function_sha256": "9c88fe94951d1aaa4828b1c9b772ba992c71510a55d47a6da0f532c72bad5b97",
@@ -148,12 +148,12 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CSDLIB_RCPtr_CSDLIB_CTexList_Destruct4": "0x0028C870",
     "D_00873160": "0x00873160",
     "D_00881340": "0x00881340",
     "D_00881350": "0x00881350",
     "__register_global_object": "0x00539F80",
-    "func_0028C770": "0x0028C770",
-    "func_0028C870": "0x0028C870"
+    "func_0028C770": "0x0028C770"
    },
    "original_bytes_sha256": "2da050b558ec5fb10cceafdea9ea69d2fdb419cbcd591f88179fe62c273cd223",
    "compiled_function_sha256": "9c88fe94951d1aaa4828b1c9b772ba992c71510a55d47a6da0f532c72bad5b97",
@@ -172,9 +172,9 @@
     "D_008730B4": "0x008730B4",
     "D_00880E70": "0x00880E70",
     "D_008982F0": "0x008982F0",
-    "__register_global_object": "0x00539F80",
-    "func_0023B970": "0x0023B970",
-    "func_0023B990": "0x0023B990"
+    "MovieManager_Construct": "0x0023B970",
+    "MovieManager_Destruct": "0x0023B990",
+    "__register_global_object": "0x00539F80"
    },
    "original_bytes_sha256": "943bfd75036e455d9e40453f74a688c689bee9afb431a72d780681133e249cf9",
    "compiled_function_sha256": "9c88fe94951d1aaa4828b1c9b772ba992c71510a55d47a6da0f532c72bad5b97",

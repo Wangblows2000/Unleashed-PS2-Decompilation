@@ -435,10 +435,10 @@ extern "C" void func_00170A40() {
 // Family template: a forwarding function whose whole body is one call with the arguments unchanged, compiled by
 // MW as a tail jump (`j func; nop`), e.g. inline-wrapper members forwarding to an out-of-line implementation.
 // 00163D30 the callee. Owners unknown; address-based free functions.
-// SYMBOL: func_00173C70
+// SYMBOL: CStateMachine_CPlayerSpeedPosture3DStandard_vfunc02
 #include "common.h"
 extern "C" void func_00163D30();
-extern "C" void func_00173C70() {
+extern "C" void CStateMachine_CPlayerSpeedPosture3DStandard_vfunc02() {
     func_00163D30();
 }
 #endif
@@ -591,10 +591,10 @@ extern "C" void func_00194AD0() {
 // Family template: a forwarding function whose whole body is one call with the arguments unchanged, compiled by
 // MW as a tail jump (`j func; nop`), e.g. inline-wrapper members forwarding to an out-of-line implementation.
 // 00163D30 the callee. Owners unknown; address-based free functions.
-// SYMBOL: func_001B1560
+// SYMBOL: CStateMachine_CSonicStateAirBoostLinear_vfunc02
 #include "common.h"
 extern "C" void func_00163D30();
-extern "C" void func_001B1560() {
+extern "C" void CStateMachine_CSonicStateAirBoostLinear_vfunc02() {
     func_00163D30();
 }
 #endif
@@ -604,10 +604,10 @@ extern "C" void func_001B1560() {
 // Family template: a forwarding function whose whole body is one call with the arguments unchanged, compiled by
 // MW as a tail jump (`j func; nop`), e.g. inline-wrapper members forwarding to an out-of-line implementation.
 // 00163D30 the callee. Owners unknown; address-based free functions.
-// SYMBOL: func_001B1580
+// SYMBOL: CStateMachine_CPlayerSpeedStateTrickJump_vfunc02
 #include "common.h"
 extern "C" void func_00163D30();
-extern "C" void func_001B1580() {
+extern "C" void CStateMachine_CPlayerSpeedStateTrickJump_vfunc02() {
     func_00163D30();
 }
 #endif
@@ -981,10 +981,10 @@ extern "C" void func_00200A70() {
 // Family template: a forwarding function whose whole body is one call with the arguments unchanged, compiled by
 // MW as a tail jump (`j func; nop`), e.g. inline-wrapper members forwarding to an out-of-line implementation.
 // 00163D30 the callee. Owners unknown; address-based free functions.
-// SYMBOL: func_00206350
+// SYMBOL: CStateMachine_CPlayerSpeedPosture2DCommon_vfunc02
 #include "common.h"
 extern "C" void func_00163D30();
-extern "C" void func_00206350() {
+extern "C" void CStateMachine_CPlayerSpeedPosture2DCommon_vfunc02() {
     func_00163D30();
 }
 #endif

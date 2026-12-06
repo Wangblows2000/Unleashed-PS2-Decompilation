@@ -10,7 +10,7 @@ extern "C" char D_00897C20[];
 extern "C" char D_00897C30[];
 extern "C" void func_000FC870(void*);
 extern "C" void TMainTask_Construct(char*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" void func_00539F80(char*, void*, char*);
 extern "C" char* func_000E5540(char*, int);
 extern "C" void func_000E4710(char*);
@@ -21,7 +21,7 @@ extern "C" void func_000D9040(void*);
 extern "C" void func_0044DAC0(void*, int);
 extern "C" void func_000D85F0(void*, int);
 extern "C" void func_000D6BF0(void*);
-extern "C" char* func_0044D5B0(char* t, s16 flag) {
+extern "C" char* MItemGet_Destruct(char* t, s16 flag) {
     if (t) {
         *(void**)t = D_00859930;
         func_000FC870(t);
@@ -31,7 +31,7 @@ extern "C" char* func_0044D5B0(char* t, s16 flag) {
             if (D_00872CD8 == 0) {
                 if (D_00872C48 == 0) {
                     TMainTask_Construct(D_00877120);
-                    func_00539F80(D_00877120, (void*)func_000E4CE0, D_00897C20);
+                    func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00897C20);
                     D_00872C48 = 1;
                 }
                 D_00872CD8 = D_00877120;
@@ -56,3 +56,4 @@ extern "C" char* func_0044D5B0(char* t, s16 flag) {
     }
     return t;
 }
+/* MItemGet_Destruct was func_0044D5B0 (address 0x0044D5B0); evidence: analysis/naming/names.csv */

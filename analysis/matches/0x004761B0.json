@@ -2,7 +2,7 @@
   "function": "0x004761B0",
   "module": "SLUS_218.46",
   "size": 196,
-  "symbol": "func_004761B0",
+  "symbol": "GimSonicShrineRobo_vfunc02",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -162,13 +162,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4b9609b10ed687c7e60d12490ec8e666633452005692f4c06fca961dd151827b",
     "source": "src/gameplay/t66_func_004761B0.cpp",
-    "source_sha256": "2476705eee200c50121b5bfc6f09f8533e387c5bac601f41a8298c3ea63a3a64",
+    "source_sha256": "7218575337c782f9101b31a970b9bf8888d860e9ad24a60aba188eabdd58a180",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "d63b8ffd7fcd744c563cd127aa21dd10774df4c7b9811a23dad96e7778d0ca05",
+    "object_sha256": "14184e405bc320af1dc771f34a7ab7a60e711a0208bbc76dc295f6d6a59b3d6c",
     "compiled_function_sha256": "9048ccaeea68c5114a35733d47b5fe595832f86c7535f8b80bb70b90218f65b5"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

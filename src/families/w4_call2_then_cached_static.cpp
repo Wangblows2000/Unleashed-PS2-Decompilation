@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: func_00330F00(this); func_00330FB0(this); then func_000E55B0 on a cached pointer (small data D_00872CD8)
 // to a function-local static object D_00877120 that is constructed by TMainTask_Construct on first use (guard byte D_00872C48)
-// and registered with __register_global_object(obj, dtor func_000E4CE0, node D_00886980). The original is a C++
+// and registered with __register_global_object(obj, dtor TMainTask_Destruct, node D_00886980). The original is a C++
 // function-local static behind an inlined accessor; guard, object, node and pointer cache are written out
 // with address-based names because the class is unknown. Same code; real names unknown.
 // SYMBOL: func_00330E70
@@ -15,7 +15,7 @@ extern "C" void func_00330F00(void* self);
 extern "C" void func_00330FB0(void* self);
 extern "C" void TMainTask_Construct(void* obj);
 extern "C" void func_000E55B0(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern void* D_00872CD8;
 extern u8 D_00877120[];
 extern s8 D_00872C48;
@@ -26,7 +26,7 @@ extern "C" void func_00330E70(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00886980);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00886980);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -39,7 +39,7 @@ extern "C" void func_00330E70(void* self) {
 #if FAMILY_INSTANCE == 1
 // Family template: func_00451940(this); func_00451AD0(this); then func_000E55B0 on a cached pointer (small data D_00872CD8)
 // to a function-local static object D_00877120 that is constructed by TMainTask_Construct on first use (guard byte D_00872C48)
-// and registered with __register_global_object(obj, dtor func_000E4CE0, node D_00897C90). The original is a C++
+// and registered with __register_global_object(obj, dtor TMainTask_Destruct, node D_00897C90). The original is a C++
 // function-local static behind an inlined accessor; guard, object, node and pointer cache are written out
 // with address-based names because the class is unknown. Same code; real names unknown.
 // SYMBOL: func_004518B0
@@ -49,7 +49,7 @@ extern "C" void func_00451940(void* self);
 extern "C" void func_00451AD0(void* self);
 extern "C" void TMainTask_Construct(void* obj);
 extern "C" void func_000E55B0(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern void* D_00872CD8;
 extern u8 D_00877120[];
 extern s8 D_00872C48;
@@ -60,7 +60,7 @@ extern "C" void func_004518B0(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00897C90);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00897C90);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -73,7 +73,7 @@ extern "C" void func_004518B0(void* self) {
 #if FAMILY_INSTANCE == 2
 // Family template: func_004578E0(this); func_00457A60(this); then func_000E55B0 on a cached pointer (small data D_00872CD8)
 // to a function-local static object D_00877120 that is constructed by TMainTask_Construct on first use (guard byte D_00872C48)
-// and registered with __register_global_object(obj, dtor func_000E4CE0, node D_00897CE0). The original is a C++
+// and registered with __register_global_object(obj, dtor TMainTask_Destruct, node D_00897CE0). The original is a C++
 // function-local static behind an inlined accessor; guard, object, node and pointer cache are written out
 // with address-based names because the class is unknown. Same code; real names unknown.
 // SYMBOL: func_00457850
@@ -83,7 +83,7 @@ extern "C" void func_004578E0(void* self);
 extern "C" void func_00457A60(void* self);
 extern "C" void TMainTask_Construct(void* obj);
 extern "C" void func_000E55B0(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern void* D_00872CD8;
 extern u8 D_00877120[];
 extern s8 D_00872C48;
@@ -94,7 +94,7 @@ extern "C" void func_00457850(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00897CE0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00897CE0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -107,7 +107,7 @@ extern "C" void func_00457850(void* self) {
 #if FAMILY_INSTANCE == 3
 // Family template: func_004ADAB0(this); func_004ADB60(this); then func_000E55B0 on a cached pointer (small data D_00872CD8)
 // to a function-local static object D_00877120 that is constructed by TMainTask_Construct on first use (guard byte D_00872C48)
-// and registered with __register_global_object(obj, dtor func_000E4CE0, node D_008983C0). The original is a C++
+// and registered with __register_global_object(obj, dtor TMainTask_Destruct, node D_008983C0). The original is a C++
 // function-local static behind an inlined accessor; guard, object, node and pointer cache are written out
 // with address-based names because the class is unknown. Same code; real names unknown.
 // SYMBOL: func_004ADA20
@@ -117,7 +117,7 @@ extern "C" void func_004ADAB0(void* self);
 extern "C" void func_004ADB60(void* self);
 extern "C" void TMainTask_Construct(void* obj);
 extern "C" void func_000E55B0(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern void* D_00872CD8;
 extern u8 D_00877120[];
 extern s8 D_00872C48;
@@ -128,7 +128,7 @@ extern "C" void func_004ADA20(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_008983C0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_008983C0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -141,7 +141,7 @@ extern "C" void func_004ADA20(void* self) {
 #if FAMILY_INSTANCE == 4
 // Family template: func_004AEE90(this); func_004AF1A0(this); then func_000E55B0 on a cached pointer (small data D_00872CD8)
 // to a function-local static object D_00877120 that is constructed by TMainTask_Construct on first use (guard byte D_00872C48)
-// and registered with __register_global_object(obj, dtor func_000E4CE0, node D_00898430). The original is a C++
+// and registered with __register_global_object(obj, dtor TMainTask_Destruct, node D_00898430). The original is a C++
 // function-local static behind an inlined accessor; guard, object, node and pointer cache are written out
 // with address-based names because the class is unknown. Same code; real names unknown.
 // SYMBOL: func_004AEE00
@@ -151,7 +151,7 @@ extern "C" void func_004AEE90(void* self);
 extern "C" void func_004AF1A0(void* self);
 extern "C" void TMainTask_Construct(void* obj);
 extern "C" void func_000E55B0(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern void* D_00872CD8;
 extern u8 D_00877120[];
 extern s8 D_00872C48;
@@ -162,7 +162,7 @@ extern "C" void func_004AEE00(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00898430);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00898430);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -175,7 +175,7 @@ extern "C" void func_004AEE00(void* self) {
 #if FAMILY_INSTANCE == 5
 // Family template: func_004C1180(this); func_004C1280(this); then func_000E55B0 on a cached pointer (small data D_00872CD8)
 // to a function-local static object D_00877120 that is constructed by TMainTask_Construct on first use (guard byte D_00872C48)
-// and registered with __register_global_object(obj, dtor func_000E4CE0, node D_00898500). The original is a C++
+// and registered with __register_global_object(obj, dtor TMainTask_Destruct, node D_00898500). The original is a C++
 // function-local static behind an inlined accessor; guard, object, node and pointer cache are written out
 // with address-based names because the class is unknown. Same code; real names unknown.
 // SYMBOL: func_004C10F0
@@ -185,7 +185,7 @@ extern "C" void func_004C1180(void* self);
 extern "C" void func_004C1280(void* self);
 extern "C" void TMainTask_Construct(void* obj);
 extern "C" void func_000E55B0(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern void* D_00872CD8;
 extern u8 D_00877120[];
 extern s8 D_00872C48;
@@ -196,7 +196,7 @@ extern "C" void func_004C10F0(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00898500);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00898500);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;

@@ -6,7 +6,7 @@ extern "C" void func_001F5340(void*, void*, void*);
 extern "C" void sq_pushobject(void*, ...);
 extern "C" u8 func_001F4400(s32, void*, s32);
 extern "C" void func_00119B70(void*);
-extern "C" void func_001F4700(void*, s32);
+extern "C" void SquirrelObject_Destruct(void*, s32);
 #pragma schedule off
 extern "C" asm u8 func_002A4170(void* t, void* a, void* b, u8 d) {
     addiu sp, sp, -0x50
@@ -40,7 +40,7 @@ extern "C" asm u8 func_002A4170(void* t, void* a, void* b, u8 d) {
     jal func_00119B70
     andi s0, v0, 0xFF
     addiu a0, sp, 0x40
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     andi v0, s0, 0xFF
 @out:

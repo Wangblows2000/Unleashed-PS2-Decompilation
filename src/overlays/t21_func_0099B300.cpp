@@ -6,7 +6,7 @@ extern "C" u8 D_009A6890[];
 extern "C" u8 D_007C2DE0[];
 extern "C" char* const D_009A4DE0[];
 extern "C" void TMainTask_Construct(void* p);
-extern "C" void func_000E4CE0(void* p, s32 f);
+extern "C" void TMainTask_Destruct(void* p, s32 f);
 extern "C" void func_00539F80(void* o, void* d, void* m);
 extern "C" void* func_000E5540(void* h, s32 n);
 extern "C" void func_001F9760(void* d, const void* s);
@@ -16,7 +16,7 @@ static inline void* Heap() {
     if (!D_00872CD8) {
         if (!D_0087436C) {
             TMainTask_Construct(D_009A6740);
-            func_00539F80(D_009A6740, (void*)func_000E4CE0, D_009A6890);
+            func_00539F80(D_009A6740, (void*)TMainTask_Destruct, D_009A6890);
             D_0087436C = 1;
         }
         D_00872CD8 = D_009A6740;

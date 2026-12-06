@@ -12,12 +12,12 @@ extern "C" int D_00816020[];
 extern "C" int D_00816038[];
 extern "C" int func_00217530(void* s, int id, void* k);
 extern "C" void func_002194A0(void* d, void* s, int id, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_005133C0(void* self, int a, int b, int c);
 extern "C" void func_005126A0(void* self, int a, u8 b);
 struct Bs { Bs(void* s, int id) { func_002194A0(this, s, id, D_00816730, 3); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, int id) : Bs(s, id) {} virtual void v0(); char pad[0x4]; };
-static inline void Mk(char* self, int id) { C_00850390 a(self + 0x6B0, id); func_00286430(&a, 0); }
+static inline void Mk(char* self, int id) { C_00850390 a(self + 0x6B0, id); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
 extern "C" void func_00512E20(char* self, int a, int b, int c) {
     int id;
     id = D_00815EB8[0];

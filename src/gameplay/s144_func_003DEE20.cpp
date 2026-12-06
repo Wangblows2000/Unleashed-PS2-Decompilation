@@ -10,7 +10,7 @@ extern "C" void func_00681230(void*, void*, void*, int);
 extern "C" int func_00217440(void*, void*, void*);
 extern "C" void func_00219E90(void*, void*, void*, void*);
 extern "C" int func_003E43A0(void*, int);
-extern "C" void func_003171F0(void*, int);
+extern "C" void CVectorSq_Destruct(void*, int);
 extern "C" f32 func_00317400(void*);
 extern "C" f32 func_00317410(void*);
 extern "C" void func_00346050(void*, int, int, f32, f32);
@@ -34,17 +34,17 @@ extern "C" void func_003DEE20(T* t) {
                 int s2;
                 if (fl) {
                     int a = i - 1;
-                    if (a < 0) { func_003171F0(loc, -1); goto next; }
+                    if (a < 0) { CVectorSq_Destruct(loc, -1); goto next; }
                     s2 = func_003E43A0(t, a);
                 } else {
                     int a = i + 1;
-                    if (a < 0) { func_003171F0(loc, -1); goto next; }
+                    if (a < 0) { CVectorSq_Destruct(loc, -1); goto next; }
                     s2 = func_003E43A0(t, a);
                 }
                 f32 f20 = func_00317400(loc) - k;
                 f32 f13 = func_00317410(loc) - k2;
                 func_00346050(t->p2DC, s3, s2, f20, f13);
-                func_003171F0(loc, -1);
+                CVectorSq_Destruct(loc, -1);
             }
             next: ;
         } while ((unsigned)++i < 4);

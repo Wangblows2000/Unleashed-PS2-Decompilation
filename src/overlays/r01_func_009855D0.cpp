@@ -27,7 +27,7 @@ void func_00985CD0(void* p, s32 a, s32 b);
 void func_00986130(void* p);
 void func_00987D60(void* p);
 void func_00995480(void* p);
-void func_0039BD80(void* p, s32 a);
+void NNOptMotionObject_Destruct(void* p, s32 a);
 void func_005396D0(void* p, void* dtor, s32 size, s32 n);
 void func_00985450(void* p, s32 a);
 void func_002A34F0(void* p, s32 a);
@@ -35,7 +35,7 @@ void func_0098A7F0(void* p, s32 a);
 void func_009850C0(void* p, s32 a);
 void func_009853A0(void* p, s32 a);
 void func_0020EE00(void* p, s32 a);
-void func_004174B0(void* p, s32 a);
+void EnemyOpt_Destruct(void* p, s32 a);
 void func_000D6BF0(void* p);
 }
 extern "C" u8* func_009855D0(u8* self, s16 flag) {
@@ -58,7 +58,7 @@ extern "C" u8* func_009855D0(u8* self, s16 flag) {
                 self[0x990] = 0;
             }
         }
-        func_0039BD80(self + 0x5A40, -1);
+        NNOptMotionObject_Destruct(self + 0x5A40, -1);
         if (self + 0x59F0) *(void**)(self + 0x59FC) = D_0086F090;
         if (self + 0x1040) {
             *(void**)(self + 0x1048) = D_0086F4A0;
@@ -89,7 +89,7 @@ extern "C" u8* func_009855D0(u8* self, s16 flag) {
         }
         if (self + 0x9E0) *(void**)(self + 0x9EC) = D_0086F090;
         func_0020EE00(self + 0x994, -1);
-        func_004174B0(self, 0);
+        EnemyOpt_Destruct(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;

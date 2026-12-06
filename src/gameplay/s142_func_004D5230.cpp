@@ -5,14 +5,14 @@ extern "C" void func_000DA210(void*);
 extern "C" void func_004D6920(void*, void*, void*, void*);
 extern "C" void func_000D2760(void*, int);
 extern "C" void func_000D6BF0(void*);
-extern "C" void func_00351840(void*, int);
+extern "C" void CVector_Destruct64(void*, int);
 extern "C" void func_0020EE00(void*, int);
-extern "C" void func_000DA130(void*, int);
-extern "C" void func_0039BD80(void*, int);
-extern "C" void func_000DAD50(void*, int);
-extern "C" void func_000D2850(void*, int);
+extern "C" void NNTexList_Destruct(void*, int);
+extern "C" void NNOptMotionObject_Destruct(void*, int);
+extern "C" void NNMotionObject_Destruct(void*, int);
+extern "C" void DisplayerBase_Destruct(void*, int);
 extern "C" void TObject_Destruct(void*, int);
-extern "C" void* func_004D5230(char* t, s16 f) {
+extern "C" void* clConsoleModel_Destruct(char* t, s16 f) {
     if (t) {
         *(void**)(t + 0x1C) = D_0085C9E0;
         func_000DA210(t + 0x340);
@@ -43,16 +43,17 @@ extern "C" void* func_004D5230(char* t, s16 f) {
                 }
             }
         }
-        func_00351840(t + 0x370, -1);
+        CVector_Destruct64(t + 0x370, -1);
         func_0020EE00(t + 0x358, -1);
-        func_000DA130(t + 0x340, -1);
-        func_0039BD80(t + 0x1F0, -1);
-        func_000DAD50(t + 0xB0, -1);
-        func_000D2850(t + 0x78, -1);
-        func_000D2850(t + 0x4C, -1);
-        func_000D2850(t + 0x20, -1);
+        NNTexList_Destruct(t + 0x340, -1);
+        NNOptMotionObject_Destruct(t + 0x1F0, -1);
+        NNMotionObject_Destruct(t + 0xB0, -1);
+        DisplayerBase_Destruct(t + 0x78, -1);
+        DisplayerBase_Destruct(t + 0x4C, -1);
+        DisplayerBase_Destruct(t + 0x20, -1);
         TObject_Destruct(t, 0);
         if (f > 0) func_000D6BF0(t);
     }
     return t;
 }
+/* clConsoleModel_Destruct was func_004D5230 (address 0x004D5230); evidence: analysis/naming/names.csv */

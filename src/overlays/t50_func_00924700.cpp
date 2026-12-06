@@ -73,7 +73,7 @@ void* func_001FE690(B16*);
 void* func_001FECE0(B16*, s32, s32, s32, s32, s32);
 void* func_001FEE70(void*, void*);
 H* func_00552A30(void* h, int sz, int tag);
-H* func_0059A750(H* p, V4* a, V4* b, f32 r, f32 q);
+H* hkpCylinderShape_Construct(H* p, V4* a, V4* b, f32 r, f32 q);
 void func_002F7040(void* p, const char* name, H* shape, void* k);
 void func_002F72F0(void* p, s32, S*);
 void func_002F7280(void* p, s32 n, const char* name);
@@ -117,7 +117,7 @@ extern "C" void func_00924700(S* s) {
     f32 r = 0.35f * (f32)s->i9FC;
     H* h = func_00552A30(D_00872F58, 0x60, 0x26);
     h->sz = 0x60;
-    if (h) h = func_0059A750(h, &b, &a, r, D_008711E0);
+    if (h) h = hkpCylinderShape_Construct(h, &b, &a, r, D_008711E0);
     func_002F7040(s->mFD0, D_0097AE40, h, k);
     func_002F72F0(s->mFD0, 0, s);
     func_002F7280(s->mFD0, s->f594, D_0097AE58);

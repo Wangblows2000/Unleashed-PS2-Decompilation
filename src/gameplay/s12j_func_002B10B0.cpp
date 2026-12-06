@@ -22,7 +22,7 @@ struct Info {
     Info& operator=(const Info& o) { a = o.a; b = o.b; c = o.c; func_000DB420(&v, &o.v); q = o.q; return *this; }
 };
 struct R { int x; int type; char pad[8]; Info info; char tail[0x10]; };
-extern "C" Info func_0028F820(void);
+extern "C" Info CVector_Construct36(void);
 extern "C" R func_00266320(void* s);
 class C_0084A630 { public: int a; char pad[8]; C_0084A630() : a(0) {} virtual ~C_0084A630() {} };
 class C_00852918 : public C_0084A630 { public: C_0084A2C0* p; C_00852918(C_0084A2C0* q) : p(q) {} virtual ~C_00852918() {} };
@@ -54,11 +54,11 @@ struct T {
     C_0084A2C0 v100;
     C_0084A2C0 v110;
 };
-extern "C" void func_002B10B0(T* t) {
+extern "C" void CPlayer2DNormalCameraNew_vfunc04(T* t) {
     UnkVirt_002B10B0* o;
     int k;
     char* s = (char*)func_00164070();
-    t->info = func_0028F820();
+    t->info = CVector_Construct36();
     func_002B21E0(t);
     o = func_001ED790(D_00872F48, 0, 0);
     k = *(int*)(s + 0x344);
@@ -89,6 +89,7 @@ extern "C" void func_002B10B0(T* t) {
     if (r.type == 6) {
         t->info = r.info;
     } else {
-        t->info = func_0028F820();
+        t->info = CVector_Construct36();
     }
 }
+/* CPlayer2DNormalCameraNew_vfunc04 was func_002B10B0 (address 0x002B10B0); evidence: analysis/naming/names.csv */

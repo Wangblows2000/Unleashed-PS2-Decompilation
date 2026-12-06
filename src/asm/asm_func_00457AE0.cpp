@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D6BD0(void);
 extern "C" void func_00216C70(void);
-extern "C" void func_00216D00(void);
+extern "C" void CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(void);
 extern "C" void func_00216E00(void);
 extern "C" void func_00216F00(void);
 extern "C" void func_00217140(void);
@@ -12,7 +12,7 @@ extern "C" void func_00217990(void);
 extern "C" void func_002194A0(void);
 extern "C" void func_00222FE0(void);
 extern "C" void LoadNcpFilesFromArchive(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_00457D10(void);
 #pragma schedule off
 extern "C" asm void func_00457AE0(void) {
@@ -42,7 +42,7 @@ extern "C" asm void func_00457AE0(void) {
 L00457B3C:
     beql a0, s3, L00457B54
     lw s3, 0x0(s2)
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, 0x1
     sw s3, 0x0(s2)
     lw s3, 0x0(s2)
@@ -82,7 +82,7 @@ L00457B9C:
 L00457BD0:
     beql a0, s2, L00457BE8
     lw s2, 0x0(s0)
-    jal func_00216D00
+    jal CSDLIB_RCPtr_CSDLIB_CTexList_Destruct
     addiu a1, zero, 0x1
     sw s2, 0x0(s0)
     lw s2, 0x0(s0)
@@ -119,7 +119,7 @@ L00457C3C:
     addiu a0, sp, 0x50
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x50(sp)
     lw a0, 0x0(s0)
     jal func_00217920

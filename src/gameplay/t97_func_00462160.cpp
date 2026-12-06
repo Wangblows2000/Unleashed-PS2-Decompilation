@@ -12,13 +12,13 @@ struct O : Bx, By {
 };
 extern "C" {
 void TMainTask_Construct(void* p);
-void func_000E4CE0(void* p);
-void func_00109CD0(void* p);
-void func_00109D60(void* p);
+void TMainTask_Destruct(void* p);
+void CMessageManager_Construct(void* p);
+void CMessageManager_Destruct(void* p);
 void func_00539F80(void* o, void* d, void* l);
 void* func_000E5540(void* p, s32 n);
 void TObject_Construct(void* p, void* x);
-void func_0010BA30(void* p);
+void CMessageActor_Construct(void* p);
 void func_000FD090(void* p);
 void func_000E5580(void* p, s32 n);
 void func_00109ED0(void* p, By* b);
@@ -35,17 +35,17 @@ extern u8 D_00859DD0[];
 extern u8 D_00859E00[];
 extern void* D_00872F48;
 extern O* D_0087376C;
-O* func_00462160(O* self) {
+O* CsdNowLoading_Construct(O* self) {
     if (D_00872CD8 == 0) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00897D90);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00897D90);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
     TObject_Construct(self, func_000E5540(D_00872CD8, 1));
-    func_0010BA30((char*)self + 0x20);
+    CMessageActor_Construct((char*)self + 0x20);
     *(void**)((char*)self + 0x1C) = D_00859DD0;
     *(void**)((char*)self + 0x48) = D_00859E00;
     self->b4C = 0;
@@ -59,8 +59,8 @@ O* func_00462160(O* self) {
     By* b = self;
     if (D_00872D88 == 0) {
         if (!D_00872D50) {
-            func_00109CD0(D_0087C7C0);
-            func_00539F80(D_0087C7C0, (void*)func_00109D60, D_00897DA0);
+            CMessageManager_Construct(D_0087C7C0);
+            func_00539F80(D_0087C7C0, (void*)CMessageManager_Destruct, D_00897DA0);
             D_00872D50 = 1;
         }
         D_00872D88 = D_0087C7C0;
@@ -71,3 +71,4 @@ O* func_00462160(O* self) {
     return self;
 }
 }
+/* CsdNowLoading_Construct was func_00462160 (address 0x00462160); evidence: analysis/naming/names.csv */

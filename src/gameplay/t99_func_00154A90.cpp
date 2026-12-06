@@ -25,7 +25,7 @@ struct Obj {
     s16 h68, h6A;
     s32 w6C, w70, w74, w78;
 };
-extern "C" Obj* func_00154A90(Obj* p, u8* parent, R* obj) {
+extern "C" Obj* SQGenerator_Construct(Obj* p, u8* parent, R* obj) {
     p->vt = D_0084B1E0;
     p->w4 = 0;
     p->w8 = 0;
@@ -67,3 +67,4 @@ extern "C" Obj* func_00154A90(Obj* p, u8* parent, R* obj) {
     func_00149E70(parent + 0x3C, p);
     return p;
 }
+/* SQGenerator_Construct was func_00154A90 (address 0x00154A90); evidence: analysis/naming/names.csv */

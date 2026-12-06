@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_0023ABD0(void*);
+extern "C" void CGameObject3D_Construct(void*);
 extern "C" void func_001F9760(void*, void*);
 extern "C" void func_001FA490(void*, void*);
 extern "C" u8 D_0084B520[];
@@ -8,8 +8,8 @@ extern "C" u8 D_0084A2C0[];
 extern f32 D_007C2DC0[];
 extern char D_007C2DD0[];
 extern char D_007C2DE0[];
-extern "C" char* func_0025AF70(char* p) {
-    func_0023ABD0(p);
+extern "C" char* CTransformObject_Construct(char* p) {
+    CGameObject3D_Construct(p);
     *(void**)(p + 0x1C) = D_0084B520;
     *(void**)(p + 0x48) = D_0084B550;
     *(void**)(p + 0x5C) = D_0084A2C0;
@@ -29,3 +29,4 @@ extern "C" char* func_0025AF70(char* p) {
     *(f32*)(p + 0x10C) = D_007C2DC0[3];
     return p;
 }
+/* CTransformObject_Construct was func_0025AF70 (address 0x0025AF70); evidence: analysis/naming/names.csv */

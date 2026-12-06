@@ -42,7 +42,7 @@ V func_000ED2F0(const V& a, const V& b);
 f32 func_001F93A0(V* v);
 void func_002BF4F0(S2B* s, const V* a, const V* b, void* e, f32 f);
 }
-extern "C" f32 func_002BEA70(S2B* s, const V* pa, const V* pb) {
+extern "C" f32 CPyramidColumn_vfunc01(S2B* s, const V* pa, const V* pb) {
     func_00202200(s->m114, pb);
     func_002021F0(s->m114, pa);
     CC_00109CA0 l;
@@ -73,3 +73,4 @@ extern "C" f32 func_002BEA70(S2B* s, const V* pa, const V* pb) {
     func_002BF4F0(s, pa, pb, found, best);
     return s->f180;
 }
+/* CPyramidColumn_vfunc01 was func_002BEA70 (address 0x002BEA70); evidence: analysis/naming/names.csv */

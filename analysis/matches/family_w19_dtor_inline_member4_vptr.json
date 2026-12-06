@@ -2,7 +2,7 @@
  "template": "src/templates/w19_dtor_inline_member4_vptr.cpp",
  "template_sha256": "91eece961b939ae3aa834f14eb25a166df709b5baf65506bf17b55aa7fad51c1",
  "generated_source": "src/families/w19_dtor_inline_member4_vptr.cpp",
- "generated_source_sha256": "58a9523e49751820ef51903bfbd5d14a83426e3fc0a93735882a6fd296382535",
+ "generated_source_sha256": "adb27295afac9227fb46cf78a567fa0a33b63631ba713841c83c13b8f544ef04",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,8 +22,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "D_00850400": "0x00850400",
-    "func_00286430": "0x00286430"
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
+    "D_00850400": "0x00850400"
    },
    "original_bytes_sha256": "fb6ed6f428b8cde7e16e702cb710d90153b1aa5ce139a82421af483b27e2ce6f",
    "compiled_function_sha256": "b407923d864fb8cd9bbca0253aa2fc54c8f14df74f9f9708b44936cd6e27f1e4",
@@ -39,8 +39,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "D_00850390": "0x00850390",
-    "func_00286430": "0x00286430"
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
+    "D_00850390": "0x00850390"
    },
    "original_bytes_sha256": "410dc19469652050b2075b53e308f8cd1458ab534db10286efba8d3d70b41502",
    "compiled_function_sha256": "b407923d864fb8cd9bbca0253aa2fc54c8f14df74f9f9708b44936cd6e27f1e4",
@@ -56,8 +56,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "D_00850390": "0x00850390",
-    "func_00286430": "0x00286430"
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
+    "D_00850390": "0x00850390"
    },
    "original_bytes_sha256": "410dc19469652050b2075b53e308f8cd1458ab534db10286efba8d3d70b41502",
    "compiled_function_sha256": "b407923d864fb8cd9bbca0253aa2fc54c8f14df74f9f9708b44936cd6e27f1e4",
@@ -73,8 +73,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "D_00851F70": "0x00851F70",
-    "func_00286430": "0x00286430"
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
+    "D_00851F70": "0x00851F70"
    },
    "original_bytes_sha256": "e4006b34e5ba0defcccc25f7075e163456bf34515a7dd384a7b89062f098bdda",
    "compiled_function_sha256": "b407923d864fb8cd9bbca0253aa2fc54c8f14df74f9f9708b44936cd6e27f1e4",
@@ -90,8 +90,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "D_00850380": "0x00850380",
-    "func_00286430": "0x00286430"
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
+    "D_00850380": "0x00850380"
    },
    "original_bytes_sha256": "ff999e6383c761a5fcbafdf2aef5480833f432621da0271e3a6fd8d27147145c",
    "compiled_function_sha256": "b407923d864fb8cd9bbca0253aa2fc54c8f14df74f9f9708b44936cd6e27f1e4",
@@ -99,5 +99,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

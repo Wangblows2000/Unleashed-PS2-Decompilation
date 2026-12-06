@@ -7,12 +7,12 @@ extern "C" u8 D_008596D0[];
 extern "C" u8 D_00859700[];
 extern "C" u8 D_0084A2C0[];
 extern "C" void TMainTask_Construct(char*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" void func_00539F80(char*, void*, char*);
 extern "C" char* func_000E5540(char*, int);
-extern "C" void func_00108940(char*, char*, char*);
-extern "C" void func_003D7AB0(char*);
-extern "C" void func_000DA100(char*);
+extern "C" void Gimmick_Construct2(char*, char*, char*);
+extern "C" void NNModel_Construct(char*);
+extern "C" void NNTexList_Construct(char*);
 extern "C" void func_00449910();
 extern "C" void func_0044A390(char*);
 extern "C" void func_0044A440(char*);
@@ -24,22 +24,22 @@ class UnkVirt_0044A0B0 { public: char pad[0x1C];
  virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
  virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(int, int); };
 struct S52 { int w[13]; };
-extern "C" char* func_0044A0B0(char* self, char* src) {
+extern "C" char* GimSonicBox_Construct(char* self, char* src) {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00897B80);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00897B80);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
-    func_00108940(self, src, func_000E5540(D_00872CD8, 8));
+    Gimmick_Construct2(self, src, func_000E5540(D_00872CD8, 8));
     *(void**)(self + 0x1C) = D_008596D0;
     *(void**)(self + 0x48) = D_00859700;
     self[0x170] = 0;
     *(S52*)(self + 0x174) = *(S52*)src;
-    func_003D7AB0(self + 0x1A8);
-    func_000DA100(self + 0x1C8);
+    NNModel_Construct(self + 0x1A8);
+    NNTexList_Construct(self + 0x1C8);
     func_00449910();
     func_0044A390(self);
     func_0044A440(self);
@@ -48,3 +48,4 @@ extern "C" char* func_0044A0B0(char* self, char* src) {
     ((UnkVirt_0044A0B0*)self)->v19(2, 0x7D0);
     return self;
 }
+/* GimSonicBox_Construct was func_0044A0B0 (address 0x0044A0B0); evidence: analysis/naming/names.csv */

@@ -13,7 +13,7 @@ extern "C" void func_002AF3C0(void);
 extern "C" void func_002AF780(void);
 extern "C" void func_002C2510(void);
 extern "C" void func_002C5000(void);
-extern "C" void func_002F36C0(void);
+extern "C" void CVector_Construct49(void);
 extern "C" void func_00327F90(void);
 extern "C" void func_0044CE50(void);
 extern "C" void func_00465E40(void);
@@ -47,7 +47,7 @@ L00466824:
     addiu v0, zero, 0x1
     addiu a0, sp, 0x110
 L00466850:
-    jal func_002F36C0
+    jal CVector_Construct49
     nop
     addiu a0, sp, 0x160
     jal func_002565A0

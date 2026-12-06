@@ -8,7 +8,7 @@
 // Build a 0x3C-byte descriptor on the stack, then new(0x280) and construct it with the descriptor.
 extern "C" void* __nw__FUi(u32);
 extern "C" void func_00265B20(void*, u32, u32, void*);
-extern "C" void* func_003D9FD0(void*, void*);
+extern "C" void* GimEvilLever_Construct(void*, void*);
 extern "C" void* func_003D9F20(void* unused) {
     u8 L[0x3C];
     func_00265B20(L, 0x3C, 0x1003000B, unused);
@@ -17,7 +17,7 @@ extern "C" void* func_003D9F20(void* unused) {
     *(u32*)(L + 0x30) = 0;
     *(u32*)(L + 0x38) = 0;
     void* o = __nw__FUi(0x280);
-    if (o) o = func_003D9FD0(o, L);
+    if (o) o = GimEvilLever_Construct(o, L);
     return o;
 }
 #endif

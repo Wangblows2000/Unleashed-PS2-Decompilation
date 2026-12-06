@@ -9,7 +9,7 @@ extern "C" void func_000E5140(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_0068ED40(void);
 #pragma schedule off
-extern "C" asm void func_0068EB80(void) {
+extern "C" asm void MChangeScreenModeSeq_vfunc01(void) {
     addiu sp, sp, -0x40
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -116,4 +116,4 @@ L0068ECCC:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* MChangeScreenModeSeq_vfunc01 was func_0068EB80 (address 0x0068EB80); evidence: analysis/naming/names.csv */

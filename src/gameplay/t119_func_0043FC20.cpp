@@ -11,7 +11,7 @@ extern SV D_00897AA0;
 extern u8 D_00897A88[];
 extern u8 __vt__10C_0084A2C0[];
 extern f32 D_008700EC;
-void func_000DB3D0(void* p, s32 f);
+void CVector_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void* func_00170A40(void* p);
 C_0084A2C0 func_000ED2F0(const void* a, const void* b);
@@ -32,7 +32,7 @@ extern "C" void func_0043FC20(void* o, char* to, char* from, f32 t) {
         D_00897AA0.x = 0.0f;
         D_00897AA0.y = 1.0f;
         D_00897AA0.z = 0.0f;
-        func_00539F80(&D_00897AA0, (void*)func_000DB3D0, D_00897A88);
+        func_00539F80(&D_00897AA0, (void*)CVector_Destruct, D_00897A88);
         D_008736C0 = 1;
     }
     C_0084A2C0 a, b, c;

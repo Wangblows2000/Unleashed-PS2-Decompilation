@@ -19,10 +19,10 @@ extern "C" u8 D_0085D520[];
 extern "C" u8 D_0085D580[];
 extern "C" u8 D_00850440[];
 extern "C" u8 D_0085D560[];
-extern "C" void func_004F6D60();
-extern "C" void func_004F6D00();
-extern "C" void func_004F6C80();
-extern "C" void func_004F67D0();
+extern "C" void CSDLIB_CPlatform_Construct2();
+extern "C" void CSDLIB_CMemoryAlloc_Destruct3();
+extern "C" void CSDLIB_CReadFileDefaultPS2_Destruct();
+extern "C" void CSDLIB_CTexListPS2_Construct2();
 extern "C" void func_00539F80(void*, void (*)(), void*);
 extern "C" void func_0027F560(void*);
 extern "C" int func_0028DEE0();
@@ -30,7 +30,7 @@ extern "C" void func_0028DEC0(void*);
 extern "C" void func_0028CDC0();
 extern "C" void func_000DCC90(void*, const char*);
 extern "C" void func_0028F210(void*);
-extern "C" void func_004F6390(void*);
+extern "C" void CSDLIB_CTexListPS2_Construct(void*);
 extern "C" void func_0027F7D0(void*);
 extern "C" void func_0028F450(f32, f32);
 extern "C" u32 D_0087310C, D_00873110, D_00873114, D_00873118, D_0087311C, D_00873120, D_00873124,
@@ -39,13 +39,13 @@ extern "C" void func_004F6A50(f32 a, f32 b) {
     if (!D_008739DC) {
         D_008739E0.vt = D_0085D520;
         D_008739E0.x = 0;
-        func_00539F80(&D_008739E0, func_004F6D60, D_00898A10);
+        func_00539F80(&D_008739E0, CSDLIB_CPlatform_Construct2, D_00898A10);
         D_008739DC = 1;
     }
     func_0027F560(&D_008739E0);
     if (!D_008739E8) {
         D_008739EC.vt = D_0085D580;
-        func_00539F80(&D_008739EC, func_004F6D00, D_00898A20);
+        func_00539F80(&D_008739EC, CSDLIB_CMemoryAlloc_Destruct3, D_00898A20);
         D_008739E8 = 1;
     }
     if (!func_0028DEE0()) func_0028DEC0(&D_008739EC);
@@ -54,13 +54,13 @@ extern "C" void func_004F6A50(f32 a, f32 b) {
         D_00898A40.vt = D_00850440;
         func_000DCC90(D_00898A40.s, D_007C5C18);
         D_00898A40.vt = D_0085D560;
-        func_00539F80(&D_00898A40, func_004F6C80, D_00898A30);
+        func_00539F80(&D_00898A40, CSDLIB_CReadFileDefaultPS2_Destruct, D_00898A30);
         D_008739F0 = 1;
     }
     func_0028F210(&D_00898A40);
     if (!D_008739F4) {
-        func_004F6390(D_00898A60);
-        func_00539F80(D_00898A60, func_004F67D0, D_00898A50);
+        CSDLIB_CTexListPS2_Construct(D_00898A60);
+        func_00539F80(D_00898A60, CSDLIB_CTexListPS2_Construct2, D_00898A50);
         D_008739F4 = 1;
     }
     func_0027F7D0(D_00898A60);

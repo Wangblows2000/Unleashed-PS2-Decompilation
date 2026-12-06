@@ -24,8 +24,8 @@ extern "C" void* Heap_Alloc(void*, s32, s32, s32);
 extern "C" void func_0051ED60(Lst**, s32, void*);
 extern "C" It* func_000FD9C0(void*, s32);
 extern "C" void func_00504520(s32, Ent*, s32, s32, s32, s32, s32);
-extern "C" void func_00509170(void* o);
-extern "C" void func_005091C0();
+extern "C" void CTextureSwap_Construct(void* o);
+extern "C" void CTextureSwap_Destruct();
 extern "C" void func_00539F80(void* o, void* f, void* d);
 extern "C" s32 func_00509280(void*, Lst*, s32);
 extern "C" void func_000D6700(void*);
@@ -43,8 +43,8 @@ extern "C" void func_004A31E0(S4A* s, s32 i, s32 j) {
     }
     if (!D_00873C08) {
         if (!D_00872C60) {
-            func_00509170(D_00877240);
-            func_00539F80(D_00877240, (void*)func_005091C0, D_008982E0);
+            CTextureSwap_Construct(D_00877240);
+            func_00539F80(D_00877240, (void*)CTextureSwap_Destruct, D_008982E0);
             D_00872C60 = 1;
         }
         D_00873C08 = D_00877240;

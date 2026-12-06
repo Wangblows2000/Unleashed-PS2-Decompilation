@@ -33,7 +33,7 @@ extern "C" void func_008DF4F0(u8* self);
 extern "C" void func_0041BB40(void* p, s32 a);
 extern "C" void func_00405C70(void* p, s32 a);
 extern "C" void func_00388DD0(void* p, s32 a);
-extern "C" void func_004174B0(void* p, s32 a);
+extern "C" void EnemyOpt_Destruct(void* p, s32 a);
 extern "C" void func_000D6BF0(void* p);
 inline void RelRef(u8* slot) {
     UnkVirt_008DE840* p = *(UnkVirt_008DE840**)slot;
@@ -84,7 +84,7 @@ extern "C" u8* func_008DE840(u8* self, s16 flag) {
         if (self + 0xA50) RelCount(self + 0xA54);
         func_00388DD0(self + 0xA34, -1);
         if (self + 0xA2C) RelCount(self + 0xA30);
-        func_004174B0(self, 0);
+        EnemyOpt_Destruct(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;

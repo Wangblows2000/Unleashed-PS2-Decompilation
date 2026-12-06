@@ -6,13 +6,13 @@ extern "C" void func_000E5540(void);
 extern "C" void func_00231AE0(void);
 extern "C" void func_002375B0(void);
 extern "C" void func_00237630(void);
-extern "C" void func_002392E0(void);
-extern "C" void func_00239300(void);
+extern "C" void CPathDatabaseWrapper_Construct(void);
+extern "C" void CPathDatabaseWrapper_Destruct(void);
 extern "C" void func_00239350(void);
-extern "C" void func_00241110(void);
+extern "C" void CPathObject_Construct(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_00230E60(void) {
+extern "C" asm void CObj2DPath_Construct(void) {
     addiu sp, sp, -0xB0
     sd ra, 0x60(sp)
     sq s4, 0x50(sp)
@@ -53,7 +53,7 @@ L00230EE8:
     jal func_000E5540
     addiu a1, zero, 0xB
     daddu a1, v0, zero
-    jal func_00241110
+    jal CPathObject_Construct
     daddu a0, s1, zero
     lui v0, 0x85
     daddu a1, s4, zero
@@ -71,7 +71,7 @@ L00230EE8:
     sw zero, 0x12C(s1)
     sw zero, 0x130(s1)
     sb s2, 0x134(s1)
-    jal func_002392E0
+    jal CPathDatabaseWrapper_Construct
     swc1 $f20, 0x138(s1)
     lw v0, 0x0(s3)
     andi v0, v0, 0x1
@@ -232,7 +232,7 @@ L00231140:
 L00231188:
     addiu a0, sp, 0xA8
 L0023118C:
-    jal func_00239300
+    jal CPathDatabaseWrapper_Destruct
     addiu a1, zero, -0x1
     daddu v0, s1, zero
     ld ra, 0x60(sp)
@@ -246,4 +246,4 @@ L0023118C:
     addiu sp, sp, 0xB0
 }
 #pragma schedule on
-
+/* CObj2DPath_Construct was func_00230E60 (address 0x00230E60); evidence: analysis/naming/names.csv */

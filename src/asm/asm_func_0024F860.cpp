@@ -16,8 +16,8 @@ extern "C" void func_001F94C0(void);
 extern "C" void func_001F96E0(void);
 extern "C" void func_001F9D70(void);
 extern "C" void func_001FA490(void);
-extern "C" void func_001FA900(void);
-extern "C" void func_001FD0A0(void);
+extern "C" void CAabbAndCastUnit_Destruct(void);
+extern "C" void CShapeCollision_Construct(void);
 extern "C" void func_001FD8A0(void);
 extern "C" void func_001FE260(void);
 extern "C" void func_001FE690(void);
@@ -71,7 +71,7 @@ L0024F8E0:
     daddu a1, v0, zero
     lw a1, 0x374(s1)
     daddu a2, v0, zero
-    jal func_001FD0A0
+    jal CShapeCollision_Construct
     addiu a0, sp, 0x150
     lw a0, -0x5028(gp)
     jal func_001ECFB0
@@ -221,7 +221,7 @@ L0024FB30:
     addiu a0, sp, 0x150
     addiu v0, v0, -0x51A0
     daddu a1, zero, zero
-    jal func_001FA900
+    jal CAabbAndCastUnit_Destruct
     sw v0, 0x150(sp)
 L0024FB48:
     daddu a0, s1, zero

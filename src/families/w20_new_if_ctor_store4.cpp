@@ -4,12 +4,12 @@
 /* SLUS_218.46 0x0044D560 (68 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: p = operator new(312); if (p) p = func_0044D720(p, self); self->p4 = p (word at +4). Names UNKNOWN.
-// SYMBOL: func_0044D560
+// SYMBOL: MItemGet_vfunc00
 #include "common.h"
 extern "C" void* func_000D6BD0(unsigned n);
 extern "C" void* func_0044D720(void* p, void* o);
 struct W20W_0044D560 { u32 a; void* b; };
-extern "C" void func_0044D560(W20W_0044D560* self) {
+extern "C" void MItemGet_vfunc00(W20W_0044D560* self) {
     void* p = func_000D6BD0(312);
     if (p) p = func_0044D720(p, self);
     self->b = p;

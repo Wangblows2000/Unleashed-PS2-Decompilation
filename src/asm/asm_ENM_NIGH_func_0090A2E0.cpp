@@ -4,7 +4,7 @@ extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001ED750(void);
 extern "C" void func_00278870(void);
 extern "C" void func_00278A50(void);
-extern "C" void func_002F36C0(void);
+extern "C" void CVector_Construct49(void);
 extern "C" void func_00406070(void);
 extern "C" void func_008D0250(void);
 extern "C" void func_008D67F0(void);
@@ -30,7 +30,7 @@ extern "C" asm void func_0090A2E0(void) {
     b L0090A684
     nop
 L0090A324:
-    jal func_002F36C0
+    jal CVector_Construct49
     nop
     addiu a0, sp, 0xC8
     jal func_008D67F0

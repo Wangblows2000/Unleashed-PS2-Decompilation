@@ -8,9 +8,9 @@ extern "C" void func_001FA490(void*, void*);
 extern "C" C_0084A2C0 func_000DB420(void*, void*);
 extern "C" void* func_000D6BE0(int);
 extern "C" void* func_00539830(void*, void*, void*, int, int);
-extern "C" void func_00433E70(void*);
-extern "C" void func_00433E00(void*);
-extern "C" char* func_00433D00(char* self, int a, int b) {
+extern "C" void CVector_Construct80(void*);
+extern "C" void CVector_Destruct84(void*);
+extern "C" char* CVector_Construct79(char* self, int a, int b) {
     *(int*)self = a;
     *(int*)(self + 4) = b;
     char* s1 = self + 0x10;
@@ -24,6 +24,7 @@ extern "C" char* func_00433D00(char* self, int a, int b) {
     *(int*)(s1 + 0x60) = 0;
     *(int*)(self + 0x80) = 0;
     int n = *(int*)self;
-    *(void**)(self + 0x80) = func_00539830(func_000D6BE0(n * 0x70 + 0x10), (void*)func_00433E70, (void*)func_00433E00, 0x70, n);
+    *(void**)(self + 0x80) = func_00539830(func_000D6BE0(n * 0x70 + 0x10), (void*)CVector_Construct80, (void*)CVector_Destruct84, 0x70, n);
     return self;
 }
+/* CVector_Construct79 was func_00433D00 (address 0x00433D00); evidence: analysis/naming/names.csv */

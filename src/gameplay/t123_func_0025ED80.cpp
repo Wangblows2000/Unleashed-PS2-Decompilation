@@ -26,7 +26,7 @@ extern "C" void* func_000FDA10(A* a, int i);
 extern "C" void* func_00553B80(char* s);
 extern "C" int** func_0025F750(S* s, int a, int b, int c, void* d);
 extern "C" void* func_00552A30(Pool* p, int a, int b);
-extern "C" void* func_00543C30(void* p, int a);
+extern "C" void* hkaAnimatedSkeleton_Construct(void* p, int a);
 extern "C" int* func_00552420(Pool* p, int n);
 extern "C" void func_0025F110(void* p);
 extern "C" void func_0025F0F0(void* p);
@@ -51,7 +51,7 @@ extern "C" void func_0025ED80(S* self, A* a, int* tab) {
     self->i28 = **func_0025F750(self, b1, b2, 0, func_00553B80(D_00819360));
     void* x = func_00552A30(D_00872F58, 0x30, 0x3C);
     *(s16*)((char*)x + 4) = 0x30;
-    if (x) x = func_00543C30(x, self->i28);
+    if (x) x = hkaAnimatedSkeleton_Construct(x, self->i28);
     self->p2C = x;
     Pool* pl = D_00872F58;
     FL* f = &pl->fl;

@@ -9,8 +9,8 @@ extern "C" void func_00184920(void);
 extern "C" void func_001EC500(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_002D6230(void);
-extern "C" void func_002E9A30(void);
-extern "C" void func_002E9B40(void);
+extern "C" void CVector_Construct48(void);
+extern "C" void CVector_Destruct54(void);
 extern "C" void func_002E9BD0(void);
 extern "C" void func_002EA060(void);
 extern "C" void func_002EA150(void);
@@ -188,7 +188,7 @@ L002E9654:
     daddu a1, v0, zero
     addiu a2, sp, 0x90
     addiu a3, s4, 0x10
-    jal func_002E9A30
+    jal CVector_Construct48
     addiu t0, sp, 0xB0
     daddu s0, v0, zero
     addiu a0, zero, 0x20
@@ -213,7 +213,7 @@ L002E97D0:
     bnel v0, zero, L002E9808
     addiu a0, s6, 0x4
     daddu a0, s0, zero
-    jal func_002E9B40
+    jal CVector_Destruct54
     addiu a1, zero, 0x1
     lui v0, 0x85
     addiu a0, sp, 0x100

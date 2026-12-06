@@ -2,7 +2,7 @@
   "function": "0x00401B00",
   "module": "SLUS_218.46",
   "size": 568,
-  "symbol": "func_00401B00",
+  "symbol": "GimSonicReactionPlate_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,6 +10,8 @@
   "words_total": 142,
   "reasons": [],
   "symbols": {
+    "CMessageManager_Construct": "0x00109CD0",
+    "CMessageManager_Destruct": "0x00109D60",
     "D_00857B50": "0x00857B50",
     "D_00857B80": "0x00857B80",
     "D_00857C00": "0x00857C00",
@@ -23,18 +25,16 @@
     "D_0087C7C0": "0x0087C7C0",
     "D_00891F30": "0x00891F30",
     "D_00891F70": "0x00891F70",
+    "Gimmick_Construct2": "0x00108940",
+    "NNModel_Construct": "0x003D7AB0",
+    "NNMotion_Construct": "0x003D7E60",
+    "NNTexList_Construct": "0x000DA100",
     "TMainTask_Construct": "0x000E4C90",
+    "TMainTask_Destruct": "0x000E4CE0",
     "TObject_Construct": "0x000E4520",
     "func_000D6BD0": "0x000D6BD0",
-    "func_000DA100": "0x000DA100",
-    "func_000E4CE0": "0x000E4CE0",
     "func_000E5540": "0x000E5540",
-    "func_00108940": "0x00108940",
-    "func_00109CD0": "0x00109CD0",
-    "func_00109D60": "0x00109D60",
     "func_00109F00": "0x00109F00",
-    "func_003D7AB0": "0x003D7AB0",
-    "func_003D7E60": "0x003D7E60",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
@@ -76,12 +76,12 @@
     {
       "offset": "0x3c",
       "type": "R_MIPS_HI16",
-      "symbol": "func_000E4CE0"
+      "symbol": "TMainTask_Destruct"
     },
     {
       "offset": "0x48",
       "type": "R_MIPS_LO16",
-      "symbol": "func_000E4CE0"
+      "symbol": "TMainTask_Destruct"
     },
     {
       "offset": "0x40",
@@ -131,7 +131,7 @@
     {
       "offset": "0x7c",
       "type": "R_MIPS_26",
-      "symbol": "func_00108940"
+      "symbol": "Gimmick_Construct2"
     },
     {
       "offset": "0x84",
@@ -156,17 +156,17 @@
     {
       "offset": "0xc4",
       "type": "R_MIPS_26",
-      "symbol": "func_003D7AB0"
+      "symbol": "NNModel_Construct"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_26",
-      "symbol": "func_000DA100"
+      "symbol": "NNTexList_Construct"
     },
     {
       "offset": "0xd4",
       "type": "R_MIPS_26",
-      "symbol": "func_003D7E60"
+      "symbol": "NNMotion_Construct"
     },
     {
       "offset": "0xfc",
@@ -231,12 +231,12 @@
     {
       "offset": "0x14c",
       "type": "R_MIPS_HI16",
-      "symbol": "func_000E4CE0"
+      "symbol": "TMainTask_Destruct"
     },
     {
       "offset": "0x158",
       "type": "R_MIPS_LO16",
-      "symbol": "func_000E4CE0"
+      "symbol": "TMainTask_Destruct"
     },
     {
       "offset": "0x150",
@@ -341,7 +341,7 @@
     {
       "offset": "0x1d8",
       "type": "R_MIPS_26",
-      "symbol": "func_00109CD0"
+      "symbol": "CMessageManager_Construct"
     },
     {
       "offset": "0x1e0",
@@ -356,12 +356,12 @@
     {
       "offset": "0x1e4",
       "type": "R_MIPS_HI16",
-      "symbol": "func_00109D60"
+      "symbol": "CMessageManager_Destruct"
     },
     {
       "offset": "0x1f0",
       "type": "R_MIPS_LO16",
-      "symbol": "func_00109D60"
+      "symbol": "CMessageManager_Destruct"
     },
     {
       "offset": "0x1e8",
@@ -786,11 +786,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5f1c5ce87031c0e8477e5b13d731f72ade023fe86bb7ad65c97058dd7598aa40",
     "source": "src/gameplay/s145_func_00401B00.cpp",
-    "source_sha256": "abad60b0cf5cf26bf8649b2acb636a80fb7fa92903e0eee57eecab41d3478cbd",
+    "source_sha256": "efe146602cfb3130159bd45916533006ba3700e376ae5d6b4d5c71bbf5fb4c54",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "2793e24696cb1220dd0847790e2ef64ac0706fc175c9adcd2ae5f7d3cdbd5a0e",
+    "object_sha256": "7fbccaa25c2c0a93b9d851b4ed9f7938889bcb5112c66c3b95df69e7434d7fbb",
     "compiled_function_sha256": "2d7120338bea6d8ce9f27359aecb101dc24bb0d91230810dfa3ea48d45fd8c4b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

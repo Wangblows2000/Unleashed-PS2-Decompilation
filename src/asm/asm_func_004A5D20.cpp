@@ -17,7 +17,7 @@ extern "C" void func_00516E40(void);
 extern "C" void func_00517E30(void);
 extern "C" void func_005182E0(void);
 #pragma schedule off
-extern "C" asm void func_004A5D20(void) {
+extern "C" asm void EnmDarkGaiaFlyingHand_vfunc02(void) {
     addiu sp, sp, -0xE0
     addiu a1, zero, 0x34
     sd ra, 0x20(sp)
@@ -96,4 +96,4 @@ extern "C" asm void func_004A5D20(void) {
     addiu sp, sp, 0xE0
 }
 #pragma schedule on
-
+/* EnmDarkGaiaFlyingHand_vfunc02 was func_004A5D20 (address 0x004A5D20); evidence: analysis/naming/names.csv */

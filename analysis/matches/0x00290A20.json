@@ -2,7 +2,7 @@
   "function": "0x00290A20",
   "module": "SLUS_218.46",
   "size": 1268,
-  "symbol": "func_00290A20",
+  "symbol": "CCameraChanger_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,6 +10,10 @@
   "words_total": 317,
   "reasons": [],
   "symbols": {
+    "CVector_Construct36": "0x0028F820",
+    "CVector_Construct58": "0x003517C0",
+    "CVector_Construct64": "0x00387F00",
+    "CVector_Construct67": "0x003BA1F0",
     "TObject_Construct": "0x000E4520",
     "func_000E5580": "0x000E5580",
     "func_000E5FA0": "0x000E5FA0",
@@ -29,10 +33,6 @@
     "func_000E6270": "0x000E6270",
     "func_000E6280": "0x000E6280",
     "func_000E6290": "0x000E6290",
-    "func_0028F820": "0x0028F820",
-    "func_003517C0": "0x003517C0",
-    "func_00387F00": "0x00387F00",
-    "func_003BA1F0": "0x003BA1F0",
     "func_0041F5B0": "0x0041F5B0"
   },
   "relocations": [
@@ -59,7 +59,7 @@
     {
       "offset": "0x40",
       "type": "R_MIPS_26",
-      "symbol": "func_0028F820"
+      "symbol": "CVector_Construct36"
     },
     {
       "offset": "0x48",
@@ -149,7 +149,7 @@
     {
       "offset": "0xd4",
       "type": "R_MIPS_26",
-      "symbol": "func_0028F820"
+      "symbol": "CVector_Construct36"
     },
     {
       "offset": "0xdc",
@@ -239,7 +239,7 @@
     {
       "offset": "0x168",
       "type": "R_MIPS_26",
-      "symbol": "func_0028F820"
+      "symbol": "CVector_Construct36"
     },
     {
       "offset": "0x170",
@@ -329,7 +329,7 @@
     {
       "offset": "0x1fc",
       "type": "R_MIPS_26",
-      "symbol": "func_0028F820"
+      "symbol": "CVector_Construct36"
     },
     {
       "offset": "0x204",
@@ -419,7 +419,7 @@
     {
       "offset": "0x290",
       "type": "R_MIPS_26",
-      "symbol": "func_0028F820"
+      "symbol": "CVector_Construct36"
     },
     {
       "offset": "0x298",
@@ -494,7 +494,7 @@
     {
       "offset": "0x310",
       "type": "R_MIPS_26",
-      "symbol": "func_003517C0"
+      "symbol": "CVector_Construct58"
     },
     {
       "offset": "0x31c",
@@ -514,7 +514,7 @@
     {
       "offset": "0x334",
       "type": "R_MIPS_26",
-      "symbol": "func_0028F820"
+      "symbol": "CVector_Construct36"
     },
     {
       "offset": "0x33c",
@@ -589,7 +589,7 @@
     {
       "offset": "0x3ac",
       "type": "R_MIPS_26",
-      "symbol": "func_00387F00"
+      "symbol": "CVector_Construct64"
     },
     {
       "offset": "0x3b8",
@@ -609,7 +609,7 @@
     {
       "offset": "0x3d0",
       "type": "R_MIPS_26",
-      "symbol": "func_0028F820"
+      "symbol": "CVector_Construct36"
     },
     {
       "offset": "0x3d8",
@@ -684,7 +684,7 @@
     {
       "offset": "0x448",
       "type": "R_MIPS_26",
-      "symbol": "func_003BA1F0"
+      "symbol": "CVector_Construct67"
     },
     {
       "offset": "0x450",
@@ -1364,11 +1364,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "77030644d57e63387b3d4f9b3457c3a529a131f3c1fe2b10777cb441f486c20d",
     "source": "src/asm/asm_s12r_func_00290A20.cpp",
-    "source_sha256": "5e668951cf61c248e040f15aba7ed53a883bfc760ec5c36fec7501e52ab9ace2",
+    "source_sha256": "b711347acd3f3f73880b0886c4ca1ca0e261cf1701b93bc3d295cbf530bfd7b0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "1f4492e303492becd61a73dc32964d93940bc04d9faeaf03848a7dc5ddfa72d6",
+    "object_sha256": "16a95413df3e40ad45eeee5ed020e74293a00fc0613d1a04342291863360b157",
     "compiled_function_sha256": "6f4ea2261a376044583eea27c5eb24cd3d042c80f7dc14478163dac0c6cee7a4"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

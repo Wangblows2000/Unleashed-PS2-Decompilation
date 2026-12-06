@@ -5,7 +5,7 @@ extern "C" char D_007F4A60[];
 extern "C" char D_007F4960[];
 extern "C" char D_007F4BF0[];
 extern "C" void func_002194A0(void* d, void* s, const char* a, const char* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, const char* a, const char* b) { func_002194A0(this, s, a, b, 1); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, const char* a, const char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 struct Obj {
@@ -40,20 +40,20 @@ extern "C" void func_003E30C0(Obj* self) {
     if (self->n920 == 0) {
         if (!func_00217440(self->m4FC, D_007F4C58, D_007F4A60)) {
             C_00850390 c(self->m4FC, D_007F4C58, D_007F4A60);
-            func_00286430(&c, 0);
+            CSDLIB_RCPtrAbs_Construct2(&c, 0);
         }
     } else {
         C_00850390 c(self->m4FC, D_007F4C58, D_007F4960);
-        func_00286430(&c, 0);
+        CSDLIB_RCPtrAbs_Construct2(&c, 0);
     }
     if (self->n920 == 1) {
         if (!func_00217440(self->m4FC, D_007F4C68, D_007F4A60)) {
             C_00850390 c(self->m4FC, D_007F4C68, D_007F4A60);
-            func_00286430(&c, 0);
+            CSDLIB_RCPtrAbs_Construct2(&c, 0);
         }
     } else {
         C_00850390 c(self->m4FC, D_007F4C68, D_007F4960);
-        func_00286430(&c, 0);
+        CSDLIB_RCPtrAbs_Construct2(&c, 0);
     }
     Flags* m = func_000E19A0(Mgr());
     if ((m->n8 & 2) || (self->n920 == 0 && (m->n8 & 1))) {
@@ -65,7 +65,7 @@ extern "C" void func_003E30C0(Obj* self) {
         if (self->n920 == 1) {
             func_00445C80(self);
             C_00850390 c(self->m4FC, D_007F4C68, D_007F4BF0);
-            func_00286430(&c, 0);
+            CSDLIB_RCPtrAbs_Construct2(&c, 0);
             self->set(1);
         }
     }

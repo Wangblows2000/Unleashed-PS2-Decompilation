@@ -1,9 +1,9 @@
 #include "common.h"
 extern "C" void func_00539F80(void*, void (*)(), void*);
-extern "C" void func_0023B970(void*);
-extern "C" void func_0023B990();
+extern "C" void MovieManager_Construct(void*);
+extern "C" void MovieManager_Destruct();
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" void func_000D2F60(void*);
 extern "C" void func_000D2F90();
 extern "C" void func_0023BC40(void*);
@@ -27,8 +27,8 @@ extern "C" char D_00891140[];
 static inline char* instA() {
     if (D_008730B0 == 0) {
         if (!D_008730B4) {
-            func_0023B970(D_00880E70);
-            func_00539F80(D_00880E70, func_0023B990, D_00891150);
+            MovieManager_Construct(D_00880E70);
+            func_00539F80(D_00880E70, MovieManager_Destruct, D_00891150);
             D_008730B4 = 1;
         }
         D_008730B0 = D_00880E70;
@@ -40,7 +40,7 @@ static inline UnkVirt_003C6D50* instB() {
     if (D_00872CD8 == 0) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, func_000E4CE0, D_00891120);
+            func_00539F80(D_00877120, TMainTask_Destruct, D_00891120);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;

@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
-extern "C" void func_00109CD0(void* obj);
-extern "C" void func_00109D60(void* obj, s32 flags);
+extern "C" void CMessageManager_Construct(void* obj);
+extern "C" void CMessageManager_Destruct(void* obj, s32 flags);
 extern "C" void func_00109ED0(void* mgr, void* p);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" s32 func_000E5540(void* mgr, s32 a);
 extern void* D_00872D88;
 extern s8 D_00873F8C;
@@ -17,8 +17,8 @@ extern u8 D_00948580[];
 static inline void* T24Mgr3() {
     if (!D_00872D88) {
         if (!D_00873F8C) {
-            func_00109CD0(D_00948130);
-            __register_global_object(D_00948130, (void*)func_00109D60, D_00948590);
+            CMessageManager_Construct(D_00948130);
+            __register_global_object(D_00948130, (void*)CMessageManager_Destruct, D_00948590);
             D_00873F8C = 1;
         }
         D_00872D88 = D_00948130;
@@ -29,7 +29,7 @@ static inline void* T24Mgr4() {
     if (!D_00872CD8) {
         if (!D_00873FAC) {
             TMainTask_Construct(D_009484D0);
-            __register_global_object(D_009484D0, (void*)func_000E4CE0, D_00948580);
+            __register_global_object(D_009484D0, (void*)TMainTask_Destruct, D_00948580);
             D_00873FAC = 1;
         }
         D_00872CD8 = D_009484D0;

@@ -5,8 +5,8 @@ extern "C" void func_00119B70(void);
 extern "C" void sq_pushobject(void);
 extern "C" void func_001F4400(void);
 extern "C" void func_001F44F0(void);
-extern "C" void func_001F46C0(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Construct(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
@@ -42,9 +42,9 @@ extern "C" asm void func_00258350(void) {
     addiu a2, a2, -0x60C0
     beql v0, zero, L0025878C
     ld ra, 0x90(sp)
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     addiu a0, sp, 0x148
-    jal func_001F46C0
+    jal SquirrelObject_Construct
     addiu a0, sp, 0x138
     lui a2, 0x7D
     daddu a0, s4, zero
@@ -64,7 +64,7 @@ extern "C" asm void func_00258350(void) {
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x128
     addiu a0, sp, 0x128
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lui a2, 0x7D
     daddu a0, s4, zero
@@ -93,7 +93,7 @@ extern "C" asm void func_00258350(void) {
     andi s1, v0, 0xFF
     addiu a0, sp, 0x118
     addiu a1, zero, -0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     andi s5, s1, 0xFF
 L00258480:
     lui a2, 0x7D
@@ -122,7 +122,7 @@ L00258480:
     jal func_00119B70
     daddu s6, v0, zero
     addiu a0, sp, 0x108
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
 L002584F0:
     lui a2, 0x7D
@@ -134,7 +134,7 @@ L002584F0:
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0xF8
     addiu a0, sp, 0xF8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     jal SqObject_GetSize
     addiu a0, sp, 0x148
@@ -165,7 +165,7 @@ L0025856C:
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0xE8
     addiu a0, sp, 0xE8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0xB0
     jal func_0030A7D0
@@ -297,10 +297,10 @@ L00258764:
     bnel v0, zero, L0025856C
     addiu a0, sp, 0xE8
     addiu a0, sp, 0x138
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x148
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x90(sp)
 L0025878C:

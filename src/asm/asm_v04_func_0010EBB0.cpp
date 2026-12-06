@@ -1,21 +1,21 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
-extern "C" void func_000D2850(void);
+extern "C" void DisplayerBase_Destruct(void);
 extern "C" void func_000D6BF0(void);
 extern "C" void TObject_Destruct(void);
 extern "C" void func_000FAF80(void);
-extern "C" void func_00109CD0(void);
+extern "C" void CMessageManager_Construct(void);
 extern "C" void func_00109FD0(void);
-extern "C" void func_0010BA90(void);
+extern "C" void CMessageActor_Destruct(void);
 extern "C" void func_00110340(void);
 extern "C" void func_00111FA0(void);
 extern "C" void func_001ECFA0(void);
 extern "C" void func_001F34F0(void);
 extern "C" void func_00225B30(void);
-extern "C" void func_002F3BC0(void);
-extern "C" void func_002F66E0(void);
+extern "C" void CNutsStage_Destruct(void);
+extern "C" void CNutsSeeThrough_Destruct(void);
 extern "C" void func_00362FC0(void);
-extern "C" void func_003637F0(void);
+extern "C" void CIdPostOffice_Destruct(void);
 extern "C" void func_00363C70(void);
 extern "C" void func_00399C40(void);
 extern "C" void func_00505340(void);
@@ -23,7 +23,7 @@ extern "C" void func_00506F90(void);
 extern "C" void func_005396D0(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_0010EBB0(void) {
+extern "C" asm void CStageDisplay_Destruct(void) {
     addiu sp, sp, -0x50
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -95,7 +95,7 @@ L0010EC98:
     bnez v0, L0010ECE0
     nop
     lui a0, 0x88
-    jal func_00109CD0
+    jal CMessageManager_Construct
     addiu a0, a0, -0x3840
     lui a0, 0x88
     lui a1, 0x11
@@ -162,10 +162,10 @@ L0010ED88:
     jal func_00363C70
     addiu a1, zero, -0x1
     addiu a0, s1, 0x8AC
-    jal func_003637F0
+    jal CIdPostOffice_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0x894
-    jal func_003637F0
+    jal CIdPostOffice_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0x870
     jal func_00362FC0
@@ -174,34 +174,34 @@ L0010ED88:
     jal func_00362FC0
     addiu a1, zero, -0x1
     addiu a0, s1, 0x73C
-    jal func_002F66E0
+    jal CNutsSeeThrough_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0x2DC
-    jal func_002F3BC0
+    jal CNutsStage_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0x2CC
     jal func_00111FA0
     addiu a1, zero, -0x1
     addiu a0, s1, 0x2A0
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0x274
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0x248
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0x21C
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0x1F0
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0x1C4
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     addiu a0, s1, 0x198
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     lui a1, 0x22
     addiu a0, s1, 0xF0
@@ -210,7 +210,7 @@ L0010ED88:
     jal func_005396D0
     addiu a3, zero, 0x3
     addiu a0, s1, 0x20
-    jal func_0010BA90
+    jal CMessageActor_Destruct
     daddu a1, zero, zero
     daddu a0, s1, zero
     jal TObject_Destruct
@@ -233,4 +233,4 @@ L0010EE90:
     addiu sp, sp, 0x50
 }
 #pragma schedule on
-
+/* CStageDisplay_Destruct was func_0010EBB0 (address 0x0010EBB0); evidence: analysis/naming/names.csv */

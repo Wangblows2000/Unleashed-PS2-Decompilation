@@ -39,15 +39,15 @@ struct S {
     s32 f2DC[4];
 };
 extern "C" void* func_000D6BD0(u32 n);
-extern "C" C* func_00489D50(C* c, s32 a, f32 x, f32 y);
+extern "C" C* CSonicBossLaser_Construct(C* c, s32 a, f32 x, f32 y);
 extern "C" char D_007667D0[];
 extern "C" void func_000D2990(void* a, void* b, s32 c, void* d, s32 e);
 inline C* make(S* s) {
     C* c = (C*)func_000D6BD0(0x490);
-    if (c) c = func_00489D50(c, 0, s->f54, s->f58);
+    if (c) c = CSonicBossLaser_Construct(c, 0, s->f54, s->f58);
     return c;
 }
-extern "C" void func_0048BFE0(S* s) {
+extern "C" void CSonicBossBattery_vfunc02(S* s) {
     s->c = make(s);
     s->c->setA(&s->m200);
     s->c->setB(&func_001FA500(&s->m240, &s->m280));
@@ -57,3 +57,4 @@ extern "C" void func_0048BFE0(S* s) {
     s->c->setv(3, s->f2C8[3], s->f2DC[3]);
     func_000D2990(s->p1CC, s, 2, D_007667D0, 0x010003E8);
 }
+/* CSonicBossBattery_vfunc02 was func_0048BFE0 (address 0x0048BFE0); evidence: analysis/naming/names.csv */

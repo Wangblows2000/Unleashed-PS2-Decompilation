@@ -4,7 +4,7 @@ extern "C" void func_00149B80(void);
 extern "C" void func_00149E70(void);
 extern "C" void func_00149EA0(void);
 #pragma schedule off
-extern "C" asm void func_001442C0(void) {
+extern "C" asm void SQTable_vfunc02(void) {
     addiu sp, sp, -0x60
     sd ra, 0x50(sp)
     sq s4, 0x40(sp)
@@ -66,4 +66,4 @@ L0014437C:
     addiu sp, sp, 0x60
 }
 #pragma schedule on
-
+/* SQTable_vfunc02 was func_001442C0 (address 0x001442C0); evidence: analysis/naming/names.csv */

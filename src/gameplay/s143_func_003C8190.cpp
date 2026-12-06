@@ -17,7 +17,7 @@ extern "C" void SquirrelObject_GetValueInt(Str* r, Str* s, int i);
 extern "C" void sq_pushobject(void* o, P8 p);
 extern "C" void sq_gettypetag(void* o, int a, int* r);
 extern "C" void func_00119B70(void* o);
-extern "C" void func_001F4700(void* s, int f);
+extern "C" void SquirrelObject_Destruct(void* s, int f);
 extern "C" void sq_setinstanceup(void* o, int a, void* b);
 extern "C" void sq_setreleasehook(void* o, int a, void* b);
 extern "C" void func_003C8360(); extern "C" void func_003C8330();
@@ -39,12 +39,12 @@ extern "C" int func_003C8190(void* o) {
         sq_gettypetag(o, -1, &r);
         SqObject_RawSetIntUserPointer(&s70, (void*)r, h);
         func_00119B70(o);
-        func_001F4700(&q, -1);
+        SquirrelObject_Destruct(&q, -1);
     }
-    func_001F4700(&s60, -1);
-    func_001F4700(&s70, -1);
+    SquirrelObject_Destruct(&s60, -1);
+    SquirrelObject_Destruct(&s70, -1);
     sq_setinstanceup(o, 1, h);
     sq_setreleasehook(o, 1, (void*)func_003C8330);
-    func_001F4700(&s90, -1);
+    SquirrelObject_Destruct(&s90, -1);
     return 1;
 }

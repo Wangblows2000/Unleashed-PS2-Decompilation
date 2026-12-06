@@ -1,12 +1,12 @@
 #include "common.h"
-extern "C" void func_00179DF0(void* p);
+extern "C" void CPlayerSpeed_Construct(void* p);
 extern "C" void func_001FA490(void* p, void* s);
 extern "C" void func_000E5580(void* p, int n);
 extern "C" u8 D_0084E940[];
 extern "C" u8 D_0084E970[];
 extern "C" char D_007C2DE0[];
-extern "C" char* func_001BF2F0(char* self) {
-    func_00179DF0(self);
+extern "C" char* CSonic_Construct(char* self) {
+    CPlayerSpeed_Construct(self);
     *(void**)(self + 0x1C) = D_0084E940;
     *(void**)(self + 0x48) = D_0084E970;
     *(u8*)(self + 0x390) = 0;
@@ -30,3 +30,4 @@ extern "C" char* func_001BF2F0(char* self) {
     func_000E5580(self, 5);
     return self;
 }
+/* CSonic_Construct was func_001BF2F0 (address 0x001BF2F0); evidence: analysis/naming/names.csv */

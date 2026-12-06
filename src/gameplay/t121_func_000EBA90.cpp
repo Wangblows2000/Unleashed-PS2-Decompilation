@@ -7,10 +7,10 @@ extern char D_0087F7B0[];
 int func_000EBA80(char*);
 void func_000E8D80(char*, int);
 int func_000FD610(char*);
-void func_000EBD60(void*);
+void CVector_Construct2(void*);
 void func_000EBD50(void*);
 void func_000ED0C0(char*, void*, void*);
-void func_000EBD10(void*, void*);
+void CVector_Construct(void*, void*);
 int func_000E77C0(char*);
 int func_00115F40(char*, void*, int);
 int func_00115EE0(char*, int);
@@ -33,13 +33,13 @@ extern "C" void func_000EBA90(char* s) {
             int target;
             if (half == 0) {
                 CD_000DB3D0 a;
-                func_000EBD60(&a);
+                CVector_Construct2(&a);
                 B16 b;
                 func_000EBD50(&b);
                 func_000ED0C0(s, &a, &b);
                 {
                     CD_000DB3D0 t;
-                    func_000EBD10(&t, &a);
+                    CVector_Construct(&t, &a);
                     target = func_00115F40(s + 0x5B0, &t, func_000E77C0(D_0087F7B0));
                 }
                 if (target < 0) target = func_00115EE0(s + 0x5B0, func_000E77C0(D_0087F7B0));

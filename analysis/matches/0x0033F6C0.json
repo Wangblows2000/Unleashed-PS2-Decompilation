@@ -2,7 +2,7 @@
   "function": "0x0033F6C0",
   "module": "SLUS_218.46",
   "size": 396,
-  "symbol": "func_0033F6C0",
+  "symbol": "CConverse_vfunc00",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,14 +10,14 @@
   "words_total": 99,
   "reasons": [],
   "symbols": {
+    "CFontDataBase_Destruct3": "0x002FC7D0",
     "D_00853DC0": "0x00853DC0",
     "D_00853DD0": "0x00853DD0",
     "D_00854910": "0x00854910",
+    "DisplayerBase_Destruct": "0x000D2850",
     "TObject_Destruct": "0x000E45D0",
-    "func_000D2850": "0x000D2850",
     "func_000D6BF0": "0x000D6BF0",
     "func_002FC570": "0x002FC570",
-    "func_002FC7D0": "0x002FC7D0",
     "func_0033FF80": "0x0033FF80",
     "func_003432D0": "0x003432D0",
     "func_0034C2C0": "0x0034C2C0",
@@ -57,12 +57,12 @@
     {
       "offset": "0xb8",
       "type": "R_MIPS_26",
-      "symbol": "func_000D2850"
+      "symbol": "DisplayerBase_Destruct"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_26",
-      "symbol": "func_002FC7D0"
+      "symbol": "CFontDataBase_Destruct3"
     },
     {
       "offset": "0xe4",
@@ -182,11 +182,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d44167eb74f0b47aec53aa718aa17083afeff5082b92cdc8444e8c2865eff149",
     "source": "src/gameplay/s109_func_0033F6C0.cpp",
-    "source_sha256": "f708d8bd995f6265110b07f91698b49965bcfef3903ed3fa57dfaa92435d6092",
+    "source_sha256": "7953208527a4e5974502be58f8aa4d919136c0b3e6c18b7cc0e195e45eabb404",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O0 -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "cf83664a77467729e3c008b40eed4fba5de8d35a5cfc1c5c245414b67d81f3d7",
+    "object_sha256": "e5d567f97da6cb6e8fdc35b85bfdcb5003d5a70c41159ca1710a96d4fdcd0cfc",
     "compiled_function_sha256": "5501ccef555924b9b58d719df940b6b98688c6f906b7095b6ba3e764da822188"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

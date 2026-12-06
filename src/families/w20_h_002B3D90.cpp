@@ -4,17 +4,17 @@
 /* SLUS_218.46 0x002B3D90 (84 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_002B3D90
+// SYMBOL: CBoostCameraPlugin_Destruct
 #include "common.h"
-extern "C" void* func_002A96F0(void*, void*);
-extern "C" void* func_000DB3D0(void*, void*);
+extern "C" void* CStateMachineBase_Destruct9(void*, void*);
+extern "C" void* CVector_Destruct(void*, void*);
 extern "C" void* func_000D6BF0(void*);
 extern u8 D_00852690[];
-extern "C" void func_002B3D90(void* p0) {
+extern "C" void CBoostCameraPlugin_Destruct(void* p0) {
     if (p0) {
         *(u32*)((u8*)p0 + 0) = (u32)(void*)D_00852690;
-        void* r1 = func_002A96F0((void*)((u8*)p0 + 60), (void*)(-1));
-        void* r2 = func_000DB3D0((void*)((u8*)p0 + 32), (void*)(-1));
+        void* r1 = CStateMachineBase_Destruct9((void*)((u8*)p0 + 60), (void*)(-1));
+        void* r2 = CVector_Destruct((void*)((u8*)p0 + 32), (void*)(-1));
         void* r3 = func_000D6BF0(p0);
     }
     return;

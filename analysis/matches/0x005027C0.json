@@ -2,7 +2,7 @@
   "function": "0x005027C0",
   "module": "SLUS_218.46",
   "size": 164,
-  "symbol": "func_005027C0",
+  "symbol": "CAnalysisPad_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,7 +10,7 @@
   "words_total": 41,
   "reasons": [],
   "symbols": {
-    "func_0025A9F0": "0x0025A9F0",
+    "CAnalysisPadBase_Construct": "0x0025A9F0",
     "func_00503000": "0x00503000",
     "func_0067ECC8": "0x0067ECC8"
   },
@@ -18,7 +18,7 @@
     {
       "offset": "0xc",
       "type": "R_MIPS_26",
-      "symbol": "func_0025A9F0"
+      "symbol": "CAnalysisPadBase_Construct"
     },
     {
       "offset": "0x60",
@@ -73,13 +73,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "65c1e688707102b6ebee61b89450bafbe7e7792be19b887bd075f8c5786f83b3",
     "source": "src/asm/asm_func_005027C0.cpp",
-    "source_sha256": "8ea035d165c1512c75f83c6e1554d6ba7f73af91c123793d860fed63dc3600c9",
+    "source_sha256": "2a7c98eaa2e274d99c9d0bb03dfdaf5743aa260b87a309c7eb841bd5d5598092",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a1ab1308ad6632a31a4b06867377b6839b27f663002fa1379bc123313cb87ea9",
+    "object_sha256": "6fa3f68fa89c76e3a2e48df6258432a7bfd5004a8528e4696e8f805a0bc42e83",
     "compiled_function_sha256": "a1f60b241fcda6f5af2951ca4775c04e8dfd6420811fa8c591817e2e2b54bd5c"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

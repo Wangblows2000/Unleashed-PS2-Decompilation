@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_release_shared_counter_then_call.cpp",
  "template_sha256": "e8664ee56f3be79f7a9e8b4d35c278264e1f69b2103fdefa39037a1718024546",
  "generated_source": "src/families/w4_release_shared_counter_then_call.cpp",
- "generated_source_sha256": "fd1a879908cdc5bd20e0b632a5c9940d577e2123784e357d287de30a92e472fc",
+ "generated_source_sha256": "acac6725c16b09bba0f1de6b2700f241996cf3625cfcb02c048410c271a437e1",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -76,17 +76,17 @@
    "module": "SLUS_218.46",
    "function": "0x0047D670",
    "size": 96,
-   "symbol": "func_0047D670",
+   "symbol": "CSonicStateHangOnFerrisWheelJump_vfunc02",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CSonicStateJumpBall_vfunc02": "0x001B6940",
     "D_008737F0": "0x008737F0",
     "D_008737F4": "0x008737F4",
     "D_00897FB0": "0x00897FB0",
-    "func_000FAF80": "0x000FAF80",
-    "func_001B6940": "0x001B6940"
+    "func_000FAF80": "0x000FAF80"
    },
    "original_bytes_sha256": "99e70ec2889cfed76fdd27f5142e63abcd56562326ccbce991752a97395d1902",
    "compiled_function_sha256": "03a0c6bd2f21ef62083e80eb7d39f69b4aefdfbc1efc1d6e631805fa66fb88ca",
@@ -194,5 +194,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

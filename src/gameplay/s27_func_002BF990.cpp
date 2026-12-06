@@ -10,7 +10,7 @@ extern u8 D_00852C18[];
 extern u8 D_0084A2C0[];
 extern f32 D_0087046C;
 extern f32 D_00870468;
-extern "C" char* func_002BF990(char* self) {
+extern "C" char* CBoxCastColumn_Construct(char* self) {
     func_002BD920(self);
     *(void**)(self + 0xC) = D_00852C18;
     *(void**)(self + 0x1C) = D_0084A2C0;
@@ -24,3 +24,4 @@ extern "C" char* func_002BF990(char* self) {
     *(int*)(self + 0x20) = 0;
     return self;
 }
+/* CBoxCastColumn_Construct was func_002BF990 (address 0x002BF990); evidence: analysis/naming/names.csv */

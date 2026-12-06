@@ -21,7 +21,7 @@ extern "C" void func_0023B9F0(void* a, void* b, s32 c);
 extern "C" void func_0023B8E0(void* a, s32 b);
 extern char D_007A6CD8[];
 struct S { char p[4]; void* i4; char q[4]; s32 iC; };
-extern "C" void func_004A4910(S* self) {
+extern "C" void MCredit_vfunc00(S* self) {
     L loc;
     func_000E5AD0(self);
     func_000D8FB0(self);
@@ -43,3 +43,4 @@ extern "C" void func_004A4910(S* self) {
     func_0023B9F0(func_004A4A10(), &loc, 0xB);
     func_0023B8E0(&loc, -1);
 }
+/* MCredit_vfunc00 was func_004A4910 (address 0x004A4910); evidence: analysis/naming/names.csv */

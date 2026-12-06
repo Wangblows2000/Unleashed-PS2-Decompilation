@@ -20,7 +20,7 @@ struct Obj {
     char pad20[0x18];
     Var v[5];
 };
-extern "C" void func_0014C9A0(Obj* o) {
+extern "C" void SQVM_vfunc03(Obj* o) {
     assign(&o->v[0], D_00872DC0);
     assign(&o->v[1], D_00872DC0);
     assign(&o->v[2], D_00872DC0);
@@ -29,3 +29,4 @@ extern "C" void func_0014C9A0(Obj* o) {
     int n = o->n;
     for (int i = 0; i < n; i++) assign(&o->arr[i], D_00872DC0);
 }
+/* SQVM_vfunc03 was func_0014C9A0 (address 0x0014C9A0); evidence: analysis/naming/names.csv */

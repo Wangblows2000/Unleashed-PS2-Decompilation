@@ -19,7 +19,7 @@ extern "C" {
 void func_002C2510(SA*);
 void func_002C2570();
 void TMainTask_Construct(SB*);
-void func_000E4CE0();
+void TMainTask_Destruct();
 void func_00222930(SC*);
 void func_00222940();
 void func_00539F80(void* m, void (*d)(), Chain* b);
@@ -50,7 +50,7 @@ inline SB* instB() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(&D_00877120);
-            func_00539F80(&D_00877120, func_000E4CE0, &D_00877110);
+            func_00539F80(&D_00877120, TMainTask_Destruct, &D_00877110);
             D_00872C48 = 1;
         }
         D_00872CD8 = &D_00877120;

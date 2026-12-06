@@ -27,7 +27,7 @@ void func_000D2F60(void* p);
 void func_000D2F90(void* p, s32 n);
 void func_000D3100(void* p);
 void TMainTask_Construct(void* p);
-void func_000E4CE0(void* p, s32 n);
+void TMainTask_Destruct(void* p, s32 n);
 void func_000E5460(void* p);
 void func_000E53B0(void* p);
 void func_000D9040(void* p);
@@ -61,7 +61,7 @@ static inline void* inst3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00897C90);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00897C90);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;

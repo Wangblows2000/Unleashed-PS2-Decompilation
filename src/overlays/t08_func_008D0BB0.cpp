@@ -29,7 +29,7 @@ extern "C" void* func_001FE6E0(B16*);
 extern "C" s32 func_001FEE70(void*, void*);
 extern "C" void func_0023AD20(UnkVirt_008D0BB0*);
 extern "C" void* func_00552A30(void*, s32, s32);
-extern "C" void* func_00595780(void*, const V4&, const V4&, f32);
+extern "C" void* hkpCapsuleShape_Construct(void*, const V4&, const V4&, f32);
 extern "C" void func_0023AD70(UnkVirt_008D0BB0*, const CO_008D6760_008D7720&, void*, s32, s32);
 extern "C" void func_0023B0A0(UnkVirt_008D0BB0*, s32);
 inline s32 GetK() {
@@ -49,7 +49,7 @@ inline void Create(u8* s) {
         void* m = func_00552A30(D_00872F58, 0x40, 0x26);
         *(u16*)((u8*)m + 4) = 0x40;
         if (m != 0) {
-            m = func_00595780(m, v70, v60, r);
+            m = hkpCapsuleShape_Construct(m, v70, v60, r);
         }
         *(void**)(s + 0xA70) = m;
     }

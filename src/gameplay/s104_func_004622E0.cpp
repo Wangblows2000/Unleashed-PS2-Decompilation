@@ -10,10 +10,10 @@ extern int D_0087376C;
 extern "C" void func_00462440(void* p, int f);
 extern "C" void func_000FAF80(void* p);
 extern "C" void func_000FD0C0(void* p, int f);
-extern "C" void func_0010BA90(void* p, int f);
+extern "C" void CMessageActor_Destruct(void* p, int f);
 extern "C" void TObject_Destruct(void* p, int f);
 extern "C" void func_000D6BF0(void* p);
-extern "C" void* func_004622E0(char* t, short flag) {
+extern "C" void* CsdNowLoading_Destruct(char* t, short flag) {
     if (t) {
         *(void**)(t + 0x1C) = D_00859DD0;
         *(void**)(t + 0x48) = D_00859E00;
@@ -33,9 +33,10 @@ extern "C" void* func_004622E0(char* t, short flag) {
         D_0087376C = 0;
         func_000FD0C0(t + 0x88, -1);
         func_000FD0C0(t + 0x5C, -1);
-        func_0010BA90(t + 0x20, 0);
+        CMessageActor_Destruct(t + 0x20, 0);
         TObject_Destruct(t, 0);
         if (flag > 0) func_000D6BF0(t);
     }
     return t;
 }
+/* CsdNowLoading_Destruct was func_004622E0 (address 0x004622E0); evidence: analysis/naming/names.csv */

@@ -4,7 +4,7 @@ extern "C" void func_002F69A0(void*);
 extern "C" void func_002F6C00(void*);
 extern "C" char D_0085D1A0[];
 struct S { char p[8]; void* vt; int c; char q[0x10]; };
-extern "C" S* func_004F2650(char* s) {
+extern "C" S* CNutsWorld_Construct(char* s) {
     func_002A34D0(s);
     *(void**)(s + 8) = D_0085D1A0;
     *(int*)(s + 0xC) = 0;
@@ -24,3 +24,4 @@ extern "C" S* func_004F2650(char* s) {
     func_002F6C00(s + 0x360);
     return (S*)s;
 }
+/* CNutsWorld_Construct was func_004F2650 (address 0x004F2650); evidence: analysis/naming/names.csv */

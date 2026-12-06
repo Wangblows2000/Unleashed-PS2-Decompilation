@@ -29,8 +29,8 @@ extern "C" s8 D_00872E0C;
 extern "C" u8 D_0087FD50[];
 extern "C" void func_000FAF80(void* p);
 extern "C" void func_000F5240(void* p, int f);
-extern "C" void func_000F4F80(void* p, int f);
-extern "C" void func_0023AC20(void* p, int f);
+extern "C" void CStateMachineBase_Destruct(void* p, int f);
+extern "C" void CGameObject3D_Destruct(void* p, int f);
 extern "C" void func_000D6BF0(void* p);
 inline void relSP(char* sp) {
     if (sp) {
@@ -46,8 +46,8 @@ inline void relSP(char* sp) {
     }
 }
 inline void dtA(char* p) { if (p) func_000F5240(p, 0); }
-inline void dtB(char* p) { if (p) { *(void**)p = D_0084B500; func_000F4F80(p, 0); } }
-extern "C" char* func_0016A780(char* t, s16 flag) {
+inline void dtB(char* p) { if (p) { *(void**)p = D_0084B500; CStateMachineBase_Destruct(p, 0); } }
+extern "C" char* CTransformObject_Destruct2(char* t, s16 flag) {
     if (t) {
         *(void**)(t + 0x1C) = D_0084B620;
         *(void**)(t + 0x48) = D_0084B650;
@@ -76,9 +76,10 @@ extern "C" char* func_0016A780(char* t, s16 flag) {
             *(void**)(t + 0x48) = D_0084B550;
             if (t + 0x70) *(void**)(t + 0x7C) = D_0084A2C0;
             if (t + 0x50) *(void**)(t + 0x5C) = D_0084A2C0;
-            func_0023AC20(t, 0);
+            CGameObject3D_Destruct(t, 0);
         }
         if (flag > 0) func_000D6BF0(t);
     }
     return t;
 }
+/* CTransformObject_Destruct2 was func_0016A780 (address 0x0016A780); evidence: analysis/naming/names.csv */

@@ -12,7 +12,7 @@ extern "C" void func_005BE870(void*);
 extern "C" void func_005BE880(void*);
 extern "C" void func_005BE890(void*);
 extern "C" void func_005BE8E0(void*);
-extern "C" void* func_005BE910();
+extern "C" void* hkpPrismaticConstraintData_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -24,5 +24,5 @@ struct CC_00553B30 {
 };
 UnkRec4 D_00822700(D_00774C40, (void*)func_005BE870, (void*)func_005BE880, 0);
 CC_00553B30 D_008227C0(D_00774C40, 0, 0xC0, 0, 0, D_008226E0, 0x1, D_00822710, 0x7, 0, 0, 0);
-UnkRec4 D_008227F0(D_00774C60, (void*)func_005BE890, (void*)func_005BE8E0, func_005BE910());
+UnkRec4 D_008227F0(D_00774C60, (void*)func_005BE890, (void*)func_005BE8E0, hkpPrismaticConstraintData_Destruct());
 CC_00553B30 D_00822820(D_00774C60, D_008244C0, 0xD0, 0, 0, 0, 0, D_00822800, 0x1, 0, 0, 0);

@@ -1,11 +1,11 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_000D6BD0(void);
-extern "C" void func_000DA100(void);
+extern "C" void NNTexList_Construct(void);
 extern "C" void TObject_Construct(void);
 extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
-extern "C" void func_00108940(void);
+extern "C" void Gimmick_Construct2(void);
 extern "C" void func_00192810(void);
 extern "C" void func_00193B70(void);
 extern "C" void func_00193BA0(void);
@@ -19,7 +19,7 @@ extern "C" void func_001FEA90(void);
 extern "C" void func_001FEB90(void);
 extern "C" void func_001FEE70(void);
 extern "C" void func_002A5FC0(void);
-extern "C" void func_003D7AB0(void);
+extern "C" void NNModel_Construct(void);
 extern "C" void func_004CE220(void);
 extern "C" void func_004CF700(void);
 extern "C" void func_004CF7D0(void);
@@ -28,7 +28,7 @@ extern "C" void func_00539F80(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 #pragma schedule off
-extern "C" asm void func_004CF120(void) {
+extern "C" asm void GimEvilBox_Construct(void) {
     addiu sp, sp, -0x110
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -62,7 +62,7 @@ L004CF188:
     addiu a1, zero, 0x7
     daddu a2, v0, zero
     daddu a0, s1, zero
-    jal func_00108940
+    jal Gimmick_Construct2
     daddu a1, s0, zero
     lui v1, 0x86
     lui v0, 0x86
@@ -81,9 +81,9 @@ L004CF1C8:
     addiu a0, a0, 0x4
     bgtz v1, L004CF1C8
     nop
-    jal func_003D7AB0
+    jal NNModel_Construct
     addiu a0, s1, 0x1A8
-    jal func_000DA100
+    jal NNTexList_Construct
     addiu a0, s1, 0x1C8
     sb zero, 0x1E0(s1)
     lui v0, 0x85
@@ -286,4 +286,4 @@ L004CF4A4:
     addiu sp, sp, 0x110
 }
 #pragma schedule on
-
+/* GimEvilBox_Construct was func_004CF120 (address 0x004CF120); evidence: analysis/naming/names.csv */

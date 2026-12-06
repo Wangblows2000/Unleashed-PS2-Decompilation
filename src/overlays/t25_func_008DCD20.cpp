@@ -24,12 +24,12 @@ extern u8 D_008627E0[];
 extern u8 D_00862810[];
 extern u8 D_008621F8[];
 void TMainTask_Construct(void* p);
-void func_000E4CE0(void* p, s32 f);
+void TMainTask_Destruct(void* p, s32 f);
 void func_00539F80(void* o, void* d, void* m);
 void* func_000E5540(void* h, s32 n);
-void func_00108940(void* self, void* src, void* h);
-void func_003D7AB0(void* p);
-void func_000DA100(void* p);
+void Gimmick_Construct2(void* self, void* src, void* h);
+void NNModel_Construct(void* p);
+void NNTexList_Construct(void* p);
 void func_008DC4F0(void* p);
 void func_008DC580(void* p, s32 f);
 void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
@@ -44,7 +44,7 @@ static inline void* Heap() {
     if (!D_00872CD8) {
         if (!D_00873FAC) {
             TMainTask_Construct(D_009484D0);
-            func_00539F80(D_009484D0, (void*)func_000E4CE0, D_009485C0);
+            func_00539F80(D_009484D0, (void*)TMainTask_Destruct, D_009485C0);
             D_00873FAC = 1;
         }
         D_00872CD8 = D_009484D0;
@@ -52,13 +52,13 @@ static inline void* Heap() {
     return D_00872CD8;
 }
 extern "C" u8* func_008DCD20(u8* self, S72* src, u32* out, f32 a, f32 b) {
-    func_00108940(self, src, func_000E5540(Heap(), 8));
+    Gimmick_Construct2(self, src, func_000E5540(Heap(), 8));
     *(void**)(self + 0x1C) = D_008627E0;
     *(void**)(self + 0x48) = D_00862810;
     self[0x170] = 0;
     *(S72*)(self + 0x174) = *src;
-    func_003D7AB0(self + 0x1BC);
-    func_000DA100(self + 0x1DC);
+    NNModel_Construct(self + 0x1BC);
+    NNTexList_Construct(self + 0x1DC);
     *(s32*)(self + 0x1F4) = 0;
     *(s32*)(self + 0x1F8) = 0;
     *(s32*)(self + 0x1FC) = 0;

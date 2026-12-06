@@ -11,7 +11,7 @@ extern "C" void* D_00872FA4;
 extern "C" void func_00279180(void*);
 extern "C" void func_0023AD20(void*);
 extern "C" void* func_00552A30(void*, s32, s32);
-extern "C" void* func_00594890(void*, V4*, f32);
+extern "C" void* hkpBoxShape_Construct(void*, V4*, f32);
 extern "C" void func_00993B40(W*, s32);
 extern "C" s32 func_0023AD70(void*, W*, void*, void*, void*);
 extern "C" void func_009968C0(W*, s32);
@@ -42,7 +42,7 @@ extern "C" void func_0099A4F0(S* s) {
             v.z = t->a / 2.0f;
             v.w = 0;
             void* m = Alloc();
-            if (m) m = func_00594890(m, &v, 0.05f);
+            if (m) m = hkpBoxShape_Construct(m, &v, 0.05f);
             s->e[i].Set(s, w, m, t->u10);
         }
     }

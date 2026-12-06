@@ -20,7 +20,7 @@ void func_000D2F60(void* p);
 void func_000D2F90(void* p, s32 n);
 void func_000D3100(void* p);
 void TMainTask_Construct(void* p);
-void func_000E4CE0(void* p, s32 n);
+void TMainTask_Destruct(void* p, s32 n);
 void func_000E5460(void* p);
 void func_000E53B0(void* p);
 void func_000D9040(void* p);
@@ -28,9 +28,9 @@ void func_0027A2E0(void* p, s32 n);
 void func_0027A340(void* p, s32 n);
 void func_0027A3B0(void* p, s32 n);
 void func_0027A420(void* p, s32 n);
-void func_00216D00(void* p, s32 n);
+void CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(void* p, s32 n);
 void func_00222E30(void* p, s32 n);
-void func_000D31A0(void* p, s32 n);
+void FadeAdaptor_Destruct(void* p, s32 n);
 void func_000D85F0(void* p, s32 n);
 void func_000D6BF0(void* p);
 }
@@ -49,7 +49,7 @@ static inline void* inst3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_008812B0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_008812B0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -70,9 +70,9 @@ extern "C" S27* func_0027A500(S27* self, s16 flag) {
             func_0027A340(m + 0x6C, -1);
             func_0027A3B0(m + 0x58, -1);
             func_0027A420(m + 0x44, -1);
-            func_00216D00(m + 0x28, -1);
+            CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(m + 0x28, -1);
             func_00222E30(m + 0x18, -1);
-            func_000D31A0(m + 0x4, -1);
+            FadeAdaptor_Destruct(m + 0x4, -1);
             func_000D6BF0(m);
         }
         func_000D85F0(self, 0);

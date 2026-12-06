@@ -13,6 +13,8 @@
   ],
   "symbols": {
     "@84": "0x007A6020",
+    "CMemoryCard_Construct": "0x004F9150",
+    "CMemoryCard_Destruct": "0x004F9220",
     "D_00872C04": "0x00872C04",
     "D_00872C08": "0x00872C08",
     "D_00872C40": "0x00872C40",
@@ -30,8 +32,6 @@
     "func_000D0CD0": "0x000D0CD0",
     "func_000D1470": "0x000D1470",
     "func_000D8D70": "0x000D8D70",
-    "func_004F9150": "0x004F9150",
-    "func_004F9220": "0x004F9220",
     "func_004F93B0": "0x004F93B0",
     "func_00539F80": "0x00539F80"
   },
@@ -224,7 +224,7 @@
     {
       "offset": "0x128",
       "type": "R_MIPS_26",
-      "symbol": "func_004F9150"
+      "symbol": "CMemoryCard_Construct"
     },
     {
       "offset": "0x130",
@@ -239,12 +239,12 @@
     {
       "offset": "0x134",
       "type": "R_MIPS_HI16",
-      "symbol": "func_004F9220"
+      "symbol": "CMemoryCard_Destruct"
     },
     {
       "offset": "0x140",
       "type": "R_MIPS_LO16",
-      "symbol": "func_004F9220"
+      "symbol": "CMemoryCard_Destruct"
     },
     {
       "offset": "0x138",
@@ -1594,13 +1594,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9360338b30161d1adc460e4edfbd300639b2a435a89099362f4e63d7fd76cd7c",
     "source": "src/gameplay/s12h_func_000D08A0.cpp",
-    "source_sha256": "cf044ba9df467d58a63ef984af0bf45e8301803313bb25898a50de176bf04ca7",
+    "source_sha256": "4e4bd6f3389e2f312e065f2dda386f2020962ce9c2f694321ff23e5f69c789eb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "87f3ee4893a82f00a6e51d45a8fa84ba208b0d390ec679f3b43a6c08ec8bebc8",
+    "object_sha256": "13fe2cb3b929e7252179ad742f4291ecb028dee84011772fe08bf77fee970ecd",
     "compiled_function_sha256": "92b521d2f1b70504c64c6aa11dafeec6cf832e1bf343062030a0bd1b572dae32"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

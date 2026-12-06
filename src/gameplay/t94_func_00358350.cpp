@@ -17,12 +17,12 @@ extern "C" char D_00886B00[];
 extern "C" char D_00854B30[];
 extern "C" char D_00854B60[];
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0(void*, int);
+extern "C" void TMainTask_Destruct(void*, int);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" int func_000E5540(void*, int);
-extern "C" void func_00108940(void*, P48*, int);
-extern "C" void func_003D7AB0(void*);
-extern "C" void func_000DA100(void*);
+extern "C" void Gimmick_Construct2(void*, P48*, int);
+extern "C" void NNModel_Construct(void*);
+extern "C" void NNTexList_Construct(void*);
 extern "C" void func_002F3960(void*);
 extern "C" void func_00358730(void*);
 extern "C" void func_00358800(void*);
@@ -33,21 +33,21 @@ inline char* inst() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00886B00);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00886B00);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
     return D_00872CD8;
 }
-extern "C" char* func_00358350(char* s, P48* p) {
-    func_00108940(s, p, func_000E5540(inst(), 8));
+extern "C" char* GimEvilPendulum_Construct(char* s, P48* p) {
+    Gimmick_Construct2(s, p, func_000E5540(inst(), 8));
     *(void**)(s + 0x1C) = D_00854B30;
     *(void**)(s + 0x48) = D_00854B60;
     s[0x170] = 0;
     *(P48*)(s + 0x174) = *p;
-    func_003D7AB0(s + 0x1BC);
-    func_000DA100(s + 0x1DC);
+    NNModel_Construct(s + 0x1BC);
+    NNTexList_Construct(s + 0x1DC);
     *(int*)(s + 0x1F4) = 0;
     *(int*)(s + 0x1F8) = 0;
     func_002F3960(s + 0x1FC);
@@ -60,3 +60,4 @@ extern "C" char* func_00358350(char* s, P48* p) {
     ((C_00854B30*)s)->v19(2, 2000);
     return s;
 }
+/* GimEvilPendulum_Construct was func_00358350 (address 0x00358350); evidence: analysis/naming/names.csv */

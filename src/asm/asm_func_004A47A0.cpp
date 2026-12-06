@@ -8,7 +8,7 @@ extern "C" void func_000E57E0(void);
 extern "C" void func_000E6880(void);
 extern "C" void func_000E6890(void);
 #pragma schedule off
-extern "C" asm void func_004A47A0(void) {
+extern "C" asm void MCredit_Construct(void) {
     addiu sp, sp, -0x30
     sd ra, 0x10(sp)
     sq s0, 0x0(sp)
@@ -54,4 +54,4 @@ L004A47E4:
     addiu sp, sp, 0x30
 }
 #pragma schedule on
-
+/* MCredit_Construct was func_004A47A0 (address 0x004A47A0); evidence: analysis/naming/names.csv */

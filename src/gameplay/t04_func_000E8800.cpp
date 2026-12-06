@@ -10,7 +10,7 @@ extern "C" void func_000E8910(void*);
 extern "C" void func_000D0520();
 extern "C" void func_000D9250(void*, s32);
 static inline bool zero(s32 n) { bool b = n != 0; return b ^ 1; }
-extern "C" s32 func_000E8800(UnkVirt_000E8800* self) {
+extern "C" s32 MActionSonic_vfunc01(UnkVirt_000E8800* self) {
     s32 r = 0;
     self->v6();
     s32 n = D_008709A4;
@@ -35,3 +35,4 @@ extern "C" s32 func_000E8800(UnkVirt_000E8800* self) {
     ((Fl*)self)->f40++;
     return r;
 }
+/* MActionSonic_vfunc01 was func_000E8800 (address 0x000E8800); evidence: analysis/naming/names.csv */

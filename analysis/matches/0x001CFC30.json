@@ -2,7 +2,7 @@
   "function": "0x001CFC30",
   "module": "SLUS_218.46",
   "size": 832,
-  "symbol": "func_001CFC30",
+  "symbol": "CSonicContext_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,9 +10,9 @@
   "words_total": 208,
   "reasons": [],
   "symbols": {
-    "func_0017DB20": "0x0017DB20",
+    "CPlayerSpeedContext_Construct": "0x0017DB20",
+    "CVector_Construct9": "0x001D0270",
     "func_001D0230": "0x001D0230",
-    "func_001D0270": "0x001D0270",
     "func_001EA0C0": "0x001EA0C0",
     "func_001EA4C0": "0x001EA4C0",
     "func_001F94C0": "0x001F94C0",
@@ -23,7 +23,7 @@
     {
       "offset": "0x18",
       "type": "R_MIPS_26",
-      "symbol": "func_0017DB20"
+      "symbol": "CPlayerSpeedContext_Construct"
     },
     {
       "offset": "0x114",
@@ -68,7 +68,7 @@
     {
       "offset": "0x234",
       "type": "R_MIPS_26",
-      "symbol": "func_001D0270"
+      "symbol": "CVector_Construct9"
     },
     {
       "offset": "0x23c",
@@ -208,13 +208,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ef6ccf9adba85965fd30fd8cfa039d119d5a13254ec3594b0c528dd7e892ec9a",
     "source": "src/asm/asm_func_001CFC30.cpp",
-    "source_sha256": "4e270659af076c2439165d7bb5dc3133b568fac96d1a3d31c0aa25ddd1e415f8",
+    "source_sha256": "b14dbc2898ac63ba9ff794868300a6ef13bbb50dec5b660fa19b3311a8de9569",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "bc3e89580867990d64955f3bce4f6b3f7d07d0e586d24f76fe4ba5ce8987e5da",
+    "object_sha256": "e993c31976f8988532bec4a39f6cfdf814b4e827a16bc14642eac9ea6943a9b7",
     "compiled_function_sha256": "08e268644e44598f1169408cb5ec9454e00fd3e64445fae794b88865e424142b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

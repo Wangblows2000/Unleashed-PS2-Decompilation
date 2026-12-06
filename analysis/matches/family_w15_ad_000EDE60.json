@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w15_ad_000EDE60.cpp",
  "template_sha256": "d03458d1b1fc62a394c889b5d72bf6f5f706962216c8d6d450493db2a859045b",
  "generated_source": "src/families/w15_ad_000EDE60.cpp",
- "generated_source_sha256": "fb5f755262e3080d2a1352d33fb1b42fe5b1b7b9c405495982d42fc5bb834343",
+ "generated_source_sha256": "caad49a09b8f1b3efb1c0b8187a8575190f06153ebbcafbd41070739dd294dcc",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x000EDE60",
    "size": 36,
-   "symbol": "func_000EDE60",
+   "symbol": "CMessageTypeGet_Construct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -33,7 +33,7 @@
    "module": "SLUS_218.46",
    "function": "0x001CF7C0",
    "size": 36,
-   "symbol": "func_001CF7C0",
+   "symbol": "CMessageTypeSet_Construct",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -48,5 +48,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

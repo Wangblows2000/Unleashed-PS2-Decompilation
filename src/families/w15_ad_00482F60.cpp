@@ -26,12 +26,12 @@ extern "C" s32 func_001F5F40(s32 p0) {
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
-// SYMBOL: func_00482F60
+// SYMBOL: CSonicPosturePluginForwardAutoRunQuickStep_vfunc00
 #include "common.h"
 extern "C" s32 func_00168CE0(s32);
 extern "C" void func_001856D0(s32, s32);
 extern "C" s32 func_00185AB0(s32, f32);
-extern "C" s32 func_00482F60(s32 p0) {
+extern "C" s32 CSonicPosturePluginForwardAutoRunQuickStep_vfunc00(s32 p0) {
     s32 r0 = func_00168CE0(p0);
     func_001856D0(r0, 5);
     s32 r2 = func_00185AB0(r0, -1.0f);

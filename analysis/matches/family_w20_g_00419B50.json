@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_g_00419B50.cpp",
  "template_sha256": "17e24344fc41fcce409837b0cfba7114313e205b1be3d860f58caf7e8f664f59",
  "generated_source": "src/families/w20_g_00419B50.cpp",
- "generated_source_sha256": "a6ef295b3b8932a5df3de3f4438b3c6702b1efc386ef4634e2e72bb280c2b16f",
+ "generated_source_sha256": "c377434cbbed20ff5123f04edf8bce66babc1f8a7099e17bfd91b3b02d7952c6",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x00419B50",
    "size": 88,
-   "symbol": "func_00419B50",
+   "symbol": "GimTriggerPlaneControlSonic_Construct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,8 +24,8 @@
    "symbols": {
     "D_008583D0": "0x008583D0",
     "D_00858400": "0x00858400",
-    "func_0041B450": "0x0041B450",
-    "func_0041B470": "0x0041B470"
+    "GimTriggerPlane_Construct": "0x0041B470",
+    "func_0041B450": "0x0041B450"
    },
    "original_bytes_sha256": "19d6a0605998c51202319a0355f805c0d96dc1013862449c13a9e6693f0c2296",
    "compiled_function_sha256": "785c706ac0e9b1a2f89a1fd7b3577280c54a4210f94d0cfe2dbc3afb8683a53a",
@@ -33,5 +33,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

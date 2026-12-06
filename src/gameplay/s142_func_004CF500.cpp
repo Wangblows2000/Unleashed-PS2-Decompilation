@@ -11,11 +11,11 @@ extern "C" void func_004CFA50(void*);
 extern "C" void func_004CF7A0(void*);
 extern "C" void func_000FAF80(void*);
 extern "C" u8 D_008986F0[];
-extern "C" void func_000DA130(void*, int);
-extern "C" void func_003D7AE0(void*, int);
-extern "C" void func_001089E0(void*, int);
+extern "C" void NNTexList_Destruct(void*, int);
+extern "C" void NNModel_Destruct(void*, int);
+extern "C" void Gimmick_Destruct(void*, int);
 extern "C" void func_000D6BF0(void*);
-extern "C" void* func_004CF500(char* t, s16 f) {
+extern "C" void* GimEvilBox_Destruct(char* t, s16 f) {
     if (t) {
         *(void**)(t + 0x1C) = D_0085C6D0;
         *(void**)(t + 0x48) = D_0085C700;
@@ -49,10 +49,11 @@ extern "C" void* func_004CF500(char* t, s16 f) {
             q = t + 0x230; if (q) *(void**)(t + 0x23C) = D_0084A2C0;
         }
         q = t + 0x1F0; if (q) *(void**)(t + 0x1FC) = D_0084A2C0;
-        func_000DA130(t + 0x1C8, -1);
-        func_003D7AE0(t + 0x1A8, -1);
-        func_001089E0(t, 0);
+        NNTexList_Destruct(t + 0x1C8, -1);
+        NNModel_Destruct(t + 0x1A8, -1);
+        Gimmick_Destruct(t, 0);
         if (f > 0) func_000D6BF0(t);
     }
     return t;
 }
+/* GimEvilBox_Destruct was func_004CF500 (address 0x004CF500); evidence: analysis/naming/names.csv */

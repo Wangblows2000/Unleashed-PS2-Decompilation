@@ -14,7 +14,7 @@ extern "C" void func_002021F0(void);
 extern "C" void func_00202200(void);
 extern "C" void func_002BE210(void);
 #pragma schedule off
-extern "C" asm void func_002BDF40(void) {
+extern "C" asm void CPyramidBar_vfunc01(void) {
     addiu sp, sp, -0xC0
     sd ra, 0x50(sp)
     sq s4, 0x40(sp)
@@ -114,4 +114,4 @@ L002BE094:
     addiu sp, sp, 0xC0
 }
 #pragma schedule on
-
+/* CPyramidBar_vfunc01 was func_002BDF40 (address 0x002BDF40); evidence: analysis/naming/names.csv */

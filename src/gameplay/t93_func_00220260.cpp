@@ -1,8 +1,8 @@
 #include "common.h"
 struct O { char p; };
 struct L;
-extern "C" void func_00286430(void* p, int f);
-class C_00850390 { public: C_00850390(const C_00850390& o); virtual ~C_00850390() { func_00286430(this, 0); } char pad[4]; };
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
+class C_00850390 { public: C_00850390(const C_00850390& o); virtual ~C_00850390() { CSDLIB_RCPtrAbs_Construct2(this, 0); } char pad[4]; };
 typedef C_00850390 (O::*PM)(void*);
 struct T1 {};
 extern "C" void func_0021D3C0();

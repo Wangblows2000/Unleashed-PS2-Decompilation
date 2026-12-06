@@ -10,6 +10,8 @@
   "words_total": 258,
   "reasons": [],
   "symbols": {
+    "GimRingGet_Construct": "0x0041EEF0",
+    "GimRing_Construct": "0x0041D3F0",
     "func_000D6BD0": "0x000D6BD0",
     "func_000DB420": "0x000DB420",
     "func_000ED2F0": "0x000ED2F0",
@@ -36,9 +38,7 @@
     "func_00212DD0": "0x00212DD0",
     "func_00212E20": "0x00212E20",
     "func_002152F0": "0x002152F0",
-    "func_0041D3F0": "0x0041D3F0",
-    "func_0041DC30": "0x0041DC30",
-    "func_0041EEF0": "0x0041EEF0"
+    "func_0041DC30": "0x0041DC30"
   },
   "relocations": [
     {
@@ -209,7 +209,7 @@
     {
       "offset": "0x2ec",
       "type": "R_MIPS_26",
-      "symbol": "func_0041D3F0"
+      "symbol": "GimRing_Construct"
     },
     {
       "offset": "0x33c",
@@ -234,7 +234,7 @@
     {
       "offset": "0x390",
       "type": "R_MIPS_26",
-      "symbol": "func_0041EEF0"
+      "symbol": "GimRingGet_Construct"
     },
     {
       "offset": "0x3b0",
@@ -449,13 +449,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7d635d560682d0c142c5de1b5e00ad028b911f74df8a897793b48fc45699e3e7",
     "source": "src/asm/asm_s12f_func_0041EAE0.cpp",
-    "source_sha256": "b1656091661e54f26ed03ee6ef607cb8a27f8524f37165e85ae03ae42340b14c",
+    "source_sha256": "ee872c18cc5aebe24e8b2beb04d7859ee89424df13a41ab873c7bbe95c62b887",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a32c33d37d7a47eed8ff9d2e80e3fe64fecf1f1cb0a1ff63de7796838e12173f",
+    "object_sha256": "f0a7d5d07c7de7ac43a7f4e5c6cc15830456453022c6b6e89d2c325ac72f9367",
     "compiled_function_sha256": "5eb43680935f16b02ce02ba02074f84abd0b76e24c4bc8dc301a01055dff937c"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

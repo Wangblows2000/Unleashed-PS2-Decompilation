@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_00265B20(void* p, int n, int f, void* a);
 extern "C" void* func_000D6BD0(unsigned int n);
-extern "C" void* func_004A08E0(void* o, void* p);
+extern "C" void* GimRingGenerator2_Construct(void* o, void* p);
 struct P { int w[14]; };
 extern "C" void* func_004A0830(void* a) {
     P p;
@@ -10,6 +10,6 @@ extern "C" void* func_004A0830(void* a) {
     p.w[12] = 0x3F800000;
     p.w[13] = 0x41200000;
     void* q = func_000D6BD0(0x5B0);
-    if (q) q = func_004A08E0(q, &p);
+    if (q) q = GimRingGenerator2_Construct(q, &p);
     return q;
 }

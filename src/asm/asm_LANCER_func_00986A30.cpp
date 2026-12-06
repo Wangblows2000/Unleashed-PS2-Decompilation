@@ -10,7 +10,7 @@ extern "C" void func_0039CCA0(void);
 extern "C" void func_0039CCB0(void);
 extern "C" void func_0039CD50(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_00594890(void);
+extern "C" void hkpBoxShape_Construct(void);
 extern "C" void func_00993B40(void);
 extern "C" void func_009968C0(void);
 #pragma schedule off
@@ -76,7 +76,7 @@ L00986A78:
     beqz a0, L00986B2C
     sh v1, 0x4(v0)
     lwc1 $f12, -0x6D90(gp)
-    jal func_00594890
+    jal hkpBoxShape_Construct
     addiu a1, sp, 0x100
     daddu a0, v0, zero
 L00986B2C:

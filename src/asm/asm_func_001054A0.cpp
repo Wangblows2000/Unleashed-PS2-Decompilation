@@ -3,7 +3,7 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000D6C10(void);
 extern "C" void func_00102DC0(void);
-extern "C" void func_00104DB0(void);
+extern "C" void NeParticle_CEffectPlayData_Construct(void);
 extern "C" void func_00104E30(void);
 extern "C" void func_001053F0(void);
 extern "C" void func_005187D0(void);
@@ -620,7 +620,7 @@ L00105D4C:
     daddu s0, v0, zero
     beqz s0, L00105D6C
     nop
-    jal func_00104DB0
+    jal NeParticle_CEffectPlayData_Construct
     daddu a0, s0, zero
     daddu s0, v0, zero
 L00105D6C:

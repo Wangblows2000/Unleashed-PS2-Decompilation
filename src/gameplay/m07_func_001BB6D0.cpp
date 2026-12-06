@@ -51,7 +51,7 @@ extern "C" void* D_00870FA8;
 extern "C" void* D_00870FA4;
 extern "C" f32 D_00872EF4;
 static inline void act(P* p) { func_001832D0(p, func_0016F6D0(func_00183250(p), 0.3f)); }
-extern "C" void func_001BB6D0(S* s) {
+extern "C" void CSonicStateHomingAttack_vfunc05(S* s) {
     void* a;
     f32 b;
     P* p = func_00164070(s);
@@ -77,3 +77,4 @@ late:
 end:
     ;
 }
+/* CSonicStateHomingAttack_vfunc05 was func_001BB6D0 (address 0x001BB6D0); evidence: analysis/naming/names.csv */

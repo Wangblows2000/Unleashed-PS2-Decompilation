@@ -1,7 +1,7 @@
 /* ASM FALLBACK: 3 C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_002194A0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002B99D0(void);
 extern "C" void func_00364F90(void);
 extern "C" void func_003651B0(void);
@@ -202,7 +202,7 @@ L004F00E8:
     addiu a0, sp, 0xA8
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xA8(sp)
     lw a2, 0x4(s1)
     lui a3, 0x81
@@ -215,7 +215,7 @@ L004F00E8:
     addiu a0, sp, 0xA0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xA0(sp)
     lw a2, 0xC(s1)
     lui a3, 0x81
@@ -228,7 +228,7 @@ L004F00E8:
     addiu a0, sp, 0x98
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x98(sp)
     lui v1, 0x77
     lui a0, 0x77

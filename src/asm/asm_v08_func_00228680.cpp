@@ -13,7 +13,7 @@ extern "C" void func_001FA500(void);
 extern "C" void func_00223330(void);
 extern "C" void func_00227AC0(void);
 extern "C" void func_00228CA0(void);
-extern "C" void func_00229F40(void);
+extern "C" void PathAnimation_Entity_Construct(void);
 extern "C" void func_00235030(void);
 extern "C" void func_00235080(void);
 extern "C" void func_00235090(void);
@@ -253,7 +253,7 @@ L00228998:
 L002289D8:
     daddu a0, s3, zero
     addiu a1, sp, 0x130
-    jal func_00229F40
+    jal PathAnimation_Entity_Construct
     addiu s7, zero, 0x1
     daddu s3, v0, zero
 L002289EC:

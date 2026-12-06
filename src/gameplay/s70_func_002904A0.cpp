@@ -6,7 +6,7 @@ void func_0067EB10(void*, void*, int);
 C_0084A2C0 func_000DB420(void*, const C_0084A2C0&);
 }
 struct S70Y { u8 on; char p[3]; int n; };
-extern "C" void func_002904A0(S70Y* s) {
+extern "C" void CNNExtractMotion_vfunc04(S70Y* s) {
   if (s->on) {
     if (s->n > 0) {
       char* b = (char*)s;
@@ -18,3 +18,4 @@ extern "C" void func_002904A0(S70Y* s) {
     }
   }
 }
+/* CNNExtractMotion_vfunc04 was func_002904A0 (address 0x002904A0); evidence: analysis/naming/names.csv */

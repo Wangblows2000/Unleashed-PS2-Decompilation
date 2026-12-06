@@ -19,7 +19,7 @@ extern "C" void func_001D7290(void);
 extern "C" void func_001E99B0(void);
 extern "C" void func_001E9BC0(void);
 extern "C" void func_001F4520(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_002DDEC0(void);
 extern "C" void func_002E1810(void);
@@ -3452,11 +3452,11 @@ L001D4F68:
     addiu a1, zero, 0x1
 L001D4F80:
     addiu a0, sp, 0x8E0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x1220
 L001D4F90:
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
 L001D4F98:
     lui a1, 0x7C
@@ -5699,7 +5699,7 @@ L001D6DD4:
     jal func_00307FF0
     daddu a0, s0, zero
     addiu a0, sp, 0x1230
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x50(sp)
     lwc1 $f20, 0x0(sp)

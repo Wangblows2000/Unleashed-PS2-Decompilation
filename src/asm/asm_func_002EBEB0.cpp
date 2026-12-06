@@ -3,7 +3,7 @@
 extern "C" void func_000D6BF0(void);
 extern "C" void TObject_Destruct(void);
 #pragma schedule off
-extern "C" asm void func_002EBEB0(void) {
+extern "C" asm void CEnemiesNutsPool_Destruct(void) {
     addiu sp, sp, -0x40
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -872,4 +872,4 @@ L002ECB20:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* CEnemiesNutsPool_Destruct was func_002EBEB0 (address 0x002EBEB0); evidence: analysis/naming/names.csv */

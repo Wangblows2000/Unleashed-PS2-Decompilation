@@ -1,6 +1,6 @@
 #include "common.h"
-extern "C" void func_00286430(void* p, int a);
-class C_0084A120 { public: virtual void v0(); ~C_0084A120() { func_00286430(this, 0); } } __attribute__((aligned(8)));
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int a);
+class C_0084A120 { public: virtual void v0(); ~C_0084A120() { CSDLIB_RCPtrAbs_Construct2(this, 0); } } __attribute__((aligned(8)));
 struct P_004BE5F0 { char pad[0xC]; int pC; };
 extern "C" int func_00216E60(void* p);
 extern "C" C_0084A120 func_002851E0(P_004BE5F0* p);

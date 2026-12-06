@@ -12,7 +12,7 @@ public:
 extern void* D_00872F58;
 extern "C" u8 D_007C2DD0[];
 extern "C" H* func_00552A30(void* h, int sz, int tag);
-extern "C" void* func_00595780(H* p, const V4& a, const V4& b, f32 r);
+extern "C" void* hkpCapsuleShape_Construct(H* p, const V4& a, const V4& b, f32 r);
 extern "C" s32 func_001FEE70(const CC_001FE860& a, const CC_001FE6E0& b);
 extern "C" void func_00215630(O* o, s32 v);
 extern "C" void func_002153F0(O* o, void* v);
@@ -29,7 +29,7 @@ extern "C" void func_0099A430(S* s) {
     if (p) {
         V4 b(0.0f, 0.0f, 0.0f, 0.0f);
         V4 a(0.0f, 0.0f, 0.0f, 0.0f);
-        p = (H*)func_00595780(p, a, b, 0.0f);
+        p = (H*)hkpCapsuleShape_Construct(p, a, b, 0.0f);
     }
     s->u1D4 = p;
     func_00108E40(s, p, 1.0f, 0.5f, 0.4f);

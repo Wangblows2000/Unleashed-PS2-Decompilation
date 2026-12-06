@@ -4,8 +4,8 @@ extern "C" u8 D_0087C290[];
 extern "C" s8 D_00872C60;
 extern "C" u8* D_00873C08;
 extern "C" const s32 D_00815CA0[];
-extern "C" void func_00509170(void*);
-extern "C" void func_005091C0(void*);
+extern "C" void CTextureSwap_Construct(void*);
+extern "C" void CTextureSwap_Destruct(void*);
 extern "C" void func_00539F80(void*, void (*)(void*), void*);
 extern "C" void func_005095F0(void*, s32*);
 extern "C" void func_000D6700(void*);
@@ -15,8 +15,8 @@ struct T { char pad[0x40]; void* f40; s32 f44; void* f48; s32 f4C; char pad2[0xC
 static inline u8* inst() {
     if (D_00873C08 == 0) {
         if (D_00872C60 == 0) {
-            func_00509170(D_00877240);
-            func_00539F80(D_00877240, func_005091C0, D_0087C290);
+            CTextureSwap_Construct(D_00877240);
+            func_00539F80(D_00877240, CTextureSwap_Destruct, D_0087C290);
             D_00872C60 = 1;
         }
         D_00873C08 = D_00877240;

@@ -1,6 +1,6 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
-extern "C" void func_00120E30(void);
+extern "C" void SQClass_Construct(void);
 extern "C" void func_00135B70(void);
 extern "C" void func_0013EAD0(void);
 extern "C" void func_0014DF20(void);
@@ -108,7 +108,7 @@ L0015067C:
     lui v0, 0x800
     daddu a1, s4, zero
     daddu a2, s1, zero
-    jal func_00120E30
+    jal SQClass_Construct
     daddu a0, s0, zero
     lui v0, 0x800
 L001506A4:

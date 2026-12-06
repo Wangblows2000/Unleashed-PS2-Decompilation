@@ -5,7 +5,7 @@ extern "C" u8 D_0087C2B0[];
 extern s32 D_00872C68;
 extern "C" int func_000E30B0(void*);
 extern "C" void func_000E30C0(void*, int);
-extern "C" void func_000D2EB0(O* o) {
+extern "C" void DisplayerList_vfunc02(O* o) {
     N* p = o->f1C;
     if (!(o->f4 & 1)) {
         int lk = func_000E30B0(D_0087C2B0);
@@ -21,3 +21,4 @@ extern "C" void func_000D2EB0(O* o) {
         func_000E30C0(D_0087C2B0, lk);
     }
 }
+/* DisplayerList_vfunc02 was func_000D2EB0 (address 0x000D2EB0); evidence: analysis/naming/names.csv */

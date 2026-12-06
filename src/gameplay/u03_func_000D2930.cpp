@@ -1,12 +1,12 @@
 /* ASM FALLBACK: global vector address materialisation and load order not reproduced in C */
 #include "common.h"
-extern "C" void func_000D2A60(void);
+extern "C" void Displayer_Construct2(void);
 #pragma schedule off
-extern "C" asm void func_000D2930(void) {
+extern "C" asm void DisplayerBase_Construct2(void) {
     addiu sp, sp, -0x20
     sd ra, 0x10(sp)
     sq s0, 0x0(sp)
-    jal func_000D2A60
+    jal Displayer_Construct2
     daddu s0, a0, zero
     lui v0, 0x85
     lui v1, 0x8A
@@ -27,3 +27,4 @@ extern "C" asm void func_000D2930(void) {
     jr ra
     addiu sp, sp, 0x20
 }
+/* DisplayerBase_Construct2 was func_000D2930 (address 0x000D2930); evidence: analysis/naming/names.csv */

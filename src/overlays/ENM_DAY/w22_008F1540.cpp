@@ -1,4 +1,4 @@
-/* w22: ENM_DAY 0x008F1540. Lazily creates a 0x40-byte pooled object (func_00552A30 + constructor func_00595780 over two four-float blocks) at +0xA88, registers it with func_0023AD70 using a temporary CO_008D2510_008D3660 and stores its result at +0xA44. Roles TENTATIVE. */
+/* w22: ENM_DAY 0x008F1540. Lazily creates a 0x40-byte pooled object (func_00552A30 + constructor hkpCapsuleShape_Construct over two four-float blocks) at +0xA88, registers it with func_0023AD70 using a temporary CO_008D2510_008D3660 and stores its result at +0xA44. Roles TENTATIVE. */
 #include "common.h"
 struct CO_008D2510_008D3660 { u32 unk0, unk4, unk8; CO_008D2510_008D3660(u32 a); ~CO_008D2510_008D3660(); };
 struct W22Hdr { u8 unk0[4]; u16 unk4; };
@@ -38,7 +38,7 @@ struct W22S : W22Base {
 extern "C" u32 D_00872F58;
 extern "C" u32 D_00873000;
 extern "C" W22Hdr* func_00552A30(u32 g, s32 size, s32 tag);
-extern "C" void* func_00595780(void* p, W22Q* a, W22Q* b, f32 f);
+extern "C" void* hkpCapsuleShape_Construct(void* p, W22Q* a, W22Q* b, f32 f);
 extern "C" void func_0023AD20(void* self);
 extern "C" s32 func_0023AD70(void* self, const CO_008D2510_008D3660& t, void* o, u32 g, s32 v);
 extern "C" void func_00008F1540(W22S* self, u32 a) {
@@ -50,7 +50,7 @@ extern "C" void func_00008F1540(W22S* self, u32 a) {
         W22Hdr* p = func_00552A30(D_00872F58, 0x40, 0x26);
         p->unk4 = 0x40;
         void* r = p;
-        if (p) r = func_00595780(p, &q1, &q2, 0.8f);
+        if (p) r = hkpCapsuleShape_Construct(p, &q1, &q2, 0.8f);
         self->unkA88 = r;
         func_0023AD20(self);
         CO_008D2510_008D3660 t(a);

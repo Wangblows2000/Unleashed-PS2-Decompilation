@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
-extern "C" void func_00109CD0(void* obj);
-extern "C" void func_00109D60(void* obj, s32 flags);
+extern "C" void CMessageManager_Construct(void* obj);
+extern "C" void CMessageManager_Destruct(void* obj, s32 flags);
 extern "C" void func_00109F00(void* mgr, s32 a, void* p);
 extern void* D_00872D88;
 extern s8 D_00873F8C;
@@ -10,8 +10,8 @@ extern u8 D_00948AD0[];
 static inline void* T24Mgr3() {
     if (!D_00872D88) {
         if (!D_00873F8C) {
-            func_00109CD0(D_00948130);
-            __register_global_object(D_00948130, (void*)func_00109D60, D_00948AD0);
+            CMessageManager_Construct(D_00948130);
+            __register_global_object(D_00948130, (void*)CMessageManager_Destruct, D_00948AD0);
             D_00873F8C = 1;
         }
         D_00872D88 = D_00948130;

@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_h_002C0190.cpp",
  "template_sha256": "5c3837fd65eaa3ef7e3e32bc00c870e805c9c15b339c1ea5ec5e90eba3229c82",
  "generated_source": "src/families/w20_h_002C0190.cpp",
- "generated_source_sha256": "0b962375b5ea62f8935fc7058ad8c2288fdfe0f65f71c52cdbab47666127f9f6",
+ "generated_source_sha256": "a3602c980db51cb87410517ecc4c992dd43268679acb037d9682b6e7b5c0dbb6",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,8 +23,8 @@
    "counts_as_match": true,
    "symbols": {
     "D_00873260": "0x00873260",
-    "func_000D6BD0": "0x000D6BD0",
-    "func_002C01D0": "0x002C01D0"
+    "SoundStreamManager_Construct": "0x002C01D0",
+    "func_000D6BD0": "0x000D6BD0"
    },
    "original_bytes_sha256": "66b079730310faabfc17923b0b9315a03abffa5d71d2ace7f0f081873e678027",
    "compiled_function_sha256": "9a7ae6f17559a11424f596289ab4d80898372fedcd34d0696049b324ef9b625e",
@@ -32,5 +32,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -4,7 +4,7 @@ extern "C" char D_007F4980[];
 extern "C" char D_007F4EB0[];
 extern "C" char D_007F4A60[];
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_00681230(char* buf, const char* fmt, ...);
 extern "C" s32 func_00217530(void* m, char* buf, const char* k);
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
@@ -19,10 +19,10 @@ extern "C" void func_003E6FF0(S* s) {
             if (func_00217530(s->m474, buf, tab[j])) {
                 if (i == s->f8FC) {
                     C_00850390 a(s->m474, buf, D_007F4A60);
-                    func_00286430(&a, 0);
+                    CSDLIB_RCPtrAbs_Construct2(&a, 0);
                 } else {
                     C_00850390 a(s->m474, buf, (void*)tab[0]);
-                    func_00286430(&a, 0);
+                    CSDLIB_RCPtrAbs_Construct2(&a, 0);
                 }
             }
         }

@@ -11,7 +11,7 @@ extern "C" void func_001FA0A0(void);
 extern "C" void func_001FA0D0(void);
 extern "C" void func_001FA490(void);
 extern "C" void func_001FA500(void);
-extern "C" void func_002340A0(void);
+extern "C" void CObjHangPath_Construct(void);
 extern "C" void func_002345D0(void);
 extern "C" void func_00257340(void);
 extern "C" void func_00257390(void);
@@ -128,7 +128,7 @@ extern "C" asm void func_003C3090(void) {
     addiu a2, sp, 0x2F0
     addiu a3, sp, 0x300
     addiu t1, sp, 0x1B0
-    jal func_002340A0
+    jal CObjHangPath_Construct
     daddu s5, s2, zero
     daddu s1, v0, zero
     sw s1, 0x1D8(s0)

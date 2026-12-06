@@ -67,8 +67,8 @@ struct UnkSharedPtr {
 };
 #endif
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
-extern "C" void func_00109CD0(void*);
-extern "C" void func_00109D60(void*, s32);
+extern "C" void CMessageManager_Construct(void*);
+extern "C" void CMessageManager_Destruct(void*, s32);
 extern "C" void func_00109F00(void*, s32, void*);
 extern void* D_00872D88;
 extern s8 D_008743C8;
@@ -77,8 +77,8 @@ extern "C" u8 D_009A0090[];
 static inline void* Mgr4() {
     if (!D_00872D88) {
         if (!D_008743C8) {
-            func_00109CD0(D_0099FD40);
-            __register_global_object(D_0099FD40, (void*)func_00109D60, D_009A0090);
+            CMessageManager_Construct(D_0099FD40);
+            __register_global_object(D_0099FD40, (void*)CMessageManager_Destruct, D_009A0090);
             D_008743C8 = 1;
         }
         D_00872D88 = D_0099FD40;

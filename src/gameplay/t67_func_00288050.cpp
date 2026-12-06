@@ -1,6 +1,6 @@
 #include "common.h"
 inline void* operator new(unsigned int, void* p) { return p; }
-extern "C" void func_00286410(void*);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void*);
 extern "C" void func_002865A0(void*, s32);
 extern "C" void func_00286560(void*, s32);
 extern "C" void func_00286C50(void*);
@@ -13,7 +13,7 @@ public:
     s32 xC;
     C_00851F40() {
         char* p = m;
-        func_00286410(p);
+        CSDLIB_RCPtrAbs_Construct(p);
         *(void**)p = D_0084A130;
         func_002865A0(p, 0);
         func_00286560(p, 0);

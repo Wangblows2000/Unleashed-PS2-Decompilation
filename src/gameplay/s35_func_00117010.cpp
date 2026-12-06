@@ -3,14 +3,14 @@ class R { public: virtual void v0(); virtual void v1(); virtual void v2(); virtu
 struct E { int flags; union { f32 f; R* p; } u; };
 struct T { char pad[0x80]; int k; };
 extern "C" R* func_0013EAD0(int n);
-extern "C" void func_0014ADD0(R* o, int a, int b);
+extern "C" void SQTable_Construct(R* o, int a, int b);
 extern "C" void SQVM_Push(T* t, E* s);
 extern "C" void func_00117010(T* t) {
     int k = t->k;
     R* o = func_0013EAD0(0x2C);
     int fl = 0xA000020;
     if (o) {
-        func_0014ADD0(o, k, 0);
+        SQTable_Construct(o, k, 0);
     }
     *(s32*)((char*)o + 0x18) = 0;
     E e;

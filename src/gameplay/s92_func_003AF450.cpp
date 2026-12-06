@@ -5,7 +5,7 @@ extern "C" G* D_00872F48;
 struct P { char pad[0x86C]; void* q; };
 struct O { char pad[0x50]; P* p; };
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_00217920(void* a, void* b);
 extern "C" void func_00681230(void* b, void* f, int v);
 extern "C" void func_00218D20(void* a, void* b, void* c, void* d);
@@ -15,7 +15,7 @@ extern "C" void func_003AF450(O* o, int a, int b) {
     if (D_00872F48->v == 0) {
         {
             C_00850390 c(o->p->q);
-            func_00286430(&c, 0);
+            CSDLIB_RCPtrAbs_Construct2(&c, 0);
         }
         func_00217920(o->p->q, D_007F07C8);
         char buf[0x28];

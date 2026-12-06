@@ -8,8 +8,8 @@ extern "C" CD_001F4700 func_001F5340(void*, char*);
 extern "C" s32 SqObject_GetSize(const CD_001F4700&);
 extern "C" void* func_000D6BE0(unsigned int);
 extern "C" char* func_00539830(void*, void*, void*, s32, s32);
-extern "C" void func_0038DE20();
-extern "C" void func_0038DF60();
+extern "C" void CVector_Construct65();
+extern "C" void CVector_Destruct75();
 struct S38;
 extern "C" f32 func_002A37F0(S38*, void*, char*, s32, const char*, f32);
 extern "C" f32 func_002A3970(S38*, void*, char*, s32, const char*, const char*, f32);
@@ -106,7 +106,7 @@ extern "C" char D_007EE7F8[];
 struct S38 { char pad[0xC]; char* arr; s32 n; char* name; };
 #define E (s->arr + i * 0x60)
 #define F(T, off) (*(T*)(E + (off)))
-extern "C" void func_0038E010(S38* s, void* node) {
+extern "C" void CNutsScenario_vfunc00(S38* s, void* node) {
     char name[0x40];
     s32 i;
     char* type;
@@ -114,7 +114,7 @@ extern "C" void func_0038E010(S38* s, void* node) {
     if (!func_001F5230(node, name)) return;
     s->n = SqObject_GetSize(func_001F5340(node, name));
     s32 cnt = s->n + 1;
-    s->arr = func_00539830(func_000D6BE0(cnt * 0x60 + 0x10), (void*)func_0038DE20, (void*)func_0038DF60, 0x60, cnt);
+    s->arr = func_00539830(func_000D6BE0(cnt * 0x60 + 0x10), (void*)CVector_Construct65, (void*)CVector_Destruct75, 0x60, cnt);
     for (i = 0; i < s->n; i++) {
         F(f32, 0x0) = func_002A37F0(s, node, name, i, D_007EE470, 0.0f);
         type = func_002A5690(s, node, name, i, D_007EE478, D_007EE480);
@@ -316,3 +316,4 @@ extern "C" void func_0038E010(S38* s, void* node) {
         }
     }
 }
+/* CNutsScenario_vfunc00 was func_0038E010 (address 0x0038E010); evidence: analysis/naming/names.csv */

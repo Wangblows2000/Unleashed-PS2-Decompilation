@@ -44,7 +44,7 @@ extern "C" char D_007C2DD0[];
 extern "C" int D_008709F4;
 extern "C" C_0084A2C0 func_000DB420(void* a, void* b);
 extern "C" SP func_00162200(void* o, f32 f, SP s);
-extern "C" void func_002A97A0(S* self) {
+extern "C" void CBoostCameraPlugin_vfunc00(S* self) {
     func_00168CE0(self);
     self->i14 = 0;
     func_000DB420(self->v20, D_007C2DD0);
@@ -56,3 +56,4 @@ extern "C" void func_002A97A0(S* self) {
     SP s(p);
     func_00162200(&self->o3C, 0.0f, s);
 }
+/* CBoostCameraPlugin_vfunc00 was func_002A97A0 (address 0x002A97A0); evidence: analysis/naming/names.csv */

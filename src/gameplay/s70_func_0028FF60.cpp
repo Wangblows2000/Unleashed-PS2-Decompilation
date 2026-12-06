@@ -7,7 +7,7 @@ f32 func_001EC4E0(f32);
 C_0084A2C0 func_0016F6D0(const C_0084A2C0&, f32);
 }
 struct S70X { u8 on; char p[3]; int n; };
-extern "C" void func_0028FF60(S70X* s, int k, f32 f) {
+extern "C" void CNNExtractMotion_vfunc01(S70X* s, int k, f32 f) {
   if (s->on) {
     if (s->n > 0) {
       char* q = (char*)s + 0x40;
@@ -18,3 +18,4 @@ extern "C" void func_0028FF60(S70X* s, int k, f32 f) {
     }
   }
 }
+/* CNNExtractMotion_vfunc01 was func_0028FF60 (address 0x0028FF60); evidence: analysis/naming/names.csv */

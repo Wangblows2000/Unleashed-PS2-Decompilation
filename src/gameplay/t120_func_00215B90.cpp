@@ -45,7 +45,7 @@ void func_0036F790(void* p, s32 n);
 void func_003651B0(void* p, s32 a, s32 b);
 void func_002167B0(S21* s);
 }
-extern "C" void func_00215B90(S21* s) {
+extern "C" void MTitle_vfunc00(S21* s) {
     func_000E6880(D_0087C320, func_000E6890(D_0087C320));
     func_000E5AD0(s);
     func_000D8FB0(s);
@@ -74,3 +74,4 @@ extern "C" void func_00215B90(S21* s) {
     func_003651B0(func_00364F90(), 0, 2);
     func_002167B0(s);
 }
+/* MTitle_vfunc00 was func_00215B90 (address 0x00215B90); evidence: analysis/naming/names.csv */

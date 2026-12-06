@@ -42,7 +42,7 @@ extern "C" void* func_001FE730(B16*, s32);
 extern "C" void* Bitset128_ConstructWithBit(B16*, s32);
 extern "C" void* func_001FEF90(void*, void*, void*);
 extern "C" void* func_00552A30(void*, s32, s32);
-extern "C" void* func_00594890(void*, VC, f32);
+extern "C" void* hkpBoxShape_Construct(void*, VC, f32);
 extern "C" void func_00277C60(S* self, s32 a, void* b, void* c, const C_00866548& d, const C_00866548& e, const Qt* q, s32 f);
 extern "C" void func_002156D0(void* p, f32 k);
 extern "C" void func_00215630(void* p, s32 n);
@@ -63,7 +63,7 @@ extern "C" void func_00913ED0(S* self) {
         void* p = func_00552A30(D_00872F58, 0x30, 0x26);
         *(u16*)((u8*)p + 4) = 0x30;
         if (p != 0) {
-            p = func_00594890(p, VC(0.5f, 2.0f, 0.5f), D_008711E0);
+            p = hkpBoxShape_Construct(p, VC(0.5f, 2.0f, 0.5f), D_008711E0);
         }
         self->pD64 = p;
         func_00277C60(self, 1, D_00872FAC, self->pD64, a, C_00866548(1.0f, 1.0f, 1.0f), &q, 0);

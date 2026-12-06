@@ -2,7 +2,7 @@
  "template": "src/templates/w10_ctor_mi_enemy_sub_c38.cpp",
  "template_sha256": "f4ca8c179e78f740b6a7457af5bac15788ef6a2b3721dccc2d0ce512e86f8487",
  "generated_source": "src/families/w10_ctor_mi_enemy_sub_c38.cpp",
- "generated_source_sha256": "60e4430d8cd4d26f1e32822612d6c3507cd1dced5cb0f73839d7fe78c0213dbb",
+ "generated_source_sha256": "67ec0defdc5b2fa3d59c2550ef0938db903e78827a709b0803a1d289f8574a12",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,11 +22,11 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CStateMachineBase_Construct": "0x00161C20",
     "D_00863B10": "0x00863B10",
     "D_00863B40": "0x00863B40",
     "D_00863BD0": "0x00863BD0",
     "D_0093FE40": "0x0093FE40",
-    "func_00161C20": "0x00161C20",
     "func_008F0540": "0x008F0540"
    },
    "original_bytes_sha256": "9335ed9ccb259df56c70a49edf3cbc41755966746ddef4056def71a98f8b141f",
@@ -35,5 +35,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

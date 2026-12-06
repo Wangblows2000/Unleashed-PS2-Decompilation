@@ -8,6 +8,7 @@ Sources of evidence (nothing else is used; no model guesses):
   S3 suffix    a string ends with `(Ident)` (CRI middleware convention, e.g. "...(adxf_GetPtStat)").
   S4 qualified a string that is exactly `Class::Method` (TENTATIVE only: may be a table entry, not the function).
   S5 thunk     a function whose whole body is `j X; nop` where X has an applied name -> X_thunk.
+  S7 rtti      RTTI propagation (tools/naming/rtti_funcs.py): vtable entries, constructors, destructors.
   S6 model     Phase 3 worker proposals (analysis/naming/model_names.csv), each with cited evidence; never
                overrides S1-S5 and is never CONFIRMED.
 RTTI/vtable names: vtable word 0 -> type_info -> class name (tools/naming/rtti.py writes
@@ -19,7 +20,7 @@ Confidence rules:
                      the same identifier; S1 names keep their recorded confidence; S5 inherits its target's.
   TENTATIVE          conflicts (one name claimed by several functions, or one function claiming several names),
                      S4, overlay functions claimed only by strings shared with the main ELF.
-  CONFIRMED          reserved for names with two independent kinds of evidence (none qualify yet).
+  CONFIRMED          two independent kinds of evidence agree (S7 RTTI propagation and an S6 model review).
 """
 import csv, re, struct, sys
 from collections import defaultdict
@@ -113,6 +114,16 @@ def main():
             if t in named:
                 n = named[t]
                 rows.append(('MAIN', a, n[2] + '_thunk', 'S5 body is `j 0x%08X; nop` (%s)' % (t, n[2]), n[4], 'thunk'))
+    # S7 RTTI propagation (tools/naming/rtti_funcs.py -> analysis/naming/rtti_names.csv): scripted, below S1-S5.
+    rp = R / 'analysis/naming/rtti_names.csv'
+    if rp.exists():
+        have_addr = {(r[0], r[1]) for r in rows if r[4] != 'TENTATIVE'}
+        have_name = {r[2] for r in rows if r[4] != 'TENTATIVE'}
+        for m in csv.DictReader(open(rp)):
+            a = int(m['addr'], 16); conf = m['confidence']; ev = m['evidence']
+            if conf != 'TENTATIVE' and (('MAIN', a) in have_addr or m['proposed_name'] in have_name):
+                conf, ev = 'TENTATIVE', ev + ' | CONFLICT: address or name already named by S1-S5 evidence'
+            rows.append(('MAIN', a, m['proposed_name'], 'S7 ' + ev, conf, 'rtti'))
     # S6 model-assisted proposals (Phase 3): analysis/naming/model_names.csv, same columns. They never override a
     # script name: an address or name already claimed by S1-S5 demotes the model row to TENTATIVE.
     mp = R / 'analysis/naming/model_names.csv'
@@ -123,8 +134,14 @@ def main():
         mrows = [m for m in csv.DictReader(open(mp)) if m.get('addr')]
         for m in mrows:
             seen[m['proposed_name']].append(m['addr'])
+        rtti_at = {r[1]: i for i, r in enumerate(rows) if r[5] == 'rtti' and r[4] == 'STRONG HYPOTHESIS'}
         for m in mrows:
             a = int(m['addr'], 16); conf = m['confidence'].strip(); ev = m['evidence']
+            i = rtti_at.get(a)
+            if i is not None and rows[i][2] == m['proposed_name']:
+                r = rows[i]
+                rows[i] = (r[0], r[1], r[2], r[3] + ' | S6 independent model review agrees: ' + ev, 'CONFIRMED', 'rtti+model')
+                continue
             if conf not in ('CONFIRMED', 'STRONG HYPOTHESIS', 'TENTATIVE'):
                 conf = 'TENTATIVE'
             if conf != 'TENTATIVE' and (('MAIN', a) in have_addr or m['proposed_name'] in have_name):

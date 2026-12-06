@@ -142,7 +142,7 @@ extern "C" void func_001859B0(void* e, const C_0084A2C0& v);
 extern "C" void func_00188DC0(void* e, u32 a);
 extern "C" void func_002D62C0(void* p, s32 a);
 extern "C" void func_0016E2C0(void* e, s32 a);
-extern "C" void func_00694320(W21S* self) {
+extern "C" void CPlayerSpeedStateReactionAttack_vfunc04(W21S* self) {
     W21E* e = func_00164070();
     func_00185AB0(e, -1.0f);
     func_001856E0(e, 0x1A);
@@ -165,3 +165,4 @@ extern "C" void func_00694320(W21S* self) {
     e->unk_v36(3);
     e->unk_v36(4);
 }
+/* CPlayerSpeedStateReactionAttack_vfunc04 was func_00694320 (address 0x00694320); evidence: analysis/naming/names.csv */

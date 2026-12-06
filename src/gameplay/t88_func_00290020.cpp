@@ -14,7 +14,7 @@ struct S {
     Sub a;
     Sub b;
 };
-extern "C" void func_00290020(S* s, void* pa, void* pb, f32 t, f32 u) {
+extern "C" void CNNExtractMotion_vfunc02(S* s, void* pa, void* pb, f32 t, f32 u) {
     if (s->b0 && s->n4 > 0) {
         Sub* a = &s->a;
         Sub* b = &s->b;
@@ -24,3 +24,4 @@ extern "C" void func_00290020(S* s, void* pa, void* pb, f32 t, f32 u) {
         func_000DB420(&s->v30, func_0016F6D0(s->v20, 1.0f / func_001EC4E0(t)));
     }
 }
+/* CNNExtractMotion_vfunc02 was func_00290020 (address 0x00290020); evidence: analysis/naming/names.csv */

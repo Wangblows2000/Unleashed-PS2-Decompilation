@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" u8 D_0084A120[];
-extern "C" void func_00286410(void*);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void*);
 extern "C" void func_002865A0(void*, s32);
 extern "C" void func_00286560(void*, s32);
 extern "C" void* func_00216C70(char* p) {
     char* s = p + 4;
-    func_00286410(s);
+    CSDLIB_RCPtrAbs_Construct(s);
     *(void**)s = D_0084A120;
     func_002865A0(s, 0);
     s32* q = (s32*)(p + 0xC);

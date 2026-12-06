@@ -16,7 +16,7 @@ void func_00681230(char*, char*, ...);
 int func_002173B0(void*, char*);
 int func_00217440(void*, char*, char*);
 void func_002194A0(void* d, void* s, void* a, void* b, int n);
-void func_00286430(void* p, int f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 void func_00444240(void*);
 void func_003432D0(void*);
 int func_00217530(void*, char*, char*);
@@ -61,13 +61,13 @@ extern "C" void func_00443E50(S12c443E50* self) {
         if (func_00217440(self->ui, buf, D_007FA8C0)) {
             if (*(int*)D_0087F7C4 == 0) {
                 C_00850390 a(self->ui, D_007FA958, D_007FA978);
-                func_00286430(&a, 0);
+                CSDLIB_RCPtrAbs_Construct2(&a, 0);
             } else {
                 C_00850390 b(self->ui, D_007FA868, D_007FA978);
-                func_00286430(&b, 0);
+                CSDLIB_RCPtrAbs_Construct2(&b, 0);
             }
             C_00850390 c(self->ui, D_007FA878, D_007FA8C0);
-            func_00286430(&c, 0);
+            CSDLIB_RCPtrAbs_Construct2(&c, 0);
             self->fA74 = 60.0f * D_008709A8;
         } else if (func_00217440(self->ui, buf, D_007FA978)) {
             func_00444240(self);

@@ -19,7 +19,7 @@ extern "C" void func_001E5FD0(void);
 extern "C" void func_001E6020(void);
 extern "C" void func_001E60D0(void);
 extern "C" void func_001E6150(void);
-extern "C" void func_001E6920(void);
+extern "C" void CVector_Construct10(void);
 extern "C" void func_001E6A50(void);
 extern "C" void func_001E7150(void);
 extern "C" void func_001E7210(void);
@@ -135,7 +135,7 @@ L001E5B10:
     jal func_001856D0
     addiu a1, zero, 0x43
     daddu a0, s4, zero
-    jal func_001E6920
+    jal CVector_Construct10
     daddu a1, s3, zero
     lw a1, 0x11F0(s4)
     jal func_001E6150

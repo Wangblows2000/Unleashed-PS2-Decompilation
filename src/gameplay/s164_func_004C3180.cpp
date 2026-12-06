@@ -21,7 +21,7 @@ extern "C" void func_001FA490(M* m, void* s);
 extern "C" void func_001FA0D0(M* m, f32 a, f32 b, f32 c);
 extern "C" H* func_00552A30(void* h, int sz, int tag);
 extern "C" f32 func_004C4070(Self* s);
-extern "C" H* func_00594890(H* o, Q* q, f32 f);
+extern "C" H* hkpBoxShape_Construct(H* o, Q* q, f32 f);
 extern "C" void func_00108E40(Self* s, H* p, f32 a, f32 b, f32 c);
 extern "C" V* func_001090D0(Self* s, s32 a);
 extern "C" void func_002152F0(V* v, M* m);
@@ -38,7 +38,7 @@ extern "C" void func_004C3180(Self* self) {
     if (o) {
         h = 0.5f * self->f1A4;
         Q q(0.5f * ((f32)self->n1A0 * func_004C4070(self)), h, 0.1f, 0.0f);
-        o = func_00594890(o, &q, 0.05f);
+        o = hkpBoxShape_Construct(o, &q, 0.05f);
     }
     self->p28C = o;
     H* p = func_00552A30(D_00872F58, 0x30, 0x26);
@@ -46,7 +46,7 @@ extern "C" void func_004C3180(Self* self) {
     if (p) {
         h = 0.5f * self->f1A4;
         Q q(0.5f * ((f32)self->n1A0 * func_004C4070(self)), h, 0.3f, 0.0f);
-        p = func_00594890(p, &q, 0.05f);
+        p = hkpBoxShape_Construct(p, &q, 0.05f);
     }
     self->p290 = p;
     func_00108E40(self, self->p28C, 1.0f, 0.5f, 0.4f);

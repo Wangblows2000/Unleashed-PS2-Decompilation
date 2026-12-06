@@ -4,13 +4,13 @@ extern "C" u8* D_008730B0;
 extern "C" s8 D_008730B4;
 extern "C" u8 D_00880E70[];
 extern "C" u8 D_00890DA0[];
-extern "C" void func_0023B970(void*);
-extern "C" void func_0023B990(void*);
+extern "C" void MovieManager_Construct(void*);
+extern "C" void MovieManager_Destruct(void*);
 inline u8* instA() {
     if (!D_008730B0) {
         if (!D_008730B4) {
-            func_0023B970(D_00880E70);
-            __register_global_object(D_00880E70, (void*)func_0023B990, D_00890DA0);
+            MovieManager_Construct(D_00880E70);
+            __register_global_object(D_00880E70, (void*)MovieManager_Destruct, D_00890DA0);
             D_008730B4 = 1;
         }
         D_008730B0 = D_00880E70;

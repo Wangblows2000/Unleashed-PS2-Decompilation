@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_h_003F3A20.cpp",
  "template_sha256": "6d20c33122b0aee03c0cddc59bc9cedb232bff1c5c788bd2c0a772e1024614b6",
  "generated_source": "src/families/w20_h_003F3A20.cpp",
- "generated_source_sha256": "19df8f957486e0bdefff1cbfa984169349bfac409a3986c27e125bf34f19f651",
+ "generated_source_sha256": "02179a555bb66c6d50d8a8cd6770f0735c2cd8c69dbca4941362538ea5eae02d",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x003F3A20",
    "size": 64,
-   "symbol": "func_003F3A20",
+   "symbol": "TChipTalk_vfunc02",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -31,5 +31,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

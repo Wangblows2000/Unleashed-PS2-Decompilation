@@ -10,19 +10,19 @@
   "words_total": 163,
   "reasons": [],
   "symbols": {
+    "CSDLIB_CResourceBase_CSDLIB_Scene_Construct": "0x00219E20",
+    "CSDLIB_CSceneMotionRepeat_Construct2": "0x00219D00",
+    "CSDLIB_RCPtrAbs_Construct": "0x00286410",
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
+    "CSDLIB_RCPtr_CSDLIB_CNode_Construct2": "0x00219D60",
+    "CSDLIB_RCPtr_char_Construct2": "0x00219C90",
     "CsdmRCPtr_Assign": "0x00286620",
-    "func_00219C90": "0x00219C90",
     "func_00219CD0": "0x00219CD0",
-    "func_00219D00": "0x00219D00",
-    "func_00219D60": "0x00219D60",
     "func_00219DA0": "0x00219DA0",
     "func_00219DD0": "0x00219DD0",
     "func_00219DE0": "0x00219DE0",
-    "func_00219E20": "0x00219E20",
     "func_00284830": "0x00284830",
     "func_002863E0": "0x002863E0",
-    "func_00286410": "0x00286410",
-    "func_00286430": "0x00286430",
     "func_002864C0": "0x002864C0",
     "func_00286560": "0x00286560",
     "func_002865A0": "0x002865A0",
@@ -37,7 +37,7 @@
     {
       "offset": "0x34",
       "type": "R_MIPS_26",
-      "symbol": "func_00286410"
+      "symbol": "CSDLIB_RCPtrAbs_Construct"
     },
     {
       "offset": "0x4c",
@@ -62,7 +62,7 @@
     {
       "offset": "0xa4",
       "type": "R_MIPS_26",
-      "symbol": "func_00286410"
+      "symbol": "CSDLIB_RCPtrAbs_Construct"
     },
     {
       "offset": "0xbc",
@@ -72,7 +72,7 @@
     {
       "offset": "0xcc",
       "type": "R_MIPS_26",
-      "symbol": "func_00286410"
+      "symbol": "CSDLIB_RCPtrAbs_Construct"
     },
     {
       "offset": "0xe4",
@@ -92,7 +92,7 @@
     {
       "offset": "0x14c",
       "type": "R_MIPS_26",
-      "symbol": "func_00219E20"
+      "symbol": "CSDLIB_CResourceBase_CSDLIB_Scene_Construct"
     },
     {
       "offset": "0x154",
@@ -137,12 +137,12 @@
     {
       "offset": "0x1ac",
       "type": "R_MIPS_26",
-      "symbol": "func_00219D60"
+      "symbol": "CSDLIB_RCPtr_CSDLIB_CNode_Construct2"
     },
     {
       "offset": "0x1b4",
       "type": "R_MIPS_26",
-      "symbol": "func_00219D00"
+      "symbol": "CSDLIB_CSceneMotionRepeat_Construct2"
     },
     {
       "offset": "0x1bc",
@@ -152,7 +152,7 @@
     {
       "offset": "0x1c4",
       "type": "R_MIPS_26",
-      "symbol": "func_00219C90"
+      "symbol": "CSDLIB_RCPtr_char_Construct2"
     },
     {
       "offset": "0x1d0",
@@ -187,7 +187,7 @@
     {
       "offset": "0x230",
       "type": "R_MIPS_26",
-      "symbol": "func_00286410"
+      "symbol": "CSDLIB_RCPtrAbs_Construct"
     },
     {
       "offset": "0x248",
@@ -197,7 +197,7 @@
     {
       "offset": "0x260",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     }
   ],
   "word_diffs": [
@@ -372,11 +372,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ca5b162618d9a0793f90cc76acaf53e6efee95b082329527b23510525262ce9d",
     "source": "src/asm/asm_func_00285400.cpp",
-    "source_sha256": "dff556449c54fa0b35e3a3b8b1daf2a76383c19cc094a67ea73ce589c1d48c8b",
+    "source_sha256": "4dc1ed2679dd0308f00c5ce503f8c062aaa704c6769a977dd6b2fc3855b015fa",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "665af805dfe43a0d040b27dd80fa992cd13f627a9da8b34a3f1602015282d1c1",
+    "object_sha256": "f1cefa8e59c6e1ec4c5c0b5dd00e71f6f5b9105e13e03e5c636ea96cd8cc7b27",
     "compiled_function_sha256": "c4c91cddb79d86f4101d2b7b8fb6c616666b9b043e2422d37cb0e8c3110a9993"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

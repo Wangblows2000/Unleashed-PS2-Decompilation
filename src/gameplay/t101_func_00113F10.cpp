@@ -9,8 +9,8 @@ extern "C" s32 func_00114970(char*, char*, s32, Lst*);
 extern "C" void func_00539630(void*, void*);
 extern "C" void* func_000D6BE0(u32);
 extern "C" void* func_00539830(void*, void*, void*, s32, s32);
-extern "C" void func_00114310();
-extern "C" void func_00112A20();
+extern "C" void CSfxNodeInfoTerrain_Construct();
+extern "C" void CSfxNodeInfoTerrain_Destruct();
 extern "C" s32 func_00113F10(T* t) {
     X* x = t->f68;
     if (!x) return 0;
@@ -25,10 +25,10 @@ extern "C" s32 func_00113F10(T* t) {
     }
     if (total <= 0) return 0;
     if (t->f54) {
-        func_00539630(t->f54, (void*)func_00112A20);
+        func_00539630(t->f54, (void*)CSfxNodeInfoTerrain_Destruct);
         t->f54 = 0;
     }
-    t->f54 = func_00539830(func_000D6BE0(total * 0x90 + 0x10), (void*)func_00114310, (void*)func_00112A20, 0x90, total);
+    t->f54 = func_00539830(func_000D6BE0(total * 0x90 + 0x10), (void*)CSfxNodeInfoTerrain_Construct, (void*)CSfxNodeInfoTerrain_Destruct, 0x90, total);
     if (!t->f54) return 0;
     t->f58 = total;
     char* d = (char*)t->f54;

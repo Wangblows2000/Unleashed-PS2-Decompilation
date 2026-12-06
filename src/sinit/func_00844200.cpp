@@ -11,7 +11,7 @@ extern "C" void func_005BE3F0(void*);
 extern "C" void func_005BE400(void*);
 extern "C" void func_005BE410(void*);
 extern "C" void func_005BE460(void*);
-extern "C" void* func_005BE490();
+extern "C" void* hkpPointToPlaneConstraintData_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -23,5 +23,5 @@ struct CC_00553B30 {
 };
 UnkRec4 D_008225D0(D_00774B40, (void*)func_005BE3F0, (void*)func_005BE400, 0);
 CC_00553B30 D_00822610(D_00774B40, 0, 0xA0, 0, 0, 0, 0, D_008225E0, 0x2, 0, 0, 0);
-UnkRec4 D_00822640(D_00774B70, (void*)func_005BE410, (void*)func_005BE460, func_005BE490());
+UnkRec4 D_00822640(D_00774B70, (void*)func_005BE410, (void*)func_005BE460, hkpPointToPlaneConstraintData_Destruct());
 CC_00553B30 D_00822670(D_00774B70, D_008244C0, 0xB0, 0, 0, 0, 0, D_00822650, 0x1, 0, 0, 0);

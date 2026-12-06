@@ -5,13 +5,13 @@ extern "C" void func_000E5540(void);
 extern "C" void func_000F9BA0(void);
 extern "C" void func_000FAA90(void);
 extern "C" void func_000FAF60(void);
-extern "C" void func_00161C20(void);
+extern "C" void CStateMachineBase_Construct(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_001FA490(void);
-extern "C" void func_0023ABD0(void);
+extern "C" void CGameObject3D_Construct(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_0016A210(void) {
+extern "C" asm void CPlayer_Construct(void) {
     addiu sp, sp, -0x80
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -44,7 +44,7 @@ L0016A278:
     jal func_000E5540
     addiu a1, zero, 0x6
     daddu a1, v0, zero
-    jal func_0023ABD0
+    jal CGameObject3D_Construct
     daddu a0, s1, zero
     lui v0, 0x85
     lui v1, 0x85
@@ -110,7 +110,7 @@ L0016A278:
     sw zero, 0x120(s1)
     sw a1, 0x124(s1)
     sw zero, 0x170(s1)
-    jal func_00161C20
+    jal CStateMachineBase_Construct
     sw zero, 0x174(s1)
     lui v0, 0x85
     addiu s2, s1, 0x1D0
@@ -142,13 +142,13 @@ L0016A278:
     jal func_000F9BA0
     addiu a0, s0, 0x2C
     addiu s0, s1, 0x240
-    jal func_00161C20
+    jal CStateMachineBase_Construct
     daddu a0, s0, zero
     lui v0, 0x85
     addiu s2, s1, 0x298
     addiu v0, v0, -0x4B00
     daddu a0, s2, zero
-    jal func_00161C20
+    jal CStateMachineBase_Construct
     sw v0, 0x0(s0)
     lui v0, 0x85
     addiu s0, s1, 0x2F0
@@ -192,4 +192,4 @@ L0016A278:
     addiu sp, sp, 0x80
 }
 #pragma schedule on
-
+/* CPlayer_Construct was func_0016A210 (address 0x0016A210); evidence: analysis/naming/names.csv */

@@ -1,6 +1,6 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
-extern "C" void func_000DB3D0(void);
+extern "C" void CVector_Destruct(void);
 extern "C" void func_000E52E0(void);
 extern "C" void func_000E5920(void);
 extern "C" void func_000E62E0(void);
@@ -17,17 +17,17 @@ extern "C" void func_000EA5E0(void);
 extern "C" void func_000EB880(void);
 extern "C" void func_000EBA80(void);
 extern "C" void func_000EBD50(void);
-extern "C" void func_000EBD60(void);
+extern "C" void CVector_Construct2(void);
 extern "C" void func_000ECB60(void);
 extern "C" void func_000ECB70(void);
 extern "C" void func_000ECB80(void);
 extern "C" void func_000ECBA0(void);
 extern "C" void func_000ECBC0(void);
 extern "C" void func_000ECC20(void);
-extern "C" void func_000ECC60(void);
-extern "C" void func_000ECD30(void);
-extern "C" void func_000ECD90(void);
-extern "C" void func_000ECE30(void);
+extern "C" void Message_MsgSetPosition_Destruct(void);
+extern "C" void Message_MsgSetRotation_Destruct(void);
+extern "C" void Message_MsgSetRotation_Construct(void);
+extern "C" void Message_MsgSetPosition_Construct(void);
 extern "C" void func_000ECE90(void);
 extern "C" void func_000ECEF0(void);
 extern "C" void func_000ECF30(void);
@@ -370,7 +370,7 @@ L000EC28C:
     sll v0, s0, 1
     addiu a0, sp, 0x1C0
 L000EC29C:
-    jal func_000EBD60
+    jal CVector_Construct2
     nop
     jal func_000EBD50
     addiu a0, sp, 0x1B0
@@ -427,10 +427,10 @@ L000EC29C:
     b L000EC404
     addiu a0, sp, 0x1E0
 L000EC37C:
-    jal func_000ECE30
+    jal Message_MsgSetPosition_Construct
     addiu a1, sp, 0x1C0
     addiu a0, sp, 0x130
-    jal func_000ECD90
+    jal Message_MsgSetRotation_Construct
     addiu a1, sp, 0x1B0
     jal func_000E77B0
     nop
@@ -455,10 +455,10 @@ L000EC37C:
     jalr ra, t9
     addiu a1, sp, 0x130
     addiu a0, sp, 0x130
-    jal func_000ECD30
+    jal Message_MsgSetRotation_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x150
-    jal func_000ECC60
+    jal Message_MsgSetPosition_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x1E0
 L000EC404:
@@ -944,7 +944,7 @@ L000ECB14:
     nop
     addiu a0, sp, 0x1C0
     addiu a1, zero, -0x1
-    jal func_000DB3D0
+    jal CVector_Destruct
     sb zero, 0x6C(s4)
     ld ra, 0x60(sp)
     lq s5, 0x50(sp)

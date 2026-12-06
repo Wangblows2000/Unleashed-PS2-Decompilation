@@ -6,7 +6,7 @@ struct Str {
 struct S { char pad[0x10]; void* h; Str name; u16 state; };
 extern "C" char D_007F86A0[];
 extern "C" void func_002194A0(void* d, void* h, const char* n, void* x, s32 k);
-extern "C" void func_00286430(void* p, s32 f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, s32 f);
 struct Bs { Bs(void* h, const char* n) { func_002194A0(this, h, n, D_007F86A0, 1); } };
 class C_00850390 : public Bs { public: C_00850390(void* h, const char* n) : Bs(h, n) {} virtual void v0(); char pad[0x4]; };
 extern "C" s32 func_004218B0(S* s) {
@@ -16,7 +16,7 @@ extern "C" s32 func_004218B0(S* s) {
     case 0:
         {
             C_00850390 a(s->h, s->name.c_str());
-            func_00286430(&a, 0);
+            CSDLIB_RCPtrAbs_Construct2(&a, 0);
         }
         do {
             b = 0;

@@ -24,8 +24,8 @@ extern "C" void* func_001FE690(B16*);
 extern "C" void* func_001FE9D0(B16*, s32, s32);
 extern "C" void* func_001FEE70(void*, void*);
 extern "C" H* func_00552A30(void* h, int sz, int tag);
-extern "C" H* func_00595780(H* p, V4* a, V4* b, f32 r);
-extern "C" H* func_0059A750(H* p, V4* a, V4* b, f32 r, f32 q);
+extern "C" H* hkpCapsuleShape_Construct(H* p, V4* a, V4* b, f32 r);
+extern "C" H* hkpCylinderShape_Construct(H* p, V4* a, V4* b, f32 r, f32 q);
 extern "C" void func_002F7090(void* p, const char* name, H* shape, void* k);
 extern "C" void func_002F7040(void* p, const char* name, H* shape, void* k);
 extern "C" void func_002F7280(void* p, s32 n, const char* name);
@@ -37,7 +37,7 @@ extern "C" void func_00908A80(S* s) {
     V4 b(1.0f, -0.5f, 0.0f, 0.0f);
     H* p = func_00552A30(D_00872F58, 0x40, 0x26);
     p->sz = 0x40;
-    if (p) p = func_00595780(p, &a, &b, 1.0f);
+    if (p) p = hkpCapsuleShape_Construct(p, &a, &b, 1.0f);
     func_002F7090(s->mB40, D_00978308, p, k);
     func_002F7280(s->mB40, s->f594, D_00978318);
     s->fD9C = 0;
@@ -45,7 +45,7 @@ extern "C" void func_00908A80(S* s) {
     V4 d(1.0f, -0.5f, 0.0f, 0.0f);
     p = func_00552A30(D_00872F58, 0x40, 0x26);
     p->sz = 0x40;
-    if (p) p = func_00595780(p, &c, &d, 1.0f);
+    if (p) p = hkpCapsuleShape_Construct(p, &c, &d, 1.0f);
     func_002F7090(s->mAB0, D_00978320, p, k);
     func_002F7280(s->mAB0, s->f594, D_00978330);
     s->fD98 = 0;
@@ -53,7 +53,7 @@ extern "C" void func_00908A80(S* s) {
     V4 f(0.0f, 0.5f, 0.0f, 0.0f);
     p = func_00552A30(D_00872F58, 0x60, 0x26);
     p->sz = 0x60;
-    if (p) p = func_0059A750(p, &e, &f, 3.0f, D_008711E0);
+    if (p) p = hkpCylinderShape_Construct(p, &e, &f, 3.0f, D_008711E0);
     func_002F7040(s->mBD0, D_00978338, p, k);
     s->fDA0 = 0;
 }

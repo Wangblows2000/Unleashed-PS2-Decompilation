@@ -4,15 +4,15 @@
 /* SLUS_218.46 0x00426CB0 (84 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_00426CB0
+// SYMBOL: GimCommonFloor2_Construct
 #include "common.h"
-extern "C" void* func_00425360(void*);
+extern "C" void* GimCommonFloor_Construct(void*);
 extern "C" void* func_001F94C0(void*);
 extern u8 D_0084A2C0[];
 extern u8 D_00858CB0[];
 extern u8 D_00858CE0[];
-extern "C" void* func_00426CB0(void* p0) {
-    void* r1 = func_00425360(p0);
+extern "C" void* GimCommonFloor2_Construct(void* p0) {
+    void* r1 = GimCommonFloor_Construct(p0);
     *(u32*)((u8*)p0 + 28) = (u32)(void*)D_00858CB0;
     *(u32*)((u8*)p0 + 72) = (u32)(void*)D_00858CE0;
     *(u32*)((u8*)p0 + 540) = (u32)(void*)D_0084A2C0;

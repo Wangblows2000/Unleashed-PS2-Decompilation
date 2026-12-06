@@ -22,7 +22,7 @@ extern "C" void func_000FD460(S12aP4*, s32, s32, s32, s32);
 extern "C" s32 func_000FD610(S12aP4*);
 extern "C" s32 func_000FD720(S12aP4*);
 extern "C" void* func_000D6BD0(u32);
-extern "C" S12aObj34* func_0033AED0(void*);
+extern "C" S12aObj34* TResult_Construct(void*);
 extern "C" void* func_000FDA10(void*, s32);
 extern "C" void func_0033BC80(S12aObj34*, void*);
 extern "C" void func_0033BBE0(S12aObj34*, void*);
@@ -67,7 +67,7 @@ extern "C" s32 func_00331030(S12aSelf* self) {
         }
         {
             void* m = func_000D6BD0(0x1F4);
-            if (m) m = func_0033AED0(m);
+            if (m) m = TResult_Construct(m);
             self->p4->m34 = (S12aObj34*)m;
         }
         if (!func_0010D340(&D_0087F7B0) && !func_0010D300(&D_0087F7B0)) {

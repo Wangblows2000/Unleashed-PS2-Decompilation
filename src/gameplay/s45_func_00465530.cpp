@@ -14,10 +14,11 @@ extern "C" void func_004656E0(void* p);
 extern "C" void func_004658C0(void* p);
 extern "C" C_0084A2C0 func_001F9D00(void* p);
 extern "C" void func_001F80F0(void* p, const C_0084A2C0& v);
-extern "C" void func_00465530(UnkVirt_00465530* s) {
+extern "C" void GimEvilDamagable_vfunc02(UnkVirt_00465530* s) {
     func_00465620(s);
     func_004656E0(s);
     func_004658C0(s);
     func_001F80F0(s, func_001F9D00((char*)s + 0xC0));
     s->v19(2, 0x7D0);
 }
+/* GimEvilDamagable_vfunc02 was func_00465530 (address 0x00465530); evidence: analysis/naming/names.csv */

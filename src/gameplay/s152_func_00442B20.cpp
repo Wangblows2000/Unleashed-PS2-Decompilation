@@ -24,7 +24,7 @@ extern f32 D_00872158;
 void func_00681230(void*, const char*, ...);
 void func_002178B0(void*, const char*);
 void func_002194A0(void* d, void* s, void* a, void* b, int n);
-void func_00286430(void* p, int f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 void func_00217920(void*, void*);
 void func_00217B10(void*, void*, const char*);
 void func_00217990(void*, void*, const char*);
@@ -38,7 +38,7 @@ extern "C" void func_00442B20(char* t) {
     else func_00681230(buf, D_007FA868);
     func_002178B0(t + 0x80C, D_007FA878);
     C_00850390 a(t + 0x80C, buf);
-    func_00286430(&a, 0);
+    CSDLIB_RCPtrAbs_Construct2(&a, 0);
     func_00217920(t + 0x80C, buf);
     func_00217B10(t + 0x80C, buf, D_007FA888);
     if (D_0087F7C4[0] == 0) {

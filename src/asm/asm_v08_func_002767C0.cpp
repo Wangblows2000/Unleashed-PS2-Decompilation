@@ -17,7 +17,7 @@ extern "C" void func_00276F10(void);
 extern "C" void func_00276FC0(void);
 extern "C" void func_00276FF0(void);
 extern "C" void func_002770B0(void);
-extern "C" void func_002CAFF0(void);
+extern "C" void WorldMap_Construct(void);
 extern "C" void func_002CB3A0(void);
 extern "C" void func_002CB3B0(void);
 extern "C" void func_002CB3C0(void);
@@ -248,7 +248,7 @@ L00276ABC:
     jal func_000FEAD0
     sb s7, 0x28(v0)
     daddu a0, s4, zero
-    jal func_002CAFF0
+    jal WorldMap_Construct
     daddu a1, s2, zero
     daddu s4, v0, zero
 L00276B00:

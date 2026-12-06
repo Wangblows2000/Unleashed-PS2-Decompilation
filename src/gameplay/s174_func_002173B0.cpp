@@ -4,13 +4,13 @@ extern "C" u8 D_00850390[];
 extern "C" void func_002843D0(void* d, void* p, int a);
 extern "C" int func_00286520(void* a);
 extern "C" T* func_002864C0(void* a);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct L {
     void* vt;
     char pad[4];
     L(void* p, int a) { func_002843D0(this, p, a); }
     bool atEnd() { return !(func_00286520(this) != 0); }
-    ~L() { vt = D_00850390; func_00286430(this, 0); }
+    ~L() { vt = D_00850390; CSDLIB_RCPtrAbs_Construct2(this, 0); }
 };
 struct S { void* f0; };
 extern "C" bool func_002173B0(S* s, int a) {

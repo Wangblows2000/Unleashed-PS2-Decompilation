@@ -34,7 +34,7 @@ extern "C" C_008621F8 func_001F9C80(void* m);
 extern "C" C_008621F8 func_008CF260(void* a, const C_008621F8& b);
 extern "C" void func_008D53D0(S* s);
 extern "C" H* func_00552A30(void* h, int sz, int tag);
-extern "C" H* func_00595780(H* p, V4* a, V4* b, f32 r);
+extern "C" H* hkpCapsuleShape_Construct(H* p, V4* a, V4* b, f32 r);
 extern "C" void func_0023AD20(S* s);
 extern "C" s32 func_0023AD70(S* s, CO_008D2510_008D3660* c, H* h, void* f, void* m);
 extern "C" void func_0023B0A0(S* s, s32 a);
@@ -43,7 +43,7 @@ extern "C" void func_008D7580(S* s);
 inline H* Cap(H* h) {
     V4 q(0.0f, 0.0f, 0.7f, 0.0f);
     V4 p(0.0f, 0.0f, 0.0f, 0.0f);
-    return func_00595780(h, &p, &q, 0.5f);
+    return hkpCapsuleShape_Construct(h, &p, &q, 0.5f);
 }
 inline void* Lookup(void* g, u8* x) { return func_000F01E0(g, *(s32*)(x + 0x50)); }
 extern "C" void func_008D6910(S* s) {

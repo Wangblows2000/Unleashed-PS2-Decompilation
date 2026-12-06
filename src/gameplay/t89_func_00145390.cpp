@@ -7,7 +7,7 @@ struct Item {
 };
 struct Obj { char pad[0x18]; Item m18; Item* data; u32 n; };
 extern Item D_00872DC0;
-extern "C" void func_00145390(Obj* o) {
+extern "C" void SQGenerator_vfunc03(Obj* o) {
     H oh;
     {
         Item def;
@@ -26,3 +26,4 @@ extern "C" void func_00145390(Obj* o) {
     if (o->m18.fl & 0x8000000) o->m18.h.r->rc++;
     if (ofl & 0x8000000) { if (--oh.r->rc == 0) oh.r->destroy(); }
 }
+/* SQGenerator_vfunc03 was func_00145390 (address 0x00145390); evidence: analysis/naming/names.csv */

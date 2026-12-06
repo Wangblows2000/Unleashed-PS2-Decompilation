@@ -7,13 +7,13 @@ extern "C" u8 D_007F0780[];
 extern "C" u8 D_007EFED8[];
 extern "C" u8 D_00850390[];
 extern "C" void func_002194A0(void*, s32, void*, void*, s32);
-extern "C" void func_00286430(void*, s32);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void*, s32);
 extern "C" s32 func_00217920(s32, void*);
 extern "C" s32 func_003A9AF0(u8* p0) {
     u32 l28[2];
     func_002194A0((u8*)&l28, (*(u32*)(p0 + 0x50) + 2132), D_007F0780, D_007EFED8, 1);
     (*(u32*)l28) = (s32)(D_00850390);
-    func_00286430((u8*)&l28, 0);
+    CSDLIB_RCPtrAbs_Construct2((u8*)&l28, 0);
     s32 r2 = func_00217920((*(u32*)(p0 + 0x50) + 2132), D_007F0780);
     return r2;
 }

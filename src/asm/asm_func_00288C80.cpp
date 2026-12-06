@@ -4,7 +4,7 @@ extern "C" void func_0010A300(void);
 extern "C" void func_0021FE80(void);
 extern "C" void func_0028DEE0(void);
 #pragma schedule off
-extern "C" asm void func_00288C80(void) {
+extern "C" asm void CSDLIB_CSceneObserver_Construct(void) {
     addiu sp, sp, -0x80
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -79,4 +79,4 @@ L00288D74:
     addiu sp, sp, 0x80
 }
 #pragma schedule on
-
+/* CSDLIB_CSceneObserver_Construct was func_00288C80 (address 0x00288C80); evidence: analysis/naming/names.csv */

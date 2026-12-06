@@ -7,7 +7,7 @@ extern "C" char D_007C2DD0[];
 extern "C" Q4 D_007C2DB0;
 #define SD __attribute__((section(".sdata")))
 extern "C" const f32 D_0087218C SD, D_00872190 SD, D_00872194 SD, D_00872198 SD, D_0087219C SD, D_008721A0 SD, D_008721A4 SD;
-extern "C" void func_002BD0A0(void*);
+extern "C" void CPyramidBase_Construct(void*);
 extern "C" void func_001F94C0(void*);
 extern "C" C_0084A2C0 func_000DB420(void*, void*);
 extern "C" void func_002BD1C0(void*, C_0084A2C0*, f32, f32, f32, f32, f32, f32, f32);
@@ -15,8 +15,8 @@ extern "C" void func_002BD5D0(void*, int);
 struct CC_001FE690 { char pad[0x10]; CC_001FE690(); };
 struct CC_001FE960 { char pad[0x10]; CC_001FE960(int); };
 extern "C" int func_001FEE70(const CC_001FE690&, const CC_001FE960&);
-extern "C" char* func_004507E0(char* s) {
-    func_002BD0A0(s);
+extern "C" char* CPyramidHandle_Construct(char* s) {
+    CPyramidBase_Construct(s);
     *(void**)(s + 0x128) = D_00859980;
     *(void**)(s + 0x13C) = D_0084A2C0;
     func_001F94C0(s + 0x130);
@@ -34,3 +34,4 @@ extern "C" char* func_004507E0(char* s) {
     func_002BD5D0(s, func_001FEE70(CC_001FE690(), CC_001FE960(0x2D)));
     return s;
 }
+/* CPyramidHandle_Construct was func_004507E0 (address 0x004507E0); evidence: analysis/naming/names.csv */

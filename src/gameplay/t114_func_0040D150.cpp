@@ -49,7 +49,7 @@ void func_00365180(void*);
 void func_003651B0(void*, s32, s32);
 }
 inline CO_000E9C70_000E9A10& CO_000E9C70_000E9A10::f(S* s) { return func_000E9C00(this, s->p50); }
-extern "C" void func_0040D150(S* self) {
+extern "C" void MLoad_vfunc00(S* self) {
     func_000E5AD0(self);
     func_000D8FB0(self);
     func_000E1750(func_000E5A40());
@@ -72,3 +72,4 @@ extern "C" void func_0040D150(S* self) {
     func_00365180(func_00364F90());
     func_003651B0(func_00364F90(), 4, 2);
 }
+/* MLoad_vfunc00 was func_0040D150 (address 0x0040D150); evidence: analysis/naming/names.csv */

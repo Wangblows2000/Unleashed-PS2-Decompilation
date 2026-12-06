@@ -1,12 +1,12 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original (constant 1 CSE into saved register) */
 #include "common.h"
-extern "C" void func_000D2850(void);
+extern "C" void DisplayerBase_Destruct(void);
 extern "C" void func_000D2F60(void);
 extern "C" void func_000D3110(void);
 extern "C" void func_000D6BF0(void);
 extern "C" void TObject_Destruct(void);
 extern "C" void func_000FD0C0(void);
-extern "C" void func_0023B970(void);
+extern "C" void MovieManager_Construct(void);
 extern "C" void func_0023BC40(void);
 extern "C" void func_0023BDB0(void);
 extern "C" void func_002E4B50(void);
@@ -14,7 +14,7 @@ extern "C" void func_0030A500(void);
 extern "C" void func_0040E580(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_004E02F0(void) {
+extern "C" asm void CScenarioMovie_Destruct(void) {
     addiu sp, sp, -0x30
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -182,7 +182,7 @@ L004E0530:
     bnez v0, L004E0590
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24
@@ -215,7 +215,7 @@ L004E05A0:
     bnez v0, L004E060C
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24
@@ -241,7 +241,7 @@ L004E061C:
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s1, 0x20
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     daddu a0, s1, zero
     jal TObject_Destruct
@@ -262,4 +262,4 @@ L004E0670:
     addiu sp, sp, 0x30
 }
 #pragma schedule on
-
+/* CScenarioMovie_Destruct was func_004E02F0 (address 0x004E02F0); evidence: analysis/naming/names.csv */

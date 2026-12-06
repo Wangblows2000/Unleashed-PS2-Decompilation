@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_00539F80(void*, void*, void*);
-extern "C" void func_00509170(void*);
-extern "C" void func_005091C0();
+extern "C" void CTextureSwap_Construct(void*);
+extern "C" void CTextureSwap_Destruct();
 extern "C" void* func_0051ED40(void*);
 extern "C" void* Heap_Alloc(void*, int, int, int);
 extern "C" void func_0051ED60(void*, void*, void*);
@@ -30,7 +30,7 @@ body:
 test:
     if (i < *(s32*)(self + 0xC)) goto body;
     if (!D_00873C08) {
-        if (!D_00872C60) { func_00509170(D_00877240); func_00539F80(D_00877240, (void*)func_005091C0, D_00891FD0); D_00872C60 = 1; }
+        if (!D_00872C60) { CTextureSwap_Construct(D_00877240); func_00539F80(D_00877240, (void*)CTextureSwap_Destruct, D_00891FD0); D_00872C60 = 1; }
         D_00873C08 = D_00877240;
     }
     s32 r = func_00509280(D_00873C08, *(void**)(self + 4), 1);

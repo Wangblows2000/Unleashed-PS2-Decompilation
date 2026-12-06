@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: two inlined accessors of function-local statics shared by all instances (objects
 // D_00874C40 / D_00877120, constructed by func_000E1670 / TMainTask_Construct, registered with destructors
-// func_000E16E0 / func_000E4CE0 through per-translation-unit destructor-chain nodes D_00881240 / D_00881260, guard
+// func_000E16E0 / TMainTask_Destruct through per-translation-unit destructor-chain nodes D_00881240 / D_00881260, guard
 // bytes and pointer caches in small data) are each called with the small-data constant D_008709A8 (1.0f) (func_000E1A70, func_000E5140); then
 // `return func_002767C0(this, D_008709A8) >= 2 ? 2 : 0;`. Guards, objects, nodes and caches are written out with
 // address-based names because the classes are unknown. Same code; real names unknown.
@@ -18,7 +18,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000E5140(void* obj, f32 v);
 extern void* D_00872CC0;
 extern s8 D_00872C34;
@@ -44,7 +44,7 @@ extern "C" s32 func_002764E0(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00881260);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00881260);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -61,7 +61,7 @@ extern "C" s32 func_002764E0(void* self) {
 #if FAMILY_INSTANCE == 1
 // Family template: two inlined accessors of function-local statics shared by all instances (objects
 // D_00874C40 / D_00877120, constructed by func_000E1670 / TMainTask_Construct, registered with destructors
-// func_000E16E0 / func_000E4CE0 through per-translation-unit destructor-chain nodes D_00886820 / D_00886840, guard
+// func_000E16E0 / TMainTask_Destruct through per-translation-unit destructor-chain nodes D_00886820 / D_00886840, guard
 // bytes and pointer caches in small data) are each called with the small-data constant D_008709A8 (1.0f) (func_000E1A70, func_000E5140); then
 // `return func_003203E0(this, D_008709A8) >= 2 ? 2 : 0;`. Guards, objects, nodes and caches are written out with
 // address-based names because the classes are unknown. Same code; real names unknown.
@@ -74,7 +74,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000E5140(void* obj, f32 v);
 extern void* D_00872CC0;
 extern s8 D_00872C34;
@@ -100,7 +100,7 @@ extern "C" s32 func_00320110(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00886840);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00886840);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -117,7 +117,7 @@ extern "C" s32 func_00320110(void* self) {
 #if FAMILY_INSTANCE == 2
 // Family template: two inlined accessors of function-local statics shared by all instances (objects
 // D_00874C40 / D_00877120, constructed by func_000E1670 / TMainTask_Construct, registered with destructors
-// func_000E16E0 / func_000E4CE0 through per-translation-unit destructor-chain nodes D_00886960 / D_00886980, guard
+// func_000E16E0 / TMainTask_Destruct through per-translation-unit destructor-chain nodes D_00886960 / D_00886980, guard
 // bytes and pointer caches in small data) are each called with the small-data constant D_008709A8 (1.0f) (func_000E1A70, func_000E5140); then
 // `return func_00331030(this, D_008709A8) >= 2 ? 2 : 0;`. Guards, objects, nodes and caches are written out with
 // address-based names because the classes are unknown. Same code; real names unknown.
@@ -130,7 +130,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000E5140(void* obj, f32 v);
 extern void* D_00872CC0;
 extern s8 D_00872C34;
@@ -156,7 +156,7 @@ extern "C" s32 func_00330D70(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00886980);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00886980);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -173,7 +173,7 @@ extern "C" s32 func_00330D70(void* self) {
 #if FAMILY_INSTANCE == 3
 // Family template: two inlined accessors of function-local statics shared by all instances (objects
 // D_00874C40 / D_00877120, constructed by func_000E1670 / TMainTask_Construct, registered with destructors
-// func_000E16E0 / func_000E4CE0 through per-translation-unit destructor-chain nodes D_00891130 / D_00891120, guard
+// func_000E16E0 / TMainTask_Destruct through per-translation-unit destructor-chain nodes D_00891130 / D_00891120, guard
 // bytes and pointer caches in small data) are each called with the small-data constant D_008709A8 (1.0f) (func_000E1A70, func_000E5140); then
 // `return func_003C7440(this, D_008709A8) >= 2 ? 2 : 0;`. Guards, objects, nodes and caches are written out with
 // address-based names because the classes are unknown. Same code; real names unknown.
@@ -186,7 +186,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000E5140(void* obj, f32 v);
 extern void* D_00872CC0;
 extern s8 D_00872C34;
@@ -212,7 +212,7 @@ extern "C" s32 func_003C71F0(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00891120);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00891120);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -229,7 +229,7 @@ extern "C" s32 func_003C71F0(void* self) {
 #if FAMILY_INSTANCE == 4
 // Family template: two inlined accessors of function-local statics shared by all instances (objects
 // D_00874C40 / D_00877120, constructed by func_000E1670 / TMainTask_Construct, registered with destructors
-// func_000E16E0 / func_000E4CE0 through per-translation-unit destructor-chain nodes D_00891608 / D_008915F8, guard
+// func_000E16E0 / TMainTask_Destruct through per-translation-unit destructor-chain nodes D_00891608 / D_008915F8, guard
 // bytes and pointer caches in small data) are each called with the small-data constant D_008709A8 (1.0f) (func_000E1A70, func_000E5140); then
 // `return MovieScript_Update(this, D_008709A8) >= 2 ? 2 : 0;`. Guards, objects, nodes and caches are written out with
 // address-based names because the classes are unknown. Same code; real names unknown.
@@ -242,7 +242,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000E5140(void* obj, f32 v);
 extern void* D_00872CC0;
 extern s8 D_00872C34;
@@ -268,7 +268,7 @@ extern "C" s32 func_003FB090(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_008915F8);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_008915F8);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -285,7 +285,7 @@ extern "C" s32 func_003FB090(void* self) {
 #if FAMILY_INSTANCE == 5
 // Family template: two inlined accessors of function-local statics shared by all instances (objects
 // D_00874C40 / D_00877120, constructed by func_000E1670 / TMainTask_Construct, registered with destructors
-// func_000E16E0 / func_000E4CE0 through per-translation-unit destructor-chain nodes D_00897790 / D_008977B0, guard
+// func_000E16E0 / TMainTask_Destruct through per-translation-unit destructor-chain nodes D_00897790 / D_008977B0, guard
 // bytes and pointer caches in small data) are each called with the small-data constant D_008709A8 (1.0f) (func_000E1A70, func_000E5140); then
 // `return func_00424480(this, D_008709A8) >= 2 ? 2 : 0;`. Guards, objects, nodes and caches are written out with
 // address-based names because the classes are unknown. Same code; real names unknown.
@@ -298,7 +298,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000E5140(void* obj, f32 v);
 extern void* D_00872CC0;
 extern s8 D_00872C34;
@@ -324,7 +324,7 @@ extern "C" s32 func_00422E20(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_008977B0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_008977B0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -341,7 +341,7 @@ extern "C" s32 func_00422E20(void* self) {
 #if FAMILY_INSTANCE == 6
 // Family template: two inlined accessors of function-local statics shared by all instances (objects
 // D_00874C40 / D_00877120, constructed by func_000E1670 / TMainTask_Construct, registered with destructors
-// func_000E16E0 / func_000E4CE0 through per-translation-unit destructor-chain nodes D_00897C40 / D_00897C20, guard
+// func_000E16E0 / TMainTask_Destruct through per-translation-unit destructor-chain nodes D_00897C40 / D_00897C20, guard
 // bytes and pointer caches in small data) are each called with the small-data constant D_008709A8 (1.0f) (func_000E1A70, func_000E5140); then
 // `return func_0044E850(this, D_008709A8) >= 2 ? 2 : 0;`. Guards, objects, nodes and caches are written out with
 // address-based names because the classes are unknown. Same code; real names unknown.
@@ -354,7 +354,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000E5140(void* obj, f32 v);
 extern void* D_00872CC0;
 extern s8 D_00872C34;
@@ -380,7 +380,7 @@ extern "C" s32 func_0044DF10(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00897C20);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00897C20);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -397,7 +397,7 @@ extern "C" s32 func_0044DF10(void* self) {
 #if FAMILY_INSTANCE == 7
 // Family template: two inlined accessors of function-local statics shared by all instances (objects
 // D_00874C40 / D_00877120, constructed by func_000E1670 / TMainTask_Construct, registered with destructors
-// func_000E16E0 / func_000E4CE0 through per-translation-unit destructor-chain nodes D_00897C70 / D_00897C90, guard
+// func_000E16E0 / TMainTask_Destruct through per-translation-unit destructor-chain nodes D_00897C70 / D_00897C90, guard
 // bytes and pointer caches in small data) are each called with the small-data constant D_008709A8 (1.0f) (func_000E1A70, func_000E5140); then
 // `return func_00456650(this, D_008709A8) >= 2 ? 2 : 0;`. Guards, objects, nodes and caches are written out with
 // address-based names because the classes are unknown. Same code; real names unknown.
@@ -410,7 +410,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000E5140(void* obj, f32 v);
 extern void* D_00872CC0;
 extern s8 D_00872C34;
@@ -436,7 +436,7 @@ extern "C" s32 func_004517B0(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00897C90);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00897C90);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -453,7 +453,7 @@ extern "C" s32 func_004517B0(void* self) {
 #if FAMILY_INSTANCE == 8
 // Family template: two inlined accessors of function-local statics shared by all instances (objects
 // D_00874C40 / D_00877120, constructed by func_000E1670 / TMainTask_Construct, registered with destructors
-// func_000E16E0 / func_000E4CE0 through per-translation-unit destructor-chain nodes D_00897CC0 / D_00897CE0, guard
+// func_000E16E0 / TMainTask_Destruct through per-translation-unit destructor-chain nodes D_00897CC0 / D_00897CE0, guard
 // bytes and pointer caches in small data) are each called with the small-data constant D_008709A8 (1.0f) (func_000E1A70, func_000E5140); then
 // `return func_0045D940(this, D_008709A8) >= 2 ? 2 : 0;`. Guards, objects, nodes and caches are written out with
 // address-based names because the classes are unknown. Same code; real names unknown.
@@ -466,7 +466,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000E5140(void* obj, f32 v);
 extern void* D_00872CC0;
 extern s8 D_00872C34;
@@ -492,7 +492,7 @@ extern "C" s32 func_00457750(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00897CE0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00897CE0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -509,7 +509,7 @@ extern "C" s32 func_00457750(void* self) {
 #if FAMILY_INSTANCE == 9
 // Family template: two inlined accessors of function-local statics shared by all instances (objects
 // D_00874C40 / D_00877120, constructed by func_000E1670 / TMainTask_Construct, registered with destructors
-// func_000E16E0 / func_000E4CE0 through per-translation-unit destructor-chain nodes D_00898440 / D_00898430, guard
+// func_000E16E0 / TMainTask_Destruct through per-translation-unit destructor-chain nodes D_00898440 / D_00898430, guard
 // bytes and pointer caches in small data) are each called with the small-data constant D_008709A8 (1.0f) (func_000E1A70, func_000E5140); then
 // `return func_004BC870(this, D_008709A8) >= 2 ? 2 : 0;`. Guards, objects, nodes and caches are written out with
 // address-based names because the classes are unknown. Same code; real names unknown.
@@ -522,7 +522,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000E5140(void* obj, f32 v);
 extern void* D_00872CC0;
 extern s8 D_00872C34;
@@ -548,7 +548,7 @@ extern "C" s32 func_004AED00(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00898430);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00898430);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -565,7 +565,7 @@ extern "C" s32 func_004AED00(void* self) {
 #if FAMILY_INSTANCE == 10
 // Family template: two inlined accessors of function-local statics shared by all instances (objects
 // D_00874C40 / D_00877120, constructed by func_000E1670 / TMainTask_Construct, registered with destructors
-// func_000E16E0 / func_000E4CE0 through per-translation-unit destructor-chain nodes D_008984E0 / D_00898500, guard
+// func_000E16E0 / TMainTask_Destruct through per-translation-unit destructor-chain nodes D_008984E0 / D_00898500, guard
 // bytes and pointer caches in small data) are each called with the small-data constant D_008709A8 (1.0f) (func_000E1A70, func_000E5140); then
 // `return func_004C2030(this, D_008709A8) >= 2 ? 2 : 0;`. Guards, objects, nodes and caches are written out with
 // address-based names because the classes are unknown. Same code; real names unknown.
@@ -578,7 +578,7 @@ extern "C" void func_000E1670(void* obj);
 extern "C" void func_000E16E0(void* obj, s32 flags);
 extern "C" void func_000E1A70(void* obj, f32 v);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void func_000E5140(void* obj, f32 v);
 extern void* D_00872CC0;
 extern s8 D_00872C34;
@@ -604,7 +604,7 @@ extern "C" s32 func_004C0FF0(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00898500);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00898500);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;

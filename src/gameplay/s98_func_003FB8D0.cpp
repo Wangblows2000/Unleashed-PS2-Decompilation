@@ -19,7 +19,7 @@ extern "C" s32 func_0036CC60(s32);
 extern "C" s32 func_0040E580();
 extern "C" void func_0040E650(s32, s32);
 extern "C" void func_0036BAB0(s32);
-extern "C" void func_003FB8D0(u8* self) {
+extern "C" void MMovie_vfunc00(u8* self) {
     func_000D61D0(7);
     if (!D_00873264) {
         if (!D_00872C2C) {
@@ -40,3 +40,4 @@ extern "C" void func_003FB8D0(u8* self) {
     func_0040E650(func_0040E580(), 0);
     func_0036BAB0(func_00364F90());
 }
+/* MMovie_vfunc00 was func_003FB8D0 (address 0x003FB8D0); evidence: analysis/naming/names.csv */

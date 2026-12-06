@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_00552420(void);
 #pragma schedule off
-extern "C" asm void func_0053C750(void) {
+extern "C" asm void hkDebugDisplay_Construct(void) {
     addiu sp, sp, -0x20
     lui v1, 0x85
     sd ra, 0x10(sp)
@@ -57,4 +57,4 @@ L0053C7FC:
     addiu sp, sp, 0x20
 }
 #pragma schedule on
-
+/* hkDebugDisplay_Construct was func_0053C750 (address 0x0053C750); evidence: analysis/naming/names.csv */

@@ -10,6 +10,8 @@
   "words_total": 95,
   "reasons": [],
   "symbols": {
+    "CTextureSwap_Construct": "0x00509170",
+    "CTextureSwap_Destruct": "0x005091C0",
     "D_00872C60": "0x00872C60",
     "D_00873C08": "0x00873C08",
     "D_00877240": "0x00877240",
@@ -21,8 +23,6 @@
     "func_000D6700": "0x000D6700",
     "func_000D6BF0": "0x000D6BF0",
     "func_00504790": "0x00504790",
-    "func_00509170": "0x00509170",
-    "func_005091C0": "0x005091C0",
     "func_005095F0": "0x005095F0",
     "func_00539F80": "0x00539F80"
   },
@@ -55,7 +55,7 @@
     {
       "offset": "0x3c",
       "type": "R_MIPS_26",
-      "symbol": "func_00509170"
+      "symbol": "CTextureSwap_Construct"
     },
     {
       "offset": "0x44",
@@ -70,12 +70,12 @@
     {
       "offset": "0x48",
       "type": "R_MIPS_HI16",
-      "symbol": "func_005091C0"
+      "symbol": "CTextureSwap_Destruct"
     },
     {
       "offset": "0x54",
       "type": "R_MIPS_LO16",
-      "symbol": "func_005091C0"
+      "symbol": "CTextureSwap_Destruct"
     },
     {
       "offset": "0x4c",
@@ -375,13 +375,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "da2024f2fd552854a51ea90ed5bd92d892827d86862c2416642270dcfadd8cdc",
     "source": "src/gameplay/s129_func_003F8DA0.cpp",
-    "source_sha256": "c0d9e282a7dab9c13eee380cd90ee01a93f1aa1c19b3ff2af6a42746d401624c",
+    "source_sha256": "7e183e258e754a1d44e681c49697bfa47f333004c1c5c06c0ce07cfb7fb4b3e2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "87454a82579b2240773c4367a823dfdfb21c21d0526e73e2572d46576962fe3b",
+    "object_sha256": "50a4ae94d043fd776036461e820deb875e295b1f1e7f5dc176b0932098fde841",
     "compiled_function_sha256": "48421dc1a376288ad554b555848fa288de2915d815859cb9dcd69135b1bef87f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

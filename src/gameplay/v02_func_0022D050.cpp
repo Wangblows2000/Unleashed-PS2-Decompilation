@@ -22,7 +22,7 @@ extern "C" void func_000D71D0(VecF* v, f32* pos, int n, const f32* x);
 extern "C" void* func_000D6BD0(int n);
 extern "C" void func_000D6BF0(void* p);
 extern "C" void func_001FA490(Mtx* d, void* s);
-extern "C" UnkObj_0022D050* func_0022D450(void* p, void* a, void* b, f32* ad, u32 an, f32* bd, u32 bn, u8 f, Mtx* m, void* s);
+extern "C" UnkObj_0022D050* CForwardPathControllerSingleOffset_Construct(void* p, void* a, void* b, f32* ad, u32 an, f32* bd, u32 bn, u8 f, Mtx* m, void* s);
 extern "C" void func_000D15C0(void* e);
 extern "C" void func_000E9D30(void* pn, UnkObj_0022D050* a, UnkObj_0022D050* b);
 inline void push(VecF& v, const f32& x) { func_000D71D0(&v, v.data + v.size, 1, &x); }
@@ -52,7 +52,7 @@ struct SPX {
     SC pn;
     SPX(UnkObj_0022D050* x) : px(x), pn(x) { func_000E9D30(&pn, x, x); }
 };
-extern "C" int func_0022D050(SP* out, void* a, void* b, u32 flags, void* mtx, void* s, f32 w) {
+extern "C" int std_exception_Destruct7(SP* out, void* a, void* b, u32 flags, void* mtx, void* s, f32 w) {
     u8 odd;
     f32 h;
     if ((flags & 1) == 1) {
@@ -73,7 +73,7 @@ extern "C" int func_0022D050(SP* out, void* a, void* b, u32 flags, void* mtx, vo
     if (x) {
         Mtx m;
         func_001FA490(&m, mtx);
-        x = func_0022D450(x, a, b, va.data, va.size, vb.data, vb.size, odd, &m, s);
+        x = CForwardPathControllerSingleOffset_Construct(x, a, b, va.data, va.size, vb.data, vb.size, odd, &m, s);
     }
     {
         SPX sp(x);
@@ -85,3 +85,4 @@ extern "C" int func_0022D050(SP* out, void* a, void* b, u32 flags, void* mtx, vo
     if (va.data) func_000D6BF0(va.data);
     return 0;
 }
+/* std_exception_Destruct7 was func_0022D050 (address 0x0022D050); evidence: analysis/naming/names.csv */

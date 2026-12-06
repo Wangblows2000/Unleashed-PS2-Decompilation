@@ -6,7 +6,7 @@ extern "C" char D_007C2DE0[];
 extern "C" void func_001F94C0(void*);
 extern "C" C_0084A2C0 func_000DB420(void*, void*);
 extern "C" void func_001FA490(void*, void*);
-extern "C" char* func_00433E70(char* t) {
+extern "C" char* CVector_Construct80(char* t) {
     *(void**)(t + 0xC) = D_0084A2C0;
     func_001F94C0(t);
     *(void**)(t + 0x1C) = D_0084A2C0;
@@ -17,3 +17,4 @@ extern "C" char* func_00433E70(char* t) {
     *(int*)(t + 0x60) = 0;
     return t;
 }
+/* CVector_Construct80 was func_00433E70 (address 0x00433E70); evidence: analysis/naming/names.csv */

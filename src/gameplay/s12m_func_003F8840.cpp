@@ -1,9 +1,9 @@
 #include "common.h"
 extern "C" void __construct_array(void* p, void* ctor, void* dtor, int size, int n);
-extern "C" void func_003F8D40(void* p);
-extern "C" void func_003F8CC0(void* p);
-extern "C" void func_000EBD60(void* p);
-extern "C" void func_000DB3D0(void* p);
+extern "C" void CVector_Construct76(void* p);
+extern "C" void CVector_Destruct81(void* p);
+extern "C" void CVector_Construct2(void* p);
+extern "C" void CVector_Destruct(void* p);
 extern "C" void func_001F94C0(void* p);
 extern "C" void func_000FD090(void* p);
 extern "C" void func_000FD0C0(void* p, int f);
@@ -15,8 +15,8 @@ extern "C" int func_0051ED40(int n);
 extern "C" void* Heap_Alloc(int n, int a, int b, int c);
 extern "C" void func_0051ED60(void* d, int n, void* p);
 extern "C" void func_00504520(void* a, char* b, int c, int d, int e, int f, int g);
-extern "C" void func_00509170(void* p);
-extern "C" void func_005091C0(void* p);
+extern "C" void CTextureSwap_Construct(void* p);
+extern "C" void CTextureSwap_Destruct(void* p);
 extern "C" void func_00539F80(void* obj, void (*dtor)(void*), void* chain);
 extern "C" void* func_00509280(void* p, void* a, int b);
 extern "C" u8 D_0084A2C0[];
@@ -55,8 +55,8 @@ struct S3F8840 {
 static inline char* Inst() {
     if (!D_00873C08) {
         if (!D_00872C60) {
-            func_00509170(D_00877240);
-            func_00539F80(D_00877240, func_005091C0, D_008915E8);
+            CTextureSwap_Construct(D_00877240);
+            func_00539F80(D_00877240, CTextureSwap_Destruct, D_008915E8);
             D_00872C60 = 1;
         }
         D_00873C08 = D_00877240;
@@ -66,14 +66,14 @@ static inline char* Inst() {
 
 extern "C" S3F8840* func_003F8840(S3F8840* self, s32 m, void* src) {
     L3F8840 arr[8];
-    __construct_array(self->a40, func_003F8D40, func_003F8CC0, 0x40, 0x40);
+    __construct_array(self->a40, CVector_Construct76, CVector_Destruct81, 0x40, 0x40);
     self->v1040.vt = D_0084A2C0;
     func_001F94C0(&self->v1040);
     self->v1050.vt = D_0084A2C0;
     func_001F94C0(&self->v1050);
     self->v1060.vt = D_0084A2C0;
     func_001F94C0(&self->v1060);
-    __construct_array(self->a1070, func_000EBD60, func_000DB3D0, 0x10, 2);
+    __construct_array(self->a1070, CVector_Construct2, CVector_Destruct, 0x10, 2);
     self->x0 = 0;
     self->x4 = 0;
     self->x18 = 0;

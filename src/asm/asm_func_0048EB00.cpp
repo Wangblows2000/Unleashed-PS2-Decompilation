@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000D6BE0(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_CopyConstruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void SqObject_GetSize(void);
@@ -55,10 +55,10 @@ extern "C" asm void func_0048EB00(void) {
     addiu a0, sp, 0xB0
     slt s0, zero, v0
     addiu a0, sp, 0xB0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0xC0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     beql s0, zero, L0048EBDC
     lw v0, 0x0(s3)
@@ -106,7 +106,7 @@ L0048EBF8:
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0xA0
     addiu a0, sp, 0xA0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
 L0048EC74:
     b L0048ED40
@@ -174,7 +174,7 @@ L0048ED54:
     bnel v0, zero, L0048EBF8
     lw s0, 0x10(s5)
     addiu a0, sp, 0xD0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x90
     daddu a1, s4, zero
@@ -184,7 +184,7 @@ L0048ED54:
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x90
     addiu a0, sp, 0x90
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     jal func_000D6BE0
     addiu a0, zero, 0x84
@@ -299,7 +299,7 @@ L0048EDB8:
     jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x80
     addiu a0, sp, 0x80
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     jal SqObject_GetSize
     addiu a0, sp, 0xE0
@@ -361,7 +361,7 @@ L0048F02C:
 L0048F040:
     addiu a0, sp, 0xE0
 L0048F044:
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x70(sp)
     lq s6, 0x60(sp)

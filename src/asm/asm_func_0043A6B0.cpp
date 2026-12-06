@@ -1,6 +1,6 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
-extern "C" void func_00509170(void);
+extern "C" void CTextureSwap_Construct(void);
 extern "C" void func_00509500(void);
 extern "C" void func_005096A0(void);
 extern "C" void func_00525660(void);
@@ -626,7 +626,7 @@ L0043AFE4:
     nop
     lui a0, 0x87
     addiu a0, a0, 0x7240
-    jal func_00509170
+    jal CTextureSwap_Construct
     nop
     lui a0, 0x87
     addiu a0, a0, 0x7240
@@ -662,7 +662,7 @@ L0043B098:
     nop
     lui a0, 0x87
     addiu a0, a0, 0x7240
-    jal func_00509170
+    jal CTextureSwap_Construct
     nop
     lui a0, 0x87
     addiu a0, a0, 0x7240

@@ -2,7 +2,7 @@
  "template": "src/templates/w13_leaf_call_sub_ret1.cpp",
  "template_sha256": "be670a0f69ba9443f075c45121c6e0e7ee803c60ad999cb0aecffe6a82bbb0f1",
  "generated_source": "src/families/w13_leaf_call_sub_ret1.cpp",
- "generated_source_sha256": "055069772910a34b1c19c26462d777684aabb01d54a5f8e0bf9384013d146101",
+ "generated_source_sha256": "05b3e79132da3fcc33befc65ed2eb24408435453fb68b1a8068420be89ee1db1",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -32,7 +32,7 @@
    "module": "SLUS_218.46",
    "function": "0x004FF330",
    "size": 32,
-   "symbol": "func_004FF330",
+   "symbol": "PS2Skeleton_vfunc03",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -46,5 +46,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

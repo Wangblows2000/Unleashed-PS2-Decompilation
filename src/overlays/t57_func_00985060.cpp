@@ -3,7 +3,7 @@ extern "C" void func_000D6BF0(void*);
 extern "C" void func_00987A70(void*, s32);
 extern "C" void func_001EDFC0(void*, s32);
 extern "C" void func_00988E30(void*, void*, s32, s32);
-extern "C" void func_00446430(void*, s32);
+extern "C" void CVector_Destruct85(void*, s32);
 extern "C" void func_009868E0(void*);
 extern "C" void func_00997960(void*);
 extern "C" void func_00990D20(void*, s32);
@@ -61,7 +61,7 @@ C_0086DB60::~C_0086DB60() {
     func_001EDFC0(D_00872F48, 0);
     func_00988E30(this, a1114 + w11A4 * 12, 2, 0);
     if (w994) {
-        func_00446430(w994, 1);
+        CVector_Destruct85(w994, 1);
         w994 = 0;
     }
     func_009868E0(this);

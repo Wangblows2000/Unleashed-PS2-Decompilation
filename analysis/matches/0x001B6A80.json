@@ -2,7 +2,7 @@
   "function": "0x001B6A80",
   "module": "SLUS_218.46",
   "size": 88,
-  "symbol": "func_001B6A80",
+  "symbol": "CSonicStateJumpBall_vfunc04",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -64,13 +64,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d982a1a0807b8ff0ef26cf471141fc6257892452f3dcf7a4421fc40148b32c4f",
     "source": "src/unsorted/w15_func_001B6A80.cpp",
-    "source_sha256": "877fbb53908e3db10d16e5ce9186781537a894d60a87391468923ac478c93ea6",
+    "source_sha256": "ed8a17707f7254383044ebda9a711860af5c7612e1e17bf04c287fe446c2622b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "42bd59dcf3d3b334472efafdd3462e8981188fd1e9ce0c9210373f0ab2c1dc88",
+    "object_sha256": "e7c9a7bc084469eb25bcb42a3d9ea6a9da4fba4f102173f2f38d6109e9ca0213",
     "compiled_function_sha256": "83c471b5a88641b58b059dfb7e1bf58873e8f4de5ec2013a91e78b49bba03548"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

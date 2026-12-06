@@ -10,7 +10,7 @@ extern "C" void func_000D02D0();
 extern "C" u8 D_00891160[];
 extern "C" void func_000D0320(void*, int, int);
 extern "C" int func_003C6F90(void*);
-extern "C" int func_003C7C80(O* p) {
+extern "C" int MAttract_vfunc01(O* p) {
   if (func_003207A0(p)) {
     if (!D_00872C08) {
       if (!D_00872C04) {
@@ -26,3 +26,4 @@ extern "C" int func_003C7C80(O* p) {
   }
   return func_003C6F90(p->m);
 }
+/* MAttract_vfunc01 was func_003C7C80 (address 0x003C7C80); evidence: analysis/naming/names.csv */

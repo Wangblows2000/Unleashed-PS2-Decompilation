@@ -27,7 +27,7 @@ struct CC_00595780 {
         u3C = u10;
     }
 };
-extern "C" H* func_0059DE20(H* p, f32 r);
+extern "C" H* hkpSphereShape_Construct(H* p, f32 r);
 class UnkVirt_008DD3B0 {
 public:
     virtual void v0(); virtual void v1(); virtual void v2();
@@ -62,7 +62,7 @@ extern "C" void func_008DD3B0(S8DD3B0* s) {
     {
         H* p = (H*)func_00552A30(D_00872F58, 0x20, 0x26);
         p->sz = 0x20;
-        if (p) p = func_0059DE20(p, 1.0f);
+        if (p) p = hkpSphereShape_Construct(p, 1.0f);
         s->u1FC = p;
     }
 }

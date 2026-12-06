@@ -10,6 +10,7 @@
   "words_total": 326,
   "reasons": [],
   "symbols": {
+    "CVector_Construct29": "0x00266870",
     "func_00266450": "0x00266450",
     "func_00266480": "0x00266480",
     "func_002664F0": "0x002664F0",
@@ -24,7 +25,6 @@
     "func_00266760": "0x00266760",
     "func_002667F0": "0x002667F0",
     "func_00266860": "0x00266860",
-    "func_00266870": "0x00266870",
     "func_002668F0": "0x002668F0",
     "func_00266900": "0x00266900",
     "func_00266910": "0x00266910",
@@ -96,7 +96,7 @@
     {
       "offset": "0x21c",
       "type": "R_MIPS_26",
-      "symbol": "func_00266870"
+      "symbol": "CVector_Construct29"
     },
     {
       "offset": "0x228",
@@ -191,7 +191,7 @@
     {
       "offset": "0x330",
       "type": "R_MIPS_26",
-      "symbol": "func_00266870"
+      "symbol": "CVector_Construct29"
     },
     {
       "offset": "0x33c",
@@ -286,7 +286,7 @@
     {
       "offset": "0x438",
       "type": "R_MIPS_26",
-      "symbol": "func_00266870"
+      "symbol": "CVector_Construct29"
     },
     {
       "offset": "0x444",
@@ -696,13 +696,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e5e63d5a3273f005569d4bf170a1776a32f2094db70e28f29d099d389002966d",
     "source": "src/asm/asm_s12u_func_00297BE0.cpp",
-    "source_sha256": "843d22f3883be55b3d22243a9a758add365985c46f3121f1e074b496a9a267f8",
+    "source_sha256": "d307aea3ce7a5701b4976e7555538413d4c70557b5f72a740b2be90ef5deffae",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e38e23864b298e0d90ca49a419649ccf922f61ea4132bd4c97532c07545da81a",
+    "object_sha256": "2df18221f59b124729371d059b2bb754f33fb209c257404d35aebc8e41e0c959",
     "compiled_function_sha256": "d4679d738dc697b651c69ba8640fea481ac379228ee41bda78782a2e92553411"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

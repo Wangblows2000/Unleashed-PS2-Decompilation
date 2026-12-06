@@ -14,35 +14,35 @@ extern W19B D_00898070;
 extern S509* D_00872CD8;
 extern s8 D_00872C48;
 extern "C" void TMainTask_Construct(S509*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" int func_000E5540(S509*, int);
-extern "C" void func_00108940(void*, int, int);
-extern "C" void func_003D7AB0(void*);
-extern "C" void func_000DA100(void*);
-extern "C" void func_003D7E60(void*);
+extern "C" void Gimmick_Construct2(void*, int, int);
+extern "C" void NNModel_Construct(void*);
+extern "C" void NNTexList_Construct(void*);
+extern "C" void NNMotion_Construct(void*);
 extern "C" void func_0047FD20(void*);
 extern "C" void func_0047FE50(void*);
 extern "C" void func_0047FFE0(void*);
 extern "C" void func_003D8560(void*);
 extern "C" C_0084A2C0 func_001F9D00(void*);
 extern "C" void func_001F80F0(void*, void*);
-extern "C" void* func_0047F920(char* t, char* s) {
+extern "C" void* GimEvilElevator_Construct(char* t, char* s) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(&D_00877120);
-            func_00539F80(&D_00877120, func_000E4CE0, &D_00898070);
+            func_00539F80(&D_00877120, TMainTask_Destruct, &D_00898070);
             D_00872C48 = 1;
         }
         D_00872CD8 = &D_00877120;
     }
-    func_00108940(t, (int)s, func_000E5540(D_00872CD8, 5));
+    Gimmick_Construct2(t, (int)s, func_000E5540(D_00872CD8, 5));
     *(void**)(t + 0x1C) = D_0085A600;
     *(void**)(t + 0x48) = D_0085A630;
     *(Cp*)(t + 0x170) = *(Cp*)s;
-    func_003D7AB0(t + 0x1A0);
-    func_000DA100(t + 0x1C0);
-    func_003D7E60(t + 0x1D8);
+    NNModel_Construct(t + 0x1A0);
+    NNTexList_Construct(t + 0x1C0);
+    NNMotion_Construct(t + 0x1D8);
     func_003D8560(t + 0x200);
     *(u8*)(t + 0x210) = 0;
     *(u8*)(t + 0x211) = 0;
@@ -56,3 +56,4 @@ extern "C" void* func_0047F920(char* t, char* s) {
     ((UnkVirt_0047F920*)t)->s19(2, 0x7D0);
     return t;
 }
+/* GimEvilElevator_Construct was func_0047F920 (address 0x0047F920); evidence: analysis/naming/names.csv */

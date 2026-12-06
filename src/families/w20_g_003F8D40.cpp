@@ -4,14 +4,14 @@
 /* SLUS_218.46 0x003F8D40 (84 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_003F8D40
+// SYMBOL: CVector_Construct76
 #include "common.h"
 extern "C" void* __construct_array(void*, void*, void*, void*, void*);
 extern "C" void* func_001F94C0(void*);
 extern u8 D_000DB3D0[];
 extern u8 D_000EBD60[];
 extern u8 D_0084A2C0[];
-extern "C" void* func_003F8D40(void* p0) {
+extern "C" void* CVector_Construct76(void* p0) {
     void* r1 = __construct_array(p0, (void*)D_000EBD60, (void*)D_000DB3D0, (void*)16, (void*)3);
     *(u32*)((u8*)p0 + 60) = (u32)(void*)D_0084A2C0;
     void* r2 = func_001F94C0((void*)((u8*)p0 + 48));

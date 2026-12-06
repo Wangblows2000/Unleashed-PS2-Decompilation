@@ -14,37 +14,37 @@ extern W19B D_008984A0;
 extern S509* D_00872CD8;
 extern s8 D_00872C48;
 extern "C" void TMainTask_Construct(S509*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" int func_000E5540(S509*, int);
-extern "C" void func_00108940(void*, void*, int);
-extern "C" void func_003D7AB0(void*);
-extern "C" void func_000DA100(void*);
-extern "C" void func_003D7E60(void*);
+extern "C" void Gimmick_Construct2(void*, void*, int);
+extern "C" void NNModel_Construct(void*);
+extern "C" void NNTexList_Construct(void*);
+extern "C" void NNMotion_Construct(void*);
 extern "C" void func_003D8560(void*);
 extern "C" void func_004BFA80(void*);
 extern "C" void func_004BF610(void*);
 extern "C" void func_004BF860(void*);
 extern "C" C_0084A2C0 func_001F9D00(void*);
 extern "C" void func_001F80F0(void*, const C_0084A2C0&);
-extern "C" void* func_004BF2E0(char* t, B76* src) {
+extern "C" void* GimEntrDoor_Construct(char* t, B76* src) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(&D_00877120);
-            func_00539F80(&D_00877120, func_000E4CE0, &D_008984A0);
+            func_00539F80(&D_00877120, TMainTask_Destruct, &D_008984A0);
             D_00872C48 = 1;
         }
         D_00872CD8 = &D_00877120;
     }
-    func_00108940(t, src, func_000E5540(D_00872CD8, 5));
+    Gimmick_Construct2(t, src, func_000E5540(D_00872CD8, 5));
     *(void**)(t + 0x1C) = D_0085BDF0;
     *(void**)(t + 0x48) = D_0085BE20;
     *(B76*)(t + 0x170) = *src;
-    func_003D7AB0(t + 0x1BC);
-    func_000DA100(t + 0x1DC);
-    func_003D7E60(t + 0x1F4);
-    func_003D7AB0(t + 0x21C);
-    func_000DA100(t + 0x23C);
+    NNModel_Construct(t + 0x1BC);
+    NNTexList_Construct(t + 0x1DC);
+    NNMotion_Construct(t + 0x1F4);
+    NNModel_Construct(t + 0x21C);
+    NNTexList_Construct(t + 0x23C);
     func_003D8560(t + 0x254);
     *(u8*)(t + 0x264) = 0;
     *(u8*)(t + 0x265) = 0;
@@ -62,3 +62,4 @@ extern "C" void* func_004BF2E0(char* t, B76* src) {
     ((UnkVirt_004BF2E0*)(t))->v19(2, 0x7D0);
     return t;
 }
+/* GimEntrDoor_Construct was func_004BF2E0 (address 0x004BF2E0); evidence: analysis/naming/names.csv */

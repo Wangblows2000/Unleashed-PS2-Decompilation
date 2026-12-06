@@ -3,14 +3,14 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
-extern "C" void func_00108840(void);
+extern "C" void Gimmick_Construct(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_001F9D70(void);
 extern "C" void func_00265B20(void);
-extern "C" void func_0041C0B0(void);
+extern "C" void StaticGimRing_Construct(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_0041E630(void) {
+extern "C" asm void GimDroppedRing_Construct(void) {
     addiu sp, sp, -0x50
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -47,7 +47,7 @@ L0041E6A8:
     jal func_000E5540
     addiu a1, zero, 0x8
     daddu a1, v0, zero
-    jal func_00108840
+    jal Gimmick_Construct
     daddu a0, s3, zero
     lui v0, 0x86
     lui v1, 0x86
@@ -68,7 +68,7 @@ L0041E6A8:
     ori a0, zero, 0xFFB0
     beql v0, zero, L0041E718
     sw v0, -0x4908(gp)
-    jal func_0041C0B0
+    jal StaticGimRing_Construct
     daddu a0, v0, zero
     sw v0, -0x4908(gp)
 L0041E718:
@@ -135,4 +135,4 @@ L0041E7B8:
     addiu sp, sp, 0x50
 }
 #pragma schedule on
-
+/* GimDroppedRing_Construct was func_0041E630 (address 0x0041E630); evidence: analysis/naming/names.csv */

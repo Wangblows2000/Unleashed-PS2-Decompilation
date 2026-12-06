@@ -43,33 +43,33 @@ extern "C" u8 D_008560E0[];
 extern "C" char D_007C2DE0[];
 extern "C" V4 D_007C2DC0;
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0(void*, s32);
+extern "C" void TMainTask_Destruct(void*, s32);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void* func_000E5540(void*, s32);
-extern "C" void func_00108940(void*, void*, void*);
-extern "C" void func_003D7AB0(void*);
-extern "C" void func_000DA100(void*);
+extern "C" void Gimmick_Construct2(void*, void*, void*);
+extern "C" void NNModel_Construct(void*);
+extern "C" void NNTexList_Construct(void*);
 extern "C" void func_001FA490(void*, void*);
 extern "C" void func_00398DB0();
 extern "C" void func_00396EA0(void*);
 extern "C" void func_00396F50(void*);
 extern "C" void func_00397080(void*);
-extern "C" T396A60* func_00396A60(T396A60* s, S60* src) {
+extern "C" T396A60* GimSonicRocketSideF_Construct(T396A60* s, S60* src) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00890E90);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00890E90);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
-    func_00108940(s, src, func_000E5540(D_00872CD8, 8));
+    Gimmick_Construct2(s, src, func_000E5540(D_00872CD8, 8));
     s->vt1C = D_008560B0;
     s->vt48 = D_008560E0;
     s->b170 = 0;
     s->s174 = *src;
-    func_003D7AB0((char*)s + 0x1B0);
-    func_000DA100((char*)s + 0x1D0);
+    NNModel_Construct((char*)s + 0x1B0);
+    NNTexList_Construct((char*)s + 0x1D0);
     func_001FA490((char*)s + 0x1F0, D_007C2DE0);
     func_001FA490((char*)s + 0x230, D_007C2DE0);
     s->b270 = 0;
@@ -90,3 +90,4 @@ extern "C" T396A60* func_00396A60(T396A60* s, S60* src) {
     ((UnkVirt_00396A60*)s)->v19(2, 2000);
     return s;
 }
+/* GimSonicRocketSideF_Construct was func_00396A60 (address 0x00396A60); evidence: analysis/naming/names.csv */

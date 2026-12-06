@@ -19,13 +19,13 @@
     "__ct__11CC_00553B30FPCcPCviPCviPCviPCviPCvPCvUi": "0x00553B30",
     "func_005EC100": "0x005EC100",
     "func_005EC140": "0x005EC140",
-    "func_005EC170": "0x005EC170"
+    "hkpPhysicsSystem_Destruct": "0x005EC170"
   },
   "relocations": [
     {
       "offset": "0x8",
       "type": "R_MIPS_26",
-      "symbol": "func_005EC170"
+      "symbol": "hkpPhysicsSystem_Destruct"
     },
     {
       "offset": "0x10",
@@ -270,13 +270,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "20361d6807fbcfbc027df27c5abb7d8dfa1a35dac467556c794767c54fe3139d",
     "source": "src/sinit/func_00846860.cpp",
-    "source_sha256": "dcf0c3ec0da90a8988536a3287533be76aef1008dfb79151efbc67d79966a620",
+    "source_sha256": "224a9857394916c797e9c6ad3eef79cf247d3128f213a48584c27b3bdd53c7b0",
     "compiler": "mwcps2-3.0b52-030722",
     "compiler_sha256": "4a9d1289d2b444e240d79dd7f579eb2c0179f15d191fe51c0ac7d387e6de646c",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "16d55ed3826ba3841cabe55ac9e7c8059cc614dcb3a7a45147e50257134ea925",
+    "object_sha256": "9d3d9bafeeaf8490f9d16165dd8e3b0b16133b03a29ab7fea4a4cbaafd997459",
     "compiled_function_sha256": "8cfebc5c0262ecd494f1f8413022ef1ebf3334287ed451064f0b4b3a4311b2ab"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

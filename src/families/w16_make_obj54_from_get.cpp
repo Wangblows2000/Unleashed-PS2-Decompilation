@@ -4,17 +4,17 @@
 /* SLUS_218.46 0x00222FE0 (80 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: s = func_00224EF0(); null -> 0; otherwise p = func_00222F70(0x54) (allocation) and, when non-null,
-// return func_00223030(p, s) (constructor returning this); null allocation returns 0. Roles TENTATIVE.
+// return CSDLIB_CResourceBase_CSDLIB_Project_Construct2(p, s) (constructor returning this); null allocation returns 0. Roles TENTATIVE.
 // SYMBOL: func_00222FE0
 #include "common.h"
 extern "C" void* func_00224EF0();
 extern "C" void* func_00222F70(u32 n);
-extern "C" void* func_00223030(void* p, void* s);
+extern "C" void* CSDLIB_CResourceBase_CSDLIB_Project_Construct2(void* p, void* s);
 extern "C" void* func_00222FE0() {
     void* s = func_00224EF0();
     if (!s) return 0;
     void* p = func_00222F70(0x54);
-    if (p) p = func_00223030(p, s);
+    if (p) p = CSDLIB_CResourceBase_CSDLIB_Project_Construct2(p, s);
     return p;
 }
 #endif

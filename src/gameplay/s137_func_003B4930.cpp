@@ -9,7 +9,7 @@ void func_00217990(void* a, void* b, void* c);
 void func_00217920(void* a, void* b);
 void func_002178B0(void* a, void* b);
 void func_002194A0(void* d, void* s, void* a, void* b, int n);
-void func_00286430(void* p, int f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 }
 struct S16 { u32 w0; char c[4]; u32 p; };
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
@@ -27,8 +27,8 @@ extern "C" void func_003B4930(char* self) {
                 S16 u;
                 func_000DCC90(&u, D_007F1110);
                 func_00312420(&u, (s8)(d + 0x30));
-                { C_00850390 a(*(void**)(self + 0x86C), D_007F0638, CSTR(u)); func_00286430(&a, 0); }
-                { C_00850390 a(*(void**)(self + 0x86C), D_007F0658, CSTR(u)); func_00286430(&a, 0); }
+                { C_00850390 a(*(void**)(self + 0x86C), D_007F0638, CSTR(u)); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
+                { C_00850390 a(*(void**)(self + 0x86C), D_007F0658, CSTR(u)); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
                 func_000D2760(&u, -1);
                 func_00217990(*(void**)(self + 0x86C), D_007F0638, D_007F1118);
                 func_000D2760(&t, -1);

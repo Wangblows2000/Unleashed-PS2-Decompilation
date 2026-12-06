@@ -24,7 +24,7 @@ s32 func_00119AD0(lua_State* L);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
 void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
-void func_001F4700(LObj* self, s32 flags);
+void SquirrelObject_Destruct(LObj* self, s32 flags);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_000D6BD0(u32 size);
 void func_001F5B10(LObj* self);
@@ -71,10 +71,10 @@ static inline void RegisterTags_0023B200(lua_State* L, LObj& o, void* obj) {
         sq_gettypetag(L, -1, &tag);
         SqObject_RawSetIntUserPointer(&t, tag, obj);
         func_00119B70(L);
-        func_001F4700(&e, -1);
+        SquirrelObject_Destruct(&e, -1);
     }
-    func_001F4700(&list, -1);
-    func_001F4700(&t, -1);
+    SquirrelObject_Destruct(&list, -1);
+    SquirrelObject_Destruct(&t, -1);
 }
 extern "C" s32 func_0023B200(lua_State* L) {
     void* obj = func_000D6BD0(24);
@@ -87,7 +87,7 @@ extern "C" s32 func_0023B200(lua_State* L) {
     RegisterTags_0023B200(L, o, obj);
     sq_setinstanceup(L, 1, obj);
     sq_setreleasehook(L, 1, func_0023B3C0);
-    func_001F4700(&o, -1);
+    SquirrelObject_Destruct(&o, -1);
     return 1;
 }
 #endif
@@ -115,7 +115,7 @@ s32 func_00119AD0(lua_State* L);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
 void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
-void func_001F4700(LObj* self, s32 flags);
+void SquirrelObject_Destruct(LObj* self, s32 flags);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_000D6BD0(u32 size);
 void func_001F5B10(LObj* self);
@@ -162,10 +162,10 @@ static inline void RegisterTags_002E2B30(lua_State* L, LObj& o, void* obj) {
         sq_gettypetag(L, -1, &tag);
         SqObject_RawSetIntUserPointer(&t, tag, obj);
         func_00119B70(L);
-        func_001F4700(&e, -1);
+        SquirrelObject_Destruct(&e, -1);
     }
-    func_001F4700(&list, -1);
-    func_001F4700(&t, -1);
+    SquirrelObject_Destruct(&list, -1);
+    SquirrelObject_Destruct(&t, -1);
 }
 extern "C" s32 func_002E2B30(lua_State* L) {
     void* obj = func_000D6BD0(4);
@@ -178,7 +178,7 @@ extern "C" s32 func_002E2B30(lua_State* L) {
     RegisterTags_002E2B30(L, o, obj);
     sq_setinstanceup(L, 1, obj);
     sq_setreleasehook(L, 1, func_002E2CF0);
-    func_001F4700(&o, -1);
+    SquirrelObject_Destruct(&o, -1);
     return 1;
 }
 #endif
@@ -186,7 +186,7 @@ extern "C" s32 func_002E2B30(lua_State* L) {
 /* SLUS_218.46 0x003F5AB0 (436 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: Lua constructor glue (lua_CFunction) for a bound class. Allocates 272 bytes
-// (func_000D6BD0 = operator new) and runs the class constructor func_003F3630 when non-null; wraps stack slot 1
+// (func_000D6BD0 = operator new) and runs the class constructor TChipTalk_Construct when non-null; wraps stack slot 1
 // in a 12-byte Lua object `o` (as in w12_lua_dispatch); creates a fresh Lua object `t` (func_001F5B10) and
 // registers the instance in it under the class tag function func_003F5CB0 (SqObject_RawSetIntUserPointer); stores `t` in `o` under
 // the name D_007F5B78 (SqObject_RawSetStringObject); reads the list `o[D_007F5B70]` (func_001F5340) and, for each of its first n-1
@@ -206,7 +206,7 @@ s32 func_00119AD0(lua_State* L);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
 void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
-void func_001F4700(LObj* self, s32 flags);
+void SquirrelObject_Destruct(LObj* self, s32 flags);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_000D6BD0(u32 size);
 void func_001F5B10(LObj* self);
@@ -232,7 +232,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
     return t;
 }
 #endif
-extern "C" void* func_003F3630(void* self);
+extern "C" void* TChipTalk_Construct(void* self);
 extern "C" s32 func_003F5CB0(lua_State* L);
 extern "C" char D_007F5B78[];
 extern "C" char D_007F5B70[];
@@ -253,14 +253,14 @@ static inline void RegisterTags_003F5AB0(lua_State* L, LObj& o, void* obj) {
         sq_gettypetag(L, -1, &tag);
         SqObject_RawSetIntUserPointer(&t, tag, obj);
         func_00119B70(L);
-        func_001F4700(&e, -1);
+        SquirrelObject_Destruct(&e, -1);
     }
-    func_001F4700(&list, -1);
-    func_001F4700(&t, -1);
+    SquirrelObject_Destruct(&list, -1);
+    SquirrelObject_Destruct(&t, -1);
 }
 extern "C" s32 func_003F5AB0(lua_State* L) {
     void* obj = func_000D6BD0(272);
-    if (obj) obj = func_003F3630(obj);
+    if (obj) obj = TChipTalk_Construct(obj);
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -269,7 +269,7 @@ extern "C" s32 func_003F5AB0(lua_State* L) {
     RegisterTags_003F5AB0(L, o, obj);
     sq_setinstanceup(L, 1, obj);
     sq_setreleasehook(L, 1, func_003F5C70);
-    func_001F4700(&o, -1);
+    SquirrelObject_Destruct(&o, -1);
     return 1;
 }
 #endif
@@ -277,7 +277,7 @@ extern "C" s32 func_003F5AB0(lua_State* L) {
 /* SLUS_218.46 0x00407C50 (436 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: Lua constructor glue (lua_CFunction) for a bound class. Allocates 656 bytes
-// (func_000D6BD0 = operator new) and runs the class constructor func_004074D0 when non-null; wraps stack slot 1
+// (func_000D6BD0 = operator new) and runs the class constructor TNPCModel_Construct when non-null; wraps stack slot 1
 // in a 12-byte Lua object `o` (as in w12_lua_dispatch); creates a fresh Lua object `t` (func_001F5B10) and
 // registers the instance in it under the class tag function func_00407E50 (SqObject_RawSetIntUserPointer); stores `t` in `o` under
 // the name D_007F6D60 (SqObject_RawSetStringObject); reads the list `o[D_007F6D58]` (func_001F5340) and, for each of its first n-1
@@ -297,7 +297,7 @@ s32 func_00119AD0(lua_State* L);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
 void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
-void func_001F4700(LObj* self, s32 flags);
+void SquirrelObject_Destruct(LObj* self, s32 flags);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_000D6BD0(u32 size);
 void func_001F5B10(LObj* self);
@@ -323,7 +323,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
     return t;
 }
 #endif
-extern "C" void* func_004074D0(void* self);
+extern "C" void* TNPCModel_Construct(void* self);
 extern "C" s32 func_00407E50(lua_State* L);
 extern "C" char D_007F6D60[];
 extern "C" char D_007F6D58[];
@@ -344,14 +344,14 @@ static inline void RegisterTags_00407C50(lua_State* L, LObj& o, void* obj) {
         sq_gettypetag(L, -1, &tag);
         SqObject_RawSetIntUserPointer(&t, tag, obj);
         func_00119B70(L);
-        func_001F4700(&e, -1);
+        SquirrelObject_Destruct(&e, -1);
     }
-    func_001F4700(&list, -1);
-    func_001F4700(&t, -1);
+    SquirrelObject_Destruct(&list, -1);
+    SquirrelObject_Destruct(&t, -1);
 }
 extern "C" s32 func_00407C50(lua_State* L) {
     void* obj = func_000D6BD0(656);
-    if (obj) obj = func_004074D0(obj);
+    if (obj) obj = TNPCModel_Construct(obj);
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -360,7 +360,7 @@ extern "C" s32 func_00407C50(lua_State* L) {
     RegisterTags_00407C50(L, o, obj);
     sq_setinstanceup(L, 1, obj);
     sq_setreleasehook(L, 1, func_00407E10);
-    func_001F4700(&o, -1);
+    SquirrelObject_Destruct(&o, -1);
     return 1;
 }
 #endif
@@ -368,7 +368,7 @@ extern "C" s32 func_00407C50(lua_State* L) {
 /* SLUS_218.46 0x0047B9A0 (436 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: Lua constructor glue (lua_CFunction) for a bound class. Allocates 1552 bytes
-// (func_000D6BD0 = operator new) and runs the class constructor func_00478610 when non-null; wraps stack slot 1
+// (func_000D6BD0 = operator new) and runs the class constructor TTalkQTE_Construct when non-null; wraps stack slot 1
 // in a 12-byte Lua object `o` (as in w12_lua_dispatch); creates a fresh Lua object `t` (func_001F5B10) and
 // registers the instance in it under the class tag function func_0047BBA0 (SqObject_RawSetIntUserPointer); stores `t` in `o` under
 // the name D_007FE2A0 (SqObject_RawSetStringObject); reads the list `o[D_007FE298]` (func_001F5340) and, for each of its first n-1
@@ -388,7 +388,7 @@ s32 func_00119AD0(lua_State* L);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
 void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
-void func_001F4700(LObj* self, s32 flags);
+void SquirrelObject_Destruct(LObj* self, s32 flags);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_000D6BD0(u32 size);
 void func_001F5B10(LObj* self);
@@ -414,7 +414,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
     return t;
 }
 #endif
-extern "C" void* func_00478610(void* self);
+extern "C" void* TTalkQTE_Construct(void* self);
 extern "C" s32 func_0047BBA0(lua_State* L);
 extern "C" char D_007FE2A0[];
 extern "C" char D_007FE298[];
@@ -435,14 +435,14 @@ static inline void RegisterTags_0047B9A0(lua_State* L, LObj& o, void* obj) {
         sq_gettypetag(L, -1, &tag);
         SqObject_RawSetIntUserPointer(&t, tag, obj);
         func_00119B70(L);
-        func_001F4700(&e, -1);
+        SquirrelObject_Destruct(&e, -1);
     }
-    func_001F4700(&list, -1);
-    func_001F4700(&t, -1);
+    SquirrelObject_Destruct(&list, -1);
+    SquirrelObject_Destruct(&t, -1);
 }
 extern "C" s32 func_0047B9A0(lua_State* L) {
     void* obj = func_000D6BD0(1552);
-    if (obj) obj = func_00478610(obj);
+    if (obj) obj = TTalkQTE_Construct(obj);
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);
@@ -451,7 +451,7 @@ extern "C" s32 func_0047B9A0(lua_State* L) {
     RegisterTags_0047B9A0(L, o, obj);
     sq_setinstanceup(L, 1, obj);
     sq_setreleasehook(L, 1, func_0047BB60);
-    func_001F4700(&o, -1);
+    SquirrelObject_Destruct(&o, -1);
     return 1;
 }
 #endif

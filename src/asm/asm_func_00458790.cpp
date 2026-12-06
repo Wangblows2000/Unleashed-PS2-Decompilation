@@ -7,9 +7,9 @@ extern "C" void func_00218A70(void);
 extern "C" void func_00219030(void);
 extern "C" void func_002194A0(void);
 extern "C" void func_00219E90(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002C5C30(void);
-extern "C" void func_003171F0(void);
+extern "C" void CVectorSq_Destruct(void);
 extern "C" void func_00317400(void);
 extern "C" void func_00348710(void);
 extern "C" void func_00348BB0(void);
@@ -144,7 +144,7 @@ L00458918:
     addiu a0, sp, 0x108
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x108(sp)
     lw v0, 0x108(s0)
     lui a1, 0x80
@@ -175,7 +175,7 @@ L00458918:
     addiu a0, sp, 0x100
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x100(sp)
     lw v0, 0x108(s0)
     lui a1, 0x80
@@ -316,7 +316,7 @@ L00458B70:
     addiu a0, sp, 0xF8
     mov.s $f21, $f0
     addiu a0, sp, 0xF8
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
 L00458BE8:
     lw v0, 0x108(s0)
@@ -394,7 +394,7 @@ L00458CC4:
     addiu a0, sp, 0x128
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x128(sp)
     lw v0, 0x108(s0)
     lui a1, 0x80
@@ -416,7 +416,7 @@ L00458CC4:
     addiu a0, sp, 0x120
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x120(sp)
     b L00458DA4
     lw v0, 0x108(s0)
@@ -433,7 +433,7 @@ L00458D68:
     addiu a0, sp, 0x118
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x118(sp)
     lw v0, 0x108(s0)
 L00458DA4:
@@ -702,7 +702,7 @@ L00459118:
     addiu a0, sp, 0x110
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x110(sp)
     lui v0, 0x22
     addiu a1, zero, 0x10

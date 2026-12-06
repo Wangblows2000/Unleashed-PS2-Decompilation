@@ -36,7 +36,7 @@ void* func_000E5A40();
 void func_000E1BB0(void*, s32);
 }
 struct O { char pad0[4]; s32 f4; char pad8[0x1C - 8]; s32 f1C; char pad20[0x6EC - 0x20]; char m6EC[0x6F8 - 0x6EC]; s32 f6F8; };
-extern "C" void func_000E7AA0(O* self) {
+extern "C" void MActionSonic_vfunc00(O* self) {
     func_000E5AD0();
     func_000D8FB0(self);
     func_001EC880(func_000E77B0());
@@ -72,3 +72,4 @@ extern "C" void func_000E7AA0(O* self) {
     func_001EEA70(func_000E77B0());
     func_000E1BB0(func_000E5A40(), 0);
 }
+/* MActionSonic_vfunc00 was func_000E7AA0 (address 0x000E7AA0); evidence: analysis/naming/names.csv */

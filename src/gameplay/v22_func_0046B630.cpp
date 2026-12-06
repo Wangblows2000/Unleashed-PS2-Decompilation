@@ -10,7 +10,7 @@ extern "C" char D_007FCC10[];
 extern "C" char D_007FCC18[];
 extern "C" char D_007FCC28[];
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_0046BD50(char* self);
 extern "C" u8 func_0046DA20(char* self);
 extern "C" void* func_00364F90();
@@ -22,49 +22,49 @@ extern "C" void func_0046B630(char* self) {
     int b = func_0046DA20(self);
     if (func_00367270(func_00364F90(), 2) == 3) {
         C_00850390 t(self + 0x24C, D_007FCBE8);
-        func_00286430(&t, 0);
+        CSDLIB_RCPtrAbs_Construct2(&t, 0);
     }
     if (!(u8)b) {
         if (func_00367270(func_00364F90(), 2)) {
             C_00850390 t(self + 0x24C, D_007FCBF0);
-            func_00286430(&t, 0);
+            CSDLIB_RCPtrAbs_Construct2(&t, 0);
         }
     } else {
         if (func_00367270(func_00364F90(), 2)) {
             C_00850390 t(self + 0x24C, D_007FCC00);
-            func_00286430(&t, 0);
+            CSDLIB_RCPtrAbs_Construct2(&t, 0);
         }
     }
     if (func_00367270(func_00364F90(), 10) == 3) {
         C_00850390 t(self + 0x24C, D_007FCC38);
-        func_00286430(&t, 0);
+        CSDLIB_RCPtrAbs_Construct2(&t, 0);
     }
     b = func_0046DA20(self);
     if (!(u8)b) {
         if (func_00367270(func_00364F90(), 10)) {
             C_00850390 t(self + 0x24C, D_007FCC48);
-            func_00286430(&t, 0);
+            CSDLIB_RCPtrAbs_Construct2(&t, 0);
         }
     } else {
         if (func_00367270(func_00364F90(), 10)) {
             C_00850390 t(self + 0x24C, D_007FCC58);
-            func_00286430(&t, 0);
+            CSDLIB_RCPtrAbs_Construct2(&t, 0);
         }
     }
     if (func_00367270(func_00364F90(), 9) == 3) {
         C_00850390 t(self + 0x24C, D_007FCC10);
-        func_00286430(&t, 0);
+        CSDLIB_RCPtrAbs_Construct2(&t, 0);
     }
     b = func_0046DA20(self);
     if (!(u8)b) {
         if (func_00367270(func_00364F90(), 9)) {
             C_00850390 t(self + 0x24C, D_007FCC18);
-            func_00286430(&t, 0);
+            CSDLIB_RCPtrAbs_Construct2(&t, 0);
         }
     } else {
         if (func_00367270(func_00364F90(), 9)) {
             C_00850390 t(self + 0x24C, D_007FCC28);
-            func_00286430(&t, 0);
+            CSDLIB_RCPtrAbs_Construct2(&t, 0);
         }
     }
 }

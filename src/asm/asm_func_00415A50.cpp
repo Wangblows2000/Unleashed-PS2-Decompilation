@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D6BF0(void);
 extern "C" void func_000FAF80(void);
-extern "C" void func_001089E0(void);
+extern "C" void Gimmick_Destruct(void);
 extern "C" void func_002C2510(void);
 extern "C" void func_002C5000(void);
 extern "C" void func_00416050(void);
@@ -10,7 +10,7 @@ extern "C" void func_00416110(void);
 extern "C" void func_005396D0(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_00415A50(void) {
+extern "C" asm void GimSonicReel_Destruct(void) {
     addiu sp, sp, -0x50
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -144,7 +144,7 @@ L00415BFC:
     jal func_005396D0
     addiu a3, zero, 0x2
     daddu a0, s3, zero
-    jal func_001089E0
+    jal Gimmick_Destruct
     daddu a1, zero, zero
     dsll32 v0, s2, 16
     dsra32 v0, v0, 16
@@ -164,4 +164,4 @@ L00415C54:
     addiu sp, sp, 0x50
 }
 #pragma schedule on
-
+/* GimSonicReel_Destruct was func_00415A50 (address 0x00415A50); evidence: analysis/naming/names.csv */

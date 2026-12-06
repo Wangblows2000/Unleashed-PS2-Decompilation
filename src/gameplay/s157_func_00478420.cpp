@@ -15,11 +15,11 @@ extern "C" f32 func_00436440(int a, f32 f);
 extern "C" f32 func_00436490(int a, f32 f);
 extern "C" void func_00219030(void* a, void* b, f32 x, f32 y);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_00478420(char* self) {
-    { C_00850390 a(self + 0x10, D_007FDE58, D_007FDE88); func_00286430(&a, 0); }
+    { C_00850390 a(self + 0x10, D_007FDE58, D_007FDE88); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
     BasicString_AssignCStr(self + 0x28, D_007FDE88);
     {
         f32 lo = func_00436440(2, D_007FDDD0[*(int*)(self + 0x8C)].a);
@@ -28,12 +28,12 @@ extern "C" void func_00478420(char* self) {
     }
     int i = 0;
     do {
-        { C_00850390 a(self + 0x10, D_00766570[i], D_007FDE88); func_00286430(&a, 0); }
+        { C_00850390 a(self + 0x10, D_00766570[i], D_007FDE88); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
         BasicString_AssignCStr(self + 0x40 + i * 12, D_007FDE88);
         i++;
     } while (i < 3);
     func_00217920(self + 0x10, D_007FDEA0);
-    { C_00850390 a(self + 0x10, D_007FDEA0, D_007FDE68); func_00286430(&a, 0); }
+    { C_00850390 a(self + 0x10, D_007FDEA0, D_007FDE68); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
     BasicString_AssignCStr(self + 0x7C, D_007FDE68);
     {
         f32 lo = func_00436440(2, D_007FDDD8[0]);

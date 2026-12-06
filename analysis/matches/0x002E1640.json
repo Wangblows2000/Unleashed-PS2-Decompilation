@@ -2,7 +2,7 @@
   "function": "0x002E1640",
   "module": "SLUS_218.46",
   "size": 228,
-  "symbol": "func_002E1640",
+  "symbol": "CPlayerSpeedPosturePluginOnWater_vfunc01",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -170,13 +170,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8db9147c72f646f33b9a154181fd28ff2169e1fa86963ca2e6f8feda32f36714",
     "source": "src/gameplay/t76_func_002E1640.cpp",
-    "source_sha256": "15166dd5365a5612c7b2c6900eb6d1f1df92d10b904dd5651f1a2a139b70435d",
+    "source_sha256": "85ec982d87ecd7cc4c6c79c71aacf15049cea6ce82e759efa5cad3b7914d94a0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e5ec1c11f451591be875e853427e245fcb4811d2ae9bb569840deddf33adbdbe",
+    "object_sha256": "e43158e6360ca1daec4e242ae995814e707d622a90f6936e48c772ec2b41a1fa",
     "compiled_function_sha256": "f66d915f7f590ee387afa13c35d63797c569ea38720fd23b76f38eca85e7977c"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

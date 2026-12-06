@@ -11,34 +11,34 @@ extern W19B D_00891FF0;
 extern S509* D_00872CD8;
 extern s8 D_00872C48;
 extern "C" void TMainTask_Construct(S509*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" int func_000E5540(S509*, int);
-extern "C" void func_00108940(void*, void*, int);
-extern "C" void func_003D7AB0(void*);
-extern "C" void func_000DA100(void*);
-extern "C" void func_003D7E60(void*);
+extern "C" void Gimmick_Construct2(void*, void*, int);
+extern "C" void NNModel_Construct(void*);
+extern "C" void NNTexList_Construct(void*);
+extern "C" void NNMotion_Construct(void*);
 extern "C" void func_00409B10(void*);
 extern "C" void func_00409C30(void*);
 extern "C" void func_00409ED0(void*);
 extern "C" C_0084A2C0 func_001F9D00(void*);
 extern "C" void func_001F80F0(void*, C_0084A2C0&);
-extern "C" void* func_00409760(char* t, char* s) {
+extern "C" void* GimCommonDoor_Construct(char* t, char* s) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(&D_00877120);
-            func_00539F80(&D_00877120, func_000E4CE0, &D_00891FF0);
+            func_00539F80(&D_00877120, TMainTask_Destruct, &D_00891FF0);
             D_00872C48 = 1;
         }
         D_00872CD8 = &D_00877120;
     }
-    func_00108940(t, s, func_000E5540(D_00872CD8, 8));
+    Gimmick_Construct2(t, s, func_000E5540(D_00872CD8, 8));
     *(void**)(t + 0x1C) = D_00857D40;
     *(void**)(t + 0x48) = D_00857D70;
     *(W15*)(t + 0x170) = *(W15*)s;
-    func_003D7AB0(t + 0x1AC);
-    func_000DA100(t + 0x1CC);
-    func_003D7E60(t + 0x1E4);
+    NNModel_Construct(t + 0x1AC);
+    NNTexList_Construct(t + 0x1CC);
+    NNMotion_Construct(t + 0x1E4);
     *(int*)(t + 0x20C) = 0;
     *(char*)(t + 0x210) = 0;
     *(char*)(t + 0x211) = 0;
@@ -56,3 +56,4 @@ extern "C" void* func_00409760(char* t, char* s) {
     ((V19*)t)->a19(2, 0x7D0);
     return t;
 }
+/* GimCommonDoor_Construct was func_00409760 (address 0x00409760); evidence: analysis/naming/names.csv */

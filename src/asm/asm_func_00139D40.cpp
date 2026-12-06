@@ -3,7 +3,7 @@
 extern "C" void func_0013BBC0(void);
 extern "C" void func_0013EAD0(void);
 extern "C" void func_0013EB80(void);
-extern "C" void func_0014ADD0(void);
+extern "C" void SQTable_Construct(void);
 extern "C" void func_0014B7D0(void);
 #pragma schedule off
 extern "C" asm void func_00139D40(void) {
@@ -28,7 +28,7 @@ extern "C" asm void func_00139D40(void) {
     nop
     daddu a0, s4, zero
     daddu a1, s2, zero
-    jal func_0014ADD0
+    jal SQTable_Construct
     addiu a2, zero, 0x1A
 L00139D9C:
     lui a1, 0x7B

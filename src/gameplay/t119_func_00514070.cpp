@@ -13,7 +13,7 @@ void func_00218A10(Ob* o, void* p, const char* n);
 void* func_002864C0(Ob* o);
 void func_00287870(Ob* o, void* p, const char* n);
 V2 func_002825F0(void* p);
-void func_00286430(Ob* o, s32 f);
+void CSDLIB_RCPtrAbs_Construct2(Ob* o, s32 f);
 void func_00343CA0(void* m, s32 id, f32 x, f32 y);
 void func_00343E10(void* m, s32 id, f32 x);
 void func_00343F60(void* m, s32 id, f32 y);
@@ -21,8 +21,8 @@ void func_003449F0(void* m, s32 id, s32 n);
 void func_003462C0(void* m, s32 id, s32 a, s32 b);
 void func_003400B0(void* m);
 }
-class CC_00287870 { public: void* vt; char p[4]; CC_00287870(void* p, const char* n); ~CC_00287870() { vt = D_00850380; func_00286430((Ob*)this, 0); } };
-class CC_00218A10 { public: void* vt; char p[4]; CC_00218A10(void* p, const char* n); ~CC_00218A10() { vt = D_00850390; func_00286430((Ob*)this, 0); } };
+class CC_00287870 { public: void* vt; char p[4]; CC_00287870(void* p, const char* n); ~CC_00287870() { vt = D_00850380; CSDLIB_RCPtrAbs_Construct2((Ob*)this, 0); } };
+class CC_00218A10 { public: void* vt; char p[4]; CC_00218A10(void* p, const char* n); ~CC_00218A10() { vt = D_00850390; CSDLIB_RCPtrAbs_Construct2((Ob*)this, 0); } };
 extern "C" void func_00514070(char* self) {
     const char* arr[4] = { D_00815D98[0], D_00815DB0[0], D_00815DC8[0], D_00815DE0[0] };
     for (u32 i = 0; i < 4; i++) {

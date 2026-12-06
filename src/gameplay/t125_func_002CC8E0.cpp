@@ -3,12 +3,12 @@
 #pragma schedule off
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000D6BF0(void);
-extern "C" void func_000DB3D0(void);
+extern "C" void CVector_Destruct(void);
 extern "C" void func_000DB420(void);
 extern "C" void func_0010B540(void);
 extern "C" void func_0029F720(void);
-extern "C" void func_002CA5D0(void);
-extern "C" void func_002CCBA0(void);
+extern "C" void CVector_Destruct50(void);
+extern "C" void CVector_Construct43(void);
 extern "C" void func_002CE7A0(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
@@ -50,21 +50,21 @@ L_002CC95C:
     jal func_000DB420
     daddu a2, s2, zero
     addiu a0, sp, 0xA0
-    jal func_000DB3D0
+    jal CVector_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x90
     addiu a1, s5, 0x10
     jal func_000DB420
     addiu a2, s2, 0x10
     addiu a0, sp, 0x90
-    jal func_000DB3D0
+    jal CVector_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x80
     addiu a1, s5, 0x20
     jal func_000DB420
     addiu a2, s2, 0x20
     addiu a0, sp, 0x80
-    jal func_000DB3D0
+    jal CVector_Destruct
     addiu a1, zero, -0x1
     addiu a0, s5, 0x30
     jal func_0029F720
@@ -92,7 +92,7 @@ L_002CC9CC:
     addu s1, v1, a0
 L_002CCA08:
     daddu a0, s5, zero
-    jal func_002CA5D0
+    jal CVector_Destruct50
     addiu a1, zero, -0x1
     addiu s5, s5, 0x50
 L_002CCA18:
@@ -114,7 +114,7 @@ L_002CCA44:
     daddu a0, v0, zero
     beql a0, zero, L_002CCA64
     lw v1, 0x4(s3)
-    jal func_002CCBA0
+    jal CVector_Construct43
     daddu a1, s2, zero
     lw v1, 0x4(s3)
 L_002CCA64:
@@ -183,7 +183,7 @@ L_002CCB3C:
     daddu a0, v0, zero
     beql a0, zero, L_002CCB5C
     lw v1, 0x4(s3)
-    jal func_002CCBA0
+    jal CVector_Construct43
     daddu a1, s2, zero
     lw v1, 0x4(s3)
 L_002CCB5C:

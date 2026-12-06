@@ -10,7 +10,7 @@ void func_000D2F60(void*);
 void func_000D2F90(void*, s32);
 void DisplayerListArray_Create(void*);
 void TMainTask_Construct(void*);
-void func_000E4CE0(void*, s32);
+void TMainTask_Destruct(void*, s32);
 void func_000E5300(void*);
 void func_000E52F0(void*, s32);
 void func_000E52E0(void*);
@@ -29,15 +29,15 @@ extern void* D_00872CD8;
 extern s8 D_00872C48;
 extern u8 D_00877120[];
 extern u8 D_00881020[];
-void func_0023B970(void*);
-void func_0023B990(void*, s32);
+void MovieManager_Construct(void*);
+void MovieManager_Destruct(void*, s32);
 void func_0023BC40(void*);
 void func_000E5460(void*);
 void func_000E53B0(void*);
 void func_000D3100(void*);
 void func_000D9040(void*);
 void func_000D23E0(void*, s32);
-void func_00216D00(void*, s32);
+void CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(void*, s32);
 void func_000D6BF0(void*);
 extern void* D_008730B0;
 extern s8 D_008730B4;
@@ -47,8 +47,8 @@ extern u8 D_00881030[];
 static inline void* Mgr4() {
     if (!D_008730B0) {
         if (!D_008730B4) {
-            func_0023B970(D_00880E70);
-            __register_global_object(D_00880E70, (void*)func_0023B990, D_00881030);
+            MovieManager_Construct(D_00880E70);
+            __register_global_object(D_00880E70, (void*)MovieManager_Destruct, D_00881030);
             D_008730B4 = 1;
         }
         D_008730B0 = D_00880E70;
@@ -70,7 +70,7 @@ static inline void* Mgr3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00881020);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00881020);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -85,7 +85,7 @@ struct M68;
 static inline void h68b(M68* t) { if (t) func_000D23E0(t, 0); }
 struct M68 { s32 w[5]; ~M68() { h68b(this); } };
 struct P58;
-struct P58 { void* p; ~P58() { func_00216D00(p, 1); } };
+struct P58 { void* p; ~P58() { CSDLIB_RCPtr_CSDLIB_CTexList_Destruct(p, 1); } };
 struct In {
     void* owner; CD_000FD0C0 a; CD_000D31A0 b; CD_00222E30 c;
     P58 m58; char p5C[0xC]; M68 m68;

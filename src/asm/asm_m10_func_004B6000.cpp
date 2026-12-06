@@ -6,7 +6,7 @@ extern "C" void func_00217440(void);
 extern "C" void func_00217530(void);
 extern "C" void func_00217600(void);
 extern "C" void func_002194A0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_003432D0(void);
 extern "C" void func_00343A90(void);
 extern "C" void func_0041FDC0(void);
@@ -121,7 +121,7 @@ L004B60E8:
     addiu a0, sp, 0xB0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xB0(sp)
     b L004B61BC
     nop
@@ -138,7 +138,7 @@ L004B617C:
     addiu a0, sp, 0xA8
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xA8(sp)
     jal func_004BA3B0
     daddu a0, s0, zero
@@ -260,7 +260,7 @@ L004B6324:
     addiu a0, sp, 0xA0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xA0(sp)
     mtc1 zero, $f12
     addiu a0, s0, 0x1CC
@@ -290,7 +290,7 @@ L004B638C:
     addiu a0, sp, 0x98
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x98(sp)
     addiu s2, s2, 0x1
 L004B63F4:
@@ -454,7 +454,7 @@ L004B65D4:
     addiu a0, sp, 0x90
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x90(sp)
 L004B664C:
     lui a2, 0x80
@@ -475,7 +475,7 @@ L004B664C:
     addiu a0, sp, 0x88
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x88(sp)
     mtc1 zero, $f12
     addiu a0, s0, 0x1CC
@@ -545,7 +545,7 @@ L004B6748:
     addiu a0, sp, 0x80
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x80(sp)
     lbu v1, 0x621(s0)
     beql v1, zero, L004B68F4
@@ -604,7 +604,7 @@ L004B6810:
     addiu a0, sp, 0x78
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x78(sp)
     b L004B68F0
     nop
@@ -627,7 +627,7 @@ L004B6890:
     addiu a0, sp, 0x70
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x70(sp)
     mtc1 zero, $f12
     addiu a0, s0, 0x1CC
@@ -676,7 +676,7 @@ L004B6930:
     addiu a0, sp, 0x68
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x68(sp)
     lh v1, 0x66E(s0)
 L004B6998:
@@ -817,7 +817,7 @@ L004B6B54:
     addiu a0, sp, 0x60
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x60(sp)
     lh a0, 0x678(s0)
     addiu v1, zero, 0x2

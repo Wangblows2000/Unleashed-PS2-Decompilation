@@ -2,7 +2,7 @@
   "function": "0x004E67E0",
   "module": "SLUS_218.46",
   "size": 388,
-  "symbol": "func_004E67E0",
+  "symbol": "WorldFadeAdaptor_vfunc01",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -106,13 +106,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a609544866afc5e9730ca7f915e778f8917b7c722b4b8ec703b9cd183a684361",
     "source": "src/gameplay/t98_func_004E67E0.cpp",
-    "source_sha256": "531169de00931c81d94e8901b21bfe11a6dad6ccc583ae26e54af4c00903b50f",
+    "source_sha256": "01aced0e7c9b650056ab6d2e839b381944b3adf61866d5faf9a5b744be2705b9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b41fbc67e1f453b0a7871346bbd404b87931ce7dab78949ce5c0cdb4e23da19a",
+    "object_sha256": "0c9c154a40b6e7cf324882c941708da3c29a16d5043649ca02b26bf61680f949",
     "compiled_function_sha256": "615a2c297ca9f2eb4fc3e03304031efcce1be3342f99e5bf339b558e0afff8a9"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

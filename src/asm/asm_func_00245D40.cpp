@@ -1,45 +1,45 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
-extern "C" void func_000D2850(void);
+extern "C" void DisplayerBase_Destruct(void);
 extern "C" void func_000D6BF0(void);
-extern "C" void func_000DA130(void);
-extern "C" void func_000DB3D0(void);
+extern "C" void NNTexList_Destruct(void);
+extern "C" void CVector_Destruct(void);
 extern "C" void func_000FAF80(void);
 extern "C" void func_000FD0C0(void);
-extern "C" void func_00109CD0(void);
+extern "C" void CMessageManager_Construct(void);
 extern "C" void func_00109FD0(void);
-extern "C" void func_0016A780(void);
-extern "C" void func_002464E0(void);
-extern "C" void func_00246570(void);
-extern "C" void func_00252A80(void);
-extern "C" void func_0025DFE0(void);
+extern "C" void CTransformObject_Destruct2(void);
+extern "C" void CVector_Destruct35(void);
+extern "C" void CVector_Destruct36(void);
+extern "C" void CVector_Destruct37(void);
+extern "C" void NNhkMotionObject_Destruct(void);
 extern "C" void func_0029BB80(void);
 extern "C" void func_002A34F0(void);
-extern "C" void func_002AC820(void);
-extern "C" void func_002BDE30(void);
-extern "C" void func_002BE9B0(void);
+extern "C" void CPyramidCollision_Destruct(void);
+extern "C" void CPyramidBar_Destruct(void);
+extern "C" void CPyramidColumn_Destruct(void);
 extern "C" void func_002F1500(void);
-extern "C" void func_002F3320(void);
-extern "C" void func_002F6F40(void);
-extern "C" void func_0031D8E0(void);
-extern "C" void func_0035DA90(void);
+extern "C" void CNutsEvilMotion_Destruct(void);
+extern "C" void CVector_Destruct56(void);
+extern "C" void CPyramidCatch_Destruct(void);
+extern "C" void CVector_Destruct66(void);
 extern "C" void func_00388DD0(void);
 extern "C" void func_003EACA0(void);
 extern "C" void func_003EB550(void);
 extern "C" void func_003EBC70(void);
-extern "C" void func_003EC320(void);
+extern "C" void CVector_Destruct79(void);
 extern "C" void func_003EC550(void);
 extern "C" void func_003ED170(void);
 extern "C" void func_003EDDE0(void);
 extern "C" void func_003EE080(void);
-extern "C" void func_00450950(void);
+extern "C" void CPyramidHandle_Destruct(void);
 extern "C" void func_004E2E60(void);
-extern "C" void func_004E3E10(void);
+extern "C" void ClassLifeGaugeManage_Destruct(void);
 extern "C" void func_00539630(void);
 extern "C" void func_005396D0(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_00245D40(void) {
+extern "C" asm void CEvilSonic_Destruct(void) {
     addiu sp, sp, -0x40
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -122,7 +122,7 @@ L00245E44:
 L00245E5C:
     beql a0, zero, L00245E74
     lw a0, 0x568(s2)
-    jal func_002F3320
+    jal CNutsEvilMotion_Destruct
     addiu a1, zero, 0x1
     sw zero, 0x564(s2)
     lw a0, 0x568(s2)
@@ -178,7 +178,7 @@ L00245F0C:
     bnez v0, L00245F50
     nop
     lui a0, 0x88
-    jal func_00109CD0
+    jal CMessageManager_Construct
     addiu a0, a0, -0x3840
     lui a0, 0x88
     lui a1, 0x11
@@ -246,13 +246,13 @@ L00245FC8:
 L00246010:
     addiu a0, s2, 0x2F40
 L00246014:
-    jal func_004E3E10
+    jal ClassLifeGaugeManage_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x2F14
     jal func_004E2E60
     addiu a1, zero, -0x1
     addiu a0, s2, 0x2ED0
-    jal func_003EC320
+    jal CVector_Destruct79
     addiu a1, zero, -0x1
     addiu a0, s2, 0x2E70
     jal func_003EACA0
@@ -290,7 +290,7 @@ L00246098:
     jal func_00388DD0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x27B0
-    jal func_0035DA90
+    jal CVector_Destruct66
     addiu a1, zero, -0x1
     addiu v0, s2, 0x2710
     beql v0, zero, L002460EC
@@ -315,10 +315,10 @@ L002460EC:
 L0024610C:
     addiu a0, s2, 0x25B0
 L00246110:
-    jal func_002F6F40
+    jal CVector_Destruct56
     addiu a1, zero, -0x1
     addiu a0, s2, 0x2520
-    jal func_002F6F40
+    jal CVector_Destruct56
     addiu a1, zero, -0x1
     lui a1, 0x2F
     addiu a0, s2, 0x1E60
@@ -379,16 +379,16 @@ L002461D8:
     jal func_005396D0
     addiu a3, zero, 0x2
     addiu a0, s2, 0x19E0
-    jal func_002BE9B0
+    jal CPyramidColumn_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x1830
-    jal func_002AC820
+    jal CPyramidCollision_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x1680
-    jal func_002AC820
+    jal CPyramidCollision_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x14D0
-    jal func_002AC820
+    jal CPyramidCollision_Destruct
     addiu a1, zero, -0x1
     addiu v0, s2, 0x14C0
     beql v0, zero, L0024623C
@@ -437,59 +437,59 @@ L002462A4:
     jal func_003EDDE0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x1200
-    jal func_00246570
+    jal CVector_Destruct36
     addiu a1, zero, -0x1
     addiu a0, s2, 0x11F4
     jal func_003EC550
     addiu a1, zero, -0x1
     addiu a0, s2, 0xFE0
-    jal func_00450950
+    jal CPyramidHandle_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xE30
-    jal func_0031D8E0
+    jal CPyramidCatch_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xC70
-    jal func_002BDE30
+    jal CPyramidBar_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xC10
-    jal func_002464E0
+    jal CVector_Destruct35
     addiu a1, zero, -0x1
     addiu a0, s2, 0xBC0
-    jal func_000DB3D0
+    jal CVector_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xBB0
-    jal func_000DB3D0
+    jal CVector_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xBA0
-    jal func_000DB3D0
+    jal CVector_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xB90
-    jal func_000DB3D0
+    jal CVector_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0xA1C
 L00246340:
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x9F0
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x9C4
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x998
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x96C
-    jal func_000D2850
+    jal DisplayerBase_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x938
     jal func_0029BB80
     addiu a1, zero, -0x1
     addiu a0, s2, 0x920
-    jal func_000DA130
+    jal NNTexList_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x860
-    jal func_0025DFE0
+    jal NNhkMotionObject_Destruct
     addiu a1, zero, -0x1
     lui a1, 0x28
     addiu a0, s2, 0x740
@@ -517,7 +517,7 @@ L00246340:
 L002463F8:
     addiu a0, s2, 0x580
 L002463FC:
-    jal func_00252A80
+    jal CVector_Destruct37
     addiu a1, zero, -0x1
     addiu a0, s2, 0x530
     jal func_000FD0C0
@@ -563,7 +563,7 @@ L0024648C:
     sw v0, 0x44C(s2)
     daddu a0, s2, zero
 L002464A4:
-    jal func_0016A780
+    jal CTransformObject_Destruct2
     daddu a1, zero, zero
     dsll32 v0, s1, 16
     dsra32 v0, v0, 16
@@ -582,4 +582,4 @@ L002464C8:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* CEvilSonic_Destruct was func_00245D40 (address 0x00245D40); evidence: analysis/naming/names.csv */

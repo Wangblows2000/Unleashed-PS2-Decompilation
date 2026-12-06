@@ -27,7 +27,7 @@ class CC_003D7AB0 { public: char pad[0x20]; CC_003D7AB0(); };
 class CC_000DA100 { public: char pad[0x18]; CC_000DA100(); };
 class CC_003D7E60 { public: char pad[0x28]; CC_003D7E60(); };
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" s32 func_000E5540(void*, s32);
 extern "C" u8 D_00877120[];
@@ -38,7 +38,7 @@ static inline void* Mgr() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00898100);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00898100);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -81,3 +81,4 @@ C_0085AA90::C_0085AA90(const P* q) : CC_00108940(q, func_000E5540(Mgr(), 8)), p(
     v19(2, 2000);
     v21(4, 2000);
 }
+/* GimEvilBigElevator_Construct was func_00487610 (address 0x00487610); evidence: analysis/naming/names.csv */

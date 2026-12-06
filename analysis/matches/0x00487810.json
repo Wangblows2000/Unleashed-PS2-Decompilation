@@ -2,7 +2,7 @@
   "function": "0x00487810",
   "module": "SLUS_218.46",
   "size": 576,
-  "symbol": "func_00487810",
+  "symbol": "GimEvilBigElevator_Destruct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,13 +10,13 @@
   "words_total": 144,
   "reasons": [],
   "symbols": {
+    "Gimmick_Destruct": "0x001089E0",
+    "NNModel_Destruct": "0x003D7AE0",
+    "NNMotion_Destruct": "0x003D7EA0",
+    "NNTexList_Destruct": "0x000DA130",
     "func_000D6BF0": "0x000D6BF0",
-    "func_000DA130": "0x000DA130",
-    "func_001089E0": "0x001089E0",
     "func_002C2510": "0x002C2510",
     "func_002C5000": "0x002C5000",
-    "func_003D7AE0": "0x003D7AE0",
-    "func_003D7EA0": "0x003D7EA0",
     "func_00487BF0": "0x00487BF0",
     "func_00487D60": "0x00487D60",
     "func_00487E90": "0x00487E90",
@@ -56,22 +56,22 @@
     {
       "offset": "0x1dc",
       "type": "R_MIPS_26",
-      "symbol": "func_003D7EA0"
+      "symbol": "NNMotion_Destruct"
     },
     {
       "offset": "0x1e8",
       "type": "R_MIPS_26",
-      "symbol": "func_000DA130"
+      "symbol": "NNTexList_Destruct"
     },
     {
       "offset": "0x1f4",
       "type": "R_MIPS_26",
-      "symbol": "func_003D7AE0"
+      "symbol": "NNModel_Destruct"
     },
     {
       "offset": "0x200",
       "type": "R_MIPS_26",
-      "symbol": "func_001089E0"
+      "symbol": "Gimmick_Destruct"
     },
     {
       "offset": "0x218",
@@ -141,13 +141,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6d9d9a0585a0ffc949744a4e5a9f44f2a0eb06dda2971e55711992e10aadee27",
     "source": "src/asm/asm_func_00487810.cpp",
-    "source_sha256": "ba34657123e7059122b785194f34b272c88f9bb7a7857f70d606808bba75c112",
+    "source_sha256": "4b5ff4fa41ab252fcb05afae34c092867797a180a9a2a7f197b3354e4172e559",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "3d0d320eb2091037c938f929a386a1e7c3991303de75b8b4e30bc01d3b528d80",
+    "object_sha256": "e3a19fc24fdc04a2b21eed95f8a7732b71a9d6693ccdbf0a1c95b006bf5f814e",
     "compiled_function_sha256": "f347fd40a8fde5773f67699459b26497d89bf707bedeae540dc3bdf0bf0dcd40"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

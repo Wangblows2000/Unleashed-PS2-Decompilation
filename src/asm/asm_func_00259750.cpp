@@ -4,11 +4,11 @@ extern "C" void func_000D2760(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000D71D0(void);
 extern "C" void func_000DCC90(void);
-extern "C" void func_00233B60(void);
+extern "C" void CObjGuidePath_Construct(void);
 extern "C" void func_002375D0(void);
 extern "C" void func_00238EC0(void);
-extern "C" void func_002392E0(void);
-extern "C" void func_00239300(void);
+extern "C" void CPathDatabaseWrapper_Construct(void);
+extern "C" void CPathDatabaseWrapper_Destruct(void);
 extern "C" void func_00239350(void);
 extern "C" void func_00259B90(void);
 extern "C" void func_00259FC0(void);
@@ -48,7 +48,7 @@ extern "C" asm void func_00259750(void) {
     addiu a1, s5, 0x1C
     addiu a2, sp, 0xD0
     addiu a3, sp, 0xE0
-    jal func_00233B60
+    jal CObjGuidePath_Construct
     daddu s6, s1, zero
     daddu s0, v0, zero
     sw s0, 0x10C(sp)
@@ -83,7 +83,7 @@ L00259814:
     jal func_000D71D0
     addu a1, v0, v1
     addiu a0, sp, 0x100
-    jal func_002392E0
+    jal CPathDatabaseWrapper_Construct
     addiu a1, s5, 0x1C
     daddu a2, s4, zero
     addiu a0, sp, 0xF8
@@ -237,7 +237,7 @@ L00259A44:
 L00259A8C:
     addiu a0, sp, 0x100
 L00259A90:
-    jal func_00239300
+    jal CPathDatabaseWrapper_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x80(sp)
     lq s7, 0x70(sp)

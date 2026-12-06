@@ -9,7 +9,7 @@ extern "C" void func_0011A930(void);
 extern "C" void sq_pushobject(void);
 extern "C" void func_0011AB60(void);
 extern "C" void sq_setreleasehook(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_ConstructFromHandle(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SqObject_RawSetStringObject(void);
@@ -17,7 +17,7 @@ extern "C" void SqObject_RawSetIntUserPointer(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5B10(void);
-extern "C" void func_00317340(void);
+extern "C" void CVectorSq_Construct3(void);
 #pragma schedule off
 extern "C" asm void func_00304EE0(void) {
     addiu sp, sp, -0xA0
@@ -35,19 +35,19 @@ extern "C" asm void func_00304EE0(void) {
     addiu s2, s0, 0x4
     daddu a0, s2, zero
     mov.s $f13, $f12
-    jal func_00317340
+    jal CVectorSq_Construct3
     mov.s $f14, $f12
     mtc1 zero, $f12
     lui v0, 0x3F80
     mtc1 v0, $f13
     addiu a0, s2, 0x8
-    jal func_00317340
+    jal CVectorSq_Construct3
     mov.s $f14, $f12
     mtc1 zero, $f12
     lui v0, 0x3F80
     mtc1 v0, $f14
     addiu a0, s2, 0x10
-    jal func_00317340
+    jal CVectorSq_Construct3
     mov.s $f13, $f12
     lui v0, 0xBF80
     sw v0, 0x18(s2)
@@ -114,7 +114,7 @@ L00305004:
     jal func_00119B70
     daddu a0, s1, zero
     addiu a0, sp, 0x50
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu s3, s3, 0x1
 L00305058:
@@ -124,10 +124,10 @@ L00305058:
     addiu a0, sp, 0x50
     addiu a0, sp, 0x60
 L0030506C:
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x70
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     daddu a2, s0, zero
     daddu a0, s1, zero
@@ -139,7 +139,7 @@ L0030506C:
     jal sq_setreleasehook
     addiu a2, a2, 0x50D0
     addiu a0, sp, 0x90
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x40(sp)
     addiu v0, zero, 0x1

@@ -3,15 +3,15 @@ extern "C" void func_002843D0(void* d, void* a, void* b);
 extern "C" void func_00287870(void* d, void* a, void* b);
 extern "C" int func_00286520(void* p);
 extern "C" void* func_002864C0(void* p);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" f32 func_00282EF0(void*);
 extern "C" f32 func_00282F80(void*);
 extern "C" u8 D_00850390[];
 extern "C" u8 D_00850380[];
 struct A8 { char pad[8]; A8(void* a, void* b) { func_002843D0(this, a, b); } };
 struct B8 { char pad[8]; B8(void* a, void* b) { func_00287870(this, a, b); } };
-static inline void dtA(A8* a) { *(void**)a = D_00850390; func_00286430(a, 0); }
-static inline void dtB(B8* b) { *(void**)b = D_00850380; func_00286430(b, 0); }
+static inline void dtA(A8* a) { *(void**)a = D_00850390; CSDLIB_RCPtrAbs_Construct2(a, 0); }
+static inline void dtB(B8* b) { *(void**)b = D_00850380; CSDLIB_RCPtrAbs_Construct2(b, 0); }
 extern "C" void func_002180B0(void** p, void* q, void* r, f32* s, f32* t) {
     if (*p) {
         A8 a(*p, q);

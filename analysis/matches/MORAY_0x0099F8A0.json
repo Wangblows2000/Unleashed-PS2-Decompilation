@@ -12,13 +12,13 @@
   "symbols": {
     "D_0086D2C0": "0x0086D2C0",
     "D_0086D2F0": "0x0086D2F0",
-    "func_003BF880": "0x003BF880"
+    "ObjectGenerator_Construct": "0x003BF880"
   },
   "relocations": [
     {
       "offset": "0xc",
       "type": "R_MIPS_26",
-      "symbol": "func_003BF880"
+      "symbol": "ObjectGenerator_Construct"
     },
     {
       "offset": "0x14",
@@ -73,13 +73,13 @@
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "d23a084a364511f43c8392b8f4eb5ab95cbcbdfd500aa0f703f97aa1e1eea1ed",
     "source": "src/overlays/MORAY/func_0099F8A0.cpp",
-    "source_sha256": "a131fd2b788d2a89ca541ee02e4527c40653209f7f621978b0a34f2cf053f46c",
+    "source_sha256": "61d51f03c591759e6e8c2c3c001aa4e742d6ad36bc911174da9b521a1eba480e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b31b0ced01f620652782432de9ae83600d5cc3f01b9b309f0e0e469c50184bcd",
+    "object_sha256": "7578490ff15a08f8766cd2c4f982c7057e803e3e3f26f98c31069ec446020b3e",
     "compiled_function_sha256": "38318bd6573750062573dcadbb552526a692248a79eb7cfa61df263eafcf03b0"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

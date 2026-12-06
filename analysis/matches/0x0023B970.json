@@ -2,7 +2,7 @@
   "function": "0x0023B970",
   "module": "SLUS_218.46",
   "size": 32,
-  "symbol": "func_0023B970",
+  "symbol": "MovieManager_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -41,13 +41,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6a2f1e6861c6bb9ecc2377b41b40b00f234c2d11ef701d294327c508cca5db27",
     "source": "src/unsorted/w15_func_0023B970.cpp",
-    "source_sha256": "a53ad5349412f175f1832bea5fd786de325fafffff0da940337d56562cbb32e5",
+    "source_sha256": "79cf2b65c85fa238f80834662b1997cd06d9e8fbd3df6c061bb92cdb9ff105e6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9ba4bd774aa303e051edb7f6fd2a9cb1039f39d8f1ec03c7bffad0190f54649e",
+    "object_sha256": "ec25aef430340244d82f1137f510d2acfa450a16a1f724fc670c9ce0c1f604ca",
     "compiled_function_sha256": "9554b1e290d26d4e54c4f6c02230e2444ae636704e602e3cf5a47bfa94fc9c88"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

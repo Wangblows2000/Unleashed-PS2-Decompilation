@@ -2,7 +2,7 @@
   "function": "0x000DACB0",
   "module": "SLUS_218.46",
   "size": 160,
-  "symbol": "func_000DACB0",
+  "symbol": "NNMotionObject_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,21 +10,21 @@
   "words_total": 40,
   "reasons": [],
   "symbols": {
+    "CVector_Construct37": "0x0028F880",
     "D_0084A2D0": "0x0084A2D0",
     "D_0084A2E8": "0x0084A2E8",
-    "func_000DBD60": "0x000DBD60",
-    "func_0028F880": "0x0028F880"
+    "NNObject_Construct": "0x000DBD60"
   },
   "relocations": [
     {
       "offset": "0xc",
       "type": "R_MIPS_26",
-      "symbol": "func_000DBD60"
+      "symbol": "NNObject_Construct"
     },
     {
       "offset": "0x18",
       "type": "R_MIPS_26",
-      "symbol": "func_0028F880"
+      "symbol": "CVector_Construct37"
     },
     {
       "offset": "0x20",
@@ -84,13 +84,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "97d28884177d9a6f11e9f34ca0361f4e59b74ae3c2702ef95fd1fb049b918a2d",
     "source": "src/unsorted/w15_func_000DACB0.cpp",
-    "source_sha256": "5a714bad5633457cccdbc522c86b4b0d02ff1adebf7fa2588734bfd8734b67e0",
+    "source_sha256": "667c0c9c9cadc09858866c95ee8cb4ad275ceb9e1ade7d7ac546f20d77a615cb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "c7b34d522a39e77e21678a5343831b313a67d84ab76d1780f1330c3ea0424ce5",
+    "object_sha256": "1a8b98d99b46067e2acd4c5097494d0896fe2eba5b34367d433576ba94e1fa88",
     "compiled_function_sha256": "5f09878c353e5dcca748c8350377cfebd8817359ef00253d41c37b10ec5607d4"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

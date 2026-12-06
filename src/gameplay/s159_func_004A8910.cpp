@@ -10,7 +10,7 @@ extern f32 D_008708A0;
 extern int D_00872FA0;
 extern char D_00802498[];
 extern "C" char* func_00552A30(void*, int, int);
-extern "C" char* func_00595780(char*, F4*, F4*, f32);
+extern "C" char* hkpCapsuleShape_Construct(char*, F4*, F4*, f32);
 extern "C" void func_0023AD20(void*);
 extern "C" CD_000D2760 func_000DCC90(void*);
 extern "C" void* func_001FE690(W16*);
@@ -33,7 +33,7 @@ extern "C" void func_004A8910(UnkVirt_004A8910* o) {
     if (p) {
         b1.init(-*(f32*)(self + 0x1A0));
         a1.init(*(f32*)(self + 0x1A0));
-        p = func_00595780(p, &a1, &b1, *(f32*)(self + 0x1A4));
+        p = hkpCapsuleShape_Construct(p, &a1, &b1, *(f32*)(self + 0x1A4));
     }
     *(char**)(self + 0x1A8) = p;
     char* q = func_00552A30(D_00872F58, 0x40, 0x26);
@@ -41,7 +41,7 @@ extern "C" void func_004A8910(UnkVirt_004A8910* o) {
     if (q) {
         b2.init(-*(f32*)(self + 0x1A0));
         a2.init(*(f32*)(self + 0x1A0));
-        q = func_00595780(q, &a2, &b2, *(f32*)(self + 0x1A4) - 0.5f);
+        q = hkpCapsuleShape_Construct(q, &a2, &b2, *(f32*)(self + 0x1A4) - 0.5f);
     }
     *(char**)(self + 0x1AC) = q;
     func_0023AD20(self);

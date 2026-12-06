@@ -16,7 +16,7 @@ extern "C" void func_001EE170(void);
 extern "C" void func_003B74E0(void);
 extern "C" void func_0044E3A0(void);
 extern "C" void func_0044E4D0(void);
-extern "C" void func_0044EDD0(void);
+extern "C" void TItemGet_Construct(void);
 extern "C" void func_00450540(void);
 extern "C" void func_004505F0(void);
 extern "C" void func_00450640(void);
@@ -330,7 +330,7 @@ L0044EC64:
     jal func_000E5540
     addiu a1, zero, 0x11
     daddu a0, s1, zero
-    jal func_0044EDD0
+    jal TItemGet_Construct
     daddu a1, v0, zero
     daddu s1, v0, zero
 L0044EC7C:

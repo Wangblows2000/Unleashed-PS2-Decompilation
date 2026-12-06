@@ -21,7 +21,7 @@ void func_0039BAD0(void*, A*, void*, f32);
 void func_0051DA10(void*, void*, void*, s32, f32);
 H* func_0039CD70(S*, void*);
 s32 func_0039CC60(S*);
-void func_00290430(void*, s32);
+void CNNExtractMotion_vfunc03(void*, s32);
 V func_000DB420(V*, const V&);
 }
 extern "C" void func_0039C150(S* s, f32 dt) {
@@ -50,7 +50,7 @@ extern "C" void func_0039C150(S* s, f32 dt) {
                     if (s->u124 & 1) {
                         s->f110 = hi;
                         s->u128++;
-                        func_00290430(&s->b20, 0);
+                        CNNExtractMotion_vfunc03(&s->b20, 0);
                     } else {
                         s->f110 = lo;
                         s->u128 = 1;

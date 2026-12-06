@@ -4,13 +4,13 @@
 /* SLUS_218.46 0x00393A30 (96 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_00393A30
+// SYMBOL: CSonicStatePluginSpinStarting_vfunc01
 #include "common.h"
 extern "C" void* func_00168CE0();
 extern "C" void* func_001856E0(void*, void*);
 extern "C" void* func_00185D50(void*);
 extern "C" void* func_00185D00(void*);
-extern "C" void func_00393A30() {
+extern "C" void CSonicStatePluginSpinStarting_vfunc01() {
     void* r1 = func_00168CE0();
     void* r2 = func_001856E0(r1, (void*)88);
     void* r3 = func_001856E0(r1, (void*)89);

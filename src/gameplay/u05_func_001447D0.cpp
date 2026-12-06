@@ -3,7 +3,7 @@
 extern "C" void func_00149EA0();
 extern "C" void func_00149E70();
 #pragma schedule off
-extern "C" asm void func_001447D0(void) {
+extern "C" asm void SQUserData_vfunc02(void) {
     addiu sp, sp, -0x30
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -38,3 +38,4 @@ done:
     jr ra
     addiu sp, sp, 0x30
 }
+/* SQUserData_vfunc02 was func_001447D0 (address 0x001447D0); evidence: analysis/naming/names.csv */

@@ -11,8 +11,8 @@ extern "C" char D_00802F40[];
 extern "C" char D_00803000[];
 extern "C" char D_00802D90[];
 extern "C" char D_00802EB8[];
-extern "C" void func_0023B970(void* p);
-extern "C" void func_0023B990();
+extern "C" void MovieManager_Construct(void* p);
+extern "C" void MovieManager_Destruct();
 extern "C" void func_00539F80(void* p, void (*f)(), void* o);
 extern "C" void LoadNcpFilesFromArchive(void* p, void* a);
 extern "C" void* func_00222FE0(void* p, void* a);
@@ -27,7 +27,7 @@ extern "C" void func_0023B930(void* p);
 extern "C" void func_0023B8E0(void* p, int a);
 extern "C" void func_0023B9F0(void* p, void* l, int n);
 extern "C" void* func_000D6BD0(int n);
-extern "C" void* func_004A0DE0(void* p);
+extern "C" void* TCredit_Construct(void* p);
 extern "C" int func_00217A50(void* p, void* a);
 extern "C" void func_002178B0(void* p, void* a);
 struct L {
@@ -38,8 +38,8 @@ struct L {
 static inline char* inst() {
     if (D_008730B0 == 0) {
         if (D_008730B4 == 0) {
-            func_0023B970(D_00880E70);
-            func_00539F80(D_00880E70, func_0023B990, D_00898450);
+            MovieManager_Construct(D_00880E70);
+            func_00539F80(D_00880E70, MovieManager_Destruct, D_00898450);
             D_008730B4 = 1;
         }
         D_008730B0 = D_00880E70;
@@ -69,7 +69,7 @@ extern "C" void func_004B9590(char* s) {
     func_0023B9F0(inst(), &l, 0xB);
     if (*(void**)(s + 0x19C) == 0) {
         void* p = func_000D6BD0(0x4B8);
-        if (p) p = func_004A0DE0(p);
+        if (p) p = TCredit_Construct(p);
         *(void**)(s + 0x19C) = p;
     }
     if (!func_00217A50(s + 0x240, D_00802EB8)) func_002178B0(s + 0x240, D_00802EB8);

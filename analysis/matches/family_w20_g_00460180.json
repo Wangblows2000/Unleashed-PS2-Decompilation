@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_g_00460180.cpp",
  "template_sha256": "72f23d92ad05d0100b263473ae77488946a8f29a1b1eff74e22126b123558268",
  "generated_source": "src/families/w20_g_00460180.cpp",
- "generated_source_sha256": "754f181078fe93f7e457e98262fd75e2c7f7a86d970c8141db36ba55c55269c7",
+ "generated_source_sha256": "3ab04d86f1bb53a698bbb50567ec0e88eaab6d5d34edf72b15c0e456d18e4579",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x00460180",
    "size": 72,
-   "symbol": "func_00460180",
+   "symbol": "GimEvilNeedle3_Construct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,7 +24,7 @@
    "symbols": {
     "D_00859AC0": "0x00859AC0",
     "D_00859AF0": "0x00859AF0",
-    "func_0045E370": "0x0045E370"
+    "GimEvilNeedleCommon_Construct": "0x0045E370"
    },
    "original_bytes_sha256": "176d512c0d6009472a61fc7b316b2ca769a4467afb433ba91d067c720f6a4dba",
    "compiled_function_sha256": "771453c5652049471a38f4fad439b49cd64a8d3ac347ea1499c0d3a7f256d011",
@@ -32,5 +32,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

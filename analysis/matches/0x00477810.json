@@ -11,13 +11,13 @@
   "reasons": [],
   "symbols": {
     "BasicString_AssignCStr": "0x000DCD20",
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
     "func_00100740": "0x00100740",
     "func_002173B0": "0x002173B0",
     "func_002178B0": "0x002178B0",
     "func_00218440": "0x00218440",
     "func_00219030": "0x00219030",
     "func_002194A0": "0x002194A0",
-    "func_00286430": "0x00286430",
     "func_00436440": "0x00436440",
     "func_00436490": "0x00436490"
   },
@@ -50,7 +50,7 @@
     {
       "offset": "0xa0",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0xb0",
@@ -90,7 +90,7 @@
     {
       "offset": "0x174",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x184",
@@ -160,7 +160,7 @@
     {
       "offset": "0x2e4",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x2f4",
@@ -600,11 +600,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4e39b7688408a1b31d1f34b02853d410f706b65d7231310f11de11e4f6027b44",
     "source": "src/asm/asm_func_00477810.cpp",
-    "source_sha256": "c7b76450100eac7e2bbeb0b557f203de8802a0b30dc139d091de600ea8dbc313",
+    "source_sha256": "fde2d6f7484e50452c8e31cb51d3e29bf2f515b5e3b390c06a05b013cd8e12dd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "ffa2263137c6d1d61f51acfe6117284348e5c237959dc975868fb5d14550870c",
+    "object_sha256": "db1e25036d2437b197cda2d51955f64316fef6f9a3972172a75042725a8ff59b",
     "compiled_function_sha256": "04cf05aa2cf103a4a52cb86eaa54d4156dd592b616057609c7bc094d2ca759a4"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

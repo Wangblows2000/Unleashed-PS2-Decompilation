@@ -11,7 +11,7 @@ extern "C" void func_00450B30(void* t, int a, int b);
 extern "C" C_0084A2C0 func_000ED2F0(void* a, int b);
 extern "C" float func_001F93A0(const C_0084A2C0& v);
 struct T { char pad0[0x114]; int o114; int f118; int f11C; char pad1[0x50]; float f170; };
-extern "C" float func_00450A00(T* t, int a1, int a2) {
+extern "C" float CPyramidHandle_vfunc01(T* t, int a1, int a2) {
     func_00202200(t->o114, a2);
     func_002021F0(t->o114, a1);
     Q q;
@@ -31,3 +31,4 @@ extern "C" float func_00450A00(T* t, int a1, int a2) {
     t->f170 = 0.0f;
     return 0.0f;
 }
+/* CPyramidHandle_vfunc01 was func_00450A00 (address 0x00450A00); evidence: analysis/naming/names.csv */

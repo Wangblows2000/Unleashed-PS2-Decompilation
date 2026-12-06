@@ -1,13 +1,13 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
-extern "C" void func_000D2930(void);
+extern "C" void DisplayerBase_Construct2(void);
 extern "C" void func_000D2990(void);
 extern "C" void func_000DB420(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_002E4BF0(void);
 extern "C" void __construct_array(void);
 #pragma schedule off
-extern "C" asm void func_004E6970(void) {
+extern "C" asm void CVector_Construct93(void) {
     addiu sp, sp, -0x90
     addiu v0, zero, 0x2
     sd ra, 0x60(sp)
@@ -124,11 +124,11 @@ extern "C" asm void func_004E6970(void) {
     sw zero, 0x67C(s4)
     jal __construct_array
     sw zero, 0x694(s4)
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s4, 0x710
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s4, 0x73C
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s4, 0x768
     sw zero, 0x794(s4)
     lui a3, 0x76
@@ -206,4 +206,4 @@ L004E6BF8:
     addiu sp, sp, 0x90
 }
 #pragma schedule on
-
+/* CVector_Construct93 was func_004E6970 (address 0x004E6970); evidence: analysis/naming/names.csv */

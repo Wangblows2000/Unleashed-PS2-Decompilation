@@ -5,7 +5,7 @@ extern "C" s32 func_000F23E0(void*);
 extern "C" void func_000D93D0(void*);
 extern "C" void func_000D0780();
 static inline bool zero(s32 n) { bool b = n != 0; return b ^ 1; }
-extern "C" s32 func_000F22B0(UnkVirt_000F22B0* self) {
+extern "C" s32 MDebugSelect_vfunc01(UnkVirt_000F22B0* self) {
     s32 r = 0;
     self->v6();
     s32 n = D_008709A4;
@@ -23,3 +23,4 @@ extern "C" s32 func_000F22B0(UnkVirt_000F22B0* self) {
     func_000D0780();
     return r;
 }
+/* MDebugSelect_vfunc01 was func_000F22B0 (address 0x000F22B0); evidence: analysis/naming/names.csv */

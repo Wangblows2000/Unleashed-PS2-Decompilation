@@ -3,7 +3,7 @@
 extern "C" void BasicString_AssignCStr(void);
 extern "C" void func_00100740(void);
 extern "C" void func_002194A0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 #pragma schedule off
 extern "C" asm void func_0047B6A0(void) {
     addiu sp, sp, -0x60
@@ -24,7 +24,7 @@ extern "C" asm void func_0047B6A0(void) {
     addiu a0, sp, 0x50
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x50(sp)
     lui a1, 0x80
     addiu a0, s2, 0x53C
@@ -58,7 +58,7 @@ L0047B708:
     addiu a0, sp, 0x48
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x48(sp)
     lui a1, 0x80
     daddu a0, s0, zero
@@ -81,7 +81,7 @@ L0047B788:
     addiu a0, sp, 0x58
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x58(sp)
     lui a1, 0x80
     addiu a0, s2, 0x5E0

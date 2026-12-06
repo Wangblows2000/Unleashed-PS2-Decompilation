@@ -10,12 +10,12 @@ struct It {
 };
 struct Tree { s32 size; Node* root; s32 u8_; Node* left; };
 extern "C" void func_008F3BD0(Tree* t, const It& it);
-extern "C" void func_002F6F40(void* p, s32 f);
+extern "C" void CVector_Destruct56(void* p, s32 f);
 extern "C" void func_008F1740(u8* self) {
     It it(((Tree*)(self + 0xBC0))->left);
     while (((Tree*)(self + 0xBC0))->size != 0) {
         if (it.p->val) {
-            func_002F6F40(it.p->val, 1);
+            CVector_Destruct56(it.p->val, 1);
             it.p->val = 0;
         }
         func_008F3BD0((Tree*)(self + 0xBC0), it++);

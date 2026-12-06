@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x0025AAD0 (16 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: tail virtual call slot 2 (offset 0x10) on this, vptr placed after 272 bytes of members. Real names unknown.
-// SYMBOL: func_0025AAD0
+// SYMBOL: CAnalysisPadBase_vfunc03
 #include "common.h"
 struct W19Vh_0025AAD0 {
     u8 pad[272];
@@ -12,7 +12,7 @@ struct W19Vh_0025AAD0 {
     virtual void unk_v1();
     virtual void unk_v2();
 };
-extern "C" void func_0025AAD0(W19Vh_0025AAD0* self) {
+extern "C" void CAnalysisPadBase_vfunc03(W19Vh_0025AAD0* self) {
     self->unk_v2();
 }
 #endif

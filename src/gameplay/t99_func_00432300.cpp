@@ -8,14 +8,14 @@ struct C_0084A720 {
 struct C_0084A6A0 { virtual ~C_0084A6A0() {} };
 struct C_0084A6B0 : C_0084A6A0 {};
 extern "C" void func_004325A0(void*, const void*);
-extern "C" void func_000EBD10(void*, const void*);
+extern "C" void CVector_Construct(void*, const void*);
 struct M1 {
     char b[0x10];
     M1(const M1& o) { func_004325A0(this, &o); }
 };
 struct M2 {
     char b[0x10];
-    M2(const M2& o) { func_000EBD10(this, &o); }
+    M2(const M2& o) { CVector_Construct(this, &o); }
 };
 struct CC_001CF7C0 {
     char pad[0xC];

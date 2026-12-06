@@ -2,7 +2,7 @@
   "function": "0x00482E00",
   "module": "SLUS_218.46",
   "size": 116,
-  "symbol": "func_00482E00",
+  "symbol": "CSonicPosturePluginForwardAutoRunQuickStep_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -156,13 +156,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1148879ba67e06a5414c27ce204f8c182565e7f80f012f5c705ab1910ca95fa7",
     "source": "src/unsorted/w15_func_00482E00.cpp",
-    "source_sha256": "7319c611ffab3e1cf5debce99ea739f551032bdb11096afb75dc49a2b57b8094",
+    "source_sha256": "68190b2b47f53a5a89fc1f0e628c1fad69f7f532c66da8a2e6a7292f9d2b89ab",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "72d58b5d0cb722feb2c3fe9126f0915ea3b2a331dbcc85d1f2bf9cda7536a671",
+    "object_sha256": "e80566b8f3f437204e75e8732a04bcef37eaae496b3bf0a417e9a78155dc8e65",
     "compiled_function_sha256": "546739cd7508efc363e86afe5ab3c469de58c626615aa6517b1da2a36ae1ac55"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

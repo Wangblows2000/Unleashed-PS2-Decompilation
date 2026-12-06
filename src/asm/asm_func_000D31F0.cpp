@@ -4,7 +4,7 @@ extern "C" void func_000DED40(void);
 extern "C" void func_000DEF40(void);
 extern "C" void func_000DF240(void);
 #pragma schedule off
-extern "C" asm void func_000D31F0(void) {
+extern "C" asm void FadeAdaptor_vfunc01(void) {
     addiu sp, sp, -0x60
     sd ra, 0x10(sp)
     mtc1 zero, $f0
@@ -108,4 +108,4 @@ L000D3358:
     addiu sp, sp, 0x60
 }
 #pragma schedule on
-
+/* FadeAdaptor_vfunc01 was func_000D31F0 (address 0x000D31F0); evidence: analysis/naming/names.csv */

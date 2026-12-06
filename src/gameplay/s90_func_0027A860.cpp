@@ -4,7 +4,7 @@ void func_000E1670(void* p);
 void TMainTask_Construct(void* p);
 void func_000D0230(void* p);
 void func_00539F80(void* p, void* a, void* b);
-void func_000E16E0();void func_000E4CE0();void func_000D02D0();
+void func_000E16E0();void TMainTask_Destruct();void func_000D02D0();
 void func_000E1A70(void* p, f32 v);
 s32 func_0027B030(void* self, f32 v);
 void func_000D9250(void* a, int b);
@@ -35,7 +35,7 @@ extern "C" s32 func_0027A860(void* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_008812B0);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_008812B0);
             D_00872C48 = 1;
         }
         D_00872CD8 = (S90W*)D_00877120;

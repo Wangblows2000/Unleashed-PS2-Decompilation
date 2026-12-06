@@ -6,7 +6,7 @@
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_001B6E70
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicStateJumpBall_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -18,7 +18,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001B6E70(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicStateJumpBall_Message_MsgDamageSuccess_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;
@@ -32,7 +32,7 @@ extern "C" s32 func_001B6E70(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_001B7F00
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicStateJumpSelector_Message_MsgFireJumpSelector_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -44,7 +44,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001B7F00(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicStateJumpSelector_Message_MsgFireJumpSelector_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;
@@ -58,7 +58,7 @@ extern "C" s32 func_001B7F00(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_001BBB50
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicStateHomingAttack_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -70,7 +70,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_001BBB50(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicStateHomingAttack_Message_MsgDamageSuccess_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;
@@ -84,7 +84,7 @@ extern "C" s32 func_001BBB50(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_002B2550
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayer2DNormalCameraNew_Message_MsgSetCamera2DParam_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -96,7 +96,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002B2550(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayer2DNormalCameraNew_Message_MsgSetCamera2DParam_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;
@@ -110,7 +110,7 @@ extern "C" s32 func_002B2550(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_002B7070
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraEndQuickStep_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -122,7 +122,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002B7070(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraEndQuickStep_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;
@@ -136,7 +136,7 @@ extern "C" s32 func_002B7070(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_002B70C0
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraBeginQuickStep_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -148,7 +148,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002B70C0(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraBeginQuickStep_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;
@@ -188,7 +188,7 @@ extern "C" s32 func_002D93B0(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_002D9400
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayer3DForwardCamera_Message_MsgBeginBoost_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -200,7 +200,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_002D9400(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayer3DForwardCamera_Message_MsgBeginBoost_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;
@@ -214,7 +214,7 @@ extern "C" s32 func_002D9400(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_00303D50
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgFinishCrashWall_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -226,7 +226,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00303D50(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgFinishCrashWall_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;
@@ -240,7 +240,7 @@ extern "C" s32 func_00303D50(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_00303DA0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgStartCrashWall_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -252,7 +252,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00303DA0(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgStartCrashWall_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;
@@ -266,7 +266,7 @@ extern "C" s32 func_00303DA0(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_00303DF0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgEndBoost_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -278,7 +278,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00303DF0(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgEndBoost_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;
@@ -292,7 +292,7 @@ extern "C" s32 func_00303DF0(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_00303E40
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgBeginBoost_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -304,7 +304,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00303E40(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgBeginBoost_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;
@@ -318,7 +318,7 @@ extern "C" s32 func_00303E40(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_00303E90
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraEndQuickStep_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -330,7 +330,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00303E90(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraEndQuickStep_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;
@@ -344,7 +344,7 @@ extern "C" s32 func_00303E90(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_00303EE0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraBeginQuickStep_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -356,7 +356,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00303EE0(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraBeginQuickStep_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;
@@ -370,7 +370,7 @@ extern "C" s32 func_00303EE0(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_004DB3D0
+// SYMBOL: CMessageProcess_CMessageCallImp_CSonicStateHomingAttackDG_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -382,7 +382,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_004DB3D0(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CSonicStateHomingAttackDG_Message_MsgDamageSuccess_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;
@@ -396,7 +396,7 @@ extern "C" s32 func_004DB3D0(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
 // Family template: delegate invoke: call the stored pointer-to-member (12-byte MW PMF at +4) on the target
 // object with one argument; if the flag byte at +0x10 is set the result is forced to 1 (handled).
 // Variant of ptmf_invoke_base20 without the base-class adjustment. Real names unknown.
-// SYMBOL: func_00694C10
+// SYMBOL: CMessageProcess_CMessageCallImp_CPlayerSpeedStateReactionAttack_Message_MsgDamageSuccess_vfunc01
 #include "common.h"
 #ifndef DEF_W4_PTMF_INVOKE_FLAG10
 #define DEF_W4_PTMF_INVOKE_FLAG10
@@ -408,7 +408,7 @@ struct W4PmfDelegate {
     u8 unk10;
 };
 #endif
-extern "C" s32 func_00694C10(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
+extern "C" s32 CMessageProcess_CMessageCallImp_CPlayerSpeedStateReactionAttack_Message_MsgDamageSuccess_vfunc01(W4PmfDelegate* self, W4PmfTarget* obj, s32 arg) {
     if (self->unk10) {
         (obj->*self->unk4)(arg);
         return 1;

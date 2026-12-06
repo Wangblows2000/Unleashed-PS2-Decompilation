@@ -2,7 +2,7 @@
   "function": "0x00229F40",
   "module": "SLUS_218.46",
   "size": 100,
-  "symbol": "func_00229F40",
+  "symbol": "PathAnimation_Entity_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -52,13 +52,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "248fafdbab76c1effd64caea2363fb28a432e85fb125686e616b486c45a2a7b6",
     "source": "src/gameplay/s20_func_00229F40.cpp",
-    "source_sha256": "27b3eb88ee639d62f12e67b2969162d09a2c48dd5c94aa2c674d87f9711d363e",
+    "source_sha256": "6bd48a61f4d72a2687376291a6d2331de04d40222beb449eaf61f38948a71169",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "428a5cc37ba13cfb6e1d33998003e986956aebbd6e0cdd71dea2ef46ffb0dd76",
+    "object_sha256": "d8ce8522a2ccd6ae6893b7ef3ca4639bbfc3056e5432e38eb6d7d6d5be594327",
     "compiled_function_sha256": "244e85f93966d32e3eda5a74499256a7908528810dc4919c46bb9936df1fa604"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

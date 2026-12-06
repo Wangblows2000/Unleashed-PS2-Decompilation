@@ -10,6 +10,8 @@
   "words_total": 49,
   "reasons": [],
   "symbols": {
+    "CTextureSwap_Construct": "0x00509170",
+    "CTextureSwap_Destruct": "0x005091C0",
     "D_008709A8": "0x008709A8",
     "D_008709B4": "0x008709B4",
     "D_00872C60": "0x00872C60",
@@ -23,8 +25,6 @@
     "func_000E41F0": "0x000E41F0",
     "func_0029D700": "0x0029D700",
     "func_0029E820": "0x0029E820",
-    "func_00509170": "0x00509170",
-    "func_005091C0": "0x005091C0",
     "func_00509740": "0x00509740",
     "func_00539F80": "0x00539F80"
   },
@@ -112,7 +112,7 @@
     {
       "offset": "0x68",
       "type": "R_MIPS_26",
-      "symbol": "func_00509170"
+      "symbol": "CTextureSwap_Construct"
     },
     {
       "offset": "0x70",
@@ -127,12 +127,12 @@
     {
       "offset": "0x74",
       "type": "R_MIPS_HI16",
-      "symbol": "func_005091C0"
+      "symbol": "CTextureSwap_Destruct"
     },
     {
       "offset": "0x80",
       "type": "R_MIPS_LO16",
-      "symbol": "func_005091C0"
+      "symbol": "CTextureSwap_Destruct"
     },
     {
       "offset": "0x78",
@@ -347,13 +347,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "18c11257a8ff64bfc8c44b3f8eceea6f56e941d79e1d260073ab34f9ba4eb617",
     "source": "src/gameplay/s22_func_000D9040.cpp",
-    "source_sha256": "66b48970e84c01841d12ec0d8e86526e7a20a26cdc19c75750337a62e4a72883",
+    "source_sha256": "fe44bb0a3ba065e12c96acad332a3210d64cd249a832f3071d71812cb9b50f1c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "8f58f07d012bcb20ac8d9b2b3cc6e3f91656db2f0f65a834014002a6235f79a2",
+    "object_sha256": "fa2e3595c77b534f8e1d761ee88180cb0be7fa1cf333e87fcd0fe284225ffe36",
     "compiled_function_sha256": "4320a222fa9831bd4ea730ac2ef6a816ee390e75b0c267228ac9deafffb3429c"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

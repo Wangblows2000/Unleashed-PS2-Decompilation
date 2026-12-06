@@ -2,7 +2,7 @@
   "function": "0x00235EA0",
   "module": "SLUS_218.46",
   "size": 76,
-  "symbol": "func_00235EA0",
+  "symbol": "boost_detail_sp_counted_impl_p_SplinePath_Spline3D_vfunc01",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -63,13 +63,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e27b5241f7d7bfb07ab8dff91599808079d2f16b66efea4723dcba8b56718533",
     "source": "src/gameplay/h5_func_00235EA0.cpp",
-    "source_sha256": "46125350c6a072eec5ac358ee9b968bec99c482a02b0731f16da1812d6c4a8ec",
+    "source_sha256": "401ca0e5dc81b8fa79b530ce9ae33b7f34ed77b780f57cad33743828df7796e8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "df3438aaf3a22e18e62ce4c8fb9e44c1382c644ac5149aab25508d4fbcbaed3c",
+    "object_sha256": "e44f8e209ae442a3b2bad80767508ea10f700471941b0ae47532c8e5fb7a60bf",
     "compiled_function_sha256": "a5c8164b7aca6a472d79c66701cc8a2617a566f394422a6120f3a474d2d0c199"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

@@ -19,7 +19,7 @@ class UnkObj_001B8F30 {
 public:
     char pad[0x50];
 };
-extern "C" UnkObj_001B8F30* func_00482E00(UnkObj_001B8F30* p);
+extern "C" UnkObj_001B8F30* CSonicPosturePluginForwardAutoRunQuickStep_Construct(UnkObj_001B8F30* p);
 extern "C" void func_001B9390(void* pn, UnkObj_001B8F30* p);
 extern "C" void func_000E9D30(void* pn, UnkObj_001B8F30* p, UnkObj_001B8F30* q);
 struct SC {
@@ -86,7 +86,7 @@ extern "C" void func_001B8F30(Self* self) {
     if (0.0f <= a && !self->b91) {
         if (self->b94) {
             UnkObj_001B8F30* p = (UnkObj_001B8F30*)func_000D6BD0(0x50);
-            if (p) p = func_00482E00(p);
+            if (p) p = CSonicPosturePluginForwardAutoRunQuickStep_Construct(p);
             self->sp = SP(p);
             func_0016BDF0(*(void**)(o + 0xD0), self->sp);
             func_00483120(self->sp.px, (8.0f - a) / (60.0f * b), self->b92);

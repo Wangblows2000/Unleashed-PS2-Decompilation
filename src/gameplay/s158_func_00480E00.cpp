@@ -37,7 +37,7 @@ class CO_000E9C70_000E9A10 { public: char pad[0x18]; CO_000E9C70_000E9A10(); ~CO
 extern "C" void* func_000E9C00(const CO_000E9C70_000E9A10&, void*);
 extern "C" void* func_000E9A80(void*, const CO_000E9BA0_000E8710&);
 struct T { char pad[0x38]; void* a38; char p1[4]; s32 a40; char p2[0xC]; char* a50; };
-extern "C" void func_00480E00(T* s) {
+extern "C" void MSaveMain_vfunc00(T* s) {
     func_000E5AD0();
     func_000D8FB0(s);
     func_000E1750(func_000E5A40());

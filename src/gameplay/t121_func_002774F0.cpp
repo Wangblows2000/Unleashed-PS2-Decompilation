@@ -30,12 +30,12 @@ extern const C_0084A2C0 D_007C2DD0;
 extern const Q D_007C2DC0;
 extern const char D_007C2DE0[];
 void TMainTask_Construct(void* p);
-void func_000E4CE0(void* p, s32 f);
+void TMainTask_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 s32 func_000E5540(void*, int);
-void func_001F79D0(void*, s32);
-void func_000DACB0(void*);
-void func_000DA100(void*);
+void SetObjectCharacter_Construct(void*, s32);
+void NNMotionObject_Construct(void*);
+void NNTexList_Construct(void*);
 C_0084A2C0 func_000DB420(C_0084A2C0*, const C_0084A2C0&);
 void func_001FA490(void*, const void*);
 }
@@ -43,7 +43,7 @@ static inline void* Mgr() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00881280);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00881280);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -56,8 +56,8 @@ struct S {
     char oF0[0x230 - 0xF0]; char o230[0x370 - 0x230]; char o370[0x4B0 - 0x370]; char o4B0[0x4D0 - 0x4B0];
     char m4D0[0x40]; C_0084A2C0 v510; C_0084A2C0 v520; Q q530; s32 x540, x544, x548;
 };
-extern "C" S* func_002774F0(S* s) {
-    func_001F79D0(s, func_000E5540(Mgr(), 7));
+extern "C" S* Enemy_Construct(S* s) {
+    SetObjectCharacter_Construct(s, func_000E5540(Mgr(), 7));
     s->vt1C = D_00851C20;
     s->vt48 = D_00851C50;
     s->xBC = 0;
@@ -73,10 +73,10 @@ extern "C" S* func_002774F0(S* s) {
     s->xE4 = 0;
     s->xE8 = 0;
     s->xEC = 0;
-    func_000DACB0(s->oF0);
-    func_000DACB0(s->o230);
-    func_000DACB0(s->o370);
-    func_000DA100(s->o4B0);
+    NNMotionObject_Construct(s->oF0);
+    NNMotionObject_Construct(s->o230);
+    NNMotionObject_Construct(s->o370);
+    NNTexList_Construct(s->o4B0);
     *(void**)((char*)&s->v510 + 0xC) = D_0084A2C0;
     func_001F94C0(&s->v510);
     *(void**)((char*)&s->v520 + 0xC) = D_0084A2C0;
@@ -94,3 +94,4 @@ extern "C" S* func_002774F0(S* s) {
     s->x548 = 0;
     return s;
 }
+/* Enemy_Construct was func_002774F0 (address 0x002774F0); evidence: analysis/naming/names.csv */

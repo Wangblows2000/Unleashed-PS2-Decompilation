@@ -5,23 +5,23 @@ extern "C" void func_000D2760(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_002371F0(void);
 extern "C" void func_00237260(void);
-extern "C" void func_002CFB80(void);
+extern "C" void std_basic_ios_char_std_char_traits_char_Destruct(void);
 extern "C" void func_002CFBE0(void);
-extern "C" void func_002CFCA0(void);
+extern "C" void std_basic_ostream_char_std_char_traits_char_Destruct2(void);
 extern "C" void func_002CFD40(void);
 extern "C" void func_002CFDB0(void);
 extern "C" void func_002CFDD0(void);
 extern "C" void func_002CFE00(void);
 extern "C" void func_002CFE10(void);
-extern "C" void func_002CFEE0(void);
+extern "C" void boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Construct(void);
 extern "C" void func_002CFF30(void);
-extern "C" void func_002CFF50(void);
+extern "C" void std_basic_ios_char_std_char_traits_char_Construct(void);
 extern "C" void func_002D0120(void);
 extern "C" void func_002D0260(void);
 extern "C" void func_002D04D0(void);
 extern "C" void func_002D04E0(void);
 extern "C" void func_002D11E0(void);
-extern "C" void func_002D1BB0(void);
+extern "C" void std_basic_ostream_char_std_char_traits_char_Construct(void);
 extern "C" void func_002D1C50(void);
 extern "C" void func_002D1CE0(void);
 #pragma schedule off
@@ -41,7 +41,7 @@ extern "C" asm void func_002CF420(void) {
     sq s0, 0x0(sp)
     daddu s2, a1, zero
     sw a0, 0x108(sp)
-    jal func_002CFF50
+    jal std_basic_ios_char_std_char_traits_char_Construct
     addiu s0, sp, 0x100
     jal func_000D6BD0
     addiu a0, zero, 0x24
@@ -52,7 +52,7 @@ extern "C" asm void func_002CF420(void) {
     jal func_002CFF30
     addiu a1, zero, 0x10
     daddu a0, s1, zero
-    jal func_002CFEE0
+    jal boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Construct
     daddu a1, v0, zero
     daddu s1, v0, zero
     daddu a1, s1, zero
@@ -63,7 +63,7 @@ L002CF498:
     daddu a0, s0, zero
     daddu a2, v0, zero
     addiu a0, s0, 0x8
-    jal func_002D1BB0
+    jal std_basic_ostream_char_std_char_traits_char_Construct
     daddu a1, zero, zero
     lui v1, 0x85
     lui v0, 0x85
@@ -401,13 +401,13 @@ L002CF92C:
     sw a2, 0x0(v1)
     lw v1, 0x108(sp)
     subu v0, v0, v1
-    jal func_002CFCA0
+    jal std_basic_ostream_char_std_char_traits_char_Destruct2
     sw v0, 0x48(v1)
     addiu a0, sp, 0x100
     jal func_002CFBE0
     daddu a1, zero, zero
     addiu a0, sp, 0x118
-    jal func_002CFB80
+    jal std_basic_ios_char_std_char_traits_char_Destruct
     daddu a1, zero, zero
     daddu v0, s3, zero
     ld ra, 0x90(sp)

@@ -3,10 +3,10 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DA520(void);
 extern "C" void func_000FDA10(void);
-extern "C" void func_00109CD0(void);
+extern "C" void CMessageManager_Construct(void);
 extern "C" void func_00109ED0(void);
 extern "C" void func_0010BB70(void);
-extern "C" void func_00161C20(void);
+extern "C" void CStateMachineBase_Construct(void);
 extern "C" void func_00161CB0(void);
 extern "C" void func_00163B50(void);
 extern "C" void func_001EDFC0(void);
@@ -18,9 +18,9 @@ extern "C" void func_001FA0B0(void);
 extern "C" void func_00278B20(void);
 extern "C" void func_00278B80(void);
 extern "C" void func_00388D30(void);
-extern "C" void func_00417440(void);
-extern "C" void func_0048CE70(void);
-extern "C" void func_0048FE90(void);
+extern "C" void EnemyOpt_Construct(void);
+extern "C" void CSonicBossBatteryController_Construct(void);
+extern "C" void CSonicBossShotController_Construct(void);
 extern "C" void func_00516E40(void);
 extern "C" void func_00517E30(void);
 extern "C" void func_00539F80(void);
@@ -58,7 +58,7 @@ extern "C" asm void func_00984030(void) {
     lwc1 $f12, 0x30(a1)
     daddu s0, a0, zero
     lwc1 $f13, 0x34(a1)
-    jal func_00417440
+    jal EnemyOpt_Construct
     addiu a1, zero, 0x1
     lui v1, 0x87
     lui v0, 0x87
@@ -94,7 +94,7 @@ L0098408C:
     sw v1, 0x9F8(s0)
     sw zero, 0x9FC(s0)
     sw v1, 0xA00(s0)
-    jal func_00161C20
+    jal CStateMachineBase_Construct
     sw v0, 0xA04(s0)
     lui v1, 0x87
     lui v0, 0x87
@@ -115,9 +115,9 @@ L0098408C:
     addiu v0, zero, 0x1
     sw v0, 0xB64(s0)
     addiu a0, s0, 0xB68
-    jal func_0048CE70
+    jal CSonicBossBatteryController_Construct
     addiu a1, zero, 0x2D
-    jal func_0048FE90
+    jal CSonicBossShotController_Construct
     addiu a0, s0, 0xBB0
     jal func_0099C6A0
     addiu a0, s0, 0xC40
@@ -280,7 +280,7 @@ L009843B0:
     bnez v0, L009843F8
     nop
     lui a0, 0x9A
-    jal func_00109CD0
+    jal CMessageManager_Construct
     addiu a0, a0, -0x2C0
     lui a0, 0x9A
     lui a1, 0x11

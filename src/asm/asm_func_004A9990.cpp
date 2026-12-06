@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
 extern "C" void func_000D2760(void);
-extern "C" void func_000D2930(void);
+extern "C" void DisplayerBase_Construct2(void);
 extern "C" void Heap_Alloc(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000E2BC0(void);
@@ -16,7 +16,7 @@ extern "C" void func_00364F90(void);
 extern "C" void func_003654E0(void);
 extern "C" void func_0036A100(void);
 extern "C" void func_0036A120(void);
-extern "C" void func_00422060(void);
+extern "C" void CsdCursor_Construct(void);
 extern "C" void __construct_array(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
@@ -49,7 +49,7 @@ L004A99DC:
     bnez v0, L004A99DC
     nop
     addiu a0, s0, 0x138
-    jal func_00422060
+    jal CsdCursor_Construct
     addiu a1, sp, 0x40
     addiu a0, sp, 0x50
     jal func_000D2760
@@ -219,7 +219,7 @@ L004A9C68:
     lui v0, 0x86
     addiu a0, s2, 0x20
     addiu v0, v0, -0x4360
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     sw v0, 0x1C(s2)
     addiu v1, s0, 0x228
     addiu v0, zero, 0x2

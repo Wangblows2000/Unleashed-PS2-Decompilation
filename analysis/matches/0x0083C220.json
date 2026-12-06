@@ -10,14 +10,14 @@
   "words_total": 27,
   "reasons": [],
   "symbols": {
+    "CVector_Construct36": "0x0028F820",
+    "CVector_Destruct2": "0x000E5E80",
     "D_00885570": "0x00885570",
     "D_00885580": "0x00885580",
     "D_008855B0": "0x008855B0",
     "D_008855C0": "0x008855C0",
-    "func_000E5E80": "0x000E5E80",
     "func_000FC6E0": "0x000FC6E0",
     "func_000FC700": "0x000FC700",
-    "func_0028F820": "0x0028F820",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
@@ -34,7 +34,7 @@
     {
       "offset": "0xc",
       "type": "R_MIPS_26",
-      "symbol": "func_0028F820"
+      "symbol": "CVector_Construct36"
     },
     {
       "offset": "0x14",
@@ -49,12 +49,12 @@
     {
       "offset": "0x18",
       "type": "R_MIPS_HI16",
-      "symbol": "func_000E5E80"
+      "symbol": "CVector_Destruct2"
     },
     {
       "offset": "0x24",
       "type": "R_MIPS_LO16",
-      "symbol": "func_000E5E80"
+      "symbol": "CVector_Destruct2"
     },
     {
       "offset": "0x1c",
@@ -229,13 +229,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "beafa7b8821a44f905b027a85c002467b3e13cdd5951ee6229b1fafcd5fd815c",
     "source": "src/gameplay/s54_func_0083C220.cpp",
-    "source_sha256": "3b1be6abfa24872921028c45e015a9494e66417630c6dec3038f187acbd51e12",
+    "source_sha256": "ec3682705ae481e16f9b768ec1a9cd6a3429bfd174708180d08ea896f07de0e2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "404ee72af61e50f78b55045ec0345419a0168e7d4bfc0a4b243d33f2fb4ef65a",
+    "object_sha256": "a3ced5eb6ead2fe9d90cd79ff798f61de7499ad55072f88e5a06c357c3d8ecb2",
     "compiled_function_sha256": "986e2c067115e53c5828d984818ba382f449381862b6b14ee8c37114a294b4b0"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -5,10 +5,10 @@
 #if FAMILY_INSTANCE == 0
 // Family template: factory that allocates 20 bytes from the allocator returned by func_0028DEE0 through its
 // virtual slot 3 (size, file string D_007A6330, line 165), and if non-null runs the out-of-line base
-// constructor func_00286270 and stores the derived vptr (vtable D_0084A190) at +4, returning the object.
+// constructor CSDLIB_RCPtrAbs_RCObject_Construct11 and stores the derived vptr (vtable D_0084A190) at +4, returning the object.
 // Interpretation: `new (alloc, __FILE__, __LINE__) Derived` with the derived constructor inlined.
 // Written with explicit calls because the classes are unknown.
-// SYMBOL: func_000D2450
+// SYMBOL: CSDLIB_RCPtr_CSDLIB_CTexList_vfunc01
 #include "common.h"
 #ifndef DEF_W12_ALLOC
 #define DEF_W12_ALLOC
@@ -21,12 +21,12 @@ struct W12Alloc {
 #endif
 extern "C" W12Alloc* func_0028DEE0(void);
 extern "C" char D_007A6330[];
-extern "C" void func_00286270(void* self);
+extern "C" void CSDLIB_RCPtrAbs_RCObject_Construct11(void* self);
 extern "C" u8 D_0084A190[];
-extern "C" void* func_000D2450(void) {
+extern "C" void* CSDLIB_RCPtr_CSDLIB_CTexList_vfunc01(void) {
     void* p = func_0028DEE0()->Alloc(20, D_007A6330, 165);
     if (p) {
-        func_00286270(p);
+        CSDLIB_RCPtrAbs_RCObject_Construct11(p);
         *(void**)((u8*)p + 4) = D_0084A190;
     }
     return p;
@@ -37,10 +37,10 @@ extern "C" void* func_000D2450(void) {
 #if FAMILY_INSTANCE == 1
 // Family template: factory that allocates 20 bytes from the allocator returned by func_0028DEE0 through its
 // virtual slot 3 (size, file string D_007A6340, line 165), and if non-null runs the out-of-line base
-// constructor func_00286270 and stores the derived vptr (vtable D_0084A170) at +4, returning the object.
+// constructor CSDLIB_RCPtrAbs_RCObject_Construct11 and stores the derived vptr (vtable D_0084A170) at +4, returning the object.
 // Interpretation: `new (alloc, __FILE__, __LINE__) Derived` with the derived constructor inlined.
 // Written with explicit calls because the classes are unknown.
-// SYMBOL: func_000D2520
+// SYMBOL: CSDLIB_RCPtr_unsigned_char_vfunc01
 #include "common.h"
 #ifndef DEF_W12_ALLOC
 #define DEF_W12_ALLOC
@@ -53,12 +53,12 @@ struct W12Alloc {
 #endif
 extern "C" W12Alloc* func_0028DEE0(void);
 extern "C" char D_007A6340[];
-extern "C" void func_00286270(void* self);
+extern "C" void CSDLIB_RCPtrAbs_RCObject_Construct11(void* self);
 extern "C" u8 D_0084A170[];
-extern "C" void* func_000D2520(void) {
+extern "C" void* CSDLIB_RCPtr_unsigned_char_vfunc01(void) {
     void* p = func_0028DEE0()->Alloc(20, D_007A6340, 165);
     if (p) {
-        func_00286270(p);
+        CSDLIB_RCPtrAbs_RCObject_Construct11(p);
         *(void**)((u8*)p + 4) = D_0084A170;
     }
     return p;
@@ -69,10 +69,10 @@ extern "C" void* func_000D2520(void) {
 #if FAMILY_INSTANCE == 2
 // Family template: factory that allocates 20 bytes from the allocator returned by func_0028DEE0 through its
 // virtual slot 3 (size, file string D_007C5A00, line 165), and if non-null runs the out-of-line base
-// constructor func_00286270 and stores the derived vptr (vtable D_008503F0) at +4, returning the object.
+// constructor CSDLIB_RCPtrAbs_RCObject_Construct11 and stores the derived vptr (vtable D_008503F0) at +4, returning the object.
 // Interpretation: `new (alloc, __FILE__, __LINE__) Derived` with the derived constructor inlined.
 // Written with explicit calls because the classes are unknown.
-// SYMBOL: func_00221FB0
+// SYMBOL: CSDLIB_RCPtr_char_vfunc01
 #include "common.h"
 #ifndef DEF_W12_ALLOC
 #define DEF_W12_ALLOC
@@ -85,12 +85,12 @@ struct W12Alloc {
 #endif
 extern "C" W12Alloc* func_0028DEE0(void);
 extern "C" char D_007C5A00[];
-extern "C" void func_00286270(void* self);
+extern "C" void CSDLIB_RCPtrAbs_RCObject_Construct11(void* self);
 extern "C" u8 D_008503F0[];
-extern "C" void* func_00221FB0(void) {
+extern "C" void* CSDLIB_RCPtr_char_vfunc01(void) {
     void* p = func_0028DEE0()->Alloc(20, D_007C5A00, 165);
     if (p) {
-        func_00286270(p);
+        CSDLIB_RCPtrAbs_RCObject_Construct11(p);
         *(void**)((u8*)p + 4) = D_008503F0;
     }
     return p;
@@ -101,10 +101,10 @@ extern "C" void* func_00221FB0(void) {
 #if FAMILY_INSTANCE == 3
 // Family template: factory that allocates 20 bytes from the allocator returned by func_0028DEE0 through its
 // virtual slot 3 (size, file string D_007C5A10, line 165), and if non-null runs the out-of-line base
-// constructor func_00286270 and stores the derived vptr (vtable D_008503E0) at +4, returning the object.
+// constructor CSDLIB_RCPtrAbs_RCObject_Construct11 and stores the derived vptr (vtable D_008503E0) at +4, returning the object.
 // Interpretation: `new (alloc, __FILE__, __LINE__) Derived` with the derived constructor inlined.
 // Written with explicit calls because the classes are unknown.
-// SYMBOL: func_00222020
+// SYMBOL: CSDLIB_RCPtr_CSDLIB_CNode_vfunc01
 #include "common.h"
 #ifndef DEF_W12_ALLOC
 #define DEF_W12_ALLOC
@@ -117,12 +117,12 @@ struct W12Alloc {
 #endif
 extern "C" W12Alloc* func_0028DEE0(void);
 extern "C" char D_007C5A10[];
-extern "C" void func_00286270(void* self);
+extern "C" void CSDLIB_RCPtrAbs_RCObject_Construct11(void* self);
 extern "C" u8 D_008503E0[];
-extern "C" void* func_00222020(void) {
+extern "C" void* CSDLIB_RCPtr_CSDLIB_CNode_vfunc01(void) {
     void* p = func_0028DEE0()->Alloc(20, D_007C5A10, 165);
     if (p) {
-        func_00286270(p);
+        CSDLIB_RCPtrAbs_RCObject_Construct11(p);
         *(void**)((u8*)p + 4) = D_008503E0;
     }
     return p;
@@ -133,10 +133,10 @@ extern "C" void* func_00222020(void) {
 #if FAMILY_INSTANCE == 4
 // Family template: factory that allocates 20 bytes from the allocator returned by func_0028DEE0 through its
 // virtual slot 3 (size, file string D_007C5A20, line 165), and if non-null runs the out-of-line base
-// constructor func_00286270 and stores the derived vptr (vtable D_008503D0) at +4, returning the object.
+// constructor CSDLIB_RCPtrAbs_RCObject_Construct11 and stores the derived vptr (vtable D_008503D0) at +4, returning the object.
 // Interpretation: `new (alloc, __FILE__, __LINE__) Derived` with the derived constructor inlined.
 // Written with explicit calls because the classes are unknown.
-// SYMBOL: func_00222090
+// SYMBOL: CSDLIB_RCPtr_CSDLIB_CScene_vfunc01
 #include "common.h"
 #ifndef DEF_W12_ALLOC
 #define DEF_W12_ALLOC
@@ -149,12 +149,12 @@ struct W12Alloc {
 #endif
 extern "C" W12Alloc* func_0028DEE0(void);
 extern "C" char D_007C5A20[];
-extern "C" void func_00286270(void* self);
+extern "C" void CSDLIB_RCPtrAbs_RCObject_Construct11(void* self);
 extern "C" u8 D_008503D0[];
-extern "C" void* func_00222090(void) {
+extern "C" void* CSDLIB_RCPtr_CSDLIB_CScene_vfunc01(void) {
     void* p = func_0028DEE0()->Alloc(20, D_007C5A20, 165);
     if (p) {
-        func_00286270(p);
+        CSDLIB_RCPtrAbs_RCObject_Construct11(p);
         *(void**)((u8*)p + 4) = D_008503D0;
     }
     return p;
@@ -165,10 +165,10 @@ extern "C" void* func_00222090(void) {
 #if FAMILY_INSTANCE == 5
 // Family template: factory that allocates 20 bytes from the allocator returned by func_0028DEE0 through its
 // virtual slot 3 (size, file string D_007C5A30, line 165), and if non-null runs the out-of-line base
-// constructor func_00286270 and stores the derived vptr (vtable D_008503C0) at +4, returning the object.
+// constructor CSDLIB_RCPtrAbs_RCObject_Construct11 and stores the derived vptr (vtable D_008503C0) at +4, returning the object.
 // Interpretation: `new (alloc, __FILE__, __LINE__) Derived` with the derived constructor inlined.
 // Written with explicit calls because the classes are unknown.
-// SYMBOL: func_00222100
+// SYMBOL: CSDLIB_RCPtr_CSDLIB_CSceneList_vfunc01
 #include "common.h"
 #ifndef DEF_W12_ALLOC
 #define DEF_W12_ALLOC
@@ -181,12 +181,12 @@ struct W12Alloc {
 #endif
 extern "C" W12Alloc* func_0028DEE0(void);
 extern "C" char D_007C5A30[];
-extern "C" void func_00286270(void* self);
+extern "C" void CSDLIB_RCPtrAbs_RCObject_Construct11(void* self);
 extern "C" u8 D_008503C0[];
-extern "C" void* func_00222100(void) {
+extern "C" void* CSDLIB_RCPtr_CSDLIB_CSceneList_vfunc01(void) {
     void* p = func_0028DEE0()->Alloc(20, D_007C5A30, 165);
     if (p) {
-        func_00286270(p);
+        CSDLIB_RCPtrAbs_RCObject_Construct11(p);
         *(void**)((u8*)p + 4) = D_008503C0;
     }
     return p;
@@ -197,10 +197,10 @@ extern "C" void* func_00222100(void) {
 #if FAMILY_INSTANCE == 6
 // Family template: factory that allocates 20 bytes from the allocator returned by func_0028DEE0 through its
 // virtual slot 3 (size, file string D_007C59F0, line 165), and if non-null runs the out-of-line base
-// constructor func_00286270 and stores the derived vptr (vtable D_00850410) at +4, returning the object.
+// constructor CSDLIB_RCPtrAbs_RCObject_Construct11 and stores the derived vptr (vtable D_00850410) at +4, returning the object.
 // Interpretation: `new (alloc, __FILE__, __LINE__) Derived` with the derived constructor inlined.
 // Written with explicit calls because the classes are unknown.
-// SYMBOL: func_00222800
+// SYMBOL: CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase_vfunc01
 #include "common.h"
 #ifndef DEF_W12_ALLOC
 #define DEF_W12_ALLOC
@@ -213,12 +213,12 @@ struct W12Alloc {
 #endif
 extern "C" W12Alloc* func_0028DEE0(void);
 extern "C" char D_007C59F0[];
-extern "C" void func_00286270(void* self);
+extern "C" void CSDLIB_RCPtrAbs_RCObject_Construct11(void* self);
 extern "C" u8 D_00850410[];
-extern "C" void* func_00222800(void) {
+extern "C" void* CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase_vfunc01(void) {
     void* p = func_0028DEE0()->Alloc(20, D_007C59F0, 165);
     if (p) {
-        func_00286270(p);
+        CSDLIB_RCPtrAbs_RCObject_Construct11(p);
         *(void**)((u8*)p + 4) = D_00850410;
     }
     return p;
@@ -229,10 +229,10 @@ extern "C" void* func_00222800(void) {
 #if FAMILY_INSTANCE == 7
 // Family template: factory that allocates 20 bytes from the allocator returned by func_0028DEE0 through its
 // virtual slot 3 (size, file string D_007CB2C0, line 165), and if non-null runs the out-of-line base
-// constructor func_00286270 and stores the derived vptr (vtable D_00851EE0) at +4, returning the object.
+// constructor CSDLIB_RCPtrAbs_RCObject_Construct11 and stores the derived vptr (vtable D_00851EE0) at +4, returning the object.
 // Interpretation: `new (alloc, __FILE__, __LINE__) Derived` with the derived constructor inlined.
 // Written with explicit calls because the classes are unknown.
-// SYMBOL: func_00280A40
+// SYMBOL: CSDLIB_RCPtr_CSDLIB_MATRIX1_vfunc01
 #include "common.h"
 #ifndef DEF_W12_ALLOC
 #define DEF_W12_ALLOC
@@ -245,12 +245,12 @@ struct W12Alloc {
 #endif
 extern "C" W12Alloc* func_0028DEE0(void);
 extern "C" char D_007CB2C0[];
-extern "C" void func_00286270(void* self);
+extern "C" void CSDLIB_RCPtrAbs_RCObject_Construct11(void* self);
 extern "C" u8 D_00851EE0[];
-extern "C" void* func_00280A40(void) {
+extern "C" void* CSDLIB_RCPtr_CSDLIB_MATRIX1_vfunc01(void) {
     void* p = func_0028DEE0()->Alloc(20, D_007CB2C0, 165);
     if (p) {
-        func_00286270(p);
+        CSDLIB_RCPtrAbs_RCObject_Construct11(p);
         *(void**)((u8*)p + 4) = D_00851EE0;
     }
     return p;
@@ -261,10 +261,10 @@ extern "C" void* func_00280A40(void) {
 #if FAMILY_INSTANCE == 8
 // Family template: factory that allocates 20 bytes from the allocator returned by func_0028DEE0 through its
 // virtual slot 3 (size, file string D_007CB560, line 165), and if non-null runs the out-of-line base
-// constructor func_00286270 and stores the derived vptr (vtable D_00851F80) at +4, returning the object.
+// constructor CSDLIB_RCPtrAbs_RCObject_Construct11 and stores the derived vptr (vtable D_00851F80) at +4, returning the object.
 // Interpretation: `new (alloc, __FILE__, __LINE__) Derived` with the derived constructor inlined.
 // Written with explicit calls because the classes are unknown.
-// SYMBOL: func_002839A0
+// SYMBOL: CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_vfunc01
 #include "common.h"
 #ifndef DEF_W12_ALLOC
 #define DEF_W12_ALLOC
@@ -277,12 +277,12 @@ struct W12Alloc {
 #endif
 extern "C" W12Alloc* func_0028DEE0(void);
 extern "C" char D_007CB560[];
-extern "C" void func_00286270(void* self);
+extern "C" void CSDLIB_RCPtrAbs_RCObject_Construct11(void* self);
 extern "C" u8 D_00851F80[];
-extern "C" void* func_002839A0(void) {
+extern "C" void* CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_vfunc01(void) {
     void* p = func_0028DEE0()->Alloc(20, D_007CB560, 165);
     if (p) {
-        func_00286270(p);
+        CSDLIB_RCPtrAbs_RCObject_Construct11(p);
         *(void**)((u8*)p + 4) = D_00851F80;
     }
     return p;

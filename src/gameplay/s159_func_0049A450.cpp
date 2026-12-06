@@ -10,7 +10,7 @@ extern "C" void func_00497BB0();
 extern "C" void func_00492850();
 extern "C" void func_001BFD30(void*, void*, void*, void*);
 extern "C" UnkVirt_0049A450* func_000D6BD0(int);
-extern "C" UnkVirt_0049A450* func_0015E310(UnkVirt_0049A450*);
+extern "C" UnkVirt_0049A450* CSonicAnimation_Construct(UnkVirt_0049A450*);
 extern "C" void* func_000FDA10(void*, int);
 extern "C" void func_0049A8A0(void*, void*, void*, void*, int, void*, void*);
 extern "C" void func_0015EEA0(void*, int, int);
@@ -28,7 +28,7 @@ extern "C" void func_0049A450(char* self, void* a1, void* a2, void* a3) {
     func_001BFD30(self, a1, a2, a3);
     if (!*(void**)(self + 0x650)) {
         UnkVirt_0049A450* q = func_000D6BD0(0x270);
-        if (q) q = func_0015E310(q);
+        if (q) q = CSonicAnimation_Construct(q);
         *(UnkVirt_0049A450**)(self + 0x650) = q;
         q->v21();
     }

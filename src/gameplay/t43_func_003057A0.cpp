@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_003171F0(void*, s32);
+extern "C" void CVectorSq_Destruct(void*, s32);
 extern "C" void func_000D6BF0(void*);
 extern "C" s32 func_003057A0(void* v) {
     if (v) {
@@ -7,9 +7,9 @@ extern "C" s32 func_003057A0(void* v) {
         if (t) {
             char* b = t + 4;
             if (b) {
-                func_003171F0(t + 0x14, -1);
-                func_003171F0(t + 0xC, -1);
-                func_003171F0(t + 4, -1);
+                CVectorSq_Destruct(t + 0x14, -1);
+                CVectorSq_Destruct(t + 0xC, -1);
+                CVectorSq_Destruct(t + 4, -1);
             }
             func_000D6BF0(t);
         }

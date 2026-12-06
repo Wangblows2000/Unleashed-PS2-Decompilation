@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" int func_000E5540(void*, int);
 extern "C" void TObject_Construct(void*, int);
-extern "C" void func_000D2930(void*);
-extern "C" void func_00406110(void*);
+extern "C" void DisplayerBase_Construct2(void*);
+extern "C" void CVector_Construct77(void*);
 extern "C" void BasicString_AssignCStr(void*, void*);
 extern "C" void func_001F94C0(void*);
 extern "C" void func_00407600(void*);
@@ -14,17 +14,17 @@ extern "C" u8 D_00857D10[]; extern "C" u8 D_0084A2C0[];
 extern "C" void* D_00872CD8; extern "C" s8 D_00872C48;
 static inline int getv() {
     if (!D_00872CD8) {
-        if (!D_00872C48) { TMainTask_Construct(D_00877120); func_00539F80(D_00877120, (void*)func_000E4CE0, D_00891FE0); D_00872C48 = 1; }
+        if (!D_00872C48) { TMainTask_Construct(D_00877120); func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00891FE0); D_00872C48 = 1; }
         D_00872CD8 = D_00877120;
     }
     return func_000E5540(D_00872CD8, 0x11);
 }
-extern "C" void* func_004074D0(char* self) {
+extern "C" void* TNPCModel_Construct(char* self) {
     char* s0;
     TObject_Construct(self, getv());
     *(void**)(self + 0x1C) = D_00857D10;
-    func_000D2930(self + 0x20);
-    func_00406110(self + 0x50);
+    DisplayerBase_Construct2(self + 0x20);
+    CVector_Construct77(self + 0x50);
     s0 = self + 0x230;
     char* b = s0 + 0x18;
     for (u32 i = 0; i < 3; i++) *(s32*)(b + i * 4) = 0;
@@ -43,3 +43,4 @@ extern "C" void* func_004074D0(char* self) {
     func_00407600(self);
     return self;
 }
+/* TNPCModel_Construct was func_004074D0 (address 0x004074D0); evidence: analysis/naming/names.csv */

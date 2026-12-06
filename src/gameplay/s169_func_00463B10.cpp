@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_00265B20(void* p, int n, int f, void* a);
 extern "C" void* func_000D6BD0(unsigned int n);
-extern "C" void* func_00463BC0(void* o, void* p);
+extern "C" void* GimEvilCircleEdge_Construct(void* o, void* p);
 struct P { int w[15]; };
 extern "C" void* func_00463B10(void* a) {
     P p;
@@ -11,6 +11,6 @@ extern "C" void* func_00463B10(void* a) {
     p.w[12] = 0;
     p.w[14] = 0;
     void* q = func_000D6BD0(0x270);
-    if (q) q = func_00463BC0(q, &p);
+    if (q) q = GimEvilCircleEdge_Construct(q, &p);
     return q;
 }

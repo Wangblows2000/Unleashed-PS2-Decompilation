@@ -34,18 +34,18 @@ extern void* D_00872D88;
 extern s8 D_00874138;
 extern u8 D_00983230[];
 extern u8 D_00983A20[];
-void func_00109CD0(void* p);
-void func_00109D60(void* p, s32 f);
+void CMessageManager_Construct(void* p);
+void CMessageManager_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_00109F00(void* m, s32 a, BB* b);
-void func_00417440(void* p, s32 a, s32 b, f32 c, f32 d);
+void EnemyOpt_Construct(void* p, s32 a, s32 b, f32 c, f32 d);
 void func_0034EEC0(void* p);
 void func_002F37A0(void* p);
 void func_00406020(void* p);
 void func_00405C40(void* p, s32 a);
 void func_0041BB00(void* p);
-void func_00161C20(void* p);
-void func_002F36C0(void* p);
+void CStateMachineBase_Construct(void* p);
+void CVector_Construct49(void* p);
 void func_00388D30(void* p, s32 a, s32 b);
 void func_00303F30(void* p);
 void func_0095D680(void* p);
@@ -53,7 +53,7 @@ void func_0095D740(void* p);
 void func_0095D980(void* p);
 void func_0095D450(void* p);
 void func_0095E160(void* p);
-void func_002F6EB0(void* p);
+void CVector_Construct50(void* p);
 void func_008D0070(CO_0095D100_008CFFC0* t, void* d);
 void func_002F39C0(void* p);
 void func_001F80F0(void* p, void* q);
@@ -64,8 +64,8 @@ s32 func_00405CD0(void* p);
 inline void* GetMgr() {
     if (!D_00872D88) {
         if (!D_00874138) {
-            func_00109CD0(D_00983230);
-            func_00539F80(D_00983230, (void*)func_00109D60, D_00983A20);
+            CMessageManager_Construct(D_00983230);
+            func_00539F80(D_00983230, (void*)CMessageManager_Destruct, D_00983A20);
             D_00874138 = 1;
         }
         D_00872D88 = D_00983230;
@@ -73,7 +73,7 @@ inline void* GetMgr() {
     return D_00872D88;
 }
 extern "C" u8* func_0095CD40(u8* p, Prm* prm) {
-    func_00417440(p, 1, prm->i2C, *(volatile f32*)&prm->f30, *(volatile f32*)&prm->f34);
+    EnemyOpt_Construct(p, 1, prm->i2C, *(volatile f32*)&prm->f30, *(volatile f32*)&prm->f34);
     *(void**)(p + 0x1C) = D_0086AEA0;
     *(void**)(p + 0x48) = D_0086AED0;
     *(u8*)(p + 0x990) = 0;
@@ -96,11 +96,11 @@ extern "C" u8* func_0095CD40(u8* p, Prm* prm) {
     func_00405C40(p + 0xC28, prm->i44);
     func_0041BB00(p + 0xC30);
     u8* q = p + 0xC3C;
-    func_00161C20(q);
+    CStateMachineBase_Construct(q);
     *(void**)q = D_0086AF50;
-    func_002F36C0(p + 0xCB0);
+    CVector_Construct49(p + 0xCB0);
     func_00388D30(p + 0xCE0, 0, 1);
-    func_002F6EB0(p + 0xCF0);
+    CVector_Construct50(p + 0xCF0);
     func_00303F30(p + 0xD80);
     *(void**)p = D_00980BA8[0];
     func_00109F00(GetMgr(), 1, (BB*)(SS*)p);

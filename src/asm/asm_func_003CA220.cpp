@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts by stopped session-12 workers (count not recorded) did not match; asm at user request for the fastest path */
 #include "common.h"
 extern "C" void func_00219E90(void);
-extern "C" void func_003171F0(void);
+extern "C" void CVectorSq_Destruct(void);
 extern "C" void func_00317400(void);
 extern "C" void func_00317410(void);
 extern "C" void func_003CA840(void);
@@ -260,10 +260,10 @@ L003CA594:
     beql v0, zero, L003CA5CC
     daddu a0, s3, zero
     addiu a0, sp, 0x70
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x78
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     b L003CA744
     ld ra, 0x60(sp)
@@ -365,10 +365,10 @@ L003CA704:
 L003CA728:
     addiu a0, sp, 0x70
 L003CA72C:
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x78
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x60(sp)
 L003CA744:

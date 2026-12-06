@@ -5,8 +5,8 @@ extern S23* D_008730B0;
 extern s8 D_008730B4;
 extern char D_008982D0[];
 extern "C" void func_00218440(void*);
-extern "C" void func_0023B970(S23*);
-extern "C" void func_0023B990();
+extern "C" void MovieManager_Construct(S23*);
+extern "C" void MovieManager_Destruct();
 extern "C" void func_00539F80(S23*, void (*)(), void*);
 extern "C" int func_0023C0C0(S23*, int);
 extern "C" void func_00217220(void*);
@@ -22,8 +22,8 @@ extern "C" void func_004A41F0(char* self, f32 dt) {
     func_00218440(self + 0x9C);
     if (!D_008730B0) {
         if (!D_008730B4) {
-            func_0023B970(&D_00880E70);
-            func_00539F80(&D_00880E70, func_0023B990, D_008982D0);
+            MovieManager_Construct(&D_00880E70);
+            func_00539F80(&D_00880E70, MovieManager_Destruct, D_008982D0);
             D_008730B4 = 1;
         }
         D_008730B0 = &D_00880E70;

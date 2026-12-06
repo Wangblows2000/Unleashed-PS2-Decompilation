@@ -4,8 +4,8 @@ extern void* D_00872D88;
 extern s8 D_00874354;
 extern u8 D_009A6480[];
 extern u8 D_009A68A0[];
-void func_00109CD0(void* p);
-void func_00109D60(void* p, s32 f);
+void CMessageManager_Construct(void* p);
+void CMessageManager_Destruct(void* p, s32 f);
 void func_00539F80(void* o, void* d, void* m);
 void func_00109F00(void* m, s32 a, void* b);
 s32 func_001F7DA0(s32 n);
@@ -17,8 +17,8 @@ void func_003D8750(void* p);
 static inline void* Mgr1() {
     if (!D_00872D88) {
         if (!D_00874354) {
-            func_00109CD0(D_009A6480);
-            func_00539F80(D_009A6480, (void*)func_00109D60, D_009A68A0);
+            CMessageManager_Construct(D_009A6480);
+            func_00539F80(D_009A6480, (void*)CMessageManager_Destruct, D_009A68A0);
             D_00874354 = 1;
         }
         D_00872D88 = D_009A6480;

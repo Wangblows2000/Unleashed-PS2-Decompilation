@@ -2,7 +2,7 @@
   "function": "0x003009C0",
   "module": "SLUS_218.46",
   "size": 628,
-  "symbol": "func_003009C0",
+  "symbol": "CSonicPathCamera_Destruct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -53,13 +53,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "de3d182a672d418285c8cc6b2c87cc3455e5bd800ea971dbf0e3e6ad970b03f1",
     "source": "src/asm/asm_func_003009C0.cpp",
-    "source_sha256": "6f95fa9c0019b8af711bf16ee07a2f8e9267a2c00ebc72cecaa9fc0171fd3930",
+    "source_sha256": "15121919fdbca1652a40f6a9526b925c3eb9c063fd032b7b81bfa0fe5c1feeaf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "fb613ce0c7a6b5ebb0ddd0589a8fb01b0d430b3dbf909d3abeef10275d2818a9",
+    "object_sha256": "5e7476619639b863bd9dfaa60b22f4439ea3ef4bff75ef2a55fb2c8ee64dceaf",
     "compiled_function_sha256": "eb315801ee5eac8235c6260ae2d5f589733ac56ab0f5208d20b7781d5b8ed0b1"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

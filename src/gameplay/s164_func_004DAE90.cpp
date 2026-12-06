@@ -92,7 +92,7 @@ extern "C" UnkSharedPtr func_00163F10(void* p, const CO_000DCC90_000D2760& a, f3
 extern "C" C_0084A2C0 func_00183250(E* e);
 extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0& v, f32 f);
 extern "C" void func_001832D0(E* e, const C_0084A2C0& v);
-extern "C" void func_004DAE90(Self* self) {
+extern "C" void CSonicStateHomingAttackDG_vfunc05(Self* self) {
     E* e = func_00164070(self);
     if (func_00182E50(e)) {
         func_00163F10(self, CO_000DCC90_000D2760(D_00872798), 0.0f);
@@ -111,3 +111,4 @@ extern "C" void func_004DAE90(Self* self) {
         }
     }
 }
+/* CSonicStateHomingAttackDG_vfunc05 was func_004DAE90 (address 0x004DAE90); evidence: analysis/naming/names.csv */

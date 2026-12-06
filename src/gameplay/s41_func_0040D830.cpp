@@ -10,10 +10,11 @@ extern "C" void func_0040D8A0(void* self);
 extern "C" UnkVirt_0040D830* func_000E5920();
 extern "C" Cnt* func_000E65B0(void* p);
 extern "C" void func_0040D920(void* self);
-extern "C" void func_0040D830(void* self) {
+extern "C" void MLoad_vfunc03(void* self) {
     func_000E1A70(func_000E5A40(), D_008709A8);
     func_0040D8A0(self);
     func_000E5920()->v3(D_008709A8);
     func_000E65B0(&D_00872C0C)->n++;
     func_0040D920(self);
 }
+/* MLoad_vfunc03 was func_0040D830 (address 0x0040D830); evidence: analysis/naming/names.csv */

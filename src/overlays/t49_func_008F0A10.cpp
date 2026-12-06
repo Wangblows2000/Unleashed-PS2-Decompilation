@@ -144,10 +144,10 @@ extern "C" s8 D_00874030;
 extern "C" u8 D_00948770[];
 extern "C" void func_008F1740(O_008F0A10* self);
 extern "C" void func_008D4320(void* p);
-extern "C" void func_000D2850(void* p, s32 f);
+extern "C" void DisplayerBase_Destruct(void* p, s32 f);
 extern "C" void func_00388DD0(void* p, s32 f);
 extern "C" void func_0029BB80(void* p, s32 f);
-extern "C" void func_004174B0(void* p, s32 f);
+extern "C" void EnemyOpt_Destruct(void* p, s32 f);
 extern "C" void func_000D6BF0(void* p);
 extern "C" O_008F0A10* func_008F0A10(O_008F0A10* self, s32 flags) {
     if (self) {
@@ -186,7 +186,7 @@ extern "C" O_008F0A10* func_008F0A10(O_008F0A10* self, s32 flags) {
                 self->b990 = 0;
             }
         }
-        func_000D2850(self->mBF0, -1);
+        DisplayerBase_Destruct(self->mBF0, -1);
         self->spBE8.UnkSharedPtr::~UnkSharedPtr();
         func_00388DD0(self->mBE0, -1);
         self->mBC0.X_008F0A10::~X_008F0A10();
@@ -201,7 +201,7 @@ extern "C" O_008F0A10* func_008F0A10(O_008F0A10* self, s32 flags) {
         self->vAE0.C_008621F8::~C_008621F8();
         self->vAD0.C_008621F8::~C_008621F8();
         func_0029BB80(self->mA4C, -1);
-        func_004174B0(self, 0);
+        EnemyOpt_Destruct(self, 0);
         if ((s16)flags > 0) func_000D6BF0(self);
     }
     return self;

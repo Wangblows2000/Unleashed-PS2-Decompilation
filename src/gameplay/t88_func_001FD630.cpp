@@ -1,9 +1,9 @@
 #include "common.h"
 class C_0085F0E0;
-extern "C" void func_001FD810(C_0085F0E0* p, s32 f);
+extern "C" void hkpCdPointCollector_Construct2(C_0085F0E0* p, s32 f);
 class C_0085F0E0 {
 public:
-    virtual ~C_0085F0E0() { func_001FD810(this, 0); }
+    virtual ~C_0085F0E0() { hkpCdPointCollector_Construct2(this, 0); }
     f32 a;
     char pad[0x8];
     char x10[0x1C];

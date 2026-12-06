@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000DB420(void);
 extern "C" void func_002194A0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_0029DDC0(void);
 extern "C" void func_00364F90(void);
 extern "C" void func_00368A80(void);
@@ -47,7 +47,7 @@ L004EB914:
     addiu a0, sp, 0xA0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xA0(sp)
     lw a2, 0x4(s0)
     lui a3, 0x81
@@ -60,7 +60,7 @@ L004EB914:
     addiu a0, sp, 0x98
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x98(sp)
     jal func_00364F90
     nop
@@ -84,7 +84,7 @@ L004EB914:
     addiu a0, sp, 0x90
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x90(sp)
     addiu a0, sp, 0x60
 L004EBA18:
@@ -136,7 +136,7 @@ L004EBAAC:
     addiu a0, sp, 0x88
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x88(sp)
     lw a2, 0x4(s0)
     lui a3, 0x81
@@ -149,7 +149,7 @@ L004EBAAC:
     addiu a0, sp, 0x80
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x80(sp)
     lw a2, 0xC(s0)
     lui a3, 0x81
@@ -162,7 +162,7 @@ L004EBAAC:
     addiu a0, sp, 0x78
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x78(sp)
 L004EBB44:
     addiu s1, s1, 0x1

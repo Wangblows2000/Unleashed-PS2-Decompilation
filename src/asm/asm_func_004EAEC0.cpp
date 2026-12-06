@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
 extern "C" void func_000D2760(void);
-extern "C" void func_000D2930(void);
+extern "C" void DisplayerBase_Construct2(void);
 extern "C" void HeapStack_Push(void);
 extern "C" void HeapStack_Pop(void);
 extern "C" void func_000D6BD0(void);
@@ -515,7 +515,7 @@ L004EB5A8:
     lui v0, 0x86
     addiu a0, s0, 0x20
     addiu v0, v0, -0x2E20
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     sw v0, 0x1C(s0)
     addiu v1, s4, 0x6C8
     addiu v0, zero, 0x3

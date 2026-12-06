@@ -5,10 +5,11 @@ virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); vi
 virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); };
 extern "C" int func_004A4D00(UnkVirt_004A4FE0*);
 extern "C" int func_004CA990();
-extern "C" void func_004A4FE0(UnkVirt_004A4FE0* self) {
+extern "C" void MCredit_vfunc04(UnkVirt_004A4FE0* self) {
     if (func_004A4D00(self) == 2 || func_004CA990()) {
         self->v18();
         self->v19();
         self->v20();
     }
 }
+/* MCredit_vfunc04 was func_004A4FE0 (address 0x004A4FE0); evidence: analysis/naming/names.csv */

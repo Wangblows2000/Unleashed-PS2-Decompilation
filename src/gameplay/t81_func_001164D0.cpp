@@ -11,7 +11,7 @@ public:
     char pad[0x9C - 8];
 };
 typedef UnkVirt_001164D0 T;
-extern "C" void func_0014C760(T* p, s32 a);
+extern "C" void SQVM_Construct(T* p, s32 a);
 struct Ref {
     u32 flags; T* p;
     Ref(T* x) : p(x) { flags = 0x8001000; if (flags & 0x8000000) p->ref++; }
@@ -23,7 +23,7 @@ extern "C" void SQVM_Push(O* o, Ref* r);
 extern "C" T* func_001164D0(O* o, s32 a) {
     s32 v = o->u80;
     T* p = (T*)func_0013EAD0(0x9C);
-    if (p) func_0014C760(p, v);
+    if (p) SQVM_Construct(p, v);
     if (func_0014E200(p, o, a)) {
         Ref r(p);
         SQVM_Push(o, &r);

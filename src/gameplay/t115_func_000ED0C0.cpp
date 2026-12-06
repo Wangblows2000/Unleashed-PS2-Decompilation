@@ -1,13 +1,13 @@
 #include "common.h"
-extern "C" void func_000EBD60(void* p);
-extern "C" void func_000ED340(void* p, f32 a, f32 b, f32 c);
-extern "C" void func_000DB3D0(void* p, int f);
+extern "C" void CVector_Construct2(void* p);
+extern "C" void CVector_Construct3(void* p, f32 a, f32 b, f32 c);
+extern "C" void CVector_Destruct(void* p, int f);
 extern "C" void func_002F6220(void* p);
 struct V {
     f32 x, y, z, w;
-    V() { func_000EBD60(this); }
-    V(f32 a, f32 b, f32 c) { func_000ED340(this, a, b, c); }
-    ~V() { func_000DB3D0(this, -1); }
+    V() { CVector_Construct2(this); }
+    V(f32 a, f32 b, f32 c) { CVector_Construct3(this, a, b, c); }
+    ~V() { CVector_Destruct(this, -1); }
 };
 struct Z { char pad[0x10]; Z() { func_002F6220(this); } };
 struct Q { char pad[0x10]; };

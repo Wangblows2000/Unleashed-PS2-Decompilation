@@ -16,10 +16,10 @@
     "D_00877120": "0x00877120",
     "D_0087C7A0": "0x0087C7A0",
     "TMainTask_Construct": "0x000E4C90",
+    "TMainTask_Destruct": "0x000E4CE0",
+    "TObjCamera_Construct": "0x000F55E0",
     "func_000D6BD0": "0x000D6BD0",
-    "func_000E4CE0": "0x000E4CE0",
     "func_000E5540": "0x000E5540",
-    "func_000F55E0": "0x000F55E0",
     "func_000F5CD0": "0x000F5CD0",
     "func_0010BB70": "0x0010BB70",
     "func_00539F80": "0x00539F80"
@@ -68,12 +68,12 @@
     {
       "offset": "0x4c",
       "type": "R_MIPS_HI16",
-      "symbol": "func_000E4CE0"
+      "symbol": "TMainTask_Destruct"
     },
     {
       "offset": "0x58",
       "type": "R_MIPS_LO16",
-      "symbol": "func_000E4CE0"
+      "symbol": "TMainTask_Destruct"
     },
     {
       "offset": "0x50",
@@ -128,7 +128,7 @@
     {
       "offset": "0xa4",
       "type": "R_MIPS_26",
-      "symbol": "func_000F55E0"
+      "symbol": "TObjCamera_Construct"
     },
     {
       "offset": "0xb8",
@@ -273,11 +273,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "86b008c2f953eca840fe15a2dec48e780849ab9ba813bcff610ebf31f6812162",
     "source": "src/gameplay/s28_func_000F5150.cpp",
-    "source_sha256": "7dfb68fba01de1955bc93eb1cab7d33464087c3f8808990cd510c4d72f553fa8",
+    "source_sha256": "904c0349b162a811a2d8ebb22fdbd0f3008fdeec5ec2a0b79eafcac848042565",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "c3c0dc9af4724ccb609d7aca29d45d04ca18b2575f0d1ebabe0b6440639deb0e",
+    "object_sha256": "70b012fd2db16b7164ed7b39eb82caed2f160617ba6db1988e60984fa229d873",
     "compiled_function_sha256": "ce86a2fb3710b65f2a6b0ea8696a81624efe1a1cc8aeea8c938bf0e944d18b2a"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

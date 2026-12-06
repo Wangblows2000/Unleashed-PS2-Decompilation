@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_vcall_f32_into_vcall_vptr1c.cpp",
  "template_sha256": "f096e895a962c712138d61ba4addf74924962b47f529bcdac5996af22675aafb",
  "generated_source": "src/families/w4_vcall_f32_into_vcall_vptr1c.cpp",
- "generated_source_sha256": "aea37d75c1f0b99641ab02fb0eaf60a685b7aed4ac3ffb7c6db8fd83ba615554",
+ "generated_source_sha256": "bc13f02fd95c838f624d66a67fd3e84290154c6569293b36474e588f6a939359",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -30,7 +30,7 @@
    "module": "SLUS_218.46",
    "function": "0x003F17D0",
    "size": 64,
-   "symbol": "func_003F17D0",
+   "symbol": "GimCommonSwitch_vfunc03",
    "instance": 1,
    "category": "EXACT",
    "symbols_verified": true,
@@ -56,5 +56,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

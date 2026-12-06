@@ -11,7 +11,7 @@ extern s8 D_00872C2C;
 extern char* D_00873264;
 extern u32 D_0087307C;
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_00217920(void* a, void* b);
 extern "C" void func_002C2570();
 extern "C" void func_002C2510(void* a);
@@ -38,14 +38,14 @@ extern "C" void func_003AD120(char* self) {
     goto test;
 body:
     {
-        { C_00850390 c(self + 0x628, (void*)s2, D_007EFED8, 1); func_00286430(&c, 0); }
+        { C_00850390 c(self + 0x628, (void*)s2, D_007EFED8, 1); CSDLIB_RCPtrAbs_Construct2(&c, 0); }
         func_00217920(self + 0x628, (void*)s2);
     }
     i++;
 test:
     s2 = (char*)arr[i];
     if (s2) goto body;
-    { C_00850390 c(self + 0x5E4, D_007F0A90, D_007EFED8, 1); func_00286430(&c, 0); }
+    { C_00850390 c(self + 0x5E4, D_007F0A90, D_007EFED8, 1); CSDLIB_RCPtrAbs_Construct2(&c, 0); }
     func_00217920(self + 0x5E4, D_007F0A90);
     char* p = getS();
     if (*(void**)(p + 8)) {

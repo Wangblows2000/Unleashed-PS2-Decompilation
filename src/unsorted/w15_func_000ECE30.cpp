@@ -1,4 +1,4 @@
-// func_000ECE30 (SLUS_218.46, 96 bytes): straight-line function reconstructed from the original instruction sequence by a small
+// Message_MsgSetPosition_Construct (SLUS_218.46, 96 bytes): straight-line function reconstructed from the original instruction sequence by a small
 // generator (w15 autodc: calls, stores, loads and returns in program order). Parameter and field types are
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
@@ -8,7 +8,7 @@ extern "C" u8 D_0084A640[];
 extern "C" u8 D_0084A650[];
 extern "C" u8 D_0084A2C0[];
 extern "C" void func_001F9760(void*, s32, void*);
-extern "C" u8* func_000ECE30(u8* p0, s32 p1) {
+extern "C" u8* Message_MsgSetPosition_Construct(u8* p0, s32 p1) {
     *(void**)(p0 + 0xC) = D_0084A630;
     *(u32*)p0 = 0;
     *(void**)(p0 + 0xC) = D_0084A640;
@@ -17,3 +17,4 @@ extern "C" u8* func_000ECE30(u8* p0, s32 p1) {
     func_001F9760(p0 + 0x10, p1, D_0084A640);
     return p0;
 }
+/* Message_MsgSetPosition_Construct was func_000ECE30 (address 0x000ECE30); evidence: analysis/naming/names.csv */

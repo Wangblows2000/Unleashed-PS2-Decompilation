@@ -7,7 +7,7 @@ s32 func_0010D330(void* p);
 s32 func_00217440(void* a, void* b, void* c);
 s32 func_002173B0(void* a, void* b);
 void func_002194A0(void* d, void* s, void* a, void* b, int n);
-void func_00286430(void* p, int f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 void func_003A7680(void* self);
 f32 func_003B4AD0(void* self);
 void func_004456F0(void* self);
@@ -30,22 +30,22 @@ extern "C" void func_003A4920(Self* self, u32 n) {
     if (n != self->mAE4) {
         if (self->mAE4 < n) {
             C_00850390 a(self->m86C, D_007F04C0, D_007F04D0);
-            func_00286430(&a, 0);
+            CSDLIB_RCPtrAbs_Construct2(&a, 0);
             func_003A7680(self);
             if (func_003B4AD0(self) < 1.0f) func_004456F0(self);
         } else {
             C_00850390 b(self->m86C, D_007F04C0, D_007F04E0);
-            func_00286430(&b, 0);
+            CSDLIB_RCPtrAbs_Construct2(&b, 0);
             func_003B4810(self);
         }
     }
     if (func_002173B0(self->m86C, D_007F04C0) && func_00217440(self->m86C, D_007F04C0, D_007F04D0)) {
         C_00850390 c(self->m86C, D_007F04C0, D_007EFEE8);
-        func_00286430(&c, 0);
+        CSDLIB_RCPtrAbs_Construct2(&c, 0);
         func_003A7680(self);
     }
     if (func_002173B0(self->m86C, D_007F04C0) && self->mAE4 == 0) {
         C_00850390 d(self->m86C, D_007F04C0, D_007F04F0);
-        func_00286430(&d, 0);
+        CSDLIB_RCPtrAbs_Construct2(&d, 0);
     }
 }

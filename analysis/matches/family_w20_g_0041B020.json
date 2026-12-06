@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_g_0041B020.cpp",
  "template_sha256": "8e7b3814abd7df6e01db65d926c78410edec3249b943659e6ced0650a1403bb0",
  "generated_source": "src/families/w20_g_0041B020.cpp",
- "generated_source_sha256": "5ac95828973d6e593e092c49d3cf03ff52a86655e87751bc7a13ba961638d7e6",
+ "generated_source_sha256": "6bd6c54926ec4c5409efa37e736b57ed52d74a94d8c752aba3e4230ee33e30de",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x0041B020",
    "size": 88,
-   "symbol": "func_0041B020",
+   "symbol": "GimTriggerSolidFlag_Construct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,7 +24,7 @@
    "symbols": {
     "D_00858610": "0x00858610",
     "D_00858640": "0x00858640",
-    "func_0041AC70": "0x0041AC70",
+    "GimTriggerSolid_Construct": "0x0041AC70",
     "func_0041B450": "0x0041B450"
    },
    "original_bytes_sha256": "073c6bc29373de339a8b9207ac2e84905cf2545a63cb4104e84a22d8fef815b7",
@@ -33,5 +33,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

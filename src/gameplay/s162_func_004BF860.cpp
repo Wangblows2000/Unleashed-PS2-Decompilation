@@ -15,7 +15,7 @@ extern "C" UnkVirt_004BF860* func_001090D0(void* p, int a);
 extern "C" UnkVirt_004BF860* func_00109540(void* p, int a);
 extern "C" void func_002152F0(void* p, M* m);
 extern "C" void* func_00552A30(void*, s32, s32);
-extern "C" void* func_0059A750(void* p, f32 a, f32 b, V4* c, V4* d);
+extern "C" void* hkpCylinderShape_Construct(void* p, f32 a, f32 b, V4* c, V4* d);
 extern "C" void* func_001FE690(Q*);
 extern "C" void* Bitset128_ConstructWithBit(Q*, s32);
 extern "C" void* func_001FEE70(void*, void*);
@@ -35,7 +35,7 @@ extern "C" void func_004BF860(char* s) {
     if (u) {
         V4 c(0.0f, 3.0f, 0.0f, 0.0f);
         V4 a(0.0f, 0.0f, 0.0f, 0.0f);
-        p = func_0059A750(u, 3.0f, 0.05f, &a, &c);
+        p = hkpCylinderShape_Construct(u, 3.0f, 0.05f, &a, &c);
     }
     *(void**)(s + 0x27C) = p;
     Q q1;

@@ -9,7 +9,7 @@ extern "C" char D_00803098[];
 extern "C" char D_008030A0[];
 extern "C" s16 D_00802D20[];
 extern "C" void func_002194A0(void* d, void* s, const char* a, const char* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, const char* n, const char* m, int k) { func_002194A0(this, s, n, m, k); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, const char* n, const char* m, int k) : Bs(s, n, m, k) {} virtual void v0(); char pad[0x4]; };
 struct S {
@@ -39,7 +39,7 @@ extern "C" void func_004B7C60(S* s) {
         }
         if (func_00217530(s->m1CC, D_00802D40, D_00802D50)) {
             C_00850390 t(s->m1CC, D_00802D40, D_00802EC8, 1);
-            func_00286430(&t, 0);
+            CSDLIB_RCPtrAbs_Construct2(&t, 0);
         }
     }
     for (s32 i = 0; i < 12; i++) {
@@ -53,20 +53,20 @@ extern "C" void func_004B7C60(S* s) {
             if (r == 0) {
                 if (!func_00217440(s->m1CC, buf, D_00803090)) {
                     C_00850390 t(s->m1CC, buf, D_00803090, 3);
-                    func_00286430(&t, 0);
+                    CSDLIB_RCPtrAbs_Construct2(&t, 0);
                     s->h682++;
                 }
             } else if (r == 1) {
                 if (!func_00217440(s->m1CC, buf, D_00803098)) {
                     C_00850390 t(s->m1CC, buf, D_00803098, 1);
-                    func_00286430(&t, 0);
+                    CSDLIB_RCPtrAbs_Construct2(&t, 0);
                     func_004BA3B0(s);
                 }
                 s->h682++;
             } else if (r == 2 || r == 3) {
                 if (!func_00217440(s->m1CC, buf, D_008030A0)) {
                     C_00850390 t(s->m1CC, buf, D_008030A0, 1);
-                    func_00286430(&t, 0);
+                    CSDLIB_RCPtrAbs_Construct2(&t, 0);
                     func_00217600(s->m1CC, buf, 0.0f);
                     s->h682++;
                 }

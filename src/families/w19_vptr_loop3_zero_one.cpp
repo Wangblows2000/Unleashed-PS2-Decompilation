@@ -4,10 +4,10 @@
 /* SLUS_218.46 0x001010E0 (56 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: *(u32*)(a+N0) = &D; for (u32 i = 0; i < 3; i++) a[i] = 0; a[3] = 0; return a;  Names unknown.
-// SYMBOL: func_001010E0
+// SYMBOL: NeParticle_Texture_Construct
 #include "common.h"
 extern u8 D_0084AE00[];
-extern "C" s32* func_001010E0(s32* a) {
+extern "C" s32* NeParticle_Texture_Construct(s32* a) {
     *(u32*)((u8*)a + 24) = (u32)D_0084AE00;
     u32 i;
     for (i = 0; i < 3; i++) a[i] = 0;

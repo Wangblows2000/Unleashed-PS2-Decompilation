@@ -9,11 +9,11 @@
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00325E50
 #include "common.h"
-extern "C" void* func_00325EA0(void* self, void* arg);
+extern "C" void* GimEvilSpew_Construct(void* self, void* arg);
 extern "C" void* func_00325E50(void* arg) {
     void* p = ::operator new(5680);
     if (p) {
-        p = func_00325EA0(p, arg);
+        p = GimEvilSpew_Construct(p, arg);
     }
     return p;
 }
@@ -27,11 +27,11 @@ extern "C" void* func_00325E50(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0032BB30
 #include "common.h"
-extern "C" void* func_0032BB80(void* self, void* arg);
+extern "C" void* GimSonicJumpPole_Construct(void* self, void* arg);
 extern "C" void* func_0032BB30(void* arg) {
     void* p = ::operator new(592);
     if (p) {
-        p = func_0032BB80(p, arg);
+        p = GimSonicJumpPole_Construct(p, arg);
     }
     return p;
 }
@@ -45,11 +45,11 @@ extern "C" void* func_0032BB30(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0032DA90
 #include "common.h"
-extern "C" void* func_0032DAE0(void* self, void* arg);
+extern "C" void* GimSonicJumpStand_Construct(void* self, void* arg);
 extern "C" void* func_0032DA90(void* arg) {
     void* p = ::operator new(560);
     if (p) {
-        p = func_0032DAE0(p, arg);
+        p = GimSonicJumpStand_Construct(p, arg);
     }
     return p;
 }
@@ -63,11 +63,11 @@ extern "C" void* func_0032DA90(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00350250
 #include "common.h"
-extern "C" void* func_003502A0(void* self, void* arg);
+extern "C" void* GimEvilFlame_Construct(void* self, void* arg);
 extern "C" void* func_00350250(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_003502A0(p, arg);
+        p = GimEvilFlame_Construct(p, arg);
     }
     return p;
 }
@@ -81,11 +81,11 @@ extern "C" void* func_00350250(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00358300
 #include "common.h"
-extern "C" void* func_00358350(void* self, void* arg);
+extern "C" void* GimEvilPendulum_Construct(void* self, void* arg);
 extern "C" void* func_00358300(void* arg) {
     void* p = ::operator new(528);
     if (p) {
-        p = func_00358350(p, arg);
+        p = GimEvilPendulum_Construct(p, arg);
     }
     return p;
 }
@@ -99,11 +99,11 @@ extern "C" void* func_00358300(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0037C1E0
 #include "common.h"
-extern "C" void* func_0037C230(void* self, void* arg);
+extern "C" void* EnmBraveHeart_Construct(void* self, void* arg);
 extern "C" void* func_0037C1E0(void* arg) {
     void* p = ::operator new(3632);
     if (p) {
-        p = func_0037C230(p, arg);
+        p = EnmBraveHeart_Construct(p, arg);
     }
     return p;
 }
@@ -117,11 +117,11 @@ extern "C" void* func_0037C1E0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003920D0
 #include "common.h"
-extern "C" void* func_00392110(void* self, void* arg);
+extern "C" void* GimRestartObject_Construct(void* self, void* arg);
 extern "C" void* func_003920D0(void* arg) {
     void* p = ::operator new(448);
     if (p) {
-        p = func_00392110(p, arg);
+        p = GimRestartObject_Construct(p, arg);
     }
     return p;
 }
@@ -135,11 +135,11 @@ extern "C" void* func_003920D0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00394260
 #include "common.h"
-extern "C" void* func_003942B0(void* self, void* arg);
+extern "C" void* GimSonicBobsleigh_Construct(void* self, void* arg);
 extern "C" void* func_00394260(void* arg) {
     void* p = ::operator new(528);
     if (p) {
-        p = func_003942B0(p, arg);
+        p = GimSonicBobsleigh_Construct(p, arg);
     }
     return p;
 }
@@ -153,11 +153,11 @@ extern "C" void* func_00394260(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00396A10
 #include "common.h"
-extern "C" void* func_00396A60(void* self, void* arg);
+extern "C" void* GimSonicRocketSideF_Construct(void* self, void* arg);
 extern "C" void* func_00396A10(void* arg) {
     void* p = ::operator new(704);
     if (p) {
-        p = func_00396A60(p, arg);
+        p = GimSonicRocketSideF_Construct(p, arg);
     }
     return p;
 }
@@ -171,11 +171,11 @@ extern "C" void* func_00396A10(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00399360
 #include "common.h"
-extern "C" void* func_003993B0(void* self, void* arg);
+extern "C" void* GimSonicRocketWall_Construct(void* self, void* arg);
 extern "C" void* func_00399360(void* arg) {
     void* p = ::operator new(480);
     if (p) {
-        p = func_003993B0(p, arg);
+        p = GimSonicRocketWall_Construct(p, arg);
     }
     return p;
 }
@@ -189,11 +189,11 @@ extern "C" void* func_00399360(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003C0210
 #include "common.h"
-extern "C" void* func_003C0260(void* self, void* arg);
+extern "C" void* GimEvilShutter_Construct(void* self, void* arg);
 extern "C" void* func_003C0210(void* arg) {
     void* p = ::operator new(592);
     if (p) {
-        p = func_003C0260(p, arg);
+        p = GimEvilShutter_Construct(p, arg);
     }
     return p;
 }
@@ -207,11 +207,11 @@ extern "C" void* func_003C0210(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003C2AA0
 #include "common.h"
-extern "C" void* func_003C2AF0(void* self, void* arg);
+extern "C" void* GimEvilGroundBox_Construct(void* self, void* arg);
 extern "C" void* func_003C2AA0(void* arg) {
     void* p = ::operator new(560);
     if (p) {
-        p = func_003C2AF0(p, arg);
+        p = GimEvilGroundBox_Construct(p, arg);
     }
     return p;
 }
@@ -225,11 +225,11 @@ extern "C" void* func_003C2AA0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003C33D0
 #include "common.h"
-extern "C" void* func_003C3410(void* self, void* arg);
+extern "C" void* GimEvilColumn_Construct(void* self, void* arg);
 extern "C" void* func_003C33D0(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_003C3410(p, arg);
+        p = GimEvilColumn_Construct(p, arg);
     }
     return p;
 }
@@ -243,11 +243,11 @@ extern "C" void* func_003C33D0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003C37B0
 #include "common.h"
-extern "C" void* func_003C37F0(void* self, void* arg);
+extern "C" void* GimEvilBar_Construct(void* self, void* arg);
 extern "C" void* func_003C37B0(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_003C37F0(p, arg);
+        p = GimEvilBar_Construct(p, arg);
     }
     return p;
 }
@@ -261,11 +261,11 @@ extern "C" void* func_003C37B0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003C3C60
 #include "common.h"
-extern "C" void* func_003C3CB0(void* self, void* arg);
+extern "C" void* GimEvilHandle_Construct(void* self, void* arg);
 extern "C" void* func_003C3C60(void* arg) {
     void* p = ::operator new(480);
     if (p) {
-        p = func_003C3CB0(p, arg);
+        p = GimEvilHandle_Construct(p, arg);
     }
     return p;
 }
@@ -279,11 +279,11 @@ extern "C" void* func_003C3C60(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003C4800
 #include "common.h"
-extern "C" void* func_003C4850(void* self, void* arg);
+extern "C" void* GimEvilFieldWall_Construct(void* self, void* arg);
 extern "C" void* func_003C4800(void* arg) {
     void* p = ::operator new(672);
     if (p) {
-        p = func_003C4850(p, arg);
+        p = GimEvilFieldWall_Construct(p, arg);
     }
     return p;
 }
@@ -297,11 +297,11 @@ extern "C" void* func_003C4800(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003CF500
 #include "common.h"
-extern "C" void* func_003CF550(void* self, void* arg);
+extern "C" void* GimSonicST2Floor_Construct(void* self, void* arg);
 extern "C" void* func_003CF500(void* arg) {
     void* p = ::operator new(512);
     if (p) {
-        p = func_003CF550(p, arg);
+        p = GimSonicST2Floor_Construct(p, arg);
     }
     return p;
 }
@@ -315,11 +315,11 @@ extern "C" void* func_003CF500(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003D0BF0
 #include "common.h"
-extern "C" void* func_003D0C40(void* self, void* arg);
+extern "C" void* GimSonicST2Wall_Construct(void* self, void* arg);
 extern "C" void* func_003D0BF0(void* arg) {
     void* p = ::operator new(560);
     if (p) {
-        p = func_003D0C40(p, arg);
+        p = GimSonicST2Wall_Construct(p, arg);
     }
     return p;
 }
@@ -333,11 +333,11 @@ extern "C" void* func_003D0BF0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003D3F90
 #include "common.h"
-extern "C" void* func_003D3FD0(void* self, void* arg);
+extern "C" void* GimScenePlay_Construct(void* self, void* arg);
 extern "C" void* func_003D3F90(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_003D3FD0(p, arg);
+        p = GimScenePlay_Construct(p, arg);
     }
     return p;
 }
@@ -351,11 +351,11 @@ extern "C" void* func_003D3F90(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003D59F0
 #include "common.h"
-extern "C" void* func_003D5A40(void* self, void* arg);
+extern "C" void* GimSonicDashCircle_Construct(void* self, void* arg);
 extern "C" void* func_003D59F0(void* arg) {
     void* p = ::operator new(576);
     if (p) {
-        p = func_003D5A40(p, arg);
+        p = GimSonicDashCircle_Construct(p, arg);
     }
     return p;
 }
@@ -369,11 +369,11 @@ extern "C" void* func_003D59F0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003D71D0
 #include "common.h"
-extern "C" void* func_003D7220(void* self, void* arg);
+extern "C" void* GimSonicDashPanel_Construct(void* self, void* arg);
 extern "C" void* func_003D71D0(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_003D7220(p, arg);
+        p = GimSonicDashPanel_Construct(p, arg);
     }
     return p;
 }
@@ -387,11 +387,11 @@ extern "C" void* func_003D71D0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003D9F80
 #include "common.h"
-extern "C" void* func_003D9FD0(void* self, void* arg);
+extern "C" void* GimEvilLever_Construct(void* self, void* arg);
 extern "C" void* func_003D9F80(void* arg) {
     void* p = ::operator new(640);
     if (p) {
-        p = func_003D9FD0(p, arg);
+        p = GimEvilLever_Construct(p, arg);
     }
     return p;
 }
@@ -405,11 +405,11 @@ extern "C" void* func_003D9F80(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003E9D50
 #include "common.h"
-extern "C" void* func_003E9DA0(void* self, void* arg);
+extern "C" void* GimEvilColumn2_Construct(void* self, void* arg);
 extern "C" void* func_003E9D50(void* arg) {
     void* p = ::operator new(624);
     if (p) {
-        p = func_003E9DA0(p, arg);
+        p = GimEvilColumn2_Construct(p, arg);
     }
     return p;
 }
@@ -423,11 +423,11 @@ extern "C" void* func_003E9D50(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003EA710
 #include "common.h"
-extern "C" void* func_003EA750(void* self, void* arg);
+extern "C" void* GimEvilColumn2Line_Construct(void* self, void* arg);
 extern "C" void* func_003EA710(void* arg) {
     void* p = ::operator new(704);
     if (p) {
-        p = func_003EA750(p, arg);
+        p = GimEvilColumn2Line_Construct(p, arg);
     }
     return p;
 }
@@ -441,11 +441,11 @@ extern "C" void* func_003EA710(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003EEAD0
 #include "common.h"
-extern "C" void* func_003EEB20(void* self, void* arg);
+extern "C" void* GimCommonItemBox_Construct(void* self, void* arg);
 extern "C" void* func_003EEAD0(void* arg) {
     void* p = ::operator new(496);
     if (p) {
-        p = func_003EEB20(p, arg);
+        p = GimCommonItemBox_Construct(p, arg);
     }
     return p;
 }
@@ -459,11 +459,11 @@ extern "C" void* func_003EEAD0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003F1400
 #include "common.h"
-extern "C" void* func_003F1450(void* self, void* arg);
+extern "C" void* GimCommonSwitch_Construct(void* self, void* arg);
 extern "C" void* func_003F1400(void* arg) {
     void* p = ::operator new(608);
     if (p) {
-        p = func_003F1450(p, arg);
+        p = GimCommonSwitch_Construct(p, arg);
     }
     return p;
 }
@@ -477,11 +477,11 @@ extern "C" void* func_003F1400(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003FD670
 #include "common.h"
-extern "C" void* func_003FD6C0(void* self, void* arg);
+extern "C" void* GimSonicSpring_Construct(void* self, void* arg);
 extern "C" void* func_003FD670(void* arg) {
     void* p = ::operator new(608);
     if (p) {
-        p = func_003FD6C0(p, arg);
+        p = GimSonicSpring_Construct(p, arg);
     }
     return p;
 }
@@ -495,11 +495,11 @@ extern "C" void* func_003FD670(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_003FEC70
 #include "common.h"
-extern "C" void* func_003FECC0(void* self, void* arg);
+extern "C" void* GimSonicJumpSelector_Construct(void* self, void* arg);
 extern "C" void* func_003FEC70(void* arg) {
     void* p = ::operator new(592);
     if (p) {
-        p = func_003FECC0(p, arg);
+        p = GimSonicJumpSelector_Construct(p, arg);
     }
     return p;
 }
@@ -513,11 +513,11 @@ extern "C" void* func_003FEC70(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00401AB0
 #include "common.h"
-extern "C" void* func_00401B00(void* self, void* arg);
+extern "C" void* GimSonicReactionPlate_Construct(void* self, void* arg);
 extern "C" void* func_00401AB0(void* arg) {
     void* p = ::operator new(560);
     if (p) {
-        p = func_00401B00(p, arg);
+        p = GimSonicReactionPlate_Construct(p, arg);
     }
     return p;
 }
@@ -531,11 +531,11 @@ extern "C" void* func_00401AB0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00409710
 #include "common.h"
-extern "C" void* func_00409760(void* self, void* arg);
+extern "C" void* GimCommonDoor_Construct(void* self, void* arg);
 extern "C" void* func_00409710(void* arg) {
     void* p = ::operator new(544);
     if (p) {
-        p = func_00409760(p, arg);
+        p = GimCommonDoor_Construct(p, arg);
     }
     return p;
 }
@@ -549,11 +549,11 @@ extern "C" void* func_00409710(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0040AD20
 #include "common.h"
-extern "C" void* func_0040AD70(void* self, void* arg);
+extern "C" void* GimCommonBeltConveyer_Construct(void* self, void* arg);
 extern "C" void* func_0040AD20(void* arg) {
     void* p = ::operator new(816);
     if (p) {
-        p = func_0040AD70(p, arg);
+        p = GimCommonBeltConveyer_Construct(p, arg);
     }
     return p;
 }
@@ -567,11 +567,11 @@ extern "C" void* func_0040AD20(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00410DF0
 #include "common.h"
-extern "C" void* func_00410E40(void* self, void* arg);
+extern "C" void* GimEvilCrank_Construct(void* self, void* arg);
 extern "C" void* func_00410DF0(void* arg) {
     void* p = ::operator new(672);
     if (p) {
-        p = func_00410E40(p, arg);
+        p = GimEvilCrank_Construct(p, arg);
     }
     return p;
 }
@@ -585,11 +585,11 @@ extern "C" void* func_00410DF0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004134E0
 #include "common.h"
-extern "C" void* func_00413530(void* self, void* arg);
+extern "C" void* GimSonicPulley_Construct(void* self, void* arg);
 extern "C" void* func_004134E0(void* arg) {
     void* p = ::operator new(672);
     if (p) {
-        p = func_00413530(p, arg);
+        p = GimSonicPulley_Construct(p, arg);
     }
     return p;
 }
@@ -603,11 +603,11 @@ extern "C" void* func_004134E0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004157A0
 #include "common.h"
-extern "C" void* func_004157F0(void* self, void* arg);
+extern "C" void* GimSonicReel_Construct(void* self, void* arg);
 extern "C" void* func_004157A0(void* arg) {
     void* p = ::operator new(576);
     if (p) {
-        p = func_004157F0(p, arg);
+        p = GimSonicReel_Construct(p, arg);
     }
     return p;
 }
@@ -621,11 +621,11 @@ extern "C" void* func_004157A0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00417CD0
 #include "common.h"
-extern "C" void* func_00417A60(void* self, void* arg);
+extern "C" void* CBoostOrb_Construct(void* self, void* arg);
 extern "C" void* func_00417CD0(void* arg) {
     void* p = ::operator new(2492);
     if (p) {
-        p = func_00417A60(p, arg);
+        p = CBoostOrb_Construct(p, arg);
     }
     return p;
 }
@@ -639,11 +639,11 @@ extern "C" void* func_00417CD0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00419020
 #include "common.h"
-extern "C" void* func_00419060(void* self, void* arg);
+extern "C" void* GimTriggerPlaneBobsleigh_Construct(void* self, void* arg);
 extern "C" void* func_00419020(void* arg) {
     void* p = ::operator new(528);
     if (p) {
-        p = func_00419060(p, arg);
+        p = GimTriggerPlaneBobsleigh_Construct(p, arg);
     }
     return p;
 }
@@ -657,11 +657,11 @@ extern "C" void* func_00419020(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004194E0
 #include "common.h"
-extern "C" void* func_00419520(void* self, void* arg);
+extern "C" void* GimTriggerPlaneChangeCamera_Construct(void* self, void* arg);
 extern "C" void* func_004194E0(void* arg) {
     void* p = ::operator new(544);
     if (p) {
-        p = func_00419520(p, arg);
+        p = GimTriggerPlaneChangeCamera_Construct(p, arg);
     }
     return p;
 }
@@ -675,11 +675,11 @@ extern "C" void* func_004194E0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00419B10
 #include "common.h"
-extern "C" void* func_00419B50(void* self, void* arg);
+extern "C" void* GimTriggerPlaneControlSonic_Construct(void* self, void* arg);
 extern "C" void* func_00419B10(void* arg) {
     void* p = ::operator new(528);
     if (p) {
-        p = func_00419B50(p, arg);
+        p = GimTriggerPlaneControlSonic_Construct(p, arg);
     }
     return p;
 }
@@ -693,11 +693,11 @@ extern "C" void* func_00419B10(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0041A9E0
 #include "common.h"
-extern "C" void* func_0041AA20(void* self, void* arg);
+extern "C" void* GimTriggerPlaneDead_Construct(void* self, void* arg);
 extern "C" void* func_0041A9E0(void* arg) {
     void* p = ::operator new(528);
     if (p) {
-        p = func_0041AA20(p, arg);
+        p = GimTriggerPlaneDead_Construct(p, arg);
     }
     return p;
 }
@@ -711,11 +711,11 @@ extern "C" void* func_0041A9E0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0041AFE0
 #include "common.h"
-extern "C" void* func_0041B020(void* self, void* arg);
+extern "C" void* GimTriggerSolidFlag_Construct(void* self, void* arg);
 extern "C" void* func_0041AFE0(void* arg) {
     void* p = ::operator new(448);
     if (p) {
-        p = func_0041B020(p, arg);
+        p = GimTriggerSolidFlag_Construct(p, arg);
     }
     return p;
 }
@@ -729,11 +729,11 @@ extern "C" void* func_0041AFE0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0041BE30
 #include "common.h"
-extern "C" void* func_0041BE80(void* self, void* arg);
+extern "C" void* GimRingGenerator_Construct(void* self, void* arg);
 extern "C" void* func_0041BE30(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_0041BE80(p, arg);
+        p = GimRingGenerator_Construct(p, arg);
     }
     return p;
 }
@@ -747,11 +747,11 @@ extern "C" void* func_0041BE30(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0041D380
 #include "common.h"
-extern "C" void* func_0041D3F0(void* self, void* arg);
+extern "C" void* GimRing_Construct(void* self, void* arg);
 extern "C" void* func_0041D380(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_0041D3F0(p, arg);
+        p = GimRing_Construct(p, arg);
     }
     return p;
 }
@@ -765,11 +765,11 @@ extern "C" void* func_0041D380(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0041F820
 #include "common.h"
-extern "C" void* func_0041F860(void* self, void* arg);
+extern "C" void* GimTriggerPlaneLapTimer_Construct(void* self, void* arg);
 extern "C" void* func_0041F820(void* arg) {
     void* p = ::operator new(544);
     if (p) {
-        p = func_0041F860(p, arg);
+        p = GimTriggerPlaneLapTimer_Construct(p, arg);
     }
     return p;
 }
@@ -783,11 +783,11 @@ extern "C" void* func_0041F820(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00425310
 #include "common.h"
-extern "C" void* func_00425360(void* self, void* arg);
+extern "C" void* GimCommonFloor_Construct(void* self, void* arg);
 extern "C" void* func_00425310(void* arg) {
     void* p = ::operator new(528);
     if (p) {
-        p = func_00425360(p, arg);
+        p = GimCommonFloor_Construct(p, arg);
     }
     return p;
 }
@@ -801,11 +801,11 @@ extern "C" void* func_00425310(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00426C70
 #include "common.h"
-extern "C" void* func_00426CB0(void* self, void* arg);
+extern "C" void* GimCommonFloor2_Construct(void* self, void* arg);
 extern "C" void* func_00426C70(void* arg) {
     void* p = ::operator new(560);
     if (p) {
-        p = func_00426CB0(p, arg);
+        p = GimCommonFloor2_Construct(p, arg);
     }
     return p;
 }
@@ -819,11 +819,11 @@ extern "C" void* func_00426C70(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004288A0
 #include "common.h"
-extern "C" void* func_004288E0(void* self, void* arg);
+extern "C" void* GimCommonFloor3_Construct(void* self, void* arg);
 extern "C" void* func_004288A0(void* arg) {
     void* p = ::operator new(656);
     if (p) {
-        p = func_004288E0(p, arg);
+        p = GimCommonFloor3_Construct(p, arg);
     }
     return p;
 }
@@ -837,11 +837,11 @@ extern "C" void* func_004288A0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00428F00
 #include "common.h"
-extern "C" void* func_00428F40(void* self, void* arg);
+extern "C" void* GimCommonFloor4_Construct(void* self, void* arg);
 extern "C" void* func_00428F00(void* arg) {
     void* p = ::operator new(720);
     if (p) {
-        p = func_00428F40(p, arg);
+        p = GimCommonFloor4_Construct(p, arg);
     }
     return p;
 }
@@ -855,11 +855,11 @@ extern "C" void* func_00428F00(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00429F10
 #include "common.h"
-extern "C" void* func_00429F60(void* self, void* arg);
+extern "C" void* GimCommonFloor5_Construct(void* self, void* arg);
 extern "C" void* func_00429F10(void* arg) {
     void* p = ::operator new(592);
     if (p) {
-        p = func_00429F60(p, arg);
+        p = GimCommonFloor5_Construct(p, arg);
     }
     return p;
 }
@@ -873,11 +873,11 @@ extern "C" void* func_00429F10(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0042AA70
 #include "common.h"
-extern "C" void* func_0042AAC0(void* self, void* arg);
+extern "C" void* GimCommonGoalRing_Construct(void* self, void* arg);
 extern "C" void* func_0042AA70(void* arg) {
     void* p = ::operator new(560);
     if (p) {
-        p = func_0042AAC0(p, arg);
+        p = GimCommonGoalRing_Construct(p, arg);
     }
     return p;
 }
@@ -891,11 +891,11 @@ extern "C" void* func_0042AA70(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0042BB20
 #include "common.h"
-extern "C" void* func_0042BB60(void* self, void* arg);
+extern "C" void* GimSonicSpring2_Construct(void* self, void* arg);
 extern "C" void* func_0042BB20(void* arg) {
     void* p = ::operator new(624);
     if (p) {
-        p = func_0042BB60(p, arg);
+        p = GimSonicSpring2_Construct(p, arg);
     }
     return p;
 }
@@ -909,11 +909,11 @@ extern "C" void* func_0042BB20(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004308C0
 #include "common.h"
-extern "C" void* func_00430910(void* self, void* arg);
+extern "C" void* GimSonicCannon_Construct(void* self, void* arg);
 extern "C" void* func_004308C0(void* arg) {
     void* p = ::operator new(640);
     if (p) {
-        p = func_00430910(p, arg);
+        p = GimSonicCannon_Construct(p, arg);
     }
     return p;
 }
@@ -927,11 +927,11 @@ extern "C" void* func_004308C0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004328A0
 #include "common.h"
-extern "C" void* func_004328F0(void* self, void* arg);
+extern "C" void* GimSonicTrickStand_Construct(void* self, void* arg);
 extern "C" void* func_004328A0(void* arg) {
     void* p = ::operator new(608);
     if (p) {
-        p = func_004328F0(p, arg);
+        p = GimSonicTrickStand_Construct(p, arg);
     }
     return p;
 }
@@ -945,11 +945,11 @@ extern "C" void* func_004328A0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004347D0
 #include "common.h"
-extern "C" void* func_00434820(void* self, void* arg);
+extern "C" void* GimSonicIvy_Construct(void* self, void* arg);
 extern "C" void* func_004347D0(void* arg) {
     void* p = ::operator new(656);
     if (p) {
-        p = func_00434820(p, arg);
+        p = GimSonicIvy_Construct(p, arg);
     }
     return p;
 }
@@ -963,11 +963,11 @@ extern "C" void* func_004347D0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004414A0
 #include "common.h"
-extern "C" void* func_004414F0(void* self, void* arg);
+extern "C" void* GimSonicFerrisWheel_Construct(void* self, void* arg);
 extern "C" void* func_004414A0(void* arg) {
     void* p = ::operator new(656);
     if (p) {
-        p = func_004414F0(p, arg);
+        p = GimSonicFerrisWheel_Construct(p, arg);
     }
     return p;
 }
@@ -981,11 +981,11 @@ extern "C" void* func_004414A0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00448210
 #include "common.h"
-extern "C" void* func_00448260(void* self, void* arg);
+extern "C" void* GimSonicBreakable_Construct(void* self, void* arg);
 extern "C" void* func_00448210(void* arg) {
     void* p = ::operator new(496);
     if (p) {
-        p = func_00448260(p, arg);
+        p = GimSonicBreakable_Construct(p, arg);
     }
     return p;
 }
@@ -999,11 +999,11 @@ extern "C" void* func_00448210(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0044A060
 #include "common.h"
-extern "C" void* func_0044A0B0(void* self, void* arg);
+extern "C" void* GimSonicBox_Construct(void* self, void* arg);
 extern "C" void* func_0044A060(void* arg) {
     void* p = ::operator new(480);
     if (p) {
-        p = func_0044A0B0(p, arg);
+        p = GimSonicBox_Construct(p, arg);
     }
     return p;
 }
@@ -1017,11 +1017,11 @@ extern "C" void* func_0044A060(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0044BF10
 #include "common.h"
-extern "C" void* func_0044BF60(void* self, void* arg);
+extern "C" void* GimEvilBreakable_Construct(void* self, void* arg);
 extern "C" void* func_0044BF10(void* arg) {
     void* p = ::operator new(544);
     if (p) {
-        p = func_0044BF60(p, arg);
+        p = GimEvilBreakable_Construct(p, arg);
     }
     return p;
 }
@@ -1035,11 +1035,11 @@ extern "C" void* func_0044BF10(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0044D070
 #include "common.h"
-extern "C" void* func_0044D0B0(void* self, void* arg);
+extern "C" void* GimSonicReel2_Construct(void* self, void* arg);
 extern "C" void* func_0044D070(void* arg) {
     void* p = ::operator new(592);
     if (p) {
-        p = func_0044D0B0(p, arg);
+        p = GimSonicReel2_Construct(p, arg);
     }
     return p;
 }
@@ -1053,11 +1053,11 @@ extern "C" void* func_0044D070(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0045F210
 #include "common.h"
-extern "C" void* func_0045F260(void* self, void* arg);
+extern "C" void* GimEvilNeedle_Construct(void* self, void* arg);
 extern "C" void* func_0045F210(void* arg) {
     void* p = ::operator new(688);
     if (p) {
-        p = func_0045F260(p, arg);
+        p = GimEvilNeedle_Construct(p, arg);
     }
     return p;
 }
@@ -1071,11 +1071,11 @@ extern "C" void* func_0045F210(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0045F980
 #include "common.h"
-extern "C" void* func_0045F9D0(void* self, void* arg);
+extern "C" void* GimEvilNeedle2_Construct(void* self, void* arg);
 extern "C" void* func_0045F980(void* arg) {
     void* p = ::operator new(688);
     if (p) {
-        p = func_0045F9D0(p, arg);
+        p = GimEvilNeedle2_Construct(p, arg);
     }
     return p;
 }
@@ -1089,11 +1089,11 @@ extern "C" void* func_0045F980(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00460130
 #include "common.h"
-extern "C" void* func_00460180(void* self, void* arg);
+extern "C" void* GimEvilNeedle3_Construct(void* self, void* arg);
 extern "C" void* func_00460130(void* arg) {
     void* p = ::operator new(704);
     if (p) {
-        p = func_00460180(p, arg);
+        p = GimEvilNeedle3_Construct(p, arg);
     }
     return p;
 }
@@ -1107,11 +1107,11 @@ extern "C" void* func_00460130(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00460930
 #include "common.h"
-extern "C" void* func_00460980(void* self, void* arg);
+extern "C" void* GimEvilNeedle4_Construct(void* self, void* arg);
 extern "C" void* func_00460930(void* arg) {
     void* p = ::operator new(688);
     if (p) {
-        p = func_00460980(p, arg);
+        p = GimEvilNeedle4_Construct(p, arg);
     }
     return p;
 }
@@ -1125,11 +1125,11 @@ extern "C" void* func_00460930(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00461210
 #include "common.h"
-extern "C" void* func_00461260(void* self, void* arg);
+extern "C" void* GimCommonDecoration_Construct(void* self, void* arg);
 extern "C" void* func_00461210(void* arg) {
     void* p = ::operator new(480);
     if (p) {
-        p = func_00461260(p, arg);
+        p = GimCommonDecoration_Construct(p, arg);
     }
     return p;
 }
@@ -1143,11 +1143,11 @@ extern "C" void* func_00461210(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004616F0
 #include "common.h"
-extern "C" void* func_00461740(void* self, void* arg);
+extern "C" void* GimSonicDamagable_Construct(void* self, void* arg);
 extern "C" void* func_004616F0(void* arg) {
     void* p = ::operator new(496);
     if (p) {
-        p = func_00461740(p, arg);
+        p = GimSonicDamagable_Construct(p, arg);
     }
     return p;
 }
@@ -1161,11 +1161,11 @@ extern "C" void* func_004616F0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00463B70
 #include "common.h"
-extern "C" void* func_00463BC0(void* self, void* arg);
+extern "C" void* GimEvilCircleEdge_Construct(void* self, void* arg);
 extern "C" void* func_00463B70(void* arg) {
     void* p = ::operator new(624);
     if (p) {
-        p = func_00463BC0(p, arg);
+        p = GimEvilCircleEdge_Construct(p, arg);
     }
     return p;
 }
@@ -1179,11 +1179,11 @@ extern "C" void* func_00463B70(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00465310
 #include "common.h"
-extern "C" void* func_00465360(void* self, void* arg);
+extern "C" void* GimEvilDamagable_Construct(void* self, void* arg);
 extern "C" void* func_00465310(void* arg) {
     void* p = ::operator new(480);
     if (p) {
-        p = func_00465360(p, arg);
+        p = GimEvilDamagable_Construct(p, arg);
     }
     return p;
 }
@@ -1197,11 +1197,11 @@ extern "C" void* func_00465310(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00466180
 #include "common.h"
-extern "C" void* func_004661D0(void* self, void* arg);
+extern "C" void* GimEvilBreakable2_Construct(void* self, void* arg);
 extern "C" void* func_00466180(void* arg) {
     void* p = ::operator new(512);
     if (p) {
-        p = func_004661D0(p, arg);
+        p = GimEvilBreakable2_Construct(p, arg);
     }
     return p;
 }
@@ -1215,11 +1215,11 @@ extern "C" void* func_00466180(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00473EC0
 #include "common.h"
-extern "C" void* func_00473830(void* self, void* arg);
+extern "C" void* GimSonicShrineRobo_Construct(void* self, void* arg);
 extern "C" void* func_00473EC0(void* arg) {
     void* p = ::operator new(1776);
     if (p) {
-        p = func_00473830(p, arg);
+        p = GimSonicShrineRobo_Construct(p, arg);
     }
     return p;
 }
@@ -1233,11 +1233,11 @@ extern "C" void* func_00473EC0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0047DD30
 #include "common.h"
-extern "C" void* func_0047DBB0(void* self, void* arg);
+extern "C" void* CExpUpOrb_Construct(void* self, void* arg);
 extern "C" void* func_0047DD30(void* arg) {
     void* p = ::operator new(11088);
     if (p) {
-        p = func_0047DBB0(p, arg);
+        p = CExpUpOrb_Construct(p, arg);
     }
     return p;
 }
@@ -1251,11 +1251,11 @@ extern "C" void* func_0047DD30(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0047EC40
 #include "common.h"
-extern "C" void* func_0047EC90(void* self, void* arg);
+extern "C" void* GimEvilDrawbridge_Construct(void* self, void* arg);
 extern "C" void* func_0047EC40(void* arg) {
     void* p = ::operator new(544);
     if (p) {
-        p = func_0047EC90(p, arg);
+        p = GimEvilDrawbridge_Construct(p, arg);
     }
     return p;
 }
@@ -1269,11 +1269,11 @@ extern "C" void* func_0047EC40(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_0047F8D0
 #include "common.h"
-extern "C" void* func_0047F920(void* self, void* arg);
+extern "C" void* GimEvilElevator_Construct(void* self, void* arg);
 extern "C" void* func_0047F8D0(void* arg) {
     void* p = ::operator new(688);
     if (p) {
-        p = func_0047F920(p, arg);
+        p = GimEvilElevator_Construct(p, arg);
     }
     return p;
 }
@@ -1287,11 +1287,11 @@ extern "C" void* func_0047F8D0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00484FC0
 #include "common.h"
-extern "C" void* func_00485000(void* self, void* arg);
+extern "C" void* GimCommonFloor6_Construct(void* self, void* arg);
 extern "C" void* func_00484FC0(void* arg) {
     void* p = ::operator new(720);
     if (p) {
-        p = func_00485000(p, arg);
+        p = GimCommonFloor6_Construct(p, arg);
     }
     return p;
 }
@@ -1305,11 +1305,11 @@ extern "C" void* func_00484FC0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00485390
 #include "common.h"
-extern "C" void* func_004853E0(void* self, void* arg);
+extern "C" void* GimSonicDamagable2_Construct(void* self, void* arg);
 extern "C" void* func_00485390(void* arg) {
     void* p = ::operator new(544);
     if (p) {
-        p = func_004853E0(p, arg);
+        p = GimSonicDamagable2_Construct(p, arg);
     }
     return p;
 }
@@ -1323,11 +1323,11 @@ extern "C" void* func_00485390(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00486650
 #include "common.h"
-extern "C" void* func_004866A0(void* self, void* arg);
+extern "C" void* GimSonicBar_Construct(void* self, void* arg);
 extern "C" void* func_00486650(void* arg) {
     void* p = ::operator new(496);
     if (p) {
-        p = func_004866A0(p, arg);
+        p = GimSonicBar_Construct(p, arg);
     }
     return p;
 }
@@ -1341,11 +1341,11 @@ extern "C" void* func_00486650(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004875C0
 #include "common.h"
-extern "C" void* func_00487610(void* self, void* arg);
+extern "C" void* GimEvilBigElevator_Construct(void* self, void* arg);
 extern "C" void* func_004875C0(void* arg) {
     void* p = ::operator new(720);
     if (p) {
-        p = func_00487610(p, arg);
+        p = GimEvilBigElevator_Construct(p, arg);
     }
     return p;
 }
@@ -1359,11 +1359,11 @@ extern "C" void* func_004875C0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004A0890
 #include "common.h"
-extern "C" void* func_004A08E0(void* self, void* arg);
+extern "C" void* GimRingGenerator2_Construct(void* self, void* arg);
 extern "C" void* func_004A0890(void* arg) {
     void* p = ::operator new(1456);
     if (p) {
-        p = func_004A08E0(p, arg);
+        p = GimRingGenerator2_Construct(p, arg);
     }
     return p;
 }
@@ -1377,11 +1377,11 @@ extern "C" void* func_004A0890(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004A5620
 #include "common.h"
-extern "C" void* func_004A5670(void* self, void* arg);
+extern "C" void* EnmDarkGaiaFlyingHand_Construct(void* self, void* arg);
 extern "C" void* func_004A5620(void* arg) {
     void* p = ::operator new(2880);
     if (p) {
-        p = func_004A5670(p, arg);
+        p = EnmDarkGaiaFlyingHand_Construct(p, arg);
     }
     return p;
 }
@@ -1395,11 +1395,11 @@ extern "C" void* func_004A5620(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004A84F0
 #include "common.h"
-extern "C" void* func_004A8540(void* self, void* arg);
+extern "C" void* GimSonicDGFeeler_Construct(void* self, void* arg);
 extern "C" void* func_004A84F0(void* arg) {
     void* p = ::operator new(448);
     if (p) {
-        p = func_004A8540(p, arg);
+        p = GimSonicDGFeeler_Construct(p, arg);
     }
     return p;
 }
@@ -1413,11 +1413,11 @@ extern "C" void* func_004A84F0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004A8D70
 #include "common.h"
-extern "C" void* func_004A8DB0(void* self, void* arg);
+extern "C" void* GimTriggerSolidQTE_Construct(void* self, void* arg);
 extern "C" void* func_004A8D70(void* arg) {
     void* p = ::operator new(448);
     if (p) {
-        p = func_004A8DB0(p, arg);
+        p = GimTriggerSolidQTE_Construct(p, arg);
     }
     return p;
 }
@@ -1431,11 +1431,11 @@ extern "C" void* func_004A8D70(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004A8F50
 #include "common.h"
-extern "C" void* func_004A8F90(void* self, void* arg);
+extern "C" void* GimCommonTalk_Construct(void* self, void* arg);
 extern "C" void* func_004A8F50(void* arg) {
     void* p = ::operator new(448);
     if (p) {
-        p = func_004A8F90(p, arg);
+        p = GimCommonTalk_Construct(p, arg);
     }
     return p;
 }
@@ -1449,11 +1449,11 @@ extern "C" void* func_004A8F50(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004A9360
 #include "common.h"
-extern "C" void* func_004A93A0(void* self, void* arg);
+extern "C" void* GimEntrExit_Construct(void* self, void* arg);
 extern "C" void* func_004A9360(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_004A93A0(p, arg);
+        p = GimEntrExit_Construct(p, arg);
     }
     return p;
 }
@@ -1467,11 +1467,11 @@ extern "C" void* func_004A9360(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004A96A0
 #include "common.h"
-extern "C" void* func_004A96E0(void* self, void* arg);
+extern "C" void* GimEntrLight_Construct(void* self, void* arg);
 extern "C" void* func_004A96A0(void* arg) {
     void* p = ::operator new(448);
     if (p) {
-        p = func_004A96E0(p, arg);
+        p = GimEntrLight_Construct(p, arg);
     }
     return p;
 }
@@ -1485,11 +1485,11 @@ extern "C" void* func_004A96A0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004BF290
 #include "common.h"
-extern "C" void* func_004BF2E0(void* self, void* arg);
+extern "C" void* GimEntrDoor_Construct(void* self, void* arg);
 extern "C" void* func_004BF290(void* arg) {
     void* p = ::operator new(768);
     if (p) {
-        p = func_004BF2E0(p, arg);
+        p = GimEntrDoor_Construct(p, arg);
     }
     return p;
 }
@@ -1503,11 +1503,11 @@ extern "C" void* func_004BF290(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004C2690
 #include "common.h"
-extern "C" void* func_004C26E0(void* self, void* arg);
+extern "C" void* GimCommonFieldWall_Construct(void* self, void* arg);
 extern "C" void* func_004C2690(void* arg) {
     void* p = ::operator new(672);
     if (p) {
-        p = func_004C26E0(p, arg);
+        p = GimCommonFieldWall_Construct(p, arg);
     }
     return p;
 }
@@ -1521,11 +1521,11 @@ extern "C" void* func_004C2690(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004C4130
 #include "common.h"
-extern "C" void* func_004C4180(void* self, void* arg);
+extern "C" void* GimCommonIFPlayItem_Construct(void* self, void* arg);
 extern "C" void* func_004C4130(void* arg) {
     void* p = ::operator new(624);
     if (p) {
-        p = func_004C4180(p, arg);
+        p = GimCommonIFPlayItem_Construct(p, arg);
     }
     return p;
 }
@@ -1539,11 +1539,11 @@ extern "C" void* func_004C4130(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004C5370
 #include "common.h"
-extern "C" void* func_004C53C0(void* self, void* arg);
+extern "C" void* GimCommonIFPlayEmblem_Construct(void* self, void* arg);
 extern "C" void* func_004C5370(void* arg) {
     void* p = ::operator new(640);
     if (p) {
-        p = func_004C53C0(p, arg);
+        p = GimCommonIFPlayEmblem_Construct(p, arg);
     }
     return p;
 }
@@ -1557,11 +1557,11 @@ extern "C" void* func_004C5370(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004C63B0
 #include "common.h"
-extern "C" void* func_004C6400(void* self, void* arg);
+extern "C" void* GimEntrWarpGate_Construct(void* self, void* arg);
 extern "C" void* func_004C63B0(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_004C6400(p, arg);
+        p = GimEntrWarpGate_Construct(p, arg);
     }
     return p;
 }
@@ -1575,11 +1575,11 @@ extern "C" void* func_004C63B0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004C6FC0
 #include "common.h"
-extern "C" void* func_004C7000(void* self, void* arg);
+extern "C" void* GimEntrLight2_Construct(void* self, void* arg);
 extern "C" void* func_004C6FC0(void* arg) {
     void* p = ::operator new(608);
     if (p) {
-        p = func_004C7000(p, arg);
+        p = GimEntrLight2_Construct(p, arg);
     }
     return p;
 }
@@ -1593,11 +1593,11 @@ extern "C" void* func_004C6FC0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004C8AD0
 #include "common.h"
-extern "C" void* func_004C8B20(void* self, void* arg);
+extern "C" void* GimRingGenerator3_Construct(void* self, void* arg);
 extern "C" void* func_004C8AD0(void* arg) {
     void* p = ::operator new(512);
     if (p) {
-        p = func_004C8B20(p, arg);
+        p = GimRingGenerator3_Construct(p, arg);
     }
     return p;
 }
@@ -1611,11 +1611,11 @@ extern "C" void* func_004C8AD0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004C9E80
 #include "common.h"
-extern "C" void* func_004C9ED0(void* self, void* arg);
+extern "C" void* GimRing2_Construct(void* self, void* arg);
 extern "C" void* func_004C9E80(void* arg) {
     void* p = ::operator new(480);
     if (p) {
-        p = func_004C9ED0(p, arg);
+        p = GimRing2_Construct(p, arg);
     }
     return p;
 }
@@ -1629,11 +1629,11 @@ extern "C" void* func_004C9E80(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004CD260
 #include "common.h"
-extern "C" void* func_004CD2B0(void* self, void* arg);
+extern "C" void* GimRingGenerator4_Construct(void* self, void* arg);
 extern "C" void* func_004CD260(void* arg) {
     void* p = ::operator new(944);
     if (p) {
-        p = func_004CD2B0(p, arg);
+        p = GimRingGenerator4_Construct(p, arg);
     }
     return p;
 }
@@ -1647,11 +1647,11 @@ extern "C" void* func_004CD260(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004CDA10
 #include "common.h"
-extern "C" void* func_004CDA60(void* self, void* arg);
+extern "C" void* GimSonicDamagable3_Construct(void* self, void* arg);
 extern "C" void* func_004CDA10(void* arg) {
     void* p = ::operator new(576);
     if (p) {
-        p = func_004CDA60(p, arg);
+        p = GimSonicDamagable3_Construct(p, arg);
     }
     return p;
 }
@@ -1665,11 +1665,11 @@ extern "C" void* func_004CDA10(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004CDD70
 #include "common.h"
-extern "C" void* func_004CDDC0(void* self, void* arg);
+extern "C" void* GimEvilBoxGenerator_Construct(void* self, void* arg);
 extern "C" void* func_004CDD70(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_004CDDC0(p, arg);
+        p = GimEvilBoxGenerator_Construct(p, arg);
     }
     return p;
 }
@@ -1683,11 +1683,11 @@ extern "C" void* func_004CDD70(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004CF0C0
 #include "common.h"
-extern "C" void* func_004CF120(void* self, void* arg);
+extern "C" void* GimEvilBox_Construct(void* self, void* arg);
 extern "C" void* func_004CF0C0(void* arg) {
     void* p = ::operator new(624);
     if (p) {
-        p = func_004CF120(p, arg);
+        p = GimEvilBox_Construct(p, arg);
     }
     return p;
 }
@@ -1701,11 +1701,11 @@ extern "C" void* func_004CF0C0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004D31E0
 #include "common.h"
-extern "C" void* func_004D3380(void* self, void* arg);
+extern "C" void* GimEvilDamagable2_Construct(void* self, void* arg);
 extern "C" void* func_004D31E0(void* arg) {
     void* p = ::operator new(528);
     if (p) {
-        p = func_004D3380(p, arg);
+        p = GimEvilDamagable2_Construct(p, arg);
     }
     return p;
 }
@@ -1719,11 +1719,11 @@ extern "C" void* func_004D31E0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004D4BD0
 #include "common.h"
-extern "C" void* func_004D4C10(void* self, void* arg);
+extern "C" void* GimSonicCollision_Construct(void* self, void* arg);
 extern "C" void* func_004D4BD0(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_004D4C10(p, arg);
+        p = GimSonicCollision_Construct(p, arg);
     }
     return p;
 }
@@ -1737,11 +1737,11 @@ extern "C" void* func_004D4BD0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004D77F0
 #include "common.h"
-extern "C" void* func_004D7840(void* self, void* arg);
+extern "C" void* EnmDarkGaiaEye_Construct(void* self, void* arg);
 extern "C" void* func_004D77F0(void* arg) {
     void* p = ::operator new(2128);
     if (p) {
-        p = func_004D7840(p, arg);
+        p = EnmDarkGaiaEye_Construct(p, arg);
     }
     return p;
 }
@@ -1755,11 +1755,11 @@ extern "C" void* func_004D77F0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004DE100
 #include "common.h"
-extern "C" void* func_004DE150(void* self, void* arg);
+extern "C" void* GimMissTreasureItem_Construct(void* self, void* arg);
 extern "C" void* func_004DE100(void* arg) {
     void* p = ::operator new(528);
     if (p) {
-        p = func_004DE150(p, arg);
+        p = GimMissTreasureItem_Construct(p, arg);
     }
     return p;
 }
@@ -1773,11 +1773,11 @@ extern "C" void* func_004DE100(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004DEF20
 #include "common.h"
-extern "C" void* func_004DEF70(void* self, void* arg);
+extern "C" void* GimMissPointMarker_Construct(void* self, void* arg);
 extern "C" void* func_004DEF20(void* arg) {
     void* p = ::operator new(688);
     if (p) {
-        p = func_004DEF70(p, arg);
+        p = GimMissPointMarker_Construct(p, arg);
     }
     return p;
 }
@@ -1791,11 +1791,11 @@ extern "C" void* func_004DEF20(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004F3880
 #include "common.h"
-extern "C" void* func_004F38D0(void* self, void* arg);
+extern "C" void* GimEvilCrank2_Construct(void* self, void* arg);
 extern "C" void* func_004F3880(void* arg) {
     void* p = ::operator new(832);
     if (p) {
-        p = func_004F38D0(p, arg);
+        p = GimEvilCrank2_Construct(p, arg);
     }
     return p;
 }
@@ -1809,11 +1809,11 @@ extern "C" void* func_004F3880(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004F5640
 #include "common.h"
-extern "C" void* func_004F5680(void* self, void* arg);
+extern "C" void* GimCommonRestartPoint_Construct(void* self, void* arg);
 extern "C" void* func_004F5640(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_004F5680(p, arg);
+        p = GimCommonRestartPoint_Construct(p, arg);
     }
     return p;
 }
@@ -1827,11 +1827,11 @@ extern "C" void* func_004F5640(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004F5A80
 #include "common.h"
-extern "C" void* func_004F5AC0(void* self, void* arg);
+extern "C" void* GimCommonRestartCollision_Construct(void* self, void* arg);
 extern "C" void* func_004F5A80(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_004F5AC0(p, arg);
+        p = GimCommonRestartCollision_Construct(p, arg);
     }
     return p;
 }
@@ -1845,11 +1845,11 @@ extern "C" void* func_004F5A80(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_004F6090
 #include "common.h"
-extern "C" void* func_004F60D0(void* self, void* arg);
+extern "C" void* GimCommonIFPlayCollision_Construct(void* self, void* arg);
 extern "C" void* func_004F6090(void* arg) {
     void* p = ::operator new(448);
     if (p) {
-        p = func_004F60D0(p, arg);
+        p = GimCommonIFPlayCollision_Construct(p, arg);
     }
     return p;
 }
@@ -1863,11 +1863,11 @@ extern "C" void* func_004F6090(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_006918D0
 #include "common.h"
-extern "C" void* func_00691910(void* self, void* arg);
+extern "C" void* GimSonicCollision2_Construct(void* self, void* arg);
 extern "C" void* func_006918D0(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_00691910(p, arg);
+        p = GimSonicCollision2_Construct(p, arg);
     }
     return p;
 }
@@ -1881,11 +1881,11 @@ extern "C" void* func_006918D0(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00695D20
 #include "common.h"
-extern "C" void* func_00695D60(void* self, void* arg);
+extern "C" void* GimCommonTalk2_Construct(void* self, void* arg);
 extern "C" void* func_00695D20(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_00695D60(p, arg);
+        p = GimCommonTalk2_Construct(p, arg);
     }
     return p;
 }
@@ -1899,11 +1899,11 @@ extern "C" void* func_00695D20(void* arg) {
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
 // SYMBOL: func_00696050
 #include "common.h"
-extern "C" void* func_00696090(void* self, void* arg);
+extern "C" void* GimCommonCollision_Construct(void* self, void* arg);
 extern "C" void* func_00696050(void* arg) {
     void* p = ::operator new(432);
     if (p) {
-        p = func_00696090(p, arg);
+        p = GimCommonCollision_Construct(p, arg);
     }
     return p;
 }

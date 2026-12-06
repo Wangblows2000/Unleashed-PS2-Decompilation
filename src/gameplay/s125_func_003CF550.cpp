@@ -9,12 +9,12 @@ extern W19B D_00891290;
 extern S509* D_00872CD8;
 extern s8 D_00872C48;
 extern "C" void TMainTask_Construct(S509*);
-extern "C" void func_000E4CE0();
+extern "C" void TMainTask_Destruct();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" int func_000E5540(S509*, int);
-extern "C" void func_00108940(void*, int, int);
-extern "C" void func_003D7AB0(void*);
-extern "C" void func_000DA100(void*);
+extern "C" void Gimmick_Construct2(void*, int, int);
+extern "C" void NNModel_Construct(void*);
+extern "C" void NNTexList_Construct(void*);
 class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
 extern "C" C_0084A2C0 func_001F9D00(void*);
 extern "C" void func_001F80F0(void*, void*);
@@ -22,21 +22,21 @@ class O { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual 
 extern "C" void func_003CF8E0(void*);
 extern "C" void func_003CF990(void*);
 extern "C" void func_003CFBE0(void*);
-extern "C" void* func_003CF550(char* t, Blk* a) {
+extern "C" void* GimSonicST2Floor_Construct(char* t, Blk* a) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(&D_00877120);
-            func_00539F80(&D_00877120, func_000E4CE0, &D_00891290);
+            func_00539F80(&D_00877120, TMainTask_Destruct, &D_00891290);
             D_00872C48 = 1;
         }
         D_00872CD8 = &D_00877120;
     }
-    func_00108940(t, (int)a, func_000E5540(D_00872CD8, 5));
+    Gimmick_Construct2(t, (int)a, func_000E5540(D_00872CD8, 5));
     *(void**)(t + 0x1C) = D_00856EA0;
     *(void**)(t + 0x48) = D_00856ED0;
     *(Blk*)(t + 0x170) = *a;
-    func_003D7AB0(t + 0x1A8);
-    func_000DA100(t + 0x1C8);
+    NNModel_Construct(t + 0x1A8);
+    NNTexList_Construct(t + 0x1C8);
     *(int*)(t + 0x1E0) = 0;
     *(u8*)(t + 0x1E4) = 0;
     *(int*)(t + 0x1E8) = 0;
@@ -53,3 +53,4 @@ extern "C" void* func_003CF550(char* t, Blk* a) {
     ((O*)t)->v19(2, 0x7D0);
     return t;
 }
+/* GimSonicST2Floor_Construct was func_003CF550 (address 0x003CF550); evidence: analysis/naming/names.csv */

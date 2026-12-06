@@ -8,7 +8,7 @@ extern "C" char D_007C2DD0[];
 extern "C" void CStateMachineBase_CStateBase_Construct(void*);
 extern "C" void func_001F94C0(void*);
 extern "C" void func_001F9760(void*, char*);
-extern "C" void* func_0020B660(char* p) {
+extern "C" void* CVector_Construct19(char* p) {
   CStateMachineBase_CStateBase_Construct(p);
   *(void**)p = D_0084B4B0;
   *(void**)p = D_0084B470;
@@ -29,3 +29,4 @@ extern "C" void* func_0020B660(char* p) {
   *(int*)(p + 0xB8) = 0;
   return p;
 }
+/* CVector_Construct19 was func_0020B660 (address 0x0020B660); evidence: analysis/naming/names.csv */

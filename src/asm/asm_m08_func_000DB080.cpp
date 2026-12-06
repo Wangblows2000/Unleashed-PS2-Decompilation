@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000DB420(void);
 extern "C" void func_000DBC50(void);
-extern "C" void func_00290430(void);
+extern "C" void CNNExtractMotion_vfunc03(void);
 extern "C" void func_0051D590(void);
 extern "C" void func_0051DA10(void);
 #pragma schedule off
@@ -87,7 +87,7 @@ L000DB150:
     lw v0, 0x11C(s1)
     daddu a1, zero, zero
     addiu v0, v0, 0x1
-    jal func_00290430
+    jal CNNExtractMotion_vfunc03
     sw v0, 0x11C(s1)
     b L000DB238
     nop

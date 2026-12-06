@@ -2,7 +2,7 @@
   "function": "0x0032DCF0",
   "module": "SLUS_218.46",
   "size": 124,
-  "symbol": "func_0032DCF0",
+  "symbol": "GimSonicJumpStand_vfunc02",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -96,13 +96,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a902464de2020840a845041fbfc86da57e33d029767ab8a44b89c58c9d24376f",
     "source": "src/gameplay/s32_func_0032DCF0.cpp",
-    "source_sha256": "af9d4861fc93ced2470361868fcd5266911087676bc35d756ec5fe7fa8b51862",
+    "source_sha256": "dd189a345931a08ed03bffffd2c28b7dc00184e75c07d983531116f09439b8ad",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9006c84f218de2c4f116661dfcfea6dcb76dda409785956bc0eaf3bd8e7b4d31",
+    "object_sha256": "9f0d391a608f59b2b66fb91eea72c9454307ddb51ef4478127c096b739d07f1a",
     "compiled_function_sha256": "e1dc9afa5bf76679ab36adda042aa1aa2e1726ed47773617a9aaf27894350a2f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

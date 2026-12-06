@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w15_ad_00482F60.cpp",
  "template_sha256": "17e083b0e5bde4a90c583a76af0eb3816e409421db63f0487b295f9102b07000",
  "generated_source": "src/families/w15_ad_00482F60.cpp",
- "generated_source_sha256": "51ea5d6c08a5b41371bf302313e1584142ebc9ca9e508a6b43fe7b133a88901d",
+ "generated_source_sha256": "a1396be1ab078c3015c55678115c976ada983ca5ca6943bce1329a53e816eee3",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -34,7 +34,7 @@
    "module": "SLUS_218.46",
    "function": "0x00482F60",
    "size": 64,
-   "symbol": "func_00482F60",
+   "symbol": "CSonicPosturePluginForwardAutoRunQuickStep_vfunc00",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -50,5 +50,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

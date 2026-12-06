@@ -29,8 +29,8 @@ extern "C" u8 D_00874398;
 extern "C" void func_002AFBD0(UnkMgr_0099FFC0* m, s32 id);
 extern "C" void func_0023AF60(char* self, s32 id);
 extern "C" void func_009926C0(char* s);
-extern "C" void func_000D2850(char* p, s32 f);
-extern "C" void func_00277AB0(char* p, s32 f);
+extern "C" void DisplayerBase_Destruct(char* p, s32 f);
+extern "C" void Enemy_Destruct(char* p, s32 f);
 extern "C" void func_000D6BF0(char* p);
 inline void dv(char* p) { if (p) *(void**)(p + 0xC) = D_0086CAC8; }
 extern "C" char* func_0099FFC0(char* self, s16 flag) {
@@ -57,8 +57,8 @@ extern "C" char* func_0099FFC0(char* self, s16 flag) {
             }
         }
         dv(self + 0x5D0);
-        func_000D2850(self + 0x594, -1);
-        func_00277AB0(self, 0);
+        DisplayerBase_Destruct(self + 0x594, -1);
+        Enemy_Destruct(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;

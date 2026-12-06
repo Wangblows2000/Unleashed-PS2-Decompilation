@@ -2,8 +2,8 @@
 #include "common.h"
 extern "C" void func_00285DB0(void);
 extern "C" void func_00285F50(void);
-extern "C" void func_00286410(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002864C0(void);
 extern "C" void CsdmRCPtr_Assign(void);
 extern "C" void func_00286CE0(void);
@@ -23,7 +23,7 @@ extern "C" asm void func_00284830(void) {
     daddu a0, v0, zero
     addiu s2, sp, 0x7C
     sw v0, 0x78(sp)
-    jal func_00286410
+    jal CSDLIB_RCPtrAbs_Construct
     daddu a0, s2, zero
     lui v0, 0x85
     daddu a0, s2, zero
@@ -34,7 +34,7 @@ extern "C" asm void func_00284830(void) {
     lw v0, 0x78(sp)
     addiu s2, sp, 0x6C
     daddu a0, s2, zero
-    jal func_00286410
+    jal CSDLIB_RCPtrAbs_Construct
     sw v0, 0x68(sp)
     lui v0, 0x85
     daddu a0, s2, zero
@@ -50,13 +50,13 @@ extern "C" asm void func_00284830(void) {
     daddu a0, s2, zero
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x6C(sp)
     lui v0, 0x85
     addiu a0, sp, 0x7C
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x7C(sp)
     jal func_002864C0
     daddu a0, s0, zero
@@ -64,7 +64,7 @@ extern "C" asm void func_00284830(void) {
     daddu a0, v0, zero
     addiu s2, sp, 0x5C
     swc1 $f0, 0x58(sp)
-    jal func_00286410
+    jal CSDLIB_RCPtrAbs_Construct
     daddu a0, s2, zero
     lui v0, 0x85
     daddu a1, s0, zero
@@ -75,7 +75,7 @@ extern "C" asm void func_00284830(void) {
     lwc1 $f0, 0x58(sp)
     addiu s0, sp, 0x4C
     daddu a0, s0, zero
-    jal func_00286410
+    jal CSDLIB_RCPtrAbs_Construct
     swc1 $f0, 0x48(sp)
     lui v0, 0x85
     daddu a0, s0, zero
@@ -91,13 +91,13 @@ extern "C" asm void func_00284830(void) {
     daddu a0, s0, zero
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x4C(sp)
     lui v0, 0x85
     daddu a0, s2, zero
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x5C(sp)
     ld ra, 0x30(sp)
     lq s2, 0x20(sp)

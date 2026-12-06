@@ -4,24 +4,24 @@ extern "C" void func_000D6BD0(void);
 extern "C" void TObject_Construct(void);
 extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
-extern "C" void func_002D5010(void);
-extern "C" void func_002D5630(void);
+extern "C" void CSonicEffectBoost_Construct(void);
+extern "C" void CSonicEffectStompingFollow_Construct(void);
 extern "C" void func_002D6770(void);
-extern "C" void func_002E80C0(void);
-extern "C" void func_002E8A10(void);
-extern "C" void func_002E8DC0(void);
-extern "C" void func_002EA290(void);
-extern "C" void func_00387070(void);
-extern "C" void func_003874D0(void);
-extern "C" void func_00387A10(void);
-extern "C" void func_00393230(void);
-extern "C" void func_003BB340(void);
-extern "C" void func_003CC280(void);
-extern "C" void func_003CE690(void);
-extern "C" void func_003DD1B0(void);
-extern "C" void func_00424760(void);
-extern "C" void func_00483C90(void);
-extern "C" void func_004E2420(void);
+extern "C" void CSonicEffectRun_Construct(void);
+extern "C" void CSonicEffectBrakeS_Construct(void);
+extern "C" void CSonicEffectDrift_Construct(void);
+extern "C" void CSonicEffectLightSpeedDash_Construct(void);
+extern "C" void CSonicEffectHomingAttack_Construct(void);
+extern "C" void CSonicEffectGrindSpark_Construct(void);
+extern "C" void CSonicEffectRubHandSpark_Construct(void);
+extern "C" void CSonicEffectSpin_Construct(void);
+extern "C" void CSonicEffectTraceLine_Construct(void);
+extern "C" void CSonicEffectBoostOnWater_Construct(void);
+extern "C" void CSonicEffectRipple_Construct(void);
+extern "C" void CSonicEffectWalk_Construct(void);
+extern "C" void CSonicEffectDriftSpark_Construct(void);
+extern "C" void CSonicEffectInvincible_Construct(void);
+extern "C" void CSonicEffectWaterWalk_Construct(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
 extern "C" asm void func_002D5A90(void) {
@@ -36,7 +36,7 @@ extern "C" asm void func_002D5A90(void) {
     beql v0, zero, L002D5AC8
     sw v0, 0x184(sp)
     daddu a0, v0, zero
-    jal func_002D5010
+    jal CSonicEffectBoost_Construct
     daddu a1, s0, zero
     sw v0, 0x184(sp)
 L002D5AC8:
@@ -50,7 +50,7 @@ L002D5AC8:
     beql v0, zero, L002D5AFC
     sw v0, 0x174(sp)
     daddu a0, v0, zero
-    jal func_003CC280
+    jal CSonicEffectBoostOnWater_Construct
     daddu a1, s0, zero
     sw v0, 0x174(sp)
 L002D5AFC:
@@ -167,7 +167,7 @@ L002D5C78:
     beql v0, zero, L002D5CB4
     sw v0, 0x144(sp)
     daddu a0, v0, zero
-    jal func_002D5630
+    jal CSonicEffectStompingFollow_Construct
     daddu a1, s0, zero
     sw v0, 0x144(sp)
 L002D5CB4:
@@ -182,7 +182,7 @@ L002D5CB4:
     beql v0, zero, L002D5CEC
     sw v0, 0x134(sp)
     daddu a0, v0, zero
-    jal func_003DD1B0
+    jal CSonicEffectWalk_Construct
     daddu a1, s0, zero
     sw v0, 0x134(sp)
 L002D5CEC:
@@ -197,7 +197,7 @@ L002D5CEC:
     beql v0, zero, L002D5D24
     sw v0, 0x124(sp)
     daddu a0, v0, zero
-    jal func_002E80C0
+    jal CSonicEffectRun_Construct
     daddu a1, s0, zero
     sw v0, 0x124(sp)
 L002D5D24:
@@ -212,7 +212,7 @@ L002D5D24:
     beql v0, zero, L002D5D5C
     sw v0, 0x114(sp)
     daddu a0, v0, zero
-    jal func_002E8DC0
+    jal CSonicEffectDrift_Construct
     daddu a1, s0, zero
     sw v0, 0x114(sp)
 L002D5D5C:
@@ -227,7 +227,7 @@ L002D5D5C:
     beql v0, zero, L002D5D94
     sw v0, 0x104(sp)
     daddu a0, v0, zero
-    jal func_00424760
+    jal CSonicEffectDriftSpark_Construct
     daddu a1, s0, zero
     sw v0, 0x104(sp)
 L002D5D94:
@@ -242,7 +242,7 @@ L002D5D94:
     beql v0, zero, L002D5DCC
     sw v0, 0xF4(sp)
     daddu a0, v0, zero
-    jal func_002E8A10
+    jal CSonicEffectBrakeS_Construct
     daddu a1, s0, zero
     sw v0, 0xF4(sp)
 L002D5DCC:
@@ -257,7 +257,7 @@ L002D5DCC:
     beql v0, zero, L002D5E04
     sw v0, 0xE4(sp)
     daddu a0, v0, zero
-    jal func_002EA290
+    jal CSonicEffectLightSpeedDash_Construct
     daddu a1, s0, zero
     sw v0, 0xE4(sp)
 L002D5E04:
@@ -272,7 +272,7 @@ L002D5E04:
     beql v0, zero, L002D5E3C
     sw v0, 0xD4(sp)
     daddu a0, v0, zero
-    jal func_00387070
+    jal CSonicEffectHomingAttack_Construct
     daddu a1, s0, zero
     sw v0, 0xD4(sp)
 L002D5E3C:
@@ -287,7 +287,7 @@ L002D5E3C:
     beql v0, zero, L002D5E74
     sw v0, 0xC4(sp)
     daddu a0, v0, zero
-    jal func_003874D0
+    jal CSonicEffectGrindSpark_Construct
     daddu a1, s0, zero
     sw v0, 0xC4(sp)
 L002D5E74:
@@ -302,7 +302,7 @@ L002D5E74:
     beql v0, zero, L002D5EAC
     sw v0, 0xB4(sp)
     daddu a0, v0, zero
-    jal func_00387A10
+    jal CSonicEffectRubHandSpark_Construct
     daddu a1, s0, zero
     sw v0, 0xB4(sp)
 L002D5EAC:
@@ -317,7 +317,7 @@ L002D5EAC:
     beql v0, zero, L002D5EE4
     sw v0, 0xA4(sp)
     daddu a0, v0, zero
-    jal func_00393230
+    jal CSonicEffectSpin_Construct
     daddu a1, s0, zero
     sw v0, 0xA4(sp)
 L002D5EE4:
@@ -332,7 +332,7 @@ L002D5EE4:
     beql v0, zero, L002D5F1C
     sw v0, 0x94(sp)
     daddu a0, v0, zero
-    jal func_003BB340
+    jal CSonicEffectTraceLine_Construct
     daddu a1, s0, zero
     sw v0, 0x94(sp)
 L002D5F1C:
@@ -347,7 +347,7 @@ L002D5F1C:
     beql v0, zero, L002D5F54
     sw v0, 0x84(sp)
     daddu a0, v0, zero
-    jal func_003CE690
+    jal CSonicEffectRipple_Construct
     daddu a1, s0, zero
     sw v0, 0x84(sp)
 L002D5F54:
@@ -362,7 +362,7 @@ L002D5F54:
     beql v0, zero, L002D5F8C
     sw v0, 0x74(sp)
     daddu a0, v0, zero
-    jal func_00483C90
+    jal CSonicEffectInvincible_Construct
     daddu a1, s0, zero
     sw v0, 0x74(sp)
 L002D5F8C:
@@ -428,7 +428,7 @@ L002D6048:
     beql v0, zero, L002D6084
     sw v0, 0x54(sp)
     daddu a0, v0, zero
-    jal func_004E2420
+    jal CSonicEffectWaterWalk_Construct
     daddu a1, s0, zero
     sw v0, 0x54(sp)
 L002D6084:

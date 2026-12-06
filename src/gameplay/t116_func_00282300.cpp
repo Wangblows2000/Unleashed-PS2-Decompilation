@@ -25,18 +25,18 @@ extern "C" void func_0028DF20(void*);
 extern "C" void func_002835E0(void*, void*);
 extern "C" void func_00283180(void*, void*);
 extern "C" void func_002830A0(void*, int);
-extern "C" void func_00286430(void*, int);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void*, int);
 extern "C" UnkAlloc_00282300* func_0028DEE0();
 struct T54 { int x0; void* root; ~T54() { if (root) func_002835E0(this, root); } };
 struct T20 { int x0; void* root; ~T20() { if (root) func_00283180(this, root); } };
 static inline void dtT54(T54* t) { if (t) t->~T54(); }
 static inline void dtT20(T20* t) { if (t) t->~T20(); }
-static inline void dtV(void* p, u8* vt) { if (p) { *(void**)p = vt; func_00286430(p, 0); } }
+static inline void dtV(void* p, u8* vt) { if (p) { *(void**)p = vt; CSDLIB_RCPtrAbs_Construct2(p, 0); } }
 struct S28 {
     void* vt0; void* vt4; int x8; int xC; void* vt10; int x14; Node* sprev; Node* snext; T20 m20; int pad28[2]; int x30;
     UnkDtor_00282300* x34; UnkDtor_00282300* x38; int x3C; int x40; int m44[2]; int m4C[2]; T54 m54; int pad5C[2]; void* x64;
 };
-extern "C" S28* func_00282300(S28* self, short flag) {
+extern "C" S28* CSDLIB_CResourceBase_CSDLIB_Node_Construct(S28* self, short flag) {
     if (self) {
         self->vt0 = D_00851F00;
         self->vt10 = D_00851F10;
@@ -62,3 +62,4 @@ extern "C" S28* func_00282300(S28* self, short flag) {
     }
     return self;
 }
+/* CSDLIB_CResourceBase_CSDLIB_Node_Construct was func_00282300 (address 0x00282300); evidence: analysis/naming/names.csv */

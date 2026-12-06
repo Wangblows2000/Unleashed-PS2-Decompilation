@@ -7,7 +7,7 @@ extern "C" void func_000E16E0(void*, s32);
 extern "C" void func_000D2F60(void*);
 extern "C" void func_000D2F90(void*, s32);
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0(void*, s32);
+extern "C" void TMainTask_Destruct(void*, s32);
 extern "C" void* D_00872CC0;
 extern s8 D_00872C34;
 extern u8 D_00874C40[];
@@ -46,7 +46,7 @@ static inline void* Mgr3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00881260);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00881260);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -63,7 +63,7 @@ struct Obj {
     UnkVirt_00275BE0* p0; u16 h4; char pad6[2]; char m8[0x14]; s32 n1C; s32 n20; s32 n24; s32 n28; s32 n2C;
     s32 n30; s32 n34[3]; u8 v40[0x10]; char m50[4]; char m54[4];
 };
-extern "C" void func_000D3160(void* p);
+extern "C" void FadeAdaptor_Construct(void* p);
 extern "C" void func_001F94C0(void* p);
 extern "C" void func_002E1E10(void* p);
 extern "C" void func_0030A4A0(void* p);
@@ -76,9 +76,9 @@ extern "C" void func_000E5300(void* m);
 extern "C" void func_000E52F0(void* m, s32 a);
 extern "C" void func_000E52E0(void* m);
 extern "C" void func_00680470(u32 s);
-extern "C" Obj* func_00275BE0(Obj* self, UnkVirt_00275BE0* a) {
+extern "C" Obj* CVector_Construct32(Obj* self, UnkVirt_00275BE0* a) {
     self->p0 = a;
-    func_000D3160(self->m8);
+    FadeAdaptor_Construct(self->m8);
     self->n1C = 0;
     self->n20 = 0;
     self->n24 = 0;
@@ -102,3 +102,4 @@ extern "C" Obj* func_00275BE0(Obj* self, UnkVirt_00275BE0* a) {
     func_00680470(0xDEAD0CAB);
     return self;
 }
+/* CVector_Construct32 was func_00275BE0 (address 0x00275BE0); evidence: analysis/naming/names.csv */

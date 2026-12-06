@@ -2,7 +2,7 @@
   "function": "0x002B3E20",
   "module": "SLUS_218.46",
   "size": 304,
-  "symbol": "func_002B3E20",
+  "symbol": "CPlayer3DNormalCamera3_vfunc06",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -52,13 +52,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "acfd00948bb9f8e19f7dff572d8df782895241657048cbf93276828e2f2f0e32",
     "source": "src/gameplay/w21_func_002B3E20.cpp",
-    "source_sha256": "436f58ed2fb62e093a78e84d69cffa1f8c4c9f56b9bf2092f0fe998d0e402970",
+    "source_sha256": "ef99c41c87727ee990713b3aa7c73bb2f1e7767262a9e94f52bbdc392e417729",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "25470fedcb636866654ea7125dbcc5d929255f4aaa4599ab3d4f4258c24fcfc9",
+    "object_sha256": "8c53bfc138570424a879a327909fc85e09925b143f0b6114821e42f1f15d0b75",
     "compiled_function_sha256": "efac04e276e7327a8385f0e732d01d34131569798b858c4af10facee5856e882"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

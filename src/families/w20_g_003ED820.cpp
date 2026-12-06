@@ -4,12 +4,12 @@
 /* SLUS_218.46 0x001F35C0 (60 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_001F35C0
+// SYMBOL: CVector_Construct13
 #include "common.h"
 extern "C" void* func_001F94C0(void*);
 extern "C" void* func_001F3600(void*);
 extern u8 D_0084A2C0[];
-extern "C" void* func_001F35C0(void* p0) {
+extern "C" void* CVector_Construct13(void* p0) {
     *(u32*)((u8*)p0 + 12) = (u32)(void*)D_0084A2C0;
     void* r1 = func_001F94C0(p0);
     void* r2 = func_001F3600(p0);
@@ -20,12 +20,12 @@ extern "C" void* func_001F35C0(void* p0) {
 /* SLUS_218.46 0x003ED820 (60 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_003ED820
+// SYMBOL: CVector_Construct72
 #include "common.h"
 extern "C" void* func_001F94C0(void*);
 extern "C" void* func_003ED9C0(void*);
 extern u8 D_0084A2C0[];
-extern "C" void* func_003ED820(void* p0) {
+extern "C" void* CVector_Construct72(void* p0) {
     *(u32*)((u8*)p0 + 12) = (u32)(void*)D_0084A2C0;
     void* r1 = func_001F94C0(p0);
     void* r2 = func_003ED9C0(p0);

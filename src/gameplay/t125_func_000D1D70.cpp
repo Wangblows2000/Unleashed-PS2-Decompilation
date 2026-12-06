@@ -6,7 +6,7 @@ extern "C" void func_000D23E0(void);
 extern "C" void Heap_Alloc(void);
 extern "C" void func_000D6700(void);
 extern "C" void func_000D6BD0(void);
-extern "C" void func_000DDFB0(void);
+extern "C" void TextureArchiveData_Construct(void);
 extern "C" void func_000DE040(void);
 extern "C" void func_000FDAF0(void);
 extern "C" void func_000FDEA0(void);
@@ -90,7 +90,7 @@ L_000D1E4C:
     addiu a0, zero, 0x1C
     beql v0, zero, L_000D1E90
     sw v0, -0x5318(gp)
-    jal func_000DDFB0
+    jal TextureArchiveData_Construct
     daddu a0, v0, zero
     sw v0, -0x5318(gp)
 L_000D1E90:

@@ -10,7 +10,7 @@ extern "C" void func_001FA1B0(void);
 extern "C" void func_001FA410(void);
 extern "C" void func_001FA490(void);
 extern "C" void func_001FA500(void);
-extern "C" void func_00234E40(void);
+extern "C" void CVector_Construct20(void);
 extern "C" void func_00235610(void);
 extern "C" void func_00235BA0(void);
 extern "C" void func_00235F00(void);
@@ -18,8 +18,8 @@ extern "C" void func_002369C0(void);
 extern "C" void func_00236EE0(void);
 extern "C" void func_002B7CC0(void);
 extern "C" void func_002B7E20(void);
-extern "C" void func_002B7F50(void);
-extern "C" void func_002B7F80(void);
+extern "C" void CBinaryStream_Construct(void);
+extern "C" void CBinaryStream_Destruct(void);
 extern "C" void func_002B7FD0(void);
 extern "C" void func_002B8020(void);
 extern "C" void func_002B8070(void);
@@ -52,7 +52,7 @@ extern "C" asm void func_002B7590(void) {
     swc1 $f23, 0xC(sp)
     swc1 $f22, 0x8(sp)
     swc1 $f21, 0x4(sp)
-    jal func_002B7F50
+    jal CBinaryStream_Construct
     swc1 $f20, 0x0(sp)
     addiu a0, sp, 0x2A0
     addiu a1, sp, 0x280
@@ -174,7 +174,7 @@ L002B772C:
     beql s0, zero, L002B77E0
     addiu v0, sp, 0x2E8
     daddu a0, s0, zero
-    jal func_00234E40
+    jal CVector_Construct20
     daddu a1, s1, zero
     daddu s0, v0, zero
     addiu v0, sp, 0x2E8
@@ -480,7 +480,7 @@ L002B7C3C:
     jal func_002B7E20
     daddu a1, zero, zero
     addiu a0, sp, 0x2A0
-    jal func_002B7F80
+    jal CBinaryStream_Destruct
     addiu a1, zero, -0x1
     ld ra, 0xC0(sp)
     lwc1 $f30, 0x28(sp)

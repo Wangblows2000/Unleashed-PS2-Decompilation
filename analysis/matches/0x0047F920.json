@@ -2,7 +2,7 @@
   "function": "0x0047F920",
   "module": "SLUS_218.46",
   "size": 356,
-  "symbol": "func_0047F920",
+  "symbol": "GimEvilElevator_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -16,16 +16,16 @@
     "D_00872CD8": "0x00872CD8",
     "D_00877120": "0x00877120",
     "D_00898070": "0x00898070",
+    "Gimmick_Construct2": "0x00108940",
+    "NNModel_Construct": "0x003D7AB0",
+    "NNMotion_Construct": "0x003D7E60",
+    "NNTexList_Construct": "0x000DA100",
     "TMainTask_Construct": "0x000E4C90",
+    "TMainTask_Destruct": "0x000E4CE0",
     "__vt__10C_0084A2C0": "0x0084A2C0",
-    "func_000DA100": "0x000DA100",
-    "func_000E4CE0": "0x000E4CE0",
     "func_000E5540": "0x000E5540",
-    "func_00108940": "0x00108940",
     "func_001F80F0": "0x001F80F0",
     "func_001F9D00": "0x001F9D00",
-    "func_003D7AB0": "0x003D7AB0",
-    "func_003D7E60": "0x003D7E60",
     "func_003D8560": "0x003D8560",
     "func_0047FD20": "0x0047FD20",
     "func_0047FE50": "0x0047FE50",
@@ -71,12 +71,12 @@
     {
       "offset": "0x3c",
       "type": "R_MIPS_HI16",
-      "symbol": "func_000E4CE0"
+      "symbol": "TMainTask_Destruct"
     },
     {
       "offset": "0x48",
       "type": "R_MIPS_LO16",
-      "symbol": "func_000E4CE0"
+      "symbol": "TMainTask_Destruct"
     },
     {
       "offset": "0x40",
@@ -126,7 +126,7 @@
     {
       "offset": "0x7c",
       "type": "R_MIPS_26",
-      "symbol": "func_00108940"
+      "symbol": "Gimmick_Construct2"
     },
     {
       "offset": "0x84",
@@ -151,17 +151,17 @@
     {
       "offset": "0xc4",
       "type": "R_MIPS_26",
-      "symbol": "func_003D7AB0"
+      "symbol": "NNModel_Construct"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_26",
-      "symbol": "func_000DA100"
+      "symbol": "NNTexList_Construct"
     },
     {
       "offset": "0xd4",
       "type": "R_MIPS_26",
-      "symbol": "func_003D7E60"
+      "symbol": "NNMotion_Construct"
     },
     {
       "offset": "0xdc",
@@ -381,11 +381,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0b982f9792d67bdd5b967908ca236162a4f4a071fa8cb86d3455dca8c00646c2",
     "source": "src/gameplay/s138_func_0047F920.cpp",
-    "source_sha256": "3c0567d6833ad193fa25b31e95bfb0576a681f7b4b503e62b0632a094d9ebc7a",
+    "source_sha256": "582fd8c97043d9a7e204a4dd01e1ce9c1d47933e1634f275f63be35add4ff9ae",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e5580f782a8217e87506c85cadc277b0f89d92c08d94adbb3d6104de026b1735",
+    "object_sha256": "0193537d2d4192a8018b2f6de10e37836279e123d77410ada4496d0abc4148d1",
     "compiled_function_sha256": "9a4444138e4c6c81dcbd1237eff283b195fd23584b0f91a26540011691031441"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

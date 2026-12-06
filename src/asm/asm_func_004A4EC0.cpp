@@ -8,7 +8,7 @@ extern "C" void func_000E5920(void);
 extern "C" void func_000EF9B0(void);
 extern "C" void func_0040E580(void);
 extern "C" void func_0040E8D0(void);
-extern "C" void func_004A0DE0(void);
+extern "C" void TCredit_Construct(void);
 extern "C" void func_004A2FC0(void);
 extern "C" void func_004A4B10(void);
 #pragma schedule off
@@ -44,7 +44,7 @@ L004A4EFC:
     addiu a0, zero, 0x4B8
     beql v0, zero, L004A4F44
     sw v0, 0x1C(s1)
-    jal func_004A0DE0
+    jal TCredit_Construct
     daddu a0, v0, zero
     sw v0, 0x1C(s1)
 L004A4F44:

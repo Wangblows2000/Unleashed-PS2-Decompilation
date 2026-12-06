@@ -11,8 +11,8 @@ extern "C" void func_001F7D20(void);
 extern "C" void func_001F9D00(void);
 extern "C" void func_002A66B0(void);
 extern "C" void func_002A6730(void);
-extern "C" void func_003CEAC0(void);
-extern "C" void func_0044B000(void);
+extern "C" void GimExplosion_Construct(void);
+extern "C" void GimSonicBoxPiece_Construct(void);
 extern "C" void func_0044CE50(void);
 extern "C" void func_004D0B40(void);
 extern "C" void func_004D2C60(void);
@@ -248,7 +248,7 @@ L004D12CC:
     lui v0, 0x3F80
     addiu a2, sp, 0xA0
     mtc1 v0, $f12
-    jal func_0044B000
+    jal GimSonicBoxPiece_Construct
     addiu a3, sp, 0xB0
 L004D134C:
     beqz s3, L004D1360
@@ -290,7 +290,7 @@ L004D1378:
     sll v1, v1, 2
     addu v0, v0, v1
     lh a1, 0x0(v0)
-    jal func_003CEAC0
+    jal GimExplosion_Construct
     addiu s0, zero, 0x1
 L004D13E8:
     beqz s0, L004D1464
@@ -318,7 +318,7 @@ L004D1400:
     sll v1, v1, 2
     addu v0, v0, v1
     lh a1, 0x0(v0)
-    jal func_003CEAC0
+    jal GimExplosion_Construct
     addiu s0, zero, 0x1
 L004D1450:
     beqz s0, L004D1464

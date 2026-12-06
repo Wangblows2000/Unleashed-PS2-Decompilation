@@ -15,11 +15,11 @@ extern "C" void func_002AF3C0(void);
 extern "C" void func_002AF780(void);
 extern "C" void func_002C2510(void);
 extern "C" void func_002C5000(void);
-extern "C" void func_002F36C0(void);
+extern "C" void CVector_Construct49(void);
 extern "C" void func_00327F90(void);
 extern "C" void func_003D36F0(void);
 extern "C" void func_003D3A20(void);
-extern "C" void func_00448FB0(void);
+extern "C" void GimSonicBreakablePiece_Construct(void);
 extern "C" void func_0044BBD0(void);
 extern "C" void func_0044CE50(void);
 extern "C" void func_004DE0A0(void);
@@ -54,7 +54,7 @@ L0044C4D4:
     addiu v0, zero, 0x1
     addiu a0, sp, 0x130
 L0044C500:
-    jal func_002F36C0
+    jal CVector_Construct49
     nop
     addiu a0, sp, 0x178
     jal func_002565A0
@@ -303,7 +303,7 @@ L0044C828:
     lui v0, 0x3F80
     addiu a2, sp, 0x70
     mtc1 v0, $f12
-    jal func_00448FB0
+    jal GimSonicBreakablePiece_Construct
     addiu a3, sp, 0xD0
 L0044C8C0:
     beqz s3, L0044C8D4

@@ -29,8 +29,8 @@ struct SP {
     SC pn;
 };
 struct S35 { char pad[0x20]; s32 w20; char pad24[0xC]; char m30[0x10]; s32 w40; };
-extern "C" void func_00109CD0(void* o);
-extern "C" void func_00109D60();
+extern "C" void CMessageManager_Construct(void* o);
+extern "C" void CMessageManager_Destruct();
 extern "C" void func_00539F80(void* o, void* f, void* d);
 extern "C" s32 func_0010A090(void*, s32);
 extern "C" SP func_001E9100(void*);
@@ -40,8 +40,8 @@ extern "C" char* func_0035E1D0(S35* s, void* a) {
     if (s->w20) {
         if (!D_00872D88) {
             if (!D_00872D50) {
-                func_00109CD0(D_0087C7C0);
-                func_00539F80(D_0087C7C0, (void*)func_00109D60, D_00886B30);
+                CMessageManager_Construct(D_0087C7C0);
+                func_00539F80(D_0087C7C0, (void*)CMessageManager_Destruct, D_00886B30);
                 D_00872D50 = 1;
             }
             D_00872D88 = D_0087C7C0;

@@ -2,7 +2,7 @@
   "function": "0x002465F0",
   "module": "SLUS_218.46",
   "size": 3632,
-  "symbol": "func_002465F0",
+  "symbol": "CEvilSonic_vfunc02",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -11,6 +11,8 @@
   "reasons": [],
   "symbols": {
     "Bitset128_ConstructWithBit": "0x001FE960",
+    "CCharacterProxy_Construct": "0x0020EFE0",
+    "ClassRadarMap_Construct": "0x004E4570",
     "func_000D2760": "0x000D2760",
     "func_000D2990": "0x000D2990",
     "func_000D6BD0": "0x000D6BD0",
@@ -30,7 +32,6 @@
     "func_001FEF90": "0x001FEF90",
     "func_00201C40": "0x00201C40",
     "func_00201E80": "0x00201E80",
-    "func_0020EFE0": "0x0020EFE0",
     "func_002115A0": "0x002115A0",
     "func_00211700": "0x00211700",
     "func_00213000": "0x00213000",
@@ -63,13 +64,12 @@
     "func_003ED170": "0x003ED170",
     "func_003ED1E0": "0x003ED1E0",
     "func_00424740": "0x00424740",
-    "func_004E4570": "0x004E4570",
     "func_00539830": "0x00539830",
     "func_00552A30": "0x00552A30",
-    "func_00594890": "0x00594890",
-    "func_00595780": "0x00595780",
-    "func_0059A750": "0x0059A750",
-    "func_0059DE20": "0x0059DE20"
+    "hkpBoxShape_Construct": "0x00594890",
+    "hkpCapsuleShape_Construct": "0x00595780",
+    "hkpCylinderShape_Construct": "0x0059A750",
+    "hkpSphereShape_Construct": "0x0059DE20"
   },
   "relocations": [
     {
@@ -80,7 +80,7 @@
     {
       "offset": "0x8c",
       "type": "R_MIPS_26",
-      "symbol": "func_00595780"
+      "symbol": "hkpCapsuleShape_Construct"
     },
     {
       "offset": "0xa0",
@@ -110,7 +110,7 @@
     {
       "offset": "0x11c",
       "type": "R_MIPS_26",
-      "symbol": "func_0020EFE0"
+      "symbol": "CCharacterProxy_Construct"
     },
     {
       "offset": "0x130",
@@ -330,7 +330,7 @@
     {
       "offset": "0x528",
       "type": "R_MIPS_26",
-      "symbol": "func_00595780"
+      "symbol": "hkpCapsuleShape_Construct"
     },
     {
       "offset": "0x540",
@@ -355,7 +355,7 @@
     {
       "offset": "0x5c8",
       "type": "R_MIPS_26",
-      "symbol": "func_00595780"
+      "symbol": "hkpCapsuleShape_Construct"
     },
     {
       "offset": "0x5e0",
@@ -380,7 +380,7 @@
     {
       "offset": "0x66c",
       "type": "R_MIPS_26",
-      "symbol": "func_0059A750"
+      "symbol": "hkpCylinderShape_Construct"
     },
     {
       "offset": "0x684",
@@ -405,7 +405,7 @@
     {
       "offset": "0x71c",
       "type": "R_MIPS_26",
-      "symbol": "func_0059A750"
+      "symbol": "hkpCylinderShape_Construct"
     },
     {
       "offset": "0x734",
@@ -420,7 +420,7 @@
     {
       "offset": "0x768",
       "type": "R_MIPS_26",
-      "symbol": "func_00595780"
+      "symbol": "hkpCapsuleShape_Construct"
     },
     {
       "offset": "0x780",
@@ -435,7 +435,7 @@
     {
       "offset": "0x7b4",
       "type": "R_MIPS_26",
-      "symbol": "func_00595780"
+      "symbol": "hkpCapsuleShape_Construct"
     },
     {
       "offset": "0x7cc",
@@ -450,7 +450,7 @@
     {
       "offset": "0x7fc",
       "type": "R_MIPS_26",
-      "symbol": "func_0059DE20"
+      "symbol": "hkpSphereShape_Construct"
     },
     {
       "offset": "0x814",
@@ -470,7 +470,7 @@
     {
       "offset": "0x888",
       "type": "R_MIPS_26",
-      "symbol": "func_0059A750"
+      "symbol": "hkpCylinderShape_Construct"
     },
     {
       "offset": "0x8a0",
@@ -510,7 +510,7 @@
     {
       "offset": "0x930",
       "type": "R_MIPS_26",
-      "symbol": "func_0059DE20"
+      "symbol": "hkpSphereShape_Construct"
     },
     {
       "offset": "0x948",
@@ -540,7 +540,7 @@
     {
       "offset": "0x9a4",
       "type": "R_MIPS_26",
-      "symbol": "func_0059DE20"
+      "symbol": "hkpSphereShape_Construct"
     },
     {
       "offset": "0x9bc",
@@ -575,7 +575,7 @@
     {
       "offset": "0xa54",
       "type": "R_MIPS_26",
-      "symbol": "func_0059A750"
+      "symbol": "hkpCylinderShape_Construct"
     },
     {
       "offset": "0xa6c",
@@ -590,7 +590,7 @@
     {
       "offset": "0xad0",
       "type": "R_MIPS_26",
-      "symbol": "func_0059A750"
+      "symbol": "hkpCylinderShape_Construct"
     },
     {
       "offset": "0xae8",
@@ -620,7 +620,7 @@
     {
       "offset": "0xb58",
       "type": "R_MIPS_26",
-      "symbol": "func_00594890"
+      "symbol": "hkpBoxShape_Construct"
     },
     {
       "offset": "0xb70",
@@ -715,7 +715,7 @@
     {
       "offset": "0xcbc",
       "type": "R_MIPS_26",
-      "symbol": "func_004E4570"
+      "symbol": "ClassRadarMap_Construct"
     },
     {
       "offset": "0xcdc",
@@ -1510,11 +1510,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9a0daa47b64b487fb2364bae286add8e32dc2eaa2e7ebbb95e7d64c6251d802c",
     "source": "src/asm/asm_func_002465F0.cpp",
-    "source_sha256": "0730aec306bd55ea0b8672221f82dc8349fc1be3838cf4b53eeee1273485a209",
+    "source_sha256": "9b0c582f071b5276d512aca160278ceb783d1a68fe0213464b38c158a43dfa26",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "34ae172e1703da08913c45ff6dc6892c1cfc8843d83ed1b5f8354b3e43a336db",
+    "object_sha256": "7c1cc537178b9a6217450cf34cfe2ce69951577b7c4fc61a3c7a858363c226d4",
     "compiled_function_sha256": "f14d7228732a5406bef97183dd6b7b0980a017827ef83d29c4dde1edb3026d2e"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

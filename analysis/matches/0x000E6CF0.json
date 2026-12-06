@@ -2,7 +2,7 @@
   "function": "0x000E6CF0",
   "module": "SLUS_218.46",
   "size": 240,
-  "symbol": "func_000E6CF0",
+  "symbol": "MTestHavok_vfunc01",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -127,13 +127,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9a7cfc11ce3e5f61c3f27c10c512b595615d16970aa02a50b7ec201c8c75c1bc",
     "source": "src/gameplay/t04_func_000E6CF0.cpp",
-    "source_sha256": "f5fa317d3cb5570897885d193cd7f24e06d1d4dc8f5f6dd8f420c20bd5a235d4",
+    "source_sha256": "1ad95c15dfd533ea6785a1a0d32e306062a4d8cb663eeca37d86691530fb5d22",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "961209a8bc6aab6149795a626b126ffc8b3bde0e134e19a84265fdb3a655064f",
+    "object_sha256": "91a6f1845973e2c70cebe783ad384aa2d72d3f63b7f3d6bed5fd280eef5d34f7",
     "compiled_function_sha256": "f1c84cce494501627caadb51705f5768828ed25dca3ec251d3f379128fe0c190"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

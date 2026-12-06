@@ -9,7 +9,7 @@ extern "C" void func_0011A930(void);
 extern "C" void sq_pushobject(void);
 extern "C" void func_0011AB60(void);
 extern "C" void sq_setreleasehook(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_ConstructFromHandle(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SqObject_RawSetStringObject(void);
@@ -19,8 +19,8 @@ extern "C" void func_001F5340(void);
 extern "C" void func_001F5B10(void);
 extern "C" void func_00307360(void);
 extern "C" void func_00307390(void);
-extern "C" void func_003172D0(void);
-extern "C" void func_00317340(void);
+extern "C" void CVectorSq_Construct2(void);
+extern "C" void CVectorSq_Construct3(void);
 #pragma schedule off
 extern "C" asm void func_00304870(void) {
     addiu sp, sp, -0x100
@@ -41,19 +41,19 @@ extern "C" asm void func_00304870(void) {
     mtc1 zero, $f12
     daddu a0, s0, zero
     mov.s $f13, $f12
-    jal func_00317340
+    jal CVectorSq_Construct3
     mov.s $f14, $f12
     mtc1 zero, $f12
     lui v0, 0x3F80
     mtc1 v0, $f13
     addiu a0, s0, 0x8
-    jal func_00317340
+    jal CVectorSq_Construct3
     mov.s $f14, $f12
     mtc1 zero, $f12
     lui v0, 0x3F80
     mtc1 v0, $f14
     addiu a0, s0, 0x10
-    jal func_00317340
+    jal CVectorSq_Construct3
     mov.s $f13, $f12
     lui v0, 0xBF80
     sw v0, 0x18(s0)
@@ -120,7 +120,7 @@ L003049A0:
     jal func_00119B70
     daddu a0, s1, zero
     addiu a0, sp, 0x88
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu s3, s3, 0x1
 L003049F4:
@@ -130,10 +130,10 @@ L003049F4:
     addiu a0, sp, 0x88
     addiu a0, sp, 0x98
 L00304A08:
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0xA8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     daddu a2, s0, zero
     daddu a0, s1, zero
@@ -145,7 +145,7 @@ L00304A08:
     jal sq_setreleasehook
     addiu a2, a2, 0x4C40
     addiu a0, sp, 0xE0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L00304C24
     addiu v0, zero, 0x1
@@ -169,13 +169,13 @@ L00304A80:
     beqz v0, L00304AC4
     daddu s0, v0, zero
     daddu a0, s0, zero
-    jal func_003172D0
+    jal CVectorSq_Construct2
     daddu a1, s2, zero
     addiu a0, s0, 0x8
-    jal func_003172D0
+    jal CVectorSq_Construct2
     addiu a1, s2, 0x8
     addiu a0, s0, 0x10
-    jal func_003172D0
+    jal CVectorSq_Construct2
     addiu a1, s2, 0x10
     lwc1 $f0, 0x18(s2)
     swc1 $f0, 0x18(s0)
@@ -242,7 +242,7 @@ L00304B6C:
     jal func_00119B70
     daddu a0, s1, zero
     addiu a0, sp, 0x50
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu s3, s3, 0x1
 L00304BC0:
@@ -252,10 +252,10 @@ L00304BC0:
     addiu a0, sp, 0x50
     addiu a0, sp, 0x60
 L00304BD4:
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x70
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     daddu a2, s0, zero
     daddu a0, s1, zero
@@ -267,7 +267,7 @@ L00304BD4:
     jal sq_setreleasehook
     addiu a2, a2, 0x4C40
     addiu a0, sp, 0xC8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L00304C24
     addiu v0, zero, 0x1

@@ -6,7 +6,7 @@ extern "C" void func_0034BD30(void);
 extern "C" void func_0034C230(void);
 extern "C" void func_0034C3D0(void);
 extern "C" void func_00504790(void);
-extern "C" void func_00509170(void);
+extern "C" void CTextureSwap_Construct(void);
 extern "C" void func_005096A0(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
@@ -56,7 +56,7 @@ L003455D8:
     nop
     lui a0, 0x87
     addiu a0, a0, 0x7240
-    jal func_00509170
+    jal CTextureSwap_Construct
     nop
     lui a0, 0x87
     addiu a0, a0, 0x7240

@@ -13,7 +13,7 @@ struct S : SA, SB {
 extern "C" void* D_00872F58;
 extern "C" void* D_00872FAC;
 extern "C" H* func_00552A30(void* h, int sz, int tag);
-extern "C" void* func_0059DE20(H* o, f32 x);
+extern "C" void* hkpSphereShape_Construct(H* o, f32 x);
 extern "C" void* func_000D6BD0(unsigned int);
 extern "C" C_0084A2C0 D_007C2DC0;
 class CC_0020EFE0 {
@@ -30,7 +30,7 @@ extern "C" void func_00378650(S* t, f32 x) {
     char* s = (char*)t;
     H* o = func_00552A30(D_00872F58, 0x20, 0x26);
     o->sz = 0x20;
-    if (o) o = (H*)func_0059DE20(o, x);
+    if (o) o = (H*)hkpSphereShape_Construct(o, x);
     *(void**)(s + 0x598) = o;
     void* g = D_00872FAC;
     *(CC_0020EFE0**)(s + 0x59C) = new CC_0020EFE0(t, *(void**)(s + 0x598), t->a(), t->b(), g, C_0084A2C0(0.0f, 0.0f, 0.0f));

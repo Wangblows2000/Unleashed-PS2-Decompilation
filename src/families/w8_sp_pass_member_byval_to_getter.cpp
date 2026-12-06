@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: func_00168500(func_00164070() + 224, this->m) where m {px at 96, pn at 100 = 96 + 4; written as two fields so both offsets are placeholders} is a boost::shared_ptr passed by value: copied into
 // a temporary (add_ref_copy) before the call and released after it. Names unknown.
-// SYMBOL: func_002D7970
+// SYMBOL: CPlayer3DForwardCamera_vfunc06
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -84,7 +84,7 @@ struct W8Self_002D7970 {
 #endif
     UnkSharedCount m_pn;
 };
-extern "C" void func_002D7970(W8Self_002D7970* self) {
+extern "C" void CPlayer3DForwardCamera_vfunc06(W8Self_002D7970* self) {
     u8* p = func_00164070();
     func_00168500(p + 224, UnkSharedPtr(self->m_px, self->m_pn));
 }
@@ -94,7 +94,7 @@ extern "C" void func_002D7970(W8Self_002D7970* self) {
 #if FAMILY_INSTANCE == 1
 // Family template: func_00168500(func_00164070() + 224, this->m) where m {px at 128, pn at 132 = 128 + 4; written as two fields so both offsets are placeholders} is a boost::shared_ptr passed by value: copied into
 // a temporary (add_ref_copy) before the call and released after it. Names unknown.
-// SYMBOL: func_00301700
+// SYMBOL: CSonicPathCamera_vfunc06
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -173,7 +173,7 @@ struct W8Self_00301700 {
 #endif
     UnkSharedCount m_pn;
 };
-extern "C" void func_00301700(W8Self_00301700* self) {
+extern "C" void CSonicPathCamera_vfunc06(W8Self_00301700* self) {
     u8* p = func_00164070();
     func_00168500(p + 224, UnkSharedPtr(self->m_px, self->m_pn));
 }

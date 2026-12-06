@@ -3,18 +3,18 @@
 
 /* SLUS_218.46 0x0030B280 (96 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: func_001DA790(tmp, *a, func_00317830(b)); func_003177C0(self, tmp); tmp.word3 = D_0084A2C0 (vptr at +0xC of a 16-byte stack temp); return 0.
+// Family template: func_001DA790(tmp, *a, func_00317830(b)); CVectorSq_Construct4(self, tmp); tmp.word3 = D_0084A2C0 (vptr at +0xC of a 16-byte stack temp); return 0.
 // Names UNKNOWN (TENTATIVE).
 // SYMBOL: func_0030B280
 #include "common.h"
 extern "C" u8 D_0084A2C0[];
 extern "C" int func_00317830(void* p);
 extern "C" void func_001DA790(void* t, int a, int b);
-extern "C" void func_003177C0(void* o, void* t);
+extern "C" void CVectorSq_Construct4(void* o, void* t);
 extern "C" int func_0030B280(void* self, int* a, void* b) {
     u32 t[4];
     func_001DA790(t, *a, func_00317830(b));
-    func_003177C0(self, t);
+    CVectorSq_Construct4(self, t);
     t[3] = (u32)D_0084A2C0;
     return 0;
 }
@@ -22,18 +22,18 @@ extern "C" int func_0030B280(void* self, int* a, void* b) {
 
 /* SLUS_218.46 0x0030B4B0 (96 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: func_001FA590(tmp, *a, func_00317830(b)); func_003177C0(self, tmp); tmp.word3 = D_0084A2C0 (vptr at +0xC of a 16-byte stack temp); return 0.
+// Family template: func_001FA590(tmp, *a, func_00317830(b)); CVectorSq_Construct4(self, tmp); tmp.word3 = D_0084A2C0 (vptr at +0xC of a 16-byte stack temp); return 0.
 // Names UNKNOWN (TENTATIVE).
 // SYMBOL: func_0030B4B0
 #include "common.h"
 extern "C" u8 D_0084A2C0[];
 extern "C" int func_00317830(void* p);
 extern "C" void func_001FA590(void* t, int a, int b);
-extern "C" void func_003177C0(void* o, void* t);
+extern "C" void CVectorSq_Construct4(void* o, void* t);
 extern "C" int func_0030B4B0(void* self, int* a, void* b) {
     u32 t[4];
     func_001FA590(t, *a, func_00317830(b));
-    func_003177C0(self, t);
+    CVectorSq_Construct4(self, t);
     t[3] = (u32)D_0084A2C0;
     return 0;
 }
@@ -41,18 +41,18 @@ extern "C" int func_0030B4B0(void* self, int* a, void* b) {
 
 /* SLUS_218.46 0x0030B510 (96 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: func_001FA620(tmp, *a, func_00317830(b)); func_003177C0(self, tmp); tmp.word3 = D_0084A2C0 (vptr at +0xC of a 16-byte stack temp); return 0.
+// Family template: func_001FA620(tmp, *a, func_00317830(b)); CVectorSq_Construct4(self, tmp); tmp.word3 = D_0084A2C0 (vptr at +0xC of a 16-byte stack temp); return 0.
 // Names UNKNOWN (TENTATIVE).
 // SYMBOL: func_0030B510
 #include "common.h"
 extern "C" u8 D_0084A2C0[];
 extern "C" int func_00317830(void* p);
 extern "C" void func_001FA620(void* t, int a, int b);
-extern "C" void func_003177C0(void* o, void* t);
+extern "C" void CVectorSq_Construct4(void* o, void* t);
 extern "C" int func_0030B510(void* self, int* a, void* b) {
     u32 t[4];
     func_001FA620(t, *a, func_00317830(b));
-    func_003177C0(self, t);
+    CVectorSq_Construct4(self, t);
     t[3] = (u32)D_0084A2C0;
     return 0;
 }

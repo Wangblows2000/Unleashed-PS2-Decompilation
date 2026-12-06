@@ -22,7 +22,7 @@ extern "C" R* func_0039CD50(void*, s32);
 extern "C" void func_0039CCB0(void*, s32, u8*, u8*);
 extern "C" void func_001FA0D0(u8*, f32, f32, f32);
 extern "C" void* func_00552A30(void*, s32, s32);
-extern "C" void* func_00594890(void*, V4*, f32);
+extern "C" void* hkpBoxShape_Construct(void*, V4*, f32);
 extern "C" void func_00993B40(W*, const char*);
 extern "C" s32 func_0023AD70(S*, W*, void*, s32, u8*);
 extern "C" void func_009968C0(W*, s32);
@@ -49,7 +49,7 @@ extern "C" void func_00986740(S* s) {
     func_0039CCB0(s->u594, s->uF10, s->uF20, s->u4D0);
     func_001FA0D0(s->uF20, r->x70, r->y70, r->z70);
     void* m = Alloc();
-    if (m) m = func_00594890(m, &v, 0.05f);
+    if (m) m = hkpBoxShape_Construct(m, &v, 0.05f);
     s->uF60 = m;
     func_00993B40(&w, D_0099CFB8[0]);
     s->uF64 = func_0023AD70(s, &w, s->uF60, k, s->uF20);

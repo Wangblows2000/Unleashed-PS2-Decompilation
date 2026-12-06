@@ -4,12 +4,12 @@ extern "C" char D_007EE2F8[];
 extern "C" void func_000FE1A0(void*, void*);
 extern "C" void* func_000FDA10(void*, int);
 extern "C" void func_000FD0C0(void*, int);
-extern "C" void func_0038F8C0(void*, int);
-extern "C" void func_0038F920(void*, int);
+extern "C" void CNutsTestScripName_Construct(void*, int);
+extern "C" void CNutsTestScripName_Destruct(void*, int);
 extern "C" void func_002A3540(void*, int);
 extern "C" int func_0038D730(void*, void*);
 extern "C" void* func_000D6BD0(unsigned int);
-extern "C" void* func_0038A150(void*, int, void*, int, int);
+extern "C" void* CScenarioPlay_Construct(void*, int, void*, int, int);
 extern "C" void func_0038AED0(void*, void*, int);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 struct S {
@@ -20,8 +20,8 @@ struct S {
 };
 struct W {
     char b[0x10]; int f; char pd[0x2C];
-    W(int t) { func_0038F8C0(this, t); }
-    ~W() { func_0038F920(this, -1); }
+    W(int t) { CNutsTestScripName_Construct(this, t); }
+    ~W() { CNutsTestScripName_Destruct(this, -1); }
 };
 struct Obj { char pad[0x240]; };
 extern "C" void* func_00389E90(int t, void* v) {
@@ -43,7 +43,7 @@ test:
     if (i < n) goto body;
 done:
     void* r = new Obj;
-    if (r) r = func_0038A150(r, 4, &b, found, 0);
+    if (r) r = CScenarioPlay_Construct(r, 4, &b, found, 0);
     if (r) func_0038AED0(r, v, 4);
     return r;
 }

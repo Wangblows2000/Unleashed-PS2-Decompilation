@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w15_ad_000F1530.cpp",
  "template_sha256": "2edcbc0c351548122a9e979615d053fea2418cb7213e4e191683220d1180a648",
  "generated_source": "src/families/w15_ad_000F1530.cpp",
- "generated_source_sha256": "b3be65b9f54dc63758f3babcffc4cb561983505de58ede0be5784df5769d136b",
+ "generated_source_sha256": "92fa5d2dcd4b3f3572d8fb437d6c75761a2e9c5234261697e168bbde5d075660",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x000F1530",
    "size": 52,
-   "symbol": "func_000F1530",
+   "symbol": "Message_MsgResetForRestartStageBeforeSet_Construct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -34,7 +34,7 @@
    "module": "SLUS_218.46",
    "function": "0x000F17A0",
    "size": 52,
-   "symbol": "func_000F17A0",
+   "symbol": "Message_MsgResetForRestartStage_Construct",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -50,5 +50,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

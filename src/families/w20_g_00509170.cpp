@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x00509170 (72 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_00509170
+// SYMBOL: CTextureSwap_Construct
 #include "common.h"
 extern "C" void* func_0050A270(void*);
 extern u8 D_0085D658[];
-extern "C" void* func_00509170(void* p0) {
+extern "C" void* CTextureSwap_Construct(void* p0) {
     *(u32*)((u8*)p0 + 0) = (u32)(void*)D_0085D658;
     *(u32*)((u8*)p0 + 4) = (u32)(void*)0;
     *(u32*)((u8*)p0 + 8) = (u32)(void*)0;

@@ -2,8 +2,8 @@
 #include "common.h"
 extern "C" void func_000D6BF0(void);
 extern "C" void func_00388DD0(void);
-extern "C" void func_004174B0(void);
-extern "C" void func_00446430(void);
+extern "C" void EnemyOpt_Destruct(void);
+extern "C" void CVector_Destruct85(void);
 extern "C" void func_00985CB0(void);
 extern "C" void func_009873F0(void);
 extern "C" void func_00987590(void);
@@ -75,7 +75,7 @@ L00985EDC:
 L00985F34:
     beql a0, zero, L00985F4C
     daddu s1, zero, zero
-    jal func_00446430
+    jal CVector_Destruct85
     addiu a1, zero, 0x1
     sw zero, 0x994(s3)
     daddu s1, zero, zero
@@ -213,7 +213,7 @@ L00986100:
     sw v0, 0x9DC(s3)
     daddu a0, s3, zero
 L00986120:
-    jal func_004174B0
+    jal EnemyOpt_Destruct
     daddu a1, zero, zero
     dsll32 v0, s2, 16
     dsra32 v0, v0, 16

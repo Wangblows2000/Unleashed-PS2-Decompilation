@@ -2,7 +2,7 @@
   "function": "0x001F2DB0",
   "module": "SLUS_218.46",
   "size": 328,
-  "symbol": "func_001F2DB0",
+  "symbol": "CPhysicsWorld_CRayHitCollector_vfunc00",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -292,13 +292,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ce0c326c3085585f68ac28487e87160ad17140ef7e04d273770c9a618e22c643",
     "source": "src/gameplay/s81_func_001F2DB0.cpp",
-    "source_sha256": "cf6e235905ded244f8050987e876326682e766db9441808f2b5a659a3af51890",
+    "source_sha256": "8ba3da84f02f90019b6ccef37fceaf9af50cfc30bca5c03cb34bea1c20d81b1d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "fee9b307d2c3ace07e44f73281b27436d7cb4bbdfb763157b4344cccb521ba0a",
+    "object_sha256": "37e9234ccde4c039bb33b3819204bec37b8b782d7d4c7cf2c242a2619aeeb402",
     "compiled_function_sha256": "9ba4b14b96c59263356a5719a351a57266441acb18c38b823cc927695e1270b6"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

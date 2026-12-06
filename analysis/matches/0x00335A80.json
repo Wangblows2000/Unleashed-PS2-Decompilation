@@ -10,6 +10,7 @@
   "words_total": 106,
   "reasons": [],
   "symbols": {
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
     "D_007D4FB0": "0x007D4FB0",
     "D_007D51B0": "0x007D51B0",
     "D_007D51C0": "0x007D51C0",
@@ -24,8 +25,7 @@
     "func_0010D340": "0x0010D340",
     "func_00217920": "0x00217920",
     "func_00217990": "0x00217990",
-    "func_002194A0": "0x002194A0",
-    "func_00286430": "0x00286430"
+    "func_002194A0": "0x002194A0"
   },
   "relocations": [
     {
@@ -66,7 +66,7 @@
     {
       "offset": "0x40",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x48",
@@ -141,7 +141,7 @@
     {
       "offset": "0x98",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0xa0",
@@ -186,7 +186,7 @@
     {
       "offset": "0xe4",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0xec",
@@ -666,13 +666,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7fa3835d7ea3f48462796ec74c3bb3940d1439a6ccc1d2a16e2bc824aea343af",
     "source": "src/gameplay/t102_func_00335A80.cpp",
-    "source_sha256": "f25f889a1fbd64248ccbb61c8a54d39901f4b3caf445a332c17ed760cb700341",
+    "source_sha256": "a3bd2e01e98c7f4ca5ed704788a0547d5665e54e7950cb1f54387c64433e946b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "2a3609291bb0b39dc99f074df21ed8d1f6cfc348c2ff716edeae246e4fced7a5",
+    "object_sha256": "98d8976c64afe19f7936bf0f7e5c3adfd4f0642b4239b95f43d481cc772b50e3",
     "compiled_function_sha256": "668d8502c5cde71e9c119b274825b6b8b9fd06c493f5a145b7fc4623f25b1391"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

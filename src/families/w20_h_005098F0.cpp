@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x005098F0 (96 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_005098F0
+// SYMBOL: CSwapTexList_Construct2
 #include "common.h"
 extern "C" void* func_00509E80(void*, void*);
 extern u8 D_0085D648[];
-extern "C" void* func_005098F0(void* p0, void* p1) {
+extern "C" void* CSwapTexList_Construct2(void* p0, void* p1) {
     *(u32*)((u8*)p0 + 0) = (u32)(void*)D_0085D648;
     *(u32*)((u8*)p0 + 4) = (u32)(void*)0;
     void* t1 = *(void**)((u8*)p1 + 8);

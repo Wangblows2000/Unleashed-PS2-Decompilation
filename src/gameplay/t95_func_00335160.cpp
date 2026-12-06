@@ -10,7 +10,7 @@ extern "C" void func_003343C0(Self* s);
 extern "C" f32 func_00332690(Self* s);
 extern "C" void func_00217920(void*, void*);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, void* a, void* b, int n) { func_002194A0(this, s, a, b, n); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b, int n) : Bs(s, a, b, n) {} virtual void v0(); char pad[0x4]; };
 static inline bool chk(Self* s) {
@@ -37,7 +37,7 @@ extern "C" void func_00335160(Self* s) {
         if (chk(s)) {
             func_00217920(s->sub, D_007D51A0);
             C_00850390 l(s->sub, D_007D51A0, D_007D4FB0, 1);
-            func_00286430(&l, 0);
+            CSDLIB_RCPtrAbs_Construct2(&l, 0);
             func_002C5C30(0x1503A9, 0x10, 1, 0);
         }
         s32* p = &s->nD8;

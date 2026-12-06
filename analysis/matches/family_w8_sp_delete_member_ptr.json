@@ -2,7 +2,7 @@
  "template": "src/templates/w8_sp_delete_member_ptr.cpp",
  "template_sha256": "b7faa8896eeaca27922e1b15e7615e460d96767b3201f88e5c6adc5009dcff71",
  "generated_source": "src/families/w8_sp_delete_member_ptr.cpp",
- "generated_source_sha256": "c3d7f23fbc035e6bc3b7a6085b86a205aa1928d0fe09ae8434a7f69a4d3ec5eb",
+ "generated_source_sha256": "35e3b05e25334710c28b237ab567384ec74c4f8ad645efcd676fa52da63e7bc2",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x00192700",
    "size": 156,
-   "symbol": "func_00192700",
+   "symbol": "boost_detail_sp_counted_impl_p_CShapeCastCollision_vfunc01",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -30,5 +30,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

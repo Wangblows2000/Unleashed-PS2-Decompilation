@@ -10,10 +10,10 @@
   "words_total": 104,
   "reasons": [],
   "symbols": {
+    "CSfxNodeInfoTerrain_Construct": "0x00114310",
+    "CSfxNodeInfoTerrain_Destruct": "0x00112A20",
     "D_007A9DD8": "0x007A9DD8",
     "func_000D6BE0": "0x000D6BE0",
-    "func_00112A20": "0x00112A20",
-    "func_00114310": "0x00114310",
     "func_00114970": "0x00114970",
     "func_00539630": "0x00539630",
     "func_00539830": "0x00539830",
@@ -43,12 +43,12 @@
     {
       "offset": "0xb8",
       "type": "R_MIPS_HI16",
-      "symbol": "func_00112A20"
+      "symbol": "CSfxNodeInfoTerrain_Destruct"
     },
     {
       "offset": "0xc0",
       "type": "R_MIPS_LO16",
-      "symbol": "func_00112A20"
+      "symbol": "CSfxNodeInfoTerrain_Destruct"
     },
     {
       "offset": "0xbc",
@@ -63,22 +63,22 @@
     {
       "offset": "0xdc",
       "type": "R_MIPS_HI16",
-      "symbol": "func_00114310"
+      "symbol": "CSfxNodeInfoTerrain_Construct"
     },
     {
       "offset": "0xe8",
       "type": "R_MIPS_LO16",
-      "symbol": "func_00114310"
+      "symbol": "CSfxNodeInfoTerrain_Construct"
     },
     {
       "offset": "0xe0",
       "type": "R_MIPS_HI16",
-      "symbol": "func_00112A20"
+      "symbol": "CSfxNodeInfoTerrain_Destruct"
     },
     {
       "offset": "0xec",
       "type": "R_MIPS_LO16",
-      "symbol": "func_00112A20"
+      "symbol": "CSfxNodeInfoTerrain_Destruct"
     },
     {
       "offset": "0xf4",
@@ -198,13 +198,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6dea42e38357cb31ef3cadab7025f96771e87132f22bda13555e5f147bb7d76b",
     "source": "src/gameplay/t101_func_00113F10.cpp",
-    "source_sha256": "8728b8ecfd7059ebcb1a201462aa6b3a3a8da118cacfdfe5a8b9ed322da5bb96",
+    "source_sha256": "ab8850c6be162e99fcfb1f1e57ca573f6370f8f803cfd20bfe96c20ff7779769",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "a8cd5842c66979c8a8c7b7ee44409856004051b2146dba639f57a7e7cf2eed87",
+    "object_sha256": "42a0bccf4108ef062b787f774007bd14758594437c8168ef04b0318dc02378f8",
     "compiled_function_sha256": "3d71f1e69689aaa150ed664bbb9e4995fdb1cca447a99d6ff097c35b5c7defba"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

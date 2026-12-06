@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x00216060 (92 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_00216060
+// SYMBOL: MTitle_vfunc02
 #include "common.h"
 extern "C" void* func_00216120(void*);
 extern "C" void* func_000FC870();
@@ -14,7 +14,7 @@ extern "C" void* func_000E59B0();
 extern "C" void* func_000D3100(void*);
 extern "C" void* func_000D9040(void*);
 extern "C" void* func_000E5B40(void*);
-extern "C" void func_00216060(void* p0) {
+extern "C" void MTitle_vfunc02(void* p0) {
     void* r1 = func_00216120(p0);
     void* r2 = func_000FC870();
     *(u32*)((u8*)p0 + 56) = (u32)(void*)0;
@@ -30,7 +30,7 @@ extern "C" void func_00216060(void* p0) {
 /* SLUS_218.46 0x0040D5D0 (92 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0040D5D0
+// SYMBOL: MLoad_vfunc02
 #include "common.h"
 extern "C" void* func_0040D690(void*);
 extern "C" void* func_000FC870();
@@ -40,7 +40,7 @@ extern "C" void* func_000E59B0();
 extern "C" void* func_000D3100(void*);
 extern "C" void* func_000D9040(void*);
 extern "C" void* func_000E5B40(void*);
-extern "C" void func_0040D5D0(void* p0) {
+extern "C" void MLoad_vfunc02(void* p0) {
     void* r1 = func_0040D690(p0);
     void* r2 = func_000FC870();
     *(u32*)((u8*)p0 + 56) = (u32)(void*)0;
@@ -56,7 +56,7 @@ extern "C" void func_0040D5D0(void* p0) {
 /* SLUS_218.46 0x004812A0 (92 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_004812A0
+// SYMBOL: MSaveMain_vfunc02
 #include "common.h"
 extern "C" void* func_00481360(void*);
 extern "C" void* func_000FC870();
@@ -66,7 +66,7 @@ extern "C" void* func_000E59B0();
 extern "C" void* func_000D3100(void*);
 extern "C" void* func_000D9040(void*);
 extern "C" void* func_000E5B40(void*);
-extern "C" void func_004812A0(void* p0) {
+extern "C" void MSaveMain_vfunc02(void* p0) {
     void* r1 = func_00481360(p0);
     void* r2 = func_000FC870();
     *(u32*)((u8*)p0 + 56) = (u32)(void*)0;

@@ -6,12 +6,12 @@
 extern "C" void func_00224790(void*);
 extern "C" void func_00224690(void*, s32, s32, s32);
 extern "C" void SquirrelObject_OperatorAssign(void*, void*);
-extern "C" void func_001F4700(void*, s32);
+extern "C" void SquirrelObject_Destruct(void*, s32);
 extern "C" u8* func_00224630(u8* p0) {
     u32 l20[4];
     func_00224790(p0);
     func_00224690((u8*)&l20, *(u32*)p0, *(u32*)(p0 + 0x4), *(u32*)(p0 + 0x14));
     SquirrelObject_OperatorAssign(p0 + 0x8, (u8*)&l20);
-    func_001F4700((u8*)&l20, -1);
+    SquirrelObject_Destruct((u8*)&l20, -1);
     return p0;
 }

@@ -2,7 +2,7 @@
  "template": "src/templates/w3_ctor_store_vt_c_then_call.cpp",
  "template_sha256": "03370b372339d872bde271cb74f783c50d6d87db6ac13f56dc4ae630edb17ef7",
  "generated_source": "src/families/w3_ctor_store_vt_c_then_call.cpp",
- "generated_source_sha256": "966d6ac6706cd34eb2285c189cc03f378af4c8152abfc8516101084287c75f9f",
+ "generated_source_sha256": "ac3a1061c5e74396fd3213e39d42555d468abcca392151b2e2bfd3f7c3c62891",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -1145,7 +1145,7 @@
    "module": "SLUS_218.46",
    "function": "0x000EBD10",
    "size": 52,
-   "symbol": "func_000EBD10",
+   "symbol": "CVector_Construct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -1162,7 +1162,7 @@
    "module": "SLUS_218.46",
    "function": "0x000EBD60",
    "size": 52,
-   "symbol": "func_000EBD60",
+   "symbol": "CVector_Construct2",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -1179,7 +1179,7 @@
    "module": "SLUS_218.46",
    "function": "0x0048F080",
    "size": 52,
-   "symbol": "func_0048F080",
+   "symbol": "CVector_Construct85",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -1196,7 +1196,7 @@
    "module": "SLUS_218.46",
    "function": "0x004E3DD0",
    "size": 52,
-   "symbol": "func_004E3DD0",
+   "symbol": "CVector_Construct92",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -1313,5 +1313,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

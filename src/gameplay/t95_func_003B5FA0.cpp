@@ -30,7 +30,7 @@ static inline bool busy(S* s) {
     if (a && s->p50->bA40) return true;
     return false;
 }
-extern "C" void func_003B5FA0(S* s, f32 dt) {
+extern "C" void CsdDisp_vfunc03(S* s, f32 dt) {
     if (busy(s)) return;
     func_003B5D50(s->p50);
     func_003B6110(s->p50);
@@ -39,3 +39,4 @@ extern "C" void func_003B5FA0(S* s, f32 dt) {
     if (a && func_003B6120(s->p50)) func_003B52E0(s, dt);
     func_003A8590(s->p50, dt);
 }
+/* CsdDisp_vfunc03 was func_003B5FA0 (address 0x003B5FA0); evidence: analysis/naming/names.csv */

@@ -1,15 +1,15 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original */
 #include "common.h"
-extern "C" void func_000D2930(void);
+extern "C" void DisplayerBase_Construct2(void);
 extern "C" void TObject_Construct(void);
 extern "C" void func_000F0110(void);
 extern "C" void func_000FD0C0(void);
 extern "C" void func_000FDA10(void);
 extern "C" void func_000FE040(void);
 extern "C" void func_000FE1A0(void);
-extern "C" void func_00109CD0(void);
+extern "C" void CMessageManager_Construct(void);
 extern "C" void func_00109F00(void);
-extern "C" void func_0010BA30(void);
+extern "C" void CMessageActor_Construct(void);
 extern "C" void func_0010D470(void);
 extern "C" void func_0010EEB0(void);
 extern "C" void func_0010F310(void);
@@ -20,15 +20,15 @@ extern "C" void func_00111F90(void);
 extern "C" void func_002A3540(void);
 extern "C" void func_002A3550(void);
 extern "C" void func_002DAB00(void);
-extern "C" void func_002F3A30(void);
-extern "C" void func_002F66A0(void);
+extern "C" void CNutsStage_Construct(void);
+extern "C" void CNutsSeeThrough_Construct(void);
 extern "C" void func_002F6960(void);
 extern "C" void func_002F6AD0(void);
 extern "C" void func_002F6B90(void);
 extern "C" void func_00304370(void);
 extern "C" void func_00362F90(void);
 extern "C" void func_00363030(void);
-extern "C" void func_003637B0(void);
+extern "C" void CIdPostOffice_Construct(void);
 extern "C" void func_00363880(void);
 extern "C" void func_00363890(void);
 extern "C" void func_00363C60(void);
@@ -46,7 +46,7 @@ extern "C" asm void CStageDisplay_Construct(void) {
     sq s0, 0x0(sp)
     jal TObject_Construct
     daddu s0, a1, zero
-    jal func_0010BA30
+    jal CMessageActor_Construct
     addiu a0, s3, 0x20
     lui v1, 0x85
     lui v0, 0x85
@@ -67,33 +67,33 @@ extern "C" asm void CStageDisplay_Construct(void) {
     addiu a3, zero, 0x38
     jal __construct_array
     addiu t0, zero, 0x3
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s3, 0x198
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s3, 0x1C4
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s3, 0x1F0
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s3, 0x21C
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s3, 0x248
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s3, 0x274
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s3, 0x2A0
     jal func_00111F90
     addiu a0, s3, 0x2CC
-    jal func_002F3A30
+    jal CNutsStage_Construct
     addiu a0, s3, 0x2DC
-    jal func_002F66A0
+    jal CNutsSeeThrough_Construct
     addiu a0, s3, 0x73C
     jal func_00362F90
     addiu a0, s3, 0x84C
     jal func_00362F90
     addiu a0, s3, 0x870
-    jal func_003637B0
+    jal CIdPostOffice_Construct
     addiu a0, s3, 0x894
-    jal func_003637B0
+    jal CIdPostOffice_Construct
     addiu a0, s3, 0x8AC
     jal func_00389480
     addiu a0, s3, 0x8C4
@@ -157,7 +157,7 @@ L0010E838:
     bnez v0, L0010E880
     nop
     lui a0, 0x88
-    jal func_00109CD0
+    jal CMessageManager_Construct
     addiu a0, a0, -0x3840
     lui a0, 0x88
     lui a1, 0x11

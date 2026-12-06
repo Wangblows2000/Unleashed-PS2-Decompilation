@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
 extern "C" void Heap_Alloc(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
@@ -13,7 +13,7 @@ extern "C" void func_002A46F0(void);
 extern "C" void func_0067ECC8(void);
 extern "C" void func_00681230(void);
 #pragma schedule off
-extern "C" asm void func_004890C0(void) {
+extern "C" asm void CNutsSonicShrineRobo_vfunc00(void) {
     addiu sp, sp, -0xB0
     lui v0, 0x80
     sd ra, 0x60(sp)
@@ -40,7 +40,7 @@ extern "C" asm void func_004890C0(void) {
     addiu a0, sp, 0xA0
     daddu s5, v0, zero
     addiu a0, sp, 0xA0
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     sll v0, s5, 1
     daddu a1, zero, zero
@@ -166,7 +166,7 @@ L004892D4:
     addiu a0, sp, 0x90
     daddu s5, v0, zero
     addiu a0, sp, 0x90
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     sll v0, s5, 1
     daddu a1, zero, zero
@@ -292,7 +292,7 @@ L004894C0:
     addiu a0, sp, 0x80
     daddu s5, v0, zero
     addiu a0, sp, 0x80
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     sll s0, s5, 6
     daddu a1, zero, zero
@@ -624,7 +624,7 @@ L004897A4:
     addiu a0, sp, 0x70
     daddu s0, v0, zero
     addiu a0, sp, 0x70
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     lw v1, 0x58(s4)
     sll v0, s0, 2
@@ -687,4 +687,4 @@ L00489AE0:
     addiu sp, sp, 0xB0
 }
 #pragma schedule on
-
+/* CNutsSonicShrineRobo_vfunc00 was func_004890C0 (address 0x004890C0); evidence: analysis/naming/names.csv */

@@ -3,85 +3,85 @@
 
 /* SLUS_218.46 0x0031B620 (60 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `u8* p = **b; if (p) func_00317840(a, p + 196); else func_00317270(a, b);` Real names unknown.
+// Family template: `u8* p = **b; if (p) CVectorSq_Construct5(a, p + 196); else CVectorSq_Construct(a, b);` Real names unknown.
 // SYMBOL: func_0031B620
 #include "common.h"
-extern "C" void func_00317840(void* a, void* p);
-extern "C" void func_00317270(void* a, u8*** b);
+extern "C" void CVectorSq_Construct5(void* a, void* p);
+extern "C" void CVectorSq_Construct(void* a, u8*** b);
 extern "C" void func_0031B620(void* a, u8*** b) {
     u8* p = **b;
     if (p) {
-        func_00317840(a, p + 196);
+        CVectorSq_Construct5(a, p + 196);
     } else {
-        func_00317270(a, b);
+        CVectorSq_Construct(a, b);
     }
 }
 #endif
 
 /* SLUS_218.46 0x0031B660 (60 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: `u8* p = **b; if (p) func_00317840(a, p + 204); else func_00317270(a, b);` Real names unknown.
+// Family template: `u8* p = **b; if (p) CVectorSq_Construct5(a, p + 204); else CVectorSq_Construct(a, b);` Real names unknown.
 // SYMBOL: func_0031B660
 #include "common.h"
-extern "C" void func_00317840(void* a, void* p);
-extern "C" void func_00317270(void* a, u8*** b);
+extern "C" void CVectorSq_Construct5(void* a, void* p);
+extern "C" void CVectorSq_Construct(void* a, u8*** b);
 extern "C" void func_0031B660(void* a, u8*** b) {
     u8* p = **b;
     if (p) {
-        func_00317840(a, p + 204);
+        CVectorSq_Construct5(a, p + 204);
     } else {
-        func_00317270(a, b);
+        CVectorSq_Construct(a, b);
     }
 }
 #endif
 
 /* SLUS_218.46 0x0031B6D0 (60 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: `u8* p = **b; if (p) func_00317840(a, p + 148); else func_00317270(a, b);` Real names unknown.
+// Family template: `u8* p = **b; if (p) CVectorSq_Construct5(a, p + 148); else CVectorSq_Construct(a, b);` Real names unknown.
 // SYMBOL: func_0031B6D0
 #include "common.h"
-extern "C" void func_00317840(void* a, void* p);
-extern "C" void func_00317270(void* a, u8*** b);
+extern "C" void CVectorSq_Construct5(void* a, void* p);
+extern "C" void CVectorSq_Construct(void* a, u8*** b);
 extern "C" void func_0031B6D0(void* a, u8*** b) {
     u8* p = **b;
     if (p) {
-        func_00317840(a, p + 148);
+        CVectorSq_Construct5(a, p + 148);
     } else {
-        func_00317270(a, b);
+        CVectorSq_Construct(a, b);
     }
 }
 #endif
 
 /* SLUS_218.46 0x0031B710 (60 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: `u8* p = **b; if (p) func_00317840(a, p + 156); else func_00317270(a, b);` Real names unknown.
+// Family template: `u8* p = **b; if (p) CVectorSq_Construct5(a, p + 156); else CVectorSq_Construct(a, b);` Real names unknown.
 // SYMBOL: func_0031B710
 #include "common.h"
-extern "C" void func_00317840(void* a, void* p);
-extern "C" void func_00317270(void* a, u8*** b);
+extern "C" void CVectorSq_Construct5(void* a, void* p);
+extern "C" void CVectorSq_Construct(void* a, u8*** b);
 extern "C" void func_0031B710(void* a, u8*** b) {
     u8* p = **b;
     if (p) {
-        func_00317840(a, p + 156);
+        CVectorSq_Construct5(a, p + 156);
     } else {
-        func_00317270(a, b);
+        CVectorSq_Construct(a, b);
     }
 }
 #endif
 
 /* SLUS_218.46 0x0031B750 (60 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: `u8* p = **b; if (p) func_00317840(a, p + 164); else func_00317270(a, b);` Real names unknown.
+// Family template: `u8* p = **b; if (p) CVectorSq_Construct5(a, p + 164); else CVectorSq_Construct(a, b);` Real names unknown.
 // SYMBOL: func_0031B750
 #include "common.h"
-extern "C" void func_00317840(void* a, void* p);
-extern "C" void func_00317270(void* a, u8*** b);
+extern "C" void CVectorSq_Construct5(void* a, void* p);
+extern "C" void CVectorSq_Construct(void* a, u8*** b);
 extern "C" void func_0031B750(void* a, u8*** b) {
     u8* p = **b;
     if (p) {
-        func_00317840(a, p + 164);
+        CVectorSq_Construct5(a, p + 164);
     } else {
-        func_00317270(a, b);
+        CVectorSq_Construct(a, b);
     }
 }
 #endif

@@ -2,7 +2,7 @@
  "template": "src/templates/w19_call_unless_minus1.cpp",
  "template_sha256": "feba3ae957ddcd073c0a9a83385f9fc5943cc2ecabe30cd64fd358f2912ae860",
  "generated_source": "src/families/w19_call_unless_minus1.cpp",
- "generated_source_sha256": "dab652d5f66e4d33ac1eda787edfe3436309f308cdeac004d0c37aa5ff119bb7",
+ "generated_source_sha256": "e4d989397c83857f46f66c5db4c9f3215f0b7a271ad1b810fa5a445c00361091",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,13 +16,13 @@
    "module": "SLUS_218.46",
    "function": "0x0020EC20",
    "size": 44,
-   "symbol": "func_0020EC20",
+   "symbol": "CPadControl_vfunc04",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_00502A30": "0x00502A30"
+    "CAnalysisPad_vfunc04": "0x00502A30"
    },
    "original_bytes_sha256": "6510c3b5807f6b246fb47dedb950d06dbcb124204f4b61dd5bbebe1ce0cbdffd",
    "compiled_function_sha256": "bbff29e4a6a19230dd9a187ff1edf9104b85a9d7462bf401e3587b38ce97a58b",
@@ -30,5 +30,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -32,7 +32,7 @@ void* func_001FE690(B16*);
 void* Bitset128_ConstructWithBit(B16*, s32);
 s32 func_001FEE70(void*, void*);
 void* func_00552A30(void*, s32, s32);
-void* func_0059DE20(void* p, f32 r);
+void* hkpSphereShape_Construct(void* p, f32 r);
 void func_002F70D0(void* d, void* a, void* b, s32 c);
 void func_002F72F0(void* d, s32 a, void* o);
 void func_0091CB80(u8* self, void* a);
@@ -48,7 +48,7 @@ inline void* MakeShape() {
     void* m = func_00552A30(D_00872F58, 0x20, 0x26);
     *(u16*)((u8*)m + 4) = 0x20;
     if (m != 0) {
-        m = func_0059DE20(m, 1.0f);
+        m = hkpSphereShape_Construct(m, 1.0f);
     }
     return m;
 }

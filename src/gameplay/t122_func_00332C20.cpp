@@ -6,7 +6,7 @@ u32 func_001EE370(void* p);
 s32 func_00217440(void* a, void* b, void* c);
 void func_00217920(void* a, void* b);
 void func_002194A0(void* d, void* s, void* a, void* b, int n);
-void func_00286430(void* p, int f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 void func_000D2760(void* t, s32 f);
 }
 struct UnkStr {
@@ -16,7 +16,7 @@ struct UnkStr {
 };
 #define CSTR(t) ((t.w0 & 1) ? (char*)t.p : (char*)&t + 1)
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} ~C_00850390() { func_00286430(this, 0); } virtual void v0(); char pad[0x4]; };
+class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} ~C_00850390() { CSDLIB_RCPtrAbs_Construct2(this, 0); } virtual void v0(); char pad[0x4]; };
 struct Self { char p0[0x1A4]; char m1A4[4]; };
 extern "C" UnkStr func_00332800(Self* self, u32 i);
 extern "C" UnkStr func_003328F0(Self* self);

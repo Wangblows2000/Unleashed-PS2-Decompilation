@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x003F3A20 (64 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_003F3A20
+// SYMBOL: TChipTalk_vfunc02
 #include "common.h"
 extern "C" void* func_000D2990(void*, void*, void*, void*, void*);
 extern u8 D_007633A0[];
-extern "C" void func_003F3A20(void* p0) {
+extern "C" void TChipTalk_vfunc02(void* p0) {
     u8 t1 = *(u8*)((u8*)p0 + 140);
     if ((u32)(void*)(u32)t1 == (u32)(void*)1) {
         void* t2 = *(void**)((u8*)p0 + 144);

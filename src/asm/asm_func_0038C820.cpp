@@ -4,14 +4,14 @@ extern "C" void func_000D6BD0(void);
 extern "C" void func_000E1670(void);
 extern "C" void func_000E19A0(void);
 extern "C" void func_000EFA30(void);
-extern "C" void func_0023B970(void);
+extern "C" void MovieManager_Construct(void);
 extern "C" void func_0023BDB0(void);
 extern "C" void func_0023BF00(void);
 extern "C" void func_0023C050(void);
 extern "C" void func_002C0B90(void);
 extern "C" void func_002C0BE0(void);
 extern "C" void func_002C2510(void);
-extern "C" void func_004E0150(void);
+extern "C" void CScenarioMovie_Construct(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
 extern "C" asm void func_0038C820(void) {
@@ -48,7 +48,7 @@ L0038C86C:
     daddu a0, v0, zero
     cvt.w.s $f0, $f0
     mfc1 a2, $f0
-    jal func_004E0150
+    jal CScenarioMovie_Construct
     addiu a3, zero, 0x6
     sw v0, 0x1EC(s1)
     b L0038CDC8
@@ -63,7 +63,7 @@ L0038C8B4:
     daddu a0, v0, zero
     cvt.w.s $f0, $f0
     mfc1 a2, $f0
-    jal func_004E0150
+    jal CScenarioMovie_Construct
     addiu a3, zero, 0xB
     sw v0, 0x1EC(s1)
     b L0038CDC8
@@ -75,7 +75,7 @@ L0038C8EC:
     bnez v0, L0038C930
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24
@@ -105,7 +105,7 @@ L0038C940:
     bnez v0, L0038C9A0
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24
@@ -285,7 +285,7 @@ L0038CBF0:
     bnez v0, L0038CC34
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24
@@ -382,7 +382,7 @@ L0038CD50:
     bnez v0, L0038CD94
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24

@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x002CFEE0 (68 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_002CFEE0
+// SYMBOL: boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Construct
 #include "common.h"
 extern u8 D_00852E10[];
 extern u8 D_00852E50[];
-extern "C" void* func_002CFEE0(void* p0, void* p1) {
+extern "C" void* boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char_Construct(void* p0, void* p1) {
     *(u32*)((u8*)p0 + 0) = (u32)(void*)D_00852E10;
     *(u32*)((u8*)p0 + 4) = (u32)(void*)0;
     *(u32*)((u8*)p0 + 8) = (u32)(void*)0;

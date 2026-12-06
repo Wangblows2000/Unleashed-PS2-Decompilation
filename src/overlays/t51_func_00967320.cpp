@@ -34,18 +34,18 @@ extern void* D_00872D88;
 extern s8 D_00874138;
 extern u8 D_00983230[];
 extern u8 D_00983A80[];
-void func_00109CD0(void* p);
-void func_00109D60(void* p, s32 f);
+void CMessageManager_Construct(void* p);
+void CMessageManager_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_00109F00(void* m, s32 a, BB* b);
-void func_00417440(void* p, s32 a, s32 b, f32 c, f32 d);
+void EnemyOpt_Construct(void* p, s32 a, s32 b, f32 c, f32 d);
 void func_0034EEC0(void* p);
 void func_002F37A0(void* p);
 void func_00406020(void* p);
 void func_00405C40(void* p, s32 a);
 void func_0041BB00(void* p);
-void func_00161C20(void* p);
-void func_002F36C0(void* p);
+void CStateMachineBase_Construct(void* p);
+void CVector_Construct49(void* p);
 void func_00388D30(void* p, s32 a, s32 b);
 void func_00303F30(void* p);
 void func_00967BC0(void* p);
@@ -62,8 +62,8 @@ s32 func_00405CD0(void* p);
 inline void* GetMgr() {
     if (!D_00872D88) {
         if (!D_00874138) {
-            func_00109CD0(D_00983230);
-            func_00539F80(D_00983230, (void*)func_00109D60, D_00983A80);
+            CMessageManager_Construct(D_00983230);
+            func_00539F80(D_00983230, (void*)CMessageManager_Destruct, D_00983A80);
             D_00874138 = 1;
         }
         D_00872D88 = D_00983230;
@@ -71,7 +71,7 @@ inline void* GetMgr() {
     return D_00872D88;
 }
 extern "C" u8* func_00967320(u8* p, Prm* prm) {
-    func_00417440(p, 1, prm->i2C, *(volatile f32*)&prm->f30, *(volatile f32*)&prm->f34);
+    EnemyOpt_Construct(p, 1, prm->i2C, *(volatile f32*)&prm->f30, *(volatile f32*)&prm->f34);
     *(void**)(p + 0x1C) = D_0086B430;
     *(void**)(p + 0x48) = D_0086B460;
     *(u8*)(p + 0x990) = 0;
@@ -91,9 +91,9 @@ extern "C" u8* func_00967320(u8* p, Prm* prm) {
     func_00405C40(p + 0xBD8, prm->i44);
     func_0041BB00(p + 0xBE0);
     u8* q = p + 0xBEC;
-    func_00161C20(q);
+    CStateMachineBase_Construct(q);
     *(void**)q = D_0086B4E0;
-    func_002F36C0(p + 0xC60);
+    CVector_Construct49(p + 0xC60);
     func_00388D30(p + 0xC90, 0, 1);
     func_00303F30(p + 0xC98);
     *(void**)p = D_00981C40[0];

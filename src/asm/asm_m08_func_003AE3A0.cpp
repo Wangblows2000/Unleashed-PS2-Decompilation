@@ -10,7 +10,7 @@ extern "C" void func_00217920(void);
 extern "C" void func_00217A50(void);
 extern "C" void func_00218350(void);
 extern "C" void func_002194A0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_0033C1F0(void);
 extern "C" void func_003B3130(void);
 extern "C" void func_003B31E0(void);
@@ -233,7 +233,7 @@ L003AE68C:
     addiu a0, sp, 0xA0
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xA0(sp)
 L003AE6C8:
     ld ra, 0x20(sp)

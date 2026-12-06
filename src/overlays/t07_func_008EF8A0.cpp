@@ -11,7 +11,7 @@ extern "C" void* D_00872FA4;
 extern "C" void* D_00872FAC;
 extern "C" const char* const D_0093F668[];
 extern "C" H* func_00552A30(void* h, int sz, int tag);
-extern "C" void* func_0059A750(H* p, const V4& a, const V4& b, f32 r, f32 m);
+extern "C" void* hkpCylinderShape_Construct(H* p, const V4& a, const V4& b, f32 r, f32 m);
 extern "C" void func_0023AD20(void* t);
 extern "C" void func_0023AD70(void* t, CO_008D2510_008D3660* s, void* o, void* d, void* q);
 extern "C" void func_0023B0A0(void* t, s32 f);
@@ -21,7 +21,7 @@ inline H* MakeShape(char* t) {
     if (p) {
         V4 b(0.0f, 0.0f, -0.225f, 0.0f);
         V4 a(0.0f, 0.0f, 0.225f, 0.0f);
-        p = (H*)func_0059A750(p, a, b, *(f32*)(t + 0x658), 0.05f);
+        p = (H*)hkpCylinderShape_Construct(p, a, b, *(f32*)(t + 0x658), 0.05f);
     }
     return p;
 }

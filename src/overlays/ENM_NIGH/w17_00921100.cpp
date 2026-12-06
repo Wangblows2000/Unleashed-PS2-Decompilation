@@ -10,7 +10,7 @@ extern "C" void* func_001FE690(void* b);
 extern "C" void* func_001FECE0(void* b, s32 a, s32 c, s32 d, s32 e, s32 f);
 extern "C" void* func_001FEE70(void* a, void* b);
 extern "C" u8* func_00552A30(void* pool, s32 a, s32 b);
-extern "C" void* func_00595780(void* p, W17Q* a, W17Q* b, f32 f);
+extern "C" void* hkpCapsuleShape_Construct(void* p, W17Q* a, W17Q* b, f32 f);
 extern "C" void func_002F7090(void* d, void* a, void* b, void* c);
 extern "C" void func_002F72F0(void* d, s32 a, void* o);
 extern "C" void func_00921100(u8* self) {
@@ -27,7 +27,7 @@ extern "C" void func_00921100(u8* self) {
     u8* p = func_00552A30(D_00872F58, 0x40, 0x26);
     *(u16*)(p + 4) = 0x40;
     void* r = p;
-    if (p) r = func_00595780(p, &q1, &q2, D_008705DC);
+    if (p) r = hkpCapsuleShape_Construct(p, &q1, &q2, D_008705DC);
     func_002F7090(self + 0xB40, D_0097AB60, r, s0);
     func_002F72F0(self + 0xB40, 0, self);
 }

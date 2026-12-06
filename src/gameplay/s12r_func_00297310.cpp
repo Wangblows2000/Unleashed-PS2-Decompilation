@@ -3,7 +3,7 @@ extern "C" {
 void func_000E6290(void* p);
 void func_000E6280(void* p);
 void func_000E6270(void* p);
-void func_0028F820(void* p);
+void CVector_Construct36(void* p);
 void func_000E6260(void* p);
 void func_000E6220(void* p);
 void func_000E61D0(void* p);
@@ -26,7 +26,7 @@ struct M {
         func_000E6290(this);
         func_000E6280(this);
         func_000E6270(this);
-        func_0028F820(this);
+        CVector_Construct36(this);
         func_000E6260(this);
         func_000E6220(this);
         func_000E61D0(this);

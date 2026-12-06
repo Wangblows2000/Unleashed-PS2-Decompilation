@@ -8,7 +8,7 @@ extern "C" void func_000FD610(void);
 extern "C" void func_000FD720(void);
 extern "C" void func_0029F260(void);
 extern "C" void func_0029F270(void);
-extern "C" void func_0029F280(void);
+extern "C" void SimpleModel_Construct(void);
 extern "C" void func_0029FBB0(void);
 extern "C" void func_002E1CD0(void);
 extern "C" void func_002E2AA0(void);
@@ -113,7 +113,7 @@ L004EA0CC:
     addiu a0, zero, 0x120
     beql v0, zero, L004EA0F0
     sw v0, 0x10(s5)
-    jal func_0029F280
+    jal SimpleModel_Construct
     daddu a0, v0, zero
     sw v0, 0x10(s5)
 L004EA0F0:
@@ -189,7 +189,7 @@ L004EA1D8:
     addiu a0, zero, 0x120
     beql v0, zero, L004EA1FC
     sw v0, 0x14(s5)
-    jal func_0029F280
+    jal SimpleModel_Construct
     daddu a0, v0, zero
     sw v0, 0x14(s5)
 L004EA1FC:

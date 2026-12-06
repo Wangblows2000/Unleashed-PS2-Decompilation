@@ -2,7 +2,7 @@
   "function": "0x0041E950",
   "module": "SLUS_218.46",
   "size": 68,
-  "symbol": "func_0041E950",
+  "symbol": "GimDroppedRing_vfunc02",
   "category": "EXACT",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -17,13 +17,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "68753cf795f9723ccd6d38076582631042c40c1f86c412b3fcf6a49ac009b1b0",
     "source": "src/unsorted/w15_func_0041E950.cpp",
-    "source_sha256": "e33e5f8a7f5aa9e11dd28eb9980891d9c0daba8f68fbe4e33a4b2a32cb608edf",
+    "source_sha256": "4207b647decb55279420f578c4ee5ed62b02afd89ca77049542b7655ed5caf78",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "734c14bbc1dd24159997a29312795ce0079b2789d21f15f89d7dd68a9b8c86d1",
+    "object_sha256": "6f4aa7010cf97d932c7ab59b3ef06eea2e857a35d3b331302520260d01dce993",
     "compiled_function_sha256": "68753cf795f9723ccd6d38076582631042c40c1f86c412b3fcf6a49ac009b1b0"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

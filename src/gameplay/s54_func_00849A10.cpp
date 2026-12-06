@@ -7,7 +7,7 @@ extern "C" char D_008B4070[];
 extern "C" char D_008B4090[];
 extern "C" void func_000FC6E0(void*, s32*, s32*);
 extern "C" void func_000FC700();
-extern "C" void func_000DB3D0();
+extern "C" void CVector_Destruct();
 extern "C" void func_00539F80(void*, void (*)(), void*);
 extern "C" void func_00849A10() {
     s32 a, b;
@@ -17,5 +17,5 @@ extern "C" void func_00849A10() {
     D_008B40A0.x = 0;
     D_008B40A0.y = 1.0f;
     D_008B40A0.z = 0;
-    func_00539F80(&D_008B40A0, func_000DB3D0, D_008B4090);
+    func_00539F80(&D_008B40A0, CVector_Destruct, D_008B4090);
 }

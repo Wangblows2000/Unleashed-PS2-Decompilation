@@ -5,7 +5,7 @@ extern "C" void func_002A3DA0(void);
 extern "C" void func_002A46F0(void);
 extern "C" void func_002A4E10(void);
 #pragma schedule off
-extern "C" asm void func_004E1B50(void) {
+extern "C" asm void CNutsDarkGaiaEye_vfunc00(void) {
     addiu sp, sp, -0x90
     lui t0, 0x81
     sd ra, 0x70(sp)
@@ -277,4 +277,4 @@ L004E1F3C:
     addiu sp, sp, 0x90
 }
 #pragma schedule on
-
+/* CNutsDarkGaiaEye_vfunc00 was func_004E1B50 (address 0x004E1B50); evidence: analysis/naming/names.csv */

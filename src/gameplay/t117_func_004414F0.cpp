@@ -11,11 +11,11 @@ extern "C" s32 D_008736CC;
 extern "C" void* D_008736C8;
 extern "C" void* D_00872F58;
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0(void*);
+extern "C" void TMainTask_Destruct(void*);
 extern "C" void* func_000E5540(void*, s32);
-extern "C" void func_00108940(void*, void*, void*);
-extern "C" void func_003D7AB0(void*);
-extern "C" void func_000DA100(void*);
+extern "C" void Gimmick_Construct2(void*, void*, void*);
+extern "C" void NNModel_Construct(void*);
+extern "C" void NNTexList_Construct(void*);
 extern "C" void* func_000D6BD0(u32);
 extern "C" void TObject_Construct(void*, void*);
 extern "C" void* func_00552A30(void*, u32, s32);
@@ -23,8 +23,8 @@ extern "C" void* func_00552A30(void*, u32, s32);
 extern "C" void func_004418D0(void*);
 extern "C" void func_004419E0(void*);
 extern "C" void func_00441AC0(void*);
-extern "C" void func_003D7E60(void*);
-extern "C" void* func_0059DE20(void*, f32);
+extern "C" void NNMotion_Construct(void*);
+extern "C" void* hkpSphereShape_Construct(void*, f32);
 extern "C" void func_001F80F0(void*, void*);
 class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
 extern "C" C_0084A2C0 func_001F9D00(void*);
@@ -41,7 +41,7 @@ inline void* instB() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00897AB0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00897AB0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -81,21 +81,21 @@ inline void mk() {
             x->m20 = 0;
             void* q = func_00552A30(D_00872F58, 0x20, 0x26);
             *(s16*)((char*)q + 4) = 0x20;
-            if (q) q = func_0059DE20(q, 0.5f);
+            if (q) q = hkpSphereShape_Construct(q, 0.5f);
             x->m20 = q;
         }
         D_008736C8 = x;
     }
 }
-extern "C" S* func_004414F0(S* self, P* p) {
-    func_00108940(self, p, func_000E5540(instB(), 8));
+extern "C" S* GimSonicFerrisWheel_Construct(S* self, P* p) {
+    Gimmick_Construct2(self, p, func_000E5540(instB(), 8));
     self->vt1C = D_00859450;
     self->vt48 = D_00859480;
     self->m170 = 0;
     self->m174 = *p;
-    func_003D7AB0(self->m1A4);
-    func_000DA100(self->m1C4);
-    func_003D7E60(self->m1DC);
+    NNModel_Construct(self->m1A4);
+    NNTexList_Construct(self->m1C4);
+    NNMotion_Construct(self->m1DC);
     self->m204 = 0;
     self->m205 = 0;
     self->m208 = 0;
@@ -110,3 +110,4 @@ extern "C" S* func_004414F0(S* self, P* p) {
     ((C_00859450*)self)->v19(2, 2000);
     return self;
 }
+/* GimSonicFerrisWheel_Construct was func_004414F0 (address 0x004414F0); evidence: analysis/naming/names.csv */

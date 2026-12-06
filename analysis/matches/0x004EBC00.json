@@ -10,11 +10,11 @@
   "words_total": 180,
   "reasons": [],
   "symbols": {
+    "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
     "func_00217440": "0x00217440",
     "func_00217530": "0x00217530",
     "func_002181F0": "0x002181F0",
     "func_002194A0": "0x002194A0",
-    "func_00286430": "0x00286430",
     "func_002C5C30": "0x002C5C30",
     "func_004E7920": "0x004E7920",
     "func_004E7B50": "0x004E7B50"
@@ -38,7 +38,7 @@
     {
       "offset": "0xac",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0xc0",
@@ -58,7 +58,7 @@
     {
       "offset": "0x11c",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x130",
@@ -88,7 +88,7 @@
     {
       "offset": "0x1d8",
       "type": "R_MIPS_26",
-      "symbol": "func_00286430"
+      "symbol": "CSDLIB_RCPtrAbs_Construct2"
     },
     {
       "offset": "0x228",
@@ -198,13 +198,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9ec01f2fab15f032c4c49a44549df0a64e6804d6b71ea3d143cb7c5717cb6881",
     "source": "src/asm/asm_v01_func_004EBC00.cpp",
-    "source_sha256": "a890c8f42e830838291f3af697a4b4aab297b8f04ff9faf620abd22d06a27ab0",
+    "source_sha256": "5c9b3664ed39d5edb3dae652bc210cc009c4fbc3d96ee7136a1b53d75a940762",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "84a023e8deb7355c473d738b62703f78177d3030fef50fe7ef61296014e6985e",
+    "object_sha256": "235a8920ac1b1281e564b045cc23e3c97960fd6ed591fc69bb463425d00f5851",
     "compiled_function_sha256": "58e7d2248baf7411c1675b615b001309a9022a2ba2bd326bf7d493753ec5046e"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

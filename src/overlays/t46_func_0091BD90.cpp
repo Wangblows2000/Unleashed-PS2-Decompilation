@@ -19,18 +19,18 @@ extern "C" s8 D_00873F90;
 extern "C" u8 D_00948170[];
 extern "C" u8 D_009489C0[];
 extern "C" void TMainTask_Construct(void* p);
-extern "C" void func_000E4CE0(void* p, s32 a);
-extern "C" void func_00109CD0(void* p);
-extern "C" void func_00109D60(void* p, s32 a);
+extern "C" void TMainTask_Destruct(void* p, s32 a);
+extern "C" void CMessageManager_Construct(void* p);
+extern "C" void CMessageManager_Destruct(void* p, s32 a);
 extern "C" void func_002AF3C0(void* p);
 extern "C" void func_002AF400(void* p, s32 a);
 extern "C" void func_00539F80(void* o, void* d, void* r);
 extern "C" void* func_000E5540(void* m, s32 a);
-extern "C" void func_0023ABD0(void* s, void* a);
+extern "C" void CGameObject3D_Construct(void* s, void* a);
 extern "C" void func_001FA490(void* d, const void* s);
 extern "C" void func_00109F00(void* m, s32 a, void* b);
 extern "C" H* func_00552A30(void* h, int sz, int tag);
-extern "C" H* func_0059DE20(H* p, f32 r);
+extern "C" H* hkpSphereShape_Construct(H* p, f32 r);
 extern "C" void func_0023AD20(void* s);
 extern "C" s32 func_0023AD70(void* s, CO_008D2510_008D3660* c, H* h, void* f, void* m);
 extern "C" s32 func_002AF780(void* m, s32 a, void* b, s32 c, s32 d);
@@ -38,7 +38,7 @@ inline void* GetMgr1() {
     if (D_00872CD8 == 0) {
         if (D_00873FAC == 0) {
             TMainTask_Construct(D_009484D0);
-            func_00539F80(D_009484D0, (void*)func_000E4CE0, D_009489A0);
+            func_00539F80(D_009484D0, (void*)TMainTask_Destruct, D_009489A0);
             D_00873FAC = 1;
         }
         D_00872CD8 = D_009484D0;
@@ -48,8 +48,8 @@ inline void* GetMgr1() {
 inline void* GetMgr2() {
     if (D_00872D88 == 0) {
         if (D_00873F8C == 0) {
-            func_00109CD0(D_00948130);
-            func_00539F80(D_00948130, (void*)func_00109D60, D_009489B0);
+            CMessageManager_Construct(D_00948130);
+            func_00539F80(D_00948130, (void*)CMessageManager_Destruct, D_009489B0);
             D_00873F8C = 1;
         }
         D_00872D88 = D_00948130;
@@ -68,7 +68,7 @@ inline void* GetMgr3() {
     return D_00873234;
 }
 extern "C" u8* func_0091BD90(u8* self, void* m) {
-    func_0023ABD0(self, func_000E5540(GetMgr1(), 7));
+    CGameObject3D_Construct(self, func_000E5540(GetMgr1(), 7));
     *(void**)(self + 0x1C) = D_00865490;
     *(void**)(self + 0x48) = D_008654C0;
     func_001FA490(self + 0x50, m);
@@ -79,7 +79,7 @@ extern "C" u8* func_0091BD90(u8* self, void* m) {
     func_00109F00(GetMgr2(), 1, b);
     H* u = func_00552A30(D_00872F58, 0x20, 0x26);
     u->sz = 0x20;
-    if (u) u = func_0059DE20(u, 1.0f);
+    if (u) u = hkpSphereShape_Construct(u, 1.0f);
     *(H**)(self + 0x90) = u;
     func_0023AD20(self);
     {

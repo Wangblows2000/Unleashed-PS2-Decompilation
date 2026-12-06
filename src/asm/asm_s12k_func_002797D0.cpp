@@ -4,7 +4,7 @@ extern "C" void func_000DB420(void);
 extern "C" void func_000ED2F0(void);
 extern "C" void func_001F93A0(void);
 extern "C" void func_001F94C0(void);
-extern "C" void func_001F97C0(void);
+extern "C" void CVector_Construct15(void);
 extern "C" void func_0025E580(void);
 extern "C" void func_0025E5F0(void);
 extern "C" void func_0025E7D0(void);
@@ -235,10 +235,10 @@ L00279AB8:
     blez s2, L00279B70
     swc1 $f0, 0x19C(sp)
     addiu a0, sp, 0x120
-    jal func_001F97C0
+    jal CVector_Construct15
     addiu a1, sp, 0x140
     addiu a0, sp, 0x110
-    jal func_001F97C0
+    jal CVector_Construct15
     addiu a1, sp, 0x170
     addiu a0, sp, 0x100
     addiu a1, sp, 0x120

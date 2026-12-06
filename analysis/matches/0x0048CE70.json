@@ -2,7 +2,7 @@
   "function": "0x0048CE70",
   "module": "SLUS_218.46",
   "size": 112,
-  "symbol": "func_0048CE70",
+  "symbol": "CSonicBossBatteryController_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -63,13 +63,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a7f510fe2e89ed01e4c5d86e8d310a3b8053840ab0fb4e166d3f8429e2d36110",
     "source": "src/unsorted/w15_func_0048CE70.cpp",
-    "source_sha256": "349e4f06cd6f09f4a41cf7032b8534c32af298c9d8ae66ce4b51184a0d6e0df0",
+    "source_sha256": "65d4a476e54040f7f9d453d202550714fe0c10b30a9af36210f8a28476bc5287",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "77286371129be19f85dbe870307bf92cf29720b4e8cc486caf84b206afbba9d8",
+    "object_sha256": "e768f8a06633bc8f159bea488b1c45fd79e7bfa7daa25285b5e5209154fc837e",
     "compiled_function_sha256": "01942537f572b5c34a9063e2f97fafaf94ce726c8e623b3a0cce75d302ec17bb"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

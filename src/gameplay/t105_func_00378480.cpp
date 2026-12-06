@@ -9,7 +9,7 @@ extern "C" void func_002AF3C0(S509*);
 extern "C" void func_002AF400();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" void func_002AFBD0(S509*, s32);
-extern "C" void func_00277AB0(void* p, s32 f);
+extern "C" void Enemy_Destruct(void* p, s32 f);
 extern "C" void func_000D6BF0(void* p);
 class UnkVirt_00378480 { public: virtual ~UnkVirt_00378480(); };
 class UnkRef_00378480 { public: virtual ~UnkRef_00378480(); u16 u4; s16 s6; };
@@ -35,7 +35,7 @@ static inline void kill(Self* s) {
 static inline void vdt(char* m) {
     if (m) *(void**)(m + 0xC) = D_0084A2C0;
 }
-extern "C" Self* func_00378480(Self* self, s16 flag) {
+extern "C" Self* EnemyShotBase_Destruct(Self* self, s16 flag) {
     if (self) {
         self->vt1C = D_00855050;
         self->vt48 = D_00855080;
@@ -60,8 +60,9 @@ extern "C" Self* func_00378480(Self* self, s16 flag) {
         vdt(self->v5C0);
         vdt(self->v5B0);
         vdt(self->v5A0);
-        func_00277AB0(self, 0);
+        Enemy_Destruct(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;
 }
+/* EnemyShotBase_Destruct was func_00378480 (address 0x00378480); evidence: analysis/naming/names.csv */

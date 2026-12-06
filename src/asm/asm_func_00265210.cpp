@@ -7,7 +7,7 @@ extern "C" void func_001F9760(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 #pragma schedule off
-extern "C" asm void func_00265210(void) {
+extern "C" asm void CVector_Destruct40(void) {
     addiu sp, sp, -0xD0
     sd ra, 0x90(sp)
     sq fp, 0x80(sp)
@@ -397,4 +397,4 @@ L00265750:
     addiu sp, sp, 0xD0
 }
 #pragma schedule on
-
+/* CVector_Destruct40 was func_00265210 (address 0x00265210); evidence: analysis/naming/names.csv */

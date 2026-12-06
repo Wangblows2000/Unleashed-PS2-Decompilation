@@ -2,7 +2,7 @@
   "function": "0x0025AF20",
   "module": "SLUS_218.46",
   "size": 68,
-  "symbol": "func_0025AF20",
+  "symbol": "CSonicViewObject_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -12,13 +12,13 @@
   "symbols": {
     "D_00851770": "0x00851770",
     "D_00851788": "0x00851788",
-    "func_0039BCD0": "0x0039BCD0"
+    "NNOptMotionObject_Construct": "0x0039BCD0"
   },
   "relocations": [
     {
       "offset": "0xc",
       "type": "R_MIPS_26",
-      "symbol": "func_0039BCD0"
+      "symbol": "NNOptMotionObject_Construct"
     },
     {
       "offset": "0x14",
@@ -73,13 +73,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "84f925623e9b6dd6013bcb15a73a9f0284ddb52a225417d685ef27a66927668c",
     "source": "src/unsorted/w15_func_0025AF20.cpp",
-    "source_sha256": "ff69623925b752dd5dae90fadf6997ba9186e72d9f4ca8f51cf0d424aecf30b6",
+    "source_sha256": "f365efdff8df0147916c920a18d28221fda12d267482331da10651ab251bf22d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "742865f4ecc788a5d9767faceb8af8f170e65fd85f6783dcc17ab71631a71f47",
+    "object_sha256": "67cfca382912ca4a49b2d4e980ff72c5a500ee469d1a8a4fae9d280974c663ee",
     "compiled_function_sha256": "dde6a407a0b60b2853bd8a9cc1542256091bc8c400257f88dabcda8cabfeaac4"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

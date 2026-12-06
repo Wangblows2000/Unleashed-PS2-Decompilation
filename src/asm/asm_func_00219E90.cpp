@@ -2,13 +2,13 @@
 #include "common.h"
 extern "C" void func_00218A10(void);
 extern "C" void func_002825F0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002864C0(void);
 extern "C" void func_00286520(void);
 extern "C" void func_00287870(void);
-extern "C" void func_003171F0(void);
-extern "C" void func_00317270(void);
-extern "C" void func_003172D0(void);
+extern "C" void CVectorSq_Destruct(void);
+extern "C" void CVectorSq_Construct(void);
+extern "C" void CVectorSq_Construct2(void);
 extern "C" void func_00317430(void);
 extern "C" void func_00317440(void);
 #pragma schedule off
@@ -21,7 +21,7 @@ extern "C" asm void func_00219E90(void) {
     daddu s0, a3, zero
     jal func_00218A10
     addiu a0, sp, 0x58
-    jal func_00317270
+    jal CVectorSq_Construct
     addiu a0, sp, 0x50
     jal func_00286520
     addiu a0, sp, 0x58
@@ -46,7 +46,7 @@ extern "C" asm void func_00219E90(void) {
     addiu a0, sp, 0x38
     swc1 $f1, 0x48(sp)
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     swc1 $f0, 0x4C(sp)
     lwc1 $f12, 0x48(sp)
     jal func_00317430
@@ -56,16 +56,16 @@ extern "C" asm void func_00219E90(void) {
     addiu a0, sp, 0x50
     daddu a0, s1, zero
 L00219F38:
-    jal func_003172D0
+    jal CVectorSq_Construct2
     addiu a1, sp, 0x50
     addiu a0, sp, 0x50
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     lui v0, 0x85
     addiu a0, sp, 0x58
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x58(sp)
     ld ra, 0x20(sp)
     daddu v0, zero, zero

@@ -5,19 +5,19 @@ extern "C" void TObject_Destruct(void);
 extern "C" void func_000EFA30(void);
 extern "C" void func_000FAF80(void);
 extern "C" void func_000FD0C0(void);
-extern "C" void func_00109CD0(void);
+extern "C" void CMessageManager_Construct(void);
 extern "C" void func_00109FD0(void);
-extern "C" void func_0010BA90(void);
+extern "C" void CMessageActor_Destruct(void);
 extern "C" void func_00298C50(void);
 extern "C" void func_002C2510(void);
 extern "C" void func_002C5410(void);
-extern "C" void func_0038DEE0(void);
+extern "C" void CNutsScenario_Destruct(void);
 extern "C" void func_0041BD40(void);
 extern "C" void func_0042D1F0(void);
 extern "C" void func_0042D200(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_0038A450(void) {
+extern "C" asm void CScenarioPlay_Destruct(void) {
     addiu sp, sp, -0x40
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -61,7 +61,7 @@ L0038A4D4:
     bnez v0, L0038A518
     nop
     lui a0, 0x88
-    jal func_00109CD0
+    jal CMessageManager_Construct
     addiu a0, a0, -0x3840
     lui a0, 0x88
     lui a1, 0x11
@@ -260,10 +260,10 @@ L0038A790:
     jal func_000FD0C0
     addiu a1, zero, -0x1
     addiu a0, s2, 0x50
-    jal func_0038DEE0
+    jal CNutsScenario_Destruct
     addiu a1, zero, -0x1
     addiu a0, s2, 0x20
-    jal func_0010BA90
+    jal CMessageActor_Destruct
     daddu a1, zero, zero
     daddu a0, s2, zero
     jal TObject_Destruct
@@ -285,4 +285,4 @@ L0038A7F0:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* CScenarioPlay_Destruct was func_0038A450 (address 0x0038A450); evidence: analysis/naming/names.csv */

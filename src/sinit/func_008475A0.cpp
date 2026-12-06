@@ -13,7 +13,7 @@ extern "C" void func_0064A150(void*);
 extern "C" void func_0064A160(void*);
 extern "C" void func_0064A170(void*);
 extern "C" void func_0064A1B0(void*);
-extern "C" void* func_0064A1E0();
+extern "C" void* hkpPoweredChainMapper_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -27,5 +27,5 @@ UnkRec4 D_008283F0(D_0077A0F0, 0, (void*)func_0064A150, 0);
 CC_00553B30 D_00828430(D_0077A0F0, 0, 0x8, 0, 0, 0, 0, D_00828400, 0x2, 0, 0, 0);
 UnkRec4 D_00828460(D_0077A110, 0, (void*)func_0064A160, 0);
 CC_00553B30 D_008284C0(D_0077A110, 0, 0xC, 0, 0, 0, 0, D_00828470, 0x3, 0, 0, 0);
-UnkRec4 D_008284F0(D_0077A130, (void*)func_0064A170, (void*)func_0064A1B0, func_0064A1E0());
+UnkRec4 D_008284F0(D_0077A130, (void*)func_0064A170, (void*)func_0064A1B0, hkpPoweredChainMapper_Destruct());
 CC_00553B30 D_00828550(D_0077A130, D_00819C30, 0x2C, 0, 0, 0, 0, D_00828500, 0x3, 0, 0, 0);

@@ -2,7 +2,7 @@
  "template": "src/templates/w20_free_member_clear.cpp",
  "template_sha256": "8fa09c56e1222d4e6c45fa9b858aa67fa65cdde4696674d8be1e629237953d87",
  "generated_source": "src/families/w20_free_member_clear.cpp",
- "generated_source_sha256": "152aac93303c4087bdad9eea76a3c7c73d6ebead522952a6b6aa865a7a79798a",
+ "generated_source_sha256": "d30765aa386ebb778663bf52cecce97d4287dd4d33cc7c9ed91810832a5bde3b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -32,7 +32,7 @@
    "module": "SLUS_218.46",
    "function": "0x0031CA50",
    "size": 56,
-   "symbol": "func_0031CA50",
+   "symbol": "AIXPlayer_vfunc02",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -62,5 +62,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

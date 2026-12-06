@@ -18,14 +18,14 @@ extern "C" s32 D_00873404;
 extern "C" void* D_00872CE8;
 extern "C" s32 D_008713BC;
 extern "C" void TMainTask_Construct(void* p);
-extern "C" void func_000E4CE0(void* p);
-extern "C" void func_00109CD0(void* p);
-extern "C" void func_00109D60(void* p);
+extern "C" void TMainTask_Destruct(void* p);
+extern "C" void CMessageManager_Construct(void* p);
+extern "C" void CMessageManager_Destruct(void* p);
 extern "C" void func_00539F80(void* p, void (*d)(void*), void* c);
 extern "C" s32 func_000E5540(void* p, s32 n);
 extern "C" void TObject_Construct(char* self, s32 a);
-extern "C" void func_0010BA30(char* p);
-extern "C" void func_0038DE90(char* p, char* s);
+extern "C" void CMessageActor_Construct(char* p);
+extern "C" void CNutsScenario_Construct(char* p, char* s);
 extern "C" void func_000FD090(char* p);
 extern "C" void func_0038D7C0(char* p);
 extern "C" void func_00109F00(void* p, s32 a, char* b);
@@ -36,20 +36,20 @@ extern "C" void func_0038E000(char* p, s32 a);
 extern "C" void func_002A3540(char* p, s32 a);
 extern "C" void func_001FA0A0(char* p);
 extern "C" void func_000EFA30(void* p, s32 a);
-extern "C" char* func_0038A150(char* self, s32 a1, char* a2, s32 a3, s32 a4) {
+extern "C" char* CScenarioPlay_Construct(char* self, s32 a1, char* a2, s32 a3, s32 a4) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, func_000E4CE0, D_00890D80);
+            func_00539F80(D_00877120, TMainTask_Destruct, D_00890D80);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
     }
     TObject_Construct(self, func_000E5540(D_00872CD8, 3));
-    func_0010BA30(self + 0x20);
+    CMessageActor_Construct(self + 0x20);
     *(void**)(self + 0x1C) = D_00855A10;
     *(void**)(self + 0x48) = D_00855A40;
-    func_0038DE90(self + 0x50, self);
+    CNutsScenario_Construct(self + 0x50, self);
     func_000FD090(self + 0xCC);
     func_000FD090(self + 0xF8);
     func_000FD090(self + 0x124);
@@ -63,8 +63,8 @@ extern "C" char* func_0038A150(char* self, s32 a1, char* a2, s32 a3, s32 a4) {
     }
     if (!D_00872D88) {
         if (!D_00872D50) {
-            func_00109CD0(D_0087C7C0);
-            func_00539F80(D_0087C7C0, func_00109D60, D_00890D90);
+            CMessageManager_Construct(D_0087C7C0);
+            func_00539F80(D_0087C7C0, CMessageManager_Destruct, D_00890D90);
             D_00872D50 = 1;
         }
         D_00872D88 = D_0087C7C0;
@@ -108,3 +108,4 @@ extern "C" char* func_0038A150(char* self, s32 a1, char* a2, s32 a3, s32 a4) {
     }
     return self;
 }
+/* CScenarioPlay_Construct was func_0038A150 (address 0x0038A150); evidence: analysis/naming/names.csv */

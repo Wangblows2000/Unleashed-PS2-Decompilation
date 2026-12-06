@@ -7,8 +7,8 @@ extern "C" void func_001F9760(void* d, void* s);
 extern "C" void* func_001FE690(V* v);
 extern "C" void* func_001FE9D0(V* v, s32 n, s32 t);
 extern "C" s32 func_001FEE70(void* a, void* b);
-extern "C" void func_000EBD60();
-extern "C" void func_000DB3D0();
+extern "C" void CVector_Construct2();
+extern "C" void CVector_Destruct();
 extern "C" void __construct_array(void* p, void* c, void* d, s32 sz, s32 n);
 struct S {
     void* vt;
@@ -23,7 +23,7 @@ struct S {
     char arr[0x80];
     s32 n110;
 };
-extern "C" S* func_002AE680(S* s, s32 a, void* v, Q* q) {
+extern "C" S* EnmSearchEye_Construct(S* s, s32 a, void* v, Q* q) {
     V t1;
     V t2;
     s->vt = D_008528E8;
@@ -36,7 +36,8 @@ extern "C" S* func_002AE680(S* s, s32 a, void* v, Q* q) {
     s->q70 = *q;
     s->n80 = func_001FEE70(func_001FE690(&t1), func_001FE9D0(&t2, 0x10, 0x26));
     s->n84 = a;
-    __construct_array(s->arr, (void*)func_000EBD60, (void*)func_000DB3D0, 0x10, 8);
+    __construct_array(s->arr, (void*)CVector_Construct2, (void*)CVector_Destruct, 0x10, 8);
     s->n110 = 0;
     return s;
 }
+/* EnmSearchEye_Construct was func_002AE680 (address 0x002AE680); evidence: analysis/naming/names.csv */

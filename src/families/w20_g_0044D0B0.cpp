@@ -4,13 +4,13 @@
 /* SLUS_218.46 0x0044D0B0 (68 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0044D0B0
+// SYMBOL: GimSonicReel2_Construct
 #include "common.h"
-extern "C" void* func_004157F0(void*);
+extern "C" void* GimSonicReel_Construct(void*);
 extern u8 D_00859870[];
 extern u8 D_008598A0[];
-extern "C" void* func_0044D0B0(void* p0) {
-    void* r1 = func_004157F0(p0);
+extern "C" void* GimSonicReel2_Construct(void* p0) {
+    void* r1 = GimSonicReel_Construct(p0);
     *(u32*)((u8*)p0 + 28) = (u32)(void*)D_00859870;
     *(u32*)((u8*)p0 + 72) = (u32)(void*)D_008598A0;
     *(u32*)((u8*)p0 + 576) = (u32)(void*)0;

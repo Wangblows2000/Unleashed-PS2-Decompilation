@@ -2,7 +2,7 @@
   "function": "0x004E02F0",
   "module": "SLUS_218.46",
   "size": 916,
-  "symbol": "func_004E02F0",
+  "symbol": "CScenarioMovie_Destruct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,13 +10,13 @@
   "words_total": 229,
   "reasons": [],
   "symbols": {
+    "DisplayerBase_Destruct": "0x000D2850",
+    "MovieManager_Construct": "0x0023B970",
     "TObject_Destruct": "0x000E45D0",
-    "func_000D2850": "0x000D2850",
     "func_000D2F60": "0x000D2F60",
     "func_000D3110": "0x000D3110",
     "func_000D6BF0": "0x000D6BF0",
     "func_000FD0C0": "0x000FD0C0",
-    "func_0023B970": "0x0023B970",
     "func_0023BC40": "0x0023BC40",
     "func_0023BDB0": "0x0023BDB0",
     "func_002E4B50": "0x002E4B50",
@@ -103,7 +103,7 @@
     {
       "offset": "0x274",
       "type": "R_MIPS_26",
-      "symbol": "func_0023B970"
+      "symbol": "MovieManager_Construct"
     },
     {
       "offset": "0x290",
@@ -128,7 +128,7 @@
     {
       "offset": "0x2f0",
       "type": "R_MIPS_26",
-      "symbol": "func_0023B970"
+      "symbol": "MovieManager_Construct"
     },
     {
       "offset": "0x30c",
@@ -153,7 +153,7 @@
     {
       "offset": "0x350",
       "type": "R_MIPS_26",
-      "symbol": "func_000D2850"
+      "symbol": "DisplayerBase_Destruct"
     },
     {
       "offset": "0x35c",
@@ -313,11 +313,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e931f7776cacd607b3f00b7339d5f754898fe2697a0567fb22e76436d23ed76a",
     "source": "src/asm/asm_v24_func_004E02F0.cpp",
-    "source_sha256": "d5e06f18fa3599fbb8e8ab6dfbd955527b25304456086eab42d6708b85e6cccf",
+    "source_sha256": "a1e9af60c380cd06fbe3de3b710edb1e0a639cf32108dd77a27938b4529d7f7a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "0c1e9e37d2c02acf4ba40ed4ebee6adefba77afd0ca78d7982455a2f51ba2bcc",
+    "object_sha256": "3d75ad6c3bde03d6fdee45fb9a6978f89d84e0007893e9b442f18d9171708957",
     "compiled_function_sha256": "4cf196475a3f8698a18d79aeb63daec66bdb26fc4f673f37ab2c5837e4b865fd"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

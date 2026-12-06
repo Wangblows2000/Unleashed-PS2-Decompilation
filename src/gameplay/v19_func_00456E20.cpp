@@ -16,7 +16,7 @@ extern u8 D_00874A00[];
 extern u8 D_00897CF0[];
 extern "C" u8 D_008599F0[];
 extern "C" void TMainTask_Construct(void*);
-extern "C" void func_000E4CE0(void*, s32);
+extern "C" void TMainTask_Destruct(void*, s32);
 extern "C" void func_000D2F60(void*);
 extern "C" void func_000D2F90(void*, s32);
 extern "C" void func_002C2510(void*);
@@ -27,14 +27,14 @@ extern "C" void func_000E53B0(VA*);
 extern "C" void func_000D3100(void*);
 extern "C" void func_000D9040(void*);
 extern "C" void func_00457280(void*, s32);
-extern "C" void func_000DA130(void*, s32);
+extern "C" void NNTexList_Destruct(void*, s32);
 extern "C" void func_000D85F0(void*, s32);
 extern "C" void func_000D6BF0(void*);
 static inline VA* getA() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00897CE0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00897CE0);
             D_00872C48 = 1;
         }
         D_00872CD8 = (VA*)D_00877120;
@@ -85,7 +85,7 @@ extern "C" S* func_00456E20(S* self, s16 flag) {
             self->h70 = -1;
         }
         func_00457280(self->p108, 1);
-        func_000DA130(self->m98, -1);
+        NNTexList_Destruct(self->m98, -1);
         func_000D85F0(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }

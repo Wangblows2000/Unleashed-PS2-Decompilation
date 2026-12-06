@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_00218A10(void* d);
 extern "C" int func_00286520(void* p);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void* func_002864C0(void* p);
 extern "C" int func_00286EF0(void* p);
 extern "C" void func_00286F00(void* p, int a, void* o, int c);
@@ -25,7 +25,7 @@ extern "C" s32 func_00219350(s32* out) {
         out[1] = 0;
         out[2] = 0;
         a.vp = D_00850390;
-        func_00286430(&a, 0);
+        CSDLIB_RCPtrAbs_Construct2(&a, 0);
         return 0;
     }
     l.a = 0;
@@ -43,6 +43,6 @@ extern "C" s32 func_00219350(s32* out) {
     func_000FE4A0(out, l.p, l.p + l.n * 12, a.c);
     func_000D23E0(&l, 0);
     a.vp = D_00850390;
-    func_00286430(&a, 0);
+    CSDLIB_RCPtrAbs_Construct2(&a, 0);
     return 0;
 }

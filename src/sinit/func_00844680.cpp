@@ -12,7 +12,7 @@ extern "C" void func_005BF5F0(void*);
 extern "C" void func_005BF600(void*);
 extern "C" void func_005BF610(void*);
 extern "C" void func_005BF660(void*);
-extern "C" void* func_005BF690();
+extern "C" void* hkpWheelConstraintData_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -24,5 +24,5 @@ struct CC_00553B30 {
 };
 UnkRec4 D_00822BC0(D_00774F70, (void*)func_005BF5F0, (void*)func_005BF600, 0);
 CC_00553B30 D_00822C80(D_00774F70, 0, 0x130, 0, 0, D_00822BA0, 0x1, D_00822BD0, 0x7, 0, 0, 0);
-UnkRec4 D_00822CB0(D_00774F90, (void*)func_005BF610, (void*)func_005BF660, func_005BF690());
+UnkRec4 D_00822CB0(D_00774F90, (void*)func_005BF610, (void*)func_005BF660, hkpWheelConstraintData_Destruct());
 CC_00553B30 D_00822D10(D_00774F90, D_008244C0, 0x160, 0, 0, 0, 0, D_00822CC0, 0x3, 0, 0, 0);

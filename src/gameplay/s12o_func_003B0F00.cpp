@@ -22,7 +22,7 @@ extern "C" void func_00218350(void*, const char*, s32);
 extern "C" const char* func_00218F40(void*, const char*, const char*);
 extern "C" void func_00218D20(void*, const char*, const char*, const char*);
 extern "C" void func_002194A0(void* d, void* s, const char* a, const char* b, s32 n);
-extern "C" void func_00286430(void* p, s32 f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, s32 f);
 extern "C" void func_003B9EE0(void*); extern "C" void func_003AFD30(void*); extern "C" void func_003C9A10(void*);
 extern "C" void func_003AFBD0(void*); extern "C" void func_0039EB20(void*);
 extern "C" void func_002C5000(void*, s32, s32, s32);
@@ -61,7 +61,7 @@ static inline void step(S3B0F00* s, const char* n) {
     if (func_002173B0(s->p870, n)) {
         if (func_00217440(s->p870, n, D_007EFED8)) {
             C_00850390 a(s->p870, n, D_007EFED0);
-            func_00286430(&a, 0);
+            CSDLIB_RCPtrAbs_Construct2(&a, 0);
         } else if (func_00217440(s->p870, n, D_007EFED0)) {
             func_002178B0(s->p870, n);
         }
@@ -69,7 +69,7 @@ static inline void step(S3B0F00* s, const char* n) {
 }
 static inline void fire(void* p, const char* n, const char* m) {
     C_00850390 a(p, n, m);
-    func_00286430(&a, 0);
+    CSDLIB_RCPtrAbs_Construct2(&a, 0);
 }
 static inline void text(S3B0F00* s) {
     if (func_00217530(s->p86C, D_007F07C8, D_007F0D30)) {

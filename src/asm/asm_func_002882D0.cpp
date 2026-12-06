@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000FEA60(void);
 extern "C" void func_00282A80(void);
-extern "C" void func_00286410(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void);
 extern "C" void func_002864C0(void);
 extern "C" void func_00286560(void);
 extern "C" void func_002865A0(void);
@@ -50,7 +50,7 @@ L00288334:
     addiu s3, s0, 0x4
     addiu v0, v0, 0x1F40
     daddu a0, s3, zero
-    jal func_00286410
+    jal CSDLIB_RCPtrAbs_Construct
     sw v0, 0x0(s0)
     lui v0, 0x85
     daddu a0, s3, zero

@@ -10,9 +10,9 @@
   "words_total": 210,
   "reasons": [],
   "symbols": {
+    "CNNExtractMotion_vfunc03": "0x00290430",
     "func_000DB420": "0x000DB420",
     "func_000DBC50": "0x000DBC50",
-    "func_00290430": "0x00290430",
     "func_0051D590": "0x0051D590",
     "func_0051DA10": "0x0051DA10"
   },
@@ -35,7 +35,7 @@
     {
       "offset": "0x134",
       "type": "R_MIPS_26",
-      "symbol": "func_00290430"
+      "symbol": "CNNExtractMotion_vfunc03"
     },
     {
       "offset": "0x1c4",
@@ -95,13 +95,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a2fffc98a43a085c3a642b14f96bf000823dd50b3ee6ae5db0d1d089d058bf08",
     "source": "src/asm/asm_m08_func_000DB080.cpp",
-    "source_sha256": "780bf10ff6590fa6f785cc206d516fb293c38c368782b49fc7c8c4f1ec2dcbb0",
+    "source_sha256": "ac9414f06820bf9b4e84a0613f1229f7efc90396df27c32fd7ae556ca307ee2e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "7dccf467cc1051896b7201eaa81bf9599466d7fd6f872d121756acc6062f6330",
+    "object_sha256": "d273ce5919513fe4f71798c554aad455e2f76504c001a1b9945b549057b171cc",
     "compiled_function_sha256": "dc963c4a93b85d63e4fae06db0ac93ac3388bd4d238ea0b6da9ad2a9be404096"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -8,9 +8,9 @@ extern "C" void func_002178B0(void);
 extern "C" void func_00217920(void);
 extern "C" void func_00217A50(void);
 extern "C" void func_002194A0(void);
-extern "C" void func_0023B970(void);
+extern "C" void MovieManager_Construct(void);
 extern "C" void func_0023BC90(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002C1FC0(void);
 extern "C" void func_002C2510(void);
 extern "C" void func_0040E580(void);
@@ -32,7 +32,7 @@ extern "C" asm void func_004B9780(void) {
     bnez v0, L004B97E4
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24
@@ -312,7 +312,7 @@ L004B9B58:
     addiu a0, sp, 0x48
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x48(sp)
     lui a1, 0x80
     addiu a0, s1, 0x2E4
@@ -330,7 +330,7 @@ L004B9B58:
     addiu a0, sp, 0x40
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x40(sp)
     sw zero, 0x65C(s1)
 L004B9C0C:
@@ -368,7 +368,7 @@ L004B9C10:
     addiu a0, sp, 0x38
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x38(sp)
 L004B9C98:
     lui a1, 0x80

@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: user requested the fastest path for the last functions (session 12) */
 #include "common.h"
 extern "C" void func_00219E90(void);
-extern "C" void func_003171F0(void);
+extern "C" void CVectorSq_Destruct(void);
 extern "C" void func_00317400(void);
 extern "C" void func_00317410(void);
 extern "C" void func_003CA840(void);
@@ -263,10 +263,10 @@ L003CA030:
     beql v0, zero, L003CA068
     daddu a0, s3, zero
     addiu a0, sp, 0x80
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x88
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     b L003CA1E0
     ld ra, 0x60(sp)
@@ -368,10 +368,10 @@ L003CA1A0:
 L003CA1C4:
     addiu a0, sp, 0x80
 L003CA1C8:
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x88
-    jal func_003171F0
+    jal CVectorSq_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x60(sp)
 L003CA1E0:

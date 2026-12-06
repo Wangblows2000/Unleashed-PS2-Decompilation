@@ -14,7 +14,7 @@ public:
     char pad[0xCC];
 };
 extern "C" void* func_00552A30(s32, s32, s32);
-extern "C" void* func_005D07D0(void*, Desc*);
+extern "C" void* hkpRigidBody_Construct(void*, Desc*);
 extern "C" void func_00215630(CC_002147D0*, s32);
 extern "C" void func_002153F0(CC_002147D0*, void*);
 extern "C" void func_001ECFB0(s32, CC_002147D0*);
@@ -38,7 +38,7 @@ extern "C" s32 func_00108E40(Obj* o, s32 k, f32 x, f32 y, f32 z) {
     d.z = z;
     void* p = func_00552A30(D_00872F58, 0x200, 0x2C);
     *(s16*)((char*)p + 4) = 0x200;
-    if (p) p = func_005D07D0(p, &d);
+    if (p) p = hkpRigidBody_Construct(p, &d);
     r = p;
     q = new CC_002147D0(o, r);
     func_00215630(q, 1);

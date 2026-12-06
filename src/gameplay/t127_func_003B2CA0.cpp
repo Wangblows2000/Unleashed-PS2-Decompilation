@@ -58,7 +58,7 @@ static inline void* Mgr1() {
 }
 struct B2 { B2(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
 class C_00850390 : public B2 { public: C_00850390(void* s, void* a, void* b) : B2(s, a, b) {} virtual void v0(); char pad[0x4]; };
-extern "C" void func_00286430(const C_00850390&, s32);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(const C_00850390&, s32);
 struct S {
     char p0[0x5E4]; char m5E4[0xA2C - 0x5E4]; s32 mA2C; char pA30[4];
     u8 b0 : 1; u8 b1 : 1; u8 b2 : 1; u8 b3 : 1;
@@ -75,7 +75,7 @@ extern "C" void func_003B2CA0(S* s) {
     if ((u8)func_00216890(D_0087307C, 33.5f)) {
         CC_00681230 n(D_007EFF08);
         if (func_00217440(s->m5E4, &n, 0)) {
-            func_00286430(C_00850390(s->m5E4, &n, D_007EFF18), 0);
+            CSDLIB_RCPtrAbs_Construct2(C_00850390(s->m5E4, &n, D_007EFF18), 0);
             func_00217920(s->m5E4, &n);
             if (Mgr()->m8) func_002C1FC0(Mgr()->m8, D_00871C90, 0);
         }

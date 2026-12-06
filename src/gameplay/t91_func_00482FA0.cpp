@@ -12,7 +12,7 @@ extern "C" V func_0016F6D0(const V& a, f32 f);
 extern "C" V func_0016F6F0(const V& a, f32 f);
 extern "C" V func_000ED300(const V& a, const V& b);
 extern "C" void func_001832D0(void* o, const V& p);
-extern "C" s32 func_00482FA0(char* s) {
+extern "C" s32 CSonicPosturePluginForwardAutoRunQuickStep_vfunc02(char* s) {
     void* o = func_00168CE0(s);
     func_001873A0(o, func_0017F480(o), 0.0f);
     if (*(u8*)(s + 0x38)) {
@@ -30,3 +30,4 @@ extern "C" s32 func_00482FA0(char* s) {
     }
     return 1;
 }
+/* CSonicPosturePluginForwardAutoRunQuickStep_vfunc02 was func_00482FA0 (address 0x00482FA0); evidence: analysis/naming/names.csv */

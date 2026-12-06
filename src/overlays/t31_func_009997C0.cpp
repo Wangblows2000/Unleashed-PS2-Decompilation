@@ -5,11 +5,11 @@ extern s8 D_00874454;
 extern u8 D_009A0030[];
 extern u8 D_009A02E0[];
 extern u8 D_007C2DE0[];
-void func_00109CD0(void* p);
-void func_00109D60(void* p, s32 f);
+void CMessageManager_Construct(void* p);
+void CMessageManager_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_00109F00(void*, s32, void*);
-void func_003783C0(void*);
+void EnemyShotBase_Construct(void*);
 void func_001F94C0(void*);
 void func_001FA490(void*, const void*);
 void func_001F9E80(void*, const void*);
@@ -20,8 +20,8 @@ void func_00279180(void*);
 static inline void* Mgr3() {
     if (!D_00872D88) {
         if (!D_00874454) {
-            func_00109CD0(D_009A0030);
-            func_00539F80(D_009A0030, (void*)func_00109D60, D_009A02E0);
+            CMessageManager_Construct(D_009A0030);
+            func_00539F80(D_009A0030, (void*)CMessageManager_Destruct, D_009A02E0);
             D_00874454 = 1;
         }
         D_00872D88 = D_009A0030;

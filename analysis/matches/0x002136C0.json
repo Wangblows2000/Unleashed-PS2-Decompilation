@@ -17,7 +17,7 @@
     "func_00213830": "0x00213830",
     "func_00213880": "0x00213880",
     "func_003040C0": "0x003040C0",
-    "func_00587740": "0x00587740"
+    "hkpAllCdPointCollector_vfunc01": "0x00587740"
   },
   "relocations": [
     {
@@ -63,7 +63,7 @@
     {
       "offset": "0xcc",
       "type": "R_MIPS_26",
-      "symbol": "func_00587740"
+      "symbol": "hkpAllCdPointCollector_vfunc01"
     },
     {
       "offset": "0xf4",
@@ -128,13 +128,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9bd1d097a4e1cda15ff6c52db60586e73c69ecad69c761b7677f7b5be2982510",
     "source": "src/gameplay/s83_func_002136C0.cpp",
-    "source_sha256": "cfaba28e2504791a1a12dc3a75a57436c8fb5489a30f3e60d83c52c74abb9aad",
+    "source_sha256": "6f0d40a996984de773f7bae03aef97b3e7f1db71c472a2727a17c9acb6d58271",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "1369e202ff33f015a401ff0dfbc5bac6260c5d060cd285f0612b8f65e188052a",
+    "object_sha256": "685d4420a1061855a307fff770ff92a5eb9ebf32323e437121f6184604c9f3eb",
     "compiled_function_sha256": "744b3ebfa4c5ffe643fbb8a1c352cc3988826d6a4f602d6b5dc678701ba46ea6"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -13,7 +13,7 @@ UnkVirt_00409C30* func_001090D0(void*, int);
 UnkVirt_00409C30* func_00109540(void*, int);
 C_0084A2C0 func_00409570(int);
 void* func_00552A30(void*, int, int);
-void* func_00594890(void*, void*, float);
+void* hkpBoxShape_Construct(void*, void*, float);
 void func_001091E0(void*, void*);
 void* func_001FE690(void*);
 void* func_001FE9D0(void*, int, int);
@@ -34,7 +34,7 @@ void func_00409C30(char* t) {
     if (m) {
         struct V3 { float x, y, z; int w; } v;
         v.x = pos.x; v.y = pos.y; v.z = pos.z; v.w = 0;
-        m = (char*)func_00594890(m, &v, D_008711E0);
+        m = (char*)hkpBoxShape_Construct(m, &v, D_008711E0);
     }
     *(void**)(t + 0x20C) = m;
     func_001091E0(t, m);

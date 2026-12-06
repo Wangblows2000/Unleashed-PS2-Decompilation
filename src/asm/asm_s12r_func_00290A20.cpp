@@ -19,13 +19,13 @@ extern "C" void func_000E6260(void);
 extern "C" void func_000E6270(void);
 extern "C" void func_000E6280(void);
 extern "C" void func_000E6290(void);
-extern "C" void func_0028F820(void);
-extern "C" void func_003517C0(void);
-extern "C" void func_00387F00(void);
-extern "C" void func_003BA1F0(void);
+extern "C" void CVector_Construct36(void);
+extern "C" void CVector_Construct58(void);
+extern "C" void CVector_Construct64(void);
+extern "C" void CVector_Construct67(void);
 extern "C" void func_0041F5B0(void);
 #pragma schedule off
-extern "C" asm void func_00290A20(void) {
+extern "C" asm void CCameraChanger_Construct(void) {
     addiu sp, sp, -0x30
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -42,7 +42,7 @@ extern "C" asm void func_00290A20(void) {
     addiu a0, s1, 0x10
     jal func_000E6270
     addiu a0, s1, 0x10
-    jal func_0028F820
+    jal CVector_Construct36
     addiu a0, s1, 0x10
     jal func_000E6260
     addiu a0, s1, 0x10
@@ -79,7 +79,7 @@ extern "C" asm void func_00290A20(void) {
     addiu a0, s1, 0x10
     jal func_000E6270
     addiu a0, s1, 0x10
-    jal func_0028F820
+    jal CVector_Construct36
     addiu a0, s1, 0x10
     jal func_000E6260
     addiu a0, s1, 0x10
@@ -116,7 +116,7 @@ extern "C" asm void func_00290A20(void) {
     addiu a0, s1, 0x10
     jal func_000E6270
     addiu a0, s1, 0x10
-    jal func_0028F820
+    jal CVector_Construct36
     addiu a0, s1, 0x10
     jal func_000E6260
     addiu a0, s1, 0x10
@@ -153,7 +153,7 @@ extern "C" asm void func_00290A20(void) {
     addiu a0, s1, 0x10
     jal func_000E6270
     addiu a0, s1, 0x10
-    jal func_0028F820
+    jal CVector_Construct36
     addiu a0, s1, 0x10
     jal func_000E6260
     addiu a0, s1, 0x10
@@ -190,7 +190,7 @@ extern "C" asm void func_00290A20(void) {
     addiu a0, s1, 0x10
     jal func_000E6270
     addiu a0, s1, 0x10
-    jal func_0028F820
+    jal CVector_Construct36
     addiu a0, s1, 0x10
     jal func_000E6260
     addiu a0, s1, 0x10
@@ -222,7 +222,7 @@ extern "C" asm void func_00290A20(void) {
     addiu a0, s1, 0x10
     sw zero, 0x220(s0)
     addiu a0, s0, 0x230
-    jal func_003517C0
+    jal CVector_Construct58
     sw zero, 0x224(s0)
     addiu s1, s0, 0x360
     jal func_000E6290
@@ -231,7 +231,7 @@ extern "C" asm void func_00290A20(void) {
     addiu a0, s1, 0x10
     jal func_000E6270
     addiu a0, s1, 0x10
-    jal func_0028F820
+    jal CVector_Construct36
     addiu a0, s1, 0x10
     jal func_000E6260
     addiu a0, s1, 0x10
@@ -261,7 +261,7 @@ extern "C" asm void func_00290A20(void) {
     addiu a0, s1, 0x10
     jal func_000E5FA0
     addiu a0, s1, 0x10
-    jal func_00387F00
+    jal CVector_Construct64
     addiu a0, s0, 0x3C0
     addiu s1, s0, 0x460
     jal func_000E6290
@@ -270,7 +270,7 @@ extern "C" asm void func_00290A20(void) {
     addiu a0, s1, 0x10
     jal func_000E6270
     addiu a0, s1, 0x10
-    jal func_0028F820
+    jal CVector_Construct36
     addiu a0, s1, 0x10
     jal func_000E6260
     addiu a0, s1, 0x10
@@ -300,7 +300,7 @@ extern "C" asm void func_00290A20(void) {
     addiu a0, s1, 0x10
     jal func_000E5FA0
     addiu a0, s1, 0x10
-    jal func_003BA1F0
+    jal CVector_Construct67
     addiu a0, s0, 0x620
     jal func_0041F5B0
     addiu a0, s0, 0x670
@@ -348,4 +348,4 @@ L00290EDC:
     addiu sp, sp, 0x30
 }
 #pragma schedule on
-
+/* CCameraChanger_Construct was func_00290A20 (address 0x00290A20); evidence: analysis/naming/names.csv */

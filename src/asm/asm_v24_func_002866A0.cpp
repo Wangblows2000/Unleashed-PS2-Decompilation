@@ -5,14 +5,14 @@ extern "C" void func_00109B10(void);
 extern "C" void func_0021FDE0(void);
 extern "C" void func_002211F0(void);
 extern "C" void func_00221560(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002864C0(void);
-extern "C" void func_00288C80(void);
+extern "C" void CSDLIB_CSceneObserver_Construct(void);
 extern "C" void func_0028DEE0(void);
 extern "C" void func_0028DF20(void);
 extern "C" void func_0053A030(void);
 #pragma schedule off
-extern "C" asm void func_002866A0(void) {
+extern "C" asm void CSDLIB_CResourceBase_CSDLIB_Scene_Construct2(void) {
     addiu sp, sp, -0x80
     sd ra, 0x50(sp)
     sq s4, 0x40(sp)
@@ -128,7 +128,7 @@ L00286834:
     lui v0, 0x85
     daddu a1, zero, zero
     addiu v0, v0, 0x370
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xE8(s3)
     addiu a0, s3, 0xD4
 L00286854:
@@ -149,7 +149,7 @@ L0028687C:
     lui v0, 0x85
     daddu a1, zero, zero
     addiu v0, v0, 0x1FE0
-    jal func_00288C80
+    jal CSDLIB_CSceneObserver_Construct
     sw v0, 0xB4(s3)
     addiu a0, s3, 0xA4
 L0028689C:
@@ -158,7 +158,7 @@ L0028689C:
     lui v0, 0x85
     daddu a1, zero, zero
     addiu v0, v0, 0x380
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0xA4(s3)
     addiu a0, s3, 0x70
 L002868BC:
@@ -247,7 +247,7 @@ L002869AC:
     lui v0, 0x85
     daddu a1, zero, zero
     addiu v0, v0, -0x5ED0
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x4(s3)
 L002869E8:
     dsll32 v0, s2, 16
@@ -275,4 +275,4 @@ L00286A18:
     addiu sp, sp, 0x80
 }
 #pragma schedule on
-
+/* CSDLIB_CResourceBase_CSDLIB_Scene_Construct2 was func_002866A0 (address 0x002866A0); evidence: analysis/naming/names.csv */

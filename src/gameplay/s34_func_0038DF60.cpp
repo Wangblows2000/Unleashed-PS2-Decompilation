@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" u8 D_0084A2C0[];
 extern "C" void func_000D6BF0(void* a);
-extern "C" void* func_0038DF60(char* t, s16 f) {
+extern "C" void* CVector_Destruct75(char* t, s16 f) {
     if (t) {
         if (t + 0x10) {
             if (t + 0x10) {
@@ -15,3 +15,4 @@ extern "C" void* func_0038DF60(char* t, s16 f) {
     }
     return t;
 }
+/* CVector_Destruct75 was func_0038DF60 (address 0x0038DF60); evidence: analysis/naming/names.csv */

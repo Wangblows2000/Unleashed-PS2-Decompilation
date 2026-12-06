@@ -2,7 +2,7 @@
  "template": "src/templates/w20_factory_args_plain.cpp",
  "template_sha256": "00819f410c79493e63d28fe18ef485ce4e7ff93f0cf4c2e1672db45ee340d789",
  "generated_source": "src/families/w20_factory_args_plain.cpp",
- "generated_source_sha256": "37974c292003ebe1c7d20d20c5ff68f04a79dc0988c5867251f38eb381950b06",
+ "generated_source_sha256": "fa913658b4b01581313a7d253e6d18e8522d76548ef0fdf7c53eba6a27219243",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,9 +22,9 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "GimSonicJumpPole_Construct": "0x0032BB80",
     "__nw__FUi": "0x000D6BD0",
-    "func_00265B20": "0x00265B20",
-    "func_0032BB80": "0x0032BB80"
+    "func_00265B20": "0x00265B20"
    },
    "original_bytes_sha256": "d91d469a609507660e98bbc69f385bad106565ba42e6d83386bbe21f3e769343",
    "compiled_function_sha256": "ddc555fffa1873dfc7afe7e2047c011b390a58adc297f678bd0f0d515e09d24e",
@@ -32,5 +32,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

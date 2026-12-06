@@ -20,10 +20,10 @@ extern "C" void func_000D2990(void* a, void* o, s32 n, void* d, u32 f);
 extern "C" C_00866548 func_00900440(void* o);
 extern "C" C_00866548 func_008D0250(void* d, const C_00866548& s);
 extern "C" H* func_00552A30(void* h, int sz, int tag);
-extern "C" void* func_0059DE20(H* p, f32 r);
+extern "C" void* hkpSphereShape_Construct(H* p, f32 r);
 extern "C" s32 func_001FEF90(void* w, const CC_001FE690& a, const CC_001FE6E0& b);
 extern "C" void* func_000D6BD0(int);
-extern "C" void* func_0020EFE0(void* o, BB* owner, void* shape, void* pos, void* rot, s32 f, void* d);
+extern "C" void* CCharacterProxy_Construct(void* o, BB* owner, void* shape, void* pos, void* rot, s32 f, void* d);
 extern "C" void func_00213000(void* o, f32 v);
 extern "C" void func_002115A0(void* o, const C_00866548& v);
 extern "C" void func_00211700(void* o, void* d);
@@ -33,14 +33,14 @@ extern "C" void func_00900120(char* t) {
     f32 r = *(f32*)(t + 0x628) / 10.0f;
     H* p = func_00552A30(D_00872F58, 0x20, 0x26);
     p->sz = 0x20;
-    if (p) p = (H*)func_0059DE20(p, r);
+    if (p) p = (H*)hkpSphereShape_Construct(p, r);
     *(void**)(t + 0x648) = p;
     s32 f = func_001FEF90(D_00872FAC, CC_001FE690(), CC_001FE6E0());
     char* o = (char*)func_000D6BD0(0x1B0);
     if (o) {
         char* rot = t + 0x530;
         char* pos = t + 0x520;
-        o = (char*)func_0020EFE0(o, (BB*)(SS*)t, *(void**)(t + 0x648), pos, rot, f, D_007A7090);
+        o = (char*)CCharacterProxy_Construct(o, (BB*)(SS*)t, *(void**)(t + 0x648), pos, rot, f, D_007A7090);
     }
     *(void**)(t + 0x640) = o;
     func_00213000(*(void**)(t + 0x640), 0.1f);

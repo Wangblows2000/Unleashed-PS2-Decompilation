@@ -7,9 +7,9 @@ extern "C" u8 D_0084B0A0[];
 extern "C" void func_00149EA0(char*, void*);
 extern "C" void func_005396D0(void*, void*, s32, s32);
 extern "C" void func_001162C0(void*, s32);
-extern "C" void func_0013ED80(void*, s32);
+extern "C" void SQRefCounted_Destruct(void*, s32);
 extern "C" void func_000D6BF0(void*);
-extern "C" S36* func_001231B0(S36* self, s16 flag) {
+extern "C" S36* SQCollectable_Destruct5(S36* self, s16 flag) {
     if (self) {
         self->vp = D_0084B0C0;
         if (!(self->f4 & 0x80000000)) func_00149EA0(self->f14 + 0x3C, self);
@@ -19,10 +19,11 @@ extern "C" S36* func_001231B0(S36* self, s16 flag) {
             self->vp = D_0084B1B0;
             if (self) {
                 self->vp = D_0084B0A0;
-                func_0013ED80(self, 0);
+                SQRefCounted_Destruct(self, 0);
             }
         }
         if (flag > 0) func_000D6BF0(self);
     }
     return self;
 }
+/* SQCollectable_Destruct5 was func_001231B0 (address 0x001231B0); evidence: analysis/naming/names.csv */

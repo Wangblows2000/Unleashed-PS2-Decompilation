@@ -1,9 +1,9 @@
 /* ASM FALLBACK: 1 C attempt did not reproduce the original */
 #include "common.h"
 extern "C" void func_000D0230(void);
-extern "C" void func_000D2930(void);
+extern "C" void DisplayerBase_Construct2(void);
 extern "C" void func_000D2990(void);
-extern "C" void func_000DA100(void);
+extern "C" void NNTexList_Construct(void);
 extern "C" void func_000FD090(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_00216C70(void);
@@ -12,7 +12,7 @@ extern "C" void func_0039D8C0(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_0067ECC8(void);
 #pragma schedule off
-extern "C" asm void func_003A6E80(void) {
+extern "C" asm void CVector_Construct66(void) {
     addiu sp, sp, -0x40
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -162,9 +162,9 @@ L003A6EE0:
     addiu a0, s0, 0x83C
     jal func_00216C70
     addiu a0, s0, 0x854
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s0, 0x880
-    jal func_000D2930
+    jal DisplayerBase_Construct2
     addiu a0, s0, 0x8AC
     lui v0, 0x85
     addiu s2, s0, 0xA40
@@ -195,9 +195,9 @@ L003A6EE0:
     addiu a0, s2, 0x180
     jal func_0031B570
     addiu a0, s0, 0xBF4
-    jal func_000DA100
+    jal NNTexList_Construct
     addiu a0, s0, 0xD40
-    jal func_000DA100
+    jal NNTexList_Construct
     addiu a0, s0, 0xD58
     addiu v0, zero, -0x1
     daddu a0, s2, zero
@@ -348,4 +348,4 @@ L003A7384:
     addiu sp, sp, 0x40
 }
 #pragma schedule on
-
+/* CVector_Construct66 was func_003A6E80 (address 0x003A6E80); evidence: analysis/naming/names.csv */

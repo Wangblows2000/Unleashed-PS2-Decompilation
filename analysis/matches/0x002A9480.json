@@ -2,7 +2,7 @@
   "function": "0x002A9480",
   "module": "SLUS_218.46",
   "size": 180,
-  "symbol": "func_002A9480",
+  "symbol": "CSonicStatePluginWater_vfunc02",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -162,13 +162,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "166df2b733e97d6d89887c8a3d78424d1881666a503e008c69c03d2a0b308dae",
     "source": "src/gameplay/t64_func_002A9480.cpp",
-    "source_sha256": "53e6d6d1eb58b5ce6e4e615069d05ced8f824cb4642d2ec9f6589adeab245376",
+    "source_sha256": "f7a3013c72272e15241944f8357d8aedc29eb783d18ef1cf697c1622b39d5581",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "bbf0f953cdc60b861bae0bec0ed5726942a01bde6a3264a757566e569b4bf7c2",
+    "object_sha256": "4f4c51e5228b0b0e663b5683ef3b6b669d1e9720b5fbf0b84245b6afc514b0fa",
     "compiled_function_sha256": "30bd46b58c2da8cdd3468104f238686b43d67910502c7fa5681f156e024c983d"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -37,13 +37,13 @@ extern "C" void func_001FEE70(void);
 extern "C" void func_001FEF90(void);
 extern "C" void func_00201C40(void);
 extern "C" void func_00201EC0(void);
-extern "C" void func_0020EFE0(void);
+extern "C" void CCharacterProxy_Construct(void);
 extern "C" void func_00213000(void);
 extern "C" void func_00213030(void);
-extern "C" void func_002DDC70(void);
+extern "C" void CSonicProxyListener_Construct(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_0059A750(void);
-extern "C" void func_0059DE20(void);
+extern "C" void hkpCylinderShape_Construct(void);
+extern "C" void hkpSphereShape_Construct(void);
 #pragma schedule off
 extern "C" asm void func_001D0D60(void) {
     addiu sp, sp, -0x200
@@ -114,7 +114,7 @@ extern "C" asm void func_001D0D60(void) {
     lwc1 $f1, 0x1E8(sp)
     mul.s $f12, $f1, $f0
 L001D0E6C:
-    jal func_0059DE20
+    jal hkpSphereShape_Construct
     daddu a0, s0, zero
     daddu s0, v0, zero
 L001D0E78:
@@ -129,7 +129,7 @@ L001D0E78:
     sh v1, 0x4(v0)
     lui v0, 0x3FC0
     mtc1 v0, $f12
-    jal func_0059DE20
+    jal hkpSphereShape_Construct
     nop
     daddu a0, v0, zero
 L001D0EB0:
@@ -304,7 +304,7 @@ L001D112C:
     lwc1 $f13, -0x6D90(gp)
     addiu a1, sp, 0x110
     addiu a2, sp, 0x120
-    jal func_0059A750
+    jal hkpCylinderShape_Construct
     sub.s $f12, $f1, $f0
     daddu s0, v0, zero
 L001D114C:
@@ -368,7 +368,7 @@ L001D121C:
     lwc1 $f13, -0x6D90(gp)
     addiu a1, sp, 0xF0
     addiu a2, sp, 0x100
-    jal func_0059A750
+    jal hkpCylinderShape_Construct
     sub.s $f12, $f1, $f0
     daddu s0, v0, zero
 L001D123C:
@@ -445,7 +445,7 @@ L001D1338:
     addiu a1, sp, 0xD0
     addiu a2, sp, 0xE0
     sub.s $f0, $f0, $f1
-    jal func_0059A750
+    jal hkpCylinderShape_Construct
     sub.s $f12, $f0, $f1
     daddu s0, v0, zero
 L001D135C:
@@ -483,7 +483,7 @@ L001D13C4:
     daddu a0, s0, zero
     daddu a1, s3, zero
     addiu a3, a3, 0x2DD0
-    jal func_0020EFE0
+    jal CCharacterProxy_Construct
     addiu t0, t0, 0x2DC0
     daddu s0, v0, zero
     daddu a1, s0, zero
@@ -510,7 +510,7 @@ L001D1428:
     beql v0, zero, L001D1450
     daddu a1, v0, zero
     daddu a0, v0, zero
-    jal func_002DDC70
+    jal CSonicProxyListener_Construct
     daddu a1, s4, zero
     daddu a1, v0, zero
 L001D1450:

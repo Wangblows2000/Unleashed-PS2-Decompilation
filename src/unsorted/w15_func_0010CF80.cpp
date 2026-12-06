@@ -4,7 +4,7 @@
 // roles UNKNOWN.
 #include "common.h"
 extern "C" void func_000FD090(void*);
-extern "C" void func_0010DEB0(void*);
+extern "C" void CGameSetting_CNutsMission_Construct(void*);
 extern "C" void func_0010D210(void*, s32);
 extern "C" void func_0010D4A0(void*, s32);
 extern "C" void func_0010D4D0(void*, s32);
@@ -13,7 +13,7 @@ extern "C" void func_0010D640(void*);
 extern "C" u8* func_0010CF80(u8* p0) {
     func_000FD090(p0 + 0x2C);
     func_000FD090(p0 + 0x58);
-    func_0010DEB0(p0 + 0xD4);
+    CGameSetting_CNutsMission_Construct(p0 + 0xD4);
     func_0010D210(p0, 0);
     func_0010D4A0(p0, 0);
     *(u32*)(p0 + 0x10) = 0;

@@ -65,8 +65,8 @@ extern u8 D_0099FE30[];
 extern u8 D_009A0190[];
 extern "C" Q D_007C2DE0;
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
-extern "C" void func_00109CD0(void*);
-extern "C" void func_00109D60(void*, s32);
+extern "C" void CMessageManager_Construct(void*);
+extern "C" void CMessageManager_Destruct(void*, s32);
 extern "C" void func_00109F00(void*, s32, B2*);
 extern "C" void* func_001F7C90(s32, s32);
 struct N { u8 p[0x14]; s32 u14; };
@@ -78,8 +78,8 @@ extern "C" void func_001FA0B0(Q*, C_0086BA78*);
 static inline void* GetX() {
     if (!D_00872D88) {
         if (!D_008742D0) {
-            func_00109CD0(D_0099FE30);
-            __register_global_object(D_0099FE30, (void*)func_00109D60, D_009A0190);
+            CMessageManager_Construct(D_0099FE30);
+            __register_global_object(D_0099FE30, (void*)CMessageManager_Destruct, D_009A0190);
             D_008742D0 = 1;
         }
         D_00872D88 = D_0099FE30;

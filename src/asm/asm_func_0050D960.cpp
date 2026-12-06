@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
 extern "C" void func_002194A0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_0034E260(void);
 extern "C" void func_0034E2E0(void);
 extern "C" void Mainframe_PlayAnimation(void);
@@ -126,7 +126,7 @@ L0050DAB0:
     addiu a0, sp, 0x38
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x38(sp)
     lbu v0, 0x96(s0)
     addiu v0, v0, 0x1

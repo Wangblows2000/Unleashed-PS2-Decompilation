@@ -9,7 +9,7 @@ struct E8 { u32 flags; f32 pf; };
 struct Src { char pad[0x1C]; RC* o1C; };
 struct O { void* vt; int a4, a8, aC, a10; char* a14; RC* a18; RC* a1C; int a20, a24, a28; E8 e[1]; };
 struct S { char pad[0x1C]; Src* o1C; char pad2[0x0C]; E8 e[1]; };
-extern "C" O* func_00122F60(O* t, char* s2, S* s1, int s0) {
+extern "C" O* SQInstance_Construct2(O* t, char* s2, S* s1, int s0) {
     t->vt = D_0084B1E0; t->a4 = 0; t->a8 = 0;
     t->vt = D_0084B0A0;
     t->vt = D_0084B1B0;
@@ -34,3 +34,4 @@ extern "C" O* func_00122F60(O* t, char* s2, S* s1, int s0) {
     func_00149E70(s2 + 0x3C, t);
     return t;
 }
+/* SQInstance_Construct2 was func_00122F60 (address 0x00122F60); evidence: analysis/naming/names.csv */

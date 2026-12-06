@@ -12,10 +12,10 @@ extern "C" void func_001216B0(void);
 extern "C" void func_0013EAD0(void);
 extern "C" void func_0013EAE0(void);
 extern "C" void func_00149E70(void);
-extern "C" void func_0014ADD0(void);
+extern "C" void SQTable_Construct(void);
 extern "C" void func_0014B490(void);
 #pragma schedule off
-extern "C" asm void func_00120E30(void) {
+extern "C" asm void SQClass_Construct(void) {
     addiu sp, sp, -0x90
     lui v0, 0x85
     sd ra, 0x50(sp)
@@ -257,7 +257,7 @@ L0012118C:
     sw zero, 0x18(s0)
     daddu a0, s0, zero
     daddu a1, s1, zero
-    jal func_0014ADD0
+    jal SQTable_Construct
     daddu a2, zero, zero
     sw zero, 0x18(s0)
 L001211B4:
@@ -285,4 +285,4 @@ L001211BC:
     addiu sp, sp, 0x90
 }
 #pragma schedule on
-
+/* SQClass_Construct was func_00120E30 (address 0x00120E30); evidence: analysis/naming/names.csv */

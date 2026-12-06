@@ -1,10 +1,10 @@
-// Lua binding (TENTATIVE): same shape as t105_func_0021DD30 with a 0x20-byte object built by func_001F46C0.
+// Lua binding (TENTATIVE): same shape as t105_func_0021DD30 with a 0x20-byte object built by SquirrelObject_Construct.
 #include "common.h"
 struct S8 { s32 x, y; };
 class CD_001F4700 { public: s32 a; S8 b; s32 pad; CD_001F4700(const CD_001F4700&); ~CD_001F4700(); };
 struct CO_001F5B10_001F4700 { u32 a, b, c; CO_001F5B10_001F4700(); ~CO_001F5B10_001F4700(); };
 extern "C" void* func_000D6BD0(unsigned int n);
-extern "C" void func_001F46C0(void* p);
+extern "C" void SquirrelObject_Construct(void* p);
 struct O { u8 b0; s32 w4; u8 b8; char pad[0x8C - 9]; void* vt; };
 struct P { s32 x, y; P(const S8& s) { y = s.y; x = s.x; } };
 extern "C" char D_007D2920[];
@@ -52,7 +52,7 @@ static inline void reg(void* L, CO_001F47C0_001F4700& o, void* p, void*& v) {
 extern "C" s32 func_003081F0(void* L) {
     void* v;
     void* p;
-    if ((p = func_000D6BD0(0x20)) != 0) func_001F46C0(p);
+    if ((p = func_000D6BD0(0x20)) != 0) SquirrelObject_Construct(p);
     CO_001F47C0_001F4700 o(get(L));
     reg(L, o, p, v);
     sq_setinstanceup(L, 1, p);

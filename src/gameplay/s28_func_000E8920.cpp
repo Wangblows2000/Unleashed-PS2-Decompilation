@@ -17,7 +17,7 @@ extern "C" W* func_000E5920();
 extern "C" C* func_000E65B0(G8* p);
 extern "C" void func_001EC990(void* a, f32 f);
 extern "C" void func_001F79B0(void* a);
-extern "C" s32 func_000E8920(A* a) {
+extern "C" s32 MActionSonic_vfunc03(A* a) {
     func_001EC8F0(func_000E77B0(), D_008709A8);
     func_001F79A0(func_001F7740());
     func_000E8A10(a);
@@ -31,3 +31,4 @@ extern "C" s32 func_000E8920(A* a) {
     if (a->z) a->z->v8();
     return s0;
 }
+/* MActionSonic_vfunc03 was func_000E8920 (address 0x000E8920); evidence: analysis/naming/names.csv */

@@ -7,11 +7,11 @@ extern "C" u8 D_00850E70[];
 extern f32 D_007C2DC0[4];
 extern "C" u8 D_007C2DD0[];
 extern "C" u8 D_007C2DE0[];
-extern "C" void func_0023ABD0(void* s);
+extern "C" void CGameObject3D_Construct(void* s);
 extern "C" void func_001F9760(void* s, void* a);
 extern "C" void func_001FA490(void* s, void* a);
-extern "C" char* func_00241110(char* s) {
-    func_0023ABD0(s);
+extern "C" char* CPathObject_Construct(char* s) {
+    CGameObject3D_Construct(s);
     *(void**)(s + 0x1C) = D_0084B520;
     *(void**)(s + 0x48) = D_0084B550;
     *(void**)(s + 0x5C) = D_0084A2C0;
@@ -33,3 +33,4 @@ extern "C" char* func_00241110(char* s) {
     *(void**)(s + 0x48) = D_00850E70;
     return s;
 }
+/* CPathObject_Construct was func_00241110 (address 0x00241110); evidence: analysis/naming/names.csv */

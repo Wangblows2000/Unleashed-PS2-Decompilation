@@ -21,7 +21,7 @@ extern "C" s32 func_0053A0B0(void* p);
 extern "C" int func_00217440(void* a, void* b, char* c);
 extern "C" int func_00217530(void* a, void* b, char* c);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 static inline Mgr* inst() {
     if (!D_00872CC0) {
         if (!D_00872C34) {
@@ -39,7 +39,7 @@ struct E { void* n0; char p4[0x24]; void* n28; void* n2C; };
 static inline void sel(E* e, void* k) {
     if (func_00217440(e->n2C, k, D_00814460) && func_00217530(e->n2C, k, D_00814460)) {
         C_00850390 o(e->n2C, k);
-        func_00286430(&o, 0);
+        CSDLIB_RCPtrAbs_Construct2(&o, 0);
     }
 }
 extern "C" void func_004EF440(char* self) {
@@ -63,11 +63,11 @@ extern "C" void func_004EF440(char* self) {
         E* e = (E*)(self + idx * 0x30 + 0x3E0);
         if (func_00217440(e->n2C, e->n0, D_00814460) && func_00217530(e->n2C, e->n0, D_00814460)) {
             C_00850390 o(e->n2C, e->n0);
-            func_00286430(&o, 0);
+            CSDLIB_RCPtrAbs_Construct2(&o, 0);
         }
         if (func_00217440(e->n2C, e->n28, D_00814460) && func_00217530(e->n2C, e->n28, D_00814460)) {
             C_00850390 o(e->n2C, e->n28);
-            func_00286430(&o, 0);
+            CSDLIB_RCPtrAbs_Construct2(&o, 0);
         }
     }
 }

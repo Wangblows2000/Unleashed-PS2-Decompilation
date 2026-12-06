@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" int func_00681230(char* buf, const char* fmt, ...);
 extern "C" int func_00681890(void*, const char*);
 extern "C" void func_00218D20(void*, void*, const char*, char*);
@@ -35,14 +35,14 @@ extern "C" void func_003AEBC0(S* s, void* ctx) {
         if (old != *p) {
             if (old < *p) {
                 C_00850390 a(s->ui, ctx, D_007F0D30, 1);
-                func_00286430(&a, 0);
+                CSDLIB_RCPtrAbs_Construct2(&a, 0);
                 func_00681230(buf, D_007F0518, old);
                 func_00218D20(s->ui, ctx, D_007F0D40, buf);
                 func_00681230(buf, D_007F0518, *p);
                 func_00218D20(s->ui, ctx, D_007F0D50, buf);
             } else {
                 C_00850390 a(s->ui, ctx, D_007EFEE8, 1);
-                func_00286430(&a, 0);
+                CSDLIB_RCPtrAbs_Construct2(&a, 0);
                 func_00681230(buf, D_007F0518, *p);
                 func_00218D20(s->ui, ctx, D_007F0D40, buf);
                 func_00218D20(s->ui, ctx, D_007F0D50, buf);
@@ -71,14 +71,14 @@ extern "C" void func_003AEBC0(S* s, void* ctx) {
         if (old != *p) {
             if (old < *p) {
                 C_00850390 a(s->ui, ctx, D_007F0D30, 1);
-                func_00286430(&a, 0);
+                CSDLIB_RCPtrAbs_Construct2(&a, 0);
                 func_00681230(buf, D_007F0518, old);
                 func_00218D20(s->ui, ctx, b1, buf);
                 func_00681230(buf, D_007F0518, *p);
                 func_00218D20(s->ui, ctx, b2, buf);
             } else {
                 C_00850390 a(s->ui, ctx, D_007EFEE8, 1);
-                func_00286430(&a, 0);
+                CSDLIB_RCPtrAbs_Construct2(&a, 0);
                 func_00681230(buf, D_007F0518, *p);
                 func_00218D20(s->ui, ctx, b1, buf);
                 func_00218D20(s->ui, ctx, b2, buf);

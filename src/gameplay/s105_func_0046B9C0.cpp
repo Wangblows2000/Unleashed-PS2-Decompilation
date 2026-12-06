@@ -4,7 +4,7 @@ extern "C" s32 func_00367270(void* a, s32 b);
 extern "C" u8 func_0046DA20(void* self);
 extern "C" void func_00681230(char* out, const char* a, const char* b, s32 c);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* a, s32 b);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* a, s32 b);
 extern "C" char D_007FCC68[];
 extern "C" char D_007FCC78[];
 extern "C" char D_007FCC80[];
@@ -22,7 +22,7 @@ extern "C" void func_0046B9C0(char* self) {
                 func_00681230(buf, D_007FCC68, D_007FCC80, i + 0x41);
             }
             C_00850390 a(self + 0x24C, buf);
-            func_00286430(&a, 0);
+            CSDLIB_RCPtrAbs_Construct2(&a, 0);
         }
         i++;
     } while (i < 6);

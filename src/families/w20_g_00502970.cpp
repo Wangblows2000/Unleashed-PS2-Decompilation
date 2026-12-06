@@ -4,12 +4,12 @@
 /* SLUS_218.46 0x00502970 (56 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_00502970
+// SYMBOL: CAnalysisPad_vfunc02
 #include "common.h"
 extern "C" void* func_0067ECC8(void*, void*, void*);
-extern "C" void* func_0025AAC0(void*);
-extern "C" void func_00502970(void* p0) {
+extern "C" void* CAnalysisPadBase_vfunc02(void*);
+extern "C" void CAnalysisPad_vfunc02(void* p0) {
     void* r1 = func_0067ECC8((void*)((u8*)p0 + 576), (void*)0, (void*)32);
-    void* r2 = func_0025AAC0(p0);
+    void* r2 = CAnalysisPadBase_vfunc02(p0);
 }
 #endif

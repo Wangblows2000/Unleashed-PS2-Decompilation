@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x0040DF10 (92 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0040DF10
+// SYMBOL: MSave_vfunc02
 #include "common.h"
 extern "C" void* func_0040DFD0(void*);
 extern "C" void* func_000FC870();
@@ -14,7 +14,7 @@ extern "C" void* func_000E59B0();
 extern "C" void* func_000D3100(void*);
 extern "C" void* func_000D9040(void*);
 extern "C" void* func_000E5B40(void*);
-extern "C" void func_0040DF10(void* p0) {
+extern "C" void MSave_vfunc02(void* p0) {
     void* r1 = func_0040DFD0(p0);
     void* r2 = func_000FC870();
     *(u32*)((u8*)p0 + 12) = (u32)(void*)0;

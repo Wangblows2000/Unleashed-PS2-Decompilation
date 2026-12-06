@@ -4,7 +4,7 @@ extern "C" void sq_getstring(void);
 extern "C" void func_0011A930(void);
 extern "C" void func_0011AB60(void);
 extern "C" void sq_throwerror(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_ConstructFromHandle(void);
 extern "C" void func_001F4F90(void);
 #pragma schedule off
@@ -80,14 +80,14 @@ L001F3760:
     addiu a1, a1, -0x5A0
     daddu s0, v0, zero
     addiu a0, sp, 0x148
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L001F37BC
     daddu v0, s0, zero
 L001F37A8:
     addiu a0, sp, 0x148
     addiu a1, zero, -0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sw v0, 0x0(s0)
     daddu v0, zero, zero
 L001F37BC:

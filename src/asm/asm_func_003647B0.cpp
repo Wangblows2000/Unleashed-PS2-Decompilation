@@ -3,13 +3,13 @@
 extern "C" void func_00119B70(void);
 extern "C" void sq_pushobject(void);
 extern "C" void func_001F4490(void);
-extern "C" void func_001F4700(void);
+extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
 #pragma schedule off
-extern "C" asm void func_003647B0(void) {
+extern "C" asm void CNutsSce_vfunc00(void) {
     addiu sp, sp, -0x340
     lui a2, 0x76
     sd ra, 0x70(sp)
@@ -65,10 +65,10 @@ L00364848:
     xor s1, v0, zero
     addiu a0, sp, 0x308
     addiu a1, zero, -0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s1, s1, 0x1
     addiu a0, sp, 0x318
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     bnel s1, zero, L00364ADC
     addiu a0, sp, 0x238
@@ -103,13 +103,13 @@ L00364848:
     addiu a0, sp, 0x2D8
     addu v0, s4, v0
     addiu a1, zero, -0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sh s1, 0xC(v0)
     addiu a0, sp, 0x2E8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x2F8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x2C8
     daddu a1, s3, zero
@@ -127,10 +127,10 @@ L00364848:
     xor s1, v0, zero
     addiu a0, sp, 0x2B8
     addiu a1, zero, -0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sltiu s1, s1, 0x1
     addiu a0, sp, 0x2C8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     bnel s1, zero, L00364ACC
     addiu s2, s2, 0x1
@@ -151,13 +151,13 @@ L00364848:
     addiu a0, sp, 0x288
     daddu s5, v0, zero
     addiu a0, sp, 0x288
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x298
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x2A8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     b L00364ABC
     daddu s1, zero, zero
@@ -196,16 +196,16 @@ L00364A00:
     addiu a0, sp, 0x248
     addu v0, s4, v0
     addiu a1, zero, -0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     sh s6, 0xC(v0)
     addiu a0, sp, 0x258
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x268
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x278
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu s0, s0, 0x1
     addiu s1, s1, 0x1
@@ -234,10 +234,10 @@ L00364ADC:
     xori v0, v0, 0x1
     addiu a0, sp, 0x228
     sltiu s0, v0, 0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x238
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     beql s0, zero, L00364BD8
     addiu a0, sp, 0x1E8
@@ -274,13 +274,13 @@ L00364ADC:
     addu v0, s4, v0
     addiu a0, sp, 0x1F8
     sw v1, -0x5FF4(v0)
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x208
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x218
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x1E8
 L00364BD8:
@@ -298,10 +298,10 @@ L00364BD8:
     xori v0, v0, 0x1
     addiu a0, sp, 0x1D8
     sltiu s0, v0, 0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x1E8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     beql s0, zero, L00364CD4
     addiu a0, sp, 0x198
@@ -338,13 +338,13 @@ L00364BD8:
     addu v0, s4, v0
     addiu a0, sp, 0x1A8
     sw v1, -0x5FF0(v0)
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x1B8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x1C8
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x198
 L00364CD4:
@@ -362,10 +362,10 @@ L00364CD4:
     xori v0, v0, 0x1
     addiu a0, sp, 0x188
     sltiu s0, v0, 0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x198
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     beql s0, zero, L00364DD0
     addiu a0, sp, 0x148
@@ -402,13 +402,13 @@ L00364CD4:
     addu v0, s4, v0
     addiu a0, sp, 0x158
     sw v1, -0x5FEC(v0)
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x168
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x178
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x148
 L00364DD0:
@@ -426,10 +426,10 @@ L00364DD0:
     xori v0, v0, 0x1
     addiu a0, sp, 0x138
     sltiu s0, v0, 0x1
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x148
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     beql s0, zero, L00364ECC
     ld ra, 0x70(sp)
@@ -466,13 +466,13 @@ L00364DD0:
     addu v0, s4, v0
     addiu a0, sp, 0x108
     sw v1, -0x5FE8(v0)
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x118
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     addiu a0, sp, 0x128
-    jal func_001F4700
+    jal SquirrelObject_Destruct
     addiu a1, zero, -0x1
     ld ra, 0x70(sp)
 L00364ECC:
@@ -487,4 +487,4 @@ L00364ECC:
     addiu sp, sp, 0x340
 }
 #pragma schedule on
-
+/* CNutsSce_vfunc00 was func_003647B0 (address 0x003647B0); evidence: analysis/naming/names.csv */

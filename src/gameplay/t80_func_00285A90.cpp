@@ -1,7 +1,7 @@
 #include "common.h"
-extern "C" void func_00286410(void* p);
+extern "C" void CSDLIB_RCPtrAbs_Construct(void* p);
 extern "C" void CsdmRCPtr_Assign(void* d, const void* s);
-struct Bs { Bs() { func_00286410(this); } };
+struct Bs { Bs() { CSDLIB_RCPtrAbs_Construct(this); } };
 class C_00850390 : public Bs { public: C_00850390(const C_00850390& o) { CsdmRCPtr_Assign(this, &o); } virtual void v0(); char pad[0x4]; };
 typedef C_00850390 V;
 struct Node { Node* prev; Node* next; V val; };

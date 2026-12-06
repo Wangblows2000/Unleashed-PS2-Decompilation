@@ -22,7 +22,7 @@ extern "C" void func_001152B0(S* s);
 extern "C" f32 func_002F60D0(void* a, void* b);
 extern "C" void func_000DAB40(void* a, f32 f);
 extern "C" void func_00114DE0(void* a, void* b, s32 c, M* m);
-extern "C" void func_00112A80(S* s) {
+extern "C" void CStageChip_vfunc02(S* s) {
     TE* e = &D_007A9CF0[s->n50];
     func_000D2990(s->m74, s, e->a0, D_0075A1F0, e->a4);
     e = &D_007A9CF0[s->n50];
@@ -42,3 +42,4 @@ extern "C" void func_00112A80(S* s) {
         }
     }
 }
+/* CStageChip_vfunc02 was func_00112A80 (address 0x00112A80); evidence: analysis/naming/names.csv */

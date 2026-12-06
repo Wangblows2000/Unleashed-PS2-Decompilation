@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: out-of-line MW constructor of C_00852F70(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
-// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0, registered
+// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_00885AD0; guard/cache in small data, same as
 // w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_00852F70 stores -1
 // at +0x28. Field meanings and real names unknown.
@@ -15,7 +15,7 @@
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void* func_000E5540(void* obj, s32 id);
 extern void* D_00872CD8;
 extern s8 D_00872C48;
@@ -33,7 +33,7 @@ static inline void* W13GetStatic_002D5010() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00885AD0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00885AD0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -60,7 +60,7 @@ C_00852F70::C_00852F70(void* a) : C_00853060(func_000E5540(W13GetStatic_002D5010
 #if FAMILY_INSTANCE == 1
 // Family template: out-of-line MW constructor of C_008537F0(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
-// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0, registered
+// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_00885E20; guard/cache in small data, same as
 // w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_008537F0 stores -1
 // at +0x28. Field meanings and real names unknown.
@@ -70,7 +70,7 @@ C_00852F70::C_00852F70(void* a) : C_00853060(func_000E5540(W13GetStatic_002D5010
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void* func_000E5540(void* obj, s32 id);
 extern void* D_00872CD8;
 extern s8 D_00872C48;
@@ -88,7 +88,7 @@ static inline void* W13GetStatic_002EA290() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00885E20);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00885E20);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -115,7 +115,7 @@ C_008537F0::C_008537F0(void* a) : C_00853060(func_000E5540(W13GetStatic_002EA290
 #if FAMILY_INSTANCE == 2
 // Family template: out-of-line MW constructor of C_008558A0(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
-// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0, registered
+// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_00890CE0; guard/cache in small data, same as
 // w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_008558A0 stores -1
 // at +0x28. Field meanings and real names unknown.
@@ -125,7 +125,7 @@ C_008537F0::C_008537F0(void* a) : C_00853060(func_000E5540(W13GetStatic_002EA290
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void* func_000E5540(void* obj, s32 id);
 extern void* D_00872CD8;
 extern s8 D_00872C48;
@@ -143,7 +143,7 @@ static inline void* W13GetStatic_00387070() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00890CE0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00890CE0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -170,7 +170,7 @@ C_008558A0::C_008558A0(void* a) : C_00853060(func_000E5540(W13GetStatic_00387070
 #if FAMILY_INSTANCE == 3
 // Family template: out-of-line MW constructor of C_008558F0(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
-// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0, registered
+// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_00890D00; guard/cache in small data, same as
 // w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_008558F0 stores -1
 // at +0x28. Field meanings and real names unknown.
@@ -180,7 +180,7 @@ C_008558A0::C_008558A0(void* a) : C_00853060(func_000E5540(W13GetStatic_00387070
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void* func_000E5540(void* obj, s32 id);
 extern void* D_00872CD8;
 extern s8 D_00872C48;
@@ -198,7 +198,7 @@ static inline void* W13GetStatic_003874D0() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00890D00);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00890D00);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -225,7 +225,7 @@ C_008558F0::C_008558F0(void* a) : C_00853060(func_000E5540(W13GetStatic_003874D0
 #if FAMILY_INSTANCE == 4
 // Family template: out-of-line MW constructor of C_00855EB0(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
-// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0, registered
+// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_00890E08; guard/cache in small data, same as
 // w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_00855EB0 stores -1
 // at +0x28. Field meanings and real names unknown.
@@ -235,7 +235,7 @@ C_008558F0::C_008558F0(void* a) : C_00853060(func_000E5540(W13GetStatic_003874D0
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void* func_000E5540(void* obj, s32 id);
 extern void* D_00872CD8;
 extern s8 D_00872C48;
@@ -253,7 +253,7 @@ static inline void* W13GetStatic_00393230() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00890E08);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00890E08);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -280,7 +280,7 @@ C_00855EB0::C_00855EB0(void* a) : C_00853060(func_000E5540(W13GetStatic_00393230
 #if FAMILY_INSTANCE == 5
 // Family template: out-of-line MW constructor of C_00856BF0(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
-// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0, registered
+// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_00891190; guard/cache in small data, same as
 // w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_00856BF0 stores -1
 // at +0x28. Field meanings and real names unknown.
@@ -290,7 +290,7 @@ C_00855EB0::C_00855EB0(void* a) : C_00853060(func_000E5540(W13GetStatic_00393230
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void* func_000E5540(void* obj, s32 id);
 extern void* D_00872CD8;
 extern s8 D_00872C48;
@@ -308,7 +308,7 @@ static inline void* W13GetStatic_003CC280() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00891190);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00891190);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -335,7 +335,7 @@ C_00856BF0::C_00856BF0(void* a) : C_00853060(func_000E5540(W13GetStatic_003CC280
 #if FAMILY_INSTANCE == 6
 // Family template: out-of-line MW constructor of C_00858B90(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
-// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0, registered
+// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_008977E0; guard/cache in small data, same as
 // w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_00858B90 stores -1
 // at +0x28. Field meanings and real names unknown.
@@ -345,7 +345,7 @@ C_00856BF0::C_00856BF0(void* a) : C_00853060(func_000E5540(W13GetStatic_003CC280
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void* func_000E5540(void* obj, s32 id);
 extern void* D_00872CD8;
 extern s8 D_00872C48;
@@ -363,7 +363,7 @@ static inline void* W13GetStatic_00424760() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_008977E0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_008977E0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -390,7 +390,7 @@ C_00858B90::C_00858B90(void* a) : C_00853060(func_000E5540(W13GetStatic_00424760
 #if FAMILY_INSTANCE == 7
 // Family template: out-of-line MW constructor of C_0085A790(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
-// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0, registered
+// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_00898090; guard/cache in small data, same as
 // w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_0085A790 stores -1
 // at +0x28. Field meanings and real names unknown.
@@ -400,7 +400,7 @@ C_00858B90::C_00858B90(void* a) : C_00853060(func_000E5540(W13GetStatic_00424760
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void* func_000E5540(void* obj, s32 id);
 extern void* D_00872CD8;
 extern s8 D_00872C48;
@@ -418,7 +418,7 @@ static inline void* W13GetStatic_00483C90() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00898090);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00898090);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -445,7 +445,7 @@ C_0085A790::C_0085A790(void* a) : C_00853060(func_000E5540(W13GetStatic_00483C90
 #if FAMILY_INSTANCE == 8
 // Family template: out-of-line MW constructor of C_0085D090(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
-// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor func_000E4CE0, registered
+// where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_008988A0; guard/cache in small data, same as
 // w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_0085D090 stores -1
 // at +0x28. Field meanings and real names unknown.
@@ -455,7 +455,7 @@ C_0085A790::C_0085A790(void* a) : C_00853060(func_000E5540(W13GetStatic_00483C90
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void TMainTask_Construct(void* obj);
-extern "C" void func_000E4CE0(void* obj, s32 flags);
+extern "C" void TMainTask_Destruct(void* obj, s32 flags);
 extern "C" void* func_000E5540(void* obj, s32 id);
 extern void* D_00872CD8;
 extern s8 D_00872C48;
@@ -473,7 +473,7 @@ static inline void* W13GetStatic_004E2420() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_008988A0);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_008988A0);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;

@@ -20,16 +20,16 @@ extern "C" u8 D_008570A0[];
 extern "C" f32 D_00891300[];
 extern "C" {
 void TMainTask_Construct(void* p);
-void func_000E4CE0(void* p, s32 n);
+void TMainTask_Destruct(void* p, s32 n);
 void* func_000E5540(void* p, s32 n);
-void func_0023ABD0(S3D2* s, void* p);
-void func_003D3D10(void* p);
-void func_003D3DB0(void* p, s32 n);
+void CGameObject3D_Construct(S3D2* s, void* p);
+void CVector_Construct68(void* p);
+void CVector_Destruct78(void* p, s32 n);
 void func_000FD090(void* p);
-void func_000D2930(void* p);
-void func_000DA100(void* p);
-void func_00109CD0(void* p);
-void func_00109D60(void* p, s32 n);
+void DisplayerBase_Construct2(void* p);
+void NNTexList_Construct(void* p);
+void CMessageManager_Construct(void* p);
+void CMessageManager_Destruct(void* p, s32 n);
 void func_00109F00(void* p, s32 n, void* q);
 void* func_000EFEF0(void* p);
 Ent* func_000FDA10(void* p, s32 i);
@@ -43,7 +43,7 @@ static inline void* inst3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            __register_global_object(D_00877120, (void*)func_000E4CE0, D_00891350);
+            __register_global_object(D_00877120, (void*)TMainTask_Destruct, D_00891350);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -53,22 +53,22 @@ static inline void* inst3() {
 static inline void* inst4() {
     if (!D_00872D88) {
         if (!D_00872D50) {
-            func_00109CD0(D_0087C7C0);
-            __register_global_object(D_0087C7C0, (void*)func_00109D60, D_00891360);
+            CMessageManager_Construct(D_0087C7C0);
+            __register_global_object(D_0087C7C0, (void*)CMessageManager_Destruct, D_00891360);
             D_00872D50 = 1;
         }
         D_00872D88 = D_0087C7C0;
     }
     return D_00872D88;
 }
-extern "C" S3D2* func_003D2820(S3D2* s) {
-    func_0023ABD0(s, func_000E5540(inst3(), 0xC));
+extern "C" S3D2* CExpOrb_Construct(S3D2* s) {
+    CGameObject3D_Construct(s, func_000E5540(inst3(), 0xC));
     s->m1C = D_00857070;
     s->m48 = D_008570A0;
-    __construct_array(s->m50, (void*)func_003D3D10, (void*)func_003D3DB0, 0x1D0, 0x20);
+    __construct_array(s->m50, (void*)CVector_Construct68, (void*)CVector_Destruct78, 0x1D0, 0x20);
     func_000FD090(s->m3A50);
-    func_000D2930(s->m3A7C);
-    func_000DA100(s->m3AA8);
+    DisplayerBase_Construct2(s->m3A7C);
+    NNTexList_Construct(s->m3AA8);
     s->b3AC0 = 0;
     s->m0 = D_00871EB4;
     char* p = (char*)s;
@@ -93,3 +93,4 @@ extern "C" S3D2* func_003D2820(S3D2* s) {
     for (s32 j = 0; j < 16; j++) D_00891300[j] = 0.999f - 0.0038f * (f32)(j * 16);
     return s;
 }
+/* CExpOrb_Construct was func_003D2820 (address 0x003D2820); evidence: analysis/naming/names.csv */

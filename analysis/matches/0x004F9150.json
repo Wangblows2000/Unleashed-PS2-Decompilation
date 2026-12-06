@@ -2,7 +2,7 @@
   "function": "0x004F9150",
   "module": "SLUS_218.46",
   "size": 196,
-  "symbol": "func_004F9150",
+  "symbol": "CMemoryCard_Construct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -61,13 +61,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "86fed76a97cc9c74742fb1e27a32aa514c754b6ac619c5b1f2878a5864db6cc2",
     "source": "src/asm/asm_func_004F9150.cpp",
-    "source_sha256": "7f04e4dc2cf7685abb8fe0c7e938bdac7a8e6805f8d149dd138989f76d4053e6",
+    "source_sha256": "3060f4d736155dff8ac31ca89bd94aa178a2473e00799bfd4fc6402e787b43f0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "0674e43e10cc384e99f8b06cad23fd30089b716117d31c5bc7ef6f52913373db",
+    "object_sha256": "fcc5895a730b1e628001a81d79df809aa138e6bdecab8dfcb275fd9e7213e06d",
     "compiled_function_sha256": "a4a69001e427f676797cd190de5562674945e4cad42c508a44b9c5ce9c1451c8"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -9,7 +9,7 @@
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
 // SYMBOL: __dt__10C_0084E040Fv
 #include "common.h"
-extern "C" void func_001B6940(void* self);
+extern "C" void CSonicStateJumpBall_vfunc02(void* self);
 #ifndef DEF_CD_00176100
 #define DEF_CD_00176100
 struct CD_00176100 {
@@ -26,7 +26,7 @@ struct C_0084E040 : C_0084BF10 {
     virtual ~C_0084E040();
 };
 C_0084E040::~C_0084E040() {
-    func_001B6940(this);
+    CSonicStateJumpBall_vfunc02(this);
 }
 #endif
 
@@ -38,7 +38,7 @@ C_0084E040::~C_0084E040() {
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
 // SYMBOL: __dt__10C_0084E250Fv
 #include "common.h"
-extern "C" void func_001BB1C0(void* self);
+extern "C" void CSonicStateHomingAttack_vfunc02(void* self);
 #ifndef DEF_CD_00169AF0
 #define DEF_CD_00169AF0
 struct CD_00169AF0 {
@@ -55,6 +55,6 @@ struct C_0084E250 : C_0084BD20 {
     virtual ~C_0084E250();
 };
 C_0084E250::~C_0084E250() {
-    func_001BB1C0(this);
+    CSonicStateHomingAttack_vfunc02(this);
 }
 #endif

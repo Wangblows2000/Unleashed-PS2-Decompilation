@@ -11,7 +11,7 @@ extern char D_007F4DF0[];
 s32 func_00681230(char*, const char*, ...);
 s32 func_00217530(void*, const char*, const char*);
 void func_002194A0(void* d, void* s, const char* a, const char* b, s32 n);
-void func_00286430(void* p, s32 f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, s32 f);
 }
 struct Bs { Bs(void* s, const char* a, const char* b) { func_002194A0(this, s, a, b, 1); } };
 class C_00850390 : public Bs {
@@ -20,7 +20,7 @@ public:
     virtual void v0();
     char pad[0x4];
 };
-static inline void Run(const C_00850390& a) { func_00286430((void*)&a, 0); }
+static inline void Run(const C_00850390& a) { CSDLIB_RCPtrAbs_Construct2((void*)&a, 0); }
 extern "C" void func_003E7110(u8* s) {
     {
     const char* tab[4] = {D_007F4EF8, D_007F4ED0, D_007F4F18, 0};

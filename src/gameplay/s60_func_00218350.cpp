@@ -8,7 +8,7 @@ extern "C" void func_00286E90(int);
 extern "C" float func_00287840(int);
 extern "C" void func_00287810(int, float);
 extern "C" void func_00287FD0(int);
-extern "C" void func_00286430(void*, int);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void*, int);
 struct L { void* vp; int pad; };
 extern "C" void func_00218350(int* t, int key, int x) {
   if (*t != 0) {
@@ -26,6 +26,6 @@ extern "C" void func_00218350(int* t, int key, int x) {
       }
     }
     l.vp = D_00850390;
-    func_00286430(&l, 0);
+    CSDLIB_RCPtrAbs_Construct2(&l, 0);
   }
 }

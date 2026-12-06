@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x00275B20 (112 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ virtual destructor of C_00851BB0 (vtable 00851BB0, vptr at +0) : CD_003204A0 (destructor out of
-// line, called with flags 0) with a user body that calls func_00275F50(word at +12, 1).
+// line, called with flags 0) with a user body that calls CVector_Destruct42(word at +12, 1).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__10C_00851BB0Fv
 #include "common.h"
-extern "C" void func_00275F50(void* p, s32 n);
+extern "C" void CVector_Destruct42(void* p, s32 n);
 #ifndef DEF_CD_003204A0
 #define DEF_CD_003204A0
 struct CD_003204A0 {
@@ -26,18 +26,18 @@ struct C_00851BB0 : CD_003204A0 {
     void* p;
 };
 C_00851BB0::~C_00851BB0() {
-    func_00275F50(p, 1);
+    CVector_Destruct42(p, 1);
 }
 #endif
 
 /* SLUS_218.46 0x004F25B0 (112 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: MW C++ virtual destructor of C_0085D1B0 (vtable 0085D1B0, vptr at +28) : CD_000E45D0 (destructor out of
-// line, called with flags 0) with a user body that calls func_004E6E80(word at +32, 1).
+// line, called with flags 0) with a user body that calls CVector_Destruct95(word at +32, 1).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__10C_0085D1B0Fv
 #include "common.h"
-extern "C" void func_004E6E80(void* p, s32 n);
+extern "C" void CVector_Destruct95(void* p, s32 n);
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
 struct CD_000E45D0 {
@@ -55,6 +55,6 @@ struct C_0085D1B0 : CD_000E45D0 {
     void* p;
 };
 C_0085D1B0::~C_0085D1B0() {
-    func_004E6E80(p, 1);
+    CVector_Destruct95(p, 1);
 }
 #endif

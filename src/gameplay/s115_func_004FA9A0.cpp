@@ -3,8 +3,8 @@ extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void* D_008739FC;
 extern "C" s8 D_00872C40;
 extern "C" u8 D_008759C0[], D_008991F8[];
-extern "C" void func_004F9150(void*);
-extern "C" void func_004F9220(void*, s32);
+extern "C" void CMemoryCard_Construct(void*);
+extern "C" void CMemoryCard_Destruct(void*, s32);
 extern "C" s32* func_004FA370(void*);
 extern "C" void func_004F9340(void*, s32, s32);
 extern "C" s32 func_004F9430(void*, s32, s32, s32, s32);
@@ -12,8 +12,8 @@ extern "C" void func_004FA230(void*, s32, s32);
 extern "C" void func_004FA9A0(s32 a) {
     if (!D_008739FC) {
         if (!D_00872C40) {
-            func_004F9150(D_008759C0);
-            __register_global_object(D_008759C0, (void*)func_004F9220, D_008991F8);
+            CMemoryCard_Construct(D_008759C0);
+            __register_global_object(D_008759C0, (void*)CMemoryCard_Destruct, D_008991F8);
             D_00872C40 = 1;
         }
         D_008739FC = D_008759C0;

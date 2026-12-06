@@ -11,7 +11,7 @@ extern "C" void func_005BBEA0(void*);
 extern "C" void func_005BBEB0(void*);
 extern "C" void func_005BBEC0(void*);
 extern "C" void func_005BBF10(void*);
-extern "C" void* func_005BBF40();
+extern "C" void* hkpBallAndSocketConstraintData_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -23,5 +23,5 @@ struct CC_00553B30 {
 };
 UnkRec4 D_00821F70(D_00774690, (void*)func_005BBEA0, (void*)func_005BBEB0, 0);
 CC_00553B30 D_00821FB0(D_00774690, 0, 0x40, 0, 0, 0, 0, D_00821F80, 0x2, 0, 0, 0);
-UnkRec4 D_00821FE0(D_007746C0, (void*)func_005BBEC0, (void*)func_005BBF10, func_005BBF40());
+UnkRec4 D_00821FE0(D_007746C0, (void*)func_005BBEC0, (void*)func_005BBF10, hkpBallAndSocketConstraintData_Destruct());
 CC_00553B30 D_00822010(D_007746C0, D_008244C0, 0x50, 0, 0, 0, 0, D_00821FF0, 0x1, 0, 0, 0);

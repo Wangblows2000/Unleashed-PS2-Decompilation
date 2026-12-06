@@ -9,8 +9,8 @@
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
 // SYMBOL: __dt__10C_0085CC20Fv
 #include "common.h"
-extern "C" void func_001BB1C0(void* self);
-extern "C" void func_004D9EF0(void* self);
+extern "C" void CSonicStateHomingAttack_vfunc02(void* self);
+extern "C" void CSonicStateHomingAttackDG_vfunc02(void* self);
 #ifndef DEF_CD_00176100
 #define DEF_CD_00176100
 struct CD_00176100 {
@@ -22,13 +22,13 @@ struct CD_00176100 {
 #endif
 struct C_0084E250 : CD_00176100 {
     virtual ~C_0084E250() {
-        func_001BB1C0(this);
+        CSonicStateHomingAttack_vfunc02(this);
     }
 };
 struct C_0085CC20 : C_0084E250 {
     virtual ~C_0085CC20();
 };
 C_0085CC20::~C_0085CC20() {
-    func_004D9EF0(this);
+    CSonicStateHomingAttackDG_vfunc02(this);
 }
 #endif

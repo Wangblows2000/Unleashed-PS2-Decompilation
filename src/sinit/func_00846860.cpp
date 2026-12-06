@@ -8,7 +8,7 @@ extern "C" char D_00825C40[];
 extern "C" char D_00825CF0[];
 extern "C" void func_005EC100(void*);
 extern "C" void func_005EC140(void*);
-extern "C" void* func_005EC170();
+extern "C" void* hkpPhysicsSystem_Destruct();
 struct UnkRec4 {
     const void* a; const void* b; const void* c; const void* d;
     UnkRec4(const void* a_, const void* b_, const void* c_, const void* d_) : a(a_), b(b_), c(c_), d(d_) {}
@@ -18,5 +18,5 @@ struct CC_00553B30 {
     CC_00553B30(const char* name, const void* p2, int size, const void* p4, int n5, const void* p6, int n7,
                 const void* members, int nmembers, const void* p10, const void* p11, u32 p12);
 };
-UnkRec4 D_00825C30(D_007777C0, (void*)func_005EC100, (void*)func_005EC140, func_005EC170());
+UnkRec4 D_00825C30(D_007777C0, (void*)func_005EC100, (void*)func_005EC140, hkpPhysicsSystem_Destruct());
 CC_00553B30 D_00825D10(D_007777C0, D_00819C30, 0x44, 0, 0, 0, 0, D_00825C40, 0x7, D_00825CF0, 0, 0);

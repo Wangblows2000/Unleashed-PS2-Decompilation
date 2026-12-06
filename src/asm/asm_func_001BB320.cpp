@@ -28,7 +28,7 @@ extern "C" void func_001E8220(void);
 extern "C" void func_001F93C0(void);
 extern "C" void func_002D62C0(void);
 #pragma schedule off
-extern "C" asm void func_001BB320(void) {
+extern "C" asm void CSonicStateHomingAttack_vfunc04(void) {
     addiu sp, sp, -0x150
     sd ra, 0x40(sp)
     sq s2, 0x30(sp)
@@ -275,4 +275,4 @@ L001BB60C:
     addiu sp, sp, 0x150
 }
 #pragma schedule on
-
+/* CSonicStateHomingAttack_vfunc04 was func_001BB320 (address 0x001BB320); evidence: analysis/naming/names.csv */

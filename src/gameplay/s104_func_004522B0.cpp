@@ -4,7 +4,7 @@ extern "C" char D_007FB8B0[];
 extern "C" void func_00681230(void* d, char* s, int n);
 extern "C" void func_00217920(void* d, void* s);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void* func_0047D8A0();
 extern "C" int func_0047DB00(void* p);
 extern "C" void func_00455F30(void* p, void* s, int f);
@@ -16,7 +16,7 @@ extern "C" void func_004522B0(char* self) {
         func_00681230(buf, D_007FB918, i + 1);
         func_00217920(self + 0x124, buf);
         C_00850390 a(self + 0x124, buf);
-        func_00286430(&a, 0);
+        CSDLIB_RCPtrAbs_Construct2(&a, 0);
     }
     signed char sel = (signed char)func_0047DB00(func_0047D8A0());
     for (unsigned i = 0; i < 2; i++) {

@@ -9,7 +9,7 @@ extern "C" void func_0051CD20(void);
 extern "C" void func_0051CD90(void);
 extern "C" void func_00521130(void);
 #pragma schedule off
-extern "C" asm void func_00242EC0(void) {
+extern "C" asm void NepsTask_vfunc03(void) {
     addiu sp, sp, -0x90
     sd ra, 0x40(sp)
     sq s2, 0x30(sp)
@@ -143,4 +143,4 @@ L00243078:
     addiu sp, sp, 0x90
 }
 #pragma schedule on
-
+/* NepsTask_vfunc03 was func_00242EC0 (address 0x00242EC0); evidence: analysis/naming/names.csv */

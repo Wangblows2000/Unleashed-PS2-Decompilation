@@ -7,7 +7,7 @@ extern "C" void func_000D9040(void);
 extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E53B0(void);
 extern "C" void func_000FC870(void);
-extern "C" void func_0023B970(void);
+extern "C" void MovieManager_Construct(void);
 extern "C" void func_0023BC40(void);
 extern "C" void func_002E4B50(void);
 extern "C" void func_00305810(void);
@@ -37,7 +37,7 @@ extern "C" asm void func_003FABF0(void) {
     bnez v0, L003FAC70
     nop
     lui a0, 0x88
-    jal func_0023B970
+    jal MovieManager_Construct
     addiu a0, a0, 0xE70
     lui a0, 0x88
     lui a1, 0x24

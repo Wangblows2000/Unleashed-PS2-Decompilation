@@ -1,10 +1,10 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
 extern "C" void func_0010B540(void);
-extern "C" void func_001171C0(void);
+extern "C" void SQArray_Construct(void);
 extern "C" void func_0013EAD0(void);
 extern "C" void func_0013EB80(void);
-extern "C" void func_0014ADD0(void);
+extern "C" void SQTable_Construct(void);
 extern "C" void func_0014B7D0(void);
 extern "C" void SQVM_Push(void);
 extern "C" void func_00157790(void);
@@ -33,7 +33,7 @@ extern "C" asm void func_0011FA70(void) {
     lw v1, 0x108(sp)
     daddu a1, s1, zero
     daddu a0, s0, zero
-    jal func_0014ADD0
+    jal SQTable_Construct
     addiu a2, zero, 0x4
     lw v1, 0x108(sp)
 L0011FAD8:
@@ -57,7 +57,7 @@ L0011FAD8:
     lui v0, 0x800
     daddu a0, v0, zero
     daddu a1, s5, zero
-    jal func_001171C0
+    jal SQArray_Construct
     daddu a2, s1, zero
     lui v0, 0x800
 L0011FB34:
@@ -604,7 +604,7 @@ L001202BC:
     lui v0, 0x800
     daddu a0, v0, zero
     daddu a1, s5, zero
-    jal func_001171C0
+    jal SQArray_Construct
     daddu a2, s4, zero
     lui v0, 0x800
 L0012030C:

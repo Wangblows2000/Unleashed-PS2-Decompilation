@@ -14,7 +14,7 @@ extern "C" void func_000D9450(void);
 extern "C" void func_000DECE0(void);
 extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E4D50(void);
-extern "C" void func_001EC510(void);
+extern "C" void CVector_Construct11(void);
 extern "C" void func_00222930(void);
 extern "C" void func_00222990(void);
 extern "C" void func_002C03C0(void);
@@ -66,7 +66,7 @@ L000D0F28:
     bnez v0, L000D0F6C
     nop
     lui a0, 0x87
-    jal func_001EC510
+    jal CVector_Construct11
     addiu a0, a0, 0x5D50
     lui a0, 0x87
     lui a1, 0x1F

@@ -1,16 +1,16 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
 extern "C" void func_000D6BF0(void);
-extern "C" void func_0017E6C0(void);
+extern "C" void CPlayerSpeedContext_Destruct(void);
 extern "C" void func_001CFF70(void);
-extern "C" void func_001D0110(void);
+extern "C" void CVector_Destruct27(void);
 extern "C" void func_001D18B0(void);
 extern "C" void func_001D1970(void);
 extern "C" void func_001E7490(void);
 extern "C" void func_001E9F30(void);
 extern "C" void func_001EA0E0(void);
 #pragma schedule off
-extern "C" asm void func_001D0340(void) {
+extern "C" asm void CSonicContext_Destruct(void) {
     addiu sp, sp, -0x50
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -87,7 +87,7 @@ L001D0438:
     jal func_001CFF70
     addiu a1, zero, -0x1
     addiu a0, s1, 0x1130
-    jal func_001D0110
+    jal CVector_Destruct27
     addiu a1, zero, -0x1
     addiu v0, s1, 0x10A0
 L001D045C:
@@ -703,7 +703,7 @@ L001D0CBC:
 L001D0D1C:
     daddu a0, s1, zero
 L001D0D20:
-    jal func_0017E6C0
+    jal CPlayerSpeedContext_Destruct
     daddu a1, zero, zero
     dsll32 v0, s0, 16
     dsra32 v0, v0, 16
@@ -722,4 +722,4 @@ L001D0D44:
     addiu sp, sp, 0x50
 }
 #pragma schedule on
-
+/* CSonicContext_Destruct was func_001D0340 (address 0x001D0340); evidence: analysis/naming/names.csv */

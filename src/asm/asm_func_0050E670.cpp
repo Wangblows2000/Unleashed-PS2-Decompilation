@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_00218A10(void);
 extern "C" void func_002825F0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002864C0(void);
 extern "C" void func_00287870(void);
 extern "C" void func_00346C30(void);
@@ -62,7 +62,7 @@ extern "C" asm void func_0050E670(void) {
     addiu a0, sp, 0x48
     swc1 $f1, 0x60(sp)
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     swc1 $f0, 0x64(sp)
     jal func_002864C0
     addiu a0, sp, 0x68
@@ -84,7 +84,7 @@ extern "C" asm void func_0050E670(void) {
     addiu a0, sp, 0x38
     swc1 $f1, 0x58(sp)
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     swc1 $f0, 0x5C(sp)
     lw a0, 0x6C8(s0)
     addiu a1, zero, 0x2
@@ -122,7 +122,7 @@ extern "C" asm void func_0050E670(void) {
     addiu a0, sp, 0x68
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x68(sp)
     ld ra, 0x20(sp)
     lq s1, 0x10(sp)

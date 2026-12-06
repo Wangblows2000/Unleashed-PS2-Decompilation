@@ -22,7 +22,7 @@ void func_002AF3C0(void* p);
 void func_002AF400(void* p, s32 f);
 void func_002AFBD0(void* m, s32 id);
 void func_00995480(void*);
-void func_00378480(void*, int);
+void EnemyShotBase_Destruct(void*, int);
 void func_000D6BF0(void*);
 }
 static inline Mgr1* GetMgr1() {
@@ -85,7 +85,7 @@ extern "C" void* func_00999A60(char* t, s16 flag) {
             }
         }
         ((M*)(t + 0xE80))->~M();
-        func_00378480(t, 0);
+        EnemyShotBase_Destruct(t, 0);
         if (flag > 0) func_000D6BF0(t);
     }
     return t;

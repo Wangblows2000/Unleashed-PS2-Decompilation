@@ -2,9 +2,9 @@
 #include "common.h"
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DA520(void);
-extern "C" void func_000DBD60(void);
+extern "C" void NNObject_Construct(void);
 extern "C" void func_000FDA10(void);
-extern "C" void func_0039BCD0(void);
+extern "C" void NNOptMotionObject_Construct(void);
 extern "C" void func_0039C850(void);
 extern "C" void func_0039C910(void);
 extern "C" void func_004DDE00(void);
@@ -38,7 +38,7 @@ extern "C" asm void func_004DDCB0(void) {
     sw v0, 0x2C(s2)
     beql v0, zero, L004DDD28
     sw v0, 0x60(s2)
-    jal func_0039BCD0
+    jal NNOptMotionObject_Construct
     daddu a0, v0, zero
     sw v0, 0x60(s2)
 L004DDD28:
@@ -49,7 +49,7 @@ L004DDD30:
     nop
     beql v0, zero, L004DDD4C
     sw v0, 0x5C(s2)
-    jal func_000DBD60
+    jal NNObject_Construct
     daddu a0, v0, zero
     sw v0, 0x5C(s2)
 L004DDD4C:

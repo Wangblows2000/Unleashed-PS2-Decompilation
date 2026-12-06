@@ -4,8 +4,8 @@
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091B720 (140 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: constructor with two vtable pointers (+0x1C, +0x48), plain function (cf. w17_ctor_mi_members_gpword):
-// base constructor func_009207C0(this); vptrs D_008689F0 / D_00868A20; byte +3952 = 0; member at +3956 built by func_00161C20
-// then given vptr D_00868AA0; func_002F6EB0(this+4048); this->unk0 = D_00979F38[0]; func_0041BBA0(this+2696, 14, word +2520, 0).
+// base constructor func_009207C0(this); vptrs D_008689F0 / D_00868A20; byte +3952 = 0; member at +3956 built by CStateMachineBase_Construct
+// then given vptr D_00868AA0; CVector_Construct50(this+4048); this->unk0 = D_00979F38[0]; func_0041BBA0(this+2696, 14, word +2520, 0).
 // Returns this. TENTATIVE.
 // SYMBOL: func_0091B720
 #include "common.h"
@@ -14,8 +14,8 @@ extern "C" u8 D_00868A20[];
 extern "C" u8 D_00868AA0[];
 extern "C" u32 D_00979F38[];
 extern "C" void func_009207C0(u8* self);
-extern "C" void func_00161C20(void* p);
-extern "C" void func_002F6EB0(void* p);
+extern "C" void CStateMachineBase_Construct(void* p);
+extern "C" void CVector_Construct50(void* p);
 extern "C" void func_0041BBA0(void* p, s32 a, s32 b, s32 c);
 extern "C" u8* func_0091B720(u8* self) {
     func_009207C0(self);
@@ -23,9 +23,9 @@ extern "C" u8* func_0091B720(u8* self) {
     *(void**)(self + 0x48) = D_00868A20;
     u8* m = self + 3956;
     self[3952] = 0;
-    func_00161C20(m);
+    CStateMachineBase_Construct(m);
     *(void**)m = D_00868AA0;
-    func_002F6EB0(self + 4048);
+    CVector_Construct50(self + 4048);
     *(u32*)self = D_00979F38[0];
     func_0041BBA0(self + 2696, 14, *(s32*)(self + 2520), 0);
     return self;
@@ -35,8 +35,8 @@ extern "C" u8* func_0091B720(u8* self) {
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00923CC0 (140 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: constructor with two vtable pointers (+0x1C, +0x48), plain function (cf. w17_ctor_mi_members_gpword):
-// base constructor func_009207C0(this); vptrs D_00868E10 / D_00868E40; byte +3952 = 0; member at +3956 built by func_00161C20
-// then given vptr D_00868EC0; func_002F6EB0(this+4048); this->unk0 = D_0097AD98[0]; func_0041BBA0(this+2696, 16, word +2520, 0).
+// base constructor func_009207C0(this); vptrs D_00868E10 / D_00868E40; byte +3952 = 0; member at +3956 built by CStateMachineBase_Construct
+// then given vptr D_00868EC0; CVector_Construct50(this+4048); this->unk0 = D_0097AD98[0]; func_0041BBA0(this+2696, 16, word +2520, 0).
 // Returns this. TENTATIVE.
 // SYMBOL: func_00923CC0
 #include "common.h"
@@ -45,8 +45,8 @@ extern "C" u8 D_00868E40[];
 extern "C" u8 D_00868EC0[];
 extern "C" u32 D_0097AD98[];
 extern "C" void func_009207C0(u8* self);
-extern "C" void func_00161C20(void* p);
-extern "C" void func_002F6EB0(void* p);
+extern "C" void CStateMachineBase_Construct(void* p);
+extern "C" void CVector_Construct50(void* p);
 extern "C" void func_0041BBA0(void* p, s32 a, s32 b, s32 c);
 extern "C" u8* func_00923CC0(u8* self) {
     func_009207C0(self);
@@ -54,9 +54,9 @@ extern "C" u8* func_00923CC0(u8* self) {
     *(void**)(self + 0x48) = D_00868E40;
     u8* m = self + 3956;
     self[3952] = 0;
-    func_00161C20(m);
+    CStateMachineBase_Construct(m);
     *(void**)m = D_00868EC0;
-    func_002F6EB0(self + 4048);
+    CVector_Construct50(self + 4048);
     *(u32*)self = D_0097AD98[0];
     func_0041BBA0(self + 2696, 16, *(s32*)(self + 2520), 0);
     return self;

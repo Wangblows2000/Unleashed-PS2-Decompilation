@@ -9,7 +9,7 @@ extern "C" char D_007F4BF0[];
 extern "C" s32 func_00217440(void* p, const char* a, const char* b);
 extern "C" s32 func_00217530(void* p, const char* a, const char* b);
 extern "C" void func_002194A0(void* d, void* s, const char* a, const char* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, const char* a, const char* b, int n) { func_002194A0(this, s, a, b, n); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, const char* a, const char* b, int n) : Bs(s, a, b, n) {} virtual void v0(); char pad[0x4]; };
 static inline bool has(char* self) {
@@ -29,18 +29,18 @@ extern "C" void func_003E6A40(char* self) {
             if (func_00217530(self + 0x4B8, A[k], B[m])) {
                 {
                     C_00850390 t(self + 0x4B8, A[0], B[0], 1);
-                    func_00286430(&t, 0);
+                    CSDLIB_RCPtrAbs_Construct2(&t, 0);
                 }
                 {
                     C_00850390 t(self + 0x4B8, A[1], B[0], 1);
-                    func_00286430(&t, 0);
+                    CSDLIB_RCPtrAbs_Construct2(&t, 0);
                 }
             }
         }
         for (int m = 0; C[m]; m++) {
             if (func_00217530(self + 0x4B8, A[k], C[m])) {
                 C_00850390 t(self + 0x4B8, A[k], C[0], 1);
-                func_00286430(&t, 0);
+                CSDLIB_RCPtrAbs_Construct2(&t, 0);
             }
         }
     }

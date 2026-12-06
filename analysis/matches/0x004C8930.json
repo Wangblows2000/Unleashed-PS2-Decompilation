@@ -13,6 +13,8 @@
     "D_00872744": "0x00872744",
     "D_00872748": "0x00872748",
     "D_00872F48": "0x00872F48",
+    "GimAdsorbRing_Construct": "0x0041E2B0",
+    "GimRingGet_Construct": "0x0041EEF0",
     "__vt__10C_0084A2C0": "0x0084A2C0",
     "func_000D6BD0": "0x000D6BD0",
     "func_00100740": "0x00100740",
@@ -21,9 +23,7 @@
     "func_001ED790": "0x001ED790",
     "func_001F81F0": "0x001F81F0",
     "func_001F9D00": "0x001F9D00",
-    "func_0041DC30": "0x0041DC30",
-    "func_0041E2B0": "0x0041E2B0",
-    "func_0041EEF0": "0x0041EEF0"
+    "func_0041DC30": "0x0041DC30"
   },
   "relocations": [
     {
@@ -39,7 +39,7 @@
     {
       "offset": "0x48",
       "type": "R_MIPS_26",
-      "symbol": "func_0041E2B0"
+      "symbol": "GimAdsorbRing_Construct"
     },
     {
       "offset": "0x60",
@@ -104,7 +104,7 @@
     {
       "offset": "0xe8",
       "type": "R_MIPS_26",
-      "symbol": "func_0041EEF0"
+      "symbol": "GimRingGet_Construct"
     },
     {
       "offset": "0xf8",
@@ -224,13 +224,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1e06397cb1b4e10c9086d1a0671a864264028b4df43b5d10bdbc99ba3e32d692",
     "source": "src/gameplay/s141_func_004C8930.cpp",
-    "source_sha256": "3a6a49c79e2e5f66e1ec5d4a8129630b1d11bcd5d7a66d4a0b98b9994304c881",
+    "source_sha256": "e9284606ea4f430fed77ec0cab369a4894f45e20ff6d1a1b51f89db6dfe1aad7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "cdf29b6dd876db4cde9d5446e43774a9b7f71ecb0e8d7a4a8cfaa9b85a3c594f",
+    "object_sha256": "3c06d57ef8b40d8b59c36b819aed60f4312d277811f36c4a18e519fdba4ac7a0",
     "compiled_function_sha256": "26f723981df839ba99fc223a57f57eeeacc1ae8682d9033e1c70145a2a455f2b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

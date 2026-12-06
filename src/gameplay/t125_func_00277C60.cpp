@@ -5,11 +5,11 @@ extern "C" void func_000D15C0(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000E9D30(void);
 extern "C" void func_001ECFB0(void);
-extern "C" void func_002147D0(void);
+extern "C" void CRigidBody_Construct2(void);
 extern "C" void func_002157C0(void);
 extern "C" void func_00278130(void);
 extern "C" void func_00552A30(void);
-extern "C" void func_005D07D0(void);
+extern "C" void hkpRigidBody_Construct(void);
 extern "C" void func_005D16F0(void);
 extern "C" void func_005F4340(void);
 extern char D_0084A6A0[];
@@ -58,7 +58,7 @@ extern "C" asm void func_00277C60(void) {
     beqz s2, L_00277D1C
     sh v1, 0x4(v0)
     daddu a0, s2, zero
-    jal func_005D07D0
+    jal hkpRigidBody_Construct
     addiu a1, sp, 0x80
     daddu s2, v0, zero
 L_00277D1C:
@@ -72,7 +72,7 @@ L_00277D1C:
     addiu a1, s4, 0x20
 L_00277D3C:
     daddu a0, s1, zero
-    jal func_002147D0
+    jal CRigidBody_Construct2
     daddu a2, s2, zero
     daddu s1, v0, zero
     addiu a0, zero, 0x20

@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" {
 void TMainTask_Construct(void* p);
-void func_000E4CE0();
+void TMainTask_Destruct();
 void func_00539F80(void* p, void* a, void* b);
 void* func_000E5540(void* p, int n);
 void* func_00552A30(void* pool, unsigned int n, int tag);
@@ -17,7 +17,7 @@ static inline void* get1() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
             TMainTask_Construct(D_00877120);
-            func_00539F80(D_00877120, (void*)func_000E4CE0, D_00892140);
+            func_00539F80(D_00877120, (void*)TMainTask_Destruct, D_00892140);
             D_00872C48 = 1;
         }
         D_00872CD8 = D_00877120;
@@ -51,10 +51,10 @@ class B1 { public: char pad[0x1C]; virtual void u0(); virtual void k1(); virtual
 class B2 { public: char pad[0x28]; virtual void w0(); virtual void w1(); virtual void w2(); virtual void w3(); virtual void w4(); virtual void w5(); virtual void w6(); };
 class CC_00108940 : public B1, public B2 { public: char f4C[0x124]; CC_00108940(const S60* p, void* r); };
 extern "C" void __construct_array(void* p, void* c, void* d, int n, int k);
-extern "C" void func_003D7AB0();
-extern "C" void func_003D7AE0();
-extern "C" void func_000DA100();
-extern "C" void func_000DA130();
+extern "C" void NNModel_Construct();
+extern "C" void NNModel_Destruct();
+extern "C" void NNTexList_Construct();
+extern "C" void NNTexList_Destruct();
 class C_008580D0 : public CC_00108940 {
 public:
     u8 f170;
@@ -72,11 +72,12 @@ public:
     C_008580D0(const S60* p);
 };
 C_008580D0::C_008580D0(const S60* p) : CC_00108940(p, func_000E5540(get1(), 8)), f170(0), m174(*p) {
-    __construct_array(m1B0, (void*)func_003D7AB0, (void*)func_003D7AE0, 0x20, 2);
-    __construct_array(m1F0, (void*)func_000DA100, (void*)func_000DA130, 0x18, 2);
+    __construct_array(m1B0, (void*)NNModel_Construct, (void*)NNModel_Destruct, 0x20, 2);
+    __construct_array(m1F0, (void*)NNTexList_Construct, (void*)NNTexList_Destruct, 0x18, 2);
     f220 = 0; f221 = 0; f224 = 0.0f; f22C = 0; f230 = -1; f234 = -1;
     if (m174.f30 <= 0.0f) m174.f30 = 50.0f;
     if (m174.f34 <= 0.0f) m174.f34 = 5.0f;
     if (!D_00873610) D_00873610 = new C_008581A0;
     D_00873614++;
 }
+/* GimSonicReel_Construct was func_004157F0 (address 0x004157F0); evidence: analysis/naming/names.csv */

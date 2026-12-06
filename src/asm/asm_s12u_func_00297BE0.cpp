@@ -14,7 +14,7 @@ extern "C" void func_002666F0(void);
 extern "C" void func_00266760(void);
 extern "C" void func_002667F0(void);
 extern "C" void func_00266860(void);
-extern "C" void func_00266870(void);
+extern "C" void CVector_Construct29(void);
 extern "C" void func_002668F0(void);
 extern "C" void func_00266900(void);
 extern "C" void func_00266910(void);
@@ -177,7 +177,7 @@ L00297D98:
     jal func_002668F0
     addiu a1, s0, 0x50
     addiu a0, sp, 0xD0
-    jal func_00266870
+    jal CVector_Construct29
     addiu a1, s0, 0x50
     addiu a0, sp, 0xD0
     jal func_00266860
@@ -247,7 +247,7 @@ L00297ED0:
     jal func_002668F0
     addiu a1, s0, 0x50
     addiu a0, sp, 0x80
-    jal func_00266870
+    jal CVector_Construct29
     addiu a1, s0, 0x50
     addiu a0, sp, 0x80
     jal func_00266860
@@ -314,7 +314,7 @@ L00297FE4:
     jal func_002668F0
     addiu a1, s0, 0x50
     addiu a0, sp, 0x30
-    jal func_00266870
+    jal CVector_Construct29
     addiu a1, s0, 0x50
     addiu a0, sp, 0x30
     jal func_00266860

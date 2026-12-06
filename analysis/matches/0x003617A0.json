@@ -2,7 +2,7 @@
   "function": "0x003617A0",
   "module": "SLUS_218.46",
   "size": 256,
-  "symbol": "func_003617A0",
+  "symbol": "CEvilFieldMan_Destruct",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -10,6 +10,10 @@
   "words_total": 64,
   "reasons": [],
   "symbols": {
+    "CIdPostOffice_Destruct": "0x003637F0",
+    "CMessageActor_Destruct": "0x0010BA90",
+    "CMessageManager_Construct": "0x00109CD0",
+    "CMessageManager_Destruct": "0x00109D60",
     "D_00854E30": "0x00854E30",
     "D_00854E60": "0x00854E60",
     "D_00872D50": "0x00872D50",
@@ -19,11 +23,7 @@
     "D_00886B50": "0x00886B50",
     "TObject_Destruct": "0x000E45D0",
     "func_000D6BF0": "0x000D6BF0",
-    "func_00109CD0": "0x00109CD0",
-    "func_00109D60": "0x00109D60",
     "func_00109FD0": "0x00109FD0",
-    "func_0010BA90": "0x0010BA90",
-    "func_003637F0": "0x003637F0",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
@@ -75,7 +75,7 @@
     {
       "offset": "0x60",
       "type": "R_MIPS_26",
-      "symbol": "func_00109CD0"
+      "symbol": "CMessageManager_Construct"
     },
     {
       "offset": "0x68",
@@ -90,12 +90,12 @@
     {
       "offset": "0x6c",
       "type": "R_MIPS_HI16",
-      "symbol": "func_00109D60"
+      "symbol": "CMessageManager_Destruct"
     },
     {
       "offset": "0x78",
       "type": "R_MIPS_LO16",
-      "symbol": "func_00109D60"
+      "symbol": "CMessageManager_Destruct"
     },
     {
       "offset": "0x70",
@@ -150,12 +150,12 @@
     {
       "offset": "0xac",
       "type": "R_MIPS_26",
-      "symbol": "func_003637F0"
+      "symbol": "CIdPostOffice_Destruct"
     },
     {
       "offset": "0xb8",
       "type": "R_MIPS_26",
-      "symbol": "func_0010BA90"
+      "symbol": "CMessageActor_Destruct"
     },
     {
       "offset": "0xc4",
@@ -315,11 +315,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5a3d52e18f279faa32c58a1cfd8ee9dafd7b19d6fa64275b31e773d6277abc45",
     "source": "src/gameplay/t79_func_003617A0.cpp",
-    "source_sha256": "588dc1240c84063bb563ba04ca1b99d69460597f232e751d103a2aa60dd4fd11",
+    "source_sha256": "9641cf4907a8c4a5ac15ae6ed495a42c13847cd83c06a5c347b25e0da18825f1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "06ca127294d09b1fa4146b25ab64d2cd4cb14297458b4c46885fe010e566528d",
+    "object_sha256": "203dc01c83b433fe54599f3c33dd97c03871ec93d12f3ef180edb12f157f710d",
     "compiled_function_sha256": "7fa995644833b90bb36d0574ffb5763190d612aaafba1b5a39f18456dfb8adfa"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

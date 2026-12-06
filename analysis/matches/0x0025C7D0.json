@@ -11,9 +11,10 @@
   "reasons": [],
   "symbols": {
     "DisplayerListArray_Create": "0x000D3030",
+    "FadeAdaptor_Construct": "0x000D3160",
+    "MovieManager_Construct": "0x0023B970",
     "TMainTask_Construct": "0x000E4C90",
     "func_000D2F60": "0x000D2F60",
-    "func_000D3160": "0x000D3160",
     "func_000D6BD0": "0x000D6BD0",
     "func_000D85D0": "0x000D85D0",
     "func_000D8FB0": "0x000D8FB0",
@@ -25,7 +26,6 @@
     "func_00222DC0": "0x00222DC0",
     "func_0023B8E0": "0x0023B8E0",
     "func_0023B930": "0x0023B930",
-    "func_0023B970": "0x0023B970",
     "func_0023B9F0": "0x0023B9F0",
     "func_0029DFE0": "0x0029DFE0",
     "func_00539F80": "0x00539F80",
@@ -50,7 +50,7 @@
     {
       "offset": "0x40",
       "type": "R_MIPS_26",
-      "symbol": "func_000D3160"
+      "symbol": "FadeAdaptor_Construct"
     },
     {
       "offset": "0x48",
@@ -135,7 +135,7 @@
     {
       "offset": "0x254",
       "type": "R_MIPS_26",
-      "symbol": "func_0023B970"
+      "symbol": "MovieManager_Construct"
     },
     {
       "offset": "0x270",
@@ -290,11 +290,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "fa26c58ab422290ef3c66922bf5ca66bd54ed6722bf74412bc3dfe9d66658202",
     "source": "src/asm/asm_v01_func_0025C7D0.cpp",
-    "source_sha256": "9b2d236be3dcab847a5ec6d01be0059bc5a98360611b98b2004e7bda3d2a3a42",
+    "source_sha256": "7a46541c7fd887fc8fb88e0f29b6b50410549380aa3e2cede4f18404ef50109f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "afd980baee7aec834df0919acd6510870c876484d9ac43324e67f7b6ba6b405e",
+    "object_sha256": "082566d8ccd7dd52a0208ced514b34e394cc7b41367daeb19b3322a02cf1636e",
     "compiled_function_sha256": "6aeb7ac4bfb0dcac2a14ad0775550508a7b96c84addce3415850b76d22880dd3"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

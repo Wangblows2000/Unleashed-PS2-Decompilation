@@ -2,7 +2,7 @@
   "function": "0x00386D60",
   "module": "SLUS_218.46",
   "size": 508,
-  "symbol": "func_00386D60",
+  "symbol": "CNutsBraveHeart_vfunc00",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -437,13 +437,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2bab0ebcad50a569e92c86e8208633fa0f999149ab7176663b82c15e54a4e115",
     "source": "src/gameplay/t111_func_00386D60.cpp",
-    "source_sha256": "6ad5a71552414f302af157e4b6ed7dffc774eff19842cf9d70b54a8148ff8258",
+    "source_sha256": "0b9809bc8fdf779576f61daafdd87008efd55b1b2be91d86fe17b242d2d408f3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "3af2b36cbf20590b4670e9c083fb6301050ac96464b13a92892459e55679d6da",
+    "object_sha256": "63176bcf95ead9e6c3f9df946207e2b8df4fa88973cbbe4500bead92f01ed361",
     "compiled_function_sha256": "821f35993374848cfe51d35e8789b3f3f333f7a1ed7cfe9fc279c198423329f6"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

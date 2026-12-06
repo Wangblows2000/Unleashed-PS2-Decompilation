@@ -5,10 +5,11 @@ extern "C" void func_003EEE80(V*);
 extern "C" void func_003EEF40(V*);
 extern "C" C_0084A2C0 func_001F9D00(void*);
 extern "C" void func_001F80F0(V*, const C_0084A2C0&);
-extern "C" void func_003EECE0(V* s) {
+extern "C" void GimCommonItemBox_vfunc02(V* s) {
     func_003EEE80(s);
     func_003EEF40(s);
     func_001F80F0(s, func_001F9D00((char*)s + 0xC0));
     s->v19(2, 0x7D0);
     s->v21(4, 0x7D0);
 }
+/* GimCommonItemBox_vfunc02 was func_003EECE0 (address 0x003EECE0); evidence: analysis/naming/names.csv */

@@ -7,7 +7,7 @@ void func_000D2760(void* t, int f);
 u8 func_0047A5F0(void* self, void* t);
 void func_0047A4D0(void* self);
 void func_002194A0(void* d, void* s, void* a, void* b, int n);
-void func_00286430(void* p, int f);
+void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 void BasicString_AssignCStr(void* p, void* s);
 }
 extern char D_007FDE68[]; extern char D_007FDE70[]; extern char D_007FDE78[]; extern char D_007FE038[];
@@ -22,7 +22,7 @@ extern "C" void func_0047A2F0(char* self) {
         u8 r = func_0047A5F0(self, &t);
         func_000D2760(&t, -1);
         if (r) {
-            { C_00850390 a(self + 0x1F4, D_007FE038, D_007FDE70); func_00286430(&a, 0); }
+            { C_00850390 a(self + 0x1F4, D_007FE038, D_007FDE70); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
             BasicString_AssignCStr(self + 0x20C, D_007FDE70);
         }
     }

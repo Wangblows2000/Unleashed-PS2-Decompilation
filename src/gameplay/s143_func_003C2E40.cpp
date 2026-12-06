@@ -14,11 +14,11 @@ extern void* D_00872F48;
 extern void* D_00872FA0;
 extern "C" f32 D_008711E0;
 extern "C" H* func_00552A30(void* h, int sz, int tag);
-extern "C" void* func_00594890(f32 f, H* o, Q* q);
+extern "C" void* hkpBoxShape_Construct(f32 f, H* o, Q* q);
 extern "C" void func_005D16F0(void*);
-extern "C" void* func_005D07D0(H* o, void* s);
+extern "C" void* hkpRigidBody_Construct(H* o, void* s);
 extern "C" void* func_000D6BD0(int);
-extern "C" void* func_002147D0(void*, void*, void*);
+extern "C" void* CRigidBody_Construct2(void*, void*, void*);
 extern "C" void func_001FA0A0(void*);
 extern "C" void func_00516E40(R16*, void*);
 extern "C" void func_001F9E80(void*, void*);
@@ -29,7 +29,7 @@ extern "C" void func_003C2E40(char* t) {
     Q q(0.5f * *(f32*)(t + 0x1BC), 0.5f * *(f32*)(t + 0x1C0), 0.5f * *(f32*)(t + 0x1C4), 0.0f);
     H* p = func_00552A30(D_00872F58, 0x30, 0x26);
     p->sz = 0x30;
-    if (p) p = (H*)func_00594890(D_008711E0, p, &q);
+    if (p) p = (H*)hkpBoxShape_Construct(D_008711E0, p, &q);
     *(void**)(t + 0x1D4) = p;
     Lo lo;
     func_005D16F0(&lo);
@@ -39,13 +39,13 @@ extern "C" void func_003C2E40(char* t) {
     lo.g = Q4(t + 0x184);
     H* p2 = func_00552A30(D_00872F58, 0x200, 0x2C);
     p2->sz = 0x200;
-    if (p2) p2 = (H*)func_005D07D0(p2, &lo);
+    if (p2) p2 = (H*)hkpRigidBody_Construct(p2, &lo);
     *(void**)(t + 0x1D0) = p2;
     char* o = (char*)func_000D6BD0(0xD0);
     if (o) {
         char* m = t;
         if (t) m = t + 0x20;
-        o = (char*)func_002147D0(o, m, *(void**)(t + 0x1D0));
+        o = (char*)CRigidBody_Construct2(o, m, *(void**)(t + 0x1D0));
     }
     *(void**)(t + 0x1CC) = o;
     ((O*)o)->v3(D_00872FA0);

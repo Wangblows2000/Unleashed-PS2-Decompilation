@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x00144690 (152 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: if flag bit 31 at +N0 is clear: set it, call func_00149B80(&arr[i], arg) for each of count entries (8-byte entries at +N2, count at +N3), then func_00149EA0(par + N4, self), func_00149E70(arg, self). Names unknown.
-// SYMBOL: func_00144690
+// SYMBOL: SQClosure_vfunc02
 #include "common.h"
 struct W19E_00144690 { u32 a, b; };
 struct W19S_00144690 {
@@ -26,7 +26,7 @@ struct W19S_00144690 {
 extern "C" void func_00149B80(W19E_00144690* e, void* a);
 extern "C" void func_00149EA0(void* p, W19S_00144690* s);
 extern "C" void func_00149E70(void* a, W19S_00144690* s);
-extern "C" void func_00144690(W19S_00144690* s, void* arg) {
+extern "C" void SQClosure_vfunc02(W19S_00144690* s, void* arg) {
     if (!(s->flags & 0x80000000)) {
         s->flags |= 0x80000000;
         for (u32 i = 0; i < s->n; i++) func_00149B80(&s->arr[i], arg);
@@ -39,7 +39,7 @@ extern "C" void func_00144690(W19S_00144690* s, void* arg) {
 /* SLUS_218.46 0x00144730 (152 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: if flag bit 31 at +N0 is clear: set it, call func_00149B80(&arr[i], arg) for each of count entries (8-byte entries at +N2, count at +N3), then func_00149EA0(par + N4, self), func_00149E70(arg, self). Names unknown.
-// SYMBOL: func_00144730
+// SYMBOL: SQNativeClosure_vfunc02
 #include "common.h"
 struct W19E_00144730 { u32 a, b; };
 struct W19S_00144730 {
@@ -61,7 +61,7 @@ struct W19S_00144730 {
 extern "C" void func_00149B80(W19E_00144730* e, void* a);
 extern "C" void func_00149EA0(void* p, W19S_00144730* s);
 extern "C" void func_00149E70(void* a, W19S_00144730* s);
-extern "C" void func_00144730(W19S_00144730* s, void* arg) {
+extern "C" void SQNativeClosure_vfunc02(W19S_00144730* s, void* arg) {
     if (!(s->flags & 0x80000000)) {
         s->flags |= 0x80000000;
         for (u32 i = 0; i < s->n; i++) func_00149B80(&s->arr[i], arg);

@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_001ED970(void);
 extern "C" void func_002194A0(void);
-extern "C" void func_00286430(void);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_0034E260(void);
 extern "C" void func_0034E2E0(void);
 extern "C" void func_003E85F0(void);
@@ -146,7 +146,7 @@ L0050E15C:
     addiu a0, sp, 0x98
     addiu v0, v0, 0x390
     daddu a1, zero, zero
-    jal func_00286430
+    jal CSDLIB_RCPtrAbs_Construct2
     sw v0, 0x98(sp)
     lbu v0, 0x96(s4)
     addiu v0, v0, 0x1

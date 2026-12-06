@@ -24,7 +24,7 @@ extern "C" void func_000F6230(void);
 extern "C" void func_000F6240(void);
 extern "C" void func_000F6A30(void);
 extern "C" void func_001F97A0(void);
-extern "C" void func_0028F820(void);
+extern "C" void CVector_Construct36(void);
 #pragma schedule off
 extern "C" asm void func_004E7600(void) {
     addiu sp, sp, -0xD0
@@ -57,7 +57,7 @@ extern "C" asm void func_004E7600(void) {
     addiu a0, sp, 0x60
     jal func_000E6270
     addiu a0, sp, 0x60
-    jal func_0028F820
+    jal CVector_Construct36
     addiu a0, sp, 0x60
     jal func_000E6260
     addiu a0, sp, 0x60

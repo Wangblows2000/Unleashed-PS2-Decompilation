@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D2F60(void);
 extern "C" void DisplayerListArray_Create(void);
-extern "C" void func_000D3160(void);
+extern "C" void FadeAdaptor_Construct(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000D85D0(void);
 extern "C" void func_000D8FB0(void);
@@ -36,7 +36,7 @@ extern "C" asm void func_0027A090(void) {
     beqz v0, L0027A108
     daddu s1, v0, zero
     addiu a0, s1, 0x4
-    jal func_000D3160
+    jal FadeAdaptor_Construct
     sw s0, 0x0(s1)
     jal func_00222DC0
     addiu a0, s1, 0x18

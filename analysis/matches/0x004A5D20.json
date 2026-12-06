@@ -2,7 +2,7 @@
   "function": "0x004A5D20",
   "module": "SLUS_218.46",
   "size": 304,
-  "symbol": "func_004A5D20",
+  "symbol": "EnmDarkGaiaFlyingHand_vfunc02",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -206,13 +206,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "272be31cf0ce44a701c81608a1ccedb048ae80a823c2658fe78f315c7e98d4bb",
     "source": "src/asm/asm_func_004A5D20.cpp",
-    "source_sha256": "33420f505879043bf64fb5d2473d17e9bb637f25150d79c4163513703c0a616c",
+    "source_sha256": "d1a57989b8fb9ba2004e534f9f9991b21fae50e687ed806638a3d01686cd2bfd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e699b2077aadd8f0ca27cc1578912e5add5c19c29310f894b219fb04075738f4",
+    "object_sha256": "fd2f81799fb3aac67d43d4a53f0a6f23a84a307a91352976cab37dbeb5dd6872",
     "compiled_function_sha256": "1f2a53076049b965da6b0d2661aa9fce0541abaa95484fe950c085310cdd3ac2"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

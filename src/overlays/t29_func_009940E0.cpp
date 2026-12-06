@@ -26,7 +26,7 @@ extern "C" Node* func_000DBD30(void*, s32);
 extern "C" void func_000DBC90(void*, s32, UnkMtx44*, UnkMtx44*);
 extern "C" void func_001FA0D0(UnkMtx44*, f32, f32, f32);
 extern "C" char* func_00552A30(void*, int, int);
-extern "C" char* func_00594890(char*, VC, f32);
+extern "C" char* hkpBoxShape_Construct(char*, VC, f32);
 extern "C" s32 func_0023AD70(T*, const CO_0098D2F0_0098F3A0&, char*, s32, UnkMtx44*);
 extern "C" void func_009940E0(T* t) {
     func_0023AD20(t);
@@ -41,7 +41,7 @@ extern "C" void func_009940E0(T* t) {
     func_001FA0D0(&m, n->u70, n->u74, n->u78);
     char* p = func_00552A30(D_00872F58, 0x30, 0x26);
     *(s16*)(p + 4) = 0x30;
-    if (p) p = func_00594890(p, c, D_008711E0);
+    if (p) p = hkpBoxShape_Construct(p, c, D_008711E0);
     t->u630 = p;
     CO_0098D2F0_0098F3A0 s(D_00999190);
     t->u634 = func_0023AD70(t, s, t->u630, D_00872FA4, &m);

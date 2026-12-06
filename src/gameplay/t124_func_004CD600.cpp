@@ -45,7 +45,7 @@ V func_000DB420(V*, const V*);
 void func_004CD950(Self*);
 void func_004CD910(Self*);
 void* func_000D6BD0(u32);
-void* func_0041D5C0(void*, V*, s32);
+void* GimRing_Construct2(void*, V*, s32);
 }
 extern "C" void func_004CD600(Self* self) {
     O* o = func_001ED790(D_00872F48, 0, 0);
@@ -75,7 +75,7 @@ extern "C" void func_004CD600(Self* self) {
             func_000DB420(&c, &func_000ED300(&func_001F9D00(self->mC0),
                 &func_0016F6D0(&func_001F93C0(&func_001F9C80(self->mC0)), (f32)i * self->f1A0)));
             void* m = func_000D6BD0(0x1B0);
-            *slot = m ? func_0041D5C0(m, &c, 0) : m;
+            *slot = m ? GimRing_Construct2(m, &c, 0) : m;
             return;
         }
     }

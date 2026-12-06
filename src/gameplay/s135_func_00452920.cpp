@@ -5,7 +5,7 @@ extern "C" char D_007FB8B0[];
 extern "C" void func_00681230(void*, void*, s32);
 extern "C" void func_00217920(void*, void*);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
-extern "C" void func_00286430(void* p, int f);
+extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void* func_0047D8A0();
 extern "C" s32 func_0047DB40(void*);
 extern "C" void func_00455F30(void*, void*, s32);
@@ -20,7 +20,7 @@ extern "C" void func_00452920(S135Obj* self) {
         func_00681230(buf, D_007FB978, i + 1);
         func_00217920(self->m, buf);
         C_00850390 a(self->m, buf);
-        func_00286430(&a, 0);
+        CSDLIB_RCPtrAbs_Construct2(&a, 0);
     }
     b = !(bool)func_0047DB40(func_0047D8A0());
     for (j = 0; j < 2; j++) {

@@ -25,7 +25,7 @@ s32 func_00119AD0(lua_State* L);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
 void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
-void func_001F4700(LObj* self, s32 flags);
+void SquirrelObject_Destruct(LObj* self, s32 flags);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_000D6BD0(u32 size);
 void func_001F5B10(LObj* self);
@@ -74,10 +74,10 @@ static inline void RegisterTagsC_0023B6D0(lua_State* L, LObj& o, void* obj) {
         sq_gettypetag(L, -1, &tag);
         SqObject_RawSetIntUserPointer(&t, tag, obj);
         func_00119B70(L);
-        func_001F4700(&e, -1);
+        SquirrelObject_Destruct(&e, -1);
     }
-    func_001F4700(&list, -1);
-    func_001F4700(&t, -1);
+    SquirrelObject_Destruct(&list, -1);
+    SquirrelObject_Destruct(&t, -1);
 }
 extern "C" s32 func_0023B6D0(lua_State* L) {
     if (func_00119AD0(L) == 1) {
@@ -91,7 +91,7 @@ extern "C" s32 func_0023B6D0(lua_State* L) {
         RegisterTagsC_0023B6D0(L, o, obj);
         sq_setinstanceup(L, 1, obj);
         sq_setreleasehook(L, 1, func_0023B8B0);
-        func_001F4700(&o, -1);
+        SquirrelObject_Destruct(&o, -1);
         return 1;
     }
     return sq_throwerror(L, D_007C7420);
