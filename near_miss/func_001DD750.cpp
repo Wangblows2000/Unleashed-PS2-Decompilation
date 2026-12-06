@@ -1,4 +1,4 @@
-// near miss: 43/57 words, collected from session-12 Phase 4 worker drafts
+// near miss: 43/57, only return 1 is addiu, original daddiu v0,zero,1
 #include "common.h"
 extern "C" char D_007BDD18[];
 extern "C" s32 func_0016DF70(void*, s32);

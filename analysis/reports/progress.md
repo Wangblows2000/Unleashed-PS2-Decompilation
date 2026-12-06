@@ -13,9 +13,9 @@ Only functions with an evidence file in `analysis/matches/` that counts as a mat
 | category: UNKNOWN | 110 | 1 | 0.91 | 15084 | 32 | 0.21 | 1 | 0 | 1 | 0 |
 | kind: compiler-boilerplate | 4648 | 4648 | 100.00 | 499256 | 499256 | 100.00 | 811 | 3837 | 85 | 4563 |
 | kind: engine | 1180 | 1180 | 100.00 | 104268 | 104268 | 100.00 | 35 | 1145 | 0 | 1180 |
-| kind: gameplay | 10979 | 10979 | 100.00 | 2962514 | 2962514 | 100.00 | 907 | 10072 | 8365 | 2614 |
+| kind: gameplay | 11010 | 11010 | 100.00 | 2969598 | 2969598 | 100.00 | 912 | 10098 | 8396 | 2614 |
 | kind: library-template | 1517 | 1517 | 100.00 | 281404 | 281404 | 100.00 | 227 | 1290 | 95 | 1422 |
-| kind: unknown | 6776 | 6776 | 100.00 | 2251572 | 2251572 | 100.00 | 1955 | 4821 | 2516 | 4260 |
+| kind: unknown | 6745 | 6745 | 100.00 | 2244488 | 2244488 | 100.00 | 1950 | 4795 | 2485 | 4260 |
 | module: PS2ROOT/BIN/BEETLE.BIN | 287 | 287 | 100.00 | 67364 | 67364 | 100.00 | 50 | 237 | 64 | 223 |
 | module: PS2ROOT/BIN/DRAGOON.BIN | 322 | 322 | 100.00 | 73928 | 73928 | 100.00 | 63 | 259 | 96 | 226 |
 | module: PS2ROOT/BIN/ENM_DAY.BIN | 1675 | 1675 | 100.00 | 385160 | 385160 | 100.00 | 196 | 1479 | 430 | 1245 |
@@ -36,7 +36,7 @@ Only functions with an evidence file in `analysis/matches/` that counts as a mat
 
 - Total inventoried functions: 31476
 - Verified matches: 25100 (EXACT 3935, NORMALIZED 21165)
-- By kind: compiler-boilerplate 4648, engine 1180, gameplay 10979, library-template 1517, unknown 6776
+- By kind: compiler-boilerplate 4648, engine 1180, gameplay 11010, library-template 1517, unknown 6745
 - SDK/middleware/Havok matches (excluded scope): 488
 - Unclassified functions: 110
 - In-scope denominator (categories ['GAME', 'STATIC_INIT']): 24611 functions, 6051810 bytes
