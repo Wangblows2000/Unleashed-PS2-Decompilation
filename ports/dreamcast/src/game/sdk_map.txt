@@ -12,3 +12,16 @@
 0x006A29F8 ADXF_GetFsizeSct
 0x006A2D00 ADXF_GetStat
 0x0067ECC8 memset   # EE-optimised newlib memset: a0 dst, a1 masked to byte and replicated (dsll 8/or), a2 count, 16-byte aligned fast path (show_asm.py 0x0067ECC8)
+# EE newlib/fdlibm, identified from disassembly (argument use, loop shape, constants); same C signatures on SH-4 newlib.
+0x0067E998 memchr   # a0 buf, a1 byte, a2 count; quad pxor/psubb scan, returns ptr or 0
+0x0067EA78 memcmp   # quad compare then byte loop, returns byte difference
+0x00681700 strchr   # NUL-terminated scan, returns ptr if byte==c else 0
+0x006819D8 strcpy   # copies until NUL, returns original dst
+0x00681AF0 strlen   # zero-byte detect scan, returns end-start
+0x00681C28 strncat  # strlen scan of dst then copy up to n, writes NUL
+0x00681DD8 strncmp  # n==0 -> 0; 16/8-byte compare with NUL detect
+0x00681F90 strncpy  # copy until NUL, zero-pad remainder, returns dst
+0x006767D0 asinf    # fdlibm e_asinf constants pio2_hi/lo, |x|>1 -> NaN
+0x00676B68 atan2f   # f12=y f13=x, x==1 tail-calls atanf, pi 0x40490FDA
+0x006772D8 log10f   # exponent k, logf of mantissa, log10_2hi/lo
+0x006773B0 powf     # fdlibm e_powf special cases y==1/2/0.5/-1

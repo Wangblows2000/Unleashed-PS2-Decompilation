@@ -40,7 +40,7 @@ def addr_of(sym, names):
     m = re.match(r'^(?:func|sym)_([0-9A-F]{8})$', sym)
     return int(m.group(1), 16) if m else names.get(sym)
 
-def compile_one(path, inst):
+def compile_one(path, inst, addr=None):
     rel = os.path.relpath(path, SRC) if path.startswith(SRC) else os.path.relpath(path, OUT); tag = '' if inst is None else f'.{inst}'
     obj = os.path.join(OUT, 'obj', rel + tag + '.o')
     defs = [] if inst is None else [f'-DFAMILY_INSTANCE={inst}']
@@ -70,9 +70,16 @@ def compile_one(path, inst):
                        # func_00539FB0); GCC's own constructors for decomp globals must not also run at boot
                        + ['--remove-section=.ctors', '--remove-section=.init_array', '--remove-section=.dtors',
                           '--remove-section=.fini_array'] + [obj])
+        # a static-initializer unit (src/sinit, sinit families): GCC's local __GLOBAL__sub_I_* function IS the
+        # original __sinit at `addr` -> export it as func_<addr> so the original sinit table calls it
+        if addr is not None:
+            loc = [l.split()[-1] for l in subprocess.run(['sh-elf-nm', obj], capture_output=True, text=True).stdout.splitlines()
+                   if l.split()[-1].startswith('__GLOBAL__sub_I_')]
+            if len(loc) == 1:
+                subprocess.run(['sh-elf-objcopy', f'--redefine-sym={loc[0]}=_func_{addr:08X}', f'--globalize-symbol=_func_{addr:08X}', obj])
     return obj, None
 
-LIBC = {'mips_bad_jump', 'mips_trap_insn', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf'}
+LIBC = {'mips_bad_jump', 'mips_trap_insn', 'mips_resolve', 'ps2_syscall', 'ps2_cop0_status', 'ps2_cop0_set_status', 'ps2_cop0_count', 'ps2_di', 'ps2_ei', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf'}
 
 def tsyms(obj):
     r = subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout
@@ -99,6 +106,15 @@ def expand_roots(roots):
 def main(roots):
     roots = expand_roots(roots)
     by_addr, names, sdk = index()
+    os.makedirs(OUT, exist_ok=True)
+    fa = os.path.join(OUT, 'funcaddrs.txt')
+    inv = set(by_addr)
+    for l in open(os.path.join(REPO, 'analysis', 'functions', 'inventory.tsv')):
+        c = l.split('\t')
+        if c[0] == 'SLUS_218.46': inv.add(int(c[1], 16))
+    inv |= {int(r[5:], 16) for r in roots if r.startswith('func_')}
+    open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(inv) if 0x000D0000 <= a < 0x008CEA00))
+    os.environ['MIPS2C_FUNCS'] = fa
     want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}
     while want:
         s = want.pop()
@@ -110,7 +126,9 @@ def main(roots):
             if cv and cv[0] in names: a = names[cv[0]]; mwref[s] = (a, cv[1])
             else:   # placeholder names carry the address: method func_XXXXXXXX, class CC_/CD_<addr> ctor/dtor
                 m = re.search(r'\d+func_([0-9A-F]{8})E', s) or re.search(r'N\d+C[CD]_([0-9A-F]{8})(C[12]|D[012])E', s)
-                if m and cv: a = int(m.group(1), 16); mwref[s] = (a, cv[1])
+                mo = re.search(r'N\d+CO_([0-9A-F]{8})_([0-9A-F]{8})(C[12]|D[012])E', s)   # CO_<ctor>_<dtor>
+                if mo and cv: a = int(mo.group(1 if mo.group(3)[0] == 'C' else 2), 16); mwref[s] = (a, cv[1])
+                elif m and cv: a = int(m.group(1), 16); mwref[s] = (a, cv[1])
         if a is None: continue
         if a in sdk: aliases[s] = sdk[a]; continue
         srcs = by_addr.get(a, [])
@@ -124,14 +142,26 @@ def main(roots):
         for path, inst in srcs[:1]:
             if (path, inst) in done_src: continue
             done_src.add((path, inst))
-            obj, err = compile_one(path, inst)
+            obj, err = compile_one(path, inst, a)
             if not obj: fails.append((s, os.path.relpath(path, REPO), err)); continue
             objs.append(obj); dd = nm(obj, '--defined-only'); defined |= dd
             if s in dd: addr_sym[a] = s
+            elif inst is not None or ADDR_RE.search(path):   # one-function unit defining a differently named symbol
+                ts = sorted(x for x in tsyms(obj) if not x.startswith('_Z'))
+                if len(ts) == 1:
+                    addr_sym.setdefault(a, ts[0])
+                    if re.match(r'^func_[0-9A-F]{8}$', s): aliases[s] = ts[0]
             for x in dd:
                 if addr_of(x, names) == a: addr_sym.setdefault(a, x)
                 cv = mwmangle.convert(x) if x.startswith('_Z') else None
                 if cv and cv[0] in names: defmw.setdefault(names[cv[0]], (x, cv[1]))
+            if '/families/' in path and inst is None:
+                ft = open(path, errors='replace').read()
+                sym2addr = {mm.group(2): int(mm.group(1), 16) for mm in
+                            re.finditer(r'/\* SLUS_218\.46 0x([0-9A-F]{8}).*?\n(?:.*\n){0,12}?// SYMBOL: (\S+)', ft)}
+                for x in dd:
+                    cv = mwmangle.convert(x) if x.startswith('_Z') else None
+                    if cv and cv[0] in sym2addr: defmw.setdefault(sym2addr[cv[0]], (x, cv[1]))
             if a not in defmw and (inst is not None or ADDR_RE.search(path)):   # one-function unit: by position
                 cands = [(x, mwmangle.convert(x)) for x in sorted(dd) if x.startswith('_Z') and x in tsyms(obj)]
                 cands = [(x, c[1]) for x, c in cands if c]
@@ -144,9 +174,21 @@ def main(roots):
     undef -= defined
     wrappers = []   # MW destructors take (this, short flag): flag>0 -> operator delete (docs/COMPATIBILITY.md)
     for g, (a, kind) in mwref.items():
-        if g in defined or a not in addr_sym: continue
+        if g in defined: continue
+        if a not in addr_sym and a in defmw:
+            x, k2 = defmw[a]   # target defines the member under its own GCC name: same C++ ABI on both sides
+            if (k2 == 'ctor') == (kind == 'ctor') and (k2.startswith('dtor')) == (kind.startswith('dtor')):
+                if kind == 'dtor0' and k2 != 'dtor0': wrappers.append((g, None, x))
+                else: aliases[g] = x
+            continue
+        if a not in addr_sym: continue
         if kind.startswith('dtor'): wrappers.append((g, addr_sym[a], 1 if kind == 'dtor0' else 0))
         else: aliases[g] = addr_sym[a]
+    # func_ADDR references to a function defined under another plain name (e.g. __construct_array)
+    for u in sorted(undef - defined - set(aliases)):
+        m = re.match(r'^func_([0-9A-F]{8})$', u)
+        if m and int(m.group(1), 16) in addr_sym and addr_sym[int(m.group(1), 16)] in defined:
+            aliases[u] = addr_sym[int(m.group(1), 16)]
     # extern "C" references (X_Construct / X_Destruct / func_ADDR) to members GCC defined under C++ names
     cwrap = []
     for u in sorted(undef - defined - set(aliases)):
@@ -166,6 +208,11 @@ def main(roots):
     with open(os.path.join(OUT, 'stubs.c'), 'w') as f:
         f.write('/* generated by tools/gamelink.py: unresolved symbols trap */\n#include <stdio.h>\n#include <arch/arch.h>\n')
         for g, t, fl in wrappers:
+            if t is None:   # D0 over a GCC D1: destroy then game operator delete (0x000D6BF0)
+                c = re.sub(r'\W', '_', g)
+                f.write(f'extern void d1_{c}(void *) __asm__("_{fl}");\nextern void func_000D6BF0(void *);\n'
+                        f'void d0_{c}(void *p) __asm__("_{g}");\nvoid d0_{c}(void *p) {{ d1_{c}(p); func_000D6BF0(p); }}\n')
+                continue
             f.write(f'extern void *{t}(void *, int);\nvoid __mwdt_{t}_{fl}(void *p) __asm__("_{g}");\n'
                     f'void __mwdt_{t}_{fl}(void *p) {{ {t}(p, {fl}); }}\n')
         U = 'unsigned a1, unsigned a2, unsigned a3, unsigned t0, unsigned t1, unsigned t2, unsigned t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19'
@@ -199,6 +246,12 @@ def main(roots):
         f.write('const struct { uint32_t at; void (*fn)(void); } game_fnptr[] = {\n')
         for at, n in pats: f.write(f'  {{0x{at:08X}u, {n}}},\n')
         f.write('  {0, 0}};\n')
+        tab = sorted(addr_sym.items())
+        for a2, n in tab:
+            if n not in {x for _, x in pats}: f.write(f'extern void {n}(void);\n')
+        f.write('const struct { uint32_t ps2; void (*fn)(void); } game_funcs[] = {\n')
+        for a2, n in tab: f.write(f'  {{0x{a2:08X}u, {n}}},\n')
+        f.write('};\nconst unsigned game_funcs_count = sizeof game_funcs / sizeof game_funcs[0];\n')
     with open(os.path.join(OUT, 'report.txt'), 'w') as f:
         f.write(f'fnptr_patches {len(pats)}\n')
         f.write(f'objects {len(objs)} data_syms {len(data)} sdk_aliases {len(aliases)} missing {len(missing)} compile_fail {len(fails)}\n')

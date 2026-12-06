@@ -10,9 +10,15 @@
 | Audio (ADX) | Replaced (platform) | `dc_adx.c` streaming decoder, v3/v4 loops; music resampled 48->32 kHz (loop points rescaled). |
 | Textures (asset) | Converted | SVR (PS2 swizzle/CLUT) -> VQ; lossy, alpha preserved. Originals kept. |
 | Languages | Reduced | DC AFS aliases language ids 1,3-6 to English base entries (size). |
+| PS2 EE kernel (syscalls) | Replaced (platform) | `dc_ps2kernel.c`: intc handlers (vblank via KOS vblank -> top-priority thread), threads -> KOS threads, semaphores -> KOS semaphores, FlushCache -> dcache flush. Unknown syscalls trap with number. |
+| COP0 Status / DI / EI | Replaced (platform) | EIE virtualised; DI/EI -> KOS IRQ mask (also blocks pre-emption, as on EE). Count derived from KOS ns timer at 294.912 MHz. |
+| Static initialisation | Retained | Original sinit table 0x849AF0-0x84A0F0 run by original main; GCC init sections stripped from game objects. |
+| SDK libc/libm | Replaced | newlib equivalents for functions identified by disassembly (`src/game/sdk_map.txt`). |
 | All gameplay | Not yet integrated | — |
 
 ## Known behavioural differences
+- EE thread scheduling has no time slicing between equal priorities; KOS time-slices. PS2 timer interrupts (cause 9-12, e.g. handler 0x006893E0) are registered but not delivered yet.
+- Interrupt handlers run in a KOS thread (priority 1), not in interrupt context.
 - ADXF_ReadNw is synchronous: GetStat reports READEND on first poll. Callers poll, so results match; load time differs.
 - ADXF ptinfo buffer (game allocs 0x4BDC) is not written; partition table is kept inside the replacement.
 

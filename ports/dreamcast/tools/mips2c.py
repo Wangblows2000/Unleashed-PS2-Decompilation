@@ -15,7 +15,7 @@ Model (see ports/dreamcast/CLAUDE.md "Retained-code architecture"):
   * Computed `jr reg` (jump tables) -> switch over every label address of the function.
 Known differences: EE float is not IEEE (no inf/NaN, saturating); SH-4 float is IEEE.
 """
-import re, sys
+import os, re, sys
 
 REGS = ['zero', 'at', 'v0', 'v1', 'a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7',
         's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 't8', 't9', 'k0', 'k1', 'gp', 'sp', 'fp', 'ra']
@@ -151,7 +151,16 @@ def simple(mn, o):
                 f'hi = (u64)(s64)(s32)(({t}){R(src[0])} % ({t}){R(src[1])}); }}')
     if mn == 'movz': return f'if ({R(o[2])} == 0) {R(o[0])} = {R(o[1])};'
     if mn == 'movn': return f'if ({R(o[2])} != 0) {R(o[0])} = {R(o[1])};'
-    if mn in ('syscall', 'break', 'mfc0', 'mtc0', 'sync', 'ei', 'di', 'cache', 'psubb', 'eret'):
+    if mn == 'syscall':
+        return 'r_v0 = (u64)(s64)(s32)ps2_syscall((s32)r_v1, (u32)r_a0, (u32)r_a1, (u32)r_a2, (u32)r_a3, (u32)r_t0);'
+    # COP0 Status / interrupt enable: virtualised by the platform (dc_ps2kernel.c, KOS IRQ masking)
+    if mn == 'mfc0' and o[1].strip() in ('Status', '12', '$12'): return f'{R(o[0])} = (u64)(s64)(s32)ps2_cop0_status();'
+    if mn == 'mtc0' and o[1].strip() in ('Status', '12', '$12'): return f'ps2_cop0_set_status((u32){R(o[0])});'
+    if mn == 'mfc0' and o[1].strip() in ('Count', '9', '$9'): return f'{R(o[0])} = (u64)(s64)(s32)ps2_cop0_count();'
+    if mn == 'di': return 'ps2_di();'
+    if mn == 'ei': return 'ps2_ei();'
+    if mn == 'sync' or mn.startswith('sync.'): return ''   # single-core SH-4: memory barrier not needed
+    if mn in ('break', 'mfc0', 'mtc0', 'sync', 'ei', 'di', 'cache', 'psubb', 'eret'):
         return f'mips_trap_insn("{mn}", __func__);'   # PS2 kernel/privileged: needs a platform replacement
     if mn == 'mfhi': return f'{R(o[0])} = hi;'
     if mn == 'mflo': return f'{R(o[0])} = lo;'
@@ -204,6 +213,17 @@ def f0_read_after(body, i):
     return False
 
 def translate_func(name, body, decls, ret_float):
+    # computed jumps (jump tables): any instruction may be a target -> label every instruction address
+    m0 = re.fullmatch(r'func_([0-9A-F]{8})', name)
+    if m0 and any(b[0] == 'ins' and b[1] == 'jr' and b[2] and b[2][0] != 'ra' for b in body):
+        addr = int(m0.group(1), 16); nb2 = []; have = {b[1] for b in body if b[0] == 'label'}
+        for b in body:
+            if b[0] in ('ins', 'word'):
+                if f'L{addr:08X}' not in have and (not nb2 or nb2[-1] != ('label', f'L{addr:08X}', [])):
+                    nb2.append(('label', f'A{addr:08X}', []))
+                addr += 4
+            nb2.append(b)
+        body = nb2
     out = []; labels = [b[1] for b in body if b[0] == 'label']
     used_q = set()
     # pre-decode raw words
@@ -221,7 +241,7 @@ def translate_func(name, body, decls, ret_float):
     def call(tgt, i, indirect=False):
         fl = f0_read_after(body, i)
         rt = 'f32' if fl else 'u32'
-        fn = f'((MIPS_FN_{"F" if fl else "I"})({"(uintptr_t)(u32)r_jt" if indirect else "&" + tgt}))'
+        fn = f'((MIPS_FN_{"F" if fl else "I"})({"mips_resolve((u32)r_jt)" if indirect else "&" + tgt}))'
         if not indirect: calls.add(tgt)
         args = 'ARGS'
         if fl: return f'f0 = {fn}({args});'
@@ -249,7 +269,7 @@ def translate_func(name, body, decls, ret_float):
                 else:
                     out.append(f'{{ u32 jt = (u32){R(ops[0])}; {dss} switch (jt) {{')
                     for L in labels:
-                        m = re.fullmatch(r'L([0-9A-F]{8})', L)
+                        m = re.fullmatch(r'[LA]([0-9A-F]{8})', L)
                         if m: out.append(f'case 0x{m.group(1)}u: goto {L};')
                     out.append(f'default: mips_bad_jump("{name}", jt); return RET; }} }}')
             elif mn == 'j':
@@ -270,6 +290,24 @@ def translate_func(name, body, decls, ret_float):
                 out.append(f'{ds_label}:;'); out.append(dss); out.append(f'{skip}:;')
                 i += 3; continue
             i += 2; continue
+        if mn == 'lui' and FUNCS and ((num(ops[1]) & 0xFFFF) << 16) in FUNCS:
+            # a lone lui can build a 64 KiB-aligned function address: valid if no addiu/ori completes it
+            v = (num(ops[1]) & 0xFFFF) << 16; lone = True
+            for k2, m2, o2 in body[i + 1:i + 10]:
+                if k2 != 'ins': break
+                if m2 in ('addiu', 'ori', 'daddiu') and len(o2) == 3 and o2[1] == ops[0]: lone = False; break
+                if o2 and o2[0] == ops[0] and m2 not in ('sw', 'sd', 'sb', 'sh', 'sq') and not m2.startswith('b'): break
+            if lone:
+                f = f'func_{v:08X}'; calls.add(f)
+                out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); i += 1; continue
+        if mn in ('addiu', 'ori') and FUNCS and i > 0:
+            prev = next((b for b in reversed(body[:i]) if b[0] == 'ins'), None)
+            if prev and prev[1] == 'lui' and prev[2][0] == ops[1]:
+                v = ((num(prev[2][1]) & 0xFFFF) << 16) + (num(ops[2]) if mn == 'addiu' else num(ops[2]) & 0xFFFF)
+                v &= 0xFFFFFFFF
+                if v in FUNCS:
+                    f = f'func_{v:08X}'; calls.add(f)
+                    out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); i += 1; continue
         out.append(simple(mn, ops)); i += 1
     for m in re.finditer(r'q_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
     ret = 'f0' if ret_float else '(u32)r_v0'
@@ -300,14 +338,23 @@ typedef u32 (*MIPS_FN_I)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, 
 typedef f32 (*MIPS_FN_F)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern "C" void mips_bad_jump(const char *fn, u32 target);
 extern "C" void mips_trap_insn(const char *insn, const char *fn);
+extern "C" u32 ps2_cop0_status(void); extern "C" void ps2_cop0_set_status(u32); extern "C" u32 ps2_cop0_count(void);
+extern "C" void ps2_di(void); extern "C" void ps2_ei(void);
+extern "C" u32 ps2_syscall(s32 num, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0);
+extern "C" void *mips_resolve(u32 addr);   /* PS2 code address -> SH-4 function (dc_mips_rt.c) */
 #define ULD_L(r, ea) do { u32 b_ = (ea) & ~7u; u32 n_ = (ea) & 7u; u64 w_ = *(u64*)b_; \\
     r = n_ == 7 ? w_ : (r & ((1ull << ((n_ + 1) * 8)) - 1)) | (w_ << ((7 - n_) * 8)); } while (0)
 #define ULD_R(r, ea) do { u32 b_ = (ea) & ~7u; u32 n_ = (ea) & 7u; u64 w_ = *(u64*)b_; \\
     r = n_ == 0 ? w_ : (r & ~((~0ull) >> (n_ * 8))) | (w_ >> (n_ * 8)); } while (0)
 '''
 
+FUNCS = set()
+
 def main():
+    global FUNCS
     src, dst = sys.argv[1], sys.argv[2]
+    fa = os.environ.get('MIPS2C_FUNCS')   # file of PS2 function start addresses (written by gamelink.py)
+    if fa and os.path.exists(fa): FUNCS = {int(l, 16) for l in open(fa) if l.strip()}
     float_ret = set(sys.argv[3].split(',')) if len(sys.argv) > 3 and sys.argv[3] else set()
     text = open(src, errors='replace').read()
     funcs = parse(text)
