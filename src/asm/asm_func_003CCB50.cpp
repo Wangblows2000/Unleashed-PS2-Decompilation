@@ -13,7 +13,7 @@ extern "C" void func_003CDAE0(void);
 extern "C" void func_003CDBF0(void);
 extern "C" void func_003CDD70(void);
 extern "C" void func_003CDEF0(void);
-extern "C" void func_003CE000(void);
+extern "C" void Message_MsgChaosEnergyLevel_MakeSharedPtr(void);
 extern "C" void func_0067AB60(void);
 extern "C" void func_00688688(void);
 extern "C" void func_00689188(void);
@@ -176,7 +176,7 @@ L003CCD8C:
     mov.s $f22, $f23
     addiu a0, sp, 0xA0
 L003CCDA0:
-    jal func_003CE000
+    jal Message_MsgChaosEnergyLevel_MakeSharedPtr
     addiu a1, sp, 0xFC
     lw v1, 0xA0(sp)
     lw v0, 0xA4(sp)

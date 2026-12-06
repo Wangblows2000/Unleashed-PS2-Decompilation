@@ -318,10 +318,10 @@ extern "C" void func_0011C860() {
 // Family template: a forwarding function whose whole body is one call with the arguments unchanged, compiled by
 // MW as a tail jump (`j func; nop`), e.g. inline-wrapper members forwarding to an out-of-line implementation.
 // 0013EB70 the callee. Owners unknown; address-based free functions.
-// SYMBOL: func_0011C870
+// SYMBOL: __dla__FPv_thunk_Forward
 #include "common.h"
 extern "C" void __dla__FPv_thunk();
-extern "C" void func_0011C870() {
+extern "C" void __dla__FPv_thunk_Forward() {
     __dla__FPv_thunk();
 }
 #endif

@@ -2,7 +2,7 @@
  "template": "src/templates/w21_sp_byval_bbf0_gpword_p2_ret1.cpp",
  "template_sha256": "71d4eb2644f127e5ac1fe465efc394aef3426205b33fa437fb0ae077e5874794",
  "generated_source": "src/families/w21_sp_byval_bbf0_gpword_p2_ret1.cpp",
- "generated_source_sha256": "777f61bde0dcfa6e29f8189b109f1e37f9474a7307f59baaeba00dc178d1dee6",
+ "generated_source_sha256": "3f793dc96cc968be7ea239855712949d2a36886c33ad4ecce1e79967dab9439c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -25,11 +25,12 @@
     "D_007EE3D0": "0x007EE3D0",
     "D_00872F48": "0x00872F48",
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
-    "func_003905F0": "0x003905F0"
+    "Message_MsgPlayCSD_MakeSharedPtr_3": "0x003905F0"
    },
    "original_bytes_sha256": "e7f8f60ef3622ab958161fe190cc63fabb2fb1a340ca05386b4450e5627f1abf",
    "compiled_function_sha256": "dd2db001e9fb48bc3ac713773f6af403f70375b4f55a5ac394e6c1279657e4ea",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0038B590"
   }
  ],
  "date": "2026-11-28",

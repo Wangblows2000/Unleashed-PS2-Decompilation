@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000DB420(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
-extern "C" void func_002565A0(void);
+extern "C" void Message_MsgGetDamageInfo_MakeSharedPtr(void);
 extern "C" void func_00278870(void);
 extern "C" void func_00278A50(void);
 extern "C" void CVector_Construct49(void);
@@ -48,7 +48,7 @@ L0037F48C:
     jal CVector_Construct49
     nop
     addiu a0, sp, 0xC8
-    jal func_002565A0
+    jal Message_MsgGetDamageInfo_MakeSharedPtr
     addiu a1, sp, 0x80
     lw v1, 0xC8(sp)
     lw v0, 0xCC(sp)

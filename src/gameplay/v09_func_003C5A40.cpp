@@ -41,8 +41,8 @@ extern "C" void* func_00109540(void*, s32);
 extern "C" void func_001FD0F0(void*, List*, s32);
 extern "C" void* func_00201C00(void*);
 extern "C" void* func_0010BB70(void*);
-extern "C" SP func_003C6540(const CVector&);
-extern "C" SP func_001E9100(const CVector&);
+extern "C" SP Message_MsgGetCenterPosition_MakeSharedPtr(const CVector&);
+extern "C" SP Message_MsgGetPosition_MakeSharedPtr(const CVector&);
 extern "C" SP func_003C6660(const CVector&, void*);
 extern "C" bool InvokeTargetByIdWithFileLine(void*, const char*, s32, void*, SPB);
 extern "C" void func_0010BD30(void*, const char*, s32, void*, SPB, f32);
@@ -92,8 +92,8 @@ extern "C" void func_003C5A40(char* s) {
             CVector b;
             CVector c;
             CVector d;
-            bool ok = InvokeTargetByIdWithFileLine(s + 0x20, D_007F2570, 0x1DB, o, func_003C6540(a));
-            if (!ok) InvokeTargetByIdWithFileLine(s + 0x20, D_007F2570, 0x1DC, o, func_001E9100(a));
+            bool ok = InvokeTargetByIdWithFileLine(s + 0x20, D_007F2570, 0x1DB, o, Message_MsgGetCenterPosition_MakeSharedPtr(a));
+            if (!ok) InvokeTargetByIdWithFileLine(s + 0x20, D_007F2570, 0x1DC, o, Message_MsgGetPosition_MakeSharedPtr(a));
             func_000DB420(&b, func_001F9C80(s + 0xC0));
             func_000DB420(&c, func_000ED2F0(a, func_001F9D00(s + 0xC0)));
             if (func_005395E0(func_00688688(func_001F96E0(b, c)), 0)) {

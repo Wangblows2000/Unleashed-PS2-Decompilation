@@ -66,13 +66,13 @@ struct UnkSharedPtr {
 extern "C" void func_001F9760(void* r, void* v);
 class CVector { public: char pad[0xC]; virtual ~CVector() {} CVector(CVector* v) { func_001F9760(this, v); } CVector() {} };
 extern "C" char D_007D3730[];
-extern "C" UnkSharedPtr func_001E9100(void* p);
+extern "C" UnkSharedPtr Message_MsgGetPosition_MakeSharedPtr(void* p);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, char* s, int n, int v, UnkSharedPtr p);
 extern "C" CVector func_000ED2F0(void* p, void* q);
 extern "C" void Vec3_Normalize(CVector* v);
 extern "C" CVector func_0031E060(char* t, char* a, void* c) {
     {
-        UnkSharedPtr p = func_001E9100(t + 0x130);
+        UnkSharedPtr p = Message_MsgGetPosition_MakeSharedPtr(t + 0x130);
         InvokeTargetByIdWithFileLine(a + 0x20, D_007D3730, 0xEB, *(int*)(t + 0x154), p);
     }
     CVector v = func_000ED2F0(t + 0x130, c);

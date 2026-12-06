@@ -11,7 +11,7 @@ extern "C" void func_0010BD30(void);
 extern "C" void func_00192810(void);
 extern "C" void func_00193B70(void);
 extern "C" void func_00193BA0(void);
-extern "C" void func_001E9100(void);
+extern "C" void Message_MsgGetPosition_MakeSharedPtr(void);
 extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9D00(void);
@@ -125,7 +125,7 @@ L003508CC:
     daddu a0, v0, zero
     daddu s4, v0, zero
     addiu a0, sp, 0x100
-    jal func_001E9100
+    jal Message_MsgGetPosition_MakeSharedPtr
     addiu a1, sp, 0xD0
     lw v1, 0x100(sp)
     lw v0, 0x104(sp)

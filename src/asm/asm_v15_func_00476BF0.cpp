@@ -7,7 +7,7 @@ extern "C" void func_000E1DB0(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001CF060(void);
 extern "C" void func_001ED970(void);
-extern "C" void func_002565A0(void);
+extern "C" void Message_MsgGetDamageInfo_MakeSharedPtr(void);
 extern "C" void func_002A6730(void);
 extern "C" void func_002C1A00(void);
 extern "C" void func_002C2510(void);
@@ -62,7 +62,7 @@ L00476C78:
     jal CVector_Construct49
     nop
     addiu a0, sp, 0xA0
-    jal func_002565A0
+    jal Message_MsgGetDamageInfo_MakeSharedPtr
     addiu a1, sp, 0x50
     lw v1, 0xA0(sp)
     lw v0, 0xA4(sp)

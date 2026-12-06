@@ -9,7 +9,7 @@
 // func_001F94C0(this) after the vptr store). level 3: members at 0x60.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00855520 : 0084A720), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 0084A6B0 : exception 0084A6A0)), then sp_enable_shared_from_this 000E9D30. TENTATIVE.
-// SYMBOL: func_003811C0
+// SYMBOL: EnmBraveHeart_CStateFindMoveLinear_MakeSharedPtr
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_003811C0 {
@@ -75,7 +75,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmBraveHeart_CStateFindMoveLinear* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_003811C0() {
+extern "C" UnkSharedPtr EnmBraveHeart_CStateFindMoveLinear_MakeSharedPtr() {
     return UnkSharedPtr(new EnmBraveHeart_CStateFindMoveLinear());
 }
 #endif
@@ -88,7 +88,7 @@ extern "C" UnkSharedPtr func_003811C0() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x60.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00866F10 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_008E6EA0
+// SYMBOL: EnmDarkFloatCannon_CStateReturn_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008E6EA0 {
@@ -154,7 +154,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmDarkFloatCannon_CStateReturn* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008E6EA0() {
+extern "C" UnkSharedPtr EnmDarkFloatCannon_CStateReturn_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmDarkFloatCannon_CStateReturn());
 }
 #endif
@@ -167,7 +167,7 @@ extern "C" UnkSharedPtr func_008E6EA0() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x60.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00866EF0 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_008E70D0
+// SYMBOL: EnmDarkFloatCannon_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008E70D0 {
@@ -233,7 +233,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmDarkFloatCannon_CStateFindMoveLinear* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008E70D0() {
+extern "C" UnkSharedPtr EnmDarkFloatCannon_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmDarkFloatCannon_CStateFindMoveLinear());
 }
 #endif
@@ -246,7 +246,7 @@ extern "C" UnkSharedPtr func_008E70D0() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x60.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00867590 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_008F3020
+// SYMBOL: EnmKillerBee_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008F3020 {
@@ -312,7 +312,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmKillerBee_CStateFindMoveLinear* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008F3020() {
+extern "C" UnkSharedPtr EnmKillerBee_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmKillerBee_CStateFindMoveLinear());
 }
 #endif
@@ -325,7 +325,7 @@ extern "C" UnkSharedPtr func_008F3020() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x60.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 008674D0 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_008F3E20
+// SYMBOL: EnmKillerBee_CStateAttack_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008F3E20 {
@@ -391,7 +391,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmKillerBee_CStateAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008F3E20() {
+extern "C" UnkSharedPtr EnmKillerBee_CStateAttack_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmKillerBee_CStateAttack());
 }
 #endif
@@ -404,7 +404,7 @@ extern "C" UnkSharedPtr func_008F3E20() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x60.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00867A60 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_008FDC20
+// SYMBOL: EnmThunderFloat_CStateReturn_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008FDC20 {
@@ -470,7 +470,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmThunderFloat_CStateReturn* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008FDC20() {
+extern "C" UnkSharedPtr EnmThunderFloat_CStateReturn_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmThunderFloat_CStateReturn());
 }
 #endif
@@ -483,7 +483,7 @@ extern "C" UnkSharedPtr func_008FDC20() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x60.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00867A40 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_008FDE50
+// SYMBOL: EnmThunderFloat_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_008FDE50 {
@@ -549,7 +549,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmThunderFloat_CStateFindMoveLinear* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008FDE50() {
+extern "C" UnkSharedPtr EnmThunderFloat_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmThunderFloat_CStateFindMoveLinear());
 }
 #endif
@@ -562,7 +562,7 @@ extern "C" UnkSharedPtr func_008FDE50() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x60.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00867FC0 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_009066E0
+// SYMBOL: EnmDarkFloatNormal_CStateReturn_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_009066E0 {
@@ -628,7 +628,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmDarkFloatNormal_CStateReturn* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009066E0() {
+extern "C" UnkSharedPtr EnmDarkFloatNormal_CStateReturn_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmDarkFloatNormal_CStateReturn());
 }
 #endif
@@ -641,7 +641,7 @@ extern "C" UnkSharedPtr func_009066E0() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x60.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00867FA0 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_00906880
+// SYMBOL: EnmDarkFloatNormal_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_00906880 {
@@ -707,7 +707,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmDarkFloatNormal_CStateFindMoveLinear* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00906880() {
+extern "C" UnkSharedPtr EnmDarkFloatNormal_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmDarkFloatNormal_CStateFindMoveLinear());
 }
 #endif
@@ -720,7 +720,7 @@ extern "C" UnkSharedPtr func_00906880() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x60.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00868670 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_009168E0
+// SYMBOL: EnmTitan_CStateWalk_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_009168E0 {
@@ -786,7 +786,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmTitan_CStateWalk* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009168E0() {
+extern "C" UnkSharedPtr EnmTitan_CStateWalk_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmTitan_CStateWalk());
 }
 #endif
@@ -799,7 +799,7 @@ extern "C" UnkSharedPtr func_009168E0() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x60.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00868CD0 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_0091E710
+// SYMBOL: EnmCureMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_0091E710 {
@@ -865,7 +865,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmCureMaster_CStateFindMoveLinear* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0091E710() {
+extern "C" UnkSharedPtr EnmCureMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmCureMaster_CStateFindMoveLinear());
 }
 #endif
@@ -878,7 +878,7 @@ extern "C" UnkSharedPtr func_0091E710() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x60.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 008690E0 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_00926940
+// SYMBOL: EnmSpookyMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_00926940 {
@@ -944,7 +944,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmSpookyMaster_CStateFindMoveLinear* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00926940() {
+extern "C" UnkSharedPtr EnmSpookyMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmSpookyMaster_CStateFindMoveLinear());
 }
 #endif
@@ -957,7 +957,7 @@ extern "C" UnkSharedPtr func_00926940() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x60.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00869490 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_0092D120
+// SYMBOL: EnmFireMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_0092D120 {
@@ -1023,7 +1023,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmFireMaster_CStateFindMoveLinear* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0092D120() {
+extern "C" UnkSharedPtr EnmFireMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmFireMaster_CStateFindMoveLinear());
 }
 #endif
@@ -1036,7 +1036,7 @@ extern "C" UnkSharedPtr func_0092D120() {
 // func_001F94C0(this) after the vptr store). level 3: members at 0x60.
 // Inline shared_count: new sp_counted_impl_p<T> (vtables 00869820 : 00866530), BOOST_NO_EXCEPTIONS path (virtual delete p;
 // throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then sp_enable_shared_from_this 008D0210. TENTATIVE.
-// SYMBOL: func_00933070
+// SYMBOL: EnmThunderMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_00933070 {
@@ -1102,7 +1102,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmThunderMaster_CStateFindMoveLinear* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00933070() {
+extern "C" UnkSharedPtr EnmThunderMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmThunderMaster_CStateFindMoveLinear());
 }
 #endif

@@ -13,7 +13,7 @@ struct SC {
 struct SP { void* px; SC pn; };
 struct M64 { f32 m[16]; };
 extern "C" char D_007F4440[];
-extern "C" SP func_001E9100(CVector*);
+extern "C" SP Message_MsgGetPosition_MakeSharedPtr(CVector*);
 extern "C" void InvokeTargetByIdWithFileLine(void*, char*, int, int, SP);
 extern "C" M64 func_001F9E20(void*);
 extern "C" CVector func_001DA790(const M64&, const CVector&);
@@ -27,7 +27,7 @@ extern "C" int func_003DB690(char* self, char* o) {
     CVector v;
     int fl = 0;
     {
-        SP s = func_001E9100(&v);
+        SP s = Message_MsgGetPosition_MakeSharedPtr(&v);
         InvokeTargetByIdWithFileLine(self + 0x20, D_007F4440, 0x1CE, *(int*)o, s);
     }
     func_000DB420(&v, func_001DA790(func_001F9E20(self + 0xC0), v));

@@ -37,7 +37,7 @@ extern "C" void func_000E52F0(void* p, int a);
 extern "C" void func_000E52E0(void* p);
 extern "C" void func_00680470(u32 a);
 extern "C" void* func_000E5540(void* p, int a);
-extern "C" void func_0047DD30(void* p);
+extern "C" void CExpUpOrb_Construct_New(void* p);
 
 static inline char* instA() {
     if (D_00872CC0 == 0) {
@@ -106,6 +106,6 @@ MEvilResult3::MEvilResult3() {
     func_000E52F0(instC(), 2);
     func_000E52E0(instC());
     func_00680470(0xDEAD0CAB);
-    func_0047DD30(func_000E5540(instC(), 0xE));
+    CExpUpOrb_Construct_New(func_000E5540(instC(), 0xE));
     f100 = 0;
 }

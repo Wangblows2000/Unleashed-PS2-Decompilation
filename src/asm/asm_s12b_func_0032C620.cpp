@@ -13,8 +13,8 @@ extern "C" void func_001F9CF0(void);
 extern "C" void func_001F9D00(void);
 extern "C" void func_001FD0F0(void);
 extern "C" void func_00201C00(void);
-extern "C" void func_0022FF50(void);
-extern "C" void func_002300E0(void);
+extern "C" void Message_MsgGetVelocity_MakeSharedPtr(void);
+extern "C" void Message_MsgGetOldPosition_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void func_0032C620(void) {
     addiu sp, sp, -0x110
@@ -60,7 +60,7 @@ L0032C6B0:
     daddu a0, v0, zero
     daddu s1, v0, zero
     addiu a0, sp, 0xD8
-    jal func_0022FF50
+    jal Message_MsgGetVelocity_MakeSharedPtr
     addiu a1, sp, 0xB0
     lw v1, 0xD8(sp)
     lw v0, 0xDC(sp)
@@ -140,7 +140,7 @@ L0032C7D8:
     bnez v1, L0032C9A4
     sw v0, 0x8C(sp)
     addiu a0, sp, 0xC8
-    jal func_002300E0
+    jal Message_MsgGetOldPosition_MakeSharedPtr
     addiu a1, sp, 0xA0
     lw v1, 0xC8(sp)
     lw v0, 0xCC(sp)

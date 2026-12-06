@@ -19,7 +19,7 @@ extern "C" void func_001859B0(void);
 extern "C" void func_0018A3D0(void);
 extern "C" void func_0019F000(void);
 extern "C" void func_0019F300(void);
-extern "C" void func_001CF240(void);
+extern "C" void Message_MsgGetVariable_MakeSharedPtr(void);
 extern "C" void func_001E9430(void);
 extern "C" void func_001F93C0(void);
 extern "C" void func_002D62C0(void);
@@ -58,7 +58,7 @@ extern "C" asm void func_004DC3B0(void) {
     jal func_001856D0
     addiu a1, zero, 0x53
     addiu a0, sp, 0xF0
-    jal func_001CF240
+    jal Message_MsgGetVariable_MakeSharedPtr
     addiu a1, sp, 0x11C
     lw v1, 0xF0(sp)
     lw s2, 0xF4(sp)

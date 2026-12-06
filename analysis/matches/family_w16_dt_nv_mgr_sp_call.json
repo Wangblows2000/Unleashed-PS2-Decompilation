@@ -2,7 +2,7 @@
  "template": "src/templates/w16_dt_nv_mgr_sp_call.cpp",
  "template_sha256": "14f3499cecaad6c283dda938bf34c462767c0efa8735d3a605f0738fb89b0d60",
  "generated_source": "src/families/w16_dt_nv_mgr_sp_call.cpp",
- "generated_source_sha256": "e8812c19397ade7b5c04c91324c16dd69c8ac98ed32174f5fe993c95de392be5",
+ "generated_source_sha256": "db86c7e5ece51dfc0ad675c345499a60fcdec2abcd7a1562308b953d6c481013",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -27,13 +27,14 @@
     "D_007F5110": "0x007F5110",
     "D_00872F48": "0x00872F48",
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
+    "Message_MsgPlayCSD_MakeSharedPtr_4": "0x003EE540",
     "__dl__FPv": "0x000D6BF0",
-    "func_001ECFD0": "0x001ECFD0",
-    "func_003EE540": "0x003EE540"
+    "func_001ECFD0": "0x001ECFD0"
    },
    "original_bytes_sha256": "ca052e2c158d2adb392ca87388cc403dba2c33408dbce61a362d59c2dfa54c05",
    "compiled_function_sha256": "c16bc94d76ccd8e6d169944e1cbcc3e3054782ab34f7e9f60ef8cf4de4fc16a4",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__11CD_003EB550Fv"
   }
  ],
  "date": "2026-11-28",

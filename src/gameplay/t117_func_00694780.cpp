@@ -42,7 +42,7 @@ extern "C" char D_0082FCC0[];
 struct X { char c; };
 struct O { char pad0[0xB4]; s32 mB4; };
 extern "C" X* func_00164070(O*);
-extern "C" SPD func_00694C60(const CVector&);
+extern "C" SPD Message_MsgSonicReactionAttackPosition_MakeSharedPtr(const CVector&);
 extern "C" void func_0016E8B0(X*, char*, s32, s32, SPB);
 extern "C" CVector func_0016DE60(X*);
 extern "C" f32 func_001F94F0(const CVector&, const CVector&);
@@ -54,7 +54,7 @@ extern "C" CVector func_0016F6F0(const CVector&, f32);
 extern "C" CVector func_00694780(O* o, f32 t) {
     X* x = func_00164070(o);
     CVector target(D_007C2DD0);
-    func_0016E8B0(x, D_0082FCC0, 0xCC, o->mB4, func_00694C60(target));
+    func_0016E8B0(x, D_0082FCC0, 0xCC, o->mB4, Message_MsgSonicReactionAttackPosition_MakeSharedPtr(target));
     f32 d = func_001F94F0(target, func_0016DE60(x)) / t;
     CVector r = func_0016F6F0(
         func_000ED2F0(func_000ED2F0(target, func_0016DE60(x)),

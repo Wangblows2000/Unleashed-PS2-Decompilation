@@ -31,7 +31,7 @@ extern "C" void HeapStack_Pop();
 extern "C" void* func_000FDA10(void* p, int n);
 extern "C" void* func_000E5920();
 extern "C" void* func_000E5540(void* p, int n);
-extern "C" void func_00417CD0(void* p);
+extern "C" void CBoostOrb_Construct_New(void* p);
 extern "C" CD_000FD0C0 func_000FE1A0(void* p);
 extern "C" B* func_0024B640(const CD_000FD0C0& t);
 extern "C" void func_001ED280(void* p, int a, B* b, int c);
@@ -60,7 +60,7 @@ extern "C" int func_000E80E0(S* s) {
         void* g = func_000E77B0();
         s->xC->v30(g, func_000FDA10(s->m124, 0), 0);
         HeapStack_Pop();
-        func_00417CD0(func_000E5540(func_000E5920(), 0xD));
+        CBoostOrb_Construct_New(func_000E5540(func_000E5920(), 0xD));
     }
     if (b) {
         HeapStack_Push(3);
@@ -76,7 +76,7 @@ extern "C" int func_000E80E0(S* s) {
         void* g = func_000E77B0();
         s->xC->v30(g, func_000FDA10(s->m124, 0), 0);
         HeapStack_Pop();
-        func_00417CD0(func_000E5540(func_000E5920(), 0xD));
+        CBoostOrb_Construct_New(func_000E5540(func_000E5920(), 0xD));
     }
     return 1;
 }

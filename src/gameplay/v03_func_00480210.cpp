@@ -43,7 +43,7 @@ struct Lst {
 };
 extern "C" {
 s32 func_001ED750(void* p, s32 a, s32 b);
-SPD func_001E9100(C* v);
+SPD Message_MsgGetPosition_MakeSharedPtr(C* v);
 SPD func_003D0910(C* v);
 C func_001F9D00(void* p);
 void InvokeTargetByIdWithFileLine(void* p, const char* s, s32 n, s32 h, SP sp);
@@ -59,7 +59,7 @@ void func_00480210(char* s) {
     func_001FD0F0(func_00109540(s, 0), &l, 0);
     if (l.n != 0) {
         C v;
-        InvokeTargetByIdWithFileLine(s + 0x20, D_007FE480, 0xE9, func_001ED750(D_00872F48, 0, 0), func_001E9100(&v));
+        InvokeTargetByIdWithFileLine(s + 0x20, D_007FE480, 0xE9, func_001ED750(D_00872F48, 0, 0), Message_MsgGetPosition_MakeSharedPtr(&v));
         f32 d = func_001F9D00(s + 0x220).y - func_001F9D00(s + 0x260).y;
         v.y += d;
         InvokeTargetByIdWithFileLine(s + 0x20, D_007FE480, 0xED, func_001ED750(D_00872F48, 0, 0), func_003D0910(&v));

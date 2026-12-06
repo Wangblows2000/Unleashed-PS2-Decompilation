@@ -119,7 +119,7 @@ extern void* D_00872F48;
 void* func_00164120(void* p);
 s32 func_008D33A0(CO_008D36D0_008D3660* s, void* k);
 s32 func_008F2460(void* p);
-UnkSharedPtrD func_0090B960(s32& r);
+UnkSharedPtrD Message_MsgShieldIsSparking_MakeSharedPtr_ENM_DAY(s32& r);
 UnkSharedPtrD func_008D2D60(const u32& m, const C_008621F8& a, const C_008621F8& b);
 C_008621F8 func_001F9D00(void* p);
 C_008621F8 func_001F9C80(void* p);
@@ -159,7 +159,7 @@ extern "C" s32 func_00907BB0(u8* p, Msg907BB0* msg) {
         s32 flag;
         if (*(s32*)(p + 0xAC0) != 0) {
             s32 r = 0;
-            InvokeTargetByIdWithFileLine(p + 0x20, D_00942B40, 0x156, func_008F2460(p), func_0090B960(r));
+            InvokeTargetByIdWithFileLine(p + 0x20, D_00942B40, 0x156, func_008F2460(p), Message_MsgShieldIsSparking_MakeSharedPtr_ENM_DAY(r));
             if (r != 0) {
                 u32 mask = GetMask();
                 C_008621F8 a = func_001F9D00(p + 0x4D0);

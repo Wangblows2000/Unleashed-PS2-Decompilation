@@ -2,9 +2,9 @@
 #include "common.h"
 extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_00299560(void);
-extern "C" void func_0038FB20(void);
-extern "C" void func_0038FCB0(void);
-extern "C" void func_0038FE40(void);
+extern "C" void Message_MsgGetMoveIdle_MakeSharedPtr(void);
+extern "C" void Message_MsgPlayActorMotionCheck_MakeSharedPtr(void);
+extern "C" void Message_MsgIsAbsoluteStop_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void func_0038B6B0(void) {
     addiu sp, sp, -0x70
@@ -47,7 +47,7 @@ L0038B718:
     addiu v0, zero, 0x1
 L0038B73C:
     addiu a1, sp, 0x6F
-    jal func_0038FB20
+    jal Message_MsgGetMoveIdle_MakeSharedPtr
     sb zero, 0x6F(sp)
     lw v1, 0x60(sp)
     lw v0, 0x64(sp)
@@ -123,7 +123,7 @@ L0038B834:
     b L0038BA48
     addiu v0, zero, 0x1
 L0038B854:
-    jal func_0038FCB0
+    jal Message_MsgPlayActorMotionCheck_MakeSharedPtr
     addiu a1, sp, 0x6E
     lw v1, 0x50(sp)
     lw v0, 0x54(sp)
@@ -192,7 +192,7 @@ L0038B938:
 L0038B948:
     addiu a0, sp, 0x40
     addiu a1, sp, 0x6D
-    jal func_0038FE40
+    jal Message_MsgIsAbsoluteStop_MakeSharedPtr
     sb zero, 0x6D(sp)
     lw v1, 0x40(sp)
     lw v0, 0x44(sp)

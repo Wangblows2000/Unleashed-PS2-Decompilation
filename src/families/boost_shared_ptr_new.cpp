@@ -7,7 +7,7 @@
 // T constructor CC_00265DA0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084ACD0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F7610
+// SYMBOL: CFreeCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -54,7 +54,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00265DA0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F7610() {
+extern "C" UnkSharedPtr CFreeCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00265DA0());
 }
 #endif
@@ -65,7 +65,7 @@ extern "C" UnkSharedPtr func_000F7610() {
 // T constructor CC_00266E90 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084ACB0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F7780
+// SYMBOL: CSonicTestCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -112,7 +112,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00266E90* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F7780() {
+extern "C" UnkSharedPtr CSonicTestCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00266E90());
 }
 #endif
@@ -123,7 +123,7 @@ extern "C" UnkSharedPtr func_000F7780() {
 // T constructor CC_002B2DC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AC20 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F7A80
+// SYMBOL: CPlayer3DNormalCamera3_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -170,7 +170,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002B2DC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F7A80() {
+extern "C" UnkSharedPtr CPlayer3DNormalCamera3_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002B2DC0());
 }
 #endif
@@ -181,7 +181,7 @@ extern "C" UnkSharedPtr func_000F7A80() {
 // T constructor CC_002D6980 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AC00 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F7BF0
+// SYMBOL: CPlayer3DDeadCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -228,7 +228,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002D6980* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F7BF0() {
+extern "C" UnkSharedPtr CPlayer3DDeadCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002D6980());
 }
 #endif
@@ -239,7 +239,7 @@ extern "C" UnkSharedPtr func_000F7BF0() {
 // T constructor CC_002D6FC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084ABE0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F7D60
+// SYMBOL: CPlayer3DForwardCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -286,7 +286,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002D6FC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F7D60() {
+extern "C" UnkSharedPtr CPlayer3DForwardCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002D6FC0());
 }
 #endif
@@ -297,7 +297,7 @@ extern "C" UnkSharedPtr func_000F7D60() {
 // T constructor CC_002B0D90 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084ABC0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F7ED0
+// SYMBOL: CPlayer2DNormalCameraNew_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -344,7 +344,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002B0D90* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F7ED0() {
+extern "C" UnkSharedPtr CPlayer2DNormalCameraNew_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002B0D90());
 }
 #endif
@@ -355,7 +355,7 @@ extern "C" UnkSharedPtr func_000F7ED0() {
 // T constructor CC_003008D0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084ABA0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F8040
+// SYMBOL: CSonicPathCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -402,7 +402,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_003008D0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F8040() {
+extern "C" UnkSharedPtr CSonicPathCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_003008D0());
 }
 #endif
@@ -413,7 +413,7 @@ extern "C" UnkSharedPtr func_000F8040() {
 // T constructor CC_00322950 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AB80 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F81B0
+// SYMBOL: CSonicFixCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -460,7 +460,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00322950* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F81B0() {
+extern "C" UnkSharedPtr CSonicFixCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00322950());
 }
 #endif
@@ -471,7 +471,7 @@ extern "C" UnkSharedPtr func_000F81B0() {
 // T constructor CC_00323160 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AB60 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F8320
+// SYMBOL: CSonic2PosCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -518,7 +518,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00323160* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F8320() {
+extern "C" UnkSharedPtr CSonic2PosCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00323160());
 }
 #endif
@@ -529,7 +529,7 @@ extern "C" UnkSharedPtr func_000F8320() {
 // T constructor CC_00324100 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AB40 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F8490
+// SYMBOL: CSonicVerticalCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -576,7 +576,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00324100* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F8490() {
+extern "C" UnkSharedPtr CSonicVerticalCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00324100());
 }
 #endif
@@ -587,7 +587,7 @@ extern "C" UnkSharedPtr func_000F8490() {
 // T constructor CC_00328B60 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AB20 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F8600
+// SYMBOL: CSonicHorizonCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -634,7 +634,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00328B60* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F8600() {
+extern "C" UnkSharedPtr CSonicHorizonCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00328B60());
 }
 #endif
@@ -645,7 +645,7 @@ extern "C" UnkSharedPtr func_000F8600() {
 // T constructor CC_0032A010 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AB00 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F8770
+// SYMBOL: CSonicOffsetCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -692,7 +692,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0032A010* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F8770() {
+extern "C" UnkSharedPtr CSonicOffsetCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0032A010());
 }
 #endif
@@ -703,7 +703,7 @@ extern "C" UnkSharedPtr func_000F8770() {
 // T constructor CC_00364370 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AAE0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F88E0
+// SYMBOL: CSonicRestartCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -750,7 +750,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00364370* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F88E0() {
+extern "C" UnkSharedPtr CSonicRestartCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00364370());
 }
 #endif
@@ -761,7 +761,7 @@ extern "C" UnkSharedPtr func_000F88E0() {
 // T constructor CC_003F2830 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AAC0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F8A50
+// SYMBOL: CSonicPath2Camera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -808,7 +808,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_003F2830* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F8A50() {
+extern "C" UnkSharedPtr CSonicPath2Camera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_003F2830());
 }
 #endif
@@ -819,7 +819,7 @@ extern "C" UnkSharedPtr func_000F8A50() {
 // T constructor CC_004E13F0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AAA0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F8BC0
+// SYMBOL: CSonicAutoRunCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -866,7 +866,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004E13F0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F8BC0() {
+extern "C" UnkSharedPtr CSonicAutoRunCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004E13F0());
 }
 #endif
@@ -877,7 +877,7 @@ extern "C" UnkSharedPtr func_000F8BC0() {
 // T constructor CC_0027DE20 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA80 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F8D30
+// SYMBOL: CEvilFollowCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -924,7 +924,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0027DE20* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F8D30() {
+extern "C" UnkSharedPtr CEvilFollowCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0027DE20());
 }
 #endif
@@ -935,7 +935,7 @@ extern "C" UnkSharedPtr func_000F8D30() {
 // T constructor CC_002ABB20 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA60 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F8EA0
+// SYMBOL: CEvilFixCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -982,7 +982,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002ABB20* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F8EA0() {
+extern "C" UnkSharedPtr CEvilFixCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002ABB20());
 }
 #endif
@@ -993,7 +993,7 @@ extern "C" UnkSharedPtr func_000F8EA0() {
 // T constructor CC_002DC710 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA40 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F9010
+// SYMBOL: CEvilPathCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1040,7 +1040,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002DC710* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F9010() {
+extern "C" UnkSharedPtr CEvilPathCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002DC710());
 }
 #endif
@@ -1051,7 +1051,7 @@ extern "C" UnkSharedPtr func_000F9010() {
 // T constructor CC_0035B040 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA20 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F9180
+// SYMBOL: CEvil2PosCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1098,7 +1098,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0035B040* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F9180() {
+extern "C" UnkSharedPtr CEvil2PosCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0035B040());
 }
 #endif
@@ -1109,7 +1109,7 @@ extern "C" UnkSharedPtr func_000F9180() {
 // T constructor CC_00361AB0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084AA00 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F92F0
+// SYMBOL: CEvilPath2Camera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1156,7 +1156,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00361AB0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F92F0() {
+extern "C" UnkSharedPtr CEvilPath2Camera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00361AB0());
 }
 #endif
@@ -1167,7 +1167,7 @@ extern "C" UnkSharedPtr func_000F92F0() {
 // T constructor CC_00266F70 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084A9E0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F9460
+// SYMBOL: CTestCamera_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1214,7 +1214,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00266F70* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F9460() {
+extern "C" UnkSharedPtr CTestCamera_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00266F70());
 }
 #endif
@@ -1225,7 +1225,7 @@ extern "C" UnkSharedPtr func_000F9460() {
 // T constructor CC_00163E30 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084A9C0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_000F9640
+// SYMBOL: CStateMachineBase_CStateBase_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1272,7 +1272,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00163E30* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_000F9640() {
+extern "C" UnkSharedPtr CStateMachineBase_CStateBase_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00163E30());
 }
 #endif
@@ -1283,7 +1283,7 @@ extern "C" UnkSharedPtr func_000F9640() {
 // T constructor CC_0016F310 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C7A0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00195480
+// SYMBOL: CPlayerSpeedPostureInput3DStandard_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1330,7 +1330,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0016F310* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00195480() {
+extern "C" UnkSharedPtr CPlayerSpeedPostureInput3DStandard_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0016F310());
 }
 #endif
@@ -1341,7 +1341,7 @@ extern "C" UnkSharedPtr func_00195480() {
 // T constructor CC_002A82C0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C740 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001959A0
+// SYMBOL: CSonicPostureInput3DKeepRunning_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1388,7 +1388,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002A82C0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001959A0() {
+extern "C" UnkSharedPtr CSonicPostureInput3DKeepRunning_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002A82C0());
 }
 #endif
@@ -1399,7 +1399,7 @@ extern "C" UnkSharedPtr func_001959A0() {
 // T constructor CC_002F6D70 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C720 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00195B80
+// SYMBOL: CSonicPostureInputPathKeepRun_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1446,7 +1446,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002F6D70* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00195B80() {
+extern "C" UnkSharedPtr CSonicPostureInputPathKeepRun_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002F6D70());
 }
 #endif
@@ -1457,7 +1457,7 @@ extern "C" UnkSharedPtr func_00195B80() {
 // T constructor CC_00322060 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C700 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00195D60
+// SYMBOL: CSonicPostureInputWallJumpReady_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1504,7 +1504,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00322060* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00195D60() {
+extern "C" UnkSharedPtr CSonicPostureInputWallJumpReady_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00322060());
 }
 #endif
@@ -1515,7 +1515,7 @@ extern "C" UnkSharedPtr func_00195D60() {
 // T constructor CC_0042FDA0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C6E0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00195F40
+// SYMBOL: CSonicPostureInputForwardAutoRun_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1562,7 +1562,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0042FDA0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00195F40() {
+extern "C" UnkSharedPtr CSonicPostureInputForwardAutoRun_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0042FDA0());
 }
 #endif
@@ -1573,7 +1573,7 @@ extern "C" UnkSharedPtr func_00195F40() {
 // T constructor CC_00173B50 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CDE0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001988F0
+// SYMBOL: CPlayerSpeedPosture3DStandard_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1620,7 +1620,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00173B50* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001988F0() {
+extern "C" UnkSharedPtr CPlayerSpeedPosture3DStandard_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00173B50());
 }
 #endif
@@ -1631,7 +1631,7 @@ extern "C" UnkSharedPtr func_001988F0() {
 // T constructor CC_002DFCE0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CDC0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00198A60
+// SYMBOL: CPlayerSpeedPosture3DAir_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1678,7 +1678,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002DFCE0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00198A60() {
+extern "C" UnkSharedPtr CPlayerSpeedPosture3DAir_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002DFCE0());
 }
 #endif
@@ -1689,7 +1689,7 @@ extern "C" UnkSharedPtr func_00198A60() {
 // T constructor CC_00377A50 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CDA0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00198C40
+// SYMBOL: CPlayerSpeedPosture3DVerticalAir_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1736,7 +1736,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00377A50* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00198C40() {
+extern "C" UnkSharedPtr CPlayerSpeedPosture3DVerticalAir_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00377A50());
 }
 #endif
@@ -1747,7 +1747,7 @@ extern "C" UnkSharedPtr func_00198C40() {
 // T constructor CC_0019CAF0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CCC0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00199260
+// SYMBOL: CSonicPosture3DSliding_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1794,7 +1794,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0019CAF0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00199260() {
+extern "C" UnkSharedPtr CSonicPosture3DSliding_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0019CAF0());
 }
 #endif
@@ -1805,7 +1805,7 @@ extern "C" UnkSharedPtr func_00199260() {
 // T constructor CC_0020D0E0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CCA0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00199440
+// SYMBOL: CSonicPostureGrind_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1852,7 +1852,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0020D0E0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00199440() {
+extern "C" UnkSharedPtr CSonicPostureGrind_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0020D0E0());
 }
 #endif
@@ -1863,7 +1863,7 @@ extern "C" UnkSharedPtr func_00199440() {
 // T constructor CC_0020C5C0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CC80 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00199620
+// SYMBOL: CSonicPostureDrift_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1910,7 +1910,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0020C5C0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00199620() {
+extern "C" UnkSharedPtr CSonicPostureDrift_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0020C5C0());
 }
 #endif
@@ -1921,7 +1921,7 @@ extern "C" UnkSharedPtr func_00199620() {
 // T constructor CC_00206660 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CC60 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00199800
+// SYMBOL: CPlayerSpeedPostureReference_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -1968,7 +1968,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00206660* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00199800() {
+extern "C" UnkSharedPtr CPlayerSpeedPostureReference_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00206660());
 }
 #endif
@@ -1979,7 +1979,7 @@ extern "C" UnkSharedPtr func_00199800() {
 // T constructor CC_00206710 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CC40 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001999E0
+// SYMBOL: CPlayerSpeedPostureStopAndIgnoreTerrain_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2026,7 +2026,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00206710* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001999E0() {
+extern "C" UnkSharedPtr CPlayerSpeedPostureStopAndIgnoreTerrain_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00206710());
 }
 #endif
@@ -2037,7 +2037,7 @@ extern "C" UnkSharedPtr func_001999E0() {
 // T constructor CC_001F5EE0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CBC0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00199FD0
+// SYMBOL: CSonicPostureQuickStepPath_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2084,7 +2084,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_001F5EE0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00199FD0() {
+extern "C" UnkSharedPtr CSonicPostureQuickStepPath_MakeSharedPtr() {
     return UnkSharedPtr(new CC_001F5EE0());
 }
 #endif
@@ -2095,7 +2095,7 @@ extern "C" UnkSharedPtr func_00199FD0() {
 // T constructor CC_0035CB00 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CBA0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_0019A1F0
+// SYMBOL: CSonicPostureGrindJump_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2142,7 +2142,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0035CB00* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0019A1F0() {
+extern "C" UnkSharedPtr CSonicPostureGrindJump_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0035CB00());
 }
 #endif
@@ -2153,7 +2153,7 @@ extern "C" UnkSharedPtr func_0019A1F0() {
 // T constructor CC_0035D080 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CB80 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_0019A3D0
+// SYMBOL: CSonicPostureGrindJumpConstant_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2200,7 +2200,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0035D080* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0019A3D0() {
+extern "C" UnkSharedPtr CSonicPostureGrindJumpConstant_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0035D080());
 }
 #endif
@@ -2211,7 +2211,7 @@ extern "C" UnkSharedPtr func_0019A3D0() {
 // T constructor CC_002A7A60 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084CB60 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_0019A5D0
+// SYMBOL: CSonicPostureGrindSideJump_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2258,7 +2258,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002A7A60* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0019A5D0() {
+extern "C" UnkSharedPtr CSonicPostureGrindSideJump_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002A7A60());
 }
 #endif
@@ -2269,7 +2269,7 @@ extern "C" UnkSharedPtr func_0019A5D0() {
 // T constructor CC_003BCF50 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C9C0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_0019B2D0
+// SYMBOL: CSonicPosture3DBobsleigh_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2316,7 +2316,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_003BCF50* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0019B2D0() {
+extern "C" UnkSharedPtr CSonicPosture3DBobsleigh_MakeSharedPtr() {
     return UnkSharedPtr(new CC_003BCF50());
 }
 #endif
@@ -2327,7 +2327,7 @@ extern "C" UnkSharedPtr func_0019B2D0() {
 // T constructor CC_0042DBC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C9A0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_0019B4B0
+// SYMBOL: CSonicPostureForwardAutoRun_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2374,7 +2374,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0042DBC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0019B4B0() {
+extern "C" UnkSharedPtr CSonicPostureForwardAutoRun_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0042DBC0());
 }
 #endif
@@ -2385,7 +2385,7 @@ extern "C" UnkSharedPtr func_0019B4B0() {
 // T constructor CC_0043D6D0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C940 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_0019B6D0
+// SYMBOL: CSonicPostureForwardAutoRunConst_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2432,7 +2432,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0043D6D0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0019B6D0() {
+extern "C" UnkSharedPtr CSonicPostureForwardAutoRunConst_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0043D6D0());
 }
 #endif
@@ -2443,7 +2443,7 @@ extern "C" UnkSharedPtr func_0019B6D0() {
 // T constructor CC_004CAC40 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084C920 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_0019BA00
+// SYMBOL: CPlayerSpeedPostureStop3D_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2490,7 +2490,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004CAC40* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0019BA00() {
+extern "C" UnkSharedPtr CPlayerSpeedPostureStop3D_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004CAC40());
 }
 #endif
@@ -2501,7 +2501,7 @@ extern "C" UnkSharedPtr func_0019BA00() {
 // T constructor CC_001B5880 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DD70 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A1F30
+// SYMBOL: CSonicContext_CStateWalk_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2548,7 +2548,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_001B5880* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A1F30() {
+extern "C" UnkSharedPtr CSonicContext_CStateWalk_MakeSharedPtr() {
     return UnkSharedPtr(new CC_001B5880());
 }
 #endif
@@ -2559,7 +2559,7 @@ extern "C" UnkSharedPtr func_001A1F30() {
 // T constructor CC_001B6A40 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DD30 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A2300
+// SYMBOL: CSonicStateJumpBall_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2606,7 +2606,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_001B6A40* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A2300() {
+extern "C" UnkSharedPtr CSonicStateJumpBall_MakeSharedPtr() {
     return UnkSharedPtr(new CC_001B6A40());
 }
 #endif
@@ -2617,7 +2617,7 @@ extern "C" UnkSharedPtr func_001A2300() {
 // T constructor CC_001B4F10 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DD10 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A24F0
+// SYMBOL: CSonicContext_CStateJumpHurdle_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2664,7 +2664,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_001B4F10* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A24F0() {
+extern "C" UnkSharedPtr CSonicContext_CStateJumpHurdle_MakeSharedPtr() {
     return UnkSharedPtr(new CC_001B4F10());
 }
 #endif
@@ -2675,7 +2675,7 @@ extern "C" UnkSharedPtr func_001A24F0() {
 // T constructor CC_0020AD90 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DB90 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A3D70
+// SYMBOL: CPlayerSpeedStateDamageMiddle_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2722,7 +2722,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0020AD90* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A3D70() {
+extern "C" UnkSharedPtr CPlayerSpeedStateDamageMiddle_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0020AD90());
 }
 #endif
@@ -2733,7 +2733,7 @@ extern "C" UnkSharedPtr func_001A3D70() {
 // T constructor CC_001B4420 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DAF0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A47F0
+// SYMBOL: CSonicContext_CStateStumbleAir_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2780,7 +2780,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_001B4420* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A47F0() {
+extern "C" UnkSharedPtr CSonicContext_CStateStumbleAir_MakeSharedPtr() {
     return UnkSharedPtr(new CC_001B4420());
 }
 #endif
@@ -2791,7 +2791,7 @@ extern "C" UnkSharedPtr func_001A47F0() {
 // T constructor CC_001B4880 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DAD0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A49D0
+// SYMBOL: CSonicContext_CStateStumbleGround_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2838,7 +2838,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_001B4880* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A49D0() {
+extern "C" UnkSharedPtr CSonicContext_CStateStumbleGround_MakeSharedPtr() {
     return UnkSharedPtr(new CC_001B4880());
 }
 #endif
@@ -2849,7 +2849,7 @@ extern "C" UnkSharedPtr func_001A49D0() {
 // T constructor CC_0020D990 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DAB0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A4BB0
+// SYMBOL: CSonicStateGrind_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2896,7 +2896,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0020D990* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A4BB0() {
+extern "C" UnkSharedPtr CSonicStateGrind_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0020D990());
 }
 #endif
@@ -2907,7 +2907,7 @@ extern "C" UnkSharedPtr func_001A4BB0() {
 // T constructor CC_0020E390 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DA90 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A4D90
+// SYMBOL: CSonicStateGrindSquat_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -2954,7 +2954,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0020E390* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A4D90() {
+extern "C" UnkSharedPtr CSonicStateGrindSquat_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0020E390());
 }
 #endif
@@ -2965,7 +2965,7 @@ extern "C" UnkSharedPtr func_001A4D90() {
 // T constructor CC_0020DF00 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DA70 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A4F70
+// SYMBOL: CSonicStateGrindJumpShort_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3012,7 +3012,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0020DF00* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A4F70() {
+extern "C" UnkSharedPtr CSonicStateGrindJumpShort_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0020DF00());
 }
 #endif
@@ -3023,7 +3023,7 @@ extern "C" UnkSharedPtr func_001A4F70() {
 // T constructor CC_0035D6D0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DA50 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A5150
+// SYMBOL: CSonicStateGrindJumpBall_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3070,7 +3070,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0035D6D0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A5150() {
+extern "C" UnkSharedPtr CSonicStateGrindJumpBall_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0035D6D0());
 }
 #endif
@@ -3081,7 +3081,7 @@ extern "C" UnkSharedPtr func_001A5150() {
 // T constructor CC_0020E660 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DA30 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A5330
+// SYMBOL: CSonicStateLandGrindJumpShort_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3128,7 +3128,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0020E660* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A5330() {
+extern "C" UnkSharedPtr CSonicStateLandGrindJumpShort_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0020E660());
 }
 #endif
@@ -3139,7 +3139,7 @@ extern "C" UnkSharedPtr func_001A5330() {
 // T constructor CC_002A87C0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084DA10 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A5510
+// SYMBOL: CSonicStateGrindJumpSide_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3186,7 +3186,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002A87C0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A5510() {
+extern "C" UnkSharedPtr CSonicStateGrindJumpSide_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002A87C0());
 }
 #endif
@@ -3197,7 +3197,7 @@ extern "C" UnkSharedPtr func_001A5510() {
 // T constructor CC_003608E0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D9B0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A5B80
+// SYMBOL: CSonicStateJumpSelectorUp_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3244,7 +3244,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_003608E0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A5B80() {
+extern "C" UnkSharedPtr CSonicStateJumpSelectorUp_MakeSharedPtr() {
     return UnkSharedPtr(new CC_003608E0());
 }
 #endif
@@ -3255,7 +3255,7 @@ extern "C" UnkSharedPtr func_001A5B80() {
 // T constructor CC_00360070 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D990 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A5D60
+// SYMBOL: CSonicStateJumpSelectorFront_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3302,7 +3302,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00360070* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A5D60() {
+extern "C" UnkSharedPtr CSonicStateJumpSelectorFront_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00360070());
 }
 #endif
@@ -3313,7 +3313,7 @@ extern "C" UnkSharedPtr func_001A5D60() {
 // T constructor CC_003605D0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D970 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A5F40
+// SYMBOL: CSonicStateJumpSelectorMiss_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3360,7 +3360,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_003605D0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A5F40() {
+extern "C" UnkSharedPtr CSonicStateJumpSelectorMiss_MakeSharedPtr() {
     return UnkSharedPtr(new CC_003605D0());
 }
 #endif
@@ -3371,7 +3371,7 @@ extern "C" UnkSharedPtr func_001A5F40() {
 // T constructor CC_00396340 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D950 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A6120
+// SYMBOL: CSonicStateJumpPoleJump_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3418,7 +3418,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00396340* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A6120() {
+extern "C" UnkSharedPtr CSonicStateJumpPoleJump_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00396340());
 }
 #endif
@@ -3429,7 +3429,7 @@ extern "C" UnkSharedPtr func_001A6120() {
 // T constructor CC_003DCBB0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D930 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A6300
+// SYMBOL: CSonicStateJumpRainbowCircle_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3476,7 +3476,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_003DCBB0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A6300() {
+extern "C" UnkSharedPtr CSonicStateJumpRainbowCircle_MakeSharedPtr() {
     return UnkSharedPtr(new CC_003DCBB0());
 }
 #endif
@@ -3487,7 +3487,7 @@ extern "C" UnkSharedPtr func_001A6300() {
 // T constructor CC_001BB2C0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D910 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A64E0
+// SYMBOL: CSonicStateHomingAttack_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3534,7 +3534,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_001BB2C0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A64E0() {
+extern "C" UnkSharedPtr CSonicStateHomingAttack_MakeSharedPtr() {
     return UnkSharedPtr(new CC_001BB2C0());
 }
 #endif
@@ -3545,7 +3545,7 @@ extern "C" UnkSharedPtr func_001A64E0() {
 // T constructor CC_001BBDC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D8F0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A66D0
+// SYMBOL: CSonicStateHomingAttackAfter_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3592,7 +3592,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_001BBDC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A66D0() {
+extern "C" UnkSharedPtr CSonicStateHomingAttackAfter_MakeSharedPtr() {
     return UnkSharedPtr(new CC_001BBDC0());
 }
 #endif
@@ -3603,7 +3603,7 @@ extern "C" UnkSharedPtr func_001A66D0() {
 // T constructor CC_001BA760 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D8D0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A68D0
+// SYMBOL: CSonicStateDrift_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3650,7 +3650,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_001BA760* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A68D0() {
+extern "C" UnkSharedPtr CSonicStateDrift_MakeSharedPtr() {
     return UnkSharedPtr(new CC_001BA760());
 }
 #endif
@@ -3661,7 +3661,7 @@ extern "C" UnkSharedPtr func_001A68D0() {
 // T constructor CC_0034DAB0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D8B0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A6AB0
+// SYMBOL: CSonicStateDriftEnd_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3708,7 +3708,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0034DAB0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A6AB0() {
+extern "C" UnkSharedPtr CSonicStateDriftEnd_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0034DAB0());
 }
 #endif
@@ -3719,7 +3719,7 @@ extern "C" UnkSharedPtr func_001A6AB0() {
 // T constructor CC_0047E8C0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D870 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A6E90
+// SYMBOL: CSonicStateStompingLand_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3766,7 +3766,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0047E8C0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A6E90() {
+extern "C" UnkSharedPtr CSonicStateStompingLand_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0047E8C0());
 }
 #endif
@@ -3777,7 +3777,7 @@ extern "C" UnkSharedPtr func_001A6E90() {
 // T constructor CC_00206990 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D830 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A72B0
+// SYMBOL: CPlayerSpeedStateReactionJump_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3824,7 +3824,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00206990* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A72B0() {
+extern "C" UnkSharedPtr CPlayerSpeedStateReactionJump_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00206990());
 }
 #endif
@@ -3835,7 +3835,7 @@ extern "C" UnkSharedPtr func_001A72B0() {
 // T constructor CC_002072B0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D810 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A74D0
+// SYMBOL: CPlayerSpeedStateReactionLand_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3882,7 +3882,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002072B0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A74D0() {
+extern "C" UnkSharedPtr CPlayerSpeedStateReactionLand_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002072B0());
 }
 #endif
@@ -3893,7 +3893,7 @@ extern "C" UnkSharedPtr func_001A74D0() {
 // T constructor CC_00694210 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D7F0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A76D0
+// SYMBOL: CPlayerSpeedStateReactionAttack_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3940,7 +3940,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00694210* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A76D0() {
+extern "C" UnkSharedPtr CPlayerSpeedStateReactionAttack_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00694210());
 }
 #endif
@@ -3951,7 +3951,7 @@ extern "C" UnkSharedPtr func_001A76D0() {
 // T constructor CC_00694E90 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D7D0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A7840
+// SYMBOL: CPlayerSpeedStateReactionParabolical_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -3998,7 +3998,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00694E90* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A7840() {
+extern "C" UnkSharedPtr CPlayerSpeedStateReactionParabolical_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00694E90());
 }
 #endif
@@ -4009,7 +4009,7 @@ extern "C" UnkSharedPtr func_001A7840() {
 // T constructor CC_00207790 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D7B0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A79B0
+// SYMBOL: CPlayerSpeedStateTrickJump_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4056,7 +4056,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00207790* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A79B0() {
+extern "C" UnkSharedPtr CPlayerSpeedStateTrickJump_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00207790());
 }
 #endif
@@ -4067,7 +4067,7 @@ extern "C" UnkSharedPtr func_001A79B0() {
 // T constructor CC_0020A4E0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D770 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A7C30
+// SYMBOL: CPlayerSpeedStateDamageDead_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4114,7 +4114,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0020A4E0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A7C30() {
+extern "C" UnkSharedPtr CPlayerSpeedStateDamageDead_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0020A4E0());
 }
 #endif
@@ -4125,7 +4125,7 @@ extern "C" UnkSharedPtr func_001A7C30() {
 // T constructor CC_0020A830 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D750 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A7E10
+// SYMBOL: CPlayerSpeedStateDamageDeadDown_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4172,7 +4172,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0020A830* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A7E10() {
+extern "C" UnkSharedPtr CPlayerSpeedStateDamageDeadDown_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0020A830());
 }
 #endif
@@ -4183,7 +4183,7 @@ extern "C" UnkSharedPtr func_001A7E10() {
 // T constructor CC_0020DC30 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D690 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A8AF0
+// SYMBOL: CSonicStateGrindDamageMiddle_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4230,7 +4230,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0020DC30* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A8AF0() {
+extern "C" UnkSharedPtr CSonicStateGrindDamageMiddle_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0020DC30());
 }
 #endif
@@ -4241,7 +4241,7 @@ extern "C" UnkSharedPtr func_001A8AF0() {
 // T constructor CC_002094F0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D670 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A8CD0
+// SYMBOL: CPlayerSpeedStateBattery_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4288,7 +4288,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002094F0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A8CD0() {
+extern "C" UnkSharedPtr CPlayerSpeedStateBattery_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002094F0());
 }
 #endif
@@ -4299,7 +4299,7 @@ extern "C" UnkSharedPtr func_001A8CD0() {
 // T constructor CC_002A90D0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D650 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A8EB0
+// SYMBOL: CSonicStateRunDamageMiddle_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4346,7 +4346,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002A90D0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A8EB0() {
+extern "C" UnkSharedPtr CSonicStateRunDamageMiddle_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002A90D0());
 }
 #endif
@@ -4357,7 +4357,7 @@ extern "C" UnkSharedPtr func_001A8EB0() {
 // T constructor CC_002DDF30 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D5B0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A9860
+// SYMBOL: CPlayerSpeedStateExternalControl_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4404,7 +4404,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002DDF30* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A9860() {
+extern "C" UnkSharedPtr CPlayerSpeedStateExternalControl_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002DDF30());
 }
 #endif
@@ -4415,7 +4415,7 @@ extern "C" UnkSharedPtr func_001A9860() {
 // T constructor CC_002DFB00 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D590 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001A9A40
+// SYMBOL: CPlayerSpeedStateTrickJumpSuccess_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4462,7 +4462,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002DFB00* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A9A40() {
+extern "C" UnkSharedPtr CPlayerSpeedStateTrickJumpSuccess_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002DFB00());
 }
 #endif
@@ -4473,7 +4473,7 @@ extern "C" UnkSharedPtr func_001A9A40() {
 // T constructor CC_0032FA20 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D490 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AAA70
+// SYMBOL: CSonicStateWallWalkReady_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4520,7 +4520,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0032FA20* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AAA70() {
+extern "C" UnkSharedPtr CSonicStateWallWalkReady_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0032FA20());
 }
 #endif
@@ -4531,7 +4531,7 @@ extern "C" UnkSharedPtr func_001AAA70() {
 // T constructor CC_0032FE80 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D470 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AAC50
+// SYMBOL: CSonicStateWallWalk_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4578,7 +4578,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0032FE80* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AAC50() {
+extern "C" UnkSharedPtr CSonicStateWallWalk_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0032FE80());
 }
 #endif
@@ -4589,7 +4589,7 @@ extern "C" UnkSharedPtr func_001AAC50() {
 // T constructor CC_00377600 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D450 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AAE30
+// SYMBOL: CSonicStateBoostBlunder_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4636,7 +4636,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00377600* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AAE30() {
+extern "C" UnkSharedPtr CSonicStateBoostBlunder_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00377600());
 }
 #endif
@@ -4647,7 +4647,7 @@ extern "C" UnkSharedPtr func_001AAE30() {
 // T constructor CC_00377F20 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D430 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AB010
+// SYMBOL: CPlayerSpeedStateRubWall_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4694,7 +4694,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00377F20* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AB010() {
+extern "C" UnkSharedPtr CPlayerSpeedStateRubWall_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00377F20());
 }
 #endif
@@ -4705,7 +4705,7 @@ extern "C" UnkSharedPtr func_001AB010() {
 // T constructor CC_003C4520 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D410 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AB1F0
+// SYMBOL: CSonicStateSpinDashGround_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4752,7 +4752,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_003C4520* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AB1F0() {
+extern "C" UnkSharedPtr CSonicStateSpinDashGround_MakeSharedPtr() {
     return UnkSharedPtr(new CC_003C4520());
 }
 #endif
@@ -4763,7 +4763,7 @@ extern "C" UnkSharedPtr func_001AB1F0() {
 // T constructor CC_003C41C0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D3F0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AB3D0
+// SYMBOL: CSonicStateSpinJumpGround_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4810,7 +4810,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_003C41C0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AB3D0() {
+extern "C" UnkSharedPtr CSonicStateSpinJumpGround_MakeSharedPtr() {
     return UnkSharedPtr(new CC_003C41C0());
 }
 #endif
@@ -4821,7 +4821,7 @@ extern "C" UnkSharedPtr func_001AB3D0() {
 // T constructor CC_00393C30 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D3D0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AB5B0
+// SYMBOL: CSonicStateSpinStartingDemo_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4868,7 +4868,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00393C30* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AB5B0() {
+extern "C" UnkSharedPtr CSonicStateSpinStartingDemo_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00393C30());
 }
 #endif
@@ -4879,7 +4879,7 @@ extern "C" UnkSharedPtr func_001AB5B0() {
 // T constructor CC_00393010 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D3B0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AB790
+// SYMBOL: CSonicStateSpinStartingDash_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4926,7 +4926,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00393010* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AB790() {
+extern "C" UnkSharedPtr CSonicStateSpinStartingDash_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00393010());
 }
 #endif
@@ -4937,7 +4937,7 @@ extern "C" UnkSharedPtr func_001AB790() {
 // T constructor CC_00392D80 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D390 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AB970
+// SYMBOL: CSonicStateSpinStartingStumble_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -4984,7 +4984,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00392D80* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AB970() {
+extern "C" UnkSharedPtr CSonicStateSpinStartingStumble_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00392D80());
 }
 #endif
@@ -4995,7 +4995,7 @@ extern "C" UnkSharedPtr func_001AB970() {
 // T constructor CC_00391710 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D370 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001ABB50
+// SYMBOL: CSonicStateScenarioStageStart_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5042,7 +5042,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00391710* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001ABB50() {
+extern "C" UnkSharedPtr CSonicStateScenarioStageStart_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00391710());
 }
 #endif
@@ -5053,7 +5053,7 @@ extern "C" UnkSharedPtr func_001ABB50() {
 // T constructor CC_00391B10 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D350 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001ABD30
+// SYMBOL: CSonicStateScenarioStageFinishGoal_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5100,7 +5100,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00391B10* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001ABD30() {
+extern "C" UnkSharedPtr CSonicStateScenarioStageFinishGoal_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00391B10());
 }
 #endif
@@ -5111,7 +5111,7 @@ extern "C" UnkSharedPtr func_001ABD30() {
 // T constructor CC_00391D30 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D330 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001ABF10
+// SYMBOL: CSonicStateScenarioStageFinishLookat_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5158,7 +5158,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00391D30* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001ABF10() {
+extern "C" UnkSharedPtr CSonicStateScenarioStageFinishLookat_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00391D30());
 }
 #endif
@@ -5169,7 +5169,7 @@ extern "C" UnkSharedPtr func_001ABF10() {
 // T constructor CC_00391E10 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D310 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AC0F0
+// SYMBOL: CSonicStateScenarioStageFinishReaction_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5216,7 +5216,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00391E10* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AC0F0() {
+extern "C" UnkSharedPtr CSonicStateScenarioStageFinishReaction_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00391E10());
 }
 #endif
@@ -5227,7 +5227,7 @@ extern "C" UnkSharedPtr func_001AC0F0() {
 // T constructor CC_00391330 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D2F0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AC2D0
+// SYMBOL: CSonicStateHangOnPulley_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5274,7 +5274,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00391330* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AC2D0() {
+extern "C" UnkSharedPtr CSonicStateHangOnPulley_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00391330());
 }
 #endif
@@ -5285,7 +5285,7 @@ extern "C" UnkSharedPtr func_001AC2D0() {
 // T constructor CC_00391490 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D2D0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AC4B0
+// SYMBOL: CSonicStateHangOnString_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5332,7 +5332,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00391490* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AC4B0() {
+extern "C" UnkSharedPtr CSonicStateHangOnString_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00391490());
 }
 #endif
@@ -5343,7 +5343,7 @@ extern "C" UnkSharedPtr func_001AC4B0() {
 // T constructor CC_003915C0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D2B0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AC690
+// SYMBOL: CSonicStateHangOnPoleJump_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5390,7 +5390,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_003915C0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AC690() {
+extern "C" UnkSharedPtr CSonicStateHangOnPoleJump_MakeSharedPtr() {
     return UnkSharedPtr(new CC_003915C0());
 }
 #endif
@@ -5401,7 +5401,7 @@ extern "C" UnkSharedPtr func_001AC690() {
 // T constructor CC_0039CDA0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D290 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AC870
+// SYMBOL: CSonicStateHangOnRocket_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5448,7 +5448,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0039CDA0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AC870() {
+extern "C" UnkSharedPtr CSonicStateHangOnRocket_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0039CDA0());
 }
 #endif
@@ -5459,7 +5459,7 @@ extern "C" UnkSharedPtr func_001AC870() {
 // T constructor CC_0046FBC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D270 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001ACA50
+// SYMBOL: CSonicStateHangOnFerrisWheel_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5506,7 +5506,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0046FBC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001ACA50() {
+extern "C" UnkSharedPtr CSonicStateHangOnFerrisWheel_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0046FBC0());
 }
 #endif
@@ -5517,7 +5517,7 @@ extern "C" UnkSharedPtr func_001ACA50() {
 // T constructor CC_0047D6E0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D250 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001ACC70
+// SYMBOL: CSonicStateHangOnFerrisWheelJump_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5564,7 +5564,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0047D6E0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001ACC70() {
+extern "C" UnkSharedPtr CSonicStateHangOnFerrisWheelJump_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0047D6E0());
 }
 #endif
@@ -5575,7 +5575,7 @@ extern "C" UnkSharedPtr func_001ACC70() {
 // T constructor CC_0046FA40 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D230 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001ACDE0
+// SYMBOL: CSonicStateHangOnCannon_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5622,7 +5622,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0046FA40* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001ACDE0() {
+extern "C" UnkSharedPtr CSonicStateHangOnCannon_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0046FA40());
 }
 #endif
@@ -5633,7 +5633,7 @@ extern "C" UnkSharedPtr func_001ACDE0() {
 // T constructor CC_0046FB40 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D210 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001ACFC0
+// SYMBOL: CSonicStateHangOnCannonFire_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5680,7 +5680,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0046FB40* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001ACFC0() {
+extern "C" UnkSharedPtr CSonicStateHangOnCannonFire_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0046FB40());
 }
 #endif
@@ -5691,7 +5691,7 @@ extern "C" UnkSharedPtr func_001ACFC0() {
 // T constructor CC_00483FC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D1F0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AD1A0
+// SYMBOL: CSonicStateHangOnIvy_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5738,7 +5738,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00483FC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AD1A0() {
+extern "C" UnkSharedPtr CSonicStateHangOnIvy_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00483FC0());
 }
 #endif
@@ -5749,7 +5749,7 @@ extern "C" UnkSharedPtr func_001AD1A0() {
 // T constructor CC_004C9920 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D130 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001ADE00
+// SYMBOL: CSonicStateOnWaterWalk_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5796,7 +5796,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004C9920* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001ADE00() {
+extern "C" UnkSharedPtr CSonicStateOnWaterWalk_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004C9920());
 }
 #endif
@@ -5807,7 +5807,7 @@ extern "C" UnkSharedPtr func_001ADE00() {
 // T constructor CC_004CA9D0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D110 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001ADFE0
+// SYMBOL: CPlayerSpeedStateStop_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5854,7 +5854,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004CA9D0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001ADFE0() {
+extern "C" UnkSharedPtr CPlayerSpeedStateStop_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004CA9D0());
 }
 #endif
@@ -5865,7 +5865,7 @@ extern "C" UnkSharedPtr func_001ADFE0() {
 // T constructor CC_0046F7D0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D0F0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AE1C0
+// SYMBOL: CSonicStateForwardAutoRunDamage_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5912,7 +5912,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_0046F7D0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AE1C0() {
+extern "C" UnkSharedPtr CSonicStateForwardAutoRunDamage_MakeSharedPtr() {
     return UnkSharedPtr(new CC_0046F7D0());
 }
 #endif
@@ -5923,7 +5923,7 @@ extern "C" UnkSharedPtr func_001AE1C0() {
 // T constructor CC_004D9FF0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D0D0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AE3A0
+// SYMBOL: CSonicStateHomingAttackDG_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -5970,7 +5970,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004D9FF0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AE3A0() {
+extern "C" UnkSharedPtr CSonicStateHomingAttackDG_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004D9FF0());
 }
 #endif
@@ -5981,7 +5981,7 @@ extern "C" UnkSharedPtr func_001AE3A0() {
 // T constructor CC_004D9290 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D0B0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AE5A0
+// SYMBOL: CSonicStateHomingAttackAfterDG_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6028,7 +6028,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004D9290* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AE5A0() {
+extern "C" UnkSharedPtr CSonicStateHomingAttackAfterDG_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004D9290());
 }
 #endif
@@ -6039,7 +6039,7 @@ extern "C" UnkSharedPtr func_001AE5A0() {
 // T constructor CC_004DB530 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D090 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AE800
+// SYMBOL: CSonicStateAirBoostLinear_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6086,7 +6086,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004DB530* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AE800() {
+extern "C" UnkSharedPtr CSonicStateAirBoostLinear_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004DB530());
 }
 #endif
@@ -6097,7 +6097,7 @@ extern "C" UnkSharedPtr func_001AE800() {
 // T constructor CC_004E28F0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D050 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AEA40
+// SYMBOL: CSonicStateScenarioPlayMotion_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6144,7 +6144,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004E28F0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AEA40() {
+extern "C" UnkSharedPtr CSonicStateScenarioPlayMotion_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004E28F0());
 }
 #endif
@@ -6155,7 +6155,7 @@ extern "C" UnkSharedPtr func_001AEA40() {
 // T constructor CC_004E6320 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084D030 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_001AEBB0
+// SYMBOL: CSonicStateDamageFreeze_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6202,7 +6202,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004E6320* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001AEBB0() {
+extern "C" UnkSharedPtr CSonicStateDamageFreeze_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004E6320());
 }
 #endif
@@ -6213,7 +6213,7 @@ extern "C" UnkSharedPtr func_001AEBB0() {
 // T constructor CC_00242990 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084F700 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00203280
+// SYMBOL: CPlayerSpeedPostureInput2DStandard_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6260,7 +6260,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00242990* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00203280() {
+extern "C" UnkSharedPtr CPlayerSpeedPostureInput2DStandard_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00242990());
 }
 #endif
@@ -6271,7 +6271,7 @@ extern "C" UnkSharedPtr func_00203280() {
 // T constructor CC_002A8580 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084F6E0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00203460
+// SYMBOL: CSonicPostureInput2DKeepRunning_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6318,7 +6318,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_002A8580* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00203460() {
+extern "C" UnkSharedPtr CSonicPostureInput2DKeepRunning_MakeSharedPtr() {
     return UnkSharedPtr(new CC_002A8580());
 }
 #endif
@@ -6329,7 +6329,7 @@ extern "C" UnkSharedPtr func_00203460() {
 // T constructor CC_00260A30 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084FA60 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00204580
+// SYMBOL: CPlayerSpeedPosture2DStandard_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6376,7 +6376,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00260A30* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00204580() {
+extern "C" UnkSharedPtr CPlayerSpeedPosture2DStandard_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00260A30());
 }
 #endif
@@ -6387,7 +6387,7 @@ extern "C" UnkSharedPtr func_00204580() {
 // T constructor CC_003DD050 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084FA20 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00204830
+// SYMBOL: CPlayerSpeedPosture2DVerticalAir_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6434,7 +6434,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_003DD050* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00204830() {
+extern "C" UnkSharedPtr CPlayerSpeedPosture2DVerticalAir_MakeSharedPtr() {
     return UnkSharedPtr(new CC_003DD050());
 }
 #endif
@@ -6445,7 +6445,7 @@ extern "C" UnkSharedPtr func_00204830() {
 // T constructor CC_00265870 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084F940 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00204E70
+// SYMBOL: CSonicPosture2DSliding_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6492,7 +6492,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00265870* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00204E70() {
+extern "C" UnkSharedPtr CSonicPosture2DSliding_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00265870());
 }
 #endif
@@ -6503,7 +6503,7 @@ extern "C" UnkSharedPtr func_00204E70() {
 // T constructor CC_003BCA90 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084F740 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00205B60
+// SYMBOL: CSonicPosture2DBobsleigh_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6550,7 +6550,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_003BCA90* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00205B60() {
+extern "C" UnkSharedPtr CSonicPosture2DBobsleigh_MakeSharedPtr() {
     return UnkSharedPtr(new CC_003BCA90());
 }
 #endif
@@ -6561,7 +6561,7 @@ extern "C" UnkSharedPtr func_00205B60() {
 // T constructor CC_004CAD60 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0084F720 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00205D60
+// SYMBOL: CPlayerSpeedPostureStop2D_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6608,7 +6608,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004CAD60* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00205D60() {
+extern "C" UnkSharedPtr CPlayerSpeedPostureStop2D_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004CAD60());
 }
 #endif
@@ -6619,7 +6619,7 @@ extern "C" UnkSharedPtr func_00205D60() {
 // T constructor CC_00490F40 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AD70 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00491800
+// SYMBOL: CSSonicPostureInput3DStandard_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6666,7 +6666,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00490F40* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00491800() {
+extern "C" UnkSharedPtr CSSonicPostureInput3DStandard_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00490F40());
 }
 #endif
@@ -6677,7 +6677,7 @@ extern "C" UnkSharedPtr func_00491800() {
 // T constructor CC_00490DB0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AD50 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00491970
+// SYMBOL: CSSonicPostureInput3DFly_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6724,7 +6724,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00490DB0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00491970() {
+extern "C" UnkSharedPtr CSSonicPostureInput3DFly_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00490DB0());
 }
 #endif
@@ -6735,7 +6735,7 @@ extern "C" UnkSharedPtr func_00491970() {
 // T constructor CC_00490C50 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AD30 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00491AE0
+// SYMBOL: CSSonicPostureInput3DFlyAttack_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6782,7 +6782,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00490C50* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00491AE0() {
+extern "C" UnkSharedPtr CSSonicPostureInput3DFlyAttack_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00490C50());
 }
 #endif
@@ -6793,7 +6793,7 @@ extern "C" UnkSharedPtr func_00491AE0() {
 // T constructor CC_00492650 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AFB0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00494FF0
+// SYMBOL: CSSonicContext_CStateWalk_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6840,7 +6840,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00492650* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00494FF0() {
+extern "C" UnkSharedPtr CSSonicContext_CStateWalk_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00492650());
 }
 #endif
@@ -6851,7 +6851,7 @@ extern "C" UnkSharedPtr func_00494FF0() {
 // T constructor CC_004CAE80 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AF90 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00495160
+// SYMBOL: CSSonicStateDamageMiddle_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6898,7 +6898,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004CAE80* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00495160() {
+extern "C" UnkSharedPtr CSSonicStateDamageMiddle_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004CAE80());
 }
 #endif
@@ -6909,7 +6909,7 @@ extern "C" UnkSharedPtr func_00495160() {
 // T constructor CC_004CB0E0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AF70 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00495340
+// SYMBOL: CSSonicStateDamageDead_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -6956,7 +6956,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004CB0E0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00495340() {
+extern "C" UnkSharedPtr CSSonicStateDamageDead_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004CB0E0());
 }
 #endif
@@ -6967,7 +6967,7 @@ extern "C" UnkSharedPtr func_00495340() {
 // T constructor CC_00491DA0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AF50 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00495520
+// SYMBOL: CSSonicStateScenarioStageStart_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -7014,7 +7014,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00491DA0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00495520() {
+extern "C" UnkSharedPtr CSSonicStateScenarioStageStart_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00491DA0());
 }
 #endif
@@ -7025,7 +7025,7 @@ extern "C" UnkSharedPtr func_00495520() {
 // T constructor CC_004CA680 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AF30 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00495690
+// SYMBOL: CSSonicStateScenarioStageFinishGoal_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -7072,7 +7072,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004CA680* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00495690() {
+extern "C" UnkSharedPtr CSSonicStateScenarioStageFinishGoal_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004CA680());
 }
 #endif
@@ -7083,7 +7083,7 @@ extern "C" UnkSharedPtr func_00495690() {
 // T constructor CC_004CA760 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AF10 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00495870
+// SYMBOL: CSSonicStateScenarioStageFinishLookat_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -7130,7 +7130,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004CA760* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00495870() {
+extern "C" UnkSharedPtr CSSonicStateScenarioStageFinishLookat_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004CA760());
 }
 #endif
@@ -7141,7 +7141,7 @@ extern "C" UnkSharedPtr func_00495870() {
 // T constructor CC_004CA830 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AEF0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00495A50
+// SYMBOL: CSSonicStateScenarioStageFinishReaction_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -7188,7 +7188,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004CA830* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00495A50() {
+extern "C" UnkSharedPtr CSSonicStateScenarioStageFinishReaction_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004CA830());
 }
 #endif
@@ -7199,7 +7199,7 @@ extern "C" UnkSharedPtr func_00495A50() {
 // T constructor CC_00491FC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AED0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00495C30
+// SYMBOL: CSSonicContext_CStateFly_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -7246,7 +7246,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00491FC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00495C30() {
+extern "C" UnkSharedPtr CSSonicContext_CStateFly_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00491FC0());
 }
 #endif
@@ -7257,7 +7257,7 @@ extern "C" UnkSharedPtr func_00495C30() {
 // T constructor CC_004D48D0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AEB0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00495DA0
+// SYMBOL: CSSonicContext_CStateFlyReflect_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -7304,7 +7304,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004D48D0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00495DA0() {
+extern "C" UnkSharedPtr CSSonicContext_CStateFlyReflect_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004D48D0());
 }
 #endif
@@ -7315,7 +7315,7 @@ extern "C" UnkSharedPtr func_00495DA0() {
 // T constructor CC_00492350 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AE90 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00495F10
+// SYMBOL: CSSonicContext_CStateFlyAttack_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -7362,7 +7362,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00492350* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00495F10() {
+extern "C" UnkSharedPtr CSSonicContext_CStateFlyAttack_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00492350());
 }
 #endif
@@ -7373,7 +7373,7 @@ extern "C" UnkSharedPtr func_00495F10() {
 // T constructor CC_004C81E0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AE70 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00496080
+// SYMBOL: CSSonicContext_CStateFlyAtkStart_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -7420,7 +7420,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004C81E0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00496080() {
+extern "C" UnkSharedPtr CSSonicContext_CStateFlyAtkStart_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004C81E0());
 }
 #endif
@@ -7431,7 +7431,7 @@ extern "C" UnkSharedPtr func_00496080() {
 // T constructor CC_004CB350 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085AE50 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_004961F0
+// SYMBOL: CSSonicStateDead_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -7478,7 +7478,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004CB350* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_004961F0() {
+extern "C" UnkSharedPtr CSSonicStateDead_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004CB350());
 }
 #endif
@@ -7489,7 +7489,7 @@ extern "C" UnkSharedPtr func_004961F0() {
 // T constructor CC_00497A70 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085B110 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00498D20
+// SYMBOL: CSSonicPosture3DStandard_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -7536,7 +7536,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00497A70* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00498D20() {
+extern "C" UnkSharedPtr CSSonicPosture3DStandard_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00497A70());
 }
 #endif
@@ -7547,7 +7547,7 @@ extern "C" UnkSharedPtr func_00498D20() {
 // T constructor CC_004971E0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085B0F0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00498E90
+// SYMBOL: CSSonicPosture3DFly_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -7594,7 +7594,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004971E0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00498E90() {
+extern "C" UnkSharedPtr CSSonicPosture3DFly_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004971E0());
 }
 #endif
@@ -7605,7 +7605,7 @@ extern "C" UnkSharedPtr func_00498E90() {
 // T constructor CC_00496AC0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085B0D0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00499000
+// SYMBOL: CSSonicPosture3DFlyAttack_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -7652,7 +7652,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_00496AC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00499000() {
+extern "C" UnkSharedPtr CSSonicPosture3DFlyAttack_MakeSharedPtr() {
     return UnkSharedPtr(new CC_00496AC0());
 }
 #endif
@@ -7663,7 +7663,7 @@ extern "C" UnkSharedPtr func_00499000() {
 // T constructor CC_004C7F60 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085B0B0 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00499170
+// SYMBOL: CSSonicPosture3DFlyAtkStart_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -7710,7 +7710,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004C7F60* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00499170() {
+extern "C" UnkSharedPtr CSSonicPosture3DFlyAtkStart_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004C7F60());
 }
 #endif
@@ -7721,7 +7721,7 @@ extern "C" UnkSharedPtr func_00499170() {
 // T constructor CC_004CB5D0 (returns this), inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0085B090 : 0084A720,
 // long use/weak counts = 1, px at +0x18), BOOST_NO_EXCEPTIONS path (delete p; throw_exception(bad_alloc()) 000D15C0 with
 // bad_alloc 0084A6B0 : exception 0084A6A0), then sp_enable_shared_from_this 000E9D30. Needs -Cpp_exceptions off (X19).
-// SYMBOL: func_00499370
+// SYMBOL: CSSonicPosture3DFlyDead_MakeSharedPtr
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -7768,7 +7768,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CC_004CB5D0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00499370() {
+extern "C" UnkSharedPtr CSSonicPosture3DFlyDead_MakeSharedPtr() {
     return UnkSharedPtr(new CC_004CB5D0());
 }
 #endif

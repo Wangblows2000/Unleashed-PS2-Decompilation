@@ -32,6 +32,11 @@ def strip_comments(t):
 
 def main():
     rows = list(csv.DictReader(open(R / 'analysis/naming/rtti_overlay_names.csv')))
+    tn = R / 'analysis/naming/template_names.csv'          # S8 overlay instances (module-qualified names)
+    if tn.exists():
+        taken = {(r['module'], r['addr']) for r in rows}
+        rows += [r for r in csv.DictReader(open(tn)) if r['module'] != 'MAIN' and r['confidence'] != 'TENTATIVE'
+                 and (r['module'], r['addr']) not in taken]
     sym_text = SYMS.read_text()
     have = set(re.findall(r'^\s*([A-Za-z_]\w*)\s*=', sym_text, re.M))
     done = {(m.group(3), 'func_' + m.group(2).upper()) for m in re.finditer(

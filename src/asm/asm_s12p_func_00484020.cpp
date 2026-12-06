@@ -19,9 +19,9 @@ extern "C" void func_001F94C0(void);
 extern "C" void func_001F94D0(void);
 extern "C" void func_001F9C80(void);
 extern "C" void func_001F9C90(void);
-extern "C" void func_0034EC90(void);
+extern "C" void Message_MsgGetExternalTakeOnInfo_MakeSharedPtr(void);
 extern "C" void func_00391000(void);
-extern "C" void func_00484AD0(void);
+extern "C" void Message_MsgExternalTakeGetVelocity_MakeSharedPtr(void);
 extern "C" void func_00484C60(void);
 #pragma schedule off
 extern "C" asm void CSonicStateHangOnIvy_VFunc04(void) {
@@ -46,7 +46,7 @@ L00484060:
     nop
     sw v0, 0x68(s1)
     addiu a0, sp, 0x138
-    jal func_0034EC90
+    jal Message_MsgGetExternalTakeOnInfo_MakeSharedPtr
     addiu a1, s1, 0x70
     lw v1, 0x138(sp)
     lw v0, 0x13C(sp)
@@ -142,7 +142,7 @@ L00484158:
     jal func_001F94C0
     sw v0, 0x10C(sp)
     addiu a0, sp, 0x128
-    jal func_00484AD0
+    jal Message_MsgExternalTakeGetVelocity_MakeSharedPtr
     addiu a1, sp, 0x100
     lw v1, 0x128(sp)
     lw v0, 0x12C(sp)

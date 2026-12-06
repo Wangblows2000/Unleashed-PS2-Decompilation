@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: out-of-line non-virtual destructor of CD_003EB550 (first word p0) whose body, when p0 is set and
 // func_001ECFD0(D_00872F48) (D_00872F48: global manager pointer) returns non-zero, gets a boost::shared_ptr t =
-// func_003EE540(D_007F5100, D_007F5108) and calls InvokeTargetByIdWithFileLine(func_001ECFD0(D_00872F48), D_007F5110, 0x121, D_00872F48->unk17C, t) (t passed by
+// Message_MsgPlayCSD_MakeSharedPtr_4(D_007F5100, D_007F5108) and calls InvokeTargetByIdWithFileLine(func_001ECFD0(D_00872F48), D_007F5110, 0x121, D_00872F48->unk17C, t) (t passed by
 // value: copy with add_ref, released after the call). The manager pointer is reloaded after the call in the
 // original: declared volatile here to reproduce that (reconstruction device). Deleting path calls operator delete. Roles TENTATIVE.
 // SYMBOL: __dt__11CD_003EB550Fv
@@ -54,7 +54,7 @@ extern "C" char D_007F5100[];
 extern "C" char D_007F5108[];
 extern "C" char D_007F5110[];
 extern "C" void* func_001ECFD0(W16Mgr_00872F48* m);
-extern "C" W16SharedPtrC func_003EE540(const char* a, const char* b);
+extern "C" W16SharedPtrC Message_MsgPlayCSD_MakeSharedPtr_4(const char* a, const char* b);
 extern "C" void InvokeTargetByIdWithFileLine(void* o, const char* s, u32 n, u32 v, W16SharedPtrC p);
 struct CD_003EB550 {
     void* p0;
@@ -62,7 +62,7 @@ struct CD_003EB550 {
 };
 CD_003EB550::~CD_003EB550() {
     if (p0 && func_001ECFD0(D_00872F48)) {
-        W16SharedPtrC t = func_003EE540(D_007F5100, D_007F5108);
+        W16SharedPtrC t = Message_MsgPlayCSD_MakeSharedPtr_4(D_007F5100, D_007F5108);
         InvokeTargetByIdWithFileLine(func_001ECFD0(D_00872F48), D_007F5110, 0x121, D_00872F48->unk17C, t);
     }
 }

@@ -26,7 +26,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F7610();
+void* CFreeCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -70,7 +70,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F7580() {
-    return UnkFunction0(func_000F7610);
+    return UnkFunction0(CFreeCamera_MakeSharedPtr);
 }
 #endif
 
@@ -99,7 +99,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F7780();
+void* CSonicTestCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -143,7 +143,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F76F0() {
-    return UnkFunction0(func_000F7780);
+    return UnkFunction0(CSonicTestCamera_MakeSharedPtr);
 }
 #endif
 
@@ -172,7 +172,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F7A80();
+void* CPlayer3DNormalCamera3_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -216,7 +216,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F79F0() {
-    return UnkFunction0(func_000F7A80);
+    return UnkFunction0(CPlayer3DNormalCamera3_MakeSharedPtr);
 }
 #endif
 
@@ -245,7 +245,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F7BF0();
+void* CPlayer3DDeadCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -289,7 +289,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F7B60() {
-    return UnkFunction0(func_000F7BF0);
+    return UnkFunction0(CPlayer3DDeadCamera_MakeSharedPtr);
 }
 #endif
 
@@ -318,7 +318,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F7D60();
+void* CPlayer3DForwardCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -362,7 +362,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F7CD0() {
-    return UnkFunction0(func_000F7D60);
+    return UnkFunction0(CPlayer3DForwardCamera_MakeSharedPtr);
 }
 #endif
 
@@ -391,7 +391,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F7ED0();
+void* CPlayer2DNormalCameraNew_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -435,7 +435,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F7E40() {
-    return UnkFunction0(func_000F7ED0);
+    return UnkFunction0(CPlayer2DNormalCameraNew_MakeSharedPtr);
 }
 #endif
 
@@ -464,7 +464,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F8040();
+void* CSonicPathCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -508,7 +508,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F7FB0() {
-    return UnkFunction0(func_000F8040);
+    return UnkFunction0(CSonicPathCamera_MakeSharedPtr);
 }
 #endif
 
@@ -537,7 +537,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F81B0();
+void* CSonicFixCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -581,7 +581,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F8120() {
-    return UnkFunction0(func_000F81B0);
+    return UnkFunction0(CSonicFixCamera_MakeSharedPtr);
 }
 #endif
 
@@ -610,7 +610,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F8320();
+void* CSonic2PosCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -654,7 +654,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F8290() {
-    return UnkFunction0(func_000F8320);
+    return UnkFunction0(CSonic2PosCamera_MakeSharedPtr);
 }
 #endif
 
@@ -683,7 +683,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F8490();
+void* CSonicVerticalCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -727,7 +727,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F8400() {
-    return UnkFunction0(func_000F8490);
+    return UnkFunction0(CSonicVerticalCamera_MakeSharedPtr);
 }
 #endif
 
@@ -756,7 +756,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F8600();
+void* CSonicHorizonCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -800,7 +800,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F8570() {
-    return UnkFunction0(func_000F8600);
+    return UnkFunction0(CSonicHorizonCamera_MakeSharedPtr);
 }
 #endif
 
@@ -829,7 +829,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F8770();
+void* CSonicOffsetCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -873,7 +873,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F86E0() {
-    return UnkFunction0(func_000F8770);
+    return UnkFunction0(CSonicOffsetCamera_MakeSharedPtr);
 }
 #endif
 
@@ -902,7 +902,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F88E0();
+void* CSonicRestartCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -946,7 +946,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F8850() {
-    return UnkFunction0(func_000F88E0);
+    return UnkFunction0(CSonicRestartCamera_MakeSharedPtr);
 }
 #endif
 
@@ -975,7 +975,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F8A50();
+void* CSonicPath2Camera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -1019,7 +1019,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F89C0() {
-    return UnkFunction0(func_000F8A50);
+    return UnkFunction0(CSonicPath2Camera_MakeSharedPtr);
 }
 #endif
 
@@ -1048,7 +1048,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F8BC0();
+void* CSonicAutoRunCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -1092,7 +1092,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F8B30() {
-    return UnkFunction0(func_000F8BC0);
+    return UnkFunction0(CSonicAutoRunCamera_MakeSharedPtr);
 }
 #endif
 
@@ -1121,7 +1121,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F8D30();
+void* CEvilFollowCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -1165,7 +1165,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F8CA0() {
-    return UnkFunction0(func_000F8D30);
+    return UnkFunction0(CEvilFollowCamera_MakeSharedPtr);
 }
 #endif
 
@@ -1194,7 +1194,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F8EA0();
+void* CEvilFixCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -1238,7 +1238,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F8E10() {
-    return UnkFunction0(func_000F8EA0);
+    return UnkFunction0(CEvilFixCamera_MakeSharedPtr);
 }
 #endif
 
@@ -1267,7 +1267,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F9010();
+void* CEvilPathCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -1311,7 +1311,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F8F80() {
-    return UnkFunction0(func_000F9010);
+    return UnkFunction0(CEvilPathCamera_MakeSharedPtr);
 }
 #endif
 
@@ -1340,7 +1340,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F9180();
+void* CEvil2PosCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -1384,7 +1384,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F90F0() {
-    return UnkFunction0(func_000F9180);
+    return UnkFunction0(CEvil2PosCamera_MakeSharedPtr);
 }
 #endif
 
@@ -1413,7 +1413,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F92F0();
+void* CEvilPath2Camera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -1457,7 +1457,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F9260() {
-    return UnkFunction0(func_000F92F0);
+    return UnkFunction0(CEvilPath2Camera_MakeSharedPtr);
 }
 #endif
 
@@ -1486,7 +1486,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F9460();
+void* CTestCamera_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -1530,7 +1530,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F93D0() {
-    return UnkFunction0(func_000F9460);
+    return UnkFunction0(CTestCamera_MakeSharedPtr);
 }
 #endif
 
@@ -1559,7 +1559,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_000F9640();
+void* CStateMachineBase_CStateBase_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -1603,7 +1603,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_000F95B0() {
-    return UnkFunction0(func_000F9640);
+    return UnkFunction0(CStateMachineBase_CStateBase_MakeSharedPtr);
 }
 #endif
 
@@ -1632,7 +1632,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00195480();
+void* CPlayerSpeedPostureInput3DStandard_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -1676,7 +1676,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001953F0() {
-    return UnkFunction0(func_00195480);
+    return UnkFunction0(CPlayerSpeedPostureInput3DStandard_MakeSharedPtr);
 }
 #endif
 
@@ -1851,7 +1851,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001959A0();
+void* CSonicPostureInput3DKeepRunning_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -1895,7 +1895,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00195910() {
-    return UnkFunction0(func_001959A0);
+    return UnkFunction0(CSonicPostureInput3DKeepRunning_MakeSharedPtr);
 }
 #endif
 
@@ -1924,7 +1924,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00195B80();
+void* CSonicPostureInputPathKeepRun_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -1968,7 +1968,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00195AF0() {
-    return UnkFunction0(func_00195B80);
+    return UnkFunction0(CSonicPostureInputPathKeepRun_MakeSharedPtr);
 }
 #endif
 
@@ -1997,7 +1997,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00195D60();
+void* CSonicPostureInputWallJumpReady_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -2041,7 +2041,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00195CD0() {
-    return UnkFunction0(func_00195D60);
+    return UnkFunction0(CSonicPostureInputWallJumpReady_MakeSharedPtr);
 }
 #endif
 
@@ -2070,7 +2070,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00195F40();
+void* CSonicPostureInputForwardAutoRun_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -2114,7 +2114,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00195EB0() {
-    return UnkFunction0(func_00195F40);
+    return UnkFunction0(CSonicPostureInputForwardAutoRun_MakeSharedPtr);
 }
 #endif
 
@@ -2143,7 +2143,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001988F0();
+void* CPlayerSpeedPosture3DStandard_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -2187,7 +2187,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00198860() {
-    return UnkFunction0(func_001988F0);
+    return UnkFunction0(CPlayerSpeedPosture3DStandard_MakeSharedPtr);
 }
 #endif
 
@@ -2216,7 +2216,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00198A60();
+void* CPlayerSpeedPosture3DAir_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -2260,7 +2260,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001989D0() {
-    return UnkFunction0(func_00198A60);
+    return UnkFunction0(CPlayerSpeedPosture3DAir_MakeSharedPtr);
 }
 #endif
 
@@ -2289,7 +2289,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00198C40();
+void* CPlayerSpeedPosture3DVerticalAir_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -2333,7 +2333,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00198BB0() {
-    return UnkFunction0(func_00198C40);
+    return UnkFunction0(CPlayerSpeedPosture3DVerticalAir_MakeSharedPtr);
 }
 #endif
 
@@ -2362,7 +2362,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00198E20();
+void* TPostureBrake_CPlayerSpeedPosture3DCommon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -2406,7 +2406,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00198D90() {
-    return UnkFunction0(func_00198E20);
+    return UnkFunction0(TPostureBrake_CPlayerSpeedPosture3DCommon_MakeSharedPtr);
 }
 #endif
 
@@ -2435,7 +2435,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00199040();
+void* TPostureStop_CPlayerSpeedPosture3DCommon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -2479,7 +2479,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00198FB0() {
-    return UnkFunction0(func_00199040);
+    return UnkFunction0(TPostureStop_CPlayerSpeedPosture3DCommon_MakeSharedPtr);
 }
 #endif
 
@@ -2508,7 +2508,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00199260();
+void* CSonicPosture3DSliding_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -2552,7 +2552,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001991D0() {
-    return UnkFunction0(func_00199260);
+    return UnkFunction0(CSonicPosture3DSliding_MakeSharedPtr);
 }
 #endif
 
@@ -2581,7 +2581,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00199440();
+void* CSonicPostureGrind_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -2625,7 +2625,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001993B0() {
-    return UnkFunction0(func_00199440);
+    return UnkFunction0(CSonicPostureGrind_MakeSharedPtr);
 }
 #endif
 
@@ -2654,7 +2654,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00199620();
+void* CSonicPostureDrift_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -2698,7 +2698,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00199590() {
-    return UnkFunction0(func_00199620);
+    return UnkFunction0(CSonicPostureDrift_MakeSharedPtr);
 }
 #endif
 
@@ -2727,7 +2727,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00199800();
+void* CPlayerSpeedPostureReference_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -2771,7 +2771,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00199770() {
-    return UnkFunction0(func_00199800);
+    return UnkFunction0(CPlayerSpeedPostureReference_MakeSharedPtr);
 }
 #endif
 
@@ -2800,7 +2800,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001999E0();
+void* CPlayerSpeedPostureStopAndIgnoreTerrain_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -2844,7 +2844,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00199950() {
-    return UnkFunction0(func_001999E0);
+    return UnkFunction0(CPlayerSpeedPostureStopAndIgnoreTerrain_MakeSharedPtr);
 }
 #endif
 
@@ -2873,7 +2873,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00199BC0();
+void* TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -2917,7 +2917,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00199B30() {
-    return UnkFunction0(func_00199BC0);
+    return UnkFunction0(TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon_MakeSharedPtr);
 }
 #endif
 
@@ -2946,7 +2946,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00199FD0();
+void* CSonicPostureQuickStepPath_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -2990,7 +2990,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00199F40() {
-    return UnkFunction0(func_00199FD0);
+    return UnkFunction0(CSonicPostureQuickStepPath_MakeSharedPtr);
 }
 #endif
 
@@ -3019,7 +3019,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_0019A1F0();
+void* CSonicPostureGrindJump_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -3063,7 +3063,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0019A160() {
-    return UnkFunction0(func_0019A1F0);
+    return UnkFunction0(CSonicPostureGrindJump_MakeSharedPtr);
 }
 #endif
 
@@ -3092,7 +3092,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_0019A3D0();
+void* CSonicPostureGrindJumpConstant_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -3136,7 +3136,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0019A340() {
-    return UnkFunction0(func_0019A3D0);
+    return UnkFunction0(CSonicPostureGrindJumpConstant_MakeSharedPtr);
 }
 #endif
 
@@ -3165,7 +3165,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_0019A5D0();
+void* CSonicPostureGrindSideJump_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -3209,7 +3209,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0019A540() {
-    return UnkFunction0(func_0019A5D0);
+    return UnkFunction0(CSonicPostureGrindSideJump_MakeSharedPtr);
 }
 #endif
 
@@ -3238,7 +3238,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_0019A820();
+void* TPostureShoesSliding_CPlayerSpeedPosture3DCommon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -3282,7 +3282,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0019A790() {
-    return UnkFunction0(func_0019A820);
+    return UnkFunction0(TPostureShoesSliding_CPlayerSpeedPosture3DCommon_MakeSharedPtr);
 }
 #endif
 
@@ -3311,7 +3311,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_0019AAC0();
+void* TPostureWallJumpReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -3355,7 +3355,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0019AA30() {
-    return UnkFunction0(func_0019AAC0);
+    return UnkFunction0(TPostureWallJumpReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr);
 }
 #endif
 
@@ -3384,7 +3384,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_0019AD60();
+void* TPostureWallWalkReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -3428,7 +3428,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0019ACD0() {
-    return UnkFunction0(func_0019AD60);
+    return UnkFunction0(TPostureWallWalkReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr);
 }
 #endif
 
@@ -3457,7 +3457,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_0019B000();
+void* TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -3501,7 +3501,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0019AF70() {
-    return UnkFunction0(func_0019B000);
+    return UnkFunction0(TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon_MakeSharedPtr);
 }
 #endif
 
@@ -3530,7 +3530,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_0019B2D0();
+void* CSonicPosture3DBobsleigh_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -3574,7 +3574,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0019B240() {
-    return UnkFunction0(func_0019B2D0);
+    return UnkFunction0(CSonicPosture3DBobsleigh_MakeSharedPtr);
 }
 #endif
 
@@ -3603,7 +3603,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_0019B4B0();
+void* CSonicPostureForwardAutoRun_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -3647,7 +3647,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0019B420() {
-    return UnkFunction0(func_0019B4B0);
+    return UnkFunction0(CSonicPostureForwardAutoRun_MakeSharedPtr);
 }
 #endif
 
@@ -3676,7 +3676,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_0019B6D0();
+void* CSonicPostureForwardAutoRunConst_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -3720,7 +3720,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0019B640() {
-    return UnkFunction0(func_0019B6D0);
+    return UnkFunction0(CSonicPostureForwardAutoRunConst_MakeSharedPtr);
 }
 #endif
 
@@ -3749,7 +3749,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_0019BA00();
+void* CPlayerSpeedPostureStop3D_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -3793,7 +3793,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0019B970() {
-    return UnkFunction0(func_0019BA00);
+    return UnkFunction0(CPlayerSpeedPostureStop3D_MakeSharedPtr);
 }
 #endif
 
@@ -3822,7 +3822,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A1F30();
+void* CSonicContext_CStateWalk_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -3866,7 +3866,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A1EA0() {
-    return UnkFunction0(func_001A1F30);
+    return UnkFunction0(CSonicContext_CStateWalk_MakeSharedPtr);
 }
 #endif
 
@@ -3968,7 +3968,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A2300();
+void* CSonicStateJumpBall_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -4012,7 +4012,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A2270() {
-    return UnkFunction0(func_001A2300);
+    return UnkFunction0(CSonicStateJumpBall_MakeSharedPtr);
 }
 #endif
 
@@ -4041,7 +4041,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A24F0();
+void* CSonicContext_CStateJumpHurdle_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -4085,7 +4085,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A2460() {
-    return UnkFunction0(func_001A24F0);
+    return UnkFunction0(CSonicContext_CStateJumpHurdle_MakeSharedPtr);
 }
 #endif
 
@@ -4917,7 +4917,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A3D70();
+void* CPlayerSpeedStateDamageMiddle_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -4961,7 +4961,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A3CE0() {
-    return UnkFunction0(func_001A3D70);
+    return UnkFunction0(CPlayerSpeedStateDamageMiddle_MakeSharedPtr);
 }
 #endif
 
@@ -5282,7 +5282,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A47F0();
+void* CSonicContext_CStateStumbleAir_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -5326,7 +5326,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A4760() {
-    return UnkFunction0(func_001A47F0);
+    return UnkFunction0(CSonicContext_CStateStumbleAir_MakeSharedPtr);
 }
 #endif
 
@@ -5355,7 +5355,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A49D0();
+void* CSonicContext_CStateStumbleGround_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -5399,7 +5399,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A4940() {
-    return UnkFunction0(func_001A49D0);
+    return UnkFunction0(CSonicContext_CStateStumbleGround_MakeSharedPtr);
 }
 #endif
 
@@ -5428,7 +5428,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A4BB0();
+void* CSonicStateGrind_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -5472,7 +5472,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A4B20() {
-    return UnkFunction0(func_001A4BB0);
+    return UnkFunction0(CSonicStateGrind_MakeSharedPtr);
 }
 #endif
 
@@ -5501,7 +5501,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A4D90();
+void* CSonicStateGrindSquat_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -5545,7 +5545,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A4D00() {
-    return UnkFunction0(func_001A4D90);
+    return UnkFunction0(CSonicStateGrindSquat_MakeSharedPtr);
 }
 #endif
 
@@ -5574,7 +5574,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A4F70();
+void* CSonicStateGrindJumpShort_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -5618,7 +5618,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A4EE0() {
-    return UnkFunction0(func_001A4F70);
+    return UnkFunction0(CSonicStateGrindJumpShort_MakeSharedPtr);
 }
 #endif
 
@@ -5647,7 +5647,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A5150();
+void* CSonicStateGrindJumpBall_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -5691,7 +5691,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A50C0() {
-    return UnkFunction0(func_001A5150);
+    return UnkFunction0(CSonicStateGrindJumpBall_MakeSharedPtr);
 }
 #endif
 
@@ -5720,7 +5720,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A5330();
+void* CSonicStateLandGrindJumpShort_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -5764,7 +5764,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A52A0() {
-    return UnkFunction0(func_001A5330);
+    return UnkFunction0(CSonicStateLandGrindJumpShort_MakeSharedPtr);
 }
 #endif
 
@@ -5793,7 +5793,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A5510();
+void* CSonicStateGrindJumpSide_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -5837,7 +5837,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A5480() {
-    return UnkFunction0(func_001A5510);
+    return UnkFunction0(CSonicStateGrindJumpSide_MakeSharedPtr);
 }
 #endif
 
@@ -6012,7 +6012,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A5B80();
+void* CSonicStateJumpSelectorUp_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -6056,7 +6056,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A5AF0() {
-    return UnkFunction0(func_001A5B80);
+    return UnkFunction0(CSonicStateJumpSelectorUp_MakeSharedPtr);
 }
 #endif
 
@@ -6085,7 +6085,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A5D60();
+void* CSonicStateJumpSelectorFront_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -6129,7 +6129,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A5CD0() {
-    return UnkFunction0(func_001A5D60);
+    return UnkFunction0(CSonicStateJumpSelectorFront_MakeSharedPtr);
 }
 #endif
 
@@ -6158,7 +6158,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A5F40();
+void* CSonicStateJumpSelectorMiss_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -6202,7 +6202,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A5EB0() {
-    return UnkFunction0(func_001A5F40);
+    return UnkFunction0(CSonicStateJumpSelectorMiss_MakeSharedPtr);
 }
 #endif
 
@@ -6231,7 +6231,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A6120();
+void* CSonicStateJumpPoleJump_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -6275,7 +6275,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A6090() {
-    return UnkFunction0(func_001A6120);
+    return UnkFunction0(CSonicStateJumpPoleJump_MakeSharedPtr);
 }
 #endif
 
@@ -6304,7 +6304,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A6300();
+void* CSonicStateJumpRainbowCircle_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -6348,7 +6348,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A6270() {
-    return UnkFunction0(func_001A6300);
+    return UnkFunction0(CSonicStateJumpRainbowCircle_MakeSharedPtr);
 }
 #endif
 
@@ -6377,7 +6377,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A64E0();
+void* CSonicStateHomingAttack_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -6421,7 +6421,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A6450() {
-    return UnkFunction0(func_001A64E0);
+    return UnkFunction0(CSonicStateHomingAttack_MakeSharedPtr);
 }
 #endif
 
@@ -6450,7 +6450,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A66D0();
+void* CSonicStateHomingAttackAfter_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -6494,7 +6494,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A6640() {
-    return UnkFunction0(func_001A66D0);
+    return UnkFunction0(CSonicStateHomingAttackAfter_MakeSharedPtr);
 }
 #endif
 
@@ -6523,7 +6523,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A68D0();
+void* CSonicStateDrift_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -6567,7 +6567,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A6840() {
-    return UnkFunction0(func_001A68D0);
+    return UnkFunction0(CSonicStateDrift_MakeSharedPtr);
 }
 #endif
 
@@ -6596,7 +6596,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A6AB0();
+void* CSonicStateDriftEnd_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -6640,7 +6640,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A6A20() {
-    return UnkFunction0(func_001A6AB0);
+    return UnkFunction0(CSonicStateDriftEnd_MakeSharedPtr);
 }
 #endif
 
@@ -6742,7 +6742,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A6E90();
+void* CSonicStateStompingLand_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -6786,7 +6786,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A6E00() {
-    return UnkFunction0(func_001A6E90);
+    return UnkFunction0(CSonicStateStompingLand_MakeSharedPtr);
 }
 #endif
 
@@ -6888,7 +6888,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A72B0();
+void* CPlayerSpeedStateReactionJump_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -6932,7 +6932,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A7220() {
-    return UnkFunction0(func_001A72B0);
+    return UnkFunction0(CPlayerSpeedStateReactionJump_MakeSharedPtr);
 }
 #endif
 
@@ -6961,7 +6961,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A74D0();
+void* CPlayerSpeedStateReactionLand_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -7005,7 +7005,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A7440() {
-    return UnkFunction0(func_001A74D0);
+    return UnkFunction0(CPlayerSpeedStateReactionLand_MakeSharedPtr);
 }
 #endif
 
@@ -7034,7 +7034,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A76D0();
+void* CPlayerSpeedStateReactionAttack_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -7078,7 +7078,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A7640() {
-    return UnkFunction0(func_001A76D0);
+    return UnkFunction0(CPlayerSpeedStateReactionAttack_MakeSharedPtr);
 }
 #endif
 
@@ -7107,7 +7107,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A7840();
+void* CPlayerSpeedStateReactionParabolical_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -7151,7 +7151,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A77B0() {
-    return UnkFunction0(func_001A7840);
+    return UnkFunction0(CPlayerSpeedStateReactionParabolical_MakeSharedPtr);
 }
 #endif
 
@@ -7180,7 +7180,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A79B0();
+void* CPlayerSpeedStateTrickJump_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -7224,7 +7224,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A7920() {
-    return UnkFunction0(func_001A79B0);
+    return UnkFunction0(CPlayerSpeedStateTrickJump_MakeSharedPtr);
 }
 #endif
 
@@ -7253,7 +7253,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A7C30();
+void* CPlayerSpeedStateDamageDead_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -7297,7 +7297,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A7BA0() {
-    return UnkFunction0(func_001A7C30);
+    return UnkFunction0(CPlayerSpeedStateDamageDead_MakeSharedPtr);
 }
 #endif
 
@@ -7326,7 +7326,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A7E10();
+void* CPlayerSpeedStateDamageDeadDown_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -7370,7 +7370,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A7D80() {
-    return UnkFunction0(func_001A7E10);
+    return UnkFunction0(CPlayerSpeedStateDamageDeadDown_MakeSharedPtr);
 }
 #endif
 
@@ -7764,7 +7764,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A8AF0();
+void* CSonicStateGrindDamageMiddle_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -7808,7 +7808,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A8A60() {
-    return UnkFunction0(func_001A8AF0);
+    return UnkFunction0(CSonicStateGrindDamageMiddle_MakeSharedPtr);
 }
 #endif
 
@@ -7837,7 +7837,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A8CD0();
+void* CPlayerSpeedStateBattery_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -7881,7 +7881,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A8C40() {
-    return UnkFunction0(func_001A8CD0);
+    return UnkFunction0(CPlayerSpeedStateBattery_MakeSharedPtr);
 }
 #endif
 
@@ -7910,7 +7910,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A8EB0();
+void* CSonicStateRunDamageMiddle_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -7954,7 +7954,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A8E20() {
-    return UnkFunction0(func_001A8EB0);
+    return UnkFunction0(CSonicStateRunDamageMiddle_MakeSharedPtr);
 }
 #endif
 
@@ -8202,7 +8202,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A9860();
+void* CPlayerSpeedStateExternalControl_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -8246,7 +8246,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A97D0() {
-    return UnkFunction0(func_001A9860);
+    return UnkFunction0(CPlayerSpeedStateExternalControl_MakeSharedPtr);
 }
 #endif
 
@@ -8275,7 +8275,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A9A40();
+void* CPlayerSpeedStateTrickJumpSuccess_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -8319,7 +8319,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001A99B0() {
-    return UnkFunction0(func_001A9A40);
+    return UnkFunction0(CPlayerSpeedStateTrickJumpSuccess_MakeSharedPtr);
 }
 #endif
 
@@ -8859,7 +8859,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AAA70();
+void* CSonicStateWallWalkReady_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -8903,7 +8903,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AA9E0() {
-    return UnkFunction0(func_001AAA70);
+    return UnkFunction0(CSonicStateWallWalkReady_MakeSharedPtr);
 }
 #endif
 
@@ -8932,7 +8932,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AAC50();
+void* CSonicStateWallWalk_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -8976,7 +8976,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AABC0() {
-    return UnkFunction0(func_001AAC50);
+    return UnkFunction0(CSonicStateWallWalk_MakeSharedPtr);
 }
 #endif
 
@@ -9005,7 +9005,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AAE30();
+void* CSonicStateBoostBlunder_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -9049,7 +9049,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AADA0() {
-    return UnkFunction0(func_001AAE30);
+    return UnkFunction0(CSonicStateBoostBlunder_MakeSharedPtr);
 }
 #endif
 
@@ -9078,7 +9078,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AB010();
+void* CPlayerSpeedStateRubWall_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -9122,7 +9122,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AAF80() {
-    return UnkFunction0(func_001AB010);
+    return UnkFunction0(CPlayerSpeedStateRubWall_MakeSharedPtr);
 }
 #endif
 
@@ -9151,7 +9151,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AB1F0();
+void* CSonicStateSpinDashGround_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -9195,7 +9195,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AB160() {
-    return UnkFunction0(func_001AB1F0);
+    return UnkFunction0(CSonicStateSpinDashGround_MakeSharedPtr);
 }
 #endif
 
@@ -9224,7 +9224,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AB3D0();
+void* CSonicStateSpinJumpGround_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -9268,7 +9268,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AB340() {
-    return UnkFunction0(func_001AB3D0);
+    return UnkFunction0(CSonicStateSpinJumpGround_MakeSharedPtr);
 }
 #endif
 
@@ -9297,7 +9297,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AB5B0();
+void* CSonicStateSpinStartingDemo_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -9341,7 +9341,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AB520() {
-    return UnkFunction0(func_001AB5B0);
+    return UnkFunction0(CSonicStateSpinStartingDemo_MakeSharedPtr);
 }
 #endif
 
@@ -9370,7 +9370,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AB790();
+void* CSonicStateSpinStartingDash_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -9414,7 +9414,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AB700() {
-    return UnkFunction0(func_001AB790);
+    return UnkFunction0(CSonicStateSpinStartingDash_MakeSharedPtr);
 }
 #endif
 
@@ -9443,7 +9443,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AB970();
+void* CSonicStateSpinStartingStumble_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -9487,7 +9487,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AB8E0() {
-    return UnkFunction0(func_001AB970);
+    return UnkFunction0(CSonicStateSpinStartingStumble_MakeSharedPtr);
 }
 #endif
 
@@ -9516,7 +9516,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001ABB50();
+void* CSonicStateScenarioStageStart_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -9560,7 +9560,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001ABAC0() {
-    return UnkFunction0(func_001ABB50);
+    return UnkFunction0(CSonicStateScenarioStageStart_MakeSharedPtr);
 }
 #endif
 
@@ -9589,7 +9589,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001ABD30();
+void* CSonicStateScenarioStageFinishGoal_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -9633,7 +9633,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001ABCA0() {
-    return UnkFunction0(func_001ABD30);
+    return UnkFunction0(CSonicStateScenarioStageFinishGoal_MakeSharedPtr);
 }
 #endif
 
@@ -9662,7 +9662,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001ABF10();
+void* CSonicStateScenarioStageFinishLookat_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -9706,7 +9706,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001ABE80() {
-    return UnkFunction0(func_001ABF10);
+    return UnkFunction0(CSonicStateScenarioStageFinishLookat_MakeSharedPtr);
 }
 #endif
 
@@ -9735,7 +9735,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AC0F0();
+void* CSonicStateScenarioStageFinishReaction_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -9779,7 +9779,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AC060() {
-    return UnkFunction0(func_001AC0F0);
+    return UnkFunction0(CSonicStateScenarioStageFinishReaction_MakeSharedPtr);
 }
 #endif
 
@@ -9808,7 +9808,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AC2D0();
+void* CSonicStateHangOnPulley_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -9852,7 +9852,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AC240() {
-    return UnkFunction0(func_001AC2D0);
+    return UnkFunction0(CSonicStateHangOnPulley_MakeSharedPtr);
 }
 #endif
 
@@ -9881,7 +9881,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AC4B0();
+void* CSonicStateHangOnString_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -9925,7 +9925,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AC420() {
-    return UnkFunction0(func_001AC4B0);
+    return UnkFunction0(CSonicStateHangOnString_MakeSharedPtr);
 }
 #endif
 
@@ -9954,7 +9954,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AC690();
+void* CSonicStateHangOnPoleJump_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -9998,7 +9998,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AC600() {
-    return UnkFunction0(func_001AC690);
+    return UnkFunction0(CSonicStateHangOnPoleJump_MakeSharedPtr);
 }
 #endif
 
@@ -10027,7 +10027,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AC870();
+void* CSonicStateHangOnRocket_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -10071,7 +10071,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AC7E0() {
-    return UnkFunction0(func_001AC870);
+    return UnkFunction0(CSonicStateHangOnRocket_MakeSharedPtr);
 }
 #endif
 
@@ -10100,7 +10100,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001ACA50();
+void* CSonicStateHangOnFerrisWheel_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -10144,7 +10144,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AC9C0() {
-    return UnkFunction0(func_001ACA50);
+    return UnkFunction0(CSonicStateHangOnFerrisWheel_MakeSharedPtr);
 }
 #endif
 
@@ -10173,7 +10173,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001ACC70();
+void* CSonicStateHangOnFerrisWheelJump_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -10217,7 +10217,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001ACBE0() {
-    return UnkFunction0(func_001ACC70);
+    return UnkFunction0(CSonicStateHangOnFerrisWheelJump_MakeSharedPtr);
 }
 #endif
 
@@ -10246,7 +10246,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001ACDE0();
+void* CSonicStateHangOnCannon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -10290,7 +10290,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001ACD50() {
-    return UnkFunction0(func_001ACDE0);
+    return UnkFunction0(CSonicStateHangOnCannon_MakeSharedPtr);
 }
 #endif
 
@@ -10319,7 +10319,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001ACFC0();
+void* CSonicStateHangOnCannonFire_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -10363,7 +10363,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001ACF30() {
-    return UnkFunction0(func_001ACFC0);
+    return UnkFunction0(CSonicStateHangOnCannonFire_MakeSharedPtr);
 }
 #endif
 
@@ -10392,7 +10392,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AD1A0();
+void* CSonicStateHangOnIvy_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -10436,7 +10436,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AD110() {
-    return UnkFunction0(func_001AD1A0);
+    return UnkFunction0(CSonicStateHangOnIvy_MakeSharedPtr);
 }
 #endif
 
@@ -10830,7 +10830,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001ADE00();
+void* CSonicStateOnWaterWalk_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -10874,7 +10874,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001ADD70() {
-    return UnkFunction0(func_001ADE00);
+    return UnkFunction0(CSonicStateOnWaterWalk_MakeSharedPtr);
 }
 #endif
 
@@ -10903,7 +10903,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001ADFE0();
+void* CPlayerSpeedStateStop_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -10947,7 +10947,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001ADF50() {
-    return UnkFunction0(func_001ADFE0);
+    return UnkFunction0(CPlayerSpeedStateStop_MakeSharedPtr);
 }
 #endif
 
@@ -10976,7 +10976,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AE1C0();
+void* CSonicStateForwardAutoRunDamage_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -11020,7 +11020,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AE130() {
-    return UnkFunction0(func_001AE1C0);
+    return UnkFunction0(CSonicStateForwardAutoRunDamage_MakeSharedPtr);
 }
 #endif
 
@@ -11049,7 +11049,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AE3A0();
+void* CSonicStateHomingAttackDG_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -11093,7 +11093,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AE310() {
-    return UnkFunction0(func_001AE3A0);
+    return UnkFunction0(CSonicStateHomingAttackDG_MakeSharedPtr);
 }
 #endif
 
@@ -11122,7 +11122,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AE5A0();
+void* CSonicStateHomingAttackAfterDG_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -11166,7 +11166,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AE510() {
-    return UnkFunction0(func_001AE5A0);
+    return UnkFunction0(CSonicStateHomingAttackAfterDG_MakeSharedPtr);
 }
 #endif
 
@@ -11195,7 +11195,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AE800();
+void* CSonicStateAirBoostLinear_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -11239,7 +11239,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AE770() {
-    return UnkFunction0(func_001AE800);
+    return UnkFunction0(CSonicStateAirBoostLinear_MakeSharedPtr);
 }
 #endif
 
@@ -11268,7 +11268,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AEA40();
+void* CSonicStateScenarioPlayMotion_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -11312,7 +11312,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AE9B0() {
-    return UnkFunction0(func_001AEA40);
+    return UnkFunction0(CSonicStateScenarioPlayMotion_MakeSharedPtr);
 }
 #endif
 
@@ -11341,7 +11341,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001AEBB0();
+void* CSonicStateDamageFreeze_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -11385,7 +11385,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_001AEB20() {
-    return UnkFunction0(func_001AEBB0);
+    return UnkFunction0(CSonicStateDamageFreeze_MakeSharedPtr);
 }
 #endif
 
@@ -11414,7 +11414,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00203280();
+void* CPlayerSpeedPostureInput2DStandard_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -11458,7 +11458,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_002031F0() {
-    return UnkFunction0(func_00203280);
+    return UnkFunction0(CPlayerSpeedPostureInput2DStandard_MakeSharedPtr);
 }
 #endif
 
@@ -11487,7 +11487,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00203460();
+void* CSonicPostureInput2DKeepRunning_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -11531,7 +11531,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_002033D0() {
-    return UnkFunction0(func_00203460);
+    return UnkFunction0(CSonicPostureInput2DKeepRunning_MakeSharedPtr);
 }
 #endif
 
@@ -11560,7 +11560,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00204580();
+void* CPlayerSpeedPosture2DStandard_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -11604,7 +11604,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_002044F0() {
-    return UnkFunction0(func_00204580);
+    return UnkFunction0(CPlayerSpeedPosture2DStandard_MakeSharedPtr);
 }
 #endif
 
@@ -11633,7 +11633,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00204830();
+void* CPlayerSpeedPosture2DVerticalAir_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -11677,7 +11677,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_002047A0() {
-    return UnkFunction0(func_00204830);
+    return UnkFunction0(CPlayerSpeedPosture2DVerticalAir_MakeSharedPtr);
 }
 #endif
 
@@ -11706,7 +11706,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00204A30();
+void* TPostureBrake_CPlayerSpeedPosture2DCommon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -11750,7 +11750,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_002049A0() {
-    return UnkFunction0(func_00204A30);
+    return UnkFunction0(TPostureBrake_CPlayerSpeedPosture2DCommon_MakeSharedPtr);
 }
 #endif
 
@@ -11779,7 +11779,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00204C50();
+void* TPostureStop_CPlayerSpeedPosture2DCommon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -11823,7 +11823,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00204BC0() {
-    return UnkFunction0(func_00204C50);
+    return UnkFunction0(TPostureStop_CPlayerSpeedPosture2DCommon_MakeSharedPtr);
 }
 #endif
 
@@ -11852,7 +11852,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00204E70();
+void* CSonicPosture2DSliding_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -11896,7 +11896,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00204DE0() {
-    return UnkFunction0(func_00204E70);
+    return UnkFunction0(CSonicPosture2DSliding_MakeSharedPtr);
 }
 #endif
 
@@ -11925,7 +11925,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00205070();
+void* TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -11969,7 +11969,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00204FE0() {
-    return UnkFunction0(func_00205070);
+    return UnkFunction0(TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon_MakeSharedPtr);
 }
 #endif
 
@@ -11998,7 +11998,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_002052D0();
+void* TPostureShoesSliding_CPlayerSpeedPosture2DCommon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -12042,7 +12042,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00205240() {
-    return UnkFunction0(func_002052D0);
+    return UnkFunction0(TPostureShoesSliding_CPlayerSpeedPosture2DCommon_MakeSharedPtr);
 }
 #endif
 
@@ -12071,7 +12071,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_002054F0();
+void* TPostureWallJumpReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -12115,7 +12115,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00205460() {
-    return UnkFunction0(func_002054F0);
+    return UnkFunction0(TPostureWallJumpReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr);
 }
 #endif
 
@@ -12144,7 +12144,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00205710();
+void* TPostureWallWalkReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -12188,7 +12188,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00205680() {
-    return UnkFunction0(func_00205710);
+    return UnkFunction0(TPostureWallWalkReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr);
 }
 #endif
 
@@ -12217,7 +12217,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00205930();
+void* TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -12261,7 +12261,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_002058A0() {
-    return UnkFunction0(func_00205930);
+    return UnkFunction0(TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon_MakeSharedPtr);
 }
 #endif
 
@@ -12290,7 +12290,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00205B60();
+void* CSonicPosture2DBobsleigh_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -12334,7 +12334,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00205AD0() {
-    return UnkFunction0(func_00205B60);
+    return UnkFunction0(CSonicPosture2DBobsleigh_MakeSharedPtr);
 }
 #endif
 
@@ -12363,7 +12363,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00205D60();
+void* CPlayerSpeedPostureStop2D_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -12407,7 +12407,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00205CD0() {
-    return UnkFunction0(func_00205D60);
+    return UnkFunction0(CPlayerSpeedPostureStop2D_MakeSharedPtr);
 }
 #endif
 
@@ -12436,7 +12436,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_003811C0();
+void* EnmBraveHeart_CStateFindMoveLinear_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -12480,7 +12480,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00381130() {
-    return UnkFunction0(func_003811C0);
+    return UnkFunction0(EnmBraveHeart_CStateFindMoveLinear_MakeSharedPtr);
 }
 #endif
 
@@ -12582,7 +12582,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00381750();
+void* EnmBraveHeart_CStateSleep_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -12626,7 +12626,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_003816C0() {
-    return UnkFunction0(func_00381750);
+    return UnkFunction0(EnmBraveHeart_CStateSleep_MakeSharedPtr);
 }
 #endif
 
@@ -12655,7 +12655,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00381940();
+void* EnmBraveHeart_CStateIdle_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -12699,7 +12699,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_003818B0() {
-    return UnkFunction0(func_00381940);
+    return UnkFunction0(EnmBraveHeart_CStateIdle_MakeSharedPtr);
 }
 #endif
 
@@ -12728,7 +12728,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00381B30();
+void* EnmBraveHeart_CStateWalk_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -12772,7 +12772,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00381AA0() {
-    return UnkFunction0(func_00381B30);
+    return UnkFunction0(EnmBraveHeart_CStateWalk_MakeSharedPtr);
 }
 #endif
 
@@ -12801,7 +12801,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00381D60();
+void* EnmBraveHeart_CStateReturn_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -12845,7 +12845,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00381CD0() {
-    return UnkFunction0(func_00381D60);
+    return UnkFunction0(EnmBraveHeart_CStateReturn_MakeSharedPtr);
 }
 #endif
 
@@ -12874,7 +12874,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00381F50();
+void* EnmBraveHeart_CStateDamage_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -12918,7 +12918,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00381EC0() {
-    return UnkFunction0(func_00381F50);
+    return UnkFunction0(EnmBraveHeart_CStateDamage_MakeSharedPtr);
 }
 #endif
 
@@ -12947,7 +12947,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00382180();
+void* EnmBraveHeart_CStateChase_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -12991,7 +12991,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_003820F0() {
-    return UnkFunction0(func_00382180);
+    return UnkFunction0(EnmBraveHeart_CStateChase_MakeSharedPtr);
 }
 #endif
 
@@ -13093,7 +13093,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_003825D0();
+void* EnmBraveHeart_CStateDeath_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -13137,7 +13137,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00382540() {
-    return UnkFunction0(func_003825D0);
+    return UnkFunction0(EnmBraveHeart_CStateDeath_MakeSharedPtr);
 }
 #endif
 
@@ -13166,7 +13166,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_003827C0();
+void* EnmBraveHeart_CStateExplode_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -13210,7 +13210,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00382730() {
-    return UnkFunction0(func_003827C0);
+    return UnkFunction0(EnmBraveHeart_CStateExplode_MakeSharedPtr);
 }
 #endif
 
@@ -13239,7 +13239,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_003829B0();
+void* EnmBraveHeart_CStateFormation_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -13283,7 +13283,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00382920() {
-    return UnkFunction0(func_003829B0);
+    return UnkFunction0(EnmBraveHeart_CStateFormation_MakeSharedPtr);
 }
 #endif
 
@@ -13312,7 +13312,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00382BA0();
+void* EnmBraveHeart_CStateCatched_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -13356,7 +13356,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00382B10() {
-    return UnkFunction0(func_00382BA0);
+    return UnkFunction0(EnmBraveHeart_CStateCatched_MakeSharedPtr);
 }
 #endif
 
@@ -13385,7 +13385,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00382D90();
+void* EnmBraveHeart_CStateReleased_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -13429,7 +13429,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00382D00() {
-    return UnkFunction0(func_00382D90);
+    return UnkFunction0(EnmBraveHeart_CStateReleased_MakeSharedPtr);
 }
 #endif
 
@@ -13458,7 +13458,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00382F80();
+void* EnmBraveHeart_CStateOrder_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -13502,7 +13502,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00382EF0() {
-    return UnkFunction0(func_00382F80);
+    return UnkFunction0(EnmBraveHeart_CStateOrder_MakeSharedPtr);
 }
 #endif
 
@@ -13531,7 +13531,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00383170();
+void* EnmBraveHeart_CStateEvilDie_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -13575,7 +13575,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_003830E0() {
-    return UnkFunction0(func_00383170);
+    return UnkFunction0(EnmBraveHeart_CStateEvilDie_MakeSharedPtr);
 }
 #endif
 
@@ -13604,7 +13604,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_004720A0();
+void* GimSonicShrineRobo_CStateIdle_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -13648,7 +13648,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00472010() {
-    return UnkFunction0(func_004720A0);
+    return UnkFunction0(GimSonicShrineRobo_CStateIdle_MakeSharedPtr);
 }
 #endif
 
@@ -13677,7 +13677,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00472220();
+void* GimSonicShrineRobo_CStateAttack_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -13721,7 +13721,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00472190() {
-    return UnkFunction0(func_00472220);
+    return UnkFunction0(GimSonicShrineRobo_CStateAttack_MakeSharedPtr);
 }
 #endif
 
@@ -13750,7 +13750,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_004723A0();
+void* GimSonicShrineRobo_CStateAvoid_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -13794,7 +13794,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00472310() {
-    return UnkFunction0(func_004723A0);
+    return UnkFunction0(GimSonicShrineRobo_CStateAvoid_MakeSharedPtr);
 }
 #endif
 
@@ -13823,7 +13823,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00472520();
+void* GimSonicShrineRobo_CStateDamage_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -13867,7 +13867,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00472490() {
-    return UnkFunction0(func_00472520);
+    return UnkFunction0(GimSonicShrineRobo_CStateDamage_MakeSharedPtr);
 }
 #endif
 
@@ -13896,7 +13896,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_004726A0();
+void* GimSonicShrineRobo_CStateDounced_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -13940,7 +13940,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00472610() {
-    return UnkFunction0(func_004726A0);
+    return UnkFunction0(GimSonicShrineRobo_CStateDounced_MakeSharedPtr);
 }
 #endif
 
@@ -13969,7 +13969,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00472820();
+void* GimSonicShrineRobo_CStateDead_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -14013,7 +14013,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00472790() {
-    return UnkFunction0(func_00472820);
+    return UnkFunction0(GimSonicShrineRobo_CStateDead_MakeSharedPtr);
 }
 #endif
 
@@ -14042,7 +14042,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_004729A0();
+void* GimSonicShrineRobo_CStateGrapple_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -14086,7 +14086,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00472910() {
-    return UnkFunction0(func_004729A0);
+    return UnkFunction0(GimSonicShrineRobo_CStateGrapple_MakeSharedPtr);
 }
 #endif
 
@@ -14115,7 +14115,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00491800();
+void* CSSonicPostureInput3DStandard_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -14159,7 +14159,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00491770() {
-    return UnkFunction0(func_00491800);
+    return UnkFunction0(CSSonicPostureInput3DStandard_MakeSharedPtr);
 }
 #endif
 
@@ -14188,7 +14188,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00491970();
+void* CSSonicPostureInput3DFly_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -14232,7 +14232,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_004918E0() {
-    return UnkFunction0(func_00491970);
+    return UnkFunction0(CSSonicPostureInput3DFly_MakeSharedPtr);
 }
 #endif
 
@@ -14261,7 +14261,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00491AE0();
+void* CSSonicPostureInput3DFlyAttack_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -14305,7 +14305,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00491A50() {
-    return UnkFunction0(func_00491AE0);
+    return UnkFunction0(CSSonicPostureInput3DFlyAttack_MakeSharedPtr);
 }
 #endif
 
@@ -14334,7 +14334,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00494FF0();
+void* CSSonicContext_CStateWalk_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -14378,7 +14378,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00494F60() {
-    return UnkFunction0(func_00494FF0);
+    return UnkFunction0(CSSonicContext_CStateWalk_MakeSharedPtr);
 }
 #endif
 
@@ -14407,7 +14407,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00495160();
+void* CSSonicStateDamageMiddle_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -14451,7 +14451,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_004950D0() {
-    return UnkFunction0(func_00495160);
+    return UnkFunction0(CSSonicStateDamageMiddle_MakeSharedPtr);
 }
 #endif
 
@@ -14480,7 +14480,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00495340();
+void* CSSonicStateDamageDead_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -14524,7 +14524,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_004952B0() {
-    return UnkFunction0(func_00495340);
+    return UnkFunction0(CSSonicStateDamageDead_MakeSharedPtr);
 }
 #endif
 
@@ -14553,7 +14553,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00495520();
+void* CSSonicStateScenarioStageStart_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -14597,7 +14597,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00495490() {
-    return UnkFunction0(func_00495520);
+    return UnkFunction0(CSSonicStateScenarioStageStart_MakeSharedPtr);
 }
 #endif
 
@@ -14626,7 +14626,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00495690();
+void* CSSonicStateScenarioStageFinishGoal_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -14670,7 +14670,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00495600() {
-    return UnkFunction0(func_00495690);
+    return UnkFunction0(CSSonicStateScenarioStageFinishGoal_MakeSharedPtr);
 }
 #endif
 
@@ -14699,7 +14699,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00495870();
+void* CSSonicStateScenarioStageFinishLookat_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -14743,7 +14743,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_004957E0() {
-    return UnkFunction0(func_00495870);
+    return UnkFunction0(CSSonicStateScenarioStageFinishLookat_MakeSharedPtr);
 }
 #endif
 
@@ -14772,7 +14772,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00495A50();
+void* CSSonicStateScenarioStageFinishReaction_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -14816,7 +14816,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_004959C0() {
-    return UnkFunction0(func_00495A50);
+    return UnkFunction0(CSSonicStateScenarioStageFinishReaction_MakeSharedPtr);
 }
 #endif
 
@@ -14845,7 +14845,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00495C30();
+void* CSSonicContext_CStateFly_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -14889,7 +14889,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00495BA0() {
-    return UnkFunction0(func_00495C30);
+    return UnkFunction0(CSSonicContext_CStateFly_MakeSharedPtr);
 }
 #endif
 
@@ -14918,7 +14918,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00495DA0();
+void* CSSonicContext_CStateFlyReflect_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -14962,7 +14962,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00495D10() {
-    return UnkFunction0(func_00495DA0);
+    return UnkFunction0(CSSonicContext_CStateFlyReflect_MakeSharedPtr);
 }
 #endif
 
@@ -14991,7 +14991,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00495F10();
+void* CSSonicContext_CStateFlyAttack_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -15035,7 +15035,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00495E80() {
-    return UnkFunction0(func_00495F10);
+    return UnkFunction0(CSSonicContext_CStateFlyAttack_MakeSharedPtr);
 }
 #endif
 
@@ -15064,7 +15064,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00496080();
+void* CSSonicContext_CStateFlyAtkStart_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -15108,7 +15108,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00495FF0() {
-    return UnkFunction0(func_00496080);
+    return UnkFunction0(CSSonicContext_CStateFlyAtkStart_MakeSharedPtr);
 }
 #endif
 
@@ -15137,7 +15137,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_004961F0();
+void* CSSonicStateDead_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -15181,7 +15181,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00496160() {
-    return UnkFunction0(func_004961F0);
+    return UnkFunction0(CSSonicStateDead_MakeSharedPtr);
 }
 #endif
 
@@ -15210,7 +15210,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00498D20();
+void* CSSonicPosture3DStandard_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -15254,7 +15254,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00498C90() {
-    return UnkFunction0(func_00498D20);
+    return UnkFunction0(CSSonicPosture3DStandard_MakeSharedPtr);
 }
 #endif
 
@@ -15283,7 +15283,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00498E90();
+void* CSSonicPosture3DFly_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -15327,7 +15327,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00498E00() {
-    return UnkFunction0(func_00498E90);
+    return UnkFunction0(CSSonicPosture3DFly_MakeSharedPtr);
 }
 #endif
 
@@ -15356,7 +15356,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00499000();
+void* CSSonicPosture3DFlyAttack_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -15400,7 +15400,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00498F70() {
-    return UnkFunction0(func_00499000);
+    return UnkFunction0(CSSonicPosture3DFlyAttack_MakeSharedPtr);
 }
 #endif
 
@@ -15429,7 +15429,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00499170();
+void* CSSonicPosture3DFlyAtkStart_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -15473,7 +15473,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_004990E0() {
-    return UnkFunction0(func_00499170);
+    return UnkFunction0(CSSonicPosture3DFlyAtkStart_MakeSharedPtr);
 }
 #endif
 
@@ -15502,7 +15502,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00499370();
+void* CSSonicPosture3DFlyDead_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -15546,7 +15546,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_004992E0() {
-    return UnkFunction0(func_00499370);
+    return UnkFunction0(CSSonicPosture3DFlyDead_MakeSharedPtr);
 }
 #endif
 
@@ -15575,7 +15575,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_004A7890();
+void* EnmDarkGaiaFlyingHand_CStateStandby_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -15619,7 +15619,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_004A7800() {
-    return UnkFunction0(func_004A7890);
+    return UnkFunction0(EnmDarkGaiaFlyingHand_CStateStandby_MakeSharedPtr);
 }
 #endif
 
@@ -15648,7 +15648,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_004A7A10();
+void* EnmDarkGaiaFlyingHand_CStateFallStart_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -15692,7 +15692,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_004A7980() {
-    return UnkFunction0(func_004A7A10);
+    return UnkFunction0(EnmDarkGaiaFlyingHand_CStateFallStart_MakeSharedPtr);
 }
 #endif
 
@@ -15721,7 +15721,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_004A7B90();
+void* EnmDarkGaiaFlyingHand_CStateFalling_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -15765,7 +15765,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_004A7B00() {
-    return UnkFunction0(func_004A7B90);
+    return UnkFunction0(EnmDarkGaiaFlyingHand_CStateFalling_MakeSharedPtr);
 }
 #endif
 
@@ -15794,7 +15794,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_004A7D10();
+void* EnmDarkGaiaFlyingHand_CStateExplosion_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -15838,7 +15838,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_004A7C80() {
-    return UnkFunction0(func_004A7D10);
+    return UnkFunction0(EnmDarkGaiaFlyingHand_CStateExplosion_MakeSharedPtr);
 }
 #endif
 
@@ -15867,7 +15867,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_004D90B0();
+void* EnmDarkGaiaEye_CStateStandby_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -15911,7 +15911,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_004D9020() {
-    return UnkFunction0(func_004D90B0);
+    return UnkFunction0(EnmDarkGaiaEye_CStateStandby_MakeSharedPtr);
 }
 #endif
 
@@ -15940,7 +15940,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_0098DED0();
+void* BossEggBeetle_CStateFootWork_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -15984,7 +15984,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098DE40() {
-    return UnkFunction0(func_0098DED0);
+    return UnkFunction0(BossEggBeetle_CStateFootWork_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -16013,7 +16013,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_0098E050();
+void* BossEggBeetle_CStateDice_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -16057,7 +16057,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098DFC0() {
-    return UnkFunction0(func_0098E050);
+    return UnkFunction0(BossEggBeetle_CStateDice_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -16086,7 +16086,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_0098E1D0();
+void* BossEggBeetle_CStateScissor_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -16130,7 +16130,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098E140() {
-    return UnkFunction0(func_0098E1D0);
+    return UnkFunction0(BossEggBeetle_CStateScissor_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -16159,7 +16159,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_0098E350();
+void* BossEggBeetle_CStateDamage_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -16203,7 +16203,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098E2C0() {
-    return UnkFunction0(func_0098E350);
+    return UnkFunction0(BossEggBeetle_CStateDamage_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -16232,7 +16232,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_0098E4D0();
+void* BossEggBeetle_CStatePushedDamage_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -16276,7 +16276,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098E440() {
-    return UnkFunction0(func_0098E4D0);
+    return UnkFunction0(BossEggBeetle_CStatePushedDamage_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -16305,7 +16305,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_0098E650();
+void* BossEggBeetle_CStateDie_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -16349,7 +16349,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098E5C0() {
-    return UnkFunction0(func_0098E650);
+    return UnkFunction0(BossEggBeetle_CStateDie_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -16378,7 +16378,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_0098E7D0();
+void* BossEggBeetle_CStateFootWork2D_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -16422,7 +16422,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098E740() {
-    return UnkFunction0(func_0098E7D0);
+    return UnkFunction0(BossEggBeetle_CStateFootWork2D_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -16451,7 +16451,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_0098E950();
+void* BossEggBeetle_CStateMissile2D_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -16495,7 +16495,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098E8C0() {
-    return UnkFunction0(func_0098E950);
+    return UnkFunction0(BossEggBeetle_CStateMissile2D_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -16524,7 +16524,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_0098EAD0();
+void* BossEggBeetle_CStateScissors2DSide_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -16568,7 +16568,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098EA40() {
-    return UnkFunction0(func_0098EAD0);
+    return UnkFunction0(BossEggBeetle_CStateScissors2DSide_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -16597,7 +16597,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_0098EC50();
+void* BossEggBeetle_CStateScissors2DFront_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -16641,7 +16641,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098EBC0() {
-    return UnkFunction0(func_0098EC50);
+    return UnkFunction0(BossEggBeetle_CStateScissors2DFront_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -16670,7 +16670,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_00993900();
+void* BossEggBeetleDice_CStateShoot_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -16714,7 +16714,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00993870() {
-    return UnkFunction0(func_00993900);
+    return UnkFunction0(BossEggBeetleDice_CStateShoot_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -16743,7 +16743,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_00993A80();
+void* BossEggBeetleDice_CStateRotate_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -16787,7 +16787,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009939F0() {
-    return UnkFunction0(func_00993A80);
+    return UnkFunction0(BossEggBeetleDice_CStateRotate_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -16816,7 +16816,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_00993C00();
+void* BossEggBeetleDice_CStateExplosion_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -16860,7 +16860,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00993B70() {
-    return UnkFunction0(func_00993C00);
+    return UnkFunction0(BossEggBeetleDice_CStateExplosion_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -16889,7 +16889,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_00996B60();
+void* BossEggBeetleMissile_CStateFire_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -16933,7 +16933,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00996AD0() {
-    return UnkFunction0(func_00996B60);
+    return UnkFunction0(BossEggBeetleMissile_CStateFire_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -16962,7 +16962,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_00996CE0();
+void* BossEggBeetleMissile_CStateReady_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -17006,7 +17006,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00996C50() {
-    return UnkFunction0(func_00996CE0);
+    return UnkFunction0(BossEggBeetleMissile_CStateReady_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -17035,7 +17035,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_00996E60();
+void* BossEggBeetleMissile_CStateStart_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -17079,7 +17079,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00996DD0() {
-    return UnkFunction0(func_00996E60);
+    return UnkFunction0(BossEggBeetleMissile_CStateStart_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -17108,7 +17108,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098D390(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098D380(UnkAnyPointer& functor);
-void* func_00996FE0();
+void* BossEggBeetleMissile_CStateExplosion_MakeSharedPtr_BEETLE();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -17152,7 +17152,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00996F50() {
-    return UnkFunction0(func_00996FE0);
+    return UnkFunction0(BossEggBeetleMissile_CStateExplosion_MakeSharedPtr_BEETLE);
 }
 #endif
 
@@ -17181,7 +17181,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992680(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00992670(UnkAnyPointer& functor);
-void* func_009927A0();
+void* BossEggDragoon_CState_Start_MakeSharedPtr_DRAGOON();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -17225,7 +17225,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00992710() {
-    return UnkFunction0(func_009927A0);
+    return UnkFunction0(BossEggDragoon_CState_Start_MakeSharedPtr_DRAGOON);
 }
 #endif
 
@@ -17254,7 +17254,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992680(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00992670(UnkAnyPointer& functor);
-void* func_00992920();
+void* BossEggDragoon_CState_Idle_MakeSharedPtr_DRAGOON();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -17298,7 +17298,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00992890() {
-    return UnkFunction0(func_00992920);
+    return UnkFunction0(BossEggDragoon_CState_Idle_MakeSharedPtr_DRAGOON);
 }
 #endif
 
@@ -17327,7 +17327,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992680(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00992670(UnkAnyPointer& functor);
-void* func_00992AA0();
+void* BossEggDragoon_CState_Excite_MakeSharedPtr_DRAGOON();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -17371,7 +17371,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00992A10() {
-    return UnkFunction0(func_00992AA0);
+    return UnkFunction0(BossEggDragoon_CState_Excite_MakeSharedPtr_DRAGOON);
 }
 #endif
 
@@ -17400,7 +17400,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992680(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00992670(UnkAnyPointer& functor);
-void* func_00992C20();
+void* BossEggDragoon_CState_Move_MakeSharedPtr_DRAGOON();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -17444,7 +17444,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00992B90() {
-    return UnkFunction0(func_00992C20);
+    return UnkFunction0(BossEggDragoon_CState_Move_MakeSharedPtr_DRAGOON);
 }
 #endif
 
@@ -17473,7 +17473,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992680(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00992670(UnkAnyPointer& functor);
-void* func_00992DB0();
+void* BossEggDragoon_CState_Escape_MakeSharedPtr_DRAGOON();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -17517,7 +17517,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00992D20() {
-    return UnkFunction0(func_00992DB0);
+    return UnkFunction0(BossEggDragoon_CState_Escape_MakeSharedPtr_DRAGOON);
 }
 #endif
 
@@ -17546,7 +17546,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992680(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00992670(UnkAnyPointer& functor);
-void* func_00992F30();
+void* BossEggDragoon_CState_DrillCrush_MakeSharedPtr_DRAGOON();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -17590,7 +17590,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00992EA0() {
-    return UnkFunction0(func_00992F30);
+    return UnkFunction0(BossEggDragoon_CState_DrillCrush_MakeSharedPtr_DRAGOON);
 }
 #endif
 
@@ -17619,7 +17619,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992680(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00992670(UnkAnyPointer& functor);
-void* func_009930C0();
+void* BossEggDragoon_CState_Fall_MakeSharedPtr_DRAGOON();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -17663,7 +17663,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00993030() {
-    return UnkFunction0(func_009930C0);
+    return UnkFunction0(BossEggDragoon_CState_Fall_MakeSharedPtr_DRAGOON);
 }
 #endif
 
@@ -17692,7 +17692,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992680(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00992670(UnkAnyPointer& functor);
-void* func_00993240();
+void* BossEggDragoon_CState_Gatling_MakeSharedPtr_DRAGOON();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -17736,7 +17736,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009931B0() {
-    return UnkFunction0(func_00993240);
+    return UnkFunction0(BossEggDragoon_CState_Gatling_MakeSharedPtr_DRAGOON);
 }
 #endif
 
@@ -17765,7 +17765,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992680(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00992670(UnkAnyPointer& functor);
-void* func_009933D0();
+void* BossEggDragoon_CState_Ice_MakeSharedPtr_DRAGOON();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -17809,7 +17809,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00993340() {
-    return UnkFunction0(func_009933D0);
+    return UnkFunction0(BossEggDragoon_CState_Ice_MakeSharedPtr_DRAGOON);
 }
 #endif
 
@@ -17838,7 +17838,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992680(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00992670(UnkAnyPointer& functor);
-void* func_00993560();
+void* BossEggDragoon_CState_Electric_MakeSharedPtr_DRAGOON();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -17882,7 +17882,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009934D0() {
-    return UnkFunction0(func_00993560);
+    return UnkFunction0(BossEggDragoon_CState_Electric_MakeSharedPtr_DRAGOON);
 }
 #endif
 
@@ -17911,7 +17911,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992680(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00992670(UnkAnyPointer& functor);
-void* func_009936F0();
+void* BossEggDragoon_CState_Damage_MakeSharedPtr_DRAGOON();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -17955,7 +17955,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00993660() {
-    return UnkFunction0(func_009936F0);
+    return UnkFunction0(BossEggDragoon_CState_Damage_MakeSharedPtr_DRAGOON);
 }
 #endif
 
@@ -17984,7 +17984,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992680(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00992670(UnkAnyPointer& functor);
-void* func_00993870();
+void* BossEggDragoon_CState_Dead_MakeSharedPtr_DRAGOON();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -18028,7 +18028,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009937E0() {
-    return UnkFunction0(func_00993870);
+    return UnkFunction0(BossEggDragoon_CState_Dead_MakeSharedPtr_DRAGOON);
 }
 #endif
 
@@ -18057,7 +18057,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008DF320();
+void* EnmEggTyphoon_CStateIdle_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -18101,7 +18101,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008DF290() {
-    return UnkFunction0(func_008DF320);
+    return UnkFunction0(EnmEggTyphoon_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -18130,7 +18130,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008DF5C0();
+void* EnmEggTyphoon_CStateDamage_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -18174,7 +18174,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008DF530() {
-    return UnkFunction0(func_008DF5C0);
+    return UnkFunction0(EnmEggTyphoon_CStateDamage_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -18203,7 +18203,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008DF7B0();
+void* EnmEggTyphoon_CStateTurn_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -18247,7 +18247,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008DF720() {
-    return UnkFunction0(func_008DF7B0);
+    return UnkFunction0(EnmEggTyphoon_CStateTurn_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -18276,7 +18276,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008DF9A0();
+void* EnmEggTyphoon_CStateOverheat_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -18320,7 +18320,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008DF910() {
-    return UnkFunction0(func_008DF9A0);
+    return UnkFunction0(EnmEggTyphoon_CStateOverheat_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -18349,7 +18349,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008DFB90();
+void* EnmEggTyphoon_CStateExplode_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -18393,7 +18393,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008DFB00() {
-    return UnkFunction0(func_008DFB90);
+    return UnkFunction0(EnmEggTyphoon_CStateExplode_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -18422,7 +18422,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008DFD80();
+void* EnmEggFlame_CStateAttack_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -18466,7 +18466,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008DFCF0() {
-    return UnkFunction0(func_008DFD80);
+    return UnkFunction0(EnmEggFlame_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -18495,7 +18495,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008DFF00();
+void* EnmEggFlame_CStatePreAttack_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -18539,7 +18539,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008DFE70() {
-    return UnkFunction0(func_008DFF00);
+    return UnkFunction0(EnmEggFlame_CStatePreAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -18568,7 +18568,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008E1310();
+void* EnmEggBlizzard_CStateAttack_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -18612,7 +18612,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E1280() {
-    return UnkFunction0(func_008E1310);
+    return UnkFunction0(EnmEggBlizzard_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -18641,7 +18641,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008E1490();
+void* EnmEggBlizzard_CStatePreAttack_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -18685,7 +18685,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E1400() {
-    return UnkFunction0(func_008E1490);
+    return UnkFunction0(EnmEggBlizzard_CStatePreAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -18714,7 +18714,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008E6350();
+void* EnmSpinnerBase_CStateIdle_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -18758,7 +18758,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E62C0() {
-    return UnkFunction0(func_008E6350);
+    return UnkFunction0(EnmSpinnerBase_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -19079,7 +19079,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008E6C10();
+void* EnmSpinnerBase_CStateAttack_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -19123,7 +19123,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E6B80() {
-    return UnkFunction0(func_008E6C10);
+    return UnkFunction0(EnmSpinnerBase_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -19225,7 +19225,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008EA540();
+void* EnmThunderBall_CStateIdle_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -19269,7 +19269,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008EA4B0() {
-    return UnkFunction0(func_008EA540);
+    return UnkFunction0(EnmThunderBall_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -19298,7 +19298,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008EA6C0();
+void* EnmThunderBall_CStateDamage_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -19342,7 +19342,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008EA630() {
-    return UnkFunction0(func_008EA6C0);
+    return UnkFunction0(EnmThunderBall_CStateDamage_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -19371,7 +19371,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008EA840();
+void* EnmThunderBall_CStateAttack_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -19415,7 +19415,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008EA7B0() {
-    return UnkFunction0(func_008EA840);
+    return UnkFunction0(EnmThunderBall_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -19444,7 +19444,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008EA9C0();
+void* EnmThunderBall_CStateBlow_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -19488,7 +19488,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008EA930() {
-    return UnkFunction0(func_008EA9C0);
+    return UnkFunction0(EnmThunderBall_CStateBlow_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -19517,7 +19517,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008EE1F0();
+void* EnmMoleCannon_CStateIdle_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -19561,7 +19561,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008EE160() {
-    return UnkFunction0(func_008EE1F0);
+    return UnkFunction0(EnmMoleCannon_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -19590,7 +19590,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008EE370();
+void* EnmMoleCannon_CStateSpawn_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -19634,7 +19634,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008EE2E0() {
-    return UnkFunction0(func_008EE370);
+    return UnkFunction0(EnmMoleCannon_CStateSpawn_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -19663,7 +19663,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008EE4F0();
+void* EnmMoleCannon_CStateSpawnIdle_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -19707,7 +19707,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008EE460() {
-    return UnkFunction0(func_008EE4F0);
+    return UnkFunction0(EnmMoleCannon_CStateSpawnIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -19736,7 +19736,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008EE670();
+void* EnmMoleCannon_CStateAttack_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -19780,7 +19780,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008EE5E0() {
-    return UnkFunction0(func_008EE670);
+    return UnkFunction0(EnmMoleCannon_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -19809,7 +19809,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008EE7F0();
+void* EnmMoleCannon_CStateDamage_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -19853,7 +19853,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008EE760() {
-    return UnkFunction0(func_008EE7F0);
+    return UnkFunction0(EnmMoleCannon_CStateDamage_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -19882,7 +19882,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008EE970();
+void* EnmMoleCannon_CStateOverheat_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -19926,7 +19926,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008EE8E0() {
-    return UnkFunction0(func_008EE970);
+    return UnkFunction0(EnmMoleCannon_CStateOverheat_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -19955,7 +19955,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008EEAF0();
+void* EnmMoleCannon_CStateHide_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -19999,7 +19999,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008EEA60() {
-    return UnkFunction0(func_008EEAF0);
+    return UnkFunction0(EnmMoleCannon_CStateHide_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -20028,7 +20028,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008F8750();
+void* EnmEggFighterNormal_CStateStandby_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -20072,7 +20072,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F86C0() {
-    return UnkFunction0(func_008F8750);
+    return UnkFunction0(EnmEggFighterNormal_CStateStandby_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -20101,7 +20101,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008F88D0();
+void* EnmEggFighterNormal_CStateIdle_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -20145,7 +20145,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F8840() {
-    return UnkFunction0(func_008F88D0);
+    return UnkFunction0(EnmEggFighterNormal_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -20247,7 +20247,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008F8BF0();
+void* EnmEggFighterNormal_CStateMidairAppear_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -20291,7 +20291,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F8B60() {
-    return UnkFunction0(func_008F8BF0);
+    return UnkFunction0(EnmEggFighterNormal_CStateMidairAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -20539,7 +20539,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008F9270();
+void* EnmEggFighterNormal_CStateSeek_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -20583,7 +20583,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F91E0() {
-    return UnkFunction0(func_008F9270);
+    return UnkFunction0(EnmEggFighterNormal_CStateSeek_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -20612,7 +20612,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008F93F0();
+void* EnmEggFighterNormal_CStateReturn_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -20656,7 +20656,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F9360() {
-    return UnkFunction0(func_008F93F0);
+    return UnkFunction0(EnmEggFighterNormal_CStateReturn_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -20685,7 +20685,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008F9580();
+void* EnmEggFighterNormal_CStateAttack_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -20729,7 +20729,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F94F0() {
-    return UnkFunction0(func_008F9580);
+    return UnkFunction0(EnmEggFighterNormal_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -20758,7 +20758,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008F9700();
+void* EnmEggFighterNormal_CStateAttackEndWait_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -20802,7 +20802,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F9670() {
-    return UnkFunction0(func_008F9700);
+    return UnkFunction0(EnmEggFighterNormal_CStateAttackEndWait_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -20831,7 +20831,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008F9880();
+void* EnmEggFighterNormal_CStateBlow_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -20875,7 +20875,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F97F0() {
-    return UnkFunction0(func_008F9880);
+    return UnkFunction0(EnmEggFighterNormal_CStateBlow_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -20904,7 +20904,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008F9A10();
+void* EnmEggFighterNormal_CStateBlowEnd_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -20948,7 +20948,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F9980() {
-    return UnkFunction0(func_008F9A10);
+    return UnkFunction0(EnmEggFighterNormal_CStateBlowEnd_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -20977,7 +20977,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008FFB60();
+void* EnmEggFighterShield_CStateStandby_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -21021,7 +21021,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FFAD0() {
-    return UnkFunction0(func_008FFB60);
+    return UnkFunction0(EnmEggFighterShield_CStateStandby_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -21050,7 +21050,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008FFCE0();
+void* EnmEggFighterShield_CStateIdle_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -21094,7 +21094,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FFC50() {
-    return UnkFunction0(func_008FFCE0);
+    return UnkFunction0(EnmEggFighterShield_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -21123,7 +21123,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_008FFE60();
+void* EnmEggFighterShield_CStateMidairAppear_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -21167,7 +21167,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FFDD0() {
-    return UnkFunction0(func_008FFE60);
+    return UnkFunction0(EnmEggFighterShield_CStateMidairAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -21488,7 +21488,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00900680();
+void* EnmEggFighterShield_CStateSeek_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -21532,7 +21532,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009005F0() {
-    return UnkFunction0(func_00900680);
+    return UnkFunction0(EnmEggFighterShield_CStateSeek_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -21561,7 +21561,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00900800();
+void* EnmEggFighterShield_CStateReturn_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -21605,7 +21605,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00900770() {
-    return UnkFunction0(func_00900800);
+    return UnkFunction0(EnmEggFighterShield_CStateReturn_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -21634,7 +21634,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00900990();
+void* EnmEggFighterShield_CStateAttack_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -21678,7 +21678,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00900900() {
-    return UnkFunction0(func_00900990);
+    return UnkFunction0(EnmEggFighterShield_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -21707,7 +21707,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00900B10();
+void* EnmEggFighterShield_CStateAttackEndWait_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -21751,7 +21751,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00900A80() {
-    return UnkFunction0(func_00900B10);
+    return UnkFunction0(EnmEggFighterShield_CStateAttackEndWait_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -21780,7 +21780,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00900C90();
+void* EnmEggFighterShield_CStateGuard_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -21824,7 +21824,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00900C00() {
-    return UnkFunction0(func_00900C90);
+    return UnkFunction0(EnmEggFighterShield_CStateGuard_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -21853,7 +21853,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00900E10();
+void* EnmEggFighterShield_CStateGuardIdle_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -21897,7 +21897,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00900D80() {
-    return UnkFunction0(func_00900E10);
+    return UnkFunction0(EnmEggFighterShield_CStateGuardIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -21926,7 +21926,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00900F90();
+void* EnmEggFighterShield_CStateDamage_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -21970,7 +21970,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00900F00() {
-    return UnkFunction0(func_00900F90);
+    return UnkFunction0(EnmEggFighterShield_CStateDamage_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -21999,7 +21999,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00901110();
+void* EnmEggFighterShield_CStateBlow_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -22043,7 +22043,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00901080() {
-    return UnkFunction0(func_00901110);
+    return UnkFunction0(EnmEggFighterShield_CStateBlow_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -22072,7 +22072,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_009012A0();
+void* EnmEggFighterShield_CStateBlowEnd_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -22116,7 +22116,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00901210() {
-    return UnkFunction0(func_009012A0);
+    return UnkFunction0(EnmEggFighterShield_CStateBlowEnd_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -22145,7 +22145,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00905350();
+void* EnmEggFighterSpring_CStateStandby_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -22189,7 +22189,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009052C0() {
-    return UnkFunction0(func_00905350);
+    return UnkFunction0(EnmEggFighterSpring_CStateStandby_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -22218,7 +22218,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_009054D0();
+void* EnmEggFighterSpring_CStateIdle_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -22262,7 +22262,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00905440() {
-    return UnkFunction0(func_009054D0);
+    return UnkFunction0(EnmEggFighterSpring_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -22291,7 +22291,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00905650();
+void* EnmEggFighterSpring_CStateMidairAppear_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -22335,7 +22335,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009055C0() {
-    return UnkFunction0(func_00905650);
+    return UnkFunction0(EnmEggFighterSpring_CStateMidairAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -22510,7 +22510,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00905B30();
+void* EnmEggFighterSpring_CStateGuard_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -22554,7 +22554,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00905AA0() {
-    return UnkFunction0(func_00905B30);
+    return UnkFunction0(EnmEggFighterSpring_CStateGuard_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -22583,7 +22583,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00905CB0();
+void* EnmEggFighterSpring_CStateGuardIdle_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -22627,7 +22627,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00905C20() {
-    return UnkFunction0(func_00905CB0);
+    return UnkFunction0(EnmEggFighterSpring_CStateGuardIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -22656,7 +22656,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00905E30();
+void* EnmEggFighterSpring_CStateKnockBack_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -22700,7 +22700,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00905DA0() {
-    return UnkFunction0(func_00905E30);
+    return UnkFunction0(EnmEggFighterSpring_CStateKnockBack_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -22729,7 +22729,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00905FB0();
+void* EnmEggFighterSpring_CStateBlow_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -22773,7 +22773,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00905F20() {
-    return UnkFunction0(func_00905FB0);
+    return UnkFunction0(EnmEggFighterSpring_CStateBlow_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -22802,7 +22802,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00906140();
+void* EnmEggFighterSpring_CStateBlowEnd_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -22846,7 +22846,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009060B0() {
-    return UnkFunction0(func_00906140);
+    return UnkFunction0(EnmEggFighterSpring_CStateBlowEnd_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -22875,7 +22875,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090BB80();
+void* EnmEggFighterSword_CStateStandby_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -22919,7 +22919,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090BAF0() {
-    return UnkFunction0(func_0090BB80);
+    return UnkFunction0(EnmEggFighterSword_CStateStandby_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -22948,7 +22948,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090BD00();
+void* EnmEggFighterSword_CStateIdle_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -22992,7 +22992,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090BC70() {
-    return UnkFunction0(func_0090BD00);
+    return UnkFunction0(EnmEggFighterSword_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -23021,7 +23021,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090BE80();
+void* EnmEggFighterSword_CStateMidairAppear_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -23065,7 +23065,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090BDF0() {
-    return UnkFunction0(func_0090BE80);
+    return UnkFunction0(EnmEggFighterSword_CStateMidairAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -23386,7 +23386,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090C6A0();
+void* EnmEggFighterSword_CStateSeek_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -23430,7 +23430,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090C610() {
-    return UnkFunction0(func_0090C6A0);
+    return UnkFunction0(EnmEggFighterSword_CStateSeek_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -23459,7 +23459,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090C820();
+void* EnmEggFighterSword_CStateReturn_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -23503,7 +23503,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090C790() {
-    return UnkFunction0(func_0090C820);
+    return UnkFunction0(EnmEggFighterSword_CStateReturn_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -23532,7 +23532,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090C9B0();
+void* EnmEggFighterSword_CStateAttack_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -23576,7 +23576,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090C920() {
-    return UnkFunction0(func_0090C9B0);
+    return UnkFunction0(EnmEggFighterSword_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -23605,7 +23605,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090CB30();
+void* EnmEggFighterSword_CStateAttackEndWait_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -23649,7 +23649,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090CAA0() {
-    return UnkFunction0(func_0090CB30);
+    return UnkFunction0(EnmEggFighterSword_CStateAttackEndWait_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -23678,7 +23678,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090CCB0();
+void* EnmEggFighterSword_CStateGuard_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -23722,7 +23722,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090CC20() {
-    return UnkFunction0(func_0090CCB0);
+    return UnkFunction0(EnmEggFighterSword_CStateGuard_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -23751,7 +23751,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090CE30();
+void* EnmEggFighterSword_CStateDamage_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -23795,7 +23795,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090CDA0() {
-    return UnkFunction0(func_0090CE30);
+    return UnkFunction0(EnmEggFighterSword_CStateDamage_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -23824,7 +23824,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090CFB0();
+void* EnmEggFighterSword_CStateBlow_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -23868,7 +23868,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090CF20() {
-    return UnkFunction0(func_0090CFB0);
+    return UnkFunction0(EnmEggFighterSword_CStateBlow_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -23897,7 +23897,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0090D140();
+void* EnmEggFighterSword_CStateBlowEnd_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -23941,7 +23941,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090D0B0() {
-    return UnkFunction0(func_0090D140);
+    return UnkFunction0(EnmEggFighterSword_CStateBlowEnd_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -23970,7 +23970,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0092F490();
+void* EnmEggShackle_CStateStandby_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -24014,7 +24014,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092F400() {
-    return UnkFunction0(func_0092F490);
+    return UnkFunction0(EnmEggShackle_CStateStandby_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -24043,7 +24043,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0092F610();
+void* EnmEggShackle_CStateAppear_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -24087,7 +24087,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092F580() {
-    return UnkFunction0(func_0092F610);
+    return UnkFunction0(EnmEggShackle_CStateAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -24116,7 +24116,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0092F790();
+void* EnmEggShackle_CStateIdle_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -24160,7 +24160,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092F700() {
-    return UnkFunction0(func_0092F790);
+    return UnkFunction0(EnmEggShackle_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -24189,7 +24189,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0092F910();
+void* EnmEggShackle_CStateShackle_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -24233,7 +24233,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092F880() {
-    return UnkFunction0(func_0092F910);
+    return UnkFunction0(EnmEggShackle_CStateShackle_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -24262,7 +24262,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0092FA90();
+void* EnmEggShackle_CStateDrop_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -24306,7 +24306,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092FA00() {
-    return UnkFunction0(func_0092FA90);
+    return UnkFunction0(EnmEggShackle_CStateDrop_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -24335,7 +24335,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0092FC10();
+void* EnmEggShackle_CStateBurst_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -24379,7 +24379,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092FB80() {
-    return UnkFunction0(func_0092FC10);
+    return UnkFunction0(EnmEggShackle_CStateBurst_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -24408,7 +24408,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00935810();
+void* EnmEggFighterMissile_CStateStandby_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -24452,7 +24452,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00935780() {
-    return UnkFunction0(func_00935810);
+    return UnkFunction0(EnmEggFighterMissile_CStateStandby_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -24481,7 +24481,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00935990();
+void* EnmEggFighterMissile_CStateIdle_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -24525,7 +24525,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00935900() {
-    return UnkFunction0(func_00935990);
+    return UnkFunction0(EnmEggFighterMissile_CStateIdle_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -24554,7 +24554,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00935B30();
+void* EnmEggFighterMissile_CStateAppear_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -24598,7 +24598,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00935AA0() {
-    return UnkFunction0(func_00935B30);
+    return UnkFunction0(EnmEggFighterMissile_CStateAppear_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -24627,7 +24627,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00935CB0();
+void* EnmEggFighterMissile_CStateTurn_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -24671,7 +24671,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00935C20() {
-    return UnkFunction0(func_00935CB0);
+    return UnkFunction0(EnmEggFighterMissile_CStateTurn_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -24700,7 +24700,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00935E30();
+void* EnmEggFighterMissile_CStateAttack_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -24744,7 +24744,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00935DA0() {
-    return UnkFunction0(func_00935E30);
+    return UnkFunction0(EnmEggFighterMissile_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -24773,7 +24773,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00935FB0();
+void* EnmEggFighterMissile_CStateRunAway_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -24817,7 +24817,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00935F20() {
-    return UnkFunction0(func_00935FB0);
+    return UnkFunction0(EnmEggFighterMissile_CStateRunAway_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -24846,7 +24846,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_00936160();
+void* EnmEggFighterMissile_CStateBlow_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -24890,7 +24890,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009360D0() {
-    return UnkFunction0(func_00936160);
+    return UnkFunction0(EnmEggFighterMissile_CStateBlow_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -24919,7 +24919,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_009362E0();
+void* EnmEggFighterMissile_CStateBlowEnd_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -24963,7 +24963,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00936250() {
-    return UnkFunction0(func_009362E0);
+    return UnkFunction0(EnmEggFighterMissile_CStateBlowEnd_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -24992,7 +24992,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0093B440();
+void* EnmEggTyphoon_CStateAttack_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -25036,7 +25036,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093B3B0() {
-    return UnkFunction0(func_0093B440);
+    return UnkFunction0(EnmEggTyphoon_CStateAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -25065,7 +25065,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008DF200(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008DF1F0(UnkAnyPointer& functor);
-void* func_0093B5C0();
+void* EnmEggTyphoon_CStatePreAttack_MakeSharedPtr_ENM_DAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -25109,7 +25109,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093B530() {
-    return UnkFunction0(func_0093B5C0);
+    return UnkFunction0(EnmEggTyphoon_CStatePreAttack_MakeSharedPtr_ENM_DAY);
 }
 #endif
 
@@ -25138,7 +25138,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008E67B0();
+void* EnmDarkFloatCannon_CStateSleep_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -25182,7 +25182,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E6720() {
-    return UnkFunction0(func_008E67B0);
+    return UnkFunction0(EnmDarkFloatCannon_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -25211,7 +25211,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008E6A50();
+void* EnmDarkFloatCannon_CStateSpawn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -25255,7 +25255,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E69C0() {
-    return UnkFunction0(func_008E6A50);
+    return UnkFunction0(EnmDarkFloatCannon_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -25284,7 +25284,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008E6CB0();
+void* EnmDarkFloatCannon_CStateIdle_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -25328,7 +25328,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E6C20() {
-    return UnkFunction0(func_008E6CB0);
+    return UnkFunction0(EnmDarkFloatCannon_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -25357,7 +25357,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008E6EA0();
+void* EnmDarkFloatCannon_CStateReturn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -25401,7 +25401,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E6E10() {
-    return UnkFunction0(func_008E6EA0);
+    return UnkFunction0(EnmDarkFloatCannon_CStateReturn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -25430,7 +25430,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008E70D0();
+void* EnmDarkFloatCannon_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -25474,7 +25474,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E7040() {
-    return UnkFunction0(func_008E70D0);
+    return UnkFunction0(EnmDarkFloatCannon_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -25649,7 +25649,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008E7810();
+void* EnmDarkFloatCannon_CStateChase_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -25693,7 +25693,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E7780() {
-    return UnkFunction0(func_008E7810);
+    return UnkFunction0(EnmDarkFloatCannon_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -25722,7 +25722,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008E7A00();
+void* EnmDarkFloatCannon_CStateAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -25766,7 +25766,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E7970() {
-    return UnkFunction0(func_008E7A00);
+    return UnkFunction0(EnmDarkFloatCannon_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -25795,7 +25795,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008E7C30();
+void* EnmDarkFloatCannon_CStateDamage_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -25839,7 +25839,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E7BA0() {
-    return UnkFunction0(func_008E7C30);
+    return UnkFunction0(EnmDarkFloatCannon_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -25868,7 +25868,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008E7E60();
+void* EnmDarkFloatCannon_CStateDeath_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -25912,7 +25912,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008E7DD0() {
-    return UnkFunction0(func_008E7E60);
+    return UnkFunction0(EnmDarkFloatCannon_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -25941,7 +25941,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008F3020();
+void* EnmKillerBee_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -25985,7 +25985,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F2F90() {
-    return UnkFunction0(func_008F3020);
+    return UnkFunction0(EnmKillerBee_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -26087,7 +26087,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008F35B0();
+void* EnmKillerBee_CStateSleep_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -26131,7 +26131,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F3520() {
-    return UnkFunction0(func_008F35B0);
+    return UnkFunction0(EnmKillerBee_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -26233,7 +26233,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008F3A00();
+void* EnmKillerBee_CStateIdle_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -26277,7 +26277,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F3970() {
-    return UnkFunction0(func_008F3A00);
+    return UnkFunction0(EnmKillerBee_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -26379,7 +26379,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008F3E20();
+void* EnmKillerBee_CStateAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -26423,7 +26423,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F3D90() {
-    return UnkFunction0(func_008F3E20);
+    return UnkFunction0(EnmKillerBee_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -26525,7 +26525,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008F42B0();
+void* EnmKillerBee_CStatePiyori_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -26569,7 +26569,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F4220() {
-    return UnkFunction0(func_008F42B0);
+    return UnkFunction0(EnmKillerBee_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -26598,7 +26598,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008F44A0();
+void* EnmKillerBee_CStateAvoid_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -26642,7 +26642,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F4410() {
-    return UnkFunction0(func_008F44A0);
+    return UnkFunction0(EnmKillerBee_CStateAvoid_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -26671,7 +26671,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008F4690();
+void* EnmKillerBee_CStateDeath_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -26715,7 +26715,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F4600() {
-    return UnkFunction0(func_008F4690);
+    return UnkFunction0(EnmKillerBee_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -26744,7 +26744,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008F4880();
+void* EnmKillerBee_CStateEvilDie_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -26788,7 +26788,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008F47F0() {
-    return UnkFunction0(func_008F4880);
+    return UnkFunction0(EnmKillerBee_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -26817,7 +26817,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008FD530();
+void* EnmThunderFloat_CStateSleep_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -26861,7 +26861,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FD4A0() {
-    return UnkFunction0(func_008FD530);
+    return UnkFunction0(EnmThunderFloat_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -26890,7 +26890,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008FD7D0();
+void* EnmThunderFloat_CStateSpawn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -26934,7 +26934,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FD740() {
-    return UnkFunction0(func_008FD7D0);
+    return UnkFunction0(EnmThunderFloat_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -26963,7 +26963,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008FDA30();
+void* EnmThunderFloat_CStateIdle_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -27007,7 +27007,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FD9A0() {
-    return UnkFunction0(func_008FDA30);
+    return UnkFunction0(EnmThunderFloat_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -27036,7 +27036,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008FDC20();
+void* EnmThunderFloat_CStateReturn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -27080,7 +27080,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FDB90() {
-    return UnkFunction0(func_008FDC20);
+    return UnkFunction0(EnmThunderFloat_CStateReturn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -27109,7 +27109,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008FDE50();
+void* EnmThunderFloat_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -27153,7 +27153,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FDDC0() {
-    return UnkFunction0(func_008FDE50);
+    return UnkFunction0(EnmThunderFloat_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -27328,7 +27328,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008FE590();
+void* EnmThunderFloat_CStateChase_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -27372,7 +27372,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FE500() {
-    return UnkFunction0(func_008FE590);
+    return UnkFunction0(EnmThunderFloat_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -27401,7 +27401,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008FE780();
+void* EnmThunderFloat_CStateAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -27445,7 +27445,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FE6F0() {
-    return UnkFunction0(func_008FE780);
+    return UnkFunction0(EnmThunderFloat_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -27474,7 +27474,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008FE9B0();
+void* EnmThunderFloat_CStateDamage_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -27518,7 +27518,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FE920() {
-    return UnkFunction0(func_008FE9B0);
+    return UnkFunction0(EnmThunderFloat_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -27547,7 +27547,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_008FEBE0();
+void* EnmThunderFloat_CStateDeath_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -27591,7 +27591,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_008FEB50() {
-    return UnkFunction0(func_008FEBE0);
+    return UnkFunction0(EnmThunderFloat_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -27620,7 +27620,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00906230();
+void* EnmDarkFloatNormal_CStateSleep_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -27664,7 +27664,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009061A0() {
-    return UnkFunction0(func_00906230);
+    return UnkFunction0(EnmDarkFloatNormal_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -27693,7 +27693,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_009063B0();
+void* EnmDarkFloatNormal_CStateSpawn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -27737,7 +27737,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00906320() {
-    return UnkFunction0(func_009063B0);
+    return UnkFunction0(EnmDarkFloatNormal_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -27766,7 +27766,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00906560();
+void* EnmDarkFloatNormal_CStateIdle_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -27810,7 +27810,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009064D0() {
-    return UnkFunction0(func_00906560);
+    return UnkFunction0(EnmDarkFloatNormal_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -27839,7 +27839,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_009066E0();
+void* EnmDarkFloatNormal_CStateReturn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -27883,7 +27883,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00906650() {
-    return UnkFunction0(func_009066E0);
+    return UnkFunction0(EnmDarkFloatNormal_CStateReturn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -27912,7 +27912,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00906880();
+void* EnmDarkFloatNormal_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -27956,7 +27956,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009067F0() {
-    return UnkFunction0(func_00906880);
+    return UnkFunction0(EnmDarkFloatNormal_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -28131,7 +28131,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00906DA0();
+void* EnmDarkFloatNormal_CStateDamage_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -28175,7 +28175,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00906D10() {
-    return UnkFunction0(func_00906DA0);
+    return UnkFunction0(EnmDarkFloatNormal_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -28204,7 +28204,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00906F40();
+void* EnmDarkFloatNormal_CStateDeath_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -28248,7 +28248,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00906EB0() {
-    return UnkFunction0(func_00906F40);
+    return UnkFunction0(EnmDarkFloatNormal_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -28277,7 +28277,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0090B0E0();
+void* EnmBigMother_CStateSleep_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -28321,7 +28321,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090B050() {
-    return UnkFunction0(func_0090B0E0);
+    return UnkFunction0(EnmBigMother_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -28350,7 +28350,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0090B380();
+void* EnmBigMother_CStateSpawn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -28394,7 +28394,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090B2F0() {
-    return UnkFunction0(func_0090B380);
+    return UnkFunction0(EnmBigMother_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -28423,7 +28423,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0090B570();
+void* EnmBigMother_CStateIdle_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -28467,7 +28467,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090B4E0() {
-    return UnkFunction0(func_0090B570);
+    return UnkFunction0(EnmBigMother_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -28496,7 +28496,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0090B760();
+void* EnmBigMother_CStateDelivery_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -28540,7 +28540,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090B6D0() {
-    return UnkFunction0(func_0090B760);
+    return UnkFunction0(EnmBigMother_CStateDelivery_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -28569,7 +28569,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0090B950();
+void* EnmBigMother_CStateAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -28613,7 +28613,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090B8C0() {
-    return UnkFunction0(func_0090B950);
+    return UnkFunction0(EnmBigMother_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -28642,7 +28642,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0090BB40();
+void* EnmBigMother_CStateDamage_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -28686,7 +28686,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090BAB0() {
-    return UnkFunction0(func_0090BB40);
+    return UnkFunction0(EnmBigMother_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -28715,7 +28715,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0090BD30();
+void* EnmBigMother_CStateDeath_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -28759,7 +28759,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090BCA0() {
-    return UnkFunction0(func_0090BD30);
+    return UnkFunction0(EnmBigMother_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -28788,7 +28788,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0090BF20();
+void* EnmBigMother_CStateWalk_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -28832,7 +28832,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090BE90() {
-    return UnkFunction0(func_0090BF20);
+    return UnkFunction0(EnmBigMother_CStateWalk_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -28861,7 +28861,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0090C110();
+void* EnmBigMother_CStateChase_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -28905,7 +28905,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090C080() {
-    return UnkFunction0(func_0090C110);
+    return UnkFunction0(EnmBigMother_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -28934,7 +28934,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0090C300();
+void* EnmBigMother_CStateEvilDie_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -28978,7 +28978,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0090C270() {
-    return UnkFunction0(func_0090C300);
+    return UnkFunction0(EnmBigMother_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -29007,7 +29007,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_009158B0();
+void* EnmTitan_CStateSleep_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -29051,7 +29051,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00915820() {
-    return UnkFunction0(func_009158B0);
+    return UnkFunction0(EnmTitan_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -29080,7 +29080,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00915B50();
+void* EnmTitan_CStateSpawn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -29124,7 +29124,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00915AC0() {
-    return UnkFunction0(func_00915B50);
+    return UnkFunction0(EnmTitan_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -29153,7 +29153,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00915D40();
+void* EnmTitan_CStateIdle_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -29197,7 +29197,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00915CB0() {
-    return UnkFunction0(func_00915D40);
+    return UnkFunction0(EnmTitan_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -29226,7 +29226,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00915F30();
+void* EnmTitan_CStateChase_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -29270,7 +29270,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00915EA0() {
-    return UnkFunction0(func_00915F30);
+    return UnkFunction0(EnmTitan_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -29299,7 +29299,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00916120();
+void* EnmTitan_CStateAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -29343,7 +29343,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00916090() {
-    return UnkFunction0(func_00916120);
+    return UnkFunction0(EnmTitan_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -29372,7 +29372,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00916310();
+void* EnmTitan_CStateAttackRef_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -29416,7 +29416,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00916280() {
-    return UnkFunction0(func_00916310);
+    return UnkFunction0(EnmTitan_CStateAttackRef_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -29445,7 +29445,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00916500();
+void* EnmTitan_CStateDamage_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -29489,7 +29489,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00916470() {
-    return UnkFunction0(func_00916500);
+    return UnkFunction0(EnmTitan_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -29518,7 +29518,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_009166F0();
+void* EnmTitan_CStateDeath_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -29562,7 +29562,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00916660() {
-    return UnkFunction0(func_009166F0);
+    return UnkFunction0(EnmTitan_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -29591,7 +29591,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_009168E0();
+void* EnmTitan_CStateWalk_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -29635,7 +29635,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00916850() {
-    return UnkFunction0(func_009168E0);
+    return UnkFunction0(EnmTitan_CStateWalk_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -29664,7 +29664,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00916B10();
+void* EnmTitan_CStateRotation_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -29708,7 +29708,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00916A80() {
-    return UnkFunction0(func_00916B10);
+    return UnkFunction0(EnmTitan_CStateRotation_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -29737,7 +29737,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00916D40();
+void* EnmTitan_CStateEvilDie_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -29781,7 +29781,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00916CB0() {
-    return UnkFunction0(func_00916D40);
+    return UnkFunction0(EnmTitan_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -29810,7 +29810,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0091E210();
+void* EnmCureMaster_CStateSleep_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -29854,7 +29854,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0091E180() {
-    return UnkFunction0(func_0091E210);
+    return UnkFunction0(EnmCureMaster_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -29883,7 +29883,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0091E4B0();
+void* EnmCureMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -29927,7 +29927,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0091E420() {
-    return UnkFunction0(func_0091E4B0);
+    return UnkFunction0(EnmCureMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -29956,7 +29956,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0091E710();
+void* EnmCureMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -30000,7 +30000,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0091E680() {
-    return UnkFunction0(func_0091E710);
+    return UnkFunction0(EnmCureMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -30029,7 +30029,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0091E940();
+void* EnmCureMaster_CStateIdle_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -30073,7 +30073,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0091E8B0() {
-    return UnkFunction0(func_0091E940);
+    return UnkFunction0(EnmCureMaster_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -30102,7 +30102,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0091EB30();
+void* EnmCureMaster_CStateChase_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -30146,7 +30146,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0091EAA0() {
-    return UnkFunction0(func_0091EB30);
+    return UnkFunction0(EnmCureMaster_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -30175,7 +30175,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0091ED20();
+void* EnmCureMaster_CStateKamae_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -30219,7 +30219,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0091EC90() {
-    return UnkFunction0(func_0091ED20);
+    return UnkFunction0(EnmCureMaster_CStateKamae_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -30248,7 +30248,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0091EF10();
+void* EnmCureMaster_CStateAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -30292,7 +30292,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0091EE80() {
-    return UnkFunction0(func_0091EF10);
+    return UnkFunction0(EnmCureMaster_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -30321,7 +30321,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0091F100();
+void* EnmCureMaster_CStateDamage_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -30365,7 +30365,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0091F070() {
-    return UnkFunction0(func_0091F100);
+    return UnkFunction0(EnmCureMaster_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -30394,7 +30394,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0091F330();
+void* EnmCureMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -30438,7 +30438,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0091F2A0() {
-    return UnkFunction0(func_0091F330);
+    return UnkFunction0(EnmCureMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -30467,7 +30467,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0091F520();
+void* EnmCureMaster_CStateDeath_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -30511,7 +30511,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0091F490() {
-    return UnkFunction0(func_0091F520);
+    return UnkFunction0(EnmCureMaster_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -30540,7 +30540,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0091F710();
+void* EnmCureMaster_CStateCatched_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -30584,7 +30584,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0091F680() {
-    return UnkFunction0(func_0091F710);
+    return UnkFunction0(EnmCureMaster_CStateCatched_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -30613,7 +30613,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0091F900();
+void* EnmCureMaster_CStateReleased_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -30657,7 +30657,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0091F870() {
-    return UnkFunction0(func_0091F900);
+    return UnkFunction0(EnmCureMaster_CStateReleased_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -30686,7 +30686,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0091FAF0();
+void* EnmCureMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -30730,7 +30730,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0091FA60() {
-    return UnkFunction0(func_0091FAF0);
+    return UnkFunction0(EnmCureMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -30759,7 +30759,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0091FD50();
+void* EnmCureMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -30803,7 +30803,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0091FCC0() {
-    return UnkFunction0(func_0091FD50);
+    return UnkFunction0(EnmCureMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -30832,7 +30832,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00926440();
+void* EnmSpookyMaster_CStateSleep_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -30876,7 +30876,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009263B0() {
-    return UnkFunction0(func_00926440);
+    return UnkFunction0(EnmSpookyMaster_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -30905,7 +30905,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_009266E0();
+void* EnmSpookyMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -30949,7 +30949,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00926650() {
-    return UnkFunction0(func_009266E0);
+    return UnkFunction0(EnmSpookyMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -30978,7 +30978,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00926940();
+void* EnmSpookyMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -31022,7 +31022,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009268B0() {
-    return UnkFunction0(func_00926940);
+    return UnkFunction0(EnmSpookyMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -31051,7 +31051,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00926B70();
+void* EnmSpookyMaster_CStateIdle_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -31095,7 +31095,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00926AE0() {
-    return UnkFunction0(func_00926B70);
+    return UnkFunction0(EnmSpookyMaster_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -31124,7 +31124,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00926D60();
+void* EnmSpookyMaster_CStateChase_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -31168,7 +31168,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00926CD0() {
-    return UnkFunction0(func_00926D60);
+    return UnkFunction0(EnmSpookyMaster_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -31197,7 +31197,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00926F50();
+void* EnmSpookyMaster_CStateKamae_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -31241,7 +31241,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00926EC0() {
-    return UnkFunction0(func_00926F50);
+    return UnkFunction0(EnmSpookyMaster_CStateKamae_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -31270,7 +31270,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00927140();
+void* EnmSpookyMaster_CStateDamage_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -31314,7 +31314,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009270B0() {
-    return UnkFunction0(func_00927140);
+    return UnkFunction0(EnmSpookyMaster_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -31343,7 +31343,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00927370();
+void* EnmSpookyMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -31387,7 +31387,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009272E0() {
-    return UnkFunction0(func_00927370);
+    return UnkFunction0(EnmSpookyMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -31416,7 +31416,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00927560();
+void* EnmSpookyMaster_CStateDeath_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -31460,7 +31460,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009274D0() {
-    return UnkFunction0(func_00927560);
+    return UnkFunction0(EnmSpookyMaster_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -31489,7 +31489,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00927750();
+void* EnmSpookyMaster_CStateCatched_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -31533,7 +31533,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009276C0() {
-    return UnkFunction0(func_00927750);
+    return UnkFunction0(EnmSpookyMaster_CStateCatched_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -31562,7 +31562,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00927940();
+void* EnmSpookyMaster_CStateReleased_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -31606,7 +31606,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009278B0() {
-    return UnkFunction0(func_00927940);
+    return UnkFunction0(EnmSpookyMaster_CStateReleased_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -31635,7 +31635,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00927B30();
+void* EnmSpookyMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -31679,7 +31679,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00927AA0() {
-    return UnkFunction0(func_00927B30);
+    return UnkFunction0(EnmSpookyMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -31708,7 +31708,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00927D90();
+void* EnmSpookyMaster_CStateSummon_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -31752,7 +31752,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00927D00() {
-    return UnkFunction0(func_00927D90);
+    return UnkFunction0(EnmSpookyMaster_CStateSummon_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -31781,7 +31781,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00927F80();
+void* EnmSpookyMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -31825,7 +31825,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00927EF0() {
-    return UnkFunction0(func_00927F80);
+    return UnkFunction0(EnmSpookyMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -31854,7 +31854,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092CC20();
+void* EnmFireMaster_CStateSleep_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -31898,7 +31898,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092CB90() {
-    return UnkFunction0(func_0092CC20);
+    return UnkFunction0(EnmFireMaster_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -31927,7 +31927,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092CEC0();
+void* EnmFireMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -31971,7 +31971,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092CE30() {
-    return UnkFunction0(func_0092CEC0);
+    return UnkFunction0(EnmFireMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -32000,7 +32000,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092D120();
+void* EnmFireMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -32044,7 +32044,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092D090() {
-    return UnkFunction0(func_0092D120);
+    return UnkFunction0(EnmFireMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -32073,7 +32073,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092D350();
+void* EnmFireMaster_CStateIdle_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -32117,7 +32117,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092D2C0() {
-    return UnkFunction0(func_0092D350);
+    return UnkFunction0(EnmFireMaster_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -32146,7 +32146,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092D540();
+void* EnmFireMaster_CStateChase_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -32190,7 +32190,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092D4B0() {
-    return UnkFunction0(func_0092D540);
+    return UnkFunction0(EnmFireMaster_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -32219,7 +32219,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092D730();
+void* EnmFireMaster_CStateKamae_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -32263,7 +32263,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092D6A0() {
-    return UnkFunction0(func_0092D730);
+    return UnkFunction0(EnmFireMaster_CStateKamae_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -32292,7 +32292,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092D920();
+void* EnmFireMaster_CStateAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -32336,7 +32336,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092D890() {
-    return UnkFunction0(func_0092D920);
+    return UnkFunction0(EnmFireMaster_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -32365,7 +32365,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092DB10();
+void* EnmFireMaster_CStateDamage_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -32409,7 +32409,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092DA80() {
-    return UnkFunction0(func_0092DB10);
+    return UnkFunction0(EnmFireMaster_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -32438,7 +32438,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092DD40();
+void* EnmFireMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -32482,7 +32482,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092DCB0() {
-    return UnkFunction0(func_0092DD40);
+    return UnkFunction0(EnmFireMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -32511,7 +32511,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092DF30();
+void* EnmFireMaster_CStateDeath_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -32555,7 +32555,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092DEA0() {
-    return UnkFunction0(func_0092DF30);
+    return UnkFunction0(EnmFireMaster_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -32584,7 +32584,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092E120();
+void* EnmFireMaster_CStateCatched_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -32628,7 +32628,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092E090() {
-    return UnkFunction0(func_0092E120);
+    return UnkFunction0(EnmFireMaster_CStateCatched_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -32657,7 +32657,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092E310();
+void* EnmFireMaster_CStateReleased_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -32701,7 +32701,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092E280() {
-    return UnkFunction0(func_0092E310);
+    return UnkFunction0(EnmFireMaster_CStateReleased_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -32730,7 +32730,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092E500();
+void* EnmFireMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -32774,7 +32774,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092E470() {
-    return UnkFunction0(func_0092E500);
+    return UnkFunction0(EnmFireMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -32803,7 +32803,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092E760();
+void* EnmFireMaster_CStateFireCharge_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -32847,7 +32847,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092E6D0() {
-    return UnkFunction0(func_0092E760);
+    return UnkFunction0(EnmFireMaster_CStateFireCharge_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -32876,7 +32876,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0092E950();
+void* EnmFireMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -32920,7 +32920,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0092E8C0() {
-    return UnkFunction0(func_0092E950);
+    return UnkFunction0(EnmFireMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -32949,7 +32949,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00932B70();
+void* EnmThunderMaster_CStateSleep_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -32993,7 +32993,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00932AE0() {
-    return UnkFunction0(func_00932B70);
+    return UnkFunction0(EnmThunderMaster_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -33022,7 +33022,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00932E10();
+void* EnmThunderMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -33066,7 +33066,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00932D80() {
-    return UnkFunction0(func_00932E10);
+    return UnkFunction0(EnmThunderMaster_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -33095,7 +33095,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00933070();
+void* EnmThunderMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -33139,7 +33139,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00932FE0() {
-    return UnkFunction0(func_00933070);
+    return UnkFunction0(EnmThunderMaster_CStateFindMoveLinear_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -33168,7 +33168,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_009332A0();
+void* EnmThunderMaster_CStateIdle_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -33212,7 +33212,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00933210() {
-    return UnkFunction0(func_009332A0);
+    return UnkFunction0(EnmThunderMaster_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -33241,7 +33241,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00933490();
+void* EnmThunderMaster_CStateChase_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -33285,7 +33285,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00933400() {
-    return UnkFunction0(func_00933490);
+    return UnkFunction0(EnmThunderMaster_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -33314,7 +33314,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00933680();
+void* EnmThunderMaster_CStateKamae_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -33358,7 +33358,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009335F0() {
-    return UnkFunction0(func_00933680);
+    return UnkFunction0(EnmThunderMaster_CStateKamae_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -33387,7 +33387,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00933870();
+void* EnmThunderMaster_CStateAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -33431,7 +33431,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009337E0() {
-    return UnkFunction0(func_00933870);
+    return UnkFunction0(EnmThunderMaster_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -33533,7 +33533,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00933C90();
+void* EnmThunderMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -33577,7 +33577,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00933C00() {
-    return UnkFunction0(func_00933C90);
+    return UnkFunction0(EnmThunderMaster_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -33606,7 +33606,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00933E80();
+void* EnmThunderMaster_CStateDeath_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -33650,7 +33650,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00933DF0() {
-    return UnkFunction0(func_00933E80);
+    return UnkFunction0(EnmThunderMaster_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -33679,7 +33679,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00934070();
+void* EnmThunderMaster_CStateCatched_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -33723,7 +33723,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00933FE0() {
-    return UnkFunction0(func_00934070);
+    return UnkFunction0(EnmThunderMaster_CStateCatched_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -33752,7 +33752,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00934260();
+void* EnmThunderMaster_CStateReleased_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -33796,7 +33796,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009341D0() {
-    return UnkFunction0(func_00934260);
+    return UnkFunction0(EnmThunderMaster_CStateReleased_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -33825,7 +33825,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00934450();
+void* EnmThunderMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -33869,7 +33869,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009343C0() {
-    return UnkFunction0(func_00934450);
+    return UnkFunction0(EnmThunderMaster_CStateAvoid_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -33898,7 +33898,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_009346B0();
+void* EnmThunderMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -33942,7 +33942,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00934620() {
-    return UnkFunction0(func_009346B0);
+    return UnkFunction0(EnmThunderMaster_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -33971,7 +33971,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093A050();
+void* EnmEggTyphoonNight_CStateSpawn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -34015,7 +34015,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00939FC0() {
-    return UnkFunction0(func_0093A050);
+    return UnkFunction0(EnmEggTyphoonNight_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -34044,7 +34044,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093A2F0();
+void* EnmEggTyphoonNight_CStateIdle_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -34088,7 +34088,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093A260() {
-    return UnkFunction0(func_0093A2F0);
+    return UnkFunction0(EnmEggTyphoonNight_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -34117,7 +34117,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093A4E0();
+void* EnmEggTyphoonNight_CStateFallDeath_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -34161,7 +34161,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093A450() {
-    return UnkFunction0(func_0093A4E0);
+    return UnkFunction0(EnmEggTyphoonNight_CStateFallDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -34190,7 +34190,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093A6D0();
+void* EnmEggTyphoonNight_CStateDamage_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -34234,7 +34234,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093A640() {
-    return UnkFunction0(func_0093A6D0);
+    return UnkFunction0(EnmEggTyphoonNight_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -34263,7 +34263,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093A8C0();
+void* EnmEggTyphoonNight_CStatePiyori_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -34307,7 +34307,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093A830() {
-    return UnkFunction0(func_0093A8C0);
+    return UnkFunction0(EnmEggTyphoonNight_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -34336,7 +34336,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093AAB0();
+void* EnmEggTyphoonNight_CStateTurn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -34380,7 +34380,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093AA20() {
-    return UnkFunction0(func_0093AAB0);
+    return UnkFunction0(EnmEggTyphoonNight_CStateTurn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -34409,7 +34409,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093ACA0();
+void* EnmEggTyphoonNight_CStateOverheat_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -34453,7 +34453,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093AC10() {
-    return UnkFunction0(func_0093ACA0);
+    return UnkFunction0(EnmEggTyphoonNight_CStateOverheat_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -34482,7 +34482,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093AE90();
+void* EnmEggFlameNight_CStateExplode_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -34526,7 +34526,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093AE00() {
-    return UnkFunction0(func_0093AE90);
+    return UnkFunction0(EnmEggFlameNight_CStateExplode_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -34555,7 +34555,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093B010();
+void* EnmEggFlameNight_CStateAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -34599,7 +34599,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093AF80() {
-    return UnkFunction0(func_0093B010);
+    return UnkFunction0(EnmEggFlameNight_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -34628,7 +34628,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093B190();
+void* EnmEggFlameNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -34672,7 +34672,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093B100() {
-    return UnkFunction0(func_0093B190);
+    return UnkFunction0(EnmEggFlameNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -34701,7 +34701,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093B310();
+void* EnmEggTyphoonNight_CStateCatched_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -34745,7 +34745,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093B280() {
-    return UnkFunction0(func_0093B310);
+    return UnkFunction0(EnmEggTyphoonNight_CStateCatched_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -34774,7 +34774,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093B500();
+void* EnmEggTyphoonNight_CStateReleased_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -34818,7 +34818,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093B470() {
-    return UnkFunction0(func_0093B500);
+    return UnkFunction0(EnmEggTyphoonNight_CStateReleased_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -34847,7 +34847,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093D890();
+void* EnmEggBlizzardNight_CStateExplode_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -34891,7 +34891,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093D800() {
-    return UnkFunction0(func_0093D890);
+    return UnkFunction0(EnmEggBlizzardNight_CStateExplode_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -34920,7 +34920,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093DA10();
+void* EnmEggBlizzardNight_CStateAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -34964,7 +34964,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093D980() {
-    return UnkFunction0(func_0093DA10);
+    return UnkFunction0(EnmEggBlizzardNight_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -34993,7 +34993,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0093DB90();
+void* EnmEggBlizzardNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -35037,7 +35037,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0093DB00() {
-    return UnkFunction0(func_0093DB90);
+    return UnkFunction0(EnmEggBlizzardNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -35066,7 +35066,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00947CD0();
+void* EnmEggTyphoonNight_CStateExplode_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -35110,7 +35110,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00947C40() {
-    return UnkFunction0(func_00947CD0);
+    return UnkFunction0(EnmEggTyphoonNight_CStateExplode_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -35139,7 +35139,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00947E50();
+void* EnmEggTyphoonNight_CStateAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -35183,7 +35183,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00947DC0() {
-    return UnkFunction0(func_00947E50);
+    return UnkFunction0(EnmEggTyphoonNight_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -35212,7 +35212,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00947FD0();
+void* EnmEggTyphoonNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -35256,7 +35256,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00947F40() {
-    return UnkFunction0(func_00947FD0);
+    return UnkFunction0(EnmEggTyphoonNight_CStatePreAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -35285,7 +35285,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00961040();
+void* EnmReckLess_CStateSleep_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -35329,7 +35329,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00960FB0() {
-    return UnkFunction0(func_00961040);
+    return UnkFunction0(EnmReckLess_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -35358,7 +35358,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_009612E0();
+void* EnmReckLess_CStateSpawn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -35402,7 +35402,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00961250() {
-    return UnkFunction0(func_009612E0);
+    return UnkFunction0(EnmReckLess_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -35431,7 +35431,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00961510();
+void* EnmReckLess_CStateIdle_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -35475,7 +35475,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00961480() {
-    return UnkFunction0(func_00961510);
+    return UnkFunction0(EnmReckLess_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -35504,7 +35504,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00961700();
+void* EnmReckLess_CStateAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -35548,7 +35548,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00961670() {
-    return UnkFunction0(func_00961700);
+    return UnkFunction0(EnmReckLess_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -35650,7 +35650,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00961B20();
+void* EnmReckLess_CStateDamage_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -35694,7 +35694,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00961A90() {
-    return UnkFunction0(func_00961B20);
+    return UnkFunction0(EnmReckLess_CStateDamage_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -35723,7 +35723,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00961D50();
+void* EnmReckLess_CStateDeath_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -35767,7 +35767,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00961CC0() {
-    return UnkFunction0(func_00961D50);
+    return UnkFunction0(EnmReckLess_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -35796,7 +35796,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00961F40();
+void* EnmReckLess_CStatePiyori_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -35840,7 +35840,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00961EB0() {
-    return UnkFunction0(func_00961F40);
+    return UnkFunction0(EnmReckLess_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -35869,7 +35869,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00962130();
+void* EnmReckLess_CStateCatched_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -35913,7 +35913,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009620A0() {
-    return UnkFunction0(func_00962130);
+    return UnkFunction0(EnmReckLess_CStateCatched_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -35942,7 +35942,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00962320();
+void* EnmReckLess_CStateReleased_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -35986,7 +35986,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00962290() {
-    return UnkFunction0(func_00962320);
+    return UnkFunction0(EnmReckLess_CStateReleased_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -36015,7 +36015,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00962510();
+void* EnmReckLess_CStateCatcheAvoid_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -36059,7 +36059,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00962480() {
-    return UnkFunction0(func_00962510);
+    return UnkFunction0(EnmReckLess_CStateCatcheAvoid_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -36088,7 +36088,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_00962700();
+void* EnmReckLess_CStateEvilDie_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -36132,7 +36132,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00962670() {
-    return UnkFunction0(func_00962700);
+    return UnkFunction0(EnmReckLess_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -36161,7 +36161,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0096B400();
+void* EnmSpooky_CStateSleep_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -36205,7 +36205,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0096B370() {
-    return UnkFunction0(func_0096B400);
+    return UnkFunction0(EnmSpooky_CStateSleep_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -36234,7 +36234,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0096B6A0();
+void* EnmSpooky_CStateSpawn_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -36278,7 +36278,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0096B610() {
-    return UnkFunction0(func_0096B6A0);
+    return UnkFunction0(EnmSpooky_CStateSpawn_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -36307,7 +36307,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0096B900();
+void* EnmSpooky_CStateIdle_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -36351,7 +36351,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0096B870() {
-    return UnkFunction0(func_0096B900);
+    return UnkFunction0(EnmSpooky_CStateIdle_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -36380,7 +36380,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0096BAF0();
+void* EnmSpooky_CStateAttack_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -36424,7 +36424,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0096BA60() {
-    return UnkFunction0(func_0096BAF0);
+    return UnkFunction0(EnmSpooky_CStateAttack_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -36526,7 +36526,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0096BF40();
+void* EnmSpooky_CStateDeath_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -36570,7 +36570,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0096BEB0() {
-    return UnkFunction0(func_0096BF40);
+    return UnkFunction0(EnmSpooky_CStateDeath_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -36599,7 +36599,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0096C130();
+void* EnmSpooky_CStatePiyori_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -36643,7 +36643,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0096C0A0() {
-    return UnkFunction0(func_0096C130);
+    return UnkFunction0(EnmSpooky_CStatePiyori_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -36672,7 +36672,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0096C320();
+void* EnmSpooky_CStateCatched_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -36716,7 +36716,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0096C290() {
-    return UnkFunction0(func_0096C320);
+    return UnkFunction0(EnmSpooky_CStateCatched_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -36745,7 +36745,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0096C510();
+void* EnmSpooky_CStateReleased_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -36789,7 +36789,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0096C480() {
-    return UnkFunction0(func_0096C510);
+    return UnkFunction0(EnmSpooky_CStateReleased_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -36818,7 +36818,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0096C740();
+void* EnmSpooky_CStateChase_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -36862,7 +36862,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0096C6B0() {
-    return UnkFunction0(func_0096C740);
+    return UnkFunction0(EnmSpooky_CStateChase_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -36891,7 +36891,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0096C930();
+void* EnmSpooky_CStateKamae_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -36935,7 +36935,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0096C8A0() {
-    return UnkFunction0(func_0096C930);
+    return UnkFunction0(EnmSpooky_CStateKamae_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -36964,7 +36964,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_008E6690(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_008E6680(UnkAnyPointer& functor);
-void* func_0096CB20();
+void* EnmSpooky_CStateEvilDie_MakeSharedPtr_ENM_NIGH();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -37008,7 +37008,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0096CA90() {
-    return UnkFunction0(func_0096CB20);
+    return UnkFunction0(EnmSpooky_CStateEvilDie_MakeSharedPtr_ENM_NIGH);
 }
 #endif
 
@@ -37037,7 +37037,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098C3B0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098C3A0(UnkAnyPointer& functor);
-void* func_0098C4D0();
+void* BossDarkGaiaFirst_CStateIdle_MakeSharedPtr_GAIA_1ST();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -37081,7 +37081,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098C440() {
-    return UnkFunction0(func_0098C4D0);
+    return UnkFunction0(BossDarkGaiaFirst_CStateIdle_MakeSharedPtr_GAIA_1ST);
 }
 #endif
 
@@ -37110,7 +37110,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098C3B0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098C3A0(UnkAnyPointer& functor);
-void* func_0098C650();
+void* BossDarkGaiaFirst_CStateAttack_MakeSharedPtr_GAIA_1ST();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -37154,7 +37154,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098C5C0() {
-    return UnkFunction0(func_0098C650);
+    return UnkFunction0(BossDarkGaiaFirst_CStateAttack_MakeSharedPtr_GAIA_1ST);
 }
 #endif
 
@@ -37183,7 +37183,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098C3B0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098C3A0(UnkAnyPointer& functor);
-void* func_0098C7D0();
+void* BossDarkGaiaFirst_CStateDamage_MakeSharedPtr_GAIA_1ST();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -37227,7 +37227,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098C740() {
-    return UnkFunction0(func_0098C7D0);
+    return UnkFunction0(BossDarkGaiaFirst_CStateDamage_MakeSharedPtr_GAIA_1ST);
 }
 #endif
 
@@ -37256,7 +37256,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098C3B0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098C3A0(UnkAnyPointer& functor);
-void* func_0098C950();
+void* BossDarkGaiaFirst_CStateDead_MakeSharedPtr_GAIA_1ST();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -37300,7 +37300,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098C8C0() {
-    return UnkFunction0(func_0098C950);
+    return UnkFunction0(BossDarkGaiaFirst_CStateDead_MakeSharedPtr_GAIA_1ST);
 }
 #endif
 
@@ -37329,7 +37329,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0098C3B0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0098C3A0(UnkAnyPointer& functor);
-void* func_0098CAD0();
+void* BossDarkGaiaFirst_CStateGrapple_MakeSharedPtr_GAIA_1ST();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -37373,7 +37373,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0098CA40() {
-    return UnkFunction0(func_0098CAD0);
+    return UnkFunction0(BossDarkGaiaFirst_CStateGrapple_MakeSharedPtr_GAIA_1ST);
 }
 #endif
 
@@ -37402,7 +37402,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992400(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_009923F0(UnkAnyPointer& functor);
-void* func_00992B00();
+void* BossDarkGaiaSecond_CStateWait_MakeSharedPtr_GAIA_2ND();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -37446,7 +37446,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00992A70() {
-    return UnkFunction0(func_00992B00);
+    return UnkFunction0(BossDarkGaiaSecond_CStateWait_MakeSharedPtr_GAIA_2ND);
 }
 #endif
 
@@ -37548,7 +37548,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992400(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_009923F0(UnkAnyPointer& functor);
-void* func_00992E00();
+void* BossDarkGaiaSecond_CStateDamage_MakeSharedPtr_GAIA_2ND();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -37592,7 +37592,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00992D70() {
-    return UnkFunction0(func_00992E00);
+    return UnkFunction0(BossDarkGaiaSecond_CStateDamage_MakeSharedPtr_GAIA_2ND);
 }
 #endif
 
@@ -37608,7 +37608,7 @@ extern "C" UnkFunction0 func_00992D70() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00874468 guard byte, 00874470 static vtable {manager, invoker}, 009923F0 invoker, 00992400 functor_manager<F>::manage,
 // 00992F80 the stored function (e.g. Create<T>).
-// SYMBOL: func_00992EF0
+// SYMBOL: boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc00_GAIA_2ND_MakeFunction0_GAIA_2ND
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -37664,7 +37664,7 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00992EF0() {
+extern "C" UnkFunction0 boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc00_GAIA_2ND_MakeFunction0_GAIA_2ND() {
     return UnkFunction0(boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc00_GAIA_2ND);
 }
 #endif
@@ -37694,7 +37694,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992400(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_009923F0(UnkAnyPointer& functor);
-void* func_00993100();
+void* BossDarkGaiaSecond_CStatePRockHitFront_MakeSharedPtr_GAIA_2ND();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -37738,7 +37738,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00993070() {
-    return UnkFunction0(func_00993100);
+    return UnkFunction0(BossDarkGaiaSecond_CStatePRockHitFront_MakeSharedPtr_GAIA_2ND);
 }
 #endif
 
@@ -37767,7 +37767,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992400(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_009923F0(UnkAnyPointer& functor);
-void* func_00993280();
+void* BossDarkGaiaSecond_CStatePRockHit_MakeSharedPtr_GAIA_2ND();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -37811,7 +37811,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009931F0() {
-    return UnkFunction0(func_00993280);
+    return UnkFunction0(BossDarkGaiaSecond_CStatePRockHit_MakeSharedPtr_GAIA_2ND);
 }
 #endif
 
@@ -37840,7 +37840,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992400(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_009923F0(UnkAnyPointer& functor);
-void* func_00993400();
+void* BossDarkGaiaSecond_CStateDie_MakeSharedPtr_GAIA_2ND();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -37884,7 +37884,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00993370() {
-    return UnkFunction0(func_00993400);
+    return UnkFunction0(BossDarkGaiaSecond_CStateDie_MakeSharedPtr_GAIA_2ND);
 }
 #endif
 
@@ -37913,7 +37913,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992400(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_009923F0(UnkAnyPointer& functor);
-void* func_00993580();
+void* BossDarkGaiaSecond_CStateRoar_MakeSharedPtr_GAIA_2ND();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -37957,7 +37957,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009934F0() {
-    return UnkFunction0(func_00993580);
+    return UnkFunction0(BossDarkGaiaSecond_CStateRoar_MakeSharedPtr_GAIA_2ND);
 }
 #endif
 
@@ -37986,7 +37986,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992400(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_009923F0(UnkAnyPointer& functor);
-void* func_00993700();
+void* BossDarkGaiaSecond_CStatePiyo_MakeSharedPtr_GAIA_2ND();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -38030,7 +38030,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00993670() {
-    return UnkFunction0(func_00993700);
+    return UnkFunction0(BossDarkGaiaSecond_CStatePiyo_MakeSharedPtr_GAIA_2ND);
 }
 #endif
 
@@ -38132,7 +38132,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992400(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_009923F0(UnkAnyPointer& functor);
-void* func_00993A00();
+void* BossDarkGaiaSecond_CStateAtkNormal_MakeSharedPtr_GAIA_2ND();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -38176,7 +38176,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00993970() {
-    return UnkFunction0(func_00993A00);
+    return UnkFunction0(BossDarkGaiaSecond_CStateAtkNormal_MakeSharedPtr_GAIA_2ND);
 }
 #endif
 
@@ -38205,7 +38205,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00992400(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_009923F0(UnkAnyPointer& functor);
-void* func_00993B80();
+void* BossDarkGaiaSecond_CStateAtk7_MakeSharedPtr_GAIA_2ND();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -38249,7 +38249,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00993AF0() {
-    return UnkFunction0(func_00993B80);
+    return UnkFunction0(BossDarkGaiaSecond_CStateAtk7_MakeSharedPtr_GAIA_2ND);
 }
 #endif
 
@@ -38424,7 +38424,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00993BE0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00993BD0(UnkAnyPointer& functor);
-void* func_00994F70();
+void* BossEggLancer_CStateFootWorkFV_MakeSharedPtr_LANCER();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -38468,7 +38468,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00994EE0() {
-    return UnkFunction0(func_00994F70);
+    return UnkFunction0(BossEggLancer_CStateFootWorkFV_MakeSharedPtr_LANCER);
 }
 #endif
 
@@ -38497,7 +38497,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00993BE0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00993BD0(UnkAnyPointer& functor);
-void* func_009950F0();
+void* BossEggLancer_CStateDrillAttack_MakeSharedPtr_LANCER();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -38541,7 +38541,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00995060() {
-    return UnkFunction0(func_009950F0);
+    return UnkFunction0(BossEggLancer_CStateDrillAttack_MakeSharedPtr_LANCER);
 }
 #endif
 
@@ -38570,7 +38570,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00993BE0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00993BD0(UnkAnyPointer& functor);
-void* func_00995270();
+void* BossEggLancer_CStateNapalmAttack_MakeSharedPtr_LANCER();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -38614,7 +38614,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009951E0() {
-    return UnkFunction0(func_00995270);
+    return UnkFunction0(BossEggLancer_CStateNapalmAttack_MakeSharedPtr_LANCER);
 }
 #endif
 
@@ -38643,7 +38643,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00993BE0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00993BD0(UnkAnyPointer& functor);
-void* func_009953F0();
+void* BossEggLancer_CStateWideLaserAttack_MakeSharedPtr_LANCER();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -38687,7 +38687,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00995360() {
-    return UnkFunction0(func_009953F0);
+    return UnkFunction0(BossEggLancer_CStateWideLaserAttack_MakeSharedPtr_LANCER);
 }
 #endif
 
@@ -38716,7 +38716,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00993BE0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00993BD0(UnkAnyPointer& functor);
-void* func_00995570();
+void* BossEggLancer_CStateFootWorkWV_MakeSharedPtr_LANCER();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -38760,7 +38760,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009954E0() {
-    return UnkFunction0(func_00995570);
+    return UnkFunction0(BossEggLancer_CStateFootWorkWV_MakeSharedPtr_LANCER);
 }
 #endif
 
@@ -38789,7 +38789,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00993BE0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00993BD0(UnkAnyPointer& functor);
-void* func_009956F0();
+void* BossEggLancer_CStateWallLaser_MakeSharedPtr_LANCER();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -38833,7 +38833,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00995660() {
-    return UnkFunction0(func_009956F0);
+    return UnkFunction0(BossEggLancer_CStateWallLaser_MakeSharedPtr_LANCER);
 }
 #endif
 
@@ -38862,7 +38862,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00993BE0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00993BD0(UnkAnyPointer& functor);
-void* func_00995870();
+void* BossEggLancer_CStateWallCrash_MakeSharedPtr_LANCER();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -38906,7 +38906,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009957E0() {
-    return UnkFunction0(func_00995870);
+    return UnkFunction0(BossEggLancer_CStateWallCrash_MakeSharedPtr_LANCER);
 }
 #endif
 
@@ -38935,7 +38935,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00993BE0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00993BD0(UnkAnyPointer& functor);
-void* func_009959F0();
+void* BossEggLancer_CStateFootWorkTV_MakeSharedPtr_LANCER();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -38979,7 +38979,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00995960() {
-    return UnkFunction0(func_009959F0);
+    return UnkFunction0(BossEggLancer_CStateFootWorkTV_MakeSharedPtr_LANCER);
 }
 #endif
 
@@ -39008,7 +39008,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00993BE0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00993BD0(UnkAnyPointer& functor);
-void* func_00995B70();
+void* BossEggLancer_CStateWideRandom_MakeSharedPtr_LANCER();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -39052,7 +39052,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00995AE0() {
-    return UnkFunction0(func_00995B70);
+    return UnkFunction0(BossEggLancer_CStateWideRandom_MakeSharedPtr_LANCER);
 }
 #endif
 
@@ -39081,7 +39081,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00993BE0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00993BD0(UnkAnyPointer& functor);
-void* func_00995CF0();
+void* BossEggLancer_CStateFootWorkQTE_MakeSharedPtr_LANCER();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -39125,7 +39125,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00995C60() {
-    return UnkFunction0(func_00995CF0);
+    return UnkFunction0(BossEggLancer_CStateFootWorkQTE_MakeSharedPtr_LANCER);
 }
 #endif
 
@@ -39227,7 +39227,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00993BE0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00993BD0(UnkAnyPointer& functor);
-void* func_00995FF0();
+void* BossEggLancer_CStateRockDamage_MakeSharedPtr_LANCER();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -39271,7 +39271,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_00995F60() {
-    return UnkFunction0(func_00995FF0);
+    return UnkFunction0(BossEggLancer_CStateRockDamage_MakeSharedPtr_LANCER);
 }
 #endif
 
@@ -39300,7 +39300,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_00993BE0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_00993BD0(UnkAnyPointer& functor);
-void* func_00996170();
+void* BossEggLancer_CStateDie_MakeSharedPtr_LANCER();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -39344,7 +39344,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_009960E0() {
-    return UnkFunction0(func_00996170);
+    return UnkFunction0(BossEggLancer_CStateDie_MakeSharedPtr_LANCER);
 }
 #endif
 
@@ -39373,7 +39373,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0099E550(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0099E540(UnkAnyPointer& functor);
-void* func_0099E670();
+void* BossMoray_CStateSpawn_MakeSharedPtr_MORAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -39417,7 +39417,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0099E5E0() {
-    return UnkFunction0(func_0099E670);
+    return UnkFunction0(BossMoray_CStateSpawn_MakeSharedPtr_MORAY);
 }
 #endif
 
@@ -39446,7 +39446,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0099E550(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0099E540(UnkAnyPointer& functor);
-void* func_0099E7F0();
+void* BossMoray_CStateMove_MakeSharedPtr_MORAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -39490,7 +39490,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0099E760() {
-    return UnkFunction0(func_0099E7F0);
+    return UnkFunction0(BossMoray_CStateMove_MakeSharedPtr_MORAY);
 }
 #endif
 
@@ -39519,7 +39519,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0099E550(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0099E540(UnkAnyPointer& functor);
-void* func_0099E970();
+void* BossMoray_CStateAttack_MakeSharedPtr_MORAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -39563,7 +39563,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0099E8E0() {
-    return UnkFunction0(func_0099E970);
+    return UnkFunction0(BossMoray_CStateAttack_MakeSharedPtr_MORAY);
 }
 #endif
 
@@ -39592,7 +39592,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0099E550(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0099E540(UnkAnyPointer& functor);
-void* func_0099EAF0();
+void* BossMoray_CStateDrop_MakeSharedPtr_MORAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -39636,7 +39636,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0099EA60() {
-    return UnkFunction0(func_0099EAF0);
+    return UnkFunction0(BossMoray_CStateDrop_MakeSharedPtr_MORAY);
 }
 #endif
 
@@ -39665,7 +39665,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0099E550(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0099E540(UnkAnyPointer& functor);
-void* func_0099EC70();
+void* BossMoray_CStateFreeze_MakeSharedPtr_MORAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -39709,7 +39709,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0099EBE0() {
-    return UnkFunction0(func_0099EC70);
+    return UnkFunction0(BossMoray_CStateFreeze_MakeSharedPtr_MORAY);
 }
 #endif
 
@@ -39738,7 +39738,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0099E550(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0099E540(UnkAnyPointer& functor);
-void* func_0099EDF0();
+void* BossMoray_CStateDamage_MakeSharedPtr_MORAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -39782,7 +39782,7 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0099ED60() {
-    return UnkFunction0(func_0099EDF0);
+    return UnkFunction0(BossMoray_CStateDamage_MakeSharedPtr_MORAY);
 }
 #endif
 
@@ -39811,7 +39811,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_0099E550(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_0099E540(UnkAnyPointer& functor);
-void* func_0099EF70();
+void* BossMoray_CStateDie_MakeSharedPtr_MORAY();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -39855,6 +39855,6 @@ struct UnkFunction0 {
     }
 };
 extern "C" UnkFunction0 func_0099EEE0() {
-    return UnkFunction0(func_0099EF70);
+    return UnkFunction0(BossMoray_CStateDie_MakeSharedPtr_MORAY);
 }
 #endif

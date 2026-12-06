@@ -49,7 +49,7 @@ extern "C" void func_00992360(void);
 extern "C" void func_00992A70(void);
 extern "C" void func_00992BF0(void);
 extern "C" void func_00992D70(void);
-extern "C" void func_00992EF0(void);
+extern "C" void boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc00_GAIA_2ND_MakeFunction0_GAIA_2ND(void);
 extern "C" void func_00993070(void);
 extern "C" void func_009931F0(void);
 extern "C" void func_00993370(void);
@@ -419,7 +419,7 @@ L009844B4:
     addiu a0, sp, 0x360
     jal func_00992360
     addiu a1, a1, -0x26F8
-    jal func_00992EF0
+    jal boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc00_GAIA_2ND_MakeFunction0_GAIA_2ND
     addiu a0, sp, 0x190
     addiu a0, s0, 0xAD8
     addiu a1, sp, 0x360

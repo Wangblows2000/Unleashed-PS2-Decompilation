@@ -35,10 +35,10 @@ extern u8 D_0082EB10[];
 extern u8 D_0082EAD0[];
 extern u8 D_0082EB00[];
 extern u8 D_0082EAE0[];
-SPD func_00692D60(const void* a, const void* b);
-SPD func_00692F00(const void* a, const void* b);
-SPD func_00693030(const void* a, const void* b);
-SPD func_00693160(const void* a, const void* b);
+SPD Message_MsgPlayQuickStepQTE_MakeSharedPtr(const void* a, const void* b);
+SPD Message_MsgPlayQuickStepQTE_MakeSharedPtr_2(const void* a, const void* b);
+SPD Message_MsgPlayQuickStepQTE_MakeSharedPtr_3(const void* a, const void* b);
+SPD Message_MsgPlayQuickStepQTE_MakeSharedPtr_4(const void* a, const void* b);
 void InvokeTargetByIdWithFileLine(void* p, const void* file, s32 line, void* q, SP sp);
 }
 extern "C" void func_006924C0(char* self, s32 kind, s32 on) {
@@ -48,16 +48,16 @@ extern "C" void func_006924C0(char* self, s32 kind, s32 on) {
     switch (kind) {
     case 1:
         if (on) {
-            InvokeTargetByIdWithFileLine(self + 0x20, D_0082EAE0, 0x11B, q, func_00692D60(D_0082EB08, D_0082EAD0));
+            InvokeTargetByIdWithFileLine(self + 0x20, D_0082EAE0, 0x11B, q, Message_MsgPlayQuickStepQTE_MakeSharedPtr(D_0082EB08, D_0082EAD0));
         } else {
-            InvokeTargetByIdWithFileLine(self + 0x20, D_0082EAE0, 0x11E, q, func_00692F00(D_0082EB08, D_0082EB00));
+            InvokeTargetByIdWithFileLine(self + 0x20, D_0082EAE0, 0x11E, q, Message_MsgPlayQuickStepQTE_MakeSharedPtr_2(D_0082EB08, D_0082EB00));
         }
         break;
     case 2:
         if (on) {
-            InvokeTargetByIdWithFileLine(self + 0x20, D_0082EAE0, 0x125, q, func_00693030(D_0082EB10, D_0082EAD0));
+            InvokeTargetByIdWithFileLine(self + 0x20, D_0082EAE0, 0x125, q, Message_MsgPlayQuickStepQTE_MakeSharedPtr_3(D_0082EB10, D_0082EAD0));
         } else {
-            InvokeTargetByIdWithFileLine(self + 0x20, D_0082EAE0, 0x128, q, func_00693160(D_0082EB10, D_0082EB00));
+            InvokeTargetByIdWithFileLine(self + 0x20, D_0082EAE0, 0x128, q, Message_MsgPlayQuickStepQTE_MakeSharedPtr_4(D_0082EB10, D_0082EB00));
         }
         break;
     }

@@ -417,7 +417,7 @@ extern "C" s32 func_0021B470(SQVM* L) {
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
 // copied by a user assignment operator (high word first), and the index check takes the index by reference
 // (keeps `slt top, top`). Names and roles TENTATIVE (interpretation from the callees' code).
-// SYMBOL: func_0021B5D0
+// SYMBOL: SqPlus_CallMethodReturningCAnim2dScene_SqDispatch
 #include "common.h"
 #ifndef DEF_W12_LUA_DISPATCH
 #define DEF_W12_LUA_DISPATCH
@@ -463,7 +463,7 @@ static inline void* GetUD(Args& a, const s32& idx) {
 extern "C" s32 func_0021A250(void);
 extern "C" char D_007C5AC0[];
 extern "C" s32 SqPlus_CallMethodReturningCAnim2dScene(void* self, void* fn, SQVM* L, s32 first);
-extern "C" s32 func_0021B5D0(SQVM* L) {
+extern "C" s32 SqPlus_CallMethodReturningCAnim2dScene_SqDispatch(SQVM* L) {
     Args a;
     a.L = L;
     a.top = func_00119AD0(L);

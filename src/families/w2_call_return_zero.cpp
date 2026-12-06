@@ -109,10 +109,10 @@ extern "C" s32 func_006A3F90() {
 #if FAMILY_INSTANCE == 8
 // Family template: call another function with the arguments unchanged and return 0
 // (`jal f; ...; daddu $v0, $zero, $zero`). 006C1398 the callee.
-// SYMBOL: func_006A7138
+// SYMBOL: PS2RNA_SetStmHdInfo_ReturnZero
 #include "common.h"
 extern "C" void PS2RNA_SetStmHdInfo();
-extern "C" s32 func_006A7138() {
+extern "C" s32 PS2RNA_SetStmHdInfo_ReturnZero() {
     PS2RNA_SetStmHdInfo();
     return 0;
 }

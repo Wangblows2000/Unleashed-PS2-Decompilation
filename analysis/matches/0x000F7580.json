@@ -10,11 +10,11 @@
   "words_total": 36,
   "reasons": [],
   "symbols": {
+    "CFreeCamera_MakeSharedPtr": "0x000F7610",
     "D_00872D5C": "0x00872D5C",
     "D_00872D60": "0x00872D60",
     "func_000F74E0": "0x000F74E0",
-    "func_000F74F0": "0x000F74F0",
-    "func_000F7610": "0x000F7610"
+    "func_000F74F0": "0x000F74F0"
   },
   "relocations": [
     {
@@ -65,12 +65,12 @@
     {
       "offset": "0x58",
       "type": "R_MIPS_HI16",
-      "symbol": "func_000F7610"
+      "symbol": "CFreeCamera_MakeSharedPtr"
     },
     {
       "offset": "0x5c",
       "type": "R_MIPS_LO16",
-      "symbol": "func_000F7610"
+      "symbol": "CFreeCamera_MakeSharedPtr"
     },
     {
       "offset": "0x78",
@@ -145,13 +145,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "776a82233090a712f5bbc43e496b78603b5fa13be5da3b0634a66868ac49ae13",
     "source": "src/unsorted/func_000F7580.cpp",
-    "source_sha256": "f68e3d144cb8faafde90737fe241ba8c2897042cacd5384dc2e8422fa8f57e0b",
+    "source_sha256": "35232663d587ca9c34afef84192c06152930b845e3146f1435eb588c74cc5688",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8",
-    "object_sha256": "f41e3ea09c456decb9bcb52638e9ba8eb2a1d7f254e425f6f490d4b83544b5f8",
+    "object_sha256": "49285f0ee6a47b2c3ab81835711f8fb8c55890cf9097a5d6cdf84ef84dc92cce",
     "compiled_function_sha256": "d570973753c7614231127b0977544a67cdb0c1cfb2a3a0fb8ca4acaf282fbe1c"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

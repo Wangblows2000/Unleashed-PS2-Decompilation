@@ -11,7 +11,7 @@ extern "C" void func_0024ECA0(void);
 extern "C" void func_00250BC0(void);
 extern "C" void func_002676B0(void);
 extern "C" void func_002745C0(void);
-extern "C" void func_002755A0(void);
+extern "C" void Message_MsgPlayCSD_MakeSharedPtr_2(void);
 extern "C" void func_002F89E0(void);
 extern "C" void func_003D3890(void);
 extern "C" void func_00518920(void);
@@ -99,7 +99,7 @@ L002717C8:
     addiu a2, a2, -0x57A0
     lw v0, 0x164(v1)
     addiu v0, v0, -0x1
-    jal func_002755A0
+    jal Message_MsgPlayCSD_MakeSharedPtr_2
     sw v0, 0x164(v1)
     lw v1, 0x88(sp)
     lw v0, 0x8C(sp)

@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000DB420(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
-extern "C" void func_001E9100(void);
+extern "C" void Message_MsgGetPosition_MakeSharedPtr(void);
 extern "C" void func_001ED750(void);
 extern "C" void func_001ED790(void);
 extern "C" void func_001F94C0(void);
@@ -93,7 +93,7 @@ L00412A38:
     jal func_001F94C0
     sw v0, 0x11C(sp)
     addiu a0, sp, 0x128
-    jal func_001E9100
+    jal Message_MsgGetPosition_MakeSharedPtr
     addiu a1, sp, 0x110
     lw v1, 0x128(sp)
     lw v0, 0x12C(sp)

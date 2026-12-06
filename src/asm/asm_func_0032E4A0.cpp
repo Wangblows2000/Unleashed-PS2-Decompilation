@@ -6,16 +6,16 @@ extern "C" void func_000ED300(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_0016F6D0(void);
 extern "C" void func_001DA790(void);
-extern "C" void func_001E9100(void);
+extern "C" void Message_MsgGetPosition_MakeSharedPtr(void);
 extern "C" void func_001ED750(void);
 extern "C" void func_001F93A0(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9CF0(void);
 extern "C" void func_001F9E20(void);
 extern "C" void func_001FA1B0(void);
-extern "C" void func_0022FF50(void);
-extern "C" void func_002300E0(void);
-extern "C" void func_0032F010(void);
+extern "C" void Message_MsgGetVelocity_MakeSharedPtr(void);
+extern "C" void Message_MsgGetOldPosition_MakeSharedPtr(void);
+extern "C" void Message_MsgGetMaxVelocity_MakeSharedPtr(void);
 extern "C" void func_0032F1A0(void);
 extern "C" void func_0032F340(void);
 extern "C" void func_0032F500(void);
@@ -52,7 +52,7 @@ extern "C" asm void func_0032E4A0(void) {
     jal func_001F94C0
     sw v0, 0x1CC(sp)
     addiu a0, sp, 0x258
-    jal func_001E9100
+    jal Message_MsgGetPosition_MakeSharedPtr
     addiu a1, sp, 0x1E0
     lw v1, 0x258(sp)
     lw v0, 0x25C(sp)
@@ -114,7 +114,7 @@ L0032E5B0:
 L0032E5F8:
     addiu a0, sp, 0x248
 L0032E5FC:
-    jal func_002300E0
+    jal Message_MsgGetOldPosition_MakeSharedPtr
     addiu a1, sp, 0x1D0
     lw v1, 0x248(sp)
     lw v0, 0x24C(sp)
@@ -176,7 +176,7 @@ L0032E694:
 L0032E6DC:
     addiu a0, sp, 0x238
 L0032E6E0:
-    jal func_0022FF50
+    jal Message_MsgGetVelocity_MakeSharedPtr
     addiu a1, sp, 0x1C0
     lw v1, 0x238(sp)
     lw v0, 0x23C(sp)
@@ -382,7 +382,7 @@ L0032E9A4:
 L0032E9EC:
     addiu a0, sp, 0x218
 L0032E9F0:
-    jal func_0032F010
+    jal Message_MsgGetMaxVelocity_MakeSharedPtr
     addiu a1, sp, 0x268
     lw v1, 0x218(sp)
     lw v0, 0x21C(sp)

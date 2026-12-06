@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C dtor matches except argument load order around the call */
 #include "common.h"
 extern "C" void func_000D6BF0(void);
-extern "C" void func_0011C870(void);
+extern "C" void __dla__FPv_thunk_Forward(void);
 #pragma schedule off
 extern "C" asm void SQBlob_Destruct(void) {
     addiu sp, sp, -0x30
@@ -15,7 +15,7 @@ extern "C" asm void SQBlob_Destruct(void) {
     addiu v0, v0, -0x4D90
     sw v0, 0x0(s1)
     lw a0, 0x10(s1)
-    jal func_0011C870
+    jal __dla__FPv_thunk_Forward
     lw a1, 0x8(s1)
     dsll32 v0, s0, 16
     dsra32 v0, v0, 16

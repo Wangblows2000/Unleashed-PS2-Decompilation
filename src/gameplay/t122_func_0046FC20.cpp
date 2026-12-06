@@ -67,7 +67,7 @@ s32 func_001DD5C0(O* o);
 void func_001DCE50(O* o, s32 a);
 void func_0016E2C0(O* o, s32 a);
 s32 func_0018D5E0(O* o);
-UnkSharedPtr func_0034EC90(M40* m);
+UnkSharedPtr Message_MsgGetExternalTakeOnInfo_MakeSharedPtr(M40* m);
 bool InvokeTargetByIdWithFileLine(void* a, char* s, int n, s32 v, UnkSharedPtr p);
 CVector func_001F9C80(const M40* m);
 CVector func_001F9C90(const M40* m);
@@ -88,7 +88,7 @@ extern "C" void func_0046FC20(Self* self) {
     s32 id = func_0018D5E0(o);
     M40 m;
     {
-        UnkSharedPtr p = func_0034EC90(&m);
+        UnkSharedPtr p = Message_MsgGetExternalTakeOnInfo_MakeSharedPtr(&m);
         InvokeTargetByIdWithFileLine(o->mD0 + 0x20, D_007FD150, 0x36, id, p);
     }
     func_000DB420(self->m80, func_001F93C0(func_001F9C80(&m)));

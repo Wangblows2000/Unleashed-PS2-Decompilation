@@ -9,7 +9,7 @@ extern "C" void func_00109CA0(void);
 extern "C" void func_0010BB70(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001DA790(void);
-extern "C" void func_001E9100(void);
+extern "C" void Message_MsgGetPosition_MakeSharedPtr(void);
 extern "C" void func_001F8E60(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9CF0(void);
@@ -17,7 +17,7 @@ extern "C" void func_001F9D00(void);
 extern "C" void func_001FA1B0(void);
 extern "C" void func_001FD0F0(void);
 extern "C" void func_00201C00(void);
-extern "C" void func_003D0780(void);
+extern "C" void Message_MsgIsGround_MakeSharedPtr(void);
 extern "C" void func_003D0910(void);
 #pragma schedule off
 extern "C" asm void func_003CFF00(void) {
@@ -159,7 +159,7 @@ L003D00F8:
     daddu s0, v0, zero
     addiu a0, sp, 0x228
     addiu a1, sp, 0x254
-    jal func_003D0780
+    jal Message_MsgIsGround_MakeSharedPtr
     sw zero, 0x254(sp)
     lw v1, 0x228(sp)
     lw v0, 0x22C(sp)
@@ -229,7 +229,7 @@ L003D0204:
     jal func_001F94C0
     sw v0, 0x1AC(sp)
     addiu a0, sp, 0x218
-    jal func_001E9100
+    jal Message_MsgGetPosition_MakeSharedPtr
     addiu a1, sp, 0x1A0
     lw v1, 0x218(sp)
     lw v0, 0x21C(sp)

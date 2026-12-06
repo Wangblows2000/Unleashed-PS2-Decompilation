@@ -30,7 +30,7 @@ extern "C" char D_007D5970[];
 extern "C" char* func_00175BB0(void* s);
 extern "C" void* func_00188BD0(char* p);
 extern "C" void func_001FA490(M* d, const void* s);
-extern "C" SP func_0034EC90(const M& m);
+extern "C" SP Message_MsgGetExternalTakeOnInfo_MakeSharedPtr(const M& m);
 extern "C" u8 InvokeTargetByIdWithFileLine(char* p, char* s, int n, void* h, const SP& sp);
 extern "C" void func_001F9D70(M* m, void* q);
 extern "C" void func_001F9E70(M* d, M* s);
@@ -49,7 +49,7 @@ extern "C" void func_0034E9C0(char* self) {
     M m;
     func_001FA490(&m, D_007C2DE0);
     {
-        SP r = func_0034EC90(m);
+        SP r = Message_MsgGetExternalTakeOnInfo_MakeSharedPtr(m);
         SP c = r;
         InvokeTargetByIdWithFileLine(*(char**)(pl + 0xD0) + 0x20, D_007D5970, 0xB4, h, c);
     }

@@ -6,7 +6,7 @@ extern "C" void func_00109B10(void);
 extern "C" void func_00109CA0(void);
 extern "C" void func_0010BB70(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
-extern "C" void func_001E9100(void);
+extern "C" void Message_MsgGetPosition_MakeSharedPtr(void);
 extern "C" void func_001F93A0(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001FE690(void);
@@ -172,7 +172,7 @@ L0031DD10:
     b L0031DF80
     nop
 L0031DD6C:
-    jal func_001E9100
+    jal Message_MsgGetPosition_MakeSharedPtr
     addiu a1, sp, 0xF0
     lw v1, 0x110(sp)
     lw v0, 0x114(sp)

@@ -7,7 +7,7 @@
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_BossEggDragoon_CState, BossEggDragoon_StateWithMode, BossEggDragoon_CState_Move). Boost pieces
 // are placeholders (main or overlay copies): 0086E280 sp_counted_base, 0086E770 sp_counted_impl_p<T>, 0086E380 exception,
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_00992C20
+// SYMBOL: BossEggDragoon_CState_Move_MakeSharedPtr_DRAGOON
 #include "common.h"
 struct C_0086E280 {
     long use_count_;
@@ -62,7 +62,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(BossEggDragoon_CState_Move* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00992C20() {
+extern "C" UnkSharedPtr BossEggDragoon_CState_Move_MakeSharedPtr_DRAGOON() {
     return UnkSharedPtr(new BossEggDragoon_CState_Move());
 }
 #endif
@@ -73,7 +73,7 @@ extern "C" UnkSharedPtr func_00992C20() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_BossEggDragoon_CState, BossEggDragoon_StateWithMode, BossEggDragoon_CState_DrillCrush). Boost pieces
 // are placeholders (main or overlay copies): 0086E280 sp_counted_base, 0086E730 sp_counted_impl_p<T>, 0086E380 exception,
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_00992F30
+// SYMBOL: BossEggDragoon_CState_DrillCrush_MakeSharedPtr_DRAGOON
 #include "common.h"
 struct C_0086E280 {
     long use_count_;
@@ -128,7 +128,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(BossEggDragoon_CState_DrillCrush* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00992F30() {
+extern "C" UnkSharedPtr BossEggDragoon_CState_DrillCrush_MakeSharedPtr_DRAGOON() {
     return UnkSharedPtr(new BossEggDragoon_CState_DrillCrush());
 }
 #endif
@@ -139,7 +139,7 @@ extern "C" UnkSharedPtr func_00992F30() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_BossEggDragoon_CState, BossEggDragoon_StateWithMode, BossEggDragoon_CState_Gatling). Boost pieces
 // are placeholders (main or overlay copies): 0086E280 sp_counted_base, 0086E6F0 sp_counted_impl_p<T>, 0086E380 exception,
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_00993240
+// SYMBOL: BossEggDragoon_CState_Gatling_MakeSharedPtr_DRAGOON
 #include "common.h"
 struct C_0086E280 {
     long use_count_;
@@ -194,7 +194,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(BossEggDragoon_CState_Gatling* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00993240() {
+extern "C" UnkSharedPtr BossEggDragoon_CState_Gatling_MakeSharedPtr_DRAGOON() {
     return UnkSharedPtr(new BossEggDragoon_CState_Gatling());
 }
 #endif
@@ -205,7 +205,7 @@ extern "C" UnkSharedPtr func_00993240() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_BossEggDragoon_CState, BossEggDragoon_StateWithMode, BossEggDragoon_CState_Ice). Boost pieces
 // are placeholders (main or overlay copies): 0086E280 sp_counted_base, 0086E6D0 sp_counted_impl_p<T>, 0086E380 exception,
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_009933D0
+// SYMBOL: BossEggDragoon_CState_Ice_MakeSharedPtr_DRAGOON
 #include "common.h"
 struct C_0086E280 {
     long use_count_;
@@ -260,7 +260,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(BossEggDragoon_CState_Ice* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009933D0() {
+extern "C" UnkSharedPtr BossEggDragoon_CState_Ice_MakeSharedPtr_DRAGOON() {
     return UnkSharedPtr(new BossEggDragoon_CState_Ice());
 }
 #endif
@@ -271,7 +271,7 @@ extern "C" UnkSharedPtr func_009933D0() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_BossEggDragoon_CState, BossEggDragoon_StateWithMode, BossEggDragoon_CState_Electric). Boost pieces
 // are placeholders (main or overlay copies): 0086E280 sp_counted_base, 0086E6B0 sp_counted_impl_p<T>, 0086E380 exception,
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_00993560
+// SYMBOL: BossEggDragoon_CState_Electric_MakeSharedPtr_DRAGOON
 #include "common.h"
 struct C_0086E280 {
     long use_count_;
@@ -326,7 +326,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(BossEggDragoon_CState_Electric* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00993560() {
+extern "C" UnkSharedPtr BossEggDragoon_CState_Electric_MakeSharedPtr_DRAGOON() {
     return UnkSharedPtr(new BossEggDragoon_CState_Electric());
 }
 #endif
@@ -337,7 +337,7 @@ extern "C" UnkSharedPtr func_00993560() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_BossEggDragoon_CState, BossEggDragoon_StateWithMode, BossEggDragoon_CState_Dead). Boost pieces
 // are placeholders (main or overlay copies): 0086E280 sp_counted_base, 0086E670 sp_counted_impl_p<T>, 0086E380 exception,
 // 0086E370 bad_alloc, 000D15C0 throw_exception, 0098B940 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_00993870
+// SYMBOL: BossEggDragoon_CState_Dead_MakeSharedPtr_DRAGOON
 #include "common.h"
 struct C_0086E280 {
     long use_count_;
@@ -392,7 +392,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(BossEggDragoon_CState_Dead* p) : px(p), pn(p) { func_0098B940(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00993870() {
+extern "C" UnkSharedPtr BossEggDragoon_CState_Dead_MakeSharedPtr_DRAGOON() {
     return UnkSharedPtr(new BossEggDragoon_CState_Dead());
 }
 #endif
@@ -403,7 +403,7 @@ extern "C" UnkSharedPtr func_00993870() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterNormal_CState, EnmEggFighterNormal_CStateMove, EnmEggFighterNormal_CStateMidairAppear). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00863D30 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_008F8BF0
+// SYMBOL: EnmEggFighterNormal_CStateMidairAppear_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct C_008621C0 {
     long use_count_;
@@ -458,7 +458,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterNormal_CStateMidairAppear* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008F8BF0() {
+extern "C" UnkSharedPtr EnmEggFighterNormal_CStateMidairAppear_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterNormal_CStateMidairAppear());
 }
 #endif
@@ -469,7 +469,7 @@ extern "C" UnkSharedPtr func_008F8BF0() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterNormal_CState, EnmEggFighterNormal_CStateMove, EnmEggFighterNormal_CStateReturn). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00863C90 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_008F93F0
+// SYMBOL: EnmEggFighterNormal_CStateReturn_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct C_008621C0 {
     long use_count_;
@@ -524,7 +524,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterNormal_CStateReturn* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008F93F0() {
+extern "C" UnkSharedPtr EnmEggFighterNormal_CStateReturn_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterNormal_CStateReturn());
 }
 #endif
@@ -535,7 +535,7 @@ extern "C" UnkSharedPtr func_008F93F0() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterNormal_CState, EnmEggFighterNormal_CStateMove, EnmEggFighterNormal_CStateBlow). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00863C30 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_008F9880
+// SYMBOL: EnmEggFighterNormal_CStateBlow_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct C_008621C0 {
     long use_count_;
@@ -590,7 +590,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterNormal_CStateBlow* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008F9880() {
+extern "C" UnkSharedPtr EnmEggFighterNormal_CStateBlow_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterNormal_CStateBlow());
 }
 #endif
@@ -601,7 +601,7 @@ extern "C" UnkSharedPtr func_008F9880() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterShield_CState, EnmEggFighterShield_CStateMove, EnmEggFighterShield_CStateMidairAppear). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 008643F0 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_008FFE60
+// SYMBOL: EnmEggFighterShield_CStateMidairAppear_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct C_008621C0 {
     long use_count_;
@@ -656,7 +656,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterShield_CStateMidairAppear* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008FFE60() {
+extern "C" UnkSharedPtr EnmEggFighterShield_CStateMidairAppear_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterShield_CStateMidairAppear());
 }
 #endif
@@ -667,7 +667,7 @@ extern "C" UnkSharedPtr func_008FFE60() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterShield_CState, EnmEggFighterShield_CStateMove, EnmEggFighterShield_CStateReturn). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00864330 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_00900800
+// SYMBOL: EnmEggFighterShield_CStateReturn_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct C_008621C0 {
     long use_count_;
@@ -722,7 +722,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterShield_CStateReturn* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00900800() {
+extern "C" UnkSharedPtr EnmEggFighterShield_CStateReturn_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterShield_CStateReturn());
 }
 #endif
@@ -733,7 +733,7 @@ extern "C" UnkSharedPtr func_00900800() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterShield_CState, EnmEggFighterShield_CStateMove, EnmEggFighterShield_CStateBlow). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00864270 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_00901110
+// SYMBOL: EnmEggFighterShield_CStateBlow_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct C_008621C0 {
     long use_count_;
@@ -788,7 +788,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterShield_CStateBlow* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00901110() {
+extern "C" UnkSharedPtr EnmEggFighterShield_CStateBlow_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterShield_CStateBlow());
 }
 #endif
@@ -799,7 +799,7 @@ extern "C" UnkSharedPtr func_00901110() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterSpring_CState, EnmEggFighterSpring_CStateMove, EnmEggFighterSpring_CStateMidairAppear). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 008648D0 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_00905650
+// SYMBOL: EnmEggFighterSpring_CStateMidairAppear_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct C_008621C0 {
     long use_count_;
@@ -854,7 +854,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterSpring_CStateMidairAppear* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00905650() {
+extern "C" UnkSharedPtr EnmEggFighterSpring_CStateMidairAppear_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterSpring_CStateMidairAppear());
 }
 #endif
@@ -865,7 +865,7 @@ extern "C" UnkSharedPtr func_00905650() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterSpring_CState, EnmEggFighterSpring_CStateMove, EnmEggFighterSpring_CStateBlow). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00864810 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_00905FB0
+// SYMBOL: EnmEggFighterSpring_CStateBlow_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct C_008621C0 {
     long use_count_;
@@ -920,7 +920,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterSpring_CStateBlow* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00905FB0() {
+extern "C" UnkSharedPtr EnmEggFighterSpring_CStateBlow_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterSpring_CStateBlow());
 }
 #endif
@@ -931,7 +931,7 @@ extern "C" UnkSharedPtr func_00905FB0() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterSword_CState, EnmEggFighterSword_CStateMove, EnmEggFighterSword_CStateMidairAppear). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00864F10 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_0090BE80
+// SYMBOL: EnmEggFighterSword_CStateMidairAppear_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct C_008621C0 {
     long use_count_;
@@ -986,7 +986,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterSword_CStateMidairAppear* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0090BE80() {
+extern "C" UnkSharedPtr EnmEggFighterSword_CStateMidairAppear_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterSword_CStateMidairAppear());
 }
 #endif
@@ -997,7 +997,7 @@ extern "C" UnkSharedPtr func_0090BE80() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterSword_CState, EnmEggFighterSword_CStateMove, EnmEggFighterSword_CStateReturn). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00864E50 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_0090C820
+// SYMBOL: EnmEggFighterSword_CStateReturn_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct C_008621C0 {
     long use_count_;
@@ -1052,7 +1052,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterSword_CStateReturn* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0090C820() {
+extern "C" UnkSharedPtr EnmEggFighterSword_CStateReturn_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterSword_CStateReturn());
 }
 #endif
@@ -1063,7 +1063,7 @@ extern "C" UnkSharedPtr func_0090C820() {
 // inline: out-of-line base constructor CC_00163E30, then three inline vtable stores (CStateMachine_EnmEggFighterSword_CState, EnmEggFighterSword_CStateMove, EnmEggFighterSword_CStateBlow). Boost pieces
 // are placeholders (main or overlay copies): 008621C0 sp_counted_base, 00864DB0 sp_counted_impl_p<T>, 00862330 exception,
 // 00862320 bad_alloc, 000D15C0 throw_exception, 008D2760 sp_enable_shared_from_this. Delete through virtual slot 3.
-// SYMBOL: func_0090CFB0
+// SYMBOL: EnmEggFighterSword_CStateBlow_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct C_008621C0 {
     long use_count_;
@@ -1118,7 +1118,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterSword_CStateBlow* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0090CFB0() {
+extern "C" UnkSharedPtr EnmEggFighterSword_CStateBlow_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterSword_CStateBlow());
 }
 #endif

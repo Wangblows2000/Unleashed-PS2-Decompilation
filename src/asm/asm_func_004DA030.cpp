@@ -26,7 +26,7 @@ extern "C" void func_001859B0(void);
 extern "C" void func_001871A0(void);
 extern "C" void func_00188DC0(void);
 extern "C" void func_001B4CA0(void);
-extern "C" void func_001CF240(void);
+extern "C" void Message_MsgGetVariable_MakeSharedPtr(void);
 extern "C" void func_001E9430(void);
 extern "C" void func_001F93C0(void);
 extern "C" void func_001F94C0(void);
@@ -60,7 +60,7 @@ extern "C" asm void CSonicStateHomingAttackDG_vfunc04(void) {
     jal func_001F94C0
     sw v0, 0x13C(sp)
     addiu a0, sp, 0x288
-    jal func_001CF240
+    jal Message_MsgGetVariable_MakeSharedPtr
     addiu a1, sp, 0x2F8
     lui a1, 0x80
     addiu a0, sp, 0x278

@@ -1,0 +1,34 @@
+template,pattern,confidence,evidence
+src/templates/boost_function0_from_fnptr.cpp,{A4}_MakeFunction0,STRONG HYPOTHESIS,returns boost::function0 built from constant function pointer func_@A4@ (X14 boost chain)
+src/templates/w10_sp_new_inline2_ovl.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A2@) with inline sp_counted_impl_p; C_@A2@ is the most-derived T
+src/templates/w2_tail_call0.cpp,{A0}_Forward,STRONG HYPOTHESIS,whole body is tail jump to func_@A0@ with arguments unchanged
+src/templates/w4_new_ctor1.cpp,{A0}_New,STRONG HYPOTHESIS,"operator new(N0) then constructor func_@A0@(p, arg) if non-null; returns p"
+src/templates/boost_shared_ptr_new.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new T); T is CC_ (not recoverable) so named after sp_counted_impl_p<T> class C_@A2@
+src/templates/w12_sq_dispatch.cpp,{A2}_SqDispatch,STRONG HYPOTHESIS,"SQFUNCTION glue: gets self and method record via sq_* calls, then func_@A2@(self, method, L, 2)"
+src/templates/w3_bool_wrap_call2.cpp,{A0}_AsBool,STRONG HYPOTHESIS,"forwards (a, b) to func_@A0@ and returns its result converted to bool"
+src/templates/w3_acquire_flag_counter.cpp,{A4}_LazyInitThenCall,TENTATIVE,"once: func_@A2@ + func_@A4@(this, table); sets flag, counts; then func_@A5@(this+N1, arg, table); A5 shared by all"
+src/templates/w2_tail_call_member.cpp,{A0}_OnMemberPtr,STRONG HYPOTHESIS,tail-calls func_@A0@ with pointer member loaded from this+N0
+src/templates/w2_tail_call_member_addr.cpp,{A0}_OnMemberAddr,STRONG HYPOTHESIS,tail-calls func_@A0@ with address this+N0
+src/templates/w3_call_with_vslot1_float.cpp,{A0}_WithVSlot1Float,STRONG HYPOTHESIS,"func_@A0@(this, this->virtual slot 1 float result); vptr at +0x1C"
+src/templates/w9_boost_shared_ptr_new_heap_arg_ovl.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A2@(arg)) between heap push(2)/pop; C_@A2@ is T
+src/templates/w3_call1_return_arg.cpp,{A0}_ReturnArg,STRONG HYPOTHESIS,calls func_@A0@(a) and returns a
+src/templates/w3_register_new_vec3_obj.cpp,{A1}_NewAndRegister,TENTATIVE,"func_@A4@(list, key, new C_@A1@(vec3)); register role of A4 from header only; A4 shared"
+src/templates/w3_sq_register_class_type.cpp,{A0}_SqRegisterClass,STRONG HYPOTHESIS,"SqPlus RegisterClassType shape: CreateClass with type tag func_@A0@, CreateFunction, settop; returns 0"
+src/templates/w2_msl_tree_clear.cpp,{A0}_TreeClear,TENTATIVE,"if root: func_@A0@(this, root) destroys subtree, then size=0, root=0, header link reset"
+src/templates/w20_h_002F60D0.cpp,{A0}_F32OrSelfF32,TENTATIVE,calls func_@A0@(p); loads f32 at result+0x20 if non-null else p+0x94; return type not shown
+src/templates/w3_register_new_vec3_obj_x2.cpp,{A1}_And{A5}_NewAndRegister,TENTATIVE,"two func_@A4@(list, key, new C_(vec3)) calls for C_@A1@ and C_@A5@; register role from header"
+src/templates/w2_boost_shared_ptr_new_heap_t60_ovl.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,"returns shared_ptr(new C_@A2@(a, b, c)) between heap push(2)/pop; C_@A2@ is T"
+src/templates/w2_boost_shared_ptr_new_heap_inline3.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A2@) between heap push(2)/pop; C_@A2@ is T
+src/templates/w3_sq_direct_call_function.cpp,{A0}_SqDirectDispatch,STRONG HYPOTHESIS,"SqPlus DirectCallFunction shape: gettop, sq_getuserdata(top), return func_@A0@(*func, v, 2)"
+src/templates/w13_lazy_sp_member_reset.cpp,{A4}_GetOrCreate,TENTATIVE,"if member shared_ptr empty: reset(new T), then func_@A4@(T, arg); returns raw pointer; T is CC_ (not recoverable)"
+src/templates/w4_query_with_callback.cpp,{A1}_GetInstanceUp,STRONG HYPOTHESIS,"r = 0; sq_getinstanceup(a, b, &r, func_@A1@ as type tag); return r"
+src/templates/w11_sp_new_inl3.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A2@) with three inline vtable levels; C_@A2@ is T
+src/templates/w2_call_return_zero.cpp,{A0}_ReturnZero,STRONG HYPOTHESIS,"calls func_@A0@ with arguments unchanged, returns 0"
+src/templates/w10_handle_msg_static_table.cpp,{A3}_LazyInitThenHandle,TENTATIVE,"once: func_@A2@ + func_@A3@(this, table); sub-handler slot 0, else func_@A5@(m20, msg, table); A5 shared"
+src/templates/w12_sq_dispatch_pmf.cpp,{A0}_SqDispatchPmf,TENTATIVE,"SQFUNCTION glue calling bound PMF; only per-instance function is class tag func_@A0@, not the method"
+src/templates/w10_sp_new_inline2_m10_ovl.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A2@) with member at +0x70; C_@A2@ is T
+src/templates/w19_sp_new_owned_member.cpp,{A0}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A0@) whose ctor fills owned member; C_@A0@ is T
+src/templates/w17_sp_new_L2_m60.cpp,{A3}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A3@) with member at 0x60; C_@A3@ is T
+src/templates/w13_sp_new_heap_inline3_arg2.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,"returns shared_ptr(new C_@A2@(a, b)) between heap push(2)/pop; C_@A2@ is T"
+src/templates/w10_sp_new_L2_m60m70.cpp,{A2}_MakeSharedPtr,STRONG HYPOTHESIS,returns shared_ptr(new C_@A2@) with members at 0x60/0x70; C_@A2@ is T
+src/templates/w4_call_if_member.cpp,{A0}_IfMemberSet,STRONG HYPOTHESIS,"if pointer member at this+N0 is non-null, func_@A0@(member)"

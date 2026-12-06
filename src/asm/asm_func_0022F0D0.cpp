@@ -6,7 +6,7 @@ extern "C" void func_000ED300(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_0010BD30(void);
 extern "C" void func_0016F6D0(void);
-extern "C" void func_001E9100(void);
+extern "C" void Message_MsgGetPosition_MakeSharedPtr(void);
 extern "C" void func_001ECFA0(void);
 extern "C" void func_001F2890(void);
 extern "C" void func_001F9300(void);
@@ -14,10 +14,10 @@ extern "C" void func_001F93C0(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001FA490(void);
 extern "C" void std_exception_Destruct7(void);
-extern "C" void func_0022FF50(void);
-extern "C" void func_002300E0(void);
-extern "C" void func_00230270(void);
-extern "C" void func_00230400(void);
+extern "C" void Message_MsgGetVelocity_MakeSharedPtr(void);
+extern "C" void Message_MsgGetOldPosition_MakeSharedPtr(void);
+extern "C" void Message_MsgGetOldVelocity_MakeSharedPtr(void);
+extern "C" void Message_MsgGetWallWalkVelocity_MakeSharedPtr(void);
 extern "C" void func_002305A0(void);
 extern "C" void func_00238EF0(void);
 extern "C" void func_00238FD0(void);
@@ -53,7 +53,7 @@ extern "C" asm void func_0022F0D0(void) {
     jal func_001F94C0
     sw v0, 0x26C(sp)
     addiu a0, sp, 0x2F8
-    jal func_001E9100
+    jal Message_MsgGetPosition_MakeSharedPtr
     addiu a1, sp, 0x260
     lw v1, 0x2F8(sp)
     lw v0, 0x2FC(sp)
@@ -124,7 +124,7 @@ L0022F22C:
     sw v0, 0x25C(sp)
     addiu a0, sp, 0x2E8
     addiu a1, sp, 0x30E
-    jal func_00230400
+    jal Message_MsgGetWallWalkVelocity_MakeSharedPtr
     addiu a2, sp, 0x250
     lw v1, 0x2E8(sp)
     lw v0, 0x2EC(sp)
@@ -332,7 +332,7 @@ L0022F520:
     jal func_001F94C0
     sw v0, 0x1CC(sp)
     addiu a0, sp, 0x2D8
-    jal func_0022FF50
+    jal Message_MsgGetVelocity_MakeSharedPtr
     addiu a1, sp, 0x1E0
     lw v1, 0x2D8(sp)
     lw v0, 0x2DC(sp)
@@ -394,7 +394,7 @@ L0022F608:
 L0022F650:
     addiu a0, sp, 0x2C8
 L0022F654:
-    jal func_002300E0
+    jal Message_MsgGetOldPosition_MakeSharedPtr
     addiu a1, sp, 0x1D0
     lw v1, 0x2C8(sp)
     lw v0, 0x2CC(sp)
@@ -456,7 +456,7 @@ L0022F6EC:
 L0022F734:
     addiu a0, sp, 0x2B8
 L0022F738:
-    jal func_00230270
+    jal Message_MsgGetOldVelocity_MakeSharedPtr
     addiu a1, sp, 0x1C0
     lw v1, 0x2B8(sp)
     lw v0, 0x2BC(sp)

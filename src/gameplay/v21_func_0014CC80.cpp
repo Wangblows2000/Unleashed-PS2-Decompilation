@@ -18,7 +18,7 @@ struct S {
 extern "C" u8 D_0084B220[];
 extern "C" u8 D_0084B0A0[];
 extern "C" void func_00149EA0(char*, void*);
-extern "C" void func_0011C870(char*, s32);
+extern "C" void __dla__FPv_thunk_Forward(char*, s32);
 extern "C" void __dla__FPv_thunk(void*, u32);
 extern "C" void SQRefCounted_Destruct(void*, s32);
 extern "C" void func_000D6BF0(void*);
@@ -33,7 +33,7 @@ extern "C" S* SQCollectable_Destruct6(S* self, s16 flag) {
     if (self) {
         self->vp = D_0084B220;
         ((V3c*)self)->v3();
-        func_0011C870(self->p60, self->n68 * 0x34);
+        __dla__FPv_thunk_Forward(self->p60, self->n68 * 0x34);
         if (!(self->f4 & 0x80000000)) func_00149EA0(self->p80 + 0x3C, self);
         if (&self->v6C) {
             if (self->v6C.cap) __dla__FPv_thunk(self->v6C.p, self->v6C.cap * 16);

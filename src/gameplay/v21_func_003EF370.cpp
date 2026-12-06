@@ -32,7 +32,7 @@ extern "C" char D_007F5318[];
 extern "C" char D_007F5320[];
 extern "C" char D_007F5330[];
 extern "C" s32 func_0010D330(char* s);
-extern "C" SP func_003F10F0(char* a, char* b);
+extern "C" SP Message_MsgPlayCSD_MakeSharedPtr_5(char* a, char* b);
 extern "C" void func_0010BD30(char* l, char* f, s32 line, s32 v, f32 t, SP sp);
 extern "C" void func_003EF370(O* self) {
     PM tab[10] = { &O::func_003EF700, &O::func_003EF700, &O::func_003EF880, &O::func_003EF920, &O::func_003EF9D0,
@@ -52,7 +52,7 @@ extern "C" void func_003EF370(O* self) {
         if (func_0010D330(D_0087F7B0)) {
             new CC_003F0540(self->kind, self->arg);
         } else {
-            SP sp = func_003F10F0(D_007F5318, D_007F5320);
+            SP sp = Message_MsgPlayCSD_MakeSharedPtr_5(D_007F5318, D_007F5320);
             func_0010BD30(self->log, D_007F5330, 0x14A, D_00872F48->v, 0.0f, sp);
         }
         break;

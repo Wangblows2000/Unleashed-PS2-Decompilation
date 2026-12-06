@@ -8,8 +8,8 @@ extern "C" void func_00164070(void);
 extern "C" void func_0016F6D0(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_002A9E70(void);
-extern "C" void func_002B7150(void);
-extern "C" void func_002B7270(void);
+extern "C" void Message_MsgGetCameraTargetPosition_MakeSharedPtr(void);
+extern "C" void Message_MsgGetFrontDirection_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void func_00303670(void) {
     addiu sp, sp, -0x160
@@ -32,7 +32,7 @@ extern "C" asm void func_00303670(void) {
     jal func_001F94C0
     sw v0, 0x13C(sp)
     addiu a0, sp, 0x158
-    jal func_002B7150
+    jal Message_MsgGetCameraTargetPosition_MakeSharedPtr
     addiu a1, sp, 0x130
     lw v1, 0x158(sp)
     lw v0, 0x15C(sp)
@@ -98,7 +98,7 @@ L003037A0:
     jal func_001F94C0
     sw v0, 0x12C(sp)
     addiu a0, sp, 0x148
-    jal func_002B7270
+    jal Message_MsgGetFrontDirection_MakeSharedPtr
     addiu a1, sp, 0x120
     lw v1, 0x148(sp)
     lw v0, 0x14C(sp)

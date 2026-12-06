@@ -15,7 +15,7 @@ extern "C" void func_001835D0(void);
 extern "C" void func_001E2400(void);
 extern "C" void func_001E24D0(void);
 extern "C" void func_001E2560(void);
-extern "C" void func_001E8E50(void);
+extern "C" void Message_MsgGetLightSpeedDashPriority_MakeSharedPtr(void);
 extern "C" void func_001E9700(void);
 extern "C" void func_001E9EB0(void);
 extern "C" void func_001E9EF0(void);
@@ -115,7 +115,7 @@ extern "C" asm void func_001DEAC0(void) {
     addiu a2, sp, 0x384
     addiu a0, sp, 0x330
     addiu a1, sp, 0x3AC
-    jal func_001E8E50
+    jal Message_MsgGetLightSpeedDashPriority_MakeSharedPtr
     sw zero, 0x3AC(sp)
     lw v1, 0x330(sp)
     lw v0, 0x334(sp)

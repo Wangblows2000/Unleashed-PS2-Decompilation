@@ -8,7 +8,7 @@ extern "C" void func_00109CA0(void);
 extern "C" void func_0010BB70(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_0010BD30(void);
-extern "C" void func_001E9100(void);
+extern "C" void Message_MsgGetPosition_MakeSharedPtr(void);
 extern "C" void func_001F93A0(void);
 extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
@@ -118,7 +118,7 @@ L003277CC:
     jal func_001F94C0
     sw v0, 0x7C(sp)
     addiu a0, sp, 0xE8
-    jal func_001E9100
+    jal Message_MsgGetPosition_MakeSharedPtr
     addiu a1, sp, 0x70
     lw v1, 0xE8(sp)
     lw v0, 0xEC(sp)

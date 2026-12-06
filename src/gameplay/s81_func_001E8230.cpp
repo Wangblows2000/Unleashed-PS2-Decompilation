@@ -43,14 +43,14 @@ public:
 };
 extern "C" f32 D_008701C4;
 extern "C" char D_007BDD00[];
-extern "C" UnkSharedPtr func_001E9100(const CVector& v);
+extern "C" UnkSharedPtr Message_MsgGetPosition_MakeSharedPtr(const CVector& v);
 extern "C" u8 func_0016E8B0(void* self, const char* s, int n, int a, const UnkSharedPtr& p);
 extern "C" void func_001E83B0(void* self, const CVector& v);
 extern "C" void func_001E8230(void* self, int a) {
     CVector v;
     u8 r;
     {
-        UnkSharedPtr p = func_001E9100(v);
+        UnkSharedPtr p = Message_MsgGetPosition_MakeSharedPtr(v);
         r = func_0016E8B0(self, D_007BDD00, 0x25BE, a, UnkSharedPtr(p));
     }
     if (r) {

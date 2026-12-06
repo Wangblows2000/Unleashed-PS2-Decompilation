@@ -7,7 +7,7 @@ extern "C" void func_001F9D00(void);
 extern "C" void func_001F9D70(void);
 extern "C" void func_001FA070(void);
 extern "C" void func_001FA490(void);
-extern "C" void func_002565A0(void);
+extern "C" void Message_MsgGetDamageInfo_MakeSharedPtr(void);
 extern "C" void func_002A6730(void);
 extern "C" void func_002AF3C0(void);
 extern "C" void func_002AF780(void);
@@ -50,7 +50,7 @@ L00466850:
     jal CVector_Construct49
     nop
     addiu a0, sp, 0x160
-    jal func_002565A0
+    jal Message_MsgGetDamageInfo_MakeSharedPtr
     addiu a1, sp, 0x110
     lw v1, 0x160(sp)
     lw v0, 0x164(sp)

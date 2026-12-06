@@ -10,6 +10,7 @@ Sources of evidence (nothing else is used; no model guesses):
   S5 thunk     a function whose whole body is `j X; nop` (X_thunk) or a this-adjusting `addiu a0,a0,K` + `j X`
                (X_thunk_thisp<K>/thism<K>), where X has a CONFIRMED/STRONG name from any other source.
   S7 rtti      RTTI propagation (tools/naming/rtti_funcs.py): vtable entries, constructors, destructors.
+  S8 template  reviewed per-template naming patterns applied to family instances (tools/naming/template_names.py).
   S6 model     Phase 3 worker proposals (analysis/naming/model_names.csv), each with cited evidence; never
                overrides S1-S5 and is never CONFIRMED.
 RTTI/vtable names: vtable word 0 -> type_info -> class name (tools/naming/rtti.py writes
@@ -99,6 +100,16 @@ def main():
             if conf != 'TENTATIVE' and (('MAIN', a) in have_addr or m['proposed_name'] in have_name):
                 conf, ev = 'TENTATIVE', ev + ' | CONFLICT: address or name already named by S1-S5 evidence'
             rows.append(('MAIN', a, m['proposed_name'], 'S7 ' + ev, conf, 'rtti'))
+    # S8 family-template patterns (tools/naming/template_names.py): below S1-S5 and S7, above S6.
+    tp = R / 'analysis/naming/template_names.csv'
+    if tp.exists():
+        have_addr = {(r[0], r[1]) for r in rows if r[4] != 'TENTATIVE'}
+        have_name = {r[2] for r in rows if r[4] != 'TENTATIVE'}
+        for m in csv.DictReader(open(tp)):
+            a = int(m['addr'], 16); conf = m['confidence']; ev = m['evidence']
+            if conf != 'TENTATIVE' and ((m['module'], a) in have_addr or m['proposed_name'] in have_name):
+                conf, ev = 'TENTATIVE', ev + ' | CONFLICT: already named by S1-S7 evidence'
+            rows.append((m['module'], a, m['proposed_name'], ev, conf, 'template'))
     # S7 for overlays (tools/naming/rtti_overlays.py; module-qualified names, applied by apply_overlays.py)
     op = R / 'analysis/naming/rtti_overlay_names.csv'
     if op.exists():

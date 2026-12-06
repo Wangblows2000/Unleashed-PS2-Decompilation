@@ -8,7 +8,7 @@
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084CD40; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
-// SYMBOL: func_00198E20
+// SYMBOL: TPostureBrake_CPlayerSpeedPosture3DCommon_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -71,7 +71,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(TPostureBrake_CPlayerSpeedPosture3DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00198E20() {
+extern "C" UnkSharedPtr TPostureBrake_CPlayerSpeedPosture3DCommon_MakeSharedPtr() {
     return UnkSharedPtr(new TPostureBrake_CPlayerSpeedPosture3DCommon());
 }
 #endif
@@ -83,7 +83,7 @@ extern "C" UnkSharedPtr func_00198E20() {
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084CCE0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
-// SYMBOL: func_00199040
+// SYMBOL: TPostureStop_CPlayerSpeedPosture3DCommon_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -146,7 +146,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(TPostureStop_CPlayerSpeedPosture3DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00199040() {
+extern "C" UnkSharedPtr TPostureStop_CPlayerSpeedPosture3DCommon_MakeSharedPtr() {
     return UnkSharedPtr(new TPostureStop_CPlayerSpeedPosture3DCommon());
 }
 #endif
@@ -158,7 +158,7 @@ extern "C" UnkSharedPtr func_00199040() {
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084CBE0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
-// SYMBOL: func_00199BC0
+// SYMBOL: TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -221,7 +221,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00199BC0() {
+extern "C" UnkSharedPtr TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon_MakeSharedPtr() {
     return UnkSharedPtr(new TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon());
 }
 #endif
@@ -233,7 +233,7 @@ extern "C" UnkSharedPtr func_00199BC0() {
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084CB00; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
-// SYMBOL: func_0019A820
+// SYMBOL: TPostureShoesSliding_CPlayerSpeedPosture3DCommon_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -296,7 +296,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(TPostureShoesSliding_CPlayerSpeedPosture3DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0019A820() {
+extern "C" UnkSharedPtr TPostureShoesSliding_CPlayerSpeedPosture3DCommon_MakeSharedPtr() {
     return UnkSharedPtr(new TPostureShoesSliding_CPlayerSpeedPosture3DCommon());
 }
 #endif
@@ -308,7 +308,7 @@ extern "C" UnkSharedPtr func_0019A820() {
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084CAA0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
-// SYMBOL: func_0019AAC0
+// SYMBOL: TPostureWallJumpReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -371,7 +371,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(TPostureWallJumpReady_CPlayerSpeedPosture3DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0019AAC0() {
+extern "C" UnkSharedPtr TPostureWallJumpReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr() {
     return UnkSharedPtr(new TPostureWallJumpReady_CPlayerSpeedPosture3DCommon());
 }
 #endif
@@ -383,7 +383,7 @@ extern "C" UnkSharedPtr func_0019AAC0() {
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084CA40; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
-// SYMBOL: func_0019AD60
+// SYMBOL: TPostureWallWalkReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -446,7 +446,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(TPostureWallWalkReady_CPlayerSpeedPosture3DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0019AD60() {
+extern "C" UnkSharedPtr TPostureWallWalkReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr() {
     return UnkSharedPtr(new TPostureWallWalkReady_CPlayerSpeedPosture3DCommon());
 }
 #endif
@@ -458,7 +458,7 @@ extern "C" UnkSharedPtr func_0019AD60() {
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084C9E0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
-// SYMBOL: func_0019B000
+// SYMBOL: TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -521,7 +521,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0019B000() {
+extern "C" UnkSharedPtr TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon_MakeSharedPtr() {
     return UnkSharedPtr(new TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon());
 }
 #endif
@@ -533,7 +533,7 @@ extern "C" UnkSharedPtr func_0019B000() {
 // `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F9C0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
-// SYMBOL: func_00204A30
+// SYMBOL: TPostureBrake_CPlayerSpeedPosture2DCommon_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -596,7 +596,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(TPostureBrake_CPlayerSpeedPosture2DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00204A30() {
+extern "C" UnkSharedPtr TPostureBrake_CPlayerSpeedPosture2DCommon_MakeSharedPtr() {
     return UnkSharedPtr(new TPostureBrake_CPlayerSpeedPosture2DCommon());
 }
 #endif
@@ -608,7 +608,7 @@ extern "C" UnkSharedPtr func_00204A30() {
 // `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F960; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
-// SYMBOL: func_00204C50
+// SYMBOL: TPostureStop_CPlayerSpeedPosture2DCommon_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -671,7 +671,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(TPostureStop_CPlayerSpeedPosture2DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00204C50() {
+extern "C" UnkSharedPtr TPostureStop_CPlayerSpeedPosture2DCommon_MakeSharedPtr() {
     return UnkSharedPtr(new TPostureStop_CPlayerSpeedPosture2DCommon());
 }
 #endif
@@ -683,7 +683,7 @@ extern "C" UnkSharedPtr func_00204C50() {
 // `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F8E0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
-// SYMBOL: func_00205070
+// SYMBOL: TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -746,7 +746,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00205070() {
+extern "C" UnkSharedPtr TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon_MakeSharedPtr() {
     return UnkSharedPtr(new TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon());
 }
 #endif
@@ -758,7 +758,7 @@ extern "C" UnkSharedPtr func_00205070() {
 // `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F880; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
-// SYMBOL: func_002052D0
+// SYMBOL: TPostureShoesSliding_CPlayerSpeedPosture2DCommon_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -821,7 +821,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(TPostureShoesSliding_CPlayerSpeedPosture2DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_002052D0() {
+extern "C" UnkSharedPtr TPostureShoesSliding_CPlayerSpeedPosture2DCommon_MakeSharedPtr() {
     return UnkSharedPtr(new TPostureShoesSliding_CPlayerSpeedPosture2DCommon());
 }
 #endif
@@ -833,7 +833,7 @@ extern "C" UnkSharedPtr func_002052D0() {
 // `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F820; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
-// SYMBOL: func_002054F0
+// SYMBOL: TPostureWallJumpReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -896,7 +896,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(TPostureWallJumpReady_CPlayerSpeedPosture2DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_002054F0() {
+extern "C" UnkSharedPtr TPostureWallJumpReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr() {
     return UnkSharedPtr(new TPostureWallJumpReady_CPlayerSpeedPosture2DCommon());
 }
 #endif
@@ -908,7 +908,7 @@ extern "C" UnkSharedPtr func_002054F0() {
 // `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F7C0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
-// SYMBOL: func_00205710
+// SYMBOL: TPostureWallWalkReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -971,7 +971,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(TPostureWallWalkReady_CPlayerSpeedPosture2DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00205710() {
+extern "C" UnkSharedPtr TPostureWallWalkReady_CPlayerSpeedPosture2DCommon_MakeSharedPtr() {
     return UnkSharedPtr(new TPostureWallWalkReady_CPlayerSpeedPosture2DCommon());
 }
 #endif
@@ -983,7 +983,7 @@ extern "C" UnkSharedPtr func_00205710() {
 // `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F760; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
-// SYMBOL: func_00205930
+// SYMBOL: TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon_MakeSharedPtr
 #include "common.h"
 struct boost_detail_sp_counted_base {
     long use_count_;
@@ -1046,7 +1046,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00205930() {
+extern "C" UnkSharedPtr TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon_MakeSharedPtr() {
     return UnkSharedPtr(new TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon());
 }
 #endif

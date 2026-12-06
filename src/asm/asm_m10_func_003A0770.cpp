@@ -30,7 +30,7 @@ extern "C" void func_003AB960(void);
 extern "C" void func_003B13A0(void);
 extern "C" void func_003B1580(void);
 extern "C" void func_003B4AD0(void);
-extern "C" void func_003B7560(void);
+extern "C" void Message_MsgGetActionLinkInfo_MakeSharedPtr(void);
 extern "C" void func_00444530(void);
 extern "C" void func_00444960(void);
 extern "C" void func_00444BD0(void);
@@ -452,7 +452,7 @@ L003A0D20:
     addiu a1, a1, 0x180
     addiu a0, sp, 0x208
     addiu a1, sp, 0x25F
-    jal func_003B7560
+    jal Message_MsgGetActionLinkInfo_MakeSharedPtr
     addiu a2, sp, 0x258
     lw v1, 0x208(sp)
     lw v0, 0x20C(sp)

@@ -38,7 +38,7 @@ inline Sg* get() {
 }
 extern "C" void* D_00872F48;
 extern "C" char D_007D4F90[];
-extern "C" SP func_0033C380(u8*);
+extern "C" SP Message_MsgScenarioStageFinishReactionEnd_MakeSharedPtr(u8*);
 extern "C" void* func_001ED750(void*, s32, s32);
 extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, void*, SP);
 extern "C" u8 func_00331E10(char* s) {
@@ -46,7 +46,7 @@ extern "C" u8 func_00331E10(char* s) {
     if (b) return 1;
     u8 res = 0;
     {
-        SP p = func_0033C380(&res);
+        SP p = Message_MsgScenarioStageFinishReactionEnd_MakeSharedPtr(&res);
         InvokeTargetByIdWithFileLine(s + 0x20, D_007D4F90, 0x3B4, func_001ED750(D_00872F48, 0, 0), p);
     }
     return res;

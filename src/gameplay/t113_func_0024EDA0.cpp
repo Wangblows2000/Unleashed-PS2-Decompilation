@@ -41,7 +41,7 @@ void func_00403A50(void* p, s32 a, s32 b, s32 c);
 s32 func_0037A6B0(void* self);
 s32 func_0038A820(s32 a);
 void func_002C5C30(s32 id, s32 a, s32 b, s32 c);
-UnkSharedPtr func_00256A50(void* a, void* b);
+UnkSharedPtr Message_MsgPlayCSD_MakeSharedPtr(void* a, void* b);
 void InvokeTargetByIdWithFileLine(void* p, void* s, s32 a, s32 b, UnkSharedPtr sp);
 }
 extern "C" void func_0024EDA0(u8* self) {
@@ -65,6 +65,6 @@ extern "C" void func_0024EDA0(u8* self) {
     }
     self[0x393] = 1;
     *(s32*)(self + 0x2704) = 0;
-    UnkSharedPtr t = func_00256A50(D_007C8408, D_007C8410);
+    UnkSharedPtr t = Message_MsgPlayCSD_MakeSharedPtr(D_007C8408, D_007C8410);
     InvokeTargetByIdWithFileLine(self + 0x20, D_007C83F0, 0x1A2F, D_00872F48->n17C, t);
 }

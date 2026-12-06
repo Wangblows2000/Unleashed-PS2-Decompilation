@@ -8,7 +8,7 @@
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 00855540 and 008557B0. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 008554A0 : 0084A720), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 0084A6B0 : exception 0084A6A0)), then
 // sp_enable_shared_from_this 000E9D30. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_00381B30
+// SYMBOL: EnmBraveHeart_CStateWalk_MakeSharedPtr
 #include "common.h"
 struct CVector;
 extern "C" void func_001F94C0(CVector* p);
@@ -74,7 +74,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmBraveHeart_CStateWalk* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00381B30() {
+extern "C" UnkSharedPtr EnmBraveHeart_CStateWalk_MakeSharedPtr() {
     return UnkSharedPtr(new EnmBraveHeart_CStateWalk());
 }
 #endif
@@ -86,7 +86,7 @@ extern "C" UnkSharedPtr func_00381B30() {
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 00855540 and 008556F0. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 00855460 : 0084A720), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 0084A6B0 : exception 0084A6A0)), then
 // sp_enable_shared_from_this 000E9D30. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_00381F50
+// SYMBOL: EnmBraveHeart_CStateDamage_MakeSharedPtr
 #include "common.h"
 struct CVector;
 extern "C" void func_001F94C0(CVector* p);
@@ -152,7 +152,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmBraveHeart_CStateDamage* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00381F50() {
+extern "C" UnkSharedPtr EnmBraveHeart_CStateDamage_MakeSharedPtr() {
     return UnkSharedPtr(new EnmBraveHeart_CStateDamage());
 }
 #endif
@@ -164,7 +164,7 @@ extern "C" UnkSharedPtr func_00381F50() {
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 00865DA0 and 00865E90. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 008660F0 : 008621C0), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 00862320 : exception 00862330)), then
 // sp_enable_shared_from_this 008D2760. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_00935990
+// SYMBOL: EnmEggFighterMissile_CStateIdle_MakeSharedPtr_ENM_DAY
 #include "common.h"
 struct C_008621F8;
 extern "C" void func_001F94C0(C_008621F8* p);
@@ -230,7 +230,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmEggFighterMissile_CStateIdle* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00935990() {
+extern "C" UnkSharedPtr EnmEggFighterMissile_CStateIdle_MakeSharedPtr_ENM_DAY() {
     return UnkSharedPtr(new EnmEggFighterMissile_CStateIdle());
 }
 #endif
@@ -242,7 +242,7 @@ extern "C" UnkSharedPtr func_00935990() {
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 00866F90 and 008671B0. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 00866E70 : 00866530), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_008E7A00
+// SYMBOL: EnmDarkFloatCannon_CStateAttack_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct C_00866548;
 extern "C" void func_001F94C0(C_00866548* p);
@@ -308,7 +308,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmDarkFloatCannon_CStateAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008E7A00() {
+extern "C" UnkSharedPtr EnmDarkFloatCannon_CStateAttack_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmDarkFloatCannon_CStateAttack());
 }
 #endif
@@ -320,7 +320,7 @@ extern "C" UnkSharedPtr func_008E7A00() {
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 00866F90 and 00867150. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 00866E50 : 00866530), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_008E7C30
+// SYMBOL: EnmDarkFloatCannon_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct C_00866548;
 extern "C" void func_001F94C0(C_00866548* p);
@@ -386,7 +386,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmDarkFloatCannon_CStateDamage* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008E7C30() {
+extern "C" UnkSharedPtr EnmDarkFloatCannon_CStateDamage_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmDarkFloatCannon_CStateDamage());
 }
 #endif
@@ -398,7 +398,7 @@ extern "C" UnkSharedPtr func_008E7C30() {
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 00867AE0 and 00867CD0. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 008679C0 : 00866530), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_008FE780
+// SYMBOL: EnmThunderFloat_CStateAttack_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct C_00866548;
 extern "C" void func_001F94C0(C_00866548* p);
@@ -464,7 +464,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmThunderFloat_CStateAttack* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008FE780() {
+extern "C" UnkSharedPtr EnmThunderFloat_CStateAttack_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmThunderFloat_CStateAttack());
 }
 #endif
@@ -476,7 +476,7 @@ extern "C" UnkSharedPtr func_008FE780() {
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 00867AE0 and 00867C70. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 008679A0 : 00866530), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_008FE9B0
+// SYMBOL: EnmThunderFloat_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct C_00866548;
 extern "C" void func_001F94C0(C_00866548* p);
@@ -542,7 +542,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmThunderFloat_CStateDamage* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_008FE9B0() {
+extern "C" UnkSharedPtr EnmThunderFloat_CStateDamage_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmThunderFloat_CStateDamage());
 }
 #endif
@@ -554,7 +554,7 @@ extern "C" UnkSharedPtr func_008FE9B0() {
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 00866B50 and 00866BE0. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 00867F40 : 00866530), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_00906DA0
+// SYMBOL: EnmDarkFloatNormal_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct C_00866548;
 extern "C" void func_001F94C0(C_00866548* p);
@@ -620,7 +620,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmDarkFloatNormal_CStateDamage* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00906DA0() {
+extern "C" UnkSharedPtr EnmDarkFloatNormal_CStateDamage_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmDarkFloatNormal_CStateDamage());
 }
 #endif
@@ -632,7 +632,7 @@ extern "C" UnkSharedPtr func_00906DA0() {
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 00868790 and 008688B0. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 00868650 : 00866530), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_00916B10
+// SYMBOL: EnmTitan_CStateRotation_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct C_00866548;
 extern "C" void func_001F94C0(C_00866548* p);
@@ -698,7 +698,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmTitan_CStateRotation* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00916B10() {
+extern "C" UnkSharedPtr EnmTitan_CStateRotation_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmTitan_CStateRotation());
 }
 #endif
@@ -710,7 +710,7 @@ extern "C" UnkSharedPtr func_00916B10() {
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 00868D30 and 0086A510. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 00868C30 : 00866530), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_0091F100
+// SYMBOL: EnmCureMaster_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct C_00866548;
 extern "C" void func_001F94C0(C_00866548* p);
@@ -776,7 +776,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmCureMaster_CStateDamage* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0091F100() {
+extern "C" UnkSharedPtr EnmCureMaster_CStateDamage_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmCureMaster_CStateDamage());
 }
 #endif
@@ -788,7 +788,7 @@ extern "C" UnkSharedPtr func_0091F100() {
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 00869140 and 0086AAB0. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 00869060 : 00866530), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_00927140
+// SYMBOL: EnmSpookyMaster_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct C_00866548;
 extern "C" void func_001F94C0(C_00866548* p);
@@ -854,7 +854,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmSpookyMaster_CStateDamage* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00927140() {
+extern "C" UnkSharedPtr EnmSpookyMaster_CStateDamage_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmSpookyMaster_CStateDamage());
 }
 #endif
@@ -866,7 +866,7 @@ extern "C" UnkSharedPtr func_00927140() {
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 008694F0 and 0086A7E0. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 008693F0 : 00866530), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_0092DB10
+// SYMBOL: EnmFireMaster_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct C_00866548;
 extern "C" void func_001F94C0(C_00866548* p);
@@ -932,7 +932,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmFireMaster_CStateDamage* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0092DB10() {
+extern "C" UnkSharedPtr EnmFireMaster_CStateDamage_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmFireMaster_CStateDamage());
 }
 #endif
@@ -944,7 +944,7 @@ extern "C" UnkSharedPtr func_0092DB10() {
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 0086B1A0 and 0086B3B0. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0086B160 : 00866530), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_009612E0
+// SYMBOL: EnmReckLess_CStateSpawn_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct C_00866548;
 extern "C" void func_001F94C0(C_00866548* p);
@@ -1010,7 +1010,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmReckLess_CStateSpawn* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_009612E0() {
+extern "C" UnkSharedPtr EnmReckLess_CStateSpawn_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmReckLess_CStateSpawn());
 }
 #endif
@@ -1022,7 +1022,7 @@ extern "C" UnkSharedPtr func_009612E0() {
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 0086B1A0 and 0086B2F0. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0086B0E0 : 00866530), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_00961B20
+// SYMBOL: EnmReckLess_CStateDamage_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct C_00866548;
 extern "C" void func_001F94C0(C_00866548* p);
@@ -1088,7 +1088,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmReckLess_CStateDamage* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00961B20() {
+extern "C" UnkSharedPtr EnmReckLess_CStateDamage_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmReckLess_CStateDamage());
 }
 #endif
@@ -1100,7 +1100,7 @@ extern "C" UnkSharedPtr func_00961B20() {
 // storing its vptr. Base constructor CC_00163E30, two inline derived levels with vtables 0086B710 and 0086B770. Inline shared_count(p) -> new sp_counted_impl_p<T> (vtables 0086B5F0 : 00866530), BOOST_NO_EXCEPTIONS
 // path (virtual delete p; throw_exception 0x000D15C0 (bad_alloc 008664F0 : exception 00866500)), then
 // sp_enable_shared_from_this 008D0210. All boost addresses are placeholders (overlay copies).
-// SYMBOL: func_0096C510
+// SYMBOL: EnmSpooky_CStateReleased_MakeSharedPtr_ENM_NIGH
 #include "common.h"
 struct C_00866548;
 extern "C" void func_001F94C0(C_00866548* p);
@@ -1166,7 +1166,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(EnmSpooky_CStateReleased* p) : px(p), pn(p) { func_008D0210(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0096C510() {
+extern "C" UnkSharedPtr EnmSpooky_CStateReleased_MakeSharedPtr_ENM_NIGH() {
     return UnkSharedPtr(new EnmSpooky_CStateReleased());
 }
 #endif

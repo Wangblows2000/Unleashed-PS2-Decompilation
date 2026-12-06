@@ -6,7 +6,7 @@ extern "C" void func_001F93A0(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_003CD630(void);
 extern "C" void func_003CD7E0(void);
-extern "C" void func_003CE000(void);
+extern "C" void Message_MsgChaosEnergyLevel_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void CSonicFovAnimPlugin_vfunc00(void) {
     addiu sp, sp, -0xB0
@@ -171,7 +171,7 @@ L003CC98C:
     mov.s $f20, $f21
     addiu a0, sp, 0x80
 L003CC9A0:
-    jal func_003CE000
+    jal Message_MsgChaosEnergyLevel_MakeSharedPtr
     addiu a1, sp, 0xAC
     lw v1, 0x80(sp)
     lw v0, 0x84(sp)

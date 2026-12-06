@@ -16,6 +16,7 @@
     "EnemyOpt_Construct": "0x00417440",
     "NNOptMotionObject_Construct": "0x0039BCD0",
     "__construct_array": "0x00539740",
+    "boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc00_GAIA_2ND_MakeFunction0_GAIA_2ND": "0x00992EF0",
     "func_000D15C0": "0x000D15C0",
     "func_000D6BD0": "0x000D6BD0",
     "func_000FD0C0": "0x000FD0C0",
@@ -60,7 +61,6 @@
     "func_00992A70": "0x00992A70",
     "func_00992BF0": "0x00992BF0",
     "func_00992D70": "0x00992D70",
-    "func_00992EF0": "0x00992EF0",
     "func_00993070": "0x00993070",
     "func_009931F0": "0x009931F0",
     "func_00993370": "0x00993370",
@@ -342,7 +342,7 @@
     {
       "offset": "0x54c",
       "type": "R_MIPS_26",
-      "symbol": "func_00992EF0"
+      "symbol": "boost_detail_sp_counted_impl_p_Message_MsgDamage_vfunc00_GAIA_2ND_MakeFunction0_GAIA_2ND"
     },
     {
       "offset": "0x55c",
@@ -1172,11 +1172,11 @@
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "22057d450695ffbfb7373a73a6ed986f59e183c87ef26dbc42baaedfc7fb4b9c",
     "source": "src/asm/asm_GAIA_2ND_func_00983F80.cpp",
-    "source_sha256": "d0abd5d365c43325deea8fd448dc2dd2768c2a4a149b99d733d7e1744c2fbae7",
+    "source_sha256": "05d859a77ea1852092ec686c9c1ed42875147fcb06f83c470516343445c12a21",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f01ca60d109843ce0d4cfa888195549a1f0e0a3fefef23b4276b1b716652cfa2",
+    "object_sha256": "a778b2b10e06b3ed356c3e0ab20755c717254b8ba248103c2f74bcda54afef8a",
     "compiled_function_sha256": "a16b75e3572a472168887456cf80c2ef25ddcc2267c712811307a204c72d7fd6"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

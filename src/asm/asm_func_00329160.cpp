@@ -20,13 +20,13 @@ extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_001F9A20(void);
-extern "C" void func_0022FF50(void);
+extern "C" void Message_MsgGetVelocity_MakeSharedPtr(void);
 extern "C" void func_0029A4F0(void);
 extern "C" void func_002B25A0(void);
-extern "C" void func_002B7150(void);
-extern "C" void func_002B7270(void);
+extern "C" void Message_MsgGetCameraTargetPosition_MakeSharedPtr(void);
+extern "C" void Message_MsgGetFrontDirection_MakeSharedPtr(void);
 extern "C" void func_003289C0(void);
-extern "C" void func_00329E50(void);
+extern "C" void Message_MsgGetUpDirection_MakeSharedPtr(void);
 extern "C" void func_00517E30(void);
 extern "C" void func_0067B4B8(void);
 #pragma schedule off
@@ -52,7 +52,7 @@ extern "C" asm void func_00329160(void) {
     jal func_001F94C0
     sw v0, 0x2AC(sp)
     addiu a0, sp, 0x308
-    jal func_002B7150
+    jal Message_MsgGetCameraTargetPosition_MakeSharedPtr
     addiu a1, sp, 0x2A0
     lw v1, 0x308(sp)
     lw v0, 0x30C(sp)
@@ -118,7 +118,7 @@ L00329294:
     jal func_001F94C0
     sw v0, 0x29C(sp)
     addiu a0, sp, 0x2F8
-    jal func_0022FF50
+    jal Message_MsgGetVelocity_MakeSharedPtr
     addiu a1, sp, 0x290
     lw v1, 0x2F8(sp)
     lw v0, 0x2FC(sp)
@@ -184,7 +184,7 @@ L0032938C:
     jal func_001F94C0
     sw v0, 0x28C(sp)
     addiu a0, sp, 0x2E8
-    jal func_002B7270
+    jal Message_MsgGetFrontDirection_MakeSharedPtr
     addiu a1, sp, 0x280
     lw v1, 0x2E8(sp)
     lw v0, 0x2EC(sp)
@@ -250,7 +250,7 @@ L00329484:
     jal func_001F94C0
     sw v0, 0x27C(sp)
     addiu a0, sp, 0x2D8
-    jal func_00329E50
+    jal Message_MsgGetUpDirection_MakeSharedPtr
     addiu a1, sp, 0x270
     lw v1, 0x2D8(sp)
     lw v0, 0x2DC(sp)

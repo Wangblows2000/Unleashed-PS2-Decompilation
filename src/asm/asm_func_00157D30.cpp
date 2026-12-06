@@ -4,7 +4,7 @@ extern "C" void sq_getinteger(void);
 extern "C" void sq_getinstanceup(void);
 extern "C" void sq_throwerror(void);
 extern "C" void func_0011C850(void);
-extern "C" void func_0011C870(void);
+extern "C" void __dla__FPv_thunk_Forward(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_0067ECC8(void);
 #pragma schedule off
@@ -62,7 +62,7 @@ L00157DE8:
     daddu a0, s3, zero
     lw a1, 0x8(s0)
 L00157DF4:
-    jal func_0011C870
+    jal __dla__FPv_thunk_Forward
     lw a0, 0x10(s0)
     sw s3, 0x10(s0)
     sw s2, 0x8(s0)

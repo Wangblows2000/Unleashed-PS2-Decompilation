@@ -7,10 +7,10 @@
 // constructor at 00325EA0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00325E50
+// SYMBOL: GimEvilSpew_Construct_New
 #include "common.h"
 extern "C" void* GimEvilSpew_Construct(void* self, void* arg);
-extern "C" void* func_00325E50(void* arg) {
+extern "C" void* GimEvilSpew_Construct_New(void* arg) {
     void* p = ::operator new(5680);
     if (p) {
         p = GimEvilSpew_Construct(p, arg);
@@ -25,10 +25,10 @@ extern "C" void* func_00325E50(void* arg) {
 // constructor at 0032BB80 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0032BB30
+// SYMBOL: GimSonicJumpPole_Construct_New
 #include "common.h"
 extern "C" void* GimSonicJumpPole_Construct(void* self, void* arg);
-extern "C" void* func_0032BB30(void* arg) {
+extern "C" void* GimSonicJumpPole_Construct_New(void* arg) {
     void* p = ::operator new(592);
     if (p) {
         p = GimSonicJumpPole_Construct(p, arg);
@@ -43,10 +43,10 @@ extern "C" void* func_0032BB30(void* arg) {
 // constructor at 0032DAE0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0032DA90
+// SYMBOL: GimSonicJumpStand_Construct_New
 #include "common.h"
 extern "C" void* GimSonicJumpStand_Construct(void* self, void* arg);
-extern "C" void* func_0032DA90(void* arg) {
+extern "C" void* GimSonicJumpStand_Construct_New(void* arg) {
     void* p = ::operator new(560);
     if (p) {
         p = GimSonicJumpStand_Construct(p, arg);
@@ -61,10 +61,10 @@ extern "C" void* func_0032DA90(void* arg) {
 // constructor at 003502A0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00350250
+// SYMBOL: GimEvilFlame_Construct_New
 #include "common.h"
 extern "C" void* GimEvilFlame_Construct(void* self, void* arg);
-extern "C" void* func_00350250(void* arg) {
+extern "C" void* GimEvilFlame_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimEvilFlame_Construct(p, arg);
@@ -79,10 +79,10 @@ extern "C" void* func_00350250(void* arg) {
 // constructor at 00358350 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00358300
+// SYMBOL: GimEvilPendulum_Construct_New
 #include "common.h"
 extern "C" void* GimEvilPendulum_Construct(void* self, void* arg);
-extern "C" void* func_00358300(void* arg) {
+extern "C" void* GimEvilPendulum_Construct_New(void* arg) {
     void* p = ::operator new(528);
     if (p) {
         p = GimEvilPendulum_Construct(p, arg);
@@ -97,10 +97,10 @@ extern "C" void* func_00358300(void* arg) {
 // constructor at 0037C230 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0037C1E0
+// SYMBOL: EnmBraveHeart_Construct_New
 #include "common.h"
 extern "C" void* EnmBraveHeart_Construct(void* self, void* arg);
-extern "C" void* func_0037C1E0(void* arg) {
+extern "C" void* EnmBraveHeart_Construct_New(void* arg) {
     void* p = ::operator new(3632);
     if (p) {
         p = EnmBraveHeart_Construct(p, arg);
@@ -115,10 +115,10 @@ extern "C" void* func_0037C1E0(void* arg) {
 // constructor at 00392110 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003920D0
+// SYMBOL: GimRestartObject_Construct_New
 #include "common.h"
 extern "C" void* GimRestartObject_Construct(void* self, void* arg);
-extern "C" void* func_003920D0(void* arg) {
+extern "C" void* GimRestartObject_Construct_New(void* arg) {
     void* p = ::operator new(448);
     if (p) {
         p = GimRestartObject_Construct(p, arg);
@@ -133,10 +133,10 @@ extern "C" void* func_003920D0(void* arg) {
 // constructor at 003942B0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00394260
+// SYMBOL: GimSonicBobsleigh_Construct_New
 #include "common.h"
 extern "C" void* GimSonicBobsleigh_Construct(void* self, void* arg);
-extern "C" void* func_00394260(void* arg) {
+extern "C" void* GimSonicBobsleigh_Construct_New(void* arg) {
     void* p = ::operator new(528);
     if (p) {
         p = GimSonicBobsleigh_Construct(p, arg);
@@ -151,10 +151,10 @@ extern "C" void* func_00394260(void* arg) {
 // constructor at 00396A60 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00396A10
+// SYMBOL: GimSonicRocketSideF_Construct_New
 #include "common.h"
 extern "C" void* GimSonicRocketSideF_Construct(void* self, void* arg);
-extern "C" void* func_00396A10(void* arg) {
+extern "C" void* GimSonicRocketSideF_Construct_New(void* arg) {
     void* p = ::operator new(704);
     if (p) {
         p = GimSonicRocketSideF_Construct(p, arg);
@@ -169,10 +169,10 @@ extern "C" void* func_00396A10(void* arg) {
 // constructor at 003993B0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00399360
+// SYMBOL: GimSonicRocketWall_Construct_New
 #include "common.h"
 extern "C" void* GimSonicRocketWall_Construct(void* self, void* arg);
-extern "C" void* func_00399360(void* arg) {
+extern "C" void* GimSonicRocketWall_Construct_New(void* arg) {
     void* p = ::operator new(480);
     if (p) {
         p = GimSonicRocketWall_Construct(p, arg);
@@ -187,10 +187,10 @@ extern "C" void* func_00399360(void* arg) {
 // constructor at 003C0260 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003C0210
+// SYMBOL: GimEvilShutter_Construct_New
 #include "common.h"
 extern "C" void* GimEvilShutter_Construct(void* self, void* arg);
-extern "C" void* func_003C0210(void* arg) {
+extern "C" void* GimEvilShutter_Construct_New(void* arg) {
     void* p = ::operator new(592);
     if (p) {
         p = GimEvilShutter_Construct(p, arg);
@@ -205,10 +205,10 @@ extern "C" void* func_003C0210(void* arg) {
 // constructor at 003C2AF0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003C2AA0
+// SYMBOL: GimEvilGroundBox_Construct_New
 #include "common.h"
 extern "C" void* GimEvilGroundBox_Construct(void* self, void* arg);
-extern "C" void* func_003C2AA0(void* arg) {
+extern "C" void* GimEvilGroundBox_Construct_New(void* arg) {
     void* p = ::operator new(560);
     if (p) {
         p = GimEvilGroundBox_Construct(p, arg);
@@ -223,10 +223,10 @@ extern "C" void* func_003C2AA0(void* arg) {
 // constructor at 003C3410 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003C33D0
+// SYMBOL: GimEvilColumn_Construct_New
 #include "common.h"
 extern "C" void* GimEvilColumn_Construct(void* self, void* arg);
-extern "C" void* func_003C33D0(void* arg) {
+extern "C" void* GimEvilColumn_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimEvilColumn_Construct(p, arg);
@@ -241,10 +241,10 @@ extern "C" void* func_003C33D0(void* arg) {
 // constructor at 003C37F0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003C37B0
+// SYMBOL: GimEvilBar_Construct_New
 #include "common.h"
 extern "C" void* GimEvilBar_Construct(void* self, void* arg);
-extern "C" void* func_003C37B0(void* arg) {
+extern "C" void* GimEvilBar_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimEvilBar_Construct(p, arg);
@@ -259,10 +259,10 @@ extern "C" void* func_003C37B0(void* arg) {
 // constructor at 003C3CB0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003C3C60
+// SYMBOL: GimEvilHandle_Construct_New
 #include "common.h"
 extern "C" void* GimEvilHandle_Construct(void* self, void* arg);
-extern "C" void* func_003C3C60(void* arg) {
+extern "C" void* GimEvilHandle_Construct_New(void* arg) {
     void* p = ::operator new(480);
     if (p) {
         p = GimEvilHandle_Construct(p, arg);
@@ -277,10 +277,10 @@ extern "C" void* func_003C3C60(void* arg) {
 // constructor at 003C4850 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003C4800
+// SYMBOL: GimEvilFieldWall_Construct_New
 #include "common.h"
 extern "C" void* GimEvilFieldWall_Construct(void* self, void* arg);
-extern "C" void* func_003C4800(void* arg) {
+extern "C" void* GimEvilFieldWall_Construct_New(void* arg) {
     void* p = ::operator new(672);
     if (p) {
         p = GimEvilFieldWall_Construct(p, arg);
@@ -295,10 +295,10 @@ extern "C" void* func_003C4800(void* arg) {
 // constructor at 003CF550 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003CF500
+// SYMBOL: GimSonicST2Floor_Construct_New
 #include "common.h"
 extern "C" void* GimSonicST2Floor_Construct(void* self, void* arg);
-extern "C" void* func_003CF500(void* arg) {
+extern "C" void* GimSonicST2Floor_Construct_New(void* arg) {
     void* p = ::operator new(512);
     if (p) {
         p = GimSonicST2Floor_Construct(p, arg);
@@ -313,10 +313,10 @@ extern "C" void* func_003CF500(void* arg) {
 // constructor at 003D0C40 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003D0BF0
+// SYMBOL: GimSonicST2Wall_Construct_New
 #include "common.h"
 extern "C" void* GimSonicST2Wall_Construct(void* self, void* arg);
-extern "C" void* func_003D0BF0(void* arg) {
+extern "C" void* GimSonicST2Wall_Construct_New(void* arg) {
     void* p = ::operator new(560);
     if (p) {
         p = GimSonicST2Wall_Construct(p, arg);
@@ -331,10 +331,10 @@ extern "C" void* func_003D0BF0(void* arg) {
 // constructor at 003D3FD0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003D3F90
+// SYMBOL: GimScenePlay_Construct_New
 #include "common.h"
 extern "C" void* GimScenePlay_Construct(void* self, void* arg);
-extern "C" void* func_003D3F90(void* arg) {
+extern "C" void* GimScenePlay_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimScenePlay_Construct(p, arg);
@@ -349,10 +349,10 @@ extern "C" void* func_003D3F90(void* arg) {
 // constructor at 003D5A40 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003D59F0
+// SYMBOL: GimSonicDashCircle_Construct_New
 #include "common.h"
 extern "C" void* GimSonicDashCircle_Construct(void* self, void* arg);
-extern "C" void* func_003D59F0(void* arg) {
+extern "C" void* GimSonicDashCircle_Construct_New(void* arg) {
     void* p = ::operator new(576);
     if (p) {
         p = GimSonicDashCircle_Construct(p, arg);
@@ -367,10 +367,10 @@ extern "C" void* func_003D59F0(void* arg) {
 // constructor at 003D7220 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003D71D0
+// SYMBOL: GimSonicDashPanel_Construct_New
 #include "common.h"
 extern "C" void* GimSonicDashPanel_Construct(void* self, void* arg);
-extern "C" void* func_003D71D0(void* arg) {
+extern "C" void* GimSonicDashPanel_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimSonicDashPanel_Construct(p, arg);
@@ -385,10 +385,10 @@ extern "C" void* func_003D71D0(void* arg) {
 // constructor at 003D9FD0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003D9F80
+// SYMBOL: GimEvilLever_Construct_New
 #include "common.h"
 extern "C" void* GimEvilLever_Construct(void* self, void* arg);
-extern "C" void* func_003D9F80(void* arg) {
+extern "C" void* GimEvilLever_Construct_New(void* arg) {
     void* p = ::operator new(640);
     if (p) {
         p = GimEvilLever_Construct(p, arg);
@@ -403,10 +403,10 @@ extern "C" void* func_003D9F80(void* arg) {
 // constructor at 003E9DA0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003E9D50
+// SYMBOL: GimEvilColumn2_Construct_New
 #include "common.h"
 extern "C" void* GimEvilColumn2_Construct(void* self, void* arg);
-extern "C" void* func_003E9D50(void* arg) {
+extern "C" void* GimEvilColumn2_Construct_New(void* arg) {
     void* p = ::operator new(624);
     if (p) {
         p = GimEvilColumn2_Construct(p, arg);
@@ -421,10 +421,10 @@ extern "C" void* func_003E9D50(void* arg) {
 // constructor at 003EA750 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003EA710
+// SYMBOL: GimEvilColumn2Line_Construct_New
 #include "common.h"
 extern "C" void* GimEvilColumn2Line_Construct(void* self, void* arg);
-extern "C" void* func_003EA710(void* arg) {
+extern "C" void* GimEvilColumn2Line_Construct_New(void* arg) {
     void* p = ::operator new(704);
     if (p) {
         p = GimEvilColumn2Line_Construct(p, arg);
@@ -439,10 +439,10 @@ extern "C" void* func_003EA710(void* arg) {
 // constructor at 003EEB20 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003EEAD0
+// SYMBOL: GimCommonItemBox_Construct_New
 #include "common.h"
 extern "C" void* GimCommonItemBox_Construct(void* self, void* arg);
-extern "C" void* func_003EEAD0(void* arg) {
+extern "C" void* GimCommonItemBox_Construct_New(void* arg) {
     void* p = ::operator new(496);
     if (p) {
         p = GimCommonItemBox_Construct(p, arg);
@@ -457,10 +457,10 @@ extern "C" void* func_003EEAD0(void* arg) {
 // constructor at 003F1450 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003F1400
+// SYMBOL: GimCommonSwitch_Construct_New
 #include "common.h"
 extern "C" void* GimCommonSwitch_Construct(void* self, void* arg);
-extern "C" void* func_003F1400(void* arg) {
+extern "C" void* GimCommonSwitch_Construct_New(void* arg) {
     void* p = ::operator new(608);
     if (p) {
         p = GimCommonSwitch_Construct(p, arg);
@@ -475,10 +475,10 @@ extern "C" void* func_003F1400(void* arg) {
 // constructor at 003FD6C0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003FD670
+// SYMBOL: GimSonicSpring_Construct_New
 #include "common.h"
 extern "C" void* GimSonicSpring_Construct(void* self, void* arg);
-extern "C" void* func_003FD670(void* arg) {
+extern "C" void* GimSonicSpring_Construct_New(void* arg) {
     void* p = ::operator new(608);
     if (p) {
         p = GimSonicSpring_Construct(p, arg);
@@ -493,10 +493,10 @@ extern "C" void* func_003FD670(void* arg) {
 // constructor at 003FECC0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_003FEC70
+// SYMBOL: GimSonicJumpSelector_Construct_New
 #include "common.h"
 extern "C" void* GimSonicJumpSelector_Construct(void* self, void* arg);
-extern "C" void* func_003FEC70(void* arg) {
+extern "C" void* GimSonicJumpSelector_Construct_New(void* arg) {
     void* p = ::operator new(592);
     if (p) {
         p = GimSonicJumpSelector_Construct(p, arg);
@@ -511,10 +511,10 @@ extern "C" void* func_003FEC70(void* arg) {
 // constructor at 00401B00 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00401AB0
+// SYMBOL: GimSonicReactionPlate_Construct_New
 #include "common.h"
 extern "C" void* GimSonicReactionPlate_Construct(void* self, void* arg);
-extern "C" void* func_00401AB0(void* arg) {
+extern "C" void* GimSonicReactionPlate_Construct_New(void* arg) {
     void* p = ::operator new(560);
     if (p) {
         p = GimSonicReactionPlate_Construct(p, arg);
@@ -529,10 +529,10 @@ extern "C" void* func_00401AB0(void* arg) {
 // constructor at 00409760 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00409710
+// SYMBOL: GimCommonDoor_Construct_New
 #include "common.h"
 extern "C" void* GimCommonDoor_Construct(void* self, void* arg);
-extern "C" void* func_00409710(void* arg) {
+extern "C" void* GimCommonDoor_Construct_New(void* arg) {
     void* p = ::operator new(544);
     if (p) {
         p = GimCommonDoor_Construct(p, arg);
@@ -547,10 +547,10 @@ extern "C" void* func_00409710(void* arg) {
 // constructor at 0040AD70 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0040AD20
+// SYMBOL: GimCommonBeltConveyer_Construct_New
 #include "common.h"
 extern "C" void* GimCommonBeltConveyer_Construct(void* self, void* arg);
-extern "C" void* func_0040AD20(void* arg) {
+extern "C" void* GimCommonBeltConveyer_Construct_New(void* arg) {
     void* p = ::operator new(816);
     if (p) {
         p = GimCommonBeltConveyer_Construct(p, arg);
@@ -565,10 +565,10 @@ extern "C" void* func_0040AD20(void* arg) {
 // constructor at 00410E40 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00410DF0
+// SYMBOL: GimEvilCrank_Construct_New
 #include "common.h"
 extern "C" void* GimEvilCrank_Construct(void* self, void* arg);
-extern "C" void* func_00410DF0(void* arg) {
+extern "C" void* GimEvilCrank_Construct_New(void* arg) {
     void* p = ::operator new(672);
     if (p) {
         p = GimEvilCrank_Construct(p, arg);
@@ -583,10 +583,10 @@ extern "C" void* func_00410DF0(void* arg) {
 // constructor at 00413530 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004134E0
+// SYMBOL: GimSonicPulley_Construct_New
 #include "common.h"
 extern "C" void* GimSonicPulley_Construct(void* self, void* arg);
-extern "C" void* func_004134E0(void* arg) {
+extern "C" void* GimSonicPulley_Construct_New(void* arg) {
     void* p = ::operator new(672);
     if (p) {
         p = GimSonicPulley_Construct(p, arg);
@@ -601,10 +601,10 @@ extern "C" void* func_004134E0(void* arg) {
 // constructor at 004157F0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004157A0
+// SYMBOL: GimSonicReel_Construct_New
 #include "common.h"
 extern "C" void* GimSonicReel_Construct(void* self, void* arg);
-extern "C" void* func_004157A0(void* arg) {
+extern "C" void* GimSonicReel_Construct_New(void* arg) {
     void* p = ::operator new(576);
     if (p) {
         p = GimSonicReel_Construct(p, arg);
@@ -619,10 +619,10 @@ extern "C" void* func_004157A0(void* arg) {
 // constructor at 00417A60 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00417CD0
+// SYMBOL: CBoostOrb_Construct_New
 #include "common.h"
 extern "C" void* CBoostOrb_Construct(void* self, void* arg);
-extern "C" void* func_00417CD0(void* arg) {
+extern "C" void* CBoostOrb_Construct_New(void* arg) {
     void* p = ::operator new(2492);
     if (p) {
         p = CBoostOrb_Construct(p, arg);
@@ -637,10 +637,10 @@ extern "C" void* func_00417CD0(void* arg) {
 // constructor at 00419060 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00419020
+// SYMBOL: GimTriggerPlaneBobsleigh_Construct_New
 #include "common.h"
 extern "C" void* GimTriggerPlaneBobsleigh_Construct(void* self, void* arg);
-extern "C" void* func_00419020(void* arg) {
+extern "C" void* GimTriggerPlaneBobsleigh_Construct_New(void* arg) {
     void* p = ::operator new(528);
     if (p) {
         p = GimTriggerPlaneBobsleigh_Construct(p, arg);
@@ -655,10 +655,10 @@ extern "C" void* func_00419020(void* arg) {
 // constructor at 00419520 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004194E0
+// SYMBOL: GimTriggerPlaneChangeCamera_Construct_New
 #include "common.h"
 extern "C" void* GimTriggerPlaneChangeCamera_Construct(void* self, void* arg);
-extern "C" void* func_004194E0(void* arg) {
+extern "C" void* GimTriggerPlaneChangeCamera_Construct_New(void* arg) {
     void* p = ::operator new(544);
     if (p) {
         p = GimTriggerPlaneChangeCamera_Construct(p, arg);
@@ -673,10 +673,10 @@ extern "C" void* func_004194E0(void* arg) {
 // constructor at 00419B50 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00419B10
+// SYMBOL: GimTriggerPlaneControlSonic_Construct_New
 #include "common.h"
 extern "C" void* GimTriggerPlaneControlSonic_Construct(void* self, void* arg);
-extern "C" void* func_00419B10(void* arg) {
+extern "C" void* GimTriggerPlaneControlSonic_Construct_New(void* arg) {
     void* p = ::operator new(528);
     if (p) {
         p = GimTriggerPlaneControlSonic_Construct(p, arg);
@@ -691,10 +691,10 @@ extern "C" void* func_00419B10(void* arg) {
 // constructor at 0041AA20 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0041A9E0
+// SYMBOL: GimTriggerPlaneDead_Construct_New
 #include "common.h"
 extern "C" void* GimTriggerPlaneDead_Construct(void* self, void* arg);
-extern "C" void* func_0041A9E0(void* arg) {
+extern "C" void* GimTriggerPlaneDead_Construct_New(void* arg) {
     void* p = ::operator new(528);
     if (p) {
         p = GimTriggerPlaneDead_Construct(p, arg);
@@ -709,10 +709,10 @@ extern "C" void* func_0041A9E0(void* arg) {
 // constructor at 0041B020 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0041AFE0
+// SYMBOL: GimTriggerSolidFlag_Construct_New
 #include "common.h"
 extern "C" void* GimTriggerSolidFlag_Construct(void* self, void* arg);
-extern "C" void* func_0041AFE0(void* arg) {
+extern "C" void* GimTriggerSolidFlag_Construct_New(void* arg) {
     void* p = ::operator new(448);
     if (p) {
         p = GimTriggerSolidFlag_Construct(p, arg);
@@ -727,10 +727,10 @@ extern "C" void* func_0041AFE0(void* arg) {
 // constructor at 0041BE80 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0041BE30
+// SYMBOL: GimRingGenerator_Construct_New
 #include "common.h"
 extern "C" void* GimRingGenerator_Construct(void* self, void* arg);
-extern "C" void* func_0041BE30(void* arg) {
+extern "C" void* GimRingGenerator_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimRingGenerator_Construct(p, arg);
@@ -745,10 +745,10 @@ extern "C" void* func_0041BE30(void* arg) {
 // constructor at 0041D3F0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0041D380
+// SYMBOL: GimRing_Construct_New
 #include "common.h"
 extern "C" void* GimRing_Construct(void* self, void* arg);
-extern "C" void* func_0041D380(void* arg) {
+extern "C" void* GimRing_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimRing_Construct(p, arg);
@@ -763,10 +763,10 @@ extern "C" void* func_0041D380(void* arg) {
 // constructor at 0041F860 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0041F820
+// SYMBOL: GimTriggerPlaneLapTimer_Construct_New
 #include "common.h"
 extern "C" void* GimTriggerPlaneLapTimer_Construct(void* self, void* arg);
-extern "C" void* func_0041F820(void* arg) {
+extern "C" void* GimTriggerPlaneLapTimer_Construct_New(void* arg) {
     void* p = ::operator new(544);
     if (p) {
         p = GimTriggerPlaneLapTimer_Construct(p, arg);
@@ -781,10 +781,10 @@ extern "C" void* func_0041F820(void* arg) {
 // constructor at 00425360 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00425310
+// SYMBOL: GimCommonFloor_Construct_New
 #include "common.h"
 extern "C" void* GimCommonFloor_Construct(void* self, void* arg);
-extern "C" void* func_00425310(void* arg) {
+extern "C" void* GimCommonFloor_Construct_New(void* arg) {
     void* p = ::operator new(528);
     if (p) {
         p = GimCommonFloor_Construct(p, arg);
@@ -799,10 +799,10 @@ extern "C" void* func_00425310(void* arg) {
 // constructor at 00426CB0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00426C70
+// SYMBOL: GimCommonFloor2_Construct_New
 #include "common.h"
 extern "C" void* GimCommonFloor2_Construct(void* self, void* arg);
-extern "C" void* func_00426C70(void* arg) {
+extern "C" void* GimCommonFloor2_Construct_New(void* arg) {
     void* p = ::operator new(560);
     if (p) {
         p = GimCommonFloor2_Construct(p, arg);
@@ -817,10 +817,10 @@ extern "C" void* func_00426C70(void* arg) {
 // constructor at 004288E0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004288A0
+// SYMBOL: GimCommonFloor3_Construct_New
 #include "common.h"
 extern "C" void* GimCommonFloor3_Construct(void* self, void* arg);
-extern "C" void* func_004288A0(void* arg) {
+extern "C" void* GimCommonFloor3_Construct_New(void* arg) {
     void* p = ::operator new(656);
     if (p) {
         p = GimCommonFloor3_Construct(p, arg);
@@ -835,10 +835,10 @@ extern "C" void* func_004288A0(void* arg) {
 // constructor at 00428F40 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00428F00
+// SYMBOL: GimCommonFloor4_Construct_New
 #include "common.h"
 extern "C" void* GimCommonFloor4_Construct(void* self, void* arg);
-extern "C" void* func_00428F00(void* arg) {
+extern "C" void* GimCommonFloor4_Construct_New(void* arg) {
     void* p = ::operator new(720);
     if (p) {
         p = GimCommonFloor4_Construct(p, arg);
@@ -853,10 +853,10 @@ extern "C" void* func_00428F00(void* arg) {
 // constructor at 00429F60 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00429F10
+// SYMBOL: GimCommonFloor5_Construct_New
 #include "common.h"
 extern "C" void* GimCommonFloor5_Construct(void* self, void* arg);
-extern "C" void* func_00429F10(void* arg) {
+extern "C" void* GimCommonFloor5_Construct_New(void* arg) {
     void* p = ::operator new(592);
     if (p) {
         p = GimCommonFloor5_Construct(p, arg);
@@ -871,10 +871,10 @@ extern "C" void* func_00429F10(void* arg) {
 // constructor at 0042AAC0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0042AA70
+// SYMBOL: GimCommonGoalRing_Construct_New
 #include "common.h"
 extern "C" void* GimCommonGoalRing_Construct(void* self, void* arg);
-extern "C" void* func_0042AA70(void* arg) {
+extern "C" void* GimCommonGoalRing_Construct_New(void* arg) {
     void* p = ::operator new(560);
     if (p) {
         p = GimCommonGoalRing_Construct(p, arg);
@@ -889,10 +889,10 @@ extern "C" void* func_0042AA70(void* arg) {
 // constructor at 0042BB60 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0042BB20
+// SYMBOL: GimSonicSpring2_Construct_New
 #include "common.h"
 extern "C" void* GimSonicSpring2_Construct(void* self, void* arg);
-extern "C" void* func_0042BB20(void* arg) {
+extern "C" void* GimSonicSpring2_Construct_New(void* arg) {
     void* p = ::operator new(624);
     if (p) {
         p = GimSonicSpring2_Construct(p, arg);
@@ -907,10 +907,10 @@ extern "C" void* func_0042BB20(void* arg) {
 // constructor at 00430910 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004308C0
+// SYMBOL: GimSonicCannon_Construct_New
 #include "common.h"
 extern "C" void* GimSonicCannon_Construct(void* self, void* arg);
-extern "C" void* func_004308C0(void* arg) {
+extern "C" void* GimSonicCannon_Construct_New(void* arg) {
     void* p = ::operator new(640);
     if (p) {
         p = GimSonicCannon_Construct(p, arg);
@@ -925,10 +925,10 @@ extern "C" void* func_004308C0(void* arg) {
 // constructor at 004328F0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004328A0
+// SYMBOL: GimSonicTrickStand_Construct_New
 #include "common.h"
 extern "C" void* GimSonicTrickStand_Construct(void* self, void* arg);
-extern "C" void* func_004328A0(void* arg) {
+extern "C" void* GimSonicTrickStand_Construct_New(void* arg) {
     void* p = ::operator new(608);
     if (p) {
         p = GimSonicTrickStand_Construct(p, arg);
@@ -943,10 +943,10 @@ extern "C" void* func_004328A0(void* arg) {
 // constructor at 00434820 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004347D0
+// SYMBOL: GimSonicIvy_Construct_New
 #include "common.h"
 extern "C" void* GimSonicIvy_Construct(void* self, void* arg);
-extern "C" void* func_004347D0(void* arg) {
+extern "C" void* GimSonicIvy_Construct_New(void* arg) {
     void* p = ::operator new(656);
     if (p) {
         p = GimSonicIvy_Construct(p, arg);
@@ -961,10 +961,10 @@ extern "C" void* func_004347D0(void* arg) {
 // constructor at 004414F0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004414A0
+// SYMBOL: GimSonicFerrisWheel_Construct_New
 #include "common.h"
 extern "C" void* GimSonicFerrisWheel_Construct(void* self, void* arg);
-extern "C" void* func_004414A0(void* arg) {
+extern "C" void* GimSonicFerrisWheel_Construct_New(void* arg) {
     void* p = ::operator new(656);
     if (p) {
         p = GimSonicFerrisWheel_Construct(p, arg);
@@ -979,10 +979,10 @@ extern "C" void* func_004414A0(void* arg) {
 // constructor at 00448260 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00448210
+// SYMBOL: GimSonicBreakable_Construct_New
 #include "common.h"
 extern "C" void* GimSonicBreakable_Construct(void* self, void* arg);
-extern "C" void* func_00448210(void* arg) {
+extern "C" void* GimSonicBreakable_Construct_New(void* arg) {
     void* p = ::operator new(496);
     if (p) {
         p = GimSonicBreakable_Construct(p, arg);
@@ -997,10 +997,10 @@ extern "C" void* func_00448210(void* arg) {
 // constructor at 0044A0B0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0044A060
+// SYMBOL: GimSonicBox_Construct_New
 #include "common.h"
 extern "C" void* GimSonicBox_Construct(void* self, void* arg);
-extern "C" void* func_0044A060(void* arg) {
+extern "C" void* GimSonicBox_Construct_New(void* arg) {
     void* p = ::operator new(480);
     if (p) {
         p = GimSonicBox_Construct(p, arg);
@@ -1015,10 +1015,10 @@ extern "C" void* func_0044A060(void* arg) {
 // constructor at 0044BF60 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0044BF10
+// SYMBOL: GimEvilBreakable_Construct_New
 #include "common.h"
 extern "C" void* GimEvilBreakable_Construct(void* self, void* arg);
-extern "C" void* func_0044BF10(void* arg) {
+extern "C" void* GimEvilBreakable_Construct_New(void* arg) {
     void* p = ::operator new(544);
     if (p) {
         p = GimEvilBreakable_Construct(p, arg);
@@ -1033,10 +1033,10 @@ extern "C" void* func_0044BF10(void* arg) {
 // constructor at 0044D0B0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0044D070
+// SYMBOL: GimSonicReel2_Construct_New
 #include "common.h"
 extern "C" void* GimSonicReel2_Construct(void* self, void* arg);
-extern "C" void* func_0044D070(void* arg) {
+extern "C" void* GimSonicReel2_Construct_New(void* arg) {
     void* p = ::operator new(592);
     if (p) {
         p = GimSonicReel2_Construct(p, arg);
@@ -1051,10 +1051,10 @@ extern "C" void* func_0044D070(void* arg) {
 // constructor at 0045F260 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0045F210
+// SYMBOL: GimEvilNeedle_Construct_New
 #include "common.h"
 extern "C" void* GimEvilNeedle_Construct(void* self, void* arg);
-extern "C" void* func_0045F210(void* arg) {
+extern "C" void* GimEvilNeedle_Construct_New(void* arg) {
     void* p = ::operator new(688);
     if (p) {
         p = GimEvilNeedle_Construct(p, arg);
@@ -1069,10 +1069,10 @@ extern "C" void* func_0045F210(void* arg) {
 // constructor at 0045F9D0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0045F980
+// SYMBOL: GimEvilNeedle2_Construct_New
 #include "common.h"
 extern "C" void* GimEvilNeedle2_Construct(void* self, void* arg);
-extern "C" void* func_0045F980(void* arg) {
+extern "C" void* GimEvilNeedle2_Construct_New(void* arg) {
     void* p = ::operator new(688);
     if (p) {
         p = GimEvilNeedle2_Construct(p, arg);
@@ -1087,10 +1087,10 @@ extern "C" void* func_0045F980(void* arg) {
 // constructor at 00460180 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00460130
+// SYMBOL: GimEvilNeedle3_Construct_New
 #include "common.h"
 extern "C" void* GimEvilNeedle3_Construct(void* self, void* arg);
-extern "C" void* func_00460130(void* arg) {
+extern "C" void* GimEvilNeedle3_Construct_New(void* arg) {
     void* p = ::operator new(704);
     if (p) {
         p = GimEvilNeedle3_Construct(p, arg);
@@ -1105,10 +1105,10 @@ extern "C" void* func_00460130(void* arg) {
 // constructor at 00460980 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00460930
+// SYMBOL: GimEvilNeedle4_Construct_New
 #include "common.h"
 extern "C" void* GimEvilNeedle4_Construct(void* self, void* arg);
-extern "C" void* func_00460930(void* arg) {
+extern "C" void* GimEvilNeedle4_Construct_New(void* arg) {
     void* p = ::operator new(688);
     if (p) {
         p = GimEvilNeedle4_Construct(p, arg);
@@ -1123,10 +1123,10 @@ extern "C" void* func_00460930(void* arg) {
 // constructor at 00461260 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00461210
+// SYMBOL: GimCommonDecoration_Construct_New
 #include "common.h"
 extern "C" void* GimCommonDecoration_Construct(void* self, void* arg);
-extern "C" void* func_00461210(void* arg) {
+extern "C" void* GimCommonDecoration_Construct_New(void* arg) {
     void* p = ::operator new(480);
     if (p) {
         p = GimCommonDecoration_Construct(p, arg);
@@ -1141,10 +1141,10 @@ extern "C" void* func_00461210(void* arg) {
 // constructor at 00461740 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004616F0
+// SYMBOL: GimSonicDamagable_Construct_New
 #include "common.h"
 extern "C" void* GimSonicDamagable_Construct(void* self, void* arg);
-extern "C" void* func_004616F0(void* arg) {
+extern "C" void* GimSonicDamagable_Construct_New(void* arg) {
     void* p = ::operator new(496);
     if (p) {
         p = GimSonicDamagable_Construct(p, arg);
@@ -1159,10 +1159,10 @@ extern "C" void* func_004616F0(void* arg) {
 // constructor at 00463BC0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00463B70
+// SYMBOL: GimEvilCircleEdge_Construct_New
 #include "common.h"
 extern "C" void* GimEvilCircleEdge_Construct(void* self, void* arg);
-extern "C" void* func_00463B70(void* arg) {
+extern "C" void* GimEvilCircleEdge_Construct_New(void* arg) {
     void* p = ::operator new(624);
     if (p) {
         p = GimEvilCircleEdge_Construct(p, arg);
@@ -1177,10 +1177,10 @@ extern "C" void* func_00463B70(void* arg) {
 // constructor at 00465360 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00465310
+// SYMBOL: GimEvilDamagable_Construct_New
 #include "common.h"
 extern "C" void* GimEvilDamagable_Construct(void* self, void* arg);
-extern "C" void* func_00465310(void* arg) {
+extern "C" void* GimEvilDamagable_Construct_New(void* arg) {
     void* p = ::operator new(480);
     if (p) {
         p = GimEvilDamagable_Construct(p, arg);
@@ -1195,10 +1195,10 @@ extern "C" void* func_00465310(void* arg) {
 // constructor at 004661D0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00466180
+// SYMBOL: GimEvilBreakable2_Construct_New
 #include "common.h"
 extern "C" void* GimEvilBreakable2_Construct(void* self, void* arg);
-extern "C" void* func_00466180(void* arg) {
+extern "C" void* GimEvilBreakable2_Construct_New(void* arg) {
     void* p = ::operator new(512);
     if (p) {
         p = GimEvilBreakable2_Construct(p, arg);
@@ -1213,10 +1213,10 @@ extern "C" void* func_00466180(void* arg) {
 // constructor at 00473830 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00473EC0
+// SYMBOL: GimSonicShrineRobo_Construct_New
 #include "common.h"
 extern "C" void* GimSonicShrineRobo_Construct(void* self, void* arg);
-extern "C" void* func_00473EC0(void* arg) {
+extern "C" void* GimSonicShrineRobo_Construct_New(void* arg) {
     void* p = ::operator new(1776);
     if (p) {
         p = GimSonicShrineRobo_Construct(p, arg);
@@ -1231,10 +1231,10 @@ extern "C" void* func_00473EC0(void* arg) {
 // constructor at 0047DBB0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0047DD30
+// SYMBOL: CExpUpOrb_Construct_New
 #include "common.h"
 extern "C" void* CExpUpOrb_Construct(void* self, void* arg);
-extern "C" void* func_0047DD30(void* arg) {
+extern "C" void* CExpUpOrb_Construct_New(void* arg) {
     void* p = ::operator new(11088);
     if (p) {
         p = CExpUpOrb_Construct(p, arg);
@@ -1249,10 +1249,10 @@ extern "C" void* func_0047DD30(void* arg) {
 // constructor at 0047EC90 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0047EC40
+// SYMBOL: GimEvilDrawbridge_Construct_New
 #include "common.h"
 extern "C" void* GimEvilDrawbridge_Construct(void* self, void* arg);
-extern "C" void* func_0047EC40(void* arg) {
+extern "C" void* GimEvilDrawbridge_Construct_New(void* arg) {
     void* p = ::operator new(544);
     if (p) {
         p = GimEvilDrawbridge_Construct(p, arg);
@@ -1267,10 +1267,10 @@ extern "C" void* func_0047EC40(void* arg) {
 // constructor at 0047F920 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0047F8D0
+// SYMBOL: GimEvilElevator_Construct_New
 #include "common.h"
 extern "C" void* GimEvilElevator_Construct(void* self, void* arg);
-extern "C" void* func_0047F8D0(void* arg) {
+extern "C" void* GimEvilElevator_Construct_New(void* arg) {
     void* p = ::operator new(688);
     if (p) {
         p = GimEvilElevator_Construct(p, arg);
@@ -1285,10 +1285,10 @@ extern "C" void* func_0047F8D0(void* arg) {
 // constructor at 00485000 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00484FC0
+// SYMBOL: GimCommonFloor6_Construct_New
 #include "common.h"
 extern "C" void* GimCommonFloor6_Construct(void* self, void* arg);
-extern "C" void* func_00484FC0(void* arg) {
+extern "C" void* GimCommonFloor6_Construct_New(void* arg) {
     void* p = ::operator new(720);
     if (p) {
         p = GimCommonFloor6_Construct(p, arg);
@@ -1303,10 +1303,10 @@ extern "C" void* func_00484FC0(void* arg) {
 // constructor at 004853E0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00485390
+// SYMBOL: GimSonicDamagable2_Construct_New
 #include "common.h"
 extern "C" void* GimSonicDamagable2_Construct(void* self, void* arg);
-extern "C" void* func_00485390(void* arg) {
+extern "C" void* GimSonicDamagable2_Construct_New(void* arg) {
     void* p = ::operator new(544);
     if (p) {
         p = GimSonicDamagable2_Construct(p, arg);
@@ -1321,10 +1321,10 @@ extern "C" void* func_00485390(void* arg) {
 // constructor at 004866A0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00486650
+// SYMBOL: GimSonicBar_Construct_New
 #include "common.h"
 extern "C" void* GimSonicBar_Construct(void* self, void* arg);
-extern "C" void* func_00486650(void* arg) {
+extern "C" void* GimSonicBar_Construct_New(void* arg) {
     void* p = ::operator new(496);
     if (p) {
         p = GimSonicBar_Construct(p, arg);
@@ -1339,10 +1339,10 @@ extern "C" void* func_00486650(void* arg) {
 // constructor at 00487610 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004875C0
+// SYMBOL: GimEvilBigElevator_Construct_New
 #include "common.h"
 extern "C" void* GimEvilBigElevator_Construct(void* self, void* arg);
-extern "C" void* func_004875C0(void* arg) {
+extern "C" void* GimEvilBigElevator_Construct_New(void* arg) {
     void* p = ::operator new(720);
     if (p) {
         p = GimEvilBigElevator_Construct(p, arg);
@@ -1357,10 +1357,10 @@ extern "C" void* func_004875C0(void* arg) {
 // constructor at 004A08E0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004A0890
+// SYMBOL: GimRingGenerator2_Construct_New
 #include "common.h"
 extern "C" void* GimRingGenerator2_Construct(void* self, void* arg);
-extern "C" void* func_004A0890(void* arg) {
+extern "C" void* GimRingGenerator2_Construct_New(void* arg) {
     void* p = ::operator new(1456);
     if (p) {
         p = GimRingGenerator2_Construct(p, arg);
@@ -1375,10 +1375,10 @@ extern "C" void* func_004A0890(void* arg) {
 // constructor at 004A5670 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004A5620
+// SYMBOL: EnmDarkGaiaFlyingHand_Construct_New
 #include "common.h"
 extern "C" void* EnmDarkGaiaFlyingHand_Construct(void* self, void* arg);
-extern "C" void* func_004A5620(void* arg) {
+extern "C" void* EnmDarkGaiaFlyingHand_Construct_New(void* arg) {
     void* p = ::operator new(2880);
     if (p) {
         p = EnmDarkGaiaFlyingHand_Construct(p, arg);
@@ -1393,10 +1393,10 @@ extern "C" void* func_004A5620(void* arg) {
 // constructor at 004A8540 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004A84F0
+// SYMBOL: GimSonicDGFeeler_Construct_New
 #include "common.h"
 extern "C" void* GimSonicDGFeeler_Construct(void* self, void* arg);
-extern "C" void* func_004A84F0(void* arg) {
+extern "C" void* GimSonicDGFeeler_Construct_New(void* arg) {
     void* p = ::operator new(448);
     if (p) {
         p = GimSonicDGFeeler_Construct(p, arg);
@@ -1411,10 +1411,10 @@ extern "C" void* func_004A84F0(void* arg) {
 // constructor at 004A8DB0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004A8D70
+// SYMBOL: GimTriggerSolidQTE_Construct_New
 #include "common.h"
 extern "C" void* GimTriggerSolidQTE_Construct(void* self, void* arg);
-extern "C" void* func_004A8D70(void* arg) {
+extern "C" void* GimTriggerSolidQTE_Construct_New(void* arg) {
     void* p = ::operator new(448);
     if (p) {
         p = GimTriggerSolidQTE_Construct(p, arg);
@@ -1429,10 +1429,10 @@ extern "C" void* func_004A8D70(void* arg) {
 // constructor at 004A8F90 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004A8F50
+// SYMBOL: GimCommonTalk_Construct_New
 #include "common.h"
 extern "C" void* GimCommonTalk_Construct(void* self, void* arg);
-extern "C" void* func_004A8F50(void* arg) {
+extern "C" void* GimCommonTalk_Construct_New(void* arg) {
     void* p = ::operator new(448);
     if (p) {
         p = GimCommonTalk_Construct(p, arg);
@@ -1447,10 +1447,10 @@ extern "C" void* func_004A8F50(void* arg) {
 // constructor at 004A93A0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004A9360
+// SYMBOL: GimEntrExit_Construct_New
 #include "common.h"
 extern "C" void* GimEntrExit_Construct(void* self, void* arg);
-extern "C" void* func_004A9360(void* arg) {
+extern "C" void* GimEntrExit_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimEntrExit_Construct(p, arg);
@@ -1465,10 +1465,10 @@ extern "C" void* func_004A9360(void* arg) {
 // constructor at 004A96E0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004A96A0
+// SYMBOL: GimEntrLight_Construct_New
 #include "common.h"
 extern "C" void* GimEntrLight_Construct(void* self, void* arg);
-extern "C" void* func_004A96A0(void* arg) {
+extern "C" void* GimEntrLight_Construct_New(void* arg) {
     void* p = ::operator new(448);
     if (p) {
         p = GimEntrLight_Construct(p, arg);
@@ -1483,10 +1483,10 @@ extern "C" void* func_004A96A0(void* arg) {
 // constructor at 004BF2E0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004BF290
+// SYMBOL: GimEntrDoor_Construct_New
 #include "common.h"
 extern "C" void* GimEntrDoor_Construct(void* self, void* arg);
-extern "C" void* func_004BF290(void* arg) {
+extern "C" void* GimEntrDoor_Construct_New(void* arg) {
     void* p = ::operator new(768);
     if (p) {
         p = GimEntrDoor_Construct(p, arg);
@@ -1501,10 +1501,10 @@ extern "C" void* func_004BF290(void* arg) {
 // constructor at 004C26E0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004C2690
+// SYMBOL: GimCommonFieldWall_Construct_New
 #include "common.h"
 extern "C" void* GimCommonFieldWall_Construct(void* self, void* arg);
-extern "C" void* func_004C2690(void* arg) {
+extern "C" void* GimCommonFieldWall_Construct_New(void* arg) {
     void* p = ::operator new(672);
     if (p) {
         p = GimCommonFieldWall_Construct(p, arg);
@@ -1519,10 +1519,10 @@ extern "C" void* func_004C2690(void* arg) {
 // constructor at 004C4180 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004C4130
+// SYMBOL: GimCommonIFPlayItem_Construct_New
 #include "common.h"
 extern "C" void* GimCommonIFPlayItem_Construct(void* self, void* arg);
-extern "C" void* func_004C4130(void* arg) {
+extern "C" void* GimCommonIFPlayItem_Construct_New(void* arg) {
     void* p = ::operator new(624);
     if (p) {
         p = GimCommonIFPlayItem_Construct(p, arg);
@@ -1537,10 +1537,10 @@ extern "C" void* func_004C4130(void* arg) {
 // constructor at 004C53C0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004C5370
+// SYMBOL: GimCommonIFPlayEmblem_Construct_New
 #include "common.h"
 extern "C" void* GimCommonIFPlayEmblem_Construct(void* self, void* arg);
-extern "C" void* func_004C5370(void* arg) {
+extern "C" void* GimCommonIFPlayEmblem_Construct_New(void* arg) {
     void* p = ::operator new(640);
     if (p) {
         p = GimCommonIFPlayEmblem_Construct(p, arg);
@@ -1555,10 +1555,10 @@ extern "C" void* func_004C5370(void* arg) {
 // constructor at 004C6400 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004C63B0
+// SYMBOL: GimEntrWarpGate_Construct_New
 #include "common.h"
 extern "C" void* GimEntrWarpGate_Construct(void* self, void* arg);
-extern "C" void* func_004C63B0(void* arg) {
+extern "C" void* GimEntrWarpGate_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimEntrWarpGate_Construct(p, arg);
@@ -1573,10 +1573,10 @@ extern "C" void* func_004C63B0(void* arg) {
 // constructor at 004C7000 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004C6FC0
+// SYMBOL: GimEntrLight2_Construct_New
 #include "common.h"
 extern "C" void* GimEntrLight2_Construct(void* self, void* arg);
-extern "C" void* func_004C6FC0(void* arg) {
+extern "C" void* GimEntrLight2_Construct_New(void* arg) {
     void* p = ::operator new(608);
     if (p) {
         p = GimEntrLight2_Construct(p, arg);
@@ -1591,10 +1591,10 @@ extern "C" void* func_004C6FC0(void* arg) {
 // constructor at 004C8B20 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004C8AD0
+// SYMBOL: GimRingGenerator3_Construct_New
 #include "common.h"
 extern "C" void* GimRingGenerator3_Construct(void* self, void* arg);
-extern "C" void* func_004C8AD0(void* arg) {
+extern "C" void* GimRingGenerator3_Construct_New(void* arg) {
     void* p = ::operator new(512);
     if (p) {
         p = GimRingGenerator3_Construct(p, arg);
@@ -1609,10 +1609,10 @@ extern "C" void* func_004C8AD0(void* arg) {
 // constructor at 004C9ED0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004C9E80
+// SYMBOL: GimRing2_Construct_New
 #include "common.h"
 extern "C" void* GimRing2_Construct(void* self, void* arg);
-extern "C" void* func_004C9E80(void* arg) {
+extern "C" void* GimRing2_Construct_New(void* arg) {
     void* p = ::operator new(480);
     if (p) {
         p = GimRing2_Construct(p, arg);
@@ -1627,10 +1627,10 @@ extern "C" void* func_004C9E80(void* arg) {
 // constructor at 004CD2B0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004CD260
+// SYMBOL: GimRingGenerator4_Construct_New
 #include "common.h"
 extern "C" void* GimRingGenerator4_Construct(void* self, void* arg);
-extern "C" void* func_004CD260(void* arg) {
+extern "C" void* GimRingGenerator4_Construct_New(void* arg) {
     void* p = ::operator new(944);
     if (p) {
         p = GimRingGenerator4_Construct(p, arg);
@@ -1645,10 +1645,10 @@ extern "C" void* func_004CD260(void* arg) {
 // constructor at 004CDA60 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004CDA10
+// SYMBOL: GimSonicDamagable3_Construct_New
 #include "common.h"
 extern "C" void* GimSonicDamagable3_Construct(void* self, void* arg);
-extern "C" void* func_004CDA10(void* arg) {
+extern "C" void* GimSonicDamagable3_Construct_New(void* arg) {
     void* p = ::operator new(576);
     if (p) {
         p = GimSonicDamagable3_Construct(p, arg);
@@ -1663,10 +1663,10 @@ extern "C" void* func_004CDA10(void* arg) {
 // constructor at 004CDDC0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004CDD70
+// SYMBOL: GimEvilBoxGenerator_Construct_New
 #include "common.h"
 extern "C" void* GimEvilBoxGenerator_Construct(void* self, void* arg);
-extern "C" void* func_004CDD70(void* arg) {
+extern "C" void* GimEvilBoxGenerator_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimEvilBoxGenerator_Construct(p, arg);
@@ -1681,10 +1681,10 @@ extern "C" void* func_004CDD70(void* arg) {
 // constructor at 004CF120 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004CF0C0
+// SYMBOL: GimEvilBox_Construct_New
 #include "common.h"
 extern "C" void* GimEvilBox_Construct(void* self, void* arg);
-extern "C" void* func_004CF0C0(void* arg) {
+extern "C" void* GimEvilBox_Construct_New(void* arg) {
     void* p = ::operator new(624);
     if (p) {
         p = GimEvilBox_Construct(p, arg);
@@ -1699,10 +1699,10 @@ extern "C" void* func_004CF0C0(void* arg) {
 // constructor at 004D3380 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004D31E0
+// SYMBOL: GimEvilDamagable2_Construct_New
 #include "common.h"
 extern "C" void* GimEvilDamagable2_Construct(void* self, void* arg);
-extern "C" void* func_004D31E0(void* arg) {
+extern "C" void* GimEvilDamagable2_Construct_New(void* arg) {
     void* p = ::operator new(528);
     if (p) {
         p = GimEvilDamagable2_Construct(p, arg);
@@ -1717,10 +1717,10 @@ extern "C" void* func_004D31E0(void* arg) {
 // constructor at 004D4C10 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004D4BD0
+// SYMBOL: GimSonicCollision_Construct_New
 #include "common.h"
 extern "C" void* GimSonicCollision_Construct(void* self, void* arg);
-extern "C" void* func_004D4BD0(void* arg) {
+extern "C" void* GimSonicCollision_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimSonicCollision_Construct(p, arg);
@@ -1735,10 +1735,10 @@ extern "C" void* func_004D4BD0(void* arg) {
 // constructor at 004D7840 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004D77F0
+// SYMBOL: EnmDarkGaiaEye_Construct_New
 #include "common.h"
 extern "C" void* EnmDarkGaiaEye_Construct(void* self, void* arg);
-extern "C" void* func_004D77F0(void* arg) {
+extern "C" void* EnmDarkGaiaEye_Construct_New(void* arg) {
     void* p = ::operator new(2128);
     if (p) {
         p = EnmDarkGaiaEye_Construct(p, arg);
@@ -1753,10 +1753,10 @@ extern "C" void* func_004D77F0(void* arg) {
 // constructor at 004DE150 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004DE100
+// SYMBOL: GimMissTreasureItem_Construct_New
 #include "common.h"
 extern "C" void* GimMissTreasureItem_Construct(void* self, void* arg);
-extern "C" void* func_004DE100(void* arg) {
+extern "C" void* GimMissTreasureItem_Construct_New(void* arg) {
     void* p = ::operator new(528);
     if (p) {
         p = GimMissTreasureItem_Construct(p, arg);
@@ -1771,10 +1771,10 @@ extern "C" void* func_004DE100(void* arg) {
 // constructor at 004DEF70 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004DEF20
+// SYMBOL: GimMissPointMarker_Construct_New
 #include "common.h"
 extern "C" void* GimMissPointMarker_Construct(void* self, void* arg);
-extern "C" void* func_004DEF20(void* arg) {
+extern "C" void* GimMissPointMarker_Construct_New(void* arg) {
     void* p = ::operator new(688);
     if (p) {
         p = GimMissPointMarker_Construct(p, arg);
@@ -1789,10 +1789,10 @@ extern "C" void* func_004DEF20(void* arg) {
 // constructor at 004F38D0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004F3880
+// SYMBOL: GimEvilCrank2_Construct_New
 #include "common.h"
 extern "C" void* GimEvilCrank2_Construct(void* self, void* arg);
-extern "C" void* func_004F3880(void* arg) {
+extern "C" void* GimEvilCrank2_Construct_New(void* arg) {
     void* p = ::operator new(832);
     if (p) {
         p = GimEvilCrank2_Construct(p, arg);
@@ -1807,10 +1807,10 @@ extern "C" void* func_004F3880(void* arg) {
 // constructor at 004F5680 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004F5640
+// SYMBOL: GimCommonRestartPoint_Construct_New
 #include "common.h"
 extern "C" void* GimCommonRestartPoint_Construct(void* self, void* arg);
-extern "C" void* func_004F5640(void* arg) {
+extern "C" void* GimCommonRestartPoint_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimCommonRestartPoint_Construct(p, arg);
@@ -1825,10 +1825,10 @@ extern "C" void* func_004F5640(void* arg) {
 // constructor at 004F5AC0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004F5A80
+// SYMBOL: GimCommonRestartCollision_Construct_New
 #include "common.h"
 extern "C" void* GimCommonRestartCollision_Construct(void* self, void* arg);
-extern "C" void* func_004F5A80(void* arg) {
+extern "C" void* GimCommonRestartCollision_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimCommonRestartCollision_Construct(p, arg);
@@ -1843,10 +1843,10 @@ extern "C" void* func_004F5A80(void* arg) {
 // constructor at 004F60D0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_004F6090
+// SYMBOL: GimCommonIFPlayCollision_Construct_New
 #include "common.h"
 extern "C" void* GimCommonIFPlayCollision_Construct(void* self, void* arg);
-extern "C" void* func_004F6090(void* arg) {
+extern "C" void* GimCommonIFPlayCollision_Construct_New(void* arg) {
     void* p = ::operator new(448);
     if (p) {
         p = GimCommonIFPlayCollision_Construct(p, arg);
@@ -1861,10 +1861,10 @@ extern "C" void* func_004F6090(void* arg) {
 // constructor at 00691910 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_006918D0
+// SYMBOL: GimSonicCollision2_Construct_New
 #include "common.h"
 extern "C" void* GimSonicCollision2_Construct(void* self, void* arg);
-extern "C" void* func_006918D0(void* arg) {
+extern "C" void* GimSonicCollision2_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimSonicCollision2_Construct(p, arg);
@@ -1879,10 +1879,10 @@ extern "C" void* func_006918D0(void* arg) {
 // constructor at 00695D60 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00695D20
+// SYMBOL: GimCommonTalk2_Construct_New
 #include "common.h"
 extern "C" void* GimCommonTalk2_Construct(void* self, void* arg);
-extern "C" void* func_00695D20(void* arg) {
+extern "C" void* GimCommonTalk2_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimCommonTalk2_Construct(p, arg);
@@ -1897,10 +1897,10 @@ extern "C" void* func_00695D20(void* arg) {
 // constructor at 00696090 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00696050
+// SYMBOL: GimCommonCollision_Construct_New
 #include "common.h"
 extern "C" void* GimCommonCollision_Construct(void* self, void* arg);
-extern "C" void* func_00696050(void* arg) {
+extern "C" void* GimCommonCollision_Construct_New(void* arg) {
     void* p = ::operator new(432);
     if (p) {
         p = GimCommonCollision_Construct(p, arg);
@@ -1915,10 +1915,10 @@ extern "C" void* func_00696050(void* arg) {
 // constructor at 00984C90 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_009861D0
+// SYMBOL: BossEggBeetle_Construct_BEETLE_New_BEETLE
 #include "common.h"
 extern "C" void* BossEggBeetle_Construct_BEETLE(void* self, void* arg);
-extern "C" void* func_009861D0(void* arg) {
+extern "C" void* BossEggBeetle_Construct_BEETLE_New_BEETLE(void* arg) {
     void* p = ::operator new(3888);
     if (p) {
         p = BossEggBeetle_Construct_BEETLE(p, arg);
@@ -1933,10 +1933,10 @@ extern "C" void* func_009861D0(void* arg) {
 // constructor at 00987800 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_009855E0
+// SYMBOL: BossEggDragoon_Construct_DRAGOON_New_DRAGOON
 #include "common.h"
 extern "C" void* BossEggDragoon_Construct_DRAGOON(void* self, void* arg);
-extern "C" void* func_009855E0(void* arg) {
+extern "C" void* BossEggDragoon_Construct_DRAGOON_New_DRAGOON(void* arg) {
     void* p = ::operator new(4256);
     if (p) {
         p = BossEggDragoon_Construct_DRAGOON(p, arg);
@@ -1951,10 +1951,10 @@ extern "C" void* func_009855E0(void* arg) {
 // constructor at 008CF5C0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_008CEE60
+// SYMBOL: EnmEggTyphoon_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmEggTyphoon_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_008CEE60(void* arg) {
+extern "C" void* EnmEggTyphoon_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(2768);
     if (p) {
         p = EnmEggTyphoon_Construct_ENM_DAY(p, arg);
@@ -1969,10 +1969,10 @@ extern "C" void* func_008CEE60(void* arg) {
 // constructor at 008D5DF0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_008D50B0
+// SYMBOL: EnmAirCannon_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmAirCannon_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_008D50B0(void* arg) {
+extern "C" void* EnmAirCannon_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(2848);
     if (p) {
         p = EnmAirCannon_Construct_ENM_DAY(p, arg);
@@ -1987,10 +1987,10 @@ extern "C" void* func_008D50B0(void* arg) {
 // constructor at 008DAFF0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_008DAFA0
+// SYMBOL: EnmEggBlizzard_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmEggBlizzard_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_008DAFA0(void* arg) {
+extern "C" void* EnmEggBlizzard_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(2768);
     if (p) {
         p = EnmEggBlizzard_Construct_ENM_DAY(p, arg);
@@ -2005,10 +2005,10 @@ extern "C" void* func_008DAFA0(void* arg) {
 // constructor at 008DB650 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_008DB600
+// SYMBOL: EnmEggFlame_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmEggFlame_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_008DB600(void* arg) {
+extern "C" void* EnmEggFlame_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(2768);
     if (p) {
         p = EnmEggFlame_Construct_ENM_DAY(p, arg);
@@ -2023,10 +2023,10 @@ extern "C" void* func_008DB600(void* arg) {
 // constructor at 008E17D0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_008E1780
+// SYMBOL: EnmSpinner_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmSpinner_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_008E1780(void* arg) {
+extern "C" void* EnmSpinner_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(2864);
     if (p) {
         p = EnmSpinner_Construct_ENM_DAY(p, arg);
@@ -2041,10 +2041,10 @@ extern "C" void* func_008E1780(void* arg) {
 // constructor at 008E74B0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_008E7460
+// SYMBOL: EnmSpanner_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmSpanner_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_008E7460(void* arg) {
+extern "C" void* EnmSpanner_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(2864);
     if (p) {
         p = EnmSpanner_Construct_ENM_DAY(p, arg);
@@ -2059,10 +2059,10 @@ extern "C" void* func_008E7460(void* arg) {
 // constructor at 008E7B80 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_008E7B30
+// SYMBOL: EnmThunderBall_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmThunderBall_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_008E7B30(void* arg) {
+extern "C" void* EnmThunderBall_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(2704);
     if (p) {
         p = EnmThunderBall_Construct_ENM_DAY(p, arg);
@@ -2077,10 +2077,10 @@ extern "C" void* func_008E7B30(void* arg) {
 // constructor at 008EB240 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_008EB1F0
+// SYMBOL: EnmMoleCannon_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmMoleCannon_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_008EB1F0(void* arg) {
+extern "C" void* EnmMoleCannon_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(2672);
     if (p) {
         p = EnmMoleCannon_Construct_ENM_DAY(p, arg);
@@ -2095,10 +2095,10 @@ extern "C" void* func_008EB1F0(void* arg) {
 // constructor at 008F4A80 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_008F4A30
+// SYMBOL: EnmEggFighterNormal_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmEggFighterNormal_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_008F4A30(void* arg) {
+extern "C" void* EnmEggFighterNormal_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(3232);
     if (p) {
         p = EnmEggFighterNormal_Construct_ENM_DAY(p, arg);
@@ -2113,10 +2113,10 @@ extern "C" void* func_008F4A30(void* arg) {
 // constructor at 008FAA90 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_008FAA40
+// SYMBOL: EnmEggFighterShield_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmEggFighterShield_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_008FAA40(void* arg) {
+extern "C" void* EnmEggFighterShield_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(3232);
     if (p) {
         p = EnmEggFighterShield_Construct_ENM_DAY(p, arg);
@@ -2131,10 +2131,10 @@ extern "C" void* func_008FAA40(void* arg) {
 // constructor at 00902540 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_009024F0
+// SYMBOL: EnmEggFighterSpring_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmEggFighterSpring_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_009024F0(void* arg) {
+extern "C" void* EnmEggFighterSpring_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(3232);
     if (p) {
         p = EnmEggFighterSpring_Construct_ENM_DAY(p, arg);
@@ -2149,10 +2149,10 @@ extern "C" void* func_009024F0(void* arg) {
 // constructor at 00906F70 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00906F20
+// SYMBOL: EnmEggFighterSword_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmEggFighterSword_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_00906F20(void* arg) {
+extern "C" void* EnmEggFighterSword_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(3232);
     if (p) {
         p = EnmEggFighterSword_Construct_ENM_DAY(p, arg);
@@ -2167,10 +2167,10 @@ extern "C" void* func_00906F20(void* arg) {
 // constructor at 0090F4E0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0090F490
+// SYMBOL: CVector_Construct4_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* CVector_Construct4_ENM_DAY(void* self, void* arg);
-extern "C" void* func_0090F490(void* arg) {
+extern "C" void* CVector_Construct4_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(3408);
     if (p) {
         p = CVector_Construct4_ENM_DAY(p, arg);
@@ -2185,10 +2185,10 @@ extern "C" void* func_0090F490(void* arg) {
 // constructor at 0091C770 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0091C720
+// SYMBOL: EnmBigChaser_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmBigChaser_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_0091C720(void* arg) {
+extern "C" void* EnmBigChaser_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(6048);
     if (p) {
         p = EnmBigChaser_Construct_ENM_DAY(p, arg);
@@ -2203,10 +2203,10 @@ extern "C" void* func_0091C720(void* arg) {
 // constructor at 0092B1F0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0092B1A0
+// SYMBOL: EnmEggShackle_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmEggShackle_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_0092B1A0(void* arg) {
+extern "C" void* EnmEggShackle_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(2912);
     if (p) {
         p = EnmEggShackle_Construct_ENM_DAY(p, arg);
@@ -2221,10 +2221,10 @@ extern "C" void* func_0092B1A0(void* arg) {
 // constructor at 00931040 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00930FF0
+// SYMBOL: EnmEggFighterMissile_Construct_ENM_DAY_New_ENM_DAY
 #include "common.h"
 extern "C" void* EnmEggFighterMissile_Construct_ENM_DAY(void* self, void* arg);
-extern "C" void* func_00930FF0(void* arg) {
+extern "C" void* EnmEggFighterMissile_Construct_ENM_DAY_New_ENM_DAY(void* arg) {
     void* p = ::operator new(2880);
     if (p) {
         p = EnmEggFighterMissile_Construct_ENM_DAY(p, arg);
@@ -2239,10 +2239,10 @@ extern "C" void* func_00930FF0(void* arg) {
 // constructor at 008E4160 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_008E4110
+// SYMBOL: EnmDarkFloatCannon_Construct_ENM_NIGH_New_ENM_NIGH
 #include "common.h"
 extern "C" void* EnmDarkFloatCannon_Construct_ENM_NIGH(void* self, void* arg);
-extern "C" void* func_008E4110(void* arg) {
+extern "C" void* EnmDarkFloatCannon_Construct_ENM_NIGH_New_ENM_NIGH(void* arg) {
     void* p = ::operator new(3360);
     if (p) {
         p = EnmDarkFloatCannon_Construct_ENM_NIGH(p, arg);
@@ -2257,10 +2257,10 @@ extern "C" void* func_008E4110(void* arg) {
 // constructor at 008EE990 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_008EE940
+// SYMBOL: EnmKillerBee_Construct_ENM_NIGH_New_ENM_NIGH
 #include "common.h"
 extern "C" void* EnmKillerBee_Construct_ENM_NIGH(void* self, void* arg);
-extern "C" void* func_008EE940(void* arg) {
+extern "C" void* EnmKillerBee_Construct_ENM_NIGH_New_ENM_NIGH(void* arg) {
     void* p = ::operator new(3312);
     if (p) {
         p = EnmKillerBee_Construct_ENM_NIGH(p, arg);
@@ -2275,10 +2275,10 @@ extern "C" void* func_008EE940(void* arg) {
 // constructor at 008FA560 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_008FA510
+// SYMBOL: EnmThunderFloat_Construct_ENM_NIGH_New_ENM_NIGH
 #include "common.h"
 extern "C" void* EnmThunderFloat_Construct_ENM_NIGH(void* self, void* arg);
-extern "C" void* func_008FA510(void* arg) {
+extern "C" void* EnmThunderFloat_Construct_ENM_NIGH_New_ENM_NIGH(void* arg) {
     void* p = ::operator new(3504);
     if (p) {
         p = EnmThunderFloat_Construct_ENM_NIGH(p, arg);
@@ -2293,10 +2293,10 @@ extern "C" void* func_008FA510(void* arg) {
 // constructor at 009047B0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00904760
+// SYMBOL: EnmDarkFloatNormal_Construct_ENM_NIGH_New_ENM_NIGH
 #include "common.h"
 extern "C" void* EnmDarkFloatNormal_Construct_ENM_NIGH(void* self, void* arg);
-extern "C" void* func_00904760(void* arg) {
+extern "C" void* EnmDarkFloatNormal_Construct_ENM_NIGH_New_ENM_NIGH(void* arg) {
     void* p = ::operator new(3216);
     if (p) {
         p = EnmDarkFloatNormal_Construct_ENM_NIGH(p, arg);
@@ -2311,10 +2311,10 @@ extern "C" void* func_00904760(void* arg) {
 // constructor at 00907B20 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00907AD0
+// SYMBOL: EnmBigMother_Construct_ENM_NIGH_New_ENM_NIGH
 #include "common.h"
 extern "C" void* EnmBigMother_Construct_ENM_NIGH(void* self, void* arg);
-extern "C" void* func_00907AD0(void* arg) {
+extern "C" void* EnmBigMother_Construct_ENM_NIGH_New_ENM_NIGH(void* arg) {
     void* p = ::operator new(3504);
     if (p) {
         p = EnmBigMother_Construct_ENM_NIGH(p, arg);
@@ -2329,10 +2329,10 @@ extern "C" void* func_00907AD0(void* arg) {
 // constructor at 0091B720 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0091B6D0
+// SYMBOL: EnmCureMaster_Construct_ENM_NIGH_New_ENM_NIGH
 #include "common.h"
 extern "C" void* EnmCureMaster_Construct_ENM_NIGH(void* self, void* arg);
-extern "C" void* func_0091B6D0(void* arg) {
+extern "C" void* EnmCureMaster_Construct_ENM_NIGH_New_ENM_NIGH(void* arg) {
     void* p = ::operator new(4208);
     if (p) {
         p = EnmCureMaster_Construct_ENM_NIGH(p, arg);
@@ -2347,10 +2347,10 @@ extern "C" void* func_0091B6D0(void* arg) {
 // constructor at 00923CC0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00923C70
+// SYMBOL: EnmSpookyMaster_Construct_ENM_NIGH_New_ENM_NIGH
 #include "common.h"
 extern "C" void* EnmSpookyMaster_Construct_ENM_NIGH(void* self, void* arg);
-extern "C" void* func_00923C70(void* arg) {
+extern "C" void* EnmSpookyMaster_Construct_ENM_NIGH_New_ENM_NIGH(void* arg) {
     void* p = ::operator new(4288);
     if (p) {
         p = EnmSpookyMaster_Construct_ENM_NIGH(p, arg);
@@ -2365,10 +2365,10 @@ extern "C" void* func_00923C70(void* arg) {
 // constructor at 009294F0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_009294A0
+// SYMBOL: EnmFireMaster_Construct_ENM_NIGH_New_ENM_NIGH
 #include "common.h"
 extern "C" void* EnmFireMaster_Construct_ENM_NIGH(void* self, void* arg);
-extern "C" void* func_009294A0(void* arg) {
+extern "C" void* EnmFireMaster_Construct_ENM_NIGH_New_ENM_NIGH(void* arg) {
     void* p = ::operator new(4304);
     if (p) {
         p = EnmFireMaster_Construct_ENM_NIGH(p, arg);
@@ -2383,10 +2383,10 @@ extern "C" void* func_009294A0(void* arg) {
 // constructor at 00930250 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00930200
+// SYMBOL: EnmThunderMaster_Construct_ENM_NIGH_New_ENM_NIGH
 #include "common.h"
 extern "C" void* EnmThunderMaster_Construct_ENM_NIGH(void* self, void* arg);
-extern "C" void* func_00930200(void* arg) {
+extern "C" void* EnmThunderMaster_Construct_ENM_NIGH_New_ENM_NIGH(void* arg) {
     void* p = ::operator new(4096);
     if (p) {
         p = EnmThunderMaster_Construct_ENM_NIGH(p, arg);
@@ -2401,10 +2401,10 @@ extern "C" void* func_00930200(void* arg) {
 // constructor at 00938650 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00938600
+// SYMBOL: EnmEggFlameNight_Construct_ENM_NIGH_New_ENM_NIGH
 #include "common.h"
 extern "C" void* EnmEggFlameNight_Construct_ENM_NIGH(void* self, void* arg);
-extern "C" void* func_00938600(void* arg) {
+extern "C" void* EnmEggFlameNight_Construct_ENM_NIGH_New_ENM_NIGH(void* arg) {
     void* p = ::operator new(3280);
     if (p) {
         p = EnmEggFlameNight_Construct_ENM_NIGH(p, arg);
@@ -2419,10 +2419,10 @@ extern "C" void* func_00938600(void* arg) {
 // constructor at 0093BEE0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0093BE90
+// SYMBOL: EnmEggBlizzardNight_Construct_ENM_NIGH_New_ENM_NIGH
 #include "common.h"
 extern "C" void* EnmEggBlizzardNight_Construct_ENM_NIGH(void* self, void* arg);
-extern "C" void* func_0093BE90(void* arg) {
+extern "C" void* EnmEggBlizzardNight_Construct_ENM_NIGH_New_ENM_NIGH(void* arg) {
     void* p = ::operator new(3280);
     if (p) {
         p = EnmEggBlizzardNight_Construct_ENM_NIGH(p, arg);
@@ -2437,10 +2437,10 @@ extern "C" void* func_0093BE90(void* arg) {
 // constructor at 0093F730 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0093F000
+// SYMBOL: EnmEggTyphoonNight_Construct_ENM_NIGH_New_ENM_NIGH
 #include "common.h"
 extern "C" void* EnmEggTyphoonNight_Construct_ENM_NIGH(void* self, void* arg);
-extern "C" void* func_0093F000(void* arg) {
+extern "C" void* EnmEggTyphoonNight_Construct_ENM_NIGH_New_ENM_NIGH(void* arg) {
     void* p = ::operator new(3264);
     if (p) {
         p = EnmEggTyphoonNight_Construct_ENM_NIGH(p, arg);
@@ -2455,10 +2455,10 @@ extern "C" void* func_0093F000(void* arg) {
 // constructor at 0095CD40 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_0095CCF0
+// SYMBOL: EnmReckLess_Construct_ENM_NIGH_New_ENM_NIGH
 #include "common.h"
 extern "C" void* EnmReckLess_Construct_ENM_NIGH(void* self, void* arg);
-extern "C" void* func_0095CCF0(void* arg) {
+extern "C" void* EnmReckLess_Construct_ENM_NIGH_New_ENM_NIGH(void* arg) {
     void* p = ::operator new(3552);
     if (p) {
         p = EnmReckLess_Construct_ENM_NIGH(p, arg);
@@ -2473,10 +2473,10 @@ extern "C" void* func_0095CCF0(void* arg) {
 // constructor at 00967320 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_009672D0
+// SYMBOL: EnmSpooky_Construct_ENM_NIGH_New_ENM_NIGH
 #include "common.h"
 extern "C" void* EnmSpooky_Construct_ENM_NIGH(void* self, void* arg);
-extern "C" void* func_009672D0(void* arg) {
+extern "C" void* EnmSpooky_Construct_ENM_NIGH_New_ENM_NIGH(void* arg) {
     void* p = ::operator new(3328);
     if (p) {
         p = EnmSpooky_Construct_ENM_NIGH(p, arg);
@@ -2491,10 +2491,10 @@ extern "C" void* func_009672D0(void* arg) {
 // constructor at 00983F80 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00987E10
+// SYMBOL: BossDarkGaiaSecond_Construct_GAIA_2ND_New_GAIA_2ND
 #include "common.h"
 extern "C" void* BossDarkGaiaSecond_Construct_GAIA_2ND(void* self, void* arg);
-extern "C" void* func_00987E10(void* arg) {
+extern "C" void* BossDarkGaiaSecond_Construct_GAIA_2ND_New_GAIA_2ND(void* arg) {
     void* p = ::operator new(23456);
     if (p) {
         p = BossDarkGaiaSecond_Construct_GAIA_2ND(p, arg);
@@ -2509,10 +2509,10 @@ extern "C" void* func_00987E10(void* arg) {
 // constructor at 0098B320 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_009841C0
+// SYMBOL: BossDarkGaiaThonic_Construct_KEEPER_New_KEEPER
 #include "common.h"
 extern "C" void* BossDarkGaiaThonic_Construct_KEEPER(void* self, void* arg);
-extern "C" void* func_009841C0(void* arg) {
+extern "C" void* BossDarkGaiaThonic_Construct_KEEPER_New_KEEPER(void* arg) {
     void* p = ::operator new(5568);
     if (p) {
         p = BossDarkGaiaThonic_Construct_KEEPER(p, arg);
@@ -2545,10 +2545,10 @@ extern "C" void* func_00983FE0(void* arg) {
 // constructor at 0098D870 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00984040
+// SYMBOL: BossMoray_Construct_MORAY_New_MORAY
 #include "common.h"
 extern "C" void* BossMoray_Construct_MORAY(void* self, void* arg);
-extern "C" void* func_00984040(void* arg) {
+extern "C" void* BossMoray_Construct_MORAY_New_MORAY(void* arg) {
     void* p = ::operator new(4304);
     if (p) {
         p = BossMoray_Construct_MORAY(p, arg);
@@ -2563,10 +2563,10 @@ extern "C" void* func_00984040(void* arg) {
 // constructor at 009913D0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00986760
+// SYMBOL: CVector_Construct_PHOENIX_New_PHOENIX
 #include "common.h"
 extern "C" void* CVector_Construct_PHOENIX(void* self, void* arg);
-extern "C" void* func_00986760(void* arg) {
+extern "C" void* CVector_Construct_PHOENIX_New_PHOENIX(void* arg) {
     void* p = ::operator new(4384);
     if (p) {
         p = CVector_Construct_PHOENIX(p, arg);
@@ -2581,10 +2581,10 @@ extern "C" void* func_00986760(void* arg) {
 // constructor at 00983FC0 (which returns `this`) with the single pointer argument. Written as an explicit
 // operator new call plus a call of the constructor through its address-based name, because the class and
 // its constructor signature are unknown (only default constructors verify as CC_<addr>).
-// SYMBOL: func_00983F70
+// SYMBOL: CVector_Construct_RAYBIRD_New_RAYBIRD
 #include "common.h"
 extern "C" void* CVector_Construct_RAYBIRD(void* self, void* arg);
-extern "C" void* func_00983F70(void* arg) {
+extern "C" void* CVector_Construct_RAYBIRD_New_RAYBIRD(void* arg) {
     void* p = ::operator new(3264);
     if (p) {
         p = CVector_Construct_RAYBIRD(p, arg);

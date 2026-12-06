@@ -29,7 +29,7 @@ public:
 extern void* D_00872F48;
 extern "C" char D_007F75D0[];
 extern "C" void* func_001ED750(void*, s32, s32);
-extern "C" SpD func_0022FF50(const CVector&);
+extern "C" SpD Message_MsgGetVelocity_MakeSharedPtr(const CVector&);
 extern "C" CVector func_001F9C80(void*);
 extern "C" f32 func_001F96E0(const CVector&, const CVector&);
 extern "C" SpE func_0032D540(const s32&);
@@ -39,7 +39,7 @@ extern "C" void InvokeTargetByIdWithFileLine(void*, char*, s32, void*, Sp);
 extern "C" void func_00413F20(Self* self) {
     void* h = func_001ED750(D_00872F48, 0, 0);
     CVector v;
-    InvokeTargetByIdWithFileLine(self->x20, D_007F75D0, 0x168, h, func_0022FF50(v));
+    InvokeTargetByIdWithFileLine(self->x20, D_007F75D0, 0x168, h, Message_MsgGetVelocity_MakeSharedPtr(v));
     f32 d = func_001F96E0(func_001F9C80(self->x240), v);
     f32 dist = d;
     if (dist < 40.0f) dist = 40.0f;

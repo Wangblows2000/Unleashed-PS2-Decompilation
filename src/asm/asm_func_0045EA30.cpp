@@ -11,7 +11,7 @@ extern "C" void func_0010BD30(void);
 extern "C" void func_00192810(void);
 extern "C" void func_00193B70(void);
 extern "C" void func_00193BA0(void);
-extern "C" void func_001E9100(void);
+extern "C" void Message_MsgGetPosition_MakeSharedPtr(void);
 extern "C" void func_001F93C0(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9760(void);
@@ -97,7 +97,7 @@ L0045EB28:
     sq v0, 0x90(sp)
     sw v0, 0x11C(sp)
     addiu a0, sp, 0xF0
-    jal func_001E9100
+    jal Message_MsgGetPosition_MakeSharedPtr
     addiu a1, sp, 0xA0
     lw v1, 0xF0(sp)
     lw v0, 0xF4(sp)

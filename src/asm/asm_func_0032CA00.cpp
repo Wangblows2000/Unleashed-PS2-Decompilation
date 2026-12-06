@@ -4,7 +4,7 @@ extern "C" void func_000DB420(void);
 extern "C" void func_000ED2F0(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001DA790(void);
-extern "C" void func_001E9100(void);
+extern "C" void Message_MsgGetPosition_MakeSharedPtr(void);
 extern "C" void func_001F93A0(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9D00(void);
@@ -36,7 +36,7 @@ extern "C" asm void func_0032CA00(void) {
     addiu v0, zero, 0x2
     addiu a0, sp, 0x160
     sw v0, 0x16C(sp)
-    jal func_001E9100
+    jal Message_MsgGetPosition_MakeSharedPtr
     addiu a1, sp, 0xF0
     lw v1, 0x160(sp)
     lw v0, 0x164(sp)

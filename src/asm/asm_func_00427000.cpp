@@ -9,7 +9,7 @@ extern "C" void func_00109CA0(void);
 extern "C" void func_0010BB70(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001DA790(void);
-extern "C" void func_001E9100(void);
+extern "C" void Message_MsgGetPosition_MakeSharedPtr(void);
 extern "C" void func_001ED750(void);
 extern "C" void func_001ED7D0(void);
 extern "C" void func_001F8840(void);
@@ -20,14 +20,14 @@ extern "C" void func_001F9D00(void);
 extern "C" void func_001FA300(void);
 extern "C" void func_001FD0F0(void);
 extern "C" void func_00201C00(void);
-extern "C" void func_003C6540(void);
-extern "C" void func_003D0780(void);
+extern "C" void Message_MsgGetCenterPosition_MakeSharedPtr(void);
+extern "C" void Message_MsgIsGround_MakeSharedPtr(void);
 extern "C" void func_003D0910(void);
-extern "C" void func_00427D70(void);
+extern "C" void Message_MsgGetRotation_MakeSharedPtr(void);
 extern "C" void func_00427E90(void);
 extern "C" void func_00427FD0(void);
 extern "C" void func_00428190(void);
-extern "C" void func_00428350(void);
+extern "C" void Message_MsgRideOnUpdate_MakeSharedPtr(void);
 #pragma schedule off
 extern "C" asm void func_00427000(void) {
     addiu sp, sp, -0x300
@@ -109,7 +109,7 @@ L0042710C:
     daddu s0, v0, zero
     addiu a0, sp, 0x2C8
     addiu a1, sp, 0x2F4
-    jal func_003D0780
+    jal Message_MsgIsGround_MakeSharedPtr
     sw zero, 0x2F4(sp)
     lw v1, 0x2C8(sp)
     lw v0, 0x2CC(sp)
@@ -181,7 +181,7 @@ L00427218:
     jal func_001F9760
     addiu a1, a1, 0x2DD0
     addiu a0, sp, 0x2B8
-    jal func_003C6540
+    jal Message_MsgGetCenterPosition_MakeSharedPtr
     addiu a1, sp, 0x200
     lw v1, 0x2B8(sp)
     lw v0, 0x2BC(sp)
@@ -265,7 +265,7 @@ L00427360:
     jal func_001F94C0
     sw v0, 0x1FC(sp)
     addiu a0, sp, 0x2A8
-    jal func_001E9100
+    jal Message_MsgGetPosition_MakeSharedPtr
     addiu a1, sp, 0x1F0
     lw v1, 0x2A8(sp)
     lw v0, 0x2AC(sp)
@@ -327,7 +327,7 @@ L0042740C:
 L00427454:
     addiu a0, sp, 0x298
 L00427458:
-    jal func_00427D70
+    jal Message_MsgGetRotation_MakeSharedPtr
     addiu a1, sp, 0x1E0
     lw v1, 0x298(sp)
     lw v0, 0x29C(sp)
@@ -852,7 +852,7 @@ L00427BF8:
     addiu v0, v0, -0x5D40
     daddu a1, s1, zero
     sw v0, 0x1FC(sp)
-    jal func_00428350
+    jal Message_MsgRideOnUpdate_MakeSharedPtr
     daddu a2, s5, zero
     lw v1, 0x228(sp)
     lw v0, 0x22C(sp)

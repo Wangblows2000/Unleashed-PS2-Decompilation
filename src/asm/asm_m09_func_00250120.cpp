@@ -10,7 +10,7 @@ extern "C" void func_0024E890(void);
 extern "C" void func_00251280(void);
 extern "C" void func_00251620(void);
 extern "C" void func_00253990(void);
-extern "C" void func_002568C0(void);
+extern "C" void Message_MsgGetDamageSuccessInfo_MakeSharedPtr(void);
 extern "C" void func_002A6730(void);
 extern "C" void func_002AF3C0(void);
 extern "C" void func_002AF780(void);
@@ -72,7 +72,7 @@ L002501D8:
     jal func_002F3860
     nop
     addiu a0, sp, 0x100
-    jal func_002568C0
+    jal Message_MsgGetDamageSuccessInfo_MakeSharedPtr
     addiu a1, sp, 0x108
     lw v1, 0x100(sp)
     lw v0, 0x104(sp)

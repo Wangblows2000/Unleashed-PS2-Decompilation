@@ -11,10 +11,10 @@
   "reasons": [],
   "symbols": {
     "InvokeTargetByIdWithFileLine": "0x0010BBF0",
-    "func_00299560": "0x00299560",
-    "func_0038FB20": "0x0038FB20",
-    "func_0038FCB0": "0x0038FCB0",
-    "func_0038FE40": "0x0038FE40"
+    "Message_MsgGetMoveIdle_MakeSharedPtr": "0x0038FB20",
+    "Message_MsgIsAbsoluteStop_MakeSharedPtr": "0x0038FE40",
+    "Message_MsgPlayActorMotionCheck_MakeSharedPtr": "0x0038FCB0",
+    "func_00299560": "0x00299560"
   },
   "relocations": [
     {
@@ -25,7 +25,7 @@
     {
       "offset": "0x90",
       "type": "R_MIPS_26",
-      "symbol": "func_0038FB20"
+      "symbol": "Message_MsgGetMoveIdle_MakeSharedPtr"
     },
     {
       "offset": "0xd0",
@@ -35,7 +35,7 @@
     {
       "offset": "0x1a4",
       "type": "R_MIPS_26",
-      "symbol": "func_0038FCB0"
+      "symbol": "Message_MsgPlayActorMotionCheck_MakeSharedPtr"
     },
     {
       "offset": "0x1e4",
@@ -45,7 +45,7 @@
     {
       "offset": "0x2a0",
       "type": "R_MIPS_26",
-      "symbol": "func_0038FE40"
+      "symbol": "Message_MsgIsAbsoluteStop_MakeSharedPtr"
     },
     {
       "offset": "0x2e0",
@@ -95,11 +95,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "42e758e0d0f2cb523286d0c8dc99dd941295c551a1015f52facf9363da6f9bf5",
     "source": "src/asm/asm_func_0038B6B0.cpp",
-    "source_sha256": "62781b843eb8d768fc0c3a35eb9fdc80c01bbf276a7fedc6aa33e3c50e587c92",
+    "source_sha256": "1bf3562bf8768890058707834f0cd727cf86df9783bc36e1b57b40c1807120e1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "4d77d7aed8f3e87354e0b21dbfd451563f5bb5a56bd3412d773e55721a5d6db1",
+    "object_sha256": "fbec82a8f8989a1c59449293832eefd6cd31fc1009c952460ef5a7db7f592cf1",
     "compiled_function_sha256": "5859f7f271761bc572b9b0742db6690d0062cc0516dbbcaed9b84721c15b3568"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

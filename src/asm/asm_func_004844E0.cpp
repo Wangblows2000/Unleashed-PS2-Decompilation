@@ -18,7 +18,7 @@ extern "C" void func_001F93A0(void);
 extern "C" void func_001F93C0(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_003910E0(void);
-extern "C" void func_00484AD0(void);
+extern "C" void Message_MsgExternalTakeGetVelocity_MakeSharedPtr(void);
 extern "C" void func_00484C60(void);
 #pragma schedule off
 extern "C" asm void func_004844E0(void) {
@@ -45,7 +45,7 @@ extern "C" asm void func_004844E0(void) {
     jal func_001F94C0
     sw v0, 0x11C(sp)
     addiu a0, sp, 0x168
-    jal func_00484AD0
+    jal Message_MsgExternalTakeGetVelocity_MakeSharedPtr
     addiu a1, sp, 0x110
     lw v1, 0x168(sp)
     lw v0, 0x16C(sp)

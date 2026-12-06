@@ -24,7 +24,7 @@ extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_001F9D00(void);
 extern "C" void func_001FA620(void);
-extern "C" void func_0034EC90(void);
+extern "C" void Message_MsgGetExternalTakeOnInfo_MakeSharedPtr(void);
 extern "C" void func_003910E0(void);
 extern "C" void func_0067B488(void);
 #pragma schedule off
@@ -57,7 +57,7 @@ L0046FF00:
     beql v0, zero, L004704F4
     daddu a0, s2, zero
     addiu a0, sp, 0x318
-    jal func_0034EC90
+    jal Message_MsgGetExternalTakeOnInfo_MakeSharedPtr
     addiu a1, sp, 0x2C0
     lw v1, 0x318(sp)
     lw v0, 0x31C(sp)
