@@ -4,9 +4,9 @@ class CD_001F4700 { public: s32 a; S8 b; s32 pad; CD_001F4700(const CD_001F4700&
 struct Z { s8 v; };
 struct Str { u32 w0; u32 w4; char* p; const char* c_str() const { return (w0 & 1) ? p : (const char*)this + 1; } };
 extern "C" void* func_000D6BD0(unsigned int n);
-class C_0084ACF0 { public: virtual ~C_0084ACF0(); static void* operator new(unsigned int n) { return func_000D6BD0(n); } };
-class C_0084E310 : public C_0084ACF0 { public: s32 v; C_0084E310(s32 x) : v(x) {} };
-struct Slot { u32 key; C_0084ACF0* p; };
+class boost_any_placeholder { public: virtual ~boost_any_placeholder(); static void* operator new(unsigned int n) { return func_000D6BD0(n); } };
+class boost_any_holder_unsigned_int : public boost_any_placeholder { public: s32 v; boost_any_holder_unsigned_int(s32 x) : v(x) {} };
+struct Slot { u32 key; boost_any_placeholder* p; };
 extern "C" {
 extern void* D_00872F70;
 Slot* func_00193180(void* map, const u32* key);
@@ -18,9 +18,9 @@ s32 func_001F44F0(Z f, void* g, s32 n);
 void func_00119B70(void* g);
 }
 static inline void put(void* map, u32 key, s32 v) {
-    C_0084ACF0** s = &func_00193180(map, &key)->p;
-    C_0084ACF0* n = new C_0084E310(v);
-    C_0084ACF0* o = *s;
+    boost_any_placeholder** s = &func_00193180(map, &key)->p;
+    boost_any_placeholder* n = new boost_any_holder_unsigned_int(v);
+    boost_any_placeholder* o = *s;
     *s = n;
     delete o;
 }

@@ -10,47 +10,47 @@
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this, 0084A2C0 vtable of the embedded member class. Field meanings UNKNOWN.
 // SYMBOL: func_003FE820
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A640 : C_0084A630 {
-    C_0084A640() {}
-    virtual ~C_0084A640();
+struct CMessageTypeSet : CMessage {
+    CMessageTypeSet() {}
+    virtual ~CMessageTypeSet();
 };
-struct C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* self);
-extern "C" void func_001F9760(C_0084A2C0* self, const char* s);
-struct C_0084A2C0 {
+struct CVector;
+extern "C" void func_001F94C0(CVector* self);
+extern "C" void func_001F9760(CVector* self, const char* s);
+struct CVector {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(const char* s) { func_001F9760(this, s); }
-    virtual ~C_0084A2C0();
+    CVector() { func_001F94C0(this); }
+    CVector(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector();
 };
-struct C_0084E0C8 : C_0084A640 {
-    C_0084A2C0 unk10;
-    C_0084A2C0 unk20;
+struct Message_MsgSpringImpulse : CMessageTypeSet {
+    CVector unk10;
+    CVector unk20;
     f32 unk30;
     f32 unk34;
     u8 unk38;
@@ -60,33 +60,33 @@ struct C_0084E0C8 : C_0084A640 {
 #if 64 - 0x40 > 0
     u8 tail[64 - 0x40];
 #endif
-    C_0084E0C8(const char* a0, const char* a1, f32 a2, f32 a3, u8 a4, u8 a5, u8 a6) : unk10(a0), unk20(a1), unk30(a2), unk34(a3), unk38(a4), unk39(a5), unk3A(a6), unk3C(0) {}
-    virtual ~C_0084E0C8();
+    Message_MsgSpringImpulse(const char* a0, const char* a1, f32 a2, f32 a3, u8 a4, u8 a5, u8 a6) : unk10(a0), unk20(a1), unk30(a2), unk34(a3), unk38(a4), unk39(a5), unk3A(a6), unk3C(0) {}
+    virtual ~Message_MsgSpringImpulse();
 };
-struct C_0084E0B0 : C_0084A720 {
-    C_0084E0C8* px_;
-    C_0084E0B0(C_0084E0C8* p) : px_(p) {}
-    virtual ~C_0084E0B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse : boost_detail_sp_counted_base {
+    Message_MsgSpringImpulse* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse(Message_MsgSpringImpulse* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse();
 };
-extern "C" void func_000E9D30(void* pn, C_0084E0C8* p, C_0084E0C8* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgSpringImpulse* p, Message_MsgSpringImpulse* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084E0C8* p) : pi_(0) {
-        pi_ = new C_0084E0B0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgSpringImpulse* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084E0C8* px;
+    Message_MsgSpringImpulse* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084E0C8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgSpringImpulse* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_003FE820(const char* a0, const char* a1, const f32& a2, const f32& a3, const u8& a4, const u8& a5, const u8& a6) {
     HeapStack_Push(2);
-    C_0084E0C8* p = new C_0084E0C8(a0, a1, a2, a3, a4, a5, a6);
+    Message_MsgSpringImpulse* p = new Message_MsgSpringImpulse(a0, a1, a2, a3, a4, a5, a6);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -101,47 +101,47 @@ extern "C" UnkSharedPtr func_003FE820(const char* a0, const char* a1, const f32&
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this, 0084A2C0 vtable of the embedded member class. Field meanings UNKNOWN.
 // SYMBOL: func_00417230
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A640 : C_0084A630 {
-    C_0084A640() {}
-    virtual ~C_0084A640();
+struct CMessageTypeSet : CMessage {
+    CMessageTypeSet() {}
+    virtual ~CMessageTypeSet();
 };
-struct C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* self);
-extern "C" void func_001F9760(C_0084A2C0* self, const char* s);
-struct C_0084A2C0 {
+struct CVector;
+extern "C" void func_001F94C0(CVector* self);
+extern "C" void func_001F9760(CVector* self, const char* s);
+struct CVector {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(const char* s) { func_001F9760(this, s); }
-    virtual ~C_0084A2C0();
+    CVector() { func_001F94C0(this); }
+    CVector(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector();
 };
-struct C_0084E0C8 : C_0084A640 {
-    C_0084A2C0 unk10;
-    C_0084A2C0 unk20;
+struct Message_MsgSpringImpulse : CMessageTypeSet {
+    CVector unk10;
+    CVector unk20;
     f32 unk30;
     f32 unk34;
     u8 unk38;
@@ -151,33 +151,33 @@ struct C_0084E0C8 : C_0084A640 {
 #if 64 - 0x40 > 0
     u8 tail[64 - 0x40];
 #endif
-    C_0084E0C8(const char* a0, const char* a1, f32 a2, f32 a3, u8 a4, u8 a5, u8 a6) : unk10(a0), unk20(a1), unk30(a2), unk34(a3), unk38(a4), unk39(a5), unk3A(a6), unk3C(0) {}
-    virtual ~C_0084E0C8();
+    Message_MsgSpringImpulse(const char* a0, const char* a1, f32 a2, f32 a3, u8 a4, u8 a5, u8 a6) : unk10(a0), unk20(a1), unk30(a2), unk34(a3), unk38(a4), unk39(a5), unk3A(a6), unk3C(0) {}
+    virtual ~Message_MsgSpringImpulse();
 };
-struct C_0084E0B0 : C_0084A720 {
-    C_0084E0C8* px_;
-    C_0084E0B0(C_0084E0C8* p) : px_(p) {}
-    virtual ~C_0084E0B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse : boost_detail_sp_counted_base {
+    Message_MsgSpringImpulse* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse(Message_MsgSpringImpulse* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse();
 };
-extern "C" void func_000E9D30(void* pn, C_0084E0C8* p, C_0084E0C8* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgSpringImpulse* p, Message_MsgSpringImpulse* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084E0C8* p) : pi_(0) {
-        pi_ = new C_0084E0B0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgSpringImpulse* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084E0C8* px;
+    Message_MsgSpringImpulse* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084E0C8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgSpringImpulse* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00417230(const char* a0, const char* a1, const f32& a2, const f32& a3, const u8& a4, const u8& a5, const u8& a6) {
     HeapStack_Push(2);
-    C_0084E0C8* p = new C_0084E0C8(a0, a1, a2, a3, a4, a5, a6);
+    Message_MsgSpringImpulse* p = new Message_MsgSpringImpulse(a0, a1, a2, a3, a4, a5, a6);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

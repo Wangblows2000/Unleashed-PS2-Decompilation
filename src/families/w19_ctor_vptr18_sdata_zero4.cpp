@@ -3,22 +3,22 @@
 
 /* SLUS_218.46 0x000D2A60 (44 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: constructor of C_0084A1E0 (vptr at +0x18 after six words): unk0 = D_00870990 (small-data word), then
+// Family template: constructor of Displayer (vptr at +0x18 after six words): unk0 = D_00870990 (small-data word), then
 // zeroes +4, +0x10, +0xC, +0x14 in that order; returns this. Names unknown.
-// SYMBOL: __ct__10C_0084A1E0Fv
+// SYMBOL: __ct__9DisplayerFv
 #include "common.h"
 extern s32 D_00870990;
-struct C_0084A1E0 {
+struct Displayer {
     s32 unk0;
     s32 unk4;
     s32 unk8;
     s32 unkC;
     s32 unk10;
     s32 unk14;
-    C_0084A1E0();
+    Displayer();
     virtual void unk_v0();
 };
-C_0084A1E0::C_0084A1E0() {
+Displayer::Displayer() {
     unk0 = D_00870990;
     unk4 = 0;
     unk10 = 0;

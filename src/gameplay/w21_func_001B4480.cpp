@@ -74,9 +74,9 @@ struct CO_000DCC90_000D2760 {
     CO_000DCC90_000D2760(const void* a);
     ~CO_000DCC90_000D2760();
 };
-struct C_0084A2C0 {
+struct CVector {
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 struct W21E {
     virtual void unk_v0();
@@ -120,9 +120,9 @@ extern u32 D_00870F0C;
 extern u8 D_007B6F70[];
 extern "C" W21E* func_00164070();
 extern "C" s32 func_00182E50(void* e);
-extern "C" C_0084A2C0 func_001835D0(void* e);
-extern "C" C_0084A2C0 func_0016F6D0(f32 f, const C_0084A2C0& v);
-extern "C" void func_00183380(void* e, const C_0084A2C0& v);
+extern "C" CVector func_001835D0(void* e);
+extern "C" CVector func_0016F6D0(f32 f, const CVector& v);
+extern "C" void func_00183380(void* e, const CVector& v);
 extern "C" void func_0016E2C0(void* e, s32 a);
 extern "C" void func_00185AB0(void* e, f32 f);
 extern "C" void func_00183660(void* e);
@@ -134,8 +134,8 @@ extern "C" void func_001B4480(void* self) {
         func_00163F10(self, CO_000DCC90_000D2760(D_00870F0C), 0.0f);
     } else {
         {
-            C_0084A2C0 v = func_001835D0(e);
-            C_0084A2C0 v2 = func_0016F6D0(10.0f, v);
+            CVector v = func_001835D0(e);
+            CVector v2 = func_0016F6D0(10.0f, v);
             func_00183380(e, v2);
         }
         func_0016E2C0(e, 0x71);

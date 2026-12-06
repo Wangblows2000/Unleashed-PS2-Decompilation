@@ -21,8 +21,9 @@ def reverify(evp: Path) -> tuple[bool, str]:
     ev = json.loads(evp.read_text())
     src = R / ev['generated_source']
     symmap = mwmatch.load_symbol_map(mf.SYMBOLS)
-    if getattr(fam, '_SYMS_MTIME', None) != mf.SYMBOLS.stat().st_mtime_ns:
+    if getattr(fam, '_SYMS_MTIME', None) != mf.SYMBOLS.stat().st_mtime_ns:   # symbols.txt and class_map change together
         fam._NAMES = None
+        fam._CLASSES = None
         fam._SYMS_MTIME = mf.SYMBOLS.stat().st_mtime_ns
     results, bad = [], []
     with tempfile.TemporaryDirectory() as td:
@@ -39,7 +40,8 @@ def reverify(evp: Path) -> tuple[bool, str]:
                                                '%s -DFAMILY_INSTANCE=%d' % (ev['flags'], it['instance']), obj)
                 if not ok:
                     return False, 'instance %d compile failed: %s' % (it['instance'], log[:300])
-            sym = fam.apply_names(it['symbol']) if it.get('symbol') else it.get('symbol')
+            base = it.get('symbol_addr', it.get('symbol'))       # address-based symbol as first recorded
+            sym = fam.apply_names(base) if base else base
             mod, addr, size = it['module'], int(it['function'], 16), it['size']
             try:
                 comp = mwmatch.read_object(obj, sym)
@@ -51,7 +53,7 @@ def reverify(evp: Path) -> tuple[bool, str]:
             if it['counts_as_match'] and not r.is_match:
                 bad.append('%s %s %s' % (it['function'], r.category, (r.reasons or [''])[0]))
             n = dict(it)
-            n.update({'symbol': sym, 'category': r.category, 'symbols_verified': r.symbols_verified,
+            n.update({'symbol': sym, 'symbol_addr': base, 'category': r.category, 'symbols_verified': r.symbols_verified,
                       'counts_as_match': r.is_match,
                       'symbols': {k: '0x%08X' % v for k, v in sorted(r.symbols.items())},
                       'compiled_function_sha256': mwmatch.sha256(comp.code), 'reasons': r.reasons})
@@ -60,7 +62,8 @@ def reverify(evp: Path) -> tuple[bool, str]:
         return False, '; '.join(bad[:3])
     ev['results'] = results
     ev['generated_source_sha256'] = mwmatch.sha256(src.read_bytes())
-    ev['template_sha256'] = mwmatch.sha256((R / ev['template']).read_bytes())
+    if (R / ev['template']).exists():           # some templates were never committed (generated source only)
+        ev['template_sha256'] = mwmatch.sha256((R / ev['template']).read_bytes())
     ev['renamed_by'] = 'tools/naming/apply.py (re-verified by tools/naming/famverify.py)'
     evp.write_text(json.dumps(ev, indent=1) + '\n')
     return True, '%d instances' % len(results)

@@ -19,7 +19,7 @@
     "D_007FCC18": "0x007FCC18",
     "D_007FCC28": "0x007FCC28",
     "D_007FCDD0": "0x007FCDD0",
-    "__vt__10C_00850390": "0x00850390",
+    "__vt__26CSDLIB_RCPtr_CSDLIB_CScene": "0x00850390",
     "func_002194A0": "0x002194A0",
     "func_00364F90": "0x00364F90",
     "func_00367270": "0x00367270",
@@ -121,12 +121,12 @@
     {
       "offset": "0xf0",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0xf8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x100",
@@ -201,12 +201,12 @@
     {
       "offset": "0x1b8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x1c0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x1c8",
@@ -431,11 +431,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "503c01508f55c8bce5d910cc5fe15a5e4dfa6559c8a526b0d1cde5f28c32d80c",
     "source": "src/gameplay/s157_func_0046B1C0.cpp",
-    "source_sha256": "d90419e51a4000fd0094d6f0ec32140630ce032f6deb64f4bef4ce5386e1cf1d",
+    "source_sha256": "8fd2f138da07eebecc258684ff7cb0c5e37c2f34507cb8a4103be5da520cad5a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "3089a26224a22c3f09316f61f70cd92b2a963854e531d77f44549e94944a42fb",
+    "object_sha256": "c7c6898cc9d008d29709dad4e42e7cbaa2cadada24ccbba191b9bbe0e075cb8e",
     "compiled_function_sha256": "f09bb20cec81539c8d5ddd06ca54c191c82c4dbf040a7b6314c9a8425ed380ae"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x003C4A10 (204 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ virtual destructor of C_00856AB0 (vtable 00856AB0) deriving from CD_001089E0
+// Family template (single layout): MW C++ virtual destructor of GimEvilFieldWall (vtable 00856AB0) deriving from CD_001089E0
 // (destructor out of line, flags 0), which has two polymorphic bases: UnkP (vptr at 0x1C, destructor plus 9 more
 // virtual functions, primary sub-table 0x30 bytes) and UnkQ (vptr at 0x48). User body: func_003C5210(this);
 // func_003C50D0(this); func_003C4DF0(this). Members: arrays of 3 x 0x20-byte CD_003D7AE0 at +0x1AC, 3 x 0x18-byte CD_000DA130 at
 // +0x210 and 3 x 0x10-byte CD_003D8580 at +0x25C (__destroy_arr). Class names are placeholders.
-// SYMBOL: __dt__10C_00856AB0Fv
+// SYMBOL: __dt__16GimEvilFieldWallFv
 #include "common.h"
 extern "C" void func_003C5210(void* self);
 extern "C" void func_003C50D0(void* self);
@@ -48,8 +48,8 @@ struct CD_001089E0 : UnkP_003C4A10, UnkQ_003C4A10 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00856AB0 : CD_001089E0 {
-    virtual ~C_00856AB0();
+struct GimEvilFieldWall : CD_001089E0 {
+    virtual ~GimEvilFieldWall();
     u8 pad0[0x1AC - 0x4C];
     CD_003D7AE0 a[3];
     u8 pad1[4];
@@ -57,7 +57,7 @@ struct C_00856AB0 : CD_001089E0 {
     u8 pad2[4];
     CD_003D8580 c[3];
 };
-C_00856AB0::~C_00856AB0() {
+GimEvilFieldWall::~GimEvilFieldWall() {
     func_003C5210(this);
     func_003C50D0(this);
     func_003C4DF0(this);

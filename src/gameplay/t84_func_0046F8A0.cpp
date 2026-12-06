@@ -1,21 +1,21 @@
 #include "common.h"
 extern "C" void* func_000D6BD0(u32 n);
-class C_0084ACF0 {
+class boost_any_placeholder {
 public:
-    C_0084ACF0() {}
-    virtual ~C_0084ACF0();
+    boost_any_placeholder() {}
+    virtual ~boost_any_placeholder();
     static void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
-class C_0084BCC0 : public C_0084ACF0 {
+class boost_any_holder_bool : public boost_any_placeholder {
 public:
     u8 v;
-    C_0084BCC0(u8 x) : v(x) {}
-    virtual ~C_0084BCC0();
+    boost_any_holder_bool(u8 x) : v(x) {}
+    virtual ~boost_any_holder_bool();
 };
 struct Holder {
-    C_0084ACF0* p;
-    void set(C_0084ACF0* n) {
-        C_0084ACF0* old = p;
+    boost_any_placeholder* p;
+    void set(boost_any_placeholder* n) {
+        boost_any_placeholder* old = p;
         p = n;
         delete old;
     }
@@ -45,7 +45,7 @@ extern "C" void func_0046F8A0(S* s) {
         Str k;
         func_000DCC90(&k, D_007FD010);
         Holder* h = (Holder*)(func_001761D0(s->m28, &k) + 0xC);
-        h->set(new C_0084BCC0(D_008723A8));
+        h->set(new boost_any_holder_bool(D_008723A8));
         func_000D2760(&k, -1);
         Str k2;
         func_000DCC90(&k2, D_008723A4);

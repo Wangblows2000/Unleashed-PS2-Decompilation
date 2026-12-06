@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084C6C8Fv
+// SYMBOL: __dt__20Message_MsgGet2DPathFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -33,17 +33,17 @@ struct UnkSpCountedBase {
 #endif
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A600
 #define DEF_C_0084A600
-struct C_0084A600 : C_0084A630 {
-    virtual ~C_0084A600() {}
+struct CMessageTypeGet : CMessage {
+    virtual ~CMessageTypeGet() {}
 };
 #endif
 struct UnkObj2_00192A00 {
@@ -66,15 +66,15 @@ struct UnkObj1_00192A00 {
 };
 #ifndef DEF_C_0084C6C8
 #define DEF_C_0084C6C8
-struct C_0084C6C8 : C_0084A600 {
-    virtual ~C_0084C6C8();
+struct Message_MsgGet2DPath : CMessageTypeGet {
+    virtual ~Message_MsgGet2DPath();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
     UnkObj1_00192A00 m5;
 };
 #endif
-C_0084C6C8::~C_0084C6C8() {}
+Message_MsgGet2DPath::~Message_MsgGet2DPath() {}
 #endif
 
 /* SLUS_218.46 0x001E8860 (228 bytes) */
@@ -84,7 +84,7 @@ C_0084C6C8::~C_0084C6C8() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084F028Fv
+// SYMBOL: __dt__35Message_MsgGetPathContainerAndIndexFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -109,17 +109,17 @@ struct UnkSpCountedBase {
 #endif
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A600
 #define DEF_C_0084A600
-struct C_0084A600 : C_0084A630 {
-    virtual ~C_0084A600() {}
+struct CMessageTypeGet : CMessage {
+    virtual ~CMessageTypeGet() {}
 };
 #endif
 struct UnkObj2_001E8860 {
@@ -142,15 +142,15 @@ struct UnkObj1_001E8860 {
 };
 #ifndef DEF_C_0084F028
 #define DEF_C_0084F028
-struct C_0084F028 : C_0084A600 {
-    virtual ~C_0084F028();
+struct Message_MsgGetPathContainerAndIndex : CMessageTypeGet {
+    virtual ~Message_MsgGetPathContainerAndIndex();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
     UnkObj1_001E8860 m5;
 };
 #endif
-C_0084F028::~C_0084F028() {}
+Message_MsgGetPathContainerAndIndex::~Message_MsgGetPathContainerAndIndex() {}
 #endif
 
 /* SLUS_218.46 0x001E8A60 (228 bytes) */
@@ -160,7 +160,7 @@ C_0084F028::~C_0084F028() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084EFF8Fv
+// SYMBOL: __dt__35Message_MsgGetForwardPathControllerFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -185,17 +185,17 @@ struct UnkSpCountedBase {
 #endif
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A600
 #define DEF_C_0084A600
-struct C_0084A600 : C_0084A630 {
-    virtual ~C_0084A600() {}
+struct CMessageTypeGet : CMessage {
+    virtual ~CMessageTypeGet() {}
 };
 #endif
 struct UnkObj2_001E8A60 {
@@ -218,15 +218,15 @@ struct UnkObj1_001E8A60 {
 };
 #ifndef DEF_C_0084EFF8
 #define DEF_C_0084EFF8
-struct C_0084EFF8 : C_0084A600 {
-    virtual ~C_0084EFF8();
+struct Message_MsgGetForwardPathController : CMessageTypeGet {
+    virtual ~Message_MsgGetForwardPathController();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
     UnkObj1_001E8A60 m5;
 };
 #endif
-C_0084EFF8::~C_0084EFF8() {}
+Message_MsgGetForwardPathController::~Message_MsgGetForwardPathController() {}
 #endif
 
 /* SLUS_218.46 0x00230740 (228 bytes) */
@@ -236,7 +236,7 @@ C_0084EFF8::~C_0084EFF8() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008508D8Fv
+// SYMBOL: __dt__25Message_MsgHitForwardPathFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -261,17 +261,17 @@ struct UnkSpCountedBase {
 #endif
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A640
 #define DEF_C_0084A640
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
 #endif
 struct UnkObj2_00230740 {
@@ -294,15 +294,15 @@ struct UnkObj1_00230740 {
 };
 #ifndef DEF_C_008508D8
 #define DEF_C_008508D8
-struct C_008508D8 : C_0084A640 {
-    virtual ~C_008508D8();
+struct Message_MsgHitForwardPath : CMessageTypeSet {
+    virtual ~Message_MsgHitForwardPath();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
     UnkObj1_00230740 m5;
 };
 #endif
-C_008508D8::~C_008508D8() {}
+Message_MsgHitForwardPath::~Message_MsgHitForwardPath() {}
 #endif
 
 /* SLUS_218.46 0x00231D80 (228 bytes) */
@@ -312,7 +312,7 @@ C_008508D8::~C_008508D8() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00850A68Fv
+// SYMBOL: __dt__20Message_MsgHit2DPathFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -337,17 +337,17 @@ struct UnkSpCountedBase {
 #endif
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A640
 #define DEF_C_0084A640
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
 #endif
 struct UnkObj2_00231D80 {
@@ -370,15 +370,15 @@ struct UnkObj1_00231D80 {
 };
 #ifndef DEF_C_00850A68
 #define DEF_C_00850A68
-struct C_00850A68 : C_0084A640 {
-    virtual ~C_00850A68();
+struct Message_MsgHit2DPath : CMessageTypeSet {
+    virtual ~Message_MsgHit2DPath();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
     UnkObj1_00231D80 m5;
 };
 #endif
-C_00850A68::~C_00850A68() {}
+Message_MsgHit2DPath::~Message_MsgHit2DPath() {}
 #endif
 
 /* SLUS_218.46 0x00232B30 (228 bytes) */
@@ -388,7 +388,7 @@ C_00850A68::~C_00850A68() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00850B18Fv
+// SYMBOL: __dt__23Message_MsgHitGrindPathFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -413,17 +413,17 @@ struct UnkSpCountedBase {
 #endif
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A640
 #define DEF_C_0084A640
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
 #endif
 struct UnkObj2_00232B30 {
@@ -446,15 +446,15 @@ struct UnkObj1_00232B30 {
 };
 #ifndef DEF_C_00850B18
 #define DEF_C_00850B18
-struct C_00850B18 : C_0084A640 {
-    virtual ~C_00850B18();
+struct Message_MsgHitGrindPath : CMessageTypeSet {
+    virtual ~Message_MsgHitGrindPath();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
     UnkObj1_00232B30 m5;
 };
 #endif
-C_00850B18::~C_00850B18() {}
+Message_MsgHitGrindPath::~Message_MsgHitGrindPath() {}
 #endif
 
 /* SLUS_218.46 0x002AE3B0 (228 bytes) */
@@ -464,7 +464,7 @@ C_00850B18::~C_00850B18() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00852878Fv
+// SYMBOL: __dt__28Message_MsgGetPathControllerFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -489,17 +489,17 @@ struct UnkSpCountedBase {
 #endif
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A600
 #define DEF_C_0084A600
-struct C_0084A600 : C_0084A630 {
-    virtual ~C_0084A600() {}
+struct CMessageTypeGet : CMessage {
+    virtual ~CMessageTypeGet() {}
 };
 #endif
 struct UnkObj2_002AE3B0 {
@@ -522,13 +522,13 @@ struct UnkObj1_002AE3B0 {
 };
 #ifndef DEF_C_00852878
 #define DEF_C_00852878
-struct C_00852878 : C_0084A600 {
-    virtual ~C_00852878();
+struct Message_MsgGetPathController : CMessageTypeGet {
+    virtual ~Message_MsgGetPathController();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
     UnkObj1_002AE3B0 m5;
 };
 #endif
-C_00852878::~C_00852878() {}
+Message_MsgGetPathController::~Message_MsgGetPathController() {}
 #endif

@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_v_hkarray4_clear_meminlv2_base2inl.cpp",
  "template_sha256": "ca8978e43cffc7e8fdee147a0bc3a8fb7ee1b8b3f02e8c8c519895332b2bdb0d",
  "generated_source": "src/families/w14_dt_v_hkarray4_clear_meminlv2_base2inl.cpp",
- "generated_source_sha256": "a91823add7e2a30a701a5d1193852f0d9b480d010b350d933ab38165755d3bce",
+ "generated_source_sha256": "9852255abfc5a1e2c11de53bdc6a7dafaa2d2c8308717bdf120289e41a1fa6bb",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x0027C8D0",
    "size": 236,
-   "symbol": "__dt__10C_00851D40Fv",
+   "symbol": "__dt__17ChkaLookAtIKChainFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,16 +24,18 @@
    "symbols": {
     "D_00872F58": "0x00872F58",
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_00851D40": "0x00851D40",
+    "__vt__17ChkaLookAtIKChain": "0x00851D40",
+    "__vt__7CVector": "0x0084A2C0",
     "func_0027C9C0": "0x0027C9C0",
     "func_00552AF0": "0x00552AF0"
    },
    "original_bytes_sha256": "e8ff7f218120403f6fe9e31d7c30674ced4457911fa4b29c5ab1db75c498a8d3",
    "compiled_function_sha256": "5aaf21a35378d1bd4380b247c1bae546057de770fb5b128750988f4078983acf",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851D40Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

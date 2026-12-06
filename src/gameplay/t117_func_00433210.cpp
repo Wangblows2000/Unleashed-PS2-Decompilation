@@ -1,12 +1,12 @@
 #include "common.h"
-class C_0084A2C0;
-extern "C" void func_001F9760(C_0084A2C0*, const void*);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F9760(CVector*, const void*);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(const void* o) { func_001F9760(this, o); }
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector(const void* o) { func_001F9760(this, o); }
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
 struct Node { Node* prev; Node* next; };
 struct It {
@@ -25,19 +25,19 @@ public:
     It end() { return It(&head); }
     ~CC_00109CA0() { func_00109B10(this, begin(), end()); }
 };
-class C_0084A630 {
+class CMessage {
 public:
     s32 m0;
     s32 m4;
     s32 m8;
-    C_0084A630() : m0(0) {}
-    virtual ~C_0084A630() {}
+    CMessage() : m0(0) {}
+    virtual ~CMessage() {}
 };
-class C_00852A58 : public C_0084A630 {
+class Message_MsgGetSonicGearType : public CMessage {
 public:
     s32* pcnt;
-    C_00852A58(s32* p) : pcnt(p) {}
-    virtual ~C_00852A58() {}
+    Message_MsgGetSonicGearType(s32* p) : pcnt(p) {}
+    virtual ~Message_MsgGetSonicGearType() {}
 };
 class UnkVirt_00433210 {
 public:
@@ -54,7 +54,7 @@ public:
     virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
     virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43();
     virtual void v44(); virtual void v45(); virtual void v46(); virtual void v47();
-    virtual void v48(C_0084A630*);
+    virtual void v48(CMessage*);
 };
 struct M { char b[0x40]; };
 extern "C" char* D_00872F48;
@@ -62,8 +62,8 @@ extern "C" void* func_00109540(void*, s32);
 extern "C" void func_001FD0F0(void*, CC_00109CA0*, s32);
 extern "C" UnkVirt_00433210* func_001ED790(char*, s32, s32);
 extern "C" M func_001F9E20(void*);
-extern "C" C_0084A2C0 func_001DA790(const M&, const C_0084A2C0&);
-extern "C" C_0084A2C0 func_000DB420(const C_0084A2C0&, const C_0084A2C0&);
+extern "C" CVector func_001DA790(const M&, const CVector&);
+extern "C" CVector func_000DB420(const CVector&, const CVector&);
 struct S { char pad0[0xC0]; char mC0[0x228 - 0xC0]; f32 m228; char pad22C[0x240 - 0x22C]; u8 m240; };
 extern "C" s32 func_00433210(S* self) {
     {
@@ -82,12 +82,12 @@ cont:
     UnkVirt_00433210* w = func_001ED790(D_00872F48, 0, 0);
     s32 cnt = 0;
     {
-        C_00852A58 v(&cnt);
+        Message_MsgGetSonicGearType v(&cnt);
         w->v48(&v);
         if (cnt < 2) return 0;
     }
-    C_0084A2C0 a(D_00872F48 + 0xE0);
-    C_0084A2C0 b(D_00872F48 + 0xD0);
+    CVector a(D_00872F48 + 0xE0);
+    CVector b(D_00872F48 + 0xD0);
     func_000DB420(a, func_001DA790(func_001F9E20(self->mC0), a));
     func_000DB420(b, func_001DA790(func_001F9E20(self->mC0), b));
     if (a.z < self->m228) return 0;

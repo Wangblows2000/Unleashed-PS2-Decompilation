@@ -12,9 +12,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_003814A0 {
     u32 unk0[3];
 };
-struct C_0084A2C0 : W10SpMemData_003814A0 {
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0();
+struct CVector : W10SpMemData_003814A0 {
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -23,59 +23,59 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00855540 : CC_00163E30 {
-    C_00855540() {}
-    virtual ~C_00855540();
+struct CStateMachine_EnmBraveHeart_CState : CC_00163E30 {
+    CStateMachine_EnmBraveHeart_CState() {}
+    virtual ~CStateMachine_EnmBraveHeart_CState();
 };
-struct C_008555A0 : C_00855540 {
+struct EnmBraveHeart_CStateFindMoveJump : CStateMachine_EnmBraveHeart_CState {
     u8 pad70[0x6C];
-    C_0084A2C0 m70;
-    C_0084A2C0 m80;
-    C_0084A2C0 m90;
-    C_0084A2C0 mA0;
+    CVector m70;
+    CVector m80;
+    CVector m90;
+    CVector mA0;
 #if 192 - 0xB0 > 0
     u8 tail[192 - 0xB0];
 #endif
-    C_008555A0() {}
-    virtual ~C_008555A0();
+    EnmBraveHeart_CStateFindMoveJump() {}
+    virtual ~EnmBraveHeart_CStateFindMoveJump();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_00855500 : C_0084A720 {
-    C_008555A0* px_;
-    C_00855500(C_008555A0* p) : px_(p) {}
-    virtual ~C_00855500();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveJump : boost_detail_sp_counted_base {
+    EnmBraveHeart_CStateFindMoveJump* px_;
+    boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveJump(EnmBraveHeart_CStateFindMoveJump* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveJump();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
-void func_000E9D30(void* pn, C_008555A0* p, C_008555A0* q);
+void func_000D15C0(const std_exception& e);
+void func_000E9D30(void* pn, EnmBraveHeart_CStateFindMoveJump* p, EnmBraveHeart_CStateFindMoveJump* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_008555A0* p) : pi_(0) {
-        pi_ = new C_00855500(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(EnmBraveHeart_CStateFindMoveJump* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveJump(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_008555A0* px;
+    EnmBraveHeart_CStateFindMoveJump* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008555A0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(EnmBraveHeart_CStateFindMoveJump* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_003814A0() {
-    return UnkSharedPtr(new C_008555A0());
+    return UnkSharedPtr(new EnmBraveHeart_CStateFindMoveJump());
 }
 #endif
 

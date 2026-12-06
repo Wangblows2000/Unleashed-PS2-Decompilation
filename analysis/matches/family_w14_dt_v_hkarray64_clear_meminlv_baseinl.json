@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_v_hkarray64_clear_meminlv_baseinl.cpp",
  "template_sha256": "a846db2250b728ff04ce6a9be534bf913a7bf6b249fc7bcab596f43c6d75a270",
  "generated_source": "src/families/w14_dt_v_hkarray64_clear_meminlv_baseinl.cpp",
- "generated_source_sha256": "89d46bbf12dfadd700eec468a040f2b5bfae669b21fad7c9d859dadc6fd74b17",
+ "generated_source_sha256": "1fc5200d8fa2d2b5be44599a9fba5dfc5cca835d6bbd10fe1dab7fc417c2d26d",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x002796B0",
    "size": 208,
-   "symbol": "__dt__10C_00851CD8Fv",
+   "symbol": "__dt__14ChkaBoneSpringFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,16 +24,18 @@
    "symbols": {
     "D_00872F58": "0x00872F58",
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_00851CD8": "0x00851CD8",
+    "__vt__14ChkaBoneSpring": "0x00851CD8",
+    "__vt__7CVector": "0x0084A2C0",
     "func_00279780": "0x00279780",
     "func_00552AF0": "0x00552AF0"
    },
    "original_bytes_sha256": "1d20a9f7d6599a8f46099e6938202f59e06f85f6f02818c82b358cd43475e0c6",
    "compiled_function_sha256": "36e2a7459fe2aae2173e86c22cfc34aeecaae73fcbe8a40ac1e0bf4e45edc6d0",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851CD8Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

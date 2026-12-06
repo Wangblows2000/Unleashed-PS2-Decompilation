@@ -1,60 +1,60 @@
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 { virtual ~C_0084A6A0() {} };
-struct C_0084A6B0 : C_0084A6A0 {};
+struct std_exception { virtual ~std_exception() {} };
+struct std_bad_alloc : std_exception {};
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 void* func_000D6BD0(unsigned int n);
 }
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A600 : C_0084A630 {
-    C_0084A600() {}
-    virtual ~C_0084A600();
+struct CMessageTypeGet : CMessage {
+    CMessageTypeGet() {}
+    virtual ~CMessageTypeGet();
 };
-struct C_00851B48 : C_0084A600 {
+struct Message_MsgCanCatching : CMessageTypeGet {
     u32 unk10;
     u32 unk14;
-    C_00851B48() : unk10(0), unk14(1) {}
-    virtual ~C_00851B48();
+    Message_MsgCanCatching() : unk10(0), unk14(1) {}
+    virtual ~Message_MsgCanCatching();
 };
-struct C_00851B30 : C_0084A720 {
-    C_00851B48* px_;
-    C_00851B30(C_00851B48* p) : px_(p) {}
-    virtual ~C_00851B30();
+struct boost_detail_sp_counted_impl_p_Message_MsgCanCatching : boost_detail_sp_counted_base {
+    Message_MsgCanCatching* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgCanCatching(Message_MsgCanCatching* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgCanCatching();
 };
-extern "C" void func_000E9D30(void* pn, C_00851B48* p, C_00851B48* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgCanCatching* p, Message_MsgCanCatching* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_00851B48* p) : pi_(0) {
-        pi_ = new C_00851B30(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgCanCatching* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgCanCatching(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_00851B48* px;
+    Message_MsgCanCatching* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00851B48* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgCanCatching* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_002750F0() {
     HeapStack_Push(2);
-    C_00851B48* p = new C_00851B48();
+    Message_MsgCanCatching* p = new Message_MsgCanCatching();
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

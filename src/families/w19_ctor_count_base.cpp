@@ -3,15 +3,15 @@
 
 /* SLUS_218.46 0x000E9F10 (32 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: boost sp_counted_base constructor C_0084A720() : use_count_(1), weak_count_(1) (out of line, vptr at
+// Family template: boost sp_counted_base constructor boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) (out of line, vptr at
 // +0x10); returns this. Names unknown.
-// SYMBOL: __ct__10C_0084A720Fv
+// SYMBOL: __ct__28boost_detail_sp_counted_baseFv
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720();
-    virtual ~C_0084A720();
+    boost_detail_sp_counted_base();
+    virtual ~boost_detail_sp_counted_base();
 };
-C_0084A720::C_0084A720() : use_count_(1), weak_count_(1) {}
+boost_detail_sp_counted_base::boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
 #endif

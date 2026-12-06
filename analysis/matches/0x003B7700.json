@@ -13,13 +13,13 @@
     "HeapStack_Pop": "0x000D64A0",
     "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A640": "0x0084A640",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_00851560": "0x00851560",
-    "__vt__10C_00851578": "0x00851578",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__15CMessageTypeSet": "0x0084A640",
+    "__vt__18Message_MsgPlayCSD": "0x00851578",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__49boost_detail_sp_counted_impl_p_Message_MsgPlayCSD": "0x00851560",
+    "__vt__8CMessage": "0x0084A630",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
   },
@@ -37,32 +37,32 @@
     {
       "offset": "0x40",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A630"
+      "symbol": "__vt__8CMessage"
     },
     {
       "offset": "0x48",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A630"
+      "symbol": "__vt__8CMessage"
     },
     {
       "offset": "0x4c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A640"
+      "symbol": "__vt__15CMessageTypeSet"
     },
     {
       "offset": "0x54",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A640"
+      "symbol": "__vt__15CMessageTypeSet"
     },
     {
       "offset": "0x50",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00851578"
+      "symbol": "__vt__18Message_MsgPlayCSD"
     },
     {
       "offset": "0x58",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00851578"
+      "symbol": "__vt__18Message_MsgPlayCSD"
     },
     {
       "offset": "0x74",
@@ -77,32 +77,32 @@
     {
       "offset": "0x94",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A720"
+      "symbol": "__vt__28boost_detail_sp_counted_base"
     },
     {
       "offset": "0x9c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A720"
+      "symbol": "__vt__28boost_detail_sp_counted_base"
     },
     {
       "offset": "0xa4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00851560"
+      "symbol": "__vt__49boost_detail_sp_counted_impl_p_Message_MsgPlayCSD"
     },
     {
       "offset": "0xac",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00851560"
+      "symbol": "__vt__49boost_detail_sp_counted_impl_p_Message_MsgPlayCSD"
     },
     {
       "offset": "0xe4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A6B0"
+      "symbol": "__vt__13std_bad_alloc"
     },
     {
       "offset": "0xec",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A6B0"
+      "symbol": "__vt__13std_bad_alloc"
     },
     {
       "offset": "0xf0",
@@ -112,12 +112,12 @@
     {
       "offset": "0xf8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A6A0"
+      "symbol": "__vt__13std_exception"
     },
     {
       "offset": "0xfc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A6A0"
+      "symbol": "__vt__13std_exception"
     },
     {
       "offset": "0x10c",
@@ -232,11 +232,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "524805c3411727938a6edc96d34fd264fa37ed73f88f94607219cb5c3b2af5d3",
     "source": "src/twins/t_SLUS_218_func_003B7700.cpp",
-    "source_sha256": "39e7bbc53ed1e8bfc857c103a7dad4f648e068e66fd59427616e435247144718",
+    "source_sha256": "918bee37e8f6b25e084e173095054919abaf59d16146721729185da9e61b4ca5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e45cc9ae2dd36f85ec53d1202da8bfc8b701ed9f6ad7de712d2c39dfe543eaaa",
+    "object_sha256": "54751793b766b43871a411afcb30492767045a0f3655ae7bbb726ce5fc717bde",
     "compiled_function_sha256": "6311f53256728e0e20fa59ff838197b88746cb1c20edca33063070134313c000"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

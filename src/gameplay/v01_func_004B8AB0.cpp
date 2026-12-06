@@ -25,7 +25,7 @@ extern "C" void func_00217920(void*, char*);
 extern "C" void func_002194A0(void* d, void* s, char* a, char* b, s32 n);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, s32 f);
 struct Bs { Bs(void* s, char* a, char* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, char* a, char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, char* a, char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 inline Mgr* GetMgr() {
     if (!D_00873264) {
         if (!D_00872C2C) {
@@ -53,7 +53,7 @@ extern "C" void func_004B8AB0(Self* s) {
                         if (func_00217A50(s->x1CC, D_00803000)) {
                             func_00217920(s->x1CC, D_00803000);
                             {
-                                C_00850390 a(s->x1CC, D_00803000, D_00802D70);
+                                CSDLIB_RCPtr_CSDLIB_CScene a(s->x1CC, D_00803000, D_00802D70);
                                 CSDLIB_RCPtrAbs_Construct2(&a, 0);
                             }
                             func_00217920(s->x1CC, D_00803010);
@@ -63,20 +63,20 @@ extern "C" void func_004B8AB0(Self* s) {
                 }
             }
             if (!func_00217440(s->x2E4, D_00803160, D_00802DA0)) {
-                C_00850390 b(s->x2E4, D_00803160, D_00802DA0);
+                CSDLIB_RCPtr_CSDLIB_CScene b(s->x2E4, D_00803160, D_00802DA0);
                 CSDLIB_RCPtrAbs_Construct2(&b, 0);
             }
         }
     } else if (!s->x61E && s->x61D) {
         if (!func_004B8D90(s)) {
             {
-                C_00850390 c(s->x2E4, D_00803160, D_00802D70);
+                CSDLIB_RCPtr_CSDLIB_CScene c(s->x2E4, D_00803160, D_00802D70);
                 CSDLIB_RCPtrAbs_Construct2(&c, 0);
             }
             if (func_00217A50(s->x1CC, D_00803000)) {
                 func_00217920(s->x1CC, D_00803000);
                 {
-                    C_00850390 d(s->x1CC, D_00803000, D_00802D70);
+                    CSDLIB_RCPtr_CSDLIB_CScene d(s->x1CC, D_00803000, D_00802D70);
                     CSDLIB_RCPtrAbs_Construct2(&d, 0);
                 }
                 func_00217920(s->x1CC, D_00803010);

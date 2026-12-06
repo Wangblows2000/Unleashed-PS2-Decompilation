@@ -1,13 +1,13 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct Mtx { char b[0x40]; } __attribute__((aligned(16)));
 extern "C" void func_001FA490(Mtx* d, const Mtx* s);
-extern "C" C_0084A2C0 func_001F9D00(const Mtx* m);
-extern "C" C_0084A2C0 func_000DB420(char* p, const C_0084A2C0& v);
-extern "C" C_0084A2C0 func_001DA790(const Mtx* m, const C_0084A2C0& v);
+extern "C" CVector func_001F9D00(const Mtx* m);
+extern "C" CVector func_000DB420(char* p, const CVector& v);
+extern "C" CVector func_001DA790(const Mtx* m, const CVector& v);
 extern "C" void func_0039CCB0(void* a, int b, Mtx* out, const Mtx* m);
 extern "C" s32 func_002F7830(char* self, const Mtx* m, void* c);
-extern "C" void func_002F7BF0(char* self, const C_0084A2C0& a, const C_0084A2C0& b);
+extern "C" void func_002F7BF0(char* self, const CVector& a, const CVector& b);
 extern "C" s32 func_002F7670(char* self, void* a, const Mtx* mp, void* c) {
     Mtx m2;
     Mtx m;

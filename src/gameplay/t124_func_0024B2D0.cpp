@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct M { f32 m[16]; } __attribute__((aligned(16)));
 struct G { char pad[4]; f32 f4; };
 struct O { char pad[0x2E80]; char m2E80[0xC]; char m2E8C[0x10]; };
@@ -9,8 +9,8 @@ void func_003EBA80(void*, s32, s32, s32);
 s32 func_0024C580(O*, M*, char*);
 void func_001FA3D0(M*, f32, f32, f32);
 G* func_001EF220(O*);
-C_0084A2C0 func_001F9D00(M*);
-void func_001F9D70(M*, C_0084A2C0*);
+CVector func_001F9D00(M*);
+void func_001F9D70(M*, CVector*);
 void func_002AF3C0(void*);
 void func_002AF400();
 void func_00539F80(void*, void (*)(), void*);

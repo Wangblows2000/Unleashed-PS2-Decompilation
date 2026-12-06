@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct F1C4F40 { f32 v; f32 w; };
 class UnkVirt_001C4F40 {
 public:
@@ -191,7 +191,7 @@ extern "C" char D_0087F7B0[];
 extern "C" S10A* D_00872F48;
 extern "C" s32 D_00870FE4;
 extern "C" u8* func_001C57E0(void*);
-extern "C" C_0084A2C0 func_000DB420(void*, void*);
+extern "C" CVector func_000DB420(void*, void*);
 extern "C" void func_0016EF20(void*, F1C4F40*);
 extern "C" void func_0018D360(void*);
 extern "C" s32 func_0010D340(void*);

@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_e26aec07_564.cpp",
  "template_sha256": "f2874e2efac0b6cf9f62ea4273c363226877018702db7cc6d6cc11925b12e552",
  "generated_source": "src/families/w1_a2_e26aec07_564.cpp",
- "generated_source_sha256": "74488af34094939196ea12aba0a6bf5513d7996c4ef90ad01b4a2f0fe386c37e",
+ "generated_source_sha256": "1095fff2cc3215c9962fa3e3ed5bcfc0945bbfa6023fce075554d7c15e0c3161",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "module": "SLUS_218.46",
    "function": "0x0049C670",
    "size": 564,
-   "symbol": "__dt__10C_0085B560Fv",
+   "symbol": "__dt__14CSSonicContextFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -31,16 +31,18 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_001D0340Fv": "0x001D0340",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0085B560": "0x0085B560",
+    "__vt__14CSSonicContext": "0x0085B560",
+    "__vt__7CVector": "0x0084A2C0",
     "func_0049CD20": "0x0049CD20",
     "func_0049E440": "0x0049E440"
    },
    "original_bytes_sha256": "2c25977faa4a4a468c074b612e454feb22cb52127cb330240966416b7c0f8003",
    "compiled_function_sha256": "91813ae09df6aa5fde6a13cfdf91319f4ecb77baa6af673991281ce03e4f806d",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085B560Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x004CD3A0 (124 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0085C560 (vtable 0085C560) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimRingGenerator4 (vtable 0085C560) deriving from CD_001089E0 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (vptr at 28, destructor plus 9 more virtual functions,
 // so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the primary vtable at
 // 28 and the secondary sub-table (same vtable object, +0x30) at 72. User body: func_004CD4A0(this); func_0041C070().
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_0085C560Fv
+// SYMBOL: __dt__17GimRingGenerator4Fv
 #include "common.h"
 extern "C" void func_004CD4A0(void* self);
 extern "C" void func_0041C070();
@@ -39,10 +39,10 @@ struct CD_001089E0 : UnkP_004CD3A0, UnkQ_004CD3A0 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_0085C560 : CD_001089E0 {
-    virtual ~C_0085C560();
+struct GimRingGenerator4 : CD_001089E0 {
+    virtual ~GimRingGenerator4();
 };
-C_0085C560::~C_0085C560() {
+GimRingGenerator4::~GimRingGenerator4() {
     func_004CD4A0(this);
     func_0041C070();
 }
@@ -50,12 +50,12 @@ C_0085C560::~C_0085C560() {
 
 /* SLUS_218.46 0x004CDEB0 (124 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_0085C660 (vtable 0085C660) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimEvilBoxGenerator (vtable 0085C660) deriving from CD_001089E0 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (vptr at 28, destructor plus 9 more virtual functions,
 // so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the primary vtable at
 // 28 and the secondary sub-table (same vtable object, +0x30) at 72. User body: func_004CDF90(this); func_004CE0D0().
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_0085C660Fv
+// SYMBOL: __dt__19GimEvilBoxGeneratorFv
 #include "common.h"
 extern "C" void func_004CDF90(void* self);
 extern "C" void func_004CE0D0();
@@ -86,10 +86,10 @@ struct CD_001089E0 : UnkP_004CDEB0, UnkQ_004CDEB0 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_0085C660 : CD_001089E0 {
-    virtual ~C_0085C660();
+struct GimEvilBoxGenerator : CD_001089E0 {
+    virtual ~GimEvilBoxGenerator();
 };
-C_0085C660::~C_0085C660() {
+GimEvilBoxGenerator::~GimEvilBoxGenerator() {
     func_004CDF90(this);
     func_004CE0D0();
 }

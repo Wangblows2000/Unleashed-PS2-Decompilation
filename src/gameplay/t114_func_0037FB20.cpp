@@ -32,13 +32,13 @@ struct UnkSharedPtr {
     UnkSharedPtr() : px(0), pn() {}
     UnkSharedPtr(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {}
 };
-class C_0084A2C0;
-extern "C" void func_001F9760(C_0084A2C0* d, const void* s);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F9760(CVector* d, const void* s);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(const void* s) { func_001F9760(this, s); }
-    virtual ~C_0084A2C0() {}
+    CVector(const void* s) { func_001F9760(this, s); }
+    virtual ~CVector() {}
 };
 struct U { s32 v; };
 struct Bits;
@@ -64,7 +64,7 @@ void func_0067D008(void*, char*);
 void func_0067B560();
 s32 func_00100740(void*, char*);
 s32 func_002A5FC0(Bits*);
-UnkSharedPtr func_00380F80(s32*, C_0084A2C0*, void*);
+UnkSharedPtr func_00380F80(s32*, CVector*, void*);
 void InvokeTargetByIdWithFileLine(void* p, char* n, s32 k, s32 id, UnkSharedPtr sp);
 }
 inline Bits build(U a0, U a1) {
@@ -90,7 +90,7 @@ inline Bits::Bits(U a0, U a1, Z) {
 extern "C" s32 func_0037FB20(char* self, char* ev) {
     if (func_00100740(ev + 0x10, D_007ECE78) == 0) {
         func_002EDED0();
-        C_0084A2C0 v(self + 0x520);
+        CVector v(self + 0x520);
         Bits b1(D_00873210, D_00873218, Z());
         s32 u = func_002A5FC0(&b1);
         InvokeTargetByIdWithFileLine(self + 0x20, D_007ECEF0, 0x50C, *(s32*)ev, cr(func_00380F80(&u, &v, self + 0xA50)));

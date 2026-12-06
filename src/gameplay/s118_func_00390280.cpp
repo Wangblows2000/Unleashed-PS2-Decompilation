@@ -1,46 +1,46 @@
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 { virtual ~C_0084A6A0() {} };
-struct C_0084A6B0 : C_0084A6A0 {};
-struct C_0084A630 {
+struct std_exception { virtual ~std_exception() {} };
+struct std_bad_alloc : std_exception {};
+struct CMessage {
     int a; char pad[8];
-    C_0084A630() : a(0) {}
-    virtual ~C_0084A630();
+    CMessage() : a(0) {}
+    virtual ~CMessage();
 };
-struct C_0084A640 : C_0084A630 {
-    C_0084A640() {}
-    virtual ~C_0084A640();
+struct CMessageTypeSet : CMessage {
+    CMessageTypeSet() {}
+    virtual ~CMessageTypeSet();
 };
-struct C_00855B38 : C_0084A640 {
+struct Message_MsgDisplayInvisible : CMessageTypeSet {
     u8 f;
-    C_00855B38(bool p) { f = p; }
-    virtual ~C_00855B38();
+    Message_MsgDisplayInvisible(bool p) { f = p; }
+    virtual ~Message_MsgDisplayInvisible();
 };
-struct C_00855B20 : C_0084A720 {
-    C_00855B38* px_;
-    C_00855B20(C_00855B38* p) : px_(p) {}
-    virtual ~C_00855B20();
+struct boost_detail_sp_counted_impl_p_Message_MsgDisplayInvisible : boost_detail_sp_counted_base {
+    Message_MsgDisplayInvisible* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgDisplayInvisible(Message_MsgDisplayInvisible* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDisplayInvisible();
 };
 extern "C" void HeapStack_Push(int);
 extern "C" void HeapStack_Pop();
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
-struct R { C_00855B38* px; C_0084A720* pi; };
+struct R { Message_MsgDisplayInvisible* px; boost_detail_sp_counted_base* pi; };
 extern "C" void func_00390280(R* t, const int* a) {
     HeapStack_Push(2);
-    C_00855B38* o = new C_00855B38(*a != 0);
+    Message_MsgDisplayInvisible* o = new Message_MsgDisplayInvisible(*a != 0);
     HeapStack_Pop();
     t->px = o;
     t->pi = 0;
-    t->pi = new C_00855B20(o);
+    t->pi = new boost_detail_sp_counted_impl_p_Message_MsgDisplayInvisible(o);
     if (t->pi == 0) {
         delete o;
-        func_000D15C0(C_0084A6B0());
+        func_000D15C0(std_bad_alloc());
     }
     func_000E9D30(&t->pi, o, o);
 }

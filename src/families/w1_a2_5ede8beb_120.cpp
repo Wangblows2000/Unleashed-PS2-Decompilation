@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00852C18Fv
+// SYMBOL: __dt__14CBoxCastColumnFv
 #include "common.h"
 #ifndef DEF_CD_002BD950
 #define DEF_CD_002BD950
@@ -21,25 +21,25 @@ struct CD_002BD950 {
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (28) - (16) > 0
     u8 pad1[(28) - (16)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_00852C18
 #define DEF_C_00852C18
-struct C_00852C18 : CD_002BD950 {
+struct CBoxCastColumn : CD_002BD950 {
 #if (12) - (12 + 4) > 0
     u8 pad1[(12) - (12 + 4)];
 #endif
-    virtual ~C_00852C18();
+    virtual ~CBoxCastColumn();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_00852C18::~C_00852C18() {}
+CBoxCastColumn::~CBoxCastColumn() {}
 #endif

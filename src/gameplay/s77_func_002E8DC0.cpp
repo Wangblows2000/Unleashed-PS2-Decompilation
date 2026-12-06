@@ -20,7 +20,7 @@ static inline void* sobj() {
     return func_000E5540(D_00872CD8, 0x11);
 }
 class CC_000E4520 { public: char pad0[4]; unsigned short flags; char pad[0x16]; virtual void v0() {} CC_000E4520(void* a); };
-class C_00853060 : public CC_000E4520 { public: int f20; int f24; C_00853060(void* a, int b) : CC_000E4520(a), f20(b) { flags |= 8; } virtual void v0() {} };
-class C_008537A0 : public C_00853060 { public: s8 a; char pb[3]; int c, d, e, f; C_008537A0(int x); virtual void v0() {} };
-C_008537A0::C_008537A0(int x) : C_00853060(sobj(), x), a(0), c(0), d(0), e(0), f(0) { CVector_Construct47((char*)this + 0x40, this); }
+class CParticleState : public CC_000E4520 { public: int f20; int f24; CParticleState(void* a, int b) : CC_000E4520(a), f20(b) { flags |= 8; } virtual void v0() {} };
+class CSonicEffectDrift : public CParticleState { public: s8 a; char pb[3]; int c, d, e, f; CSonicEffectDrift(int x); virtual void v0() {} };
+CSonicEffectDrift::CSonicEffectDrift(int x) : CParticleState(sobj(), x), a(0), c(0), d(0), e(0), f(0) { CVector_Construct47((char*)this + 0x40, this); }
 /* CSonicEffectDrift_Construct was func_002E8DC0 (address 0x002E8DC0); evidence: analysis/naming/names.csv */

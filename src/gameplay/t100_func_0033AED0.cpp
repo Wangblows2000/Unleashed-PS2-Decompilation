@@ -50,7 +50,7 @@ public:
     CC_003457F0(void* owner);
     static void* operator new(u32 n) { return func_000D6BD0(n); }
 };
-class C_008546D0 : public CC_000E4520, public CC_0010BA30 {
+class TResult : public CC_000E4520, public CC_0010BA30 {
 public:
     char buf[0x104];
     CC_00222DC0 m150;
@@ -61,11 +61,11 @@ public:
     CC_003457F0* p1D4;
     CC_00216C70 m1D8;
     u8 f1F0;
-    C_008546D0();
+    TResult();
     virtual void v0();
     virtual void w0();
 };
-C_008546D0::C_008546D0() : CC_000E4520(func_000E5540(GetTask(), 0xD)), p1D4(0), f1F0(0) {
+TResult::TResult() : CC_000E4520(func_000E5540(GetTask(), 0xD)), p1D4(0), f1F0(0) {
     func_00109ED0(GetMgr(), static_cast<CC_0010BA30*>(this));
     func_000E5580(this, 4);
     func_0067ECC8(buf, 0, 0x104);

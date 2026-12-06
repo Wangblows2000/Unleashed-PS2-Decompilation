@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector() {} };
 struct Mgr { u32 d[4]; };
 struct W { u32 d[4]; };
 struct B64 { char b[0x40]; };
@@ -12,7 +12,7 @@ extern "C" void func_0024C570(char* p, int n);
 extern "C" void func_0024BF30(char* p, int a, int b);
 extern "C" void func_0024ADA0(char* p, int a);
 extern "C" void func_004E3970(int a);
-extern "C" void func_0024A610(char* p, int a, C_0084A2C0* v);
+extern "C" void func_0024A610(char* p, int a, CVector* v);
 extern "C" int func_0024C300(char* p);
 extern "C" int func_0024C400(char* p);
 extern "C" void func_002676B0(S* s, int a, char* p);
@@ -60,7 +60,7 @@ extern "C" void func_002711A0(S* self, char* p) {
             self->state = 2;
         }
         *(u8*)(p + 0x2721) = 1;
-        C_0084A2C0 v(t, t, t);
+        CVector v(t, t, t);
         func_0024A610(p, 1, &v);
     } else if (self->state == 2) {
         *(u8*)(p + 0x2721) = 0;

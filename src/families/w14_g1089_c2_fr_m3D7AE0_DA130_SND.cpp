@@ -3,14 +3,14 @@
 
 /* SLUS_218.46 0x004D34E0 (456 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0085C890 (vtable 0085C890) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEvilDamagable2 (vtable 0085C890) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_004D3F60(this); func_004D3E00(this); then the shared-flag release (u8 flag at +368; global count
 // D_00873958; func_000FAF80(&D_00898720) at zero; global u8 D_00873954 cleared; flag cleared). Members (out of
 // line, flags -1; classes fixed by address): CD_003D7AE0 at +440, CD_000DA130 at +472, a one-slot
 // sound holder (inline destructor stops the slot handle through the shared sound manager: static
 // D_00874A00, cache D_00873264, guard D_00872C2C, node D_00898740) at +500. Class names are placeholders.
-// SYMBOL: __dt__10C_0085C890Fv
+// SYMBOL: __dt__17GimEvilDamagable2Fv
 #include "common.h"
 extern "C" void func_004D3F60(void* self);
 extern "C" void func_004D3E00(void* self);
@@ -115,7 +115,7 @@ struct CD_001089E0 : UnkP_004D34E0, UnkQ_004D34E0 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_0085C890 : CD_001089E0 {
+struct GimEvilDamagable2 : CD_001089E0 {
     u8 pad0[368 - 0x4C];
     u8 flag;
 #if 440 - (368 + 1) > 0
@@ -130,9 +130,9 @@ struct C_0085C890 : CD_001089E0 {
     u8 pad3[500 - (472 + 4)];
 #endif
     UnkSndHold_004D34E0 m2;
-    virtual ~C_0085C890();
+    virtual ~GimEvilDamagable2();
 };
-C_0085C890::~C_0085C890() {
+GimEvilDamagable2::~GimEvilDamagable2() {
     func_004D3F60(this);
     func_004D3E00(this);
     if (flag) {

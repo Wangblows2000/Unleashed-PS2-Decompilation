@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_b45928f8_224.cpp",
  "template_sha256": "22cf8827b1f5563f394e0d8106e3e4ee3c0f2b028c8a20ac5371dcbc5714e901",
  "generated_source": "src/families/w1_a2_b45928f8_224.cpp",
- "generated_source_sha256": "a142fc0d0c2c6318c4254f737a990eab860d8ccdb779133412f758447224daf7",
+ "generated_source_sha256": "84db921e9fe8bf8a3c1a63e2e76c1475aca78c7b5b5aa65974784a4048fc4f38",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -47,7 +47,7 @@
    "module": "SLUS_218.46",
    "function": "0x0019A6B0",
    "size": 224,
-   "symbol": "__dt__10C_008523E0Fv",
+   "symbol": "__dt__26CSonicPostureGrindSideJumpFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -55,18 +55,19 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00173340Fv": "0x00173340",
-    "__vt__10C_0084BA90": "0x0084BA90",
-    "__vt__10C_008523E0": "0x008523E0"
+    "__vt__26CSonicPostureGrindSideJump": "0x008523E0",
+    "__vt__27CPlayerSpeedPosture3DCommon": "0x0084BA90"
    },
    "original_bytes_sha256": "9fdb94014507d8f15c81c6aed973eae275c5afc9aba6a324986dc94068bf1b4a",
    "compiled_function_sha256": "52ca48132e02fb2878f00ec50e5adb705a0b8351517183f4d23f8023f436b4a0",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008523E0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x001A55F0",
    "size": 224,
-   "symbol": "__dt__10C_00852480Fv",
+   "symbol": "__dt__24CSonicStateGrindJumpSideFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -74,14 +75,16 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00169AF0Fv": "0x00169AF0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_00852480": "0x00852480"
+    "__vt__24CSonicStateGrindJumpSide": "0x00852480",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20"
    },
    "original_bytes_sha256": "f65f82c16172d156646fbdf189b5053991b9f27ae54fa8e0e6dd73a11ef7cc98",
    "compiled_function_sha256": "d69e1670d9b6db88ff218fd7b721a2c9d031477774c5f7fcbe49dabf7d6c6611",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00852480Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x004F6D60 (132 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0085D520 : C_00851DD0 : C_00851E10 (inline, empty base destructors), vptr at +0.
+// Family template: MW C++ virtual destructor of CSDLIB_CPlatformPS2 : CSDLIB_CPlatformNN : CSDLIB_CPlatform (inline, empty base destructors), vptr at +0.
 // The base has a class operator delete that frees through an allocator object returned by func_0028DEE0()
 // (virtual call, slot 4, with the pointer). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085D520Fv
+// SYMBOL: __dt__19CSDLIB_CPlatformPS2Fv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -21,22 +21,22 @@ struct W7AllocVs4 {
 extern "C" W7AllocVs4* func_0028DEE0();
 #ifndef DEF_C_00851E10
 #define DEF_C_00851E10
-struct C_00851E10 {
+struct CSDLIB_CPlatform {
 #if 0 > 0
     u8 unk0[0];
 #endif
-    virtual ~C_00851E10() {}
+    virtual ~CSDLIB_CPlatform() {}
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
 #ifndef DEF_C_00851DD0
 #define DEF_C_00851DD0
-struct C_00851DD0 : C_00851E10 {
-    virtual ~C_00851DD0() {}
+struct CSDLIB_CPlatformNN : CSDLIB_CPlatform {
+    virtual ~CSDLIB_CPlatformNN() {}
 };
 #endif
-struct C_0085D520 : C_00851DD0 {
-    virtual ~C_0085D520();
+struct CSDLIB_CPlatformPS2 : CSDLIB_CPlatformNN {
+    virtual ~CSDLIB_CPlatformPS2();
 };
-C_0085D520::~C_0085D520() {}
+CSDLIB_CPlatformPS2::~CSDLIB_CPlatformPS2() {}
 #endif

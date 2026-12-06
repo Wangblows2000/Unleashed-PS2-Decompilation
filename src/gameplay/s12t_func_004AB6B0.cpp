@@ -3,10 +3,10 @@ struct CD_00286430 {
     virtual ~CD_00286430();
     u32 unk4;
 };
-struct C_00850390 : CD_00286430 {
-    ~C_00850390() {}
+struct CSDLIB_RCPtr_CSDLIB_CScene : CD_00286430 {
+    ~CSDLIB_RCPtr_CSDLIB_CScene() {}
 };
-extern "C" C_00850390 func_002194A0(void* obj, const char* a, const char* b, s32 n);
+extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_002194A0(void* obj, const char* a, const char* b, s32 n);
 extern "C" char D_00802B38[];
 extern "C" char D_00802B30[];
 extern "C" char D_00802B28[];

@@ -10,7 +10,7 @@ extern "C" void func_000E17D0(void* g);
 extern "C" void func_000D6BF0(void* p);
 extern "C" void func_001EC880(void* p);
 extern "C" void func_001ED040(void* p);
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 static inline void* getG() {
     if (!D_00872CC0) {
         if (!D_00872C34) {
@@ -22,15 +22,15 @@ static inline void* getG() {
     }
     return D_00872CC0;
 }
-class C_0084F0B0 {
+class CGameDocument {
 public:
     char pad[0xD0];
-    C_0084A2C0 a, b, c, d;
+    CVector a, b, c, d;
     char pad2[0x198 - 0x110];
-    virtual ~C_0084F0B0();
+    virtual ~CGameDocument();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0084F0B0::~C_0084F0B0() {
+CGameDocument::~CGameDocument() {
     func_001EC880(this);
     func_001ED040(this);
     func_000E17D0(getG());

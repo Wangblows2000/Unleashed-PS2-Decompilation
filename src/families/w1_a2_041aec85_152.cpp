@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0085AD00Fv
+// SYMBOL: __dt__29CSSonicPostureInput3DStandardFv
 #include "common.h"
 #ifndef DEF_CD_0016F2A0
 #define DEF_CD_0016F2A0
@@ -42,11 +42,11 @@ struct CD_000DB3D0 {
 #endif
 #ifndef DEF_C_0084B9C0
 #define DEF_C_0084B9C0
-struct C_0084B9C0 : CD_0016F2A0 {
+struct CPlayerSpeedPostureInput3DStandard : CD_0016F2A0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084B9C0() {}
+    virtual ~CPlayerSpeedPostureInput3DStandard() {}
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
@@ -63,9 +63,9 @@ struct C_0084B9C0 : CD_0016F2A0 {
 #endif
 #ifndef DEF_C_0085AD00
 #define DEF_C_0085AD00
-struct C_0085AD00 : C_0084B9C0 {
-    virtual ~C_0085AD00();
+struct CSSonicPostureInput3DStandard : CPlayerSpeedPostureInput3DStandard {
+    virtual ~CSSonicPostureInput3DStandard();
 };
 #endif
-C_0085AD00::~C_0085AD00() {}
+CSSonicPostureInput3DStandard::~CSSonicPostureInput3DStandard() {}
 #endif

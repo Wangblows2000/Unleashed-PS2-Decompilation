@@ -1,12 +1,12 @@
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 { virtual ~C_0084A6A0() {} };
-struct C_0084A6B0 : C_0084A6A0 {};
+struct std_exception { virtual ~std_exception() {} };
+struct std_bad_alloc : std_exception {};
 extern "C" void func_004325A0(void*, const void*);
 extern "C" void CVector_Construct(void*, const void*);
 struct M1 {
@@ -22,35 +22,35 @@ struct CC_001CF7C0 {
     CC_001CF7C0();
     virtual ~CC_001CF7C0();
 };
-struct C_00859278 : CC_001CF7C0 {
+struct Message_MsgHitTrickJump : CC_001CF7C0 {
     M1 m1;
     M2 m2, m3, m4, m5;
     f32 f;
     char pad64[0xC];
-    C_00859278(const M1& a, const M2& b, const M2& c, const M2& d, const M2& e, f32 g)
+    Message_MsgHitTrickJump(const M1& a, const M2& b, const M2& c, const M2& d, const M2& e, f32 g)
         : m1(a), m2(b), m3(c), m4(d), m5(e), f(g) {}
-    virtual ~C_00859278();
+    virtual ~Message_MsgHitTrickJump();
 };
-struct C_00859260 : C_0084A720 {
-    C_00859278* px_;
-    C_00859260(C_00859278* p) : px_(p) {}
-    virtual ~C_00859260();
+struct boost_detail_sp_counted_impl_p_Message_MsgHitTrickJump : boost_detail_sp_counted_base {
+    Message_MsgHitTrickJump* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgHitTrickJump(Message_MsgHitTrickJump* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgHitTrickJump();
 };
 extern "C" void HeapStack_Push(int);
 extern "C" void HeapStack_Pop();
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
-struct R { C_00859278* px; C_0084A720* pi; };
+struct R { Message_MsgHitTrickJump* px; boost_detail_sp_counted_base* pi; };
 extern "C" void func_00432300(R* t, const M1* a, const M2* b, const M2* c, const M2* d, const M2* e, const f32* g) {
     HeapStack_Push(2);
-    C_00859278* o = new C_00859278(*a, *b, *c, *d, *e, *g);
+    Message_MsgHitTrickJump* o = new Message_MsgHitTrickJump(*a, *b, *c, *d, *e, *g);
     HeapStack_Pop();
     t->px = o;
     t->pi = 0;
-    t->pi = new C_00859260(o);
+    t->pi = new boost_detail_sp_counted_impl_p_Message_MsgHitTrickJump(o);
     if (t->pi == 0) {
         delete o;
-        func_000D15C0(C_0084A6B0());
+        func_000D15C0(std_bad_alloc());
     }
     func_000E9D30(&t->pi, o, o);
 }

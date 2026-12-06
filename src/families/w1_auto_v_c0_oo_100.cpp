@@ -7,7 +7,7 @@
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_0084F690Fv
+// SYMBOL: __dt__12CPhysicsUnitFv
 #include "common.h"
 #ifndef DEF_CD_000D2760
 #define DEF_CD_000D2760
@@ -16,17 +16,17 @@ struct CD_000D2760 {
     ~CD_000D2760();
 };
 #endif
-struct C_0084F690 {
+struct CPhysicsUnit {
 #if 0 > 0
     u8 unk0[0];
 #endif
-    virtual ~C_0084F690();
+    virtual ~CPhysicsUnit();
 #if 8 - (0 + 4) > 0
     u8 pad0[8 - (0 + 4)];
 #endif
     CD_000D2760 m1;
 };
-C_0084F690::~C_0084F690() {}
+CPhysicsUnit::~CPhysicsUnit() {}
 #endif
 
 /* SLUS_218.46 0x00222BA0 (100 bytes) */
@@ -35,7 +35,7 @@ C_0084F690::~C_0084F690() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_00850440Fv
+// SYMBOL: __dt__16CSDLIB_CReadFileFv
 #include "common.h"
 #ifndef DEF_CD_000D2760
 #define DEF_CD_000D2760
@@ -44,15 +44,15 @@ struct CD_000D2760 {
     ~CD_000D2760();
 };
 #endif
-struct C_00850440 {
+struct CSDLIB_CReadFile {
 #if 0 > 0
     u8 unk0[0];
 #endif
-    virtual ~C_00850440();
+    virtual ~CSDLIB_CReadFile();
 #if 4 - (0 + 4) > 0
     u8 pad0[4 - (0 + 4)];
 #endif
     CD_000D2760 m1;
 };
-C_00850440::~C_00850440() {}
+CSDLIB_CReadFile::~CSDLIB_CReadFile() {}
 #endif

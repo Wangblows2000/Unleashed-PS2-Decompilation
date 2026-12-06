@@ -1,31 +1,31 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* v);
 extern "C" void func_001F9760(void* v, const void* o);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
-class C_0084A630 {
+class CMessage {
 public:
     s32 m0;
     char pad4[8];
-    C_0084A630() : m0(0) {}
-    virtual ~C_0084A630() {}
+    CMessage() : m0(0) {}
+    virtual ~CMessage() {}
 };
-class C_0084EF38 : public C_0084A630 {
+class Message_MsgGetPosition : public CMessage {
 public:
-    C_0084A2C0* p;
-    C_0084EF38(C_0084A2C0* q) : p(q) {}
-    virtual ~C_0084EF38() {}
+    CVector* p;
+    Message_MsgGetPosition(CVector* q) : p(q) {}
+    virtual ~Message_MsgGetPosition() {}
 };
-class C_0084A650 : public C_0084A630 {
+class Message_MsgSetPosition : public CMessage {
 public:
-    C_0084A2C0 v;
-    C_0084A650(const C_0084A2C0& q) : v(q) {}
-    virtual ~C_0084A650() {}
+    CVector v;
+    Message_MsgSetPosition(const CVector& q) : v(q) {}
+    virtual ~Message_MsgSetPosition() {}
 };
 class UnkVirt_00488830 {
 public:
@@ -93,20 +93,20 @@ public:
     virtual void v60();
     virtual void v61();
     virtual void v62();
-    virtual void v63(C_0084A630* a);
-    virtual void v64(C_0084A630* b);
+    virtual void v63(CMessage* a);
+    virtual void v64(CMessage* b);
 };
 extern "C" void* D_00872F48;
 extern "C" UnkVirt_00488830* func_001ED790(void* p, s32 a, s32 b);
 struct S { char pad0[0x2A4]; f32 a; char pad1[0x2B4 - 0x2A8]; f32 b; };
 extern "C" void func_00488830(S* s) {
-    C_0084A2C0 v;
+    CVector v;
     UnkVirt_00488830* o = func_001ED790(D_00872F48, 0, 0);
     if (o) {
-        C_0084EF38 q(&v);
+        Message_MsgGetPosition q(&v);
         o->v63(&q);
         v.y += s->a - s->b;
-        C_0084A650 r(v);
+        Message_MsgSetPosition r(v);
         o->v64(&r);
     }
 }

@@ -1,19 +1,19 @@
 #include "common.h"
 extern "C" void func_000D6BF0(void*);
 extern "C" int D_00872CDC;
-class C_0084A520 {
+class TObject {
 public:
     int m0;
     u16 flags; char p6[2];
-    C_0084A520* prev;
-    C_0084A520* next;
-    C_0084A520* parent;
-    C_0084A520* child;
+    TObject* prev;
+    TObject* next;
+    TObject* parent;
+    TObject* child;
     char p18[4];
-    virtual ~C_0084A520();
+    virtual ~TObject();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0084A520::~C_0084A520() {
+TObject::~TObject() {
     if (flags & 0x20) {
         for (;;) {
             asm volatile("nop\n nop\n nop\n nop\n nop");

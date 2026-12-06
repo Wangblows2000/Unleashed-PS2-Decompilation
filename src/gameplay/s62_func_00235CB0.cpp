@@ -2,28 +2,28 @@
 struct UnkObj { u32 unk0; u32 unk1; };
 extern "C" void func_00235FD0(void* p, int f);
 extern "C" void func_000D6BF0(void* p);
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_00850CF0 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_SplinePath_Spline : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_00850CF0(UnkObj* p) : px_(p) {}
-    virtual ~C_00850CF0();
+    boost_detail_sp_counted_impl_p_SplinePath_Spline(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_SplinePath_Spline();
 };
-struct C_0084A6A0 { virtual ~C_0084A6A0() {} };
-struct C_0084A6B0 : C_0084A6A0 {};
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+struct std_exception { virtual ~std_exception() {} };
+struct std_bad_alloc : std_exception {};
+extern "C" void func_000D15C0(const std_exception& e);
 struct CC_00235CB0 {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     CC_00235CB0(UnkObj* p);
 };
 CC_00235CB0::CC_00235CB0(UnkObj* p) : pi_(0) {
-    pi_ = new C_00850CF0(p);
+    pi_ = new boost_detail_sp_counted_impl_p_SplinePath_Spline(p);
     if (pi_ == 0) {
         if (p) { char* q = (char*)p + 4; if (q) { if (q) func_00235FD0(q, 0); } func_000D6BF0(p); }
-        func_000D15C0(C_0084A6B0());
+        func_000D15C0(std_bad_alloc());
     }
 }

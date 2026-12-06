@@ -2,6974 +2,6974 @@
  * 731 instances; compiler mwcps2-3.0.1b210-060308 -O4,s. */
 
 /* SLUS_218.46 0x000E9DE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084A6B0 (vtable 0084A6B0) deriving from C_0084A6A0 (vtable 0084A6A0),
+// Family template: MW C++ virtual destructor of std_bad_alloc (vtable 0084A6B0) deriving from std_exception (vtable 0084A6A0),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084A6B0Fv
+// SYMBOL: __dt__13std_bad_allocFv
 #include "common.h"
 #ifndef DEF_C_0084A6A0
 #define DEF_C_0084A6A0
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
 #endif
-struct C_0084A6B0 : C_0084A6A0 {
-    virtual ~C_0084A6B0();
+struct std_bad_alloc : std_exception {
+    virtual ~std_bad_alloc();
 };
-C_0084A6B0::~C_0084A6B0() {}
+std_bad_alloc::~std_bad_alloc() {}
 
 /* SLUS_218.46 0x000F6CF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084A880 (vtable 0084A880) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCamera (vtable 0084A880) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084A880Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084A880 : C_0084A930 {
-    virtual ~C_0084A880();
+struct CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCamera : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCamera();
 };
-C_0084A880::~C_0084A880() {}
+CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCamera::~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCamera() {}
 
 /* SLUS_218.46 0x000F6D50 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084A890 (vtable 0084A890) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetPosition (vtable 0084A890) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084A890Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084A890 : C_0084A930 {
-    virtual ~C_0084A890();
+struct CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetPosition();
 };
-C_0084A890::~C_0084A890() {}
+CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetPosition::~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetPosition() {}
 
 /* SLUS_218.46 0x000F6DB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084A8A0 (vtable 0084A8A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgShakeCamera (vtable 0084A8A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084A8A0Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgShakeCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084A8A0 : C_0084A930 {
-    virtual ~C_0084A8A0();
+struct CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgShakeCamera : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgShakeCamera();
 };
-C_0084A8A0::~C_0084A8A0() {}
+CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgShakeCamera::~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgShakeCamera() {}
 
 /* SLUS_218.46 0x000F6E10 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084A8B0 (vtable 0084A8B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraProjectionInfo (vtable 0084A8B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084A8B0Fv
+// SYMBOL: __dt__77CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraProjectionInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084A8B0 : C_0084A930 {
-    virtual ~C_0084A8B0();
+struct CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraProjectionInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraProjectionInfo();
 };
-C_0084A8B0::~C_0084A8B0() {}
+CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraProjectionInfo::~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraProjectionInfo() {}
 
 /* SLUS_218.46 0x000F6E70 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084A8C0 (vtable 0084A8C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraNameListOnStack (vtable 0084A8C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084A8C0Fv
+// SYMBOL: __dt__78CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraNameListOnStackFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084A8C0 : C_0084A930 {
-    virtual ~C_0084A8C0();
+struct CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraNameListOnStack : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraNameListOnStack();
 };
-C_0084A8C0::~C_0084A8C0() {}
+CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraNameListOnStack::~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgGetCameraNameListOnStack() {}
 
 /* SLUS_218.46 0x000F6ED0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084A8D0 (vtable 0084A8D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetCameraTarget (vtable 0084A8D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084A8D0Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetCameraTargetFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084A8D0 : C_0084A930 {
-    virtual ~C_0084A8D0();
+struct CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetCameraTarget : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetCameraTarget();
 };
-C_0084A8D0::~C_0084A8D0() {}
+CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetCameraTarget::~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetCameraTarget() {}
 
 /* SLUS_218.46 0x000F6F30 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084A8E0 (vtable 0084A8E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgCameraReset (vtable 0084A8E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084A8E0Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgCameraResetFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084A8E0 : C_0084A930 {
-    virtual ~C_0084A8E0();
+struct CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgCameraReset : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgCameraReset();
 };
-C_0084A8E0::~C_0084A8E0() {}
+CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgCameraReset::~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgCameraReset() {}
 
 /* SLUS_218.46 0x000F6F90 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084A8F0 (vtable 0084A8F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgClearCameraStack (vtable 0084A8F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084A8F0Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgClearCameraStackFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084A8F0 : C_0084A930 {
-    virtual ~C_0084A8F0();
+struct CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgClearCameraStack : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgClearCameraStack();
 };
-C_0084A8F0::~C_0084A8F0() {}
+CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgClearCameraStack::~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgClearCameraStack() {}
 
 /* SLUS_218.46 0x000F6FF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084A900 (vtable 0084A900) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPopCameraController (vtable 0084A900) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084A900Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPopCameraControllerFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084A900 : C_0084A930 {
-    virtual ~C_0084A900();
+struct CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPopCameraController : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPopCameraController();
 };
-C_0084A900::~C_0084A900() {}
+CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPopCameraController::~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPopCameraController() {}
 
 /* SLUS_218.46 0x000F7050 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084A910 (vtable 0084A910) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPushCameraController (vtable 0084A910) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084A910Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPushCameraControllerFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084A910 : C_0084A930 {
-    virtual ~C_0084A910();
+struct CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPushCameraController : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPushCameraController();
 };
-C_0084A910::~C_0084A910() {}
+CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPushCameraController::~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgPushCameraController() {}
 
 /* SLUS_218.46 0x000F70B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084A920 (vtable 0084A920) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCameraController (vtable 0084A920) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084A920Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCameraControllerFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084A920 : C_0084A930 {
-    virtual ~C_0084A920();
+struct CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCameraController : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCameraController();
 };
-C_0084A920::~C_0084A920() {}
+CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCameraController::~CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgChangeCameraController() {}
 
 /* SLUS_218.46 0x00112260 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084AF80 (vtable 0084AF80) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoOutFromSwitchID (vtable 0084AF80) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084AF80Fv
+// SYMBOL: __dt__77CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoOutFromSwitchIDFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084AF80 : C_0084A930 {
-    virtual ~C_0084AF80();
+struct CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoOutFromSwitchID : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoOutFromSwitchID();
 };
-C_0084AF80::~C_0084AF80() {}
+CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoOutFromSwitchID::~CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoOutFromSwitchID() {}
 
 /* SLUS_218.46 0x001122C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084AF90 (vtable 0084AF90) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoIntoSwitchID (vtable 0084AF90) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084AF90Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoIntoSwitchIDFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084AF90 : C_0084A930 {
-    virtual ~C_0084AF90();
+struct CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoIntoSwitchID : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoIntoSwitchID();
 };
-C_0084AF90::~C_0084AF90() {}
+CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoIntoSwitchID::~CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoIntoSwitchID() {}
 
 /* SLUS_218.46 0x00112320 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084AFA0 (vtable 0084AFA0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgHitEventCollision (vtable 0084AFA0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084AFA0Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084AFA0 : C_0084A930 {
-    virtual ~C_0084AFA0();
+struct CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgHitEventCollision();
 };
-C_0084AFA0::~C_0084AFA0() {}
+CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x00167720 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084B440 (vtable 0084B440) deriving from C_0084A6A0 (vtable 0084A6A0),
+// Family template: MW C++ virtual destructor of std_bad_cast (vtable 0084B440) deriving from std_exception (vtable 0084A6A0),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084B440Fv
+// SYMBOL: __dt__12std_bad_castFv
 #include "common.h"
 #ifndef DEF_C_0084A6A0
 #define DEF_C_0084A6A0
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
 #endif
-struct C_0084B440 : C_0084A6A0 {
-    virtual ~C_0084B440();
+struct std_bad_cast : std_exception {
+    virtual ~std_bad_cast();
 };
-C_0084B440::~C_0084B440() {}
+std_bad_cast::~std_bad_cast() {}
 
 /* SLUS_218.46 0x0016D0E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084B580 (vtable 0084B580) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRestartInfo (vtable 0084B580) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084B580Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRestartInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084B580 : C_0084A930 {
-    virtual ~C_0084B580();
+struct CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRestartInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRestartInfo();
 };
-C_0084B580::~C_0084B580() {}
+CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRestartInfo::~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRestartInfo() {}
 
 /* SLUS_218.46 0x0016D140 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084B590 (vtable 0084B590) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetRestartInfo (vtable 0084B590) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084B590Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetRestartInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084B590 : C_0084A930 {
-    virtual ~C_0084B590();
+struct CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetRestartInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetRestartInfo();
 };
-C_0084B590::~C_0084B590() {}
+CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetRestartInfo::~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetRestartInfo() {}
 
 /* SLUS_218.46 0x0016D1A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084B5A0 (vtable 0084B5A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayer_Message_MsgResetForRestartStage (vtable 0084B5A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084B5A0Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CPlayer_Message_MsgResetForRestartStageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084B5A0 : C_0084A930 {
-    virtual ~C_0084B5A0();
+struct CMessageProcess_CMessageCallImp_CPlayer_Message_MsgResetForRestartStage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgResetForRestartStage();
 };
-C_0084B5A0::~C_0084B5A0() {}
+CMessageProcess_CMessageCallImp_CPlayer_Message_MsgResetForRestartStage::~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgResetForRestartStage() {}
 
 /* SLUS_218.46 0x0016D200 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084B5B0 (vtable 0084B5B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetStartTransform (vtable 0084B5B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084B5B0Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetStartTransformFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084B5B0 : C_0084A930 {
-    virtual ~C_0084B5B0();
+struct CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetStartTransform : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetStartTransform();
 };
-C_0084B5B0::~C_0084B5B0() {}
+CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetStartTransform::~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetStartTransform() {}
 
 /* SLUS_218.46 0x0016D260 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084B5C0 (vtable 0084B5C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetCameraTargetPosition (vtable 0084B5C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084B5C0Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetCameraTargetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084B5C0 : C_0084A930 {
-    virtual ~C_0084B5C0();
+struct CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetCameraTargetPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetCameraTargetPosition();
 };
-C_0084B5C0::~C_0084B5C0() {}
+CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetCameraTargetPosition::~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetCameraTargetPosition() {}
 
 /* SLUS_218.46 0x0016D2C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084B5D0 (vtable 0084B5D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrixReflectOneTimeRotation (vtable 0084B5D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084B5D0Fv
+// SYMBOL: __dt__82CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrixReflectOneTimeRotationFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084B5D0 : C_0084A930 {
-    virtual ~C_0084B5D0();
+struct CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrixReflectOneTimeRotation : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrixReflectOneTimeRotation();
 };
-C_0084B5D0::~C_0084B5D0() {}
+CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrixReflectOneTimeRotation::~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrixReflectOneTimeRotation() {}
 
 /* SLUS_218.46 0x0016D320 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084B5E0 (vtable 0084B5E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrix (vtable 0084B5E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084B5E0Fv
+// SYMBOL: __dt__60CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrixFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084B5E0 : C_0084A930 {
-    virtual ~C_0084B5E0();
+struct CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrix : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrix();
 };
-C_0084B5E0::~C_0084B5E0() {}
+CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrix::~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetMatrix() {}
 
 /* SLUS_218.46 0x0016D380 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084B5F0 (vtable 0084B5F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetPosition (vtable 0084B5F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084B5F0Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084B5F0 : C_0084A930 {
-    virtual ~C_0084B5F0();
+struct CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetPosition();
 };
-C_0084B5F0::~C_0084B5F0() {}
+CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetPosition::~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetPosition() {}
 
 /* SLUS_218.46 0x0016D3E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084B600 (vtable 0084B600) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRotation (vtable 0084B600) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084B600Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRotationFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084B600 : C_0084A930 {
-    virtual ~C_0084B600();
+struct CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRotation : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRotation();
 };
-C_0084B600::~C_0084B600() {}
+CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRotation::~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRotation() {}
 
 /* SLUS_218.46 0x0016D440 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084B610 (vtable 0084B610) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetPosition (vtable 0084B610) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084B610Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084B610 : C_0084A930 {
-    virtual ~C_0084B610();
+struct CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetPosition();
 };
-C_0084B610::~C_0084B610() {}
+CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetPosition::~CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetPosition() {}
 
 /* SLUS_218.46 0x00176030 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084BCC0 (vtable 0084BCC0) deriving from C_0084ACF0 (vtable 0084ACF0),
+// Family template: MW C++ virtual destructor of boost_any_holder_bool (vtable 0084BCC0) deriving from boost_any_placeholder (vtable 0084ACF0),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084BCC0Fv
+// SYMBOL: __dt__21boost_any_holder_boolFv
 #include "common.h"
 #ifndef DEF_C_0084ACF0
 #define DEF_C_0084ACF0
-struct C_0084ACF0 {
-    virtual ~C_0084ACF0() {}
+struct boost_any_placeholder {
+    virtual ~boost_any_placeholder() {}
 };
 #endif
-struct C_0084BCC0 : C_0084ACF0 {
-    virtual ~C_0084BCC0();
+struct boost_any_holder_bool : boost_any_placeholder {
+    virtual ~boost_any_holder_bool();
 };
-C_0084BCC0::~C_0084BCC0() {}
+boost_any_holder_bool::~boost_any_holder_bool() {}
 
 /* SLUS_218.46 0x0017B740 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084BF80 (vtable 0084BF80) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPlayerAutoWalk (vtable 0084BF80) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084BF80Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPlayerAutoWalkFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084BF80 : C_0084A930 {
-    virtual ~C_0084BF80();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPlayerAutoWalk : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPlayerAutoWalk();
 };
-C_0084BF80::~C_0084BF80() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPlayerAutoWalk::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPlayerAutoWalk() {}
 
 /* SLUS_218.46 0x0017B7A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084BF90 (vtable 0084BF90) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetAirLimitationVelocity (vtable 0084BF90) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084BF90Fv
+// SYMBOL: __dt__80CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetAirLimitationVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084BF90 : C_0084A930 {
-    virtual ~C_0084BF90();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetAirLimitationVelocity : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetAirLimitationVelocity();
 };
-C_0084BF90::~C_0084BF90() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetAirLimitationVelocity::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetAirLimitationVelocity() {}
 
 /* SLUS_218.46 0x0017B800 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084BFA0 (vtable 0084BFA0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsGround (vtable 0084BFA0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084BFA0Fv
+// SYMBOL: __dt__64CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsGroundFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084BFA0 : C_0084A930 {
-    virtual ~C_0084BFA0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsGround : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsGround();
 };
-C_0084BFA0::~C_0084BFA0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsGround::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsGround() {}
 
 /* SLUS_218.46 0x0017B860 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084BFB0 (vtable 0084BFB0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetWallWalkVelocity (vtable 0084BFB0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084BFB0Fv
+// SYMBOL: __dt__75CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetWallWalkVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084BFB0 : C_0084A930 {
-    virtual ~C_0084BFB0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetWallWalkVelocity : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetWallWalkVelocity();
 };
-C_0084BFB0::~C_0084BFB0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetWallWalkVelocity::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetWallWalkVelocity() {}
 
 /* SLUS_218.46 0x0017B8C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084BFC0 (vtable 0084BFC0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearMinVelicity (vtable 0084BFC0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084BFC0Fv
+// SYMBOL: __dt__79CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearMinVelicityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084BFC0 : C_0084A930 {
-    virtual ~C_0084BFC0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearMinVelicity : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearMinVelicity();
 };
-C_0084BFC0::~C_0084BFC0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearMinVelicity::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearMinVelicity() {}
 
 /* SLUS_218.46 0x0017B920 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084BFD0 (vtable 0084BFD0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearType (vtable 0084BFD0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084BFD0Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearTypeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084BFD0 : C_0084A930 {
-    virtual ~C_0084BFD0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearType : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearType();
 };
-C_0084BFD0::~C_0084BFD0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearType::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetSonicGearType() {}
 
 /* SLUS_218.46 0x0017B980 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084BFE0 (vtable 0084BFE0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldVelocity (vtable 0084BFE0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084BFE0Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084BFE0 : C_0084A930 {
-    virtual ~C_0084BFE0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldVelocity : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldVelocity();
 };
-C_0084BFE0::~C_0084BFE0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldVelocity::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldVelocity() {}
 
 /* SLUS_218.46 0x0017B9E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084BFF0 (vtable 0084BFF0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldPosition (vtable 0084BFF0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084BFF0Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084BFF0 : C_0084A930 {
-    virtual ~C_0084BFF0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldPosition();
 };
-C_0084BFF0::~C_0084BFF0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldPosition::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetOldPosition() {}
 
 /* SLUS_218.46 0x0017BA40 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C000 (vtable 0084C000) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetRotation (vtable 0084C000) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C000Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetRotationFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C000 : C_0084A930 {
-    virtual ~C_0084C000();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetRotation : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetRotation();
 };
-C_0084C000::~C_0084C000() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetRotation::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetRotation() {}
 
 /* SLUS_218.46 0x0017BAA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C010 (vtable 0084C010) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPosition (vtable 0084C010) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C010Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C010 : C_0084A930 {
-    virtual ~C_0084C010();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPosition();
 };
-C_0084C010::~C_0084C010() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPosition::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetPosition() {}
 
 /* SLUS_218.46 0x0017BB00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C020 (vtable 0084C020) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishSideViewPathHoldingMode (vtable 0084C020) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C020Fv
+// SYMBOL: __dt__85CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishSideViewPathHoldingModeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C020 : C_0084A930 {
-    virtual ~C_0084C020();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishSideViewPathHoldingMode : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishSideViewPathHoldingMode();
 };
-C_0084C020::~C_0084C020() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishSideViewPathHoldingMode::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishSideViewPathHoldingMode() {}
 
 /* SLUS_218.46 0x0017BB60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C030 (vtable 0084C030) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartSideViewPathHoldingMode (vtable 0084C030) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C030Fv
+// SYMBOL: __dt__84CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartSideViewPathHoldingModeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C030 : C_0084A930 {
-    virtual ~C_0084C030();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartSideViewPathHoldingMode : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartSideViewPathHoldingMode();
 };
-C_0084C030::~C_0084C030() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartSideViewPathHoldingMode::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartSideViewPathHoldingMode() {}
 
 /* SLUS_218.46 0x0017BBC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C040 (vtable 0084C040) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGravity (vtable 0084C040) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C040Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGravityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C040 : C_0084A930 {
-    virtual ~C_0084C040();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGravity : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGravity();
 };
-C_0084C040::~C_0084C040() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGravity::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGravity() {}
 
 /* SLUS_218.46 0x0017BC20 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C050 (vtable 0084C050) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgChangeMotionInExternalControl (vtable 0084C050) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C050Fv
+// SYMBOL: __dt__85CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgChangeMotionInExternalControlFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C050 : C_0084A930 {
-    virtual ~C_0084C050();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgChangeMotionInExternalControl : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgChangeMotionInExternalControl();
 };
-C_0084C050::~C_0084C050() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgChangeMotionInExternalControl::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgChangeMotionInExternalControl() {}
 
 /* SLUS_218.46 0x0017BC80 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C060 (vtable 0084C060) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishExternalControl (vtable 0084C060) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C060Fv
+// SYMBOL: __dt__77CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishExternalControlFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C060 : C_0084A930 {
-    virtual ~C_0084C060();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishExternalControl : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishExternalControl();
 };
-C_0084C060::~C_0084C060() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishExternalControl::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgFinishExternalControl() {}
 
 /* SLUS_218.46 0x0017BCE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C070 (vtable 0084C070) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartExternalControl (vtable 0084C070) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C070Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartExternalControlFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C070 : C_0084A930 {
-    virtual ~C_0084C070();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartExternalControl : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartExternalControl();
 };
-C_0084C070::~C_0084C070() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartExternalControl::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgStartExternalControl() {}
 
 /* SLUS_218.46 0x0017BD40 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C080 (vtable 0084C080) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgPlayerGoal (vtable 0084C080) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C080Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgPlayerGoalFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C080 : C_0084A930 {
-    virtual ~C_0084C080();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgPlayerGoal : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgPlayerGoal();
 };
-C_0084C080::~C_0084C080() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgPlayerGoal::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgPlayerGoal() {}
 
 /* SLUS_218.46 0x0017BDA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C090 (vtable 0084C090) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsDead (vtable 0084C090) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C090Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C090 : C_0084A930 {
-    virtual ~C_0084C090();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsDead : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsDead();
 };
-C_0084C090::~C_0084C090() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsDead::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsDead() {}
 
 /* SLUS_218.46 0x0017BE00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C0A0 (vtable 0084C0A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgDead (vtable 0084C0A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C0A0Fv
+// SYMBOL: __dt__60CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C0A0 : C_0084A930 {
-    virtual ~C_0084C0A0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgDead : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgDead();
 };
-C_0084C0A0::~C_0084C0A0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgDead::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgDead() {}
 
 /* SLUS_218.46 0x0017BE60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C0B0 (vtable 0084C0B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetDeadHeight (vtable 0084C0B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C0B0Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetDeadHeightFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C0B0 : C_0084A930 {
-    virtual ~C_0084C0B0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetDeadHeight : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetDeadHeight();
 };
-C_0084C0B0::~C_0084C0B0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetDeadHeight::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetDeadHeight() {}
 
 /* SLUS_218.46 0x0017BEC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C0C0 (vtable 0084C0C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitTrickJump (vtable 0084C0C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C0C0Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitTrickJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C0C0 : C_0084A930 {
-    virtual ~C_0084C0C0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitTrickJump : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitTrickJump();
 };
-C_0084C0C0::~C_0084C0C0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitTrickJump::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitTrickJump() {}
 
 /* SLUS_218.46 0x0017BF20 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C0D0 (vtable 0084C0D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitReactionPlate (vtable 0084C0D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C0D0Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitReactionPlateFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C0D0 : C_0084A930 {
-    virtual ~C_0084C0D0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitReactionPlate : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitReactionPlate();
 };
-C_0084C0D0::~C_0084C0D0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitReactionPlate::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitReactionPlate() {}
 
 /* SLUS_218.46 0x0017BF80 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C0E0 (vtable 0084C0E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsExternalTakeOn (vtable 0084C0E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C0E0Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsExternalTakeOnFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C0E0 : C_0084A930 {
-    virtual ~C_0084C0E0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsExternalTakeOn : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsExternalTakeOn();
 };
-C_0084C0E0::~C_0084C0E0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsExternalTakeOn::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgIsExternalTakeOn() {}
 
 /* SLUS_218.46 0x0017BFE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C0F0 (vtable 0084C0F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetExternalTakeOnVelocity (vtable 0084C0F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C0F0Fv
+// SYMBOL: __dt__81CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetExternalTakeOnVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C0F0 : C_0084A930 {
-    virtual ~C_0084C0F0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetExternalTakeOnVelocity : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetExternalTakeOnVelocity();
 };
-C_0084C0F0::~C_0084C0F0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetExternalTakeOnVelocity::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSetExternalTakeOnVelocity() {}
 
 /* SLUS_218.46 0x0017C040 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C100 (vtable 0084C100) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeMidstCommand (vtable 0084C100) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C100Fv
+// SYMBOL: __dt__80CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeMidstCommandFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C100 : C_0084A930 {
-    virtual ~C_0084C100();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeMidstCommand : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeMidstCommand();
 };
-C_0084C100::~C_0084C100() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeMidstCommand::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeMidstCommand() {}
 
 /* SLUS_218.46 0x0017C0A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C110 (vtable 0084C110) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOff (vtable 0084C110) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C110Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOffFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C110 : C_0084A930 {
-    virtual ~C_0084C110();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOff : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOff();
 };
-C_0084C110::~C_0084C110() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOff::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOff() {}
 
 /* SLUS_218.46 0x0017C100 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C120 (vtable 0084C120) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOn (vtable 0084C120) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C120Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOnFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C120 : C_0084A930 {
-    virtual ~C_0084C120();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOn : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOn();
 };
-C_0084C120::~C_0084C120() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOn::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgExternalTakeOn() {}
 
 /* SLUS_218.46 0x0017C160 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C130 (vtable 0084C130) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGroundInfo (vtable 0084C130) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C130Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGroundInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C130 : C_0084A930 {
-    virtual ~C_0084C130();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGroundInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGroundInfo();
 };
-C_0084C130::~C_0084C130() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGroundInfo::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetGroundInfo() {}
 
 /* SLUS_218.46 0x0017C1C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C140 (vtable 0084C140) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgApplyImpulse (vtable 0084C140) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C140Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgApplyImpulseFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C140 : C_0084A930 {
-    virtual ~C_0084C140();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgApplyImpulse : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgApplyImpulse();
 };
-C_0084C140::~C_0084C140() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgApplyImpulse::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgApplyImpulse() {}
 
 /* SLUS_218.46 0x0017C220 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C150 (vtable 0084C150) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgWideSpringImpulse (vtable 0084C150) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C150Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgWideSpringImpulseFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C150 : C_0084A930 {
-    virtual ~C_0084C150();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgWideSpringImpulse : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgWideSpringImpulse();
 };
-C_0084C150::~C_0084C150() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgWideSpringImpulse::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgWideSpringImpulse() {}
 
 /* SLUS_218.46 0x0017C280 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C160 (vtable 0084C160) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSpringImpulse (vtable 0084C160) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C160Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSpringImpulseFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C160 : C_0084A930 {
-    virtual ~C_0084C160();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSpringImpulse : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSpringImpulse();
 };
-C_0084C160::~C_0084C160() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSpringImpulse::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgSpringImpulse() {}
 
 /* SLUS_218.46 0x0017C2E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C170 (vtable 0084C170) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetRightDirection (vtable 0084C170) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C170Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetRightDirectionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C170 : C_0084A930 {
-    virtual ~C_0084C170();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetRightDirection : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetRightDirection();
 };
-C_0084C170::~C_0084C170() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetRightDirection::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetRightDirection() {}
 
 /* SLUS_218.46 0x0017C340 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C180 (vtable 0084C180) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetFrontDirection (vtable 0084C180) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C180Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetFrontDirectionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C180 : C_0084A930 {
-    virtual ~C_0084C180();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetFrontDirection : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetFrontDirection();
 };
-C_0084C180::~C_0084C180() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetFrontDirection::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetFrontDirection() {}
 
 /* SLUS_218.46 0x0017C3A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C190 (vtable 0084C190) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetUpDirection (vtable 0084C190) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C190Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetUpDirectionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C190 : C_0084A930 {
-    virtual ~C_0084C190();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetUpDirection : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetUpDirection();
 };
-C_0084C190::~C_0084C190() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetUpDirection::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetUpDirection() {}
 
 /* SLUS_218.46 0x0017C400 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C1A0 (vtable 0084C1A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitEventCollision (vtable 0084C1A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C1A0Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C1A0 : C_0084A930 {
-    virtual ~C_0084C1A0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitEventCollision();
 };
-C_0084C1A0::~C_0084C1A0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x0017C460 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C1B0 (vtable 0084C1B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgResetVelocity (vtable 0084C1B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C1B0Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgResetVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C1B0 : C_0084A930 {
-    virtual ~C_0084C1B0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgResetVelocity : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgResetVelocity();
 };
-C_0084C1B0::~C_0084C1B0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgResetVelocity::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgResetVelocity() {}
 
 /* SLUS_218.46 0x0017C4C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C1C0 (vtable 0084C1C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetVelocity (vtable 0084C1C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C1C0Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084C1C0 : C_0084A930 {
-    virtual ~C_0084C1C0();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetVelocity : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetVelocity();
 };
-C_0084C1C0::~C_0084C1C0() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetVelocity::~CMessageProcess_CMessageCallImp_CPlayerSpeed_Message_MsgGetVelocity() {}
 
 /* SLUS_218.46 0x00192510 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C4A0 (vtable 0084C4A0) deriving from C_0084ACF0 (vtable 0084ACF0),
+// Family template: MW C++ virtual destructor of boost_any_holder_float (vtable 0084C4A0) deriving from boost_any_placeholder (vtable 0084ACF0),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C4A0Fv
+// SYMBOL: __dt__22boost_any_holder_floatFv
 #include "common.h"
 #ifndef DEF_C_0084ACF0
 #define DEF_C_0084ACF0
-struct C_0084ACF0 {
-    virtual ~C_0084ACF0() {}
+struct boost_any_placeholder {
+    virtual ~boost_any_placeholder() {}
 };
 #endif
-struct C_0084C4A0 : C_0084ACF0 {
-    virtual ~C_0084C4A0();
+struct boost_any_holder_float : boost_any_placeholder {
+    virtual ~boost_any_holder_float();
 };
-C_0084C4A0::~C_0084C4A0() {}
+boost_any_holder_float::~boost_any_holder_float() {}
 
 /* SLUS_218.46 0x00194790 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084C600 (vtable 0084C600) deriving from C_0084ACF0 (vtable 0084ACF0),
+// Family template: MW C++ virtual destructor of boost_any_holder_int (vtable 0084C600) deriving from boost_any_placeholder (vtable 0084ACF0),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084C600Fv
+// SYMBOL: __dt__20boost_any_holder_intFv
 #include "common.h"
 #ifndef DEF_C_0084ACF0
 #define DEF_C_0084ACF0
-struct C_0084ACF0 {
-    virtual ~C_0084ACF0() {}
+struct boost_any_placeholder {
+    virtual ~boost_any_placeholder() {}
 };
 #endif
-struct C_0084C600 : C_0084ACF0 {
-    virtual ~C_0084C600();
+struct boost_any_holder_int : boost_any_placeholder {
+    virtual ~boost_any_holder_int();
 };
-C_0084C600::~C_0084C600() {}
+boost_any_holder_int::~boost_any_holder_int() {}
 
 /* SLUS_218.46 0x001B6E10 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E030 (vtable 0084E030) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicStateJumpBall_Message_MsgDamageSuccess (vtable 0084E030) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E030Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_CSonicStateJumpBall_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E030 : C_0084A930 {
-    virtual ~C_0084E030();
+struct CMessageProcess_CMessageCallImp_CSonicStateJumpBall_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicStateJumpBall_Message_MsgDamageSuccess();
 };
-C_0084E030::~C_0084E030() {}
+CMessageProcess_CMessageCallImp_CSonicStateJumpBall_Message_MsgDamageSuccess::~CMessageProcess_CMessageCallImp_CSonicStateJumpBall_Message_MsgDamageSuccess() {}
 
 /* SLUS_218.46 0x001B7EA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E070 (vtable 0084E070) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicStateJumpSelector_Message_MsgFireJumpSelector (vtable 0084E070) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E070Fv
+// SYMBOL: __dt__83CMessageProcess_CMessageCallImp_CSonicStateJumpSelector_Message_MsgFireJumpSelectorFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E070 : C_0084A930 {
-    virtual ~C_0084E070();
+struct CMessageProcess_CMessageCallImp_CSonicStateJumpSelector_Message_MsgFireJumpSelector : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicStateJumpSelector_Message_MsgFireJumpSelector();
 };
-C_0084E070::~C_0084E070() {}
+CMessageProcess_CMessageCallImp_CSonicStateJumpSelector_Message_MsgFireJumpSelector::~CMessageProcess_CMessageCallImp_CSonicStateJumpSelector_Message_MsgFireJumpSelector() {}
 
 /* SLUS_218.46 0x001BBAF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E240 (vtable 0084E240) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicStateHomingAttack_Message_MsgDamageSuccess (vtable 0084E240) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E240Fv
+// SYMBOL: __dt__80CMessageProcess_CMessageCallImp_CSonicStateHomingAttack_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E240 : C_0084A930 {
-    virtual ~C_0084E240();
+struct CMessageProcess_CMessageCallImp_CSonicStateHomingAttack_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicStateHomingAttack_Message_MsgDamageSuccess();
 };
-C_0084E240::~C_0084E240() {}
+CMessageProcess_CMessageCallImp_CSonicStateHomingAttack_Message_MsgDamageSuccess::~CMessageProcess_CMessageCallImp_CSonicStateHomingAttack_Message_MsgDamageSuccess() {}
 
 /* SLUS_218.46 0x001CABC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E310 (vtable 0084E310) deriving from C_0084ACF0 (vtable 0084ACF0),
+// Family template: MW C++ virtual destructor of boost_any_holder_unsigned_int (vtable 0084E310) deriving from boost_any_placeholder (vtable 0084ACF0),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E310Fv
+// SYMBOL: __dt__29boost_any_holder_unsigned_intFv
 #include "common.h"
 #ifndef DEF_C_0084ACF0
 #define DEF_C_0084ACF0
-struct C_0084ACF0 {
-    virtual ~C_0084ACF0() {}
+struct boost_any_placeholder {
+    virtual ~boost_any_placeholder() {}
 };
 #endif
-struct C_0084E310 : C_0084ACF0 {
-    virtual ~C_0084E310();
+struct boost_any_holder_unsigned_int : boost_any_placeholder {
+    virtual ~boost_any_holder_unsigned_int();
 };
-C_0084E310::~C_0084E310() {}
+boost_any_holder_unsigned_int::~boost_any_holder_unsigned_int() {}
 
 /* SLUS_218.46 0x001CAC80 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E350 (vtable 0084E350) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishPathKeepRun (vtable 0084E350) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E350Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishPathKeepRunFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E350 : C_0084A930 {
-    virtual ~C_0084E350();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishPathKeepRun : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishPathKeepRun();
 };
-C_0084E350::~C_0084E350() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishPathKeepRun::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishPathKeepRun() {}
 
 /* SLUS_218.46 0x001CACE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E360 (vtable 0084E360) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartPathKeepRun (vtable 0084E360) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E360Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartPathKeepRunFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E360 : C_0084A930 {
-    virtual ~C_0084E360();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartPathKeepRun : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartPathKeepRun();
 };
-C_0084E360::~C_0084E360() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartPathKeepRun::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartPathKeepRun() {}
 
 /* SLUS_218.46 0x001CAD40 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E370 (vtable 0084E370) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunIsEnableJump (vtable 0084E370) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E370Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunIsEnableJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E370 : C_0084A930 {
-    virtual ~C_0084E370();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunIsEnableJump : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunIsEnableJump();
 };
-C_0084E370::~C_0084E370() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunIsEnableJump::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunIsEnableJump() {}
 
 /* SLUS_218.46 0x001CADA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E380 (vtable 0084E380) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunEnableJump (vtable 0084E380) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E380Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunEnableJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E380 : C_0084A930 {
-    virtual ~C_0084E380();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunEnableJump : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunEnableJump();
 };
-C_0084E380::~C_0084E380() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunEnableJump::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunEnableJump() {}
 
 /* SLUS_218.46 0x001CAE00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E390 (vtable 0084E390) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetPositionPeculiarForSonic (vtable 0084E390) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E390Fv
+// SYMBOL: __dt__77CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetPositionPeculiarForSonicFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E390 : C_0084A930 {
-    virtual ~C_0084E390();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetPositionPeculiarForSonic : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetPositionPeculiarForSonic();
 };
-C_0084E390::~C_0084E390() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetPositionPeculiarForSonic::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetPositionPeculiarForSonic() {}
 
 /* SLUS_218.46 0x001CAE60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E3A0 (vtable 0084E3A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayCSD (vtable 0084E3A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E3A0Fv
+// SYMBOL: __dt__57CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayCSDFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E3A0 : C_0084A930 {
-    virtual ~C_0084E3A0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayCSD : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayCSD();
 };
-C_0084E3A0::~C_0084E3A0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayCSD::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayCSD() {}
 
 /* SLUS_218.46 0x001CAEC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E3B0 (vtable 0084E3B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsAbsoluteStop (vtable 0084E3B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E3B0Fv
+// SYMBOL: __dt__64CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsAbsoluteStopFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E3B0 : C_0084A930 {
-    virtual ~C_0084E3B0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsAbsoluteStop : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsAbsoluteStop();
 };
-C_0084E3B0::~C_0084E3B0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsAbsoluteStop::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsAbsoluteStop() {}
 
 /* SLUS_218.46 0x001CAF20 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E3C0 (vtable 0084E3C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsStomping (vtable 0084E3C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E3C0Fv
+// SYMBOL: __dt__60CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsStompingFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E3C0 : C_0084A930 {
-    virtual ~C_0084E3C0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsStomping : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsStomping();
 };
-C_0084E3C0::~C_0084E3C0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsStomping::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsStomping() {}
 
 /* SLUS_218.46 0x001CAF80 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E3D0 (vtable 0084E3D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsInvincible (vtable 0084E3D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E3D0Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsInvincibleFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E3D0 : C_0084A930 {
-    virtual ~C_0084E3D0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsInvincible : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsInvincible();
 };
-C_0084E3D0::~C_0084E3D0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsInvincible::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsInvincible() {}
 
 /* SLUS_218.46 0x001CAFE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E3E0 (vtable 0084E3E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgDisplayInvisible (vtable 0084E3E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E3E0Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_CSonic_Message_MsgDisplayInvisibleFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E3E0 : C_0084A930 {
-    virtual ~C_0084E3E0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgDisplayInvisible : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgDisplayInvisible();
 };
-C_0084E3E0::~C_0084E3E0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgDisplayInvisible::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgDisplayInvisible() {}
 
 /* SLUS_218.46 0x001CB040 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E3F0 (vtable 0084E3F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableSliding (vtable 0084E3F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E3F0Fv
+// SYMBOL: __dt__63CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableSlidingFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E3F0 : C_0084A930 {
-    virtual ~C_0084E3F0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableSliding : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableSliding();
 };
-C_0084E3F0::~C_0084E3F0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableSliding::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableSliding() {}
 
 /* SLUS_218.46 0x001CB0A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E400 (vtable 0084E400) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableRunQuickStep (vtable 0084E400) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E400Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableRunQuickStepFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E400 : C_0084A930 {
-    virtual ~C_0084E400();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableRunQuickStep : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableRunQuickStep();
 };
-C_0084E400::~C_0084E400() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableRunQuickStep::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnableRunQuickStep() {}
 
 /* SLUS_218.46 0x001CB100 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E410 (vtable 0084E410) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioGetFinishMotionForSonic (vtable 0084E410) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E410Fv
+// SYMBOL: __dt__81CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioGetFinishMotionForSonicFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E410 : C_0084A930 {
-    virtual ~C_0084E410();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioGetFinishMotionForSonic : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioGetFinishMotionForSonic();
 };
-C_0084E410::~C_0084E410() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioGetFinishMotionForSonic::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioGetFinishMotionForSonic() {}
 
 /* SLUS_218.46 0x001CB160 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E420 (vtable 0084E420) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioPlayMotionForSonic (vtable 0084E420) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E420Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioPlayMotionForSonicFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E420 : C_0084A930 {
-    virtual ~C_0084E420();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioPlayMotionForSonic : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioPlayMotionForSonic();
 };
-C_0084E420::~C_0084E420() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioPlayMotionForSonic::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioPlayMotionForSonic() {}
 
 /* SLUS_218.46 0x001CB1C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E430 (vtable 0084E430) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgSonicActionMoveStop (vtable 0084E430) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E430Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_CSonic_Message_MsgSonicActionMoveStopFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E430 : C_0084A930 {
-    virtual ~C_0084E430();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgSonicActionMoveStop : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgSonicActionMoveStop();
 };
-C_0084E430::~C_0084E430() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgSonicActionMoveStop::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgSonicActionMoveStop() {}
 
 /* SLUS_218.46 0x001CB220 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E440 (vtable 0084E440) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetOutOfControl (vtable 0084E440) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E440Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetOutOfControlFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E440 : C_0084A930 {
-    virtual ~C_0084E440();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetOutOfControl : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetOutOfControl();
 };
-C_0084E440::~C_0084E440() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetOutOfControl::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgSetOutOfControl() {}
 
 /* SLUS_218.46 0x001CB280 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E450 (vtable 0084E450) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgActionChain (vtable 0084E450) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E450Fv
+// SYMBOL: __dt__61CMessageProcess_CMessageCallImp_CSonic_Message_MsgActionChainFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E450 : C_0084A930 {
-    virtual ~C_0084E450();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgActionChain : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgActionChain();
 };
-C_0084E450::~C_0084E450() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgActionChain::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgActionChain() {}
 
 /* SLUS_218.46 0x001CB2E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E460 (vtable 0084E460) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsQuickStep (vtable 0084E460) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E460Fv
+// SYMBOL: __dt__61CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsQuickStepFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E460 : C_0084A930 {
-    virtual ~C_0084E460();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsQuickStep : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsQuickStep();
 };
-C_0084E460::~C_0084E460() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsQuickStep::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsQuickStep() {}
 
 /* SLUS_218.46 0x001CB340 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E470 (vtable 0084E470) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleighInfo (vtable 0084E470) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E470Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleighInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E470 : C_0084A930 {
-    virtual ~C_0084E470();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleighInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleighInfo();
 };
-C_0084E470::~C_0084E470() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleighInfo::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleighInfo() {}
 
 /* SLUS_218.46 0x001CB3A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E480 (vtable 0084E480) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleigh (vtable 0084E480) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E480Fv
+// SYMBOL: __dt__61CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleighFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E480 : C_0084A930 {
-    virtual ~C_0084E480();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleigh : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleigh();
 };
-C_0084E480::~C_0084E480() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleigh::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBobsleigh() {}
 
 /* SLUS_218.46 0x001CB400 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E490 (vtable 0084E490) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsWallWalk (vtable 0084E490) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E490Fv
+// SYMBOL: __dt__60CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsWallWalkFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E490 : C_0084A930 {
-    virtual ~C_0084E490();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsWallWalk : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsWallWalk();
 };
-C_0084E490::~C_0084E490() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsWallWalk::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsWallWalk() {}
 
 /* SLUS_218.46 0x001CB460 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E4A0 (vtable 0084E4A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamDirectionInfo (vtable 0084E4A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E4A0Fv
+// SYMBOL: __dt__80CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamDirectionInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E4A0 : C_0084A930 {
-    virtual ~C_0084E4A0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamDirectionInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamDirectionInfo();
 };
-C_0084E4A0::~C_0084E4A0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamDirectionInfo::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamDirectionInfo() {}
 
 /* SLUS_218.46 0x001CB4C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E4B0 (vtable 0084E4B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsForwardAutoRunMode (vtable 0084E4B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E4B0Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsForwardAutoRunModeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E4B0 : C_0084A930 {
-    virtual ~C_0084E4B0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsForwardAutoRunMode : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsForwardAutoRunMode();
 };
-C_0084E4B0::~C_0084E4B0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsForwardAutoRunMode::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsForwardAutoRunMode() {}
 
 /* SLUS_218.46 0x001CB520 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E4C0 (vtable 0084E4C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamTargetInfo (vtable 0084E4C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E4C0Fv
+// SYMBOL: __dt__77CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamTargetInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E4C0 : C_0084A930 {
-    virtual ~C_0084E4C0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamTargetInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamTargetInfo();
 };
-C_0084E4C0::~C_0084E4C0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamTargetInfo::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunCamTargetInfo() {}
 
 /* SLUS_218.46 0x001CB580 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E4D0 (vtable 0084E4D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishForwardAutoRunMode (vtable 0084E4D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E4D0Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishForwardAutoRunModeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E4D0 : C_0084A930 {
-    virtual ~C_0084E4D0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishForwardAutoRunMode : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishForwardAutoRunMode();
 };
-C_0084E4D0::~C_0084E4D0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishForwardAutoRunMode::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishForwardAutoRunMode() {}
 
 /* SLUS_218.46 0x001CB5E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E4E0 (vtable 0084E4E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunChangeSpeed (vtable 0084E4E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E4E0Fv
+// SYMBOL: __dt__75CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunChangeSpeedFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E4E0 : C_0084A930 {
-    virtual ~C_0084E4E0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunChangeSpeed : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunChangeSpeed();
 };
-C_0084E4E0::~C_0084E4E0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunChangeSpeed::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunChangeSpeed() {}
 
 /* SLUS_218.46 0x001CB640 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E4F0 (vtable 0084E4F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunMode (vtable 0084E4F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E4F0Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunModeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E4F0 : C_0084A930 {
-    virtual ~C_0084E4F0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunMode : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunMode();
 };
-C_0084E4F0::~C_0084E4F0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunMode::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgForwardAutoRunMode() {}
 
 /* SLUS_218.46 0x001CB6A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E500 (vtable 0084E500) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgChaosEnergyLevel (vtable 0084E500) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E500Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_CSonic_Message_MsgChaosEnergyLevelFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E500 : C_0084A930 {
-    virtual ~C_0084E500();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgChaosEnergyLevel : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChaosEnergyLevel();
 };
-C_0084E500::~C_0084E500() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgChaosEnergyLevel::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChaosEnergyLevel() {}
 
 /* SLUS_218.46 0x001CB700 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E510 (vtable 0084E510) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerVelocityPenalty (vtable 0084E510) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E510Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerVelocityPenaltyFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E510 : C_0084A930 {
-    virtual ~C_0084E510();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerVelocityPenalty : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerVelocityPenalty();
 };
-C_0084E510::~C_0084E510() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerVelocityPenalty::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerVelocityPenalty() {}
 
 /* SLUS_218.46 0x001CB760 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E520 (vtable 0084E520) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerGimmickUsageCondition (vtable 0084E520) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E520Fv
+// SYMBOL: __dt__80CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerGimmickUsageConditionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E520 : C_0084A930 {
-    virtual ~C_0084E520();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerGimmickUsageCondition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerGimmickUsageCondition();
 };
-C_0084E520::~C_0084E520() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerGimmickUsageCondition::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerGimmickUsageCondition() {}
 
 /* SLUS_218.46 0x001CB7C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E530 (vtable 0084E530) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetActionLinkInfo (vtable 0084E530) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E530Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetActionLinkInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E530 : C_0084A930 {
-    virtual ~C_0084E530();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetActionLinkInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetActionLinkInfo();
 };
-C_0084E530::~C_0084E530() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetActionLinkInfo::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetActionLinkInfo() {}
 
 /* SLUS_218.46 0x001CB820 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E540 (vtable 0084E540) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishBoostSpin (vtable 0084E540) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E540Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishBoostSpinFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E540 : C_0084A930 {
-    virtual ~C_0084E540();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishBoostSpin : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishBoostSpin();
 };
-C_0084E540::~C_0084E540() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishBoostSpin::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishBoostSpin() {}
 
 /* SLUS_218.46 0x001CB880 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E550 (vtable 0084E550) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartBoostSpin (vtable 0084E550) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E550Fv
+// SYMBOL: __dt__64CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartBoostSpinFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E550 : C_0084A930 {
-    virtual ~C_0084E550();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartBoostSpin : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartBoostSpin();
 };
-C_0084E550::~C_0084E550() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartBoostSpin::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartBoostSpin() {}
 
 /* SLUS_218.46 0x001CB8E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E560 (vtable 0084E560) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOff (vtable 0084E560) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E560Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOffFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E560 : C_0084A930 {
-    virtual ~C_0084E560();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOff : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOff();
 };
-C_0084E560::~C_0084E560() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOff::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOff() {}
 
 /* SLUS_218.46 0x001CB940 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E570 (vtable 0084E570) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOn (vtable 0084E570) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E570Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOnFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E570 : C_0084A930 {
-    virtual ~C_0084E570();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOn : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOn();
 };
-C_0084E570::~C_0084E570() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOn::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgBobsleighTakeOn() {}
 
 /* SLUS_218.46 0x001CB9A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E580 (vtable 0084E580) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerPad (vtable 0084E580) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E580Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerPadFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E580 : C_0084A930 {
-    virtual ~C_0084E580();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerPad : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerPad();
 };
-C_0084E580::~C_0084E580() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerPad::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetPlayerPad() {}
 
 /* SLUS_218.46 0x001CBA00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E590 (vtable 0084E590) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerAppear (vtable 0084E590) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E590Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerAppearFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E590 : C_0084A930 {
-    virtual ~C_0084E590();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerAppear : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerAppear();
 };
-C_0084E590::~C_0084E590() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerAppear::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerAppear() {}
 
 /* SLUS_218.46 0x001CBA60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E5A0 (vtable 0084E5A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerDisappear (vtable 0084E5A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E5A0Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerDisappearFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E5A0 : C_0084A930 {
-    virtual ~C_0084E5A0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerDisappear : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerDisappear();
 };
-C_0084E5A0::~C_0084E5A0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerDisappear::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayerDisappear() {}
 
 /* SLUS_218.46 0x001CBAC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E5B0 (vtable 0084E5B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMoveIdle (vtable 0084E5B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E5B0Fv
+// SYMBOL: __dt__61CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMoveIdleFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E5B0 : C_0084A930 {
-    virtual ~C_0084E5B0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMoveIdle : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMoveIdle();
 };
-C_0084E5B0::~C_0084E5B0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMoveIdle::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMoveIdle() {}
 
 /* SLUS_218.46 0x001CBB20 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E5C0 (vtable 0084E5C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishAction (vtable 0084E5C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E5C0Fv
+// SYMBOL: __dt__75CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E5C0 : C_0084A930 {
-    virtual ~C_0084E5C0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishAction();
 };
-C_0084E5C0::~C_0084E5C0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishAction::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishAction() {}
 
 /* SLUS_218.46 0x001CBB80 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E5D0 (vtable 0084E5D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageStartAction (vtable 0084E5D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E5D0Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageStartActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E5D0 : C_0084A930 {
-    virtual ~C_0084E5D0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageStartAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageStartAction();
 };
-C_0084E5D0::~C_0084E5D0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageStartAction::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageStartAction() {}
 
 /* SLUS_218.46 0x001CBBE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E5E0 (vtable 0084E5E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishReactionEnd (vtable 0084E5E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E5E0Fv
+// SYMBOL: __dt__80CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishReactionEndFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E5E0 : C_0084A930 {
-    virtual ~C_0084E5E0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishReactionEnd : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishReactionEnd();
 };
-C_0084E5E0::~C_0084E5E0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishReactionEnd::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishReactionEnd() {}
 
 /* SLUS_218.46 0x001CBC40 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E5F0 (vtable 0084E5F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishGoalPoseEnd (vtable 0084E5F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E5F0Fv
+// SYMBOL: __dt__80CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishGoalPoseEndFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E5F0 : C_0084A930 {
-    virtual ~C_0084E5F0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishGoalPoseEnd : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishGoalPoseEnd();
 };
-C_0084E5F0::~C_0084E5F0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishGoalPoseEnd::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgScenarioStageFinishGoalPoseEnd() {}
 
 /* SLUS_218.46 0x001CBCA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E600 (vtable 0084E600) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayPlayer (vtable 0084E600) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E600Fv
+// SYMBOL: __dt__60CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayPlayerFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E600 : C_0084A930 {
-    virtual ~C_0084E600();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayPlayer : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayPlayer();
 };
-C_0084E600::~C_0084E600() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayPlayer::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgPlayPlayer() {}
 
 /* SLUS_218.46 0x001CBD00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E610 (vtable 0084E610) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnablePlayerPad (vtable 0084E610) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E610Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnablePlayerPadFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E610 : C_0084A930 {
-    virtual ~C_0084E610();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnablePlayerPad : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnablePlayerPad();
 };
-C_0084E610::~C_0084E610() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnablePlayerPad::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnablePlayerPad() {}
 
 /* SLUS_218.46 0x001CBD60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E620 (vtable 0084E620) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeState (vtable 0084E620) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E620Fv
+// SYMBOL: __dt__61CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeStateFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E620 : C_0084A930 {
-    virtual ~C_0084E620();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeState : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeState();
 };
-C_0084E620::~C_0084E620() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeState::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeState() {}
 
 /* SLUS_218.46 0x001CBDC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E630 (vtable 0084E630) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxVelocity (vtable 0084E630) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E630Fv
+// SYMBOL: __dt__64CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E630 : C_0084A930 {
-    virtual ~C_0084E630();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxVelocity : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxVelocity();
 };
-C_0084E630::~C_0084E630() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxVelocity::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxVelocity() {}
 
 /* SLUS_218.46 0x001CBE20 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E640 (vtable 0084E640) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgAddExternalForceReserve (vtable 0084E640) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E640Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_CSonic_Message_MsgAddExternalForceReserveFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E640 : C_0084A930 {
-    virtual ~C_0084E640();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgAddExternalForceReserve : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgAddExternalForceReserve();
 };
-C_0084E640::~C_0084E640() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgAddExternalForceReserve::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgAddExternalForceReserve() {}
 
 /* SLUS_218.46 0x001CBE80 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E650 (vtable 0084E650) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeEventCollisionTypeInExternalControl (vtable 0084E650) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E650Fv
+// SYMBOL: __dt__91CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeEventCollisionTypeInExternalControlFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E650 : C_0084A930 {
-    virtual ~C_0084E650();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeEventCollisionTypeInExternalControl : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeEventCollisionTypeInExternalControl();
 };
-C_0084E650::~C_0084E650() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeEventCollisionTypeInExternalControl::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeEventCollisionTypeInExternalControl() {}
 
 /* SLUS_218.46 0x001CBEE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E660 (vtable 0084E660) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgApplyImpulse (vtable 0084E660) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E660Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CSonic_Message_MsgApplyImpulseFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E660 : C_0084A930 {
-    virtual ~C_0084E660();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgApplyImpulse : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgApplyImpulse();
 };
-C_0084E660::~C_0084E660() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgApplyImpulse::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgApplyImpulse() {}
 
 /* SLUS_218.46 0x001CBF40 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E670 (vtable 0084E670) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnterWater (vtable 0084E670) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E670Fv
+// SYMBOL: __dt__60CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnterWaterFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E670 : C_0084A930 {
-    virtual ~C_0084E670();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnterWater : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnterWater();
 };
-C_0084E670::~C_0084E670() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnterWater::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgEnterWater() {}
 
 /* SLUS_218.46 0x001CBFA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E680 (vtable 0084E680) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCameraTargetPosition (vtable 0084E680) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E680Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCameraTargetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E680 : C_0084A930 {
-    virtual ~C_0084E680();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCameraTargetPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCameraTargetPosition();
 };
-C_0084E680::~C_0084E680() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCameraTargetPosition::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCameraTargetPosition() {}
 
 /* SLUS_218.46 0x001CC000 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E690 (vtable 0084E690) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamageSuccess (vtable 0084E690) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E690Fv
+// SYMBOL: __dt__63CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E690 : C_0084A930 {
-    virtual ~C_0084E690();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamageSuccess();
 };
-C_0084E690::~C_0084E690() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamageSuccess::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamageSuccess() {}
 
 /* SLUS_218.46 0x001CC060 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E6A0 (vtable 0084E6A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForCamera3DState (vtable 0084E6A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E6A0Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForCamera3DStateFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E6A0 : C_0084A930 {
-    virtual ~C_0084E6A0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForCamera3DState : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForCamera3DState();
 };
-C_0084E6A0::~C_0084E6A0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForCamera3DState::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForCamera3DState() {}
 
 /* SLUS_218.46 0x001CC0C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E6B0 (vtable 0084E6B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishKeepRunning (vtable 0084E6B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E6B0Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishKeepRunningFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E6B0 : C_0084A930 {
-    virtual ~C_0084E6B0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishKeepRunning : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishKeepRunning();
 };
-C_0084E6B0::~C_0084E6B0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishKeepRunning::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgFinishKeepRunning() {}
 
 /* SLUS_218.46 0x001CC120 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E6C0 (vtable 0084E6C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartKeepRunning (vtable 0084E6C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E6C0Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartKeepRunningFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E6C0 : C_0084A930 {
-    virtual ~C_0084E6C0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartKeepRunning : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartKeepRunning();
 };
-C_0084E6C0::~C_0084E6C0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartKeepRunning::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgStartKeepRunning() {}
 
 /* SLUS_218.46 0x001CC180 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E6D0 (vtable 0084E6D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsPlayerDamaging (vtable 0084E6D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E6D0Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsPlayerDamagingFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E6D0 : C_0084A930 {
-    virtual ~C_0084E6D0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsPlayerDamaging : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsPlayerDamaging();
 };
-C_0084E6D0::~C_0084E6D0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsPlayerDamaging::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsPlayerDamaging() {}
 
 /* SLUS_218.46 0x001CC1E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E6E0 (vtable 0084E6E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingTargetID (vtable 0084E6E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E6E0Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingTargetIDFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E6E0 : C_0084A930 {
-    virtual ~C_0084E6E0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingTargetID : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingTargetID();
 };
-C_0084E6E0::~C_0084E6E0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingTargetID::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingTargetID() {}
 
 /* SLUS_218.46 0x001CC240 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E6F0 (vtable 0084E6F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingAttackTargetInfo (vtable 0084E6F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E6F0Fv
+// SYMBOL: __dt__75CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingAttackTargetInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E6F0 : C_0084A930 {
-    virtual ~C_0084E6F0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingAttackTargetInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingAttackTargetInfo();
 };
-C_0084E6F0::~C_0084E6F0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingAttackTargetInfo::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHomingAttackTargetInfo() {}
 
 /* SLUS_218.46 0x001CC2A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E700 (vtable 0084E700) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxSpeed (vtable 0084E700) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E700Fv
+// SYMBOL: __dt__61CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxSpeedFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E700 : C_0084A930 {
-    virtual ~C_0084E700();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxSpeed : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxSpeed();
 };
-C_0084E700::~C_0084E700() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxSpeed::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetMaxSpeed() {}
 
 /* SLUS_218.46 0x001CC300 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E710 (vtable 0084E710) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetBoostMaxSpeed (vtable 0084E710) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E710Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetBoostMaxSpeedFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E710 : C_0084A930 {
-    virtual ~C_0084E710();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetBoostMaxSpeed : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetBoostMaxSpeed();
 };
-C_0084E710::~C_0084E710() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetBoostMaxSpeed::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetBoostMaxSpeed() {}
 
 /* SLUS_218.46 0x001CC360 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E720 (vtable 0084E720) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpBoard (vtable 0084E720) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E720Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpBoardFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E720 : C_0084A930 {
-    virtual ~C_0084E720();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpBoard : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpBoard();
 };
-C_0084E720::~C_0084E720() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpBoard::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpBoard() {}
 
 /* SLUS_218.46 0x001CC3C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E730 (vtable 0084E730) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsSquat (vtable 0084E730) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E730Fv
+// SYMBOL: __dt__57CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsSquatFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E730 : C_0084A930 {
-    virtual ~C_0084E730();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsSquat : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsSquat();
 };
-C_0084E730::~C_0084E730() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsSquat::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsSquat() {}
 
 /* SLUS_218.46 0x001CC420 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E740 (vtable 0084E740) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsGrind (vtable 0084E740) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E740Fv
+// SYMBOL: __dt__57CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsGrindFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E740 : C_0084A930 {
-    virtual ~C_0084E740();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsGrind : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsGrind();
 };
-C_0084E740::~C_0084E740() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsGrind::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsGrind() {}
 
 /* SLUS_218.46 0x001CC480 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E750 (vtable 0084E750) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoostSpin (vtable 0084E750) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E750Fv
+// SYMBOL: __dt__61CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoostSpinFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E750 : C_0084A930 {
-    virtual ~C_0084E750();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoostSpin : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoostSpin();
 };
-C_0084E750::~C_0084E750() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoostSpin::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoostSpin() {}
 
 /* SLUS_218.46 0x001CC4E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E760 (vtable 0084E760) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoost (vtable 0084E760) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E760Fv
+// SYMBOL: __dt__57CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoostFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E760 : C_0084A930 {
-    virtual ~C_0084E760();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoost : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoost();
 };
-C_0084E760::~C_0084E760() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoost::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsBoost() {}
 
 /* SLUS_218.46 0x001CC540 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E770 (vtable 0084E770) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsJump (vtable 0084E770) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E770Fv
+// SYMBOL: __dt__56CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E770 : C_0084A930 {
-    virtual ~C_0084E770();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsJump : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsJump();
 };
-C_0084E770::~C_0084E770() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsJump::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsJump() {}
 
 /* SLUS_218.46 0x001CC5A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E780 (vtable 0084E780) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsDrift (vtable 0084E780) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E780Fv
+// SYMBOL: __dt__57CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsDriftFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E780 : C_0084A930 {
-    virtual ~C_0084E780();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsDrift : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsDrift();
 };
-C_0084E780::~C_0084E780() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsDrift::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIsDrift() {}
 
 /* SLUS_218.46 0x001CC600 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E790 (vtable 0084E790) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetDriftState (vtable 0084E790) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E790Fv
+// SYMBOL: __dt__63CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetDriftStateFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E790 : C_0084A930 {
-    virtual ~C_0084E790();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetDriftState : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetDriftState();
 };
-C_0084E790::~C_0084E790() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetDriftState::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetDriftState() {}
 
 /* SLUS_218.46 0x001CC660 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E7A0 (vtable 0084E7A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgSpringImpulse (vtable 0084E7A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E7A0Fv
+// SYMBOL: __dt__63CMessageProcess_CMessageCallImp_CSonic_Message_MsgSpringImpulseFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E7A0 : C_0084A930 {
-    virtual ~C_0084E7A0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgSpringImpulse : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgSpringImpulse();
 };
-C_0084E7A0::~C_0084E7A0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgSpringImpulse::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgSpringImpulse() {}
 
 /* SLUS_218.46 0x001CC6C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E7B0 (vtable 0084E7B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitEventCollision (vtable 0084E7B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E7B0Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E7B0 : C_0084A930 {
-    virtual ~C_0084E7B0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitEventCollision();
 };
-C_0084E7B0::~C_0084E7B0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x001CC720 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E7C0 (vtable 0084E7C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgIs2DMode (vtable 0084E7C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E7C0Fv
+// SYMBOL: __dt__58CMessageProcess_CMessageCallImp_CSonic_Message_MsgIs2DModeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E7C0 : C_0084A930 {
-    virtual ~C_0084E7C0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgIs2DMode : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIs2DMode();
 };
-C_0084E7C0::~C_0084E7C0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgIs2DMode::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgIs2DMode() {}
 
 /* SLUS_218.46 0x001CC780 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E7D0 (vtable 0084E7D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpSelector (vtable 0084E7D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E7D0Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpSelectorFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E7D0 : C_0084A930 {
-    virtual ~C_0084E7D0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpSelector : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpSelector();
 };
-C_0084E7D0::~C_0084E7D0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpSelector::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitJumpSelector() {}
 
 /* SLUS_218.46 0x001CC7E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E7E0 (vtable 0084E7E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitSelectJump (vtable 0084E7E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E7E0Fv
+// SYMBOL: __dt__63CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitSelectJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E7E0 : C_0084A930 {
-    virtual ~C_0084E7E0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitSelectJump : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitSelectJump();
 };
-C_0084E7E0::~C_0084E7E0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitSelectJump::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitSelectJump() {}
 
 /* SLUS_218.46 0x001CC840 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E7F0 (vtable 0084E7F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathRunningInfo (vtable 0084E7F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E7F0Fv
+// SYMBOL: __dt__75CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathRunningInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E7F0 : C_0084A930 {
-    virtual ~C_0084E7F0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathRunningInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathRunningInfo();
 };
-C_0084E7F0::~C_0084E7F0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathRunningInfo::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathRunningInfo() {}
 
 /* SLUS_218.46 0x001CC8A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E800 (vtable 0084E800) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathInfo (vtable 0084E800) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E800Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E800 : C_0084A930 {
-    virtual ~C_0084E800();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathInfo();
 };
-C_0084E800::~C_0084E800() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathInfo::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetForwardPathInfo() {}
 
 /* SLUS_218.46 0x001CC900 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E810 (vtable 0084E810) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHorzVelocity (vtable 0084E810) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E810Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHorzVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E810 : C_0084A930 {
-    virtual ~C_0084E810();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHorzVelocity : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHorzVelocity();
 };
-C_0084E810::~C_0084E810() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHorzVelocity::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetHorzVelocity() {}
 
 /* SLUS_218.46 0x001CC960 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E820 (vtable 0084E820) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetRingNum (vtable 0084E820) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E820Fv
+// SYMBOL: __dt__60CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetRingNumFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E820 : C_0084A930 {
-    virtual ~C_0084E820();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetRingNum : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetRingNum();
 };
-C_0084E820::~C_0084E820() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetRingNum::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetRingNum() {}
 
 /* SLUS_218.46 0x001CC9C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E830 (vtable 0084E830) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyGauge (vtable 0084E830) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E830Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyGaugeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E830 : C_0084A930 {
-    virtual ~C_0084E830();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyGauge : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyGauge();
 };
-C_0084E830::~C_0084E830() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyGauge::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyGauge() {}
 
 /* SLUS_218.46 0x001CCA20 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E840 (vtable 0084E840) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyRate (vtable 0084E840) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E840Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyRateFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E840 : C_0084A930 {
-    virtual ~C_0084E840();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyRate : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyRate();
 };
-C_0084E840::~C_0084E840() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyRate::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetChaosEnergyRate() {}
 
 /* SLUS_218.46 0x001CCA80 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E850 (vtable 0084E850) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamage (vtable 0084E850) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E850Fv
+// SYMBOL: __dt__56CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E850 : C_0084A930 {
-    virtual ~C_0084E850();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamage();
 };
-C_0084E850::~C_0084E850() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamage::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x001CCAE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E860 (vtable 0084E860) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgTakeObject (vtable 0084E860) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E860Fv
+// SYMBOL: __dt__60CMessageProcess_CMessageCallImp_CSonic_Message_MsgTakeObjectFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E860 : C_0084A930 {
-    virtual ~C_0084E860();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgTakeObject : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgTakeObject();
 };
-C_0084E860::~C_0084E860() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgTakeObject::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgTakeObject() {}
 
 /* SLUS_218.46 0x001CCB40 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E870 (vtable 0084E870) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBossLookDownMode (vtable 0084E870) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E870Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBossLookDownModeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E870 : C_0084A930 {
-    virtual ~C_0084E870();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBossLookDownMode : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBossLookDownMode();
 };
-C_0084E870::~C_0084E870() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBossLookDownMode::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBossLookDownMode() {}
 
 /* SLUS_218.46 0x001CCBA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E880 (vtable 0084E880) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss3DMode (vtable 0084E880) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E880Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss3DModeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E880 : C_0084A930 {
-    virtual ~C_0084E880();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss3DMode : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss3DMode();
 };
-C_0084E880::~C_0084E880() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss3DMode::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss3DMode() {}
 
 /* SLUS_218.46 0x001CCC00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E890 (vtable 0084E890) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss2DMode (vtable 0084E890) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E890Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss2DModeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E890 : C_0084A930 {
-    virtual ~C_0084E890();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss2DMode : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss2DMode();
 };
-C_0084E890::~C_0084E890() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss2DMode::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeBoss2DMode() {}
 
 /* SLUS_218.46 0x001CCC60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E8A0 (vtable 0084E8A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeForwardMode (vtable 0084E8A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E8A0Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeForwardModeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E8A0 : C_0084A930 {
-    virtual ~C_0084E8A0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeForwardMode : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeForwardMode();
 };
-C_0084E8A0::~C_0084E8A0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeForwardMode::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChangeForwardMode() {}
 
 /* SLUS_218.46 0x001CCCC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E8B0 (vtable 0084E8B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange3DMode (vtable 0084E8B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E8B0Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange3DModeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E8B0 : C_0084A930 {
-    virtual ~C_0084E8B0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange3DMode : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange3DMode();
 };
-C_0084E8B0::~C_0084E8B0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange3DMode::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange3DMode() {}
 
 /* SLUS_218.46 0x001CCD20 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E8C0 (vtable 0084E8C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange2DMode (vtable 0084E8C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E8C0Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange2DModeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E8C0 : C_0084A930 {
-    virtual ~C_0084E8C0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange2DMode : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange2DMode();
 };
-C_0084E8C0::~C_0084E8C0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange2DMode::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgChange2DMode() {}
 
 /* SLUS_218.46 0x001CCD80 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E8D0 (vtable 0084E8D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitGrindPath (vtable 0084E8D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E8D0Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitGrindPathFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E8D0 : C_0084A930 {
-    virtual ~C_0084E8D0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitGrindPath : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitGrindPath();
 };
-C_0084E8D0::~C_0084E8D0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitGrindPath::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitGrindPath() {}
 
 /* SLUS_218.46 0x001CCDE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E8E0 (vtable 0084E8E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitForwardPath (vtable 0084E8E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E8E0Fv
+// SYMBOL: __dt__64CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitForwardPathFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E8E0 : C_0084A930 {
-    virtual ~C_0084E8E0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitForwardPath : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitForwardPath();
 };
-C_0084E8E0::~C_0084E8E0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitForwardPath::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgHitForwardPath() {}
 
 /* SLUS_218.46 0x001CCE40 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E8F0 (vtable 0084E8F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgHit2DPath (vtable 0084E8F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E8F0Fv
+// SYMBOL: __dt__59CMessageProcess_CMessageCallImp_CSonic_Message_MsgHit2DPathFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E8F0 : C_0084A930 {
-    virtual ~C_0084E8F0();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgHit2DPath : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgHit2DPath();
 };
-C_0084E8F0::~C_0084E8F0() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgHit2DPath::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgHit2DPath() {}
 
 /* SLUS_218.46 0x001CCEA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E900 (vtable 0084E900) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathNT_Position (vtable 0084E900) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E900Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathNT_PositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E900 : C_0084A930 {
-    virtual ~C_0084E900();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathNT_Position : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathNT_Position();
 };
-C_0084E900::~C_0084E900() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathNT_Position::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathNT_Position() {}
 
 /* SLUS_218.46 0x001CCF00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E910 (vtable 0084E910) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathPNT (vtable 0084E910) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E910Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathPNTFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E910 : C_0084A930 {
-    virtual ~C_0084E910();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathPNT : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathPNT();
 };
-C_0084E910::~C_0084E910() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathPNT::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGet2DPathPNT() {}
 
 /* SLUS_218.46 0x001CCF60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E920 (vtable 0084E920) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCollisionRadius (vtable 0084E920) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E920Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCollisionRadiusFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E920 : C_0084A930 {
-    virtual ~C_0084E920();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCollisionRadius : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCollisionRadius();
 };
-C_0084E920::~C_0084E920() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCollisionRadius::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCollisionRadius() {}
 
 /* SLUS_218.46 0x001CCFC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084E930 (vtable 0084E930) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCenterPosition (vtable 0084E930) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084E930Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCenterPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0084E930 : C_0084A930 {
-    virtual ~C_0084E930();
+struct CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCenterPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCenterPosition();
 };
-C_0084E930::~C_0084E930() {}
+CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCenterPosition::~CMessageProcess_CMessageCallImp_CSonic_Message_MsgGetCenterPosition() {}
 
 /* SLUS_218.46 0x001D16B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00853320 (vtable 00853320) deriving from C_0084ED30 (vtable 0084ED30),
+// Family template: MW C++ virtual destructor of CSonicProxyListener (vtable 00853320) deriving from CCharacterProxyListener (vtable 0084ED30),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00853320Fv
+// SYMBOL: __dt__19CSonicProxyListenerFv
 #include "common.h"
 #ifndef DEF_C_0084ED30
 #define DEF_C_0084ED30
-struct C_0084ED30 {
-    virtual ~C_0084ED30() {}
+struct CCharacterProxyListener {
+    virtual ~CCharacterProxyListener() {}
 };
 #endif
-struct C_00853320 : C_0084ED30 {
-    virtual ~C_00853320();
+struct CSonicProxyListener : CCharacterProxyListener {
+    virtual ~CSonicProxyListener();
 };
-C_00853320::~C_00853320() {}
+CSonicProxyListener::~CSonicProxyListener() {}
 
 /* SLUS_218.46 0x001EB5E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084EE70 (vtable 0084EE70) deriving from C_0084ACF0 (vtable 0084ACF0),
+// Family template: MW C++ virtual destructor of boost_any_holder_unsigned_char (vtable 0084EE70) deriving from boost_any_placeholder (vtable 0084ACF0),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084EE70Fv
+// SYMBOL: __dt__30boost_any_holder_unsigned_charFv
 #include "common.h"
 #ifndef DEF_C_0084ACF0
 #define DEF_C_0084ACF0
-struct C_0084ACF0 {
-    virtual ~C_0084ACF0() {}
+struct boost_any_placeholder {
+    virtual ~boost_any_placeholder() {}
 };
 #endif
-struct C_0084EE70 : C_0084ACF0 {
-    virtual ~C_0084EE70();
+struct boost_any_holder_unsigned_char : boost_any_placeholder {
+    virtual ~boost_any_holder_unsigned_char();
 };
-C_0084EE70::~C_0084EE70() {}
+boost_any_holder_unsigned_char::~boost_any_holder_unsigned_char() {}
 
 /* SLUS_218.46 0x001F2AE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085F100 (vtable 0085F100) deriving from C_0084F210 (vtable 0084F210),
+// Family template: MW C++ virtual destructor of hkpClosestRayHitCollector (vtable 0085F100) deriving from hkpRayHitCollector (vtable 0084F210),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085F100Fv
+// SYMBOL: __dt__25hkpClosestRayHitCollectorFv
 #include "common.h"
 #ifndef DEF_C_0084F210
 #define DEF_C_0084F210
-struct C_0084F210 {
-    virtual ~C_0084F210() {}
+struct hkpRayHitCollector {
+    virtual ~hkpRayHitCollector() {}
 };
 #endif
-struct C_0085F100 : C_0084F210 {
-    virtual ~C_0085F100();
+struct hkpClosestRayHitCollector : hkpRayHitCollector {
+    virtual ~hkpClosestRayHitCollector();
 };
-C_0085F100::~C_0085F100() {}
+hkpClosestRayHitCollector::~hkpClosestRayHitCollector() {}
 
 /* SLUS_218.46 0x001F2D50 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0084F200 (vtable 0084F200) deriving from C_0084F210 (vtable 0084F210),
+// Family template: MW C++ virtual destructor of CPhysicsWorld_CRayHitCollector (vtable 0084F200) deriving from hkpRayHitCollector (vtable 0084F210),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084F200Fv
+// SYMBOL: __dt__30CPhysicsWorld_CRayHitCollectorFv
 #include "common.h"
 #ifndef DEF_C_0084F210
 #define DEF_C_0084F210
-struct C_0084F210 {
-    virtual ~C_0084F210() {}
+struct hkpRayHitCollector {
+    virtual ~hkpRayHitCollector() {}
 };
 #endif
-struct C_0084F200 : C_0084F210 {
-    virtual ~C_0084F200();
+struct CPhysicsWorld_CRayHitCollector : hkpRayHitCollector {
+    virtual ~CPhysicsWorld_CRayHitCollector();
 };
-C_0084F200::~C_0084F200() {}
+CPhysicsWorld_CRayHitCollector::~CPhysicsWorld_CRayHitCollector() {}
 
 /* SLUS_218.46 0x00222CE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850460 (vtable 00850460) deriving from C_00850490 (vtable 00850490),
+// Family template: MW C++ virtual destructor of CProjMemoryAlloc (vtable 00850460) deriving from CSDLIB_CMemoryAlloc (vtable 00850490),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850460Fv
+// SYMBOL: __dt__16CProjMemoryAllocFv
 #include "common.h"
 #ifndef DEF_C_00850490
 #define DEF_C_00850490
-struct C_00850490 {
-    virtual ~C_00850490() {}
+struct CSDLIB_CMemoryAlloc {
+    virtual ~CSDLIB_CMemoryAlloc() {}
 };
 #endif
-struct C_00850460 : C_00850490 {
-    virtual ~C_00850460();
+struct CProjMemoryAlloc : CSDLIB_CMemoryAlloc {
+    virtual ~CProjMemoryAlloc();
 };
-C_00850460::~C_00850460() {}
+CProjMemoryAlloc::~CProjMemoryAlloc() {}
 
 /* SLUS_218.46 0x0022FB60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850820 (vtable 00850820) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathIsWallWalk (vtable 00850820) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850820Fv
+// SYMBOL: __dt__83CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathIsWallWalkFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850820 : C_0084A930 {
-    virtual ~C_00850820();
+struct CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathIsWallWalk : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathIsWallWalk();
 };
-C_00850820::~C_00850820() {}
+CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathIsWallWalk::~CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathIsWallWalk() {}
 
 /* SLUS_218.46 0x0022FBC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850830 (vtable 00850830) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathController (vtable 00850830) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850830Fv
+// SYMBOL: __dt__83CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathControllerFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850830 : C_0084A930 {
-    virtual ~C_00850830();
+struct CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathController : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathController();
 };
-C_00850830::~C_00850830() {}
+CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathController::~CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathController() {}
 
 /* SLUS_218.46 0x0022FC20 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850840 (vtable 00850840) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgHitEventCollision (vtable 00850840) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850840Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850840 : C_0084A930 {
-    virtual ~C_00850840();
+struct CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgHitEventCollision();
 };
-C_00850840::~C_00850840() {}
+CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x002316F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008509B0 (vtable 008509B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGetPathDistance (vtable 008509B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008509B0Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGetPathDistanceFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008509B0 : C_0084A930 {
-    virtual ~C_008509B0();
+struct CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGetPathDistance : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGetPathDistance();
 };
-C_008509B0::~C_008509B0() {}
+CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGetPathDistance::~CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGetPathDistance() {}
 
 /* SLUS_218.46 0x00231750 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008509C0 (vtable 008509C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGet2DPath (vtable 008509C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008509C0Fv
+// SYMBOL: __dt__63CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGet2DPathFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008509C0 : C_0084A930 {
-    virtual ~C_008509C0();
+struct CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGet2DPath : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGet2DPath();
 };
-C_008509C0::~C_008509C0() {}
+CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGet2DPath::~CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGet2DPath() {}
 
 /* SLUS_218.46 0x002317B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008509D0 (vtable 008509D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgHitEventCollision (vtable 008509D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008509D0Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008509D0 : C_0084A930 {
-    virtual ~C_008509D0();
+struct CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgHitEventCollision();
 };
-C_008509D0::~C_008509D0() {}
+CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x00232740 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850A80 (vtable 00850A80) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CObjGrindPath_Message_MsgHitEventCollision (vtable 00850A80) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850A80Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CObjGrindPath_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850A80 : C_0084A930 {
-    virtual ~C_00850A80();
+struct CMessageProcess_CMessageCallImp_CObjGrindPath_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CObjGrindPath_Message_MsgHitEventCollision();
 };
-C_00850A80::~C_00850A80() {}
+CMessageProcess_CMessageCallImp_CObjGrindPath_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_CObjGrindPath_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x00233910 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850B30 (vtable 00850B30) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathContainerAndIndex (vtable 00850B30) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850B30Fv
+// SYMBOL: __dt__80CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathContainerAndIndexFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850B30 : C_0084A930 {
-    virtual ~C_00850B30();
+struct CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathContainerAndIndex : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathContainerAndIndex();
 };
-C_00850B30::~C_00850B30() {}
+CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathContainerAndIndex::~CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathContainerAndIndex() {}
 
 /* SLUS_218.46 0x00233970 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850B40 (vtable 00850B40) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathController (vtable 00850B40) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850B40Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathControllerFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850B40 : C_0084A930 {
-    virtual ~C_00850B40();
+struct CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathController : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathController();
 };
-C_00850B40::~C_00850B40() {}
+CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathController::~CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathController() {}
 
 /* SLUS_218.46 0x002339D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850B50 (vtable 00850B50) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathDistance (vtable 00850B50) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850B50Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathDistanceFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850B50 : C_0084A930 {
-    virtual ~C_00850B50();
+struct CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathDistance : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathDistance();
 };
-C_00850B50::~C_00850B50() {}
+CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathDistance::~CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathDistance() {}
 
 /* SLUS_218.46 0x00234B40 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850C40 (vtable 00850C40) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetMaxPathLength (vtable 00850C40) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850C40Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetMaxPathLengthFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850C40 : C_0084A930 {
-    virtual ~C_00850C40();
+struct CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetMaxPathLength : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetMaxPathLength();
 };
-C_00850C40::~C_00850C40() {}
+CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetMaxPathLength::~CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetMaxPathLength() {}
 
 /* SLUS_218.46 0x00234BA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850C50 (vtable 00850C50) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathPosFrom1DPos (vtable 00850C50) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850C50Fv
+// SYMBOL: __dt__75CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathPosFrom1DPosFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850C50 : C_0084A930 {
-    virtual ~C_00850C50();
+struct CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathPosFrom1DPos : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathPosFrom1DPos();
 };
-C_00850C50::~C_00850C50() {}
+CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathPosFrom1DPos::~CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathPosFrom1DPos() {}
 
 /* SLUS_218.46 0x00234C00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850C60 (vtable 00850C60) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathController (vtable 00850C60) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850C60Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathControllerFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850C60 : C_0084A930 {
-    virtual ~C_00850C60();
+struct CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathController : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathController();
 };
-C_00850C60::~C_00850C60() {}
+CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathController::~CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathController() {}
 
 /* SLUS_218.46 0x00234C60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850C70 (vtable 00850C70) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathDistance (vtable 00850C70) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850C70Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathDistanceFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850C70 : C_0084A930 {
-    virtual ~C_00850C70();
+struct CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathDistance : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathDistance();
 };
-C_00850C70::~C_00850C70() {}
+CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathDistance::~CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathDistance() {}
 
 /* SLUS_218.46 0x00253E30 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850F50 (vtable 00850F50) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPlayerAutoWalk (vtable 00850F50) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850F50Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPlayerAutoWalkFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850F50 : C_0084A930 {
-    virtual ~C_00850F50();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPlayerAutoWalk : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPlayerAutoWalk();
 };
-C_00850F50::~C_00850F50() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPlayerAutoWalk::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPlayerAutoWalk() {}
 
 /* SLUS_218.46 0x00253E90 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850F60 (vtable 00850F60) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDisplayInvisible (vtable 00850F60) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850F60Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDisplayInvisibleFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850F60 : C_0084A930 {
-    virtual ~C_00850F60();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDisplayInvisible : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDisplayInvisible();
 };
-C_00850F60::~C_00850F60() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDisplayInvisible::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDisplayInvisible() {}
 
 /* SLUS_218.46 0x00253EF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850F70 (vtable 00850F70) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetYouAreCatchObjectDeleted (vtable 00850F70) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850F70Fv
+// SYMBOL: __dt__81CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetYouAreCatchObjectDeletedFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850F70 : C_0084A930 {
-    virtual ~C_00850F70();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetYouAreCatchObjectDeleted : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetYouAreCatchObjectDeleted();
 };
-C_00850F70::~C_00850F70() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetYouAreCatchObjectDeleted::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetYouAreCatchObjectDeleted() {}
 
 /* SLUS_218.46 0x00253F50 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850F80 (vtable 00850F80) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamagePosition (vtable 00850F80) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850F80Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamagePositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850F80 : C_0084A930 {
-    virtual ~C_00850F80();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamagePosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamagePosition();
 };
-C_00850F80::~C_00850F80() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamagePosition::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamagePosition() {}
 
 /* SLUS_218.46 0x00253FB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850F90 (vtable 00850F90) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGround (vtable 00850F90) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850F90Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGroundFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850F90 : C_0084A930 {
-    virtual ~C_00850F90();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGround : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGround();
 };
-C_00850F90::~C_00850F90() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGround::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGround() {}
 
 /* SLUS_218.46 0x00254010 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850FA0 (vtable 00850FA0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRestartInfo (vtable 00850FA0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850FA0Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRestartInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850FA0 : C_0084A930 {
-    virtual ~C_00850FA0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRestartInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRestartInfo();
 };
-C_00850FA0::~C_00850FA0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRestartInfo::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRestartInfo() {}
 
 /* SLUS_218.46 0x00254070 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850FB0 (vtable 00850FB0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsAbsoluteStop (vtable 00850FB0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850FB0Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsAbsoluteStopFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850FB0 : C_0084A930 {
-    virtual ~C_00850FB0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsAbsoluteStop : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsAbsoluteStop();
 };
-C_00850FB0::~C_00850FB0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsAbsoluteStop::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsAbsoluteStop() {}
 
 /* SLUS_218.46 0x002540D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850FC0 (vtable 00850FC0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMoveIdle (vtable 00850FC0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850FC0Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMoveIdleFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850FC0 : C_0084A930 {
-    virtual ~C_00850FC0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMoveIdle : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMoveIdle();
 };
-C_00850FC0::~C_00850FC0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMoveIdle::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMoveIdle() {}
 
 /* SLUS_218.46 0x00254130 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850FD0 (vtable 00850FD0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsBerserk (vtable 00850FD0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850FD0Fv
+// SYMBOL: __dt__63CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsBerserkFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850FD0 : C_0084A930 {
-    virtual ~C_00850FD0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsBerserk : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsBerserk();
 };
-C_00850FD0::~C_00850FD0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsBerserk::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsBerserk() {}
 
 /* SLUS_218.46 0x00254190 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850FE0 (vtable 00850FE0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRankTime (vtable 00850FE0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850FE0Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRankTimeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850FE0 : C_0084A930 {
-    virtual ~C_00850FE0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRankTime : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRankTime();
 };
-C_00850FE0::~C_00850FE0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRankTime::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRankTime() {}
 
 /* SLUS_218.46 0x002541F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00850FF0 (vtable 00850FF0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetSecretNum (vtable 00850FF0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850FF0Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetSecretNumFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00850FF0 : C_0084A930 {
-    virtual ~C_00850FF0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetSecretNum : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetSecretNum();
 };
-C_00850FF0::~C_00850FF0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetSecretNum::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetSecretNum() {}
 
 /* SLUS_218.46 0x00254250 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851000 (vtable 00851000) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetKillNum (vtable 00851000) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851000Fv
+// SYMBOL: __dt__64CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetKillNumFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851000 : C_0084A930 {
-    virtual ~C_00851000();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetKillNum : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetKillNum();
 };
-C_00851000::~C_00851000() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetKillNum::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetKillNum() {}
 
 /* SLUS_218.46 0x002542B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851010 (vtable 00851010) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgTakeObject (vtable 00851010) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851010Fv
+// SYMBOL: __dt__64CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgTakeObjectFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851010 : C_0084A930 {
-    virtual ~C_00851010();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgTakeObject : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgTakeObject();
 };
-C_00851010::~C_00851010() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgTakeObject::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgTakeObject() {}
 
 /* SLUS_218.46 0x00254310 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851020 (vtable 00851020) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCollisionRadius (vtable 00851020) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851020Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCollisionRadiusFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851020 : C_0084A930 {
-    virtual ~C_00851020();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCollisionRadius : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCollisionRadius();
 };
-C_00851020::~C_00851020() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCollisionRadius::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCollisionRadius() {}
 
 /* SLUS_218.46 0x00254370 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851030 (vtable 00851030) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCenterPosition (vtable 00851030) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851030Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCenterPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851030 : C_0084A930 {
-    virtual ~C_00851030();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCenterPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCenterPosition();
 };
-C_00851030::~C_00851030() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCenterPosition::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetCenterPosition() {}
 
 /* SLUS_218.46 0x002543D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851040 (vtable 00851040) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetOutOfControl (vtable 00851040) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851040Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetOutOfControlFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851040 : C_0084A930 {
-    virtual ~C_00851040();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetOutOfControl : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetOutOfControl();
 };
-C_00851040::~C_00851040() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetOutOfControl::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetOutOfControl() {}
 
 /* SLUS_218.46 0x00254430 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851050 (vtable 00851050) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsLiftingSomething (vtable 00851050) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851050Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsLiftingSomethingFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851050 : C_0084A930 {
-    virtual ~C_00851050();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsLiftingSomething : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsLiftingSomething();
 };
-C_00851050::~C_00851050() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsLiftingSomething::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsLiftingSomething() {}
 
 /* SLUS_218.46 0x00254490 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851060 (vtable 00851060) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsFrozen (vtable 00851060) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851060Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsFrozenFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851060 : C_0084A930 {
-    virtual ~C_00851060();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsFrozen : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsFrozen();
 };
-C_00851060::~C_00851060() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsFrozen::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsFrozen() {}
 
 /* SLUS_218.46 0x002544F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851070 (vtable 00851070) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRatioEvilAction (vtable 00851070) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851070Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRatioEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851070 : C_0084A930 {
-    virtual ~C_00851070();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRatioEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRatioEvilAction();
 };
-C_00851070::~C_00851070() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRatioEvilAction::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRatioEvilAction() {}
 
 /* SLUS_218.46 0x00254550 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851080 (vtable 00851080) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgEndEvilAction (vtable 00851080) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851080Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgEndEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851080 : C_0084A930 {
-    virtual ~C_00851080();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgEndEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgEndEvilAction();
 };
-C_00851080::~C_00851080() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgEndEvilAction::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgEndEvilAction() {}
 
 /* SLUS_218.46 0x002545B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851090 (vtable 00851090) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgStartEvilAction (vtable 00851090) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851090Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgStartEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851090 : C_0084A930 {
-    virtual ~C_00851090();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgStartEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgStartEvilAction();
 };
-C_00851090::~C_00851090() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgStartEvilAction::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgStartEvilAction() {}
 
 /* SLUS_218.46 0x00254610 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008510A0 (vtable 008510A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilBerserkOrb (vtable 008510A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008510A0Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilBerserkOrbFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008510A0 : C_0084A930 {
-    virtual ~C_008510A0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilBerserkOrb : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilBerserkOrb();
 };
-C_008510A0::~C_008510A0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilBerserkOrb::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilBerserkOrb() {}
 
 /* SLUS_218.46 0x00254670 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008510B0 (vtable 008510B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilLifeOrb (vtable 008510B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008510B0Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilLifeOrbFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008510B0 : C_0084A930 {
-    virtual ~C_008510B0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilLifeOrb : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilLifeOrb();
 };
-C_008510B0::~C_008510B0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilLifeOrb::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetEvilLifeOrb() {}
 
 /* SLUS_218.46 0x002546D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008510C0 (vtable 008510C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRestartInfo (vtable 008510C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008510C0Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRestartInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008510C0 : C_0084A930 {
-    virtual ~C_008510C0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRestartInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRestartInfo();
 };
-C_008510C0::~C_008510C0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRestartInfo::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRestartInfo() {}
 
 /* SLUS_218.46 0x00254730 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008510D0 (vtable 008510D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDead (vtable 008510D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008510D0Fv
+// SYMBOL: __dt__58CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008510D0 : C_0084A930 {
-    virtual ~C_008510D0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDead : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDead();
 };
-C_008510D0::~C_008510D0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDead::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDead() {}
 
 /* SLUS_218.46 0x00254790 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008510E0 (vtable 008510E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerDamaging (vtable 008510E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008510E0Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerDamagingFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008510E0 : C_0084A930 {
-    virtual ~C_008510E0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerDamaging : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerDamaging();
 };
-C_008510E0::~C_008510E0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerDamaging::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerDamaging() {}
 
 /* SLUS_218.46 0x002547F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008510F0 (vtable 008510F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStageBeforeSet (vtable 008510F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008510F0Fv
+// SYMBOL: __dt__83CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStageBeforeSetFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008510F0 : C_0084A930 {
-    virtual ~C_008510F0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStageBeforeSet : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStageBeforeSet();
 };
-C_008510F0::~C_008510F0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStageBeforeSet::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStageBeforeSet() {}
 
 /* SLUS_218.46 0x00254850 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851100 (vtable 00851100) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStage (vtable 00851100) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851100Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851100 : C_0084A930 {
-    virtual ~C_00851100();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStage();
 };
-C_00851100::~C_00851100() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStage::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStage() {}
 
 /* SLUS_218.46 0x002548B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851110 (vtable 00851110) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsDead (vtable 00851110) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851110Fv
+// SYMBOL: __dt__60CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851110 : C_0084A930 {
-    virtual ~C_00851110();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsDead : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsDead();
 };
-C_00851110::~C_00851110() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsDead::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsDead() {}
 
 /* SLUS_218.46 0x00254910 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851120 (vtable 00851120) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRingNum (vtable 00851120) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851120Fv
+// SYMBOL: __dt__64CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRingNumFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851120 : C_0084A930 {
-    virtual ~C_00851120();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRingNum : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRingNum();
 };
-C_00851120::~C_00851120() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRingNum::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRingNum() {}
 
 /* SLUS_218.46 0x00254970 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851130 (vtable 00851130) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerInput (vtable 00851130) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851130Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerInputFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851130 : C_0084A930 {
-    virtual ~C_00851130();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerInput : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerInput();
 };
-C_00851130::~C_00851130() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerInput::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsPlayerInput() {}
 
 /* SLUS_218.46 0x002549D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851140 (vtable 00851140) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleStatus (vtable 00851140) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851140Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleStatusFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851140 : C_0084A930 {
-    virtual ~C_00851140();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleStatus : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleStatus();
 };
-C_00851140::~C_00851140() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleStatus::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleStatus() {}
 
 /* SLUS_218.46 0x00254A30 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851150 (vtable 00851150) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayPlayer (vtable 00851150) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851150Fv
+// SYMBOL: __dt__64CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayPlayerFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851150 : C_0084A930 {
-    virtual ~C_00851150();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayPlayer : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayPlayer();
 };
-C_00851150::~C_00851150() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayPlayer::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayPlayer() {}
 
 /* SLUS_218.46 0x00254A90 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851160 (vtable 00851160) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleChain (vtable 00851160) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851160Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleChainFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851160 : C_0084A930 {
-    virtual ~C_00851160();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleChain : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleChain();
 };
-C_00851160::~C_00851160() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleChain::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBattleChain() {}
 
 /* SLUS_218.46 0x00254AF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851170 (vtable 00851170) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerAppear (vtable 00851170) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851170Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerAppearFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851170 : C_0084A930 {
-    virtual ~C_00851170();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerAppear : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerAppear();
 };
-C_00851170::~C_00851170() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerAppear::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerAppear() {}
 
 /* SLUS_218.46 0x00254B50 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851180 (vtable 00851180) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerDisappear (vtable 00851180) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851180Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerDisappearFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851180 : C_0084A930 {
-    virtual ~C_00851180();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerDisappear : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerDisappear();
 };
-C_00851180::~C_00851180() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerDisappear::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgPlayerDisappear() {}
 
 /* SLUS_218.46 0x00254BB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851190 (vtable 00851190) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGuarding (vtable 00851190) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851190Fv
+// SYMBOL: __dt__64CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGuardingFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851190 : C_0084A930 {
-    virtual ~C_00851190();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGuarding : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGuarding();
 };
-C_00851190::~C_00851190() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGuarding::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgIsGuarding() {}
 
 /* SLUS_218.46 0x00254C10 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008511A0 (vtable 008511A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgAddExternalForceReserve (vtable 008511A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008511A0Fv
+// SYMBOL: __dt__77CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgAddExternalForceReserveFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008511A0 : C_0084A930 {
-    virtual ~C_008511A0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgAddExternalForceReserve : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgAddExternalForceReserve();
 };
-C_008511A0::~C_008511A0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgAddExternalForceReserve::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgAddExternalForceReserve() {}
 
 /* SLUS_218.46 0x00254C70 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008511B0 (vtable 008511B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamageInfo (vtable 008511B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008511B0Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamageInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008511B0 : C_0084A930 {
-    virtual ~C_008511B0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamageInfo();
 };
-C_008511B0::~C_008511B0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamageInfo::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetDamageInfo() {}
 
 /* SLUS_218.46 0x00254CD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008511C0 (vtable 008511C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamage (vtable 008511C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008511C0Fv
+// SYMBOL: __dt__60CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008511C0 : C_0084A930 {
-    virtual ~C_008511C0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamage();
 };
-C_008511C0::~C_008511C0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamage::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x00254D30 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008511D0 (vtable 008511D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamageSuccess (vtable 008511D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008511D0Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008511D0 : C_0084A930 {
-    virtual ~C_008511D0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamageSuccess();
 };
-C_008511D0::~C_008511D0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamageSuccess::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgDamageSuccess() {}
 
 /* SLUS_218.46 0x00254D90 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008511E0 (vtable 008511E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBerserk (vtable 008511E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008511E0Fv
+// SYMBOL: __dt__64CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBerserkFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008511E0 : C_0084A930 {
-    virtual ~C_008511E0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBerserk : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBerserk();
 };
-C_008511E0::~C_008511E0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBerserk::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetBerserk() {}
 
 /* SLUS_218.46 0x00254DF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008511F0 (vtable 008511F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetEvilLife (vtable 008511F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008511F0Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetEvilLifeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008511F0 : C_0084A930 {
-    virtual ~C_008511F0();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetEvilLife : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetEvilLife();
 };
-C_008511F0::~C_008511F0() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetEvilLife::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetEvilLife() {}
 
 /* SLUS_218.46 0x00254E50 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851200 (vtable 00851200) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetVelocity (vtable 00851200) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851200Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851200 : C_0084A930 {
-    virtual ~C_00851200();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetVelocity : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetVelocity();
 };
-C_00851200::~C_00851200() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetVelocity::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetVelocity() {}
 
 /* SLUS_218.46 0x00254EB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851210 (vtable 00851210) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetGroundInfo (vtable 00851210) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851210Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetGroundInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851210 : C_0084A930 {
-    virtual ~C_00851210();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetGroundInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetGroundInfo();
 };
-C_00851210::~C_00851210() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetGroundInfo::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetGroundInfo() {}
 
 /* SLUS_218.46 0x00254F10 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851220 (vtable 00851220) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPositionOnDodaiForEvil (vtable 00851220) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851220Fv
+// SYMBOL: __dt__79CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPositionOnDodaiForEvilFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851220 : C_0084A930 {
-    virtual ~C_00851220();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPositionOnDodaiForEvil : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPositionOnDodaiForEvil();
 };
-C_00851220::~C_00851220() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPositionOnDodaiForEvil::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPositionOnDodaiForEvil() {}
 
 /* SLUS_218.46 0x00254F70 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851230 (vtable 00851230) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMatrix (vtable 00851230) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851230Fv
+// SYMBOL: __dt__63CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMatrixFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851230 : C_0084A930 {
-    virtual ~C_00851230();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMatrix : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMatrix();
 };
-C_00851230::~C_00851230() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMatrix::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetMatrix() {}
 
 /* SLUS_218.46 0x00254FD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851240 (vtable 00851240) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRotation (vtable 00851240) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851240Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRotationFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851240 : C_0084A930 {
-    virtual ~C_00851240();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRotation : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRotation();
 };
-C_00851240::~C_00851240() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRotation::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetRotation() {}
 
 /* SLUS_218.46 0x00255030 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851250 (vtable 00851250) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRotation (vtable 00851250) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851250Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRotationFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851250 : C_0084A930 {
-    virtual ~C_00851250();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRotation : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRotation();
 };
-C_00851250::~C_00851250() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRotation::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetRotation() {}
 
 /* SLUS_218.46 0x00255090 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851260 (vtable 00851260) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPosition (vtable 00851260) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851260Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851260 : C_0084A930 {
-    virtual ~C_00851260();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPosition();
 };
-C_00851260::~C_00851260() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPosition::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgSetPosition() {}
 
 /* SLUS_218.46 0x002550F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851270 (vtable 00851270) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetPosition (vtable 00851270) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851270Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851270 : C_0084A930 {
-    virtual ~C_00851270();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetPosition();
 };
-C_00851270::~C_00851270() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetPosition::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgGetPosition() {}
 
 /* SLUS_218.46 0x00255150 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851280 (vtable 00851280) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgLeaveEventCollision (vtable 00851280) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851280Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgLeaveEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851280 : C_0084A930 {
-    virtual ~C_00851280();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgLeaveEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgLeaveEventCollision();
 };
-C_00851280::~C_00851280() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgLeaveEventCollision::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgLeaveEventCollision() {}
 
 /* SLUS_218.46 0x002551B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00851290 (vtable 00851290) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgHitEventCollision (vtable 00851290) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851290Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00851290 : C_0084A930 {
-    virtual ~C_00851290();
+struct CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgHitEventCollision();
 };
-C_00851290::~C_00851290() {}
+CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x002B2410 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00852930 (vtable 00852930) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayer2DNormalCameraNew_Message_MsgSetCamera2DParam (vtable 00852930) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00852930Fv
+// SYMBOL: __dt__84CMessageProcess_CMessageCallImp_CPlayer2DNormalCameraNew_Message_MsgSetCamera2DParamFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00852930 : C_0084A930 {
-    virtual ~C_00852930();
+struct CMessageProcess_CMessageCallImp_CPlayer2DNormalCameraNew_Message_MsgSetCamera2DParam : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayer2DNormalCameraNew_Message_MsgSetCamera2DParam();
 };
-C_00852930::~C_00852930() {}
+CMessageProcess_CMessageCallImp_CPlayer2DNormalCameraNew_Message_MsgSetCamera2DParam::~CMessageProcess_CMessageCallImp_CPlayer2DNormalCameraNew_Message_MsgSetCamera2DParam() {}
 
 /* SLUS_218.46 0x002B6ED0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00852AB0 (vtable 00852AB0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraEndQuickStep (vtable 00852AB0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00852AB0Fv
+// SYMBOL: __dt__84CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraEndQuickStepFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00852AB0 : C_0084A930 {
-    virtual ~C_00852AB0();
+struct CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraEndQuickStep : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraEndQuickStep();
 };
-C_00852AB0::~C_00852AB0() {}
+CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraEndQuickStep::~CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraEndQuickStep() {}
 
 /* SLUS_218.46 0x002B6F30 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00852AC0 (vtable 00852AC0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraBeginQuickStep (vtable 00852AC0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00852AC0Fv
+// SYMBOL: __dt__86CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraBeginQuickStepFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00852AC0 : C_0084A930 {
-    virtual ~C_00852AC0();
+struct CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraBeginQuickStep : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraBeginQuickStep();
 };
-C_00852AC0::~C_00852AC0() {}
+CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraBeginQuickStep::~CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraBeginQuickStep() {}
 
 /* SLUS_218.46 0x002CDDA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00852EA0 (vtable 00852EA0) deriving from C_0084A6A0 (vtable 0084A6A0),
+// Family template: MW C++ virtual destructor of boost_io_format_error (vtable 00852EA0) deriving from std_exception (vtable 0084A6A0),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00852EA0Fv
+// SYMBOL: __dt__21boost_io_format_errorFv
 #include "common.h"
 #ifndef DEF_C_0084A6A0
 #define DEF_C_0084A6A0
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
 #endif
-struct C_00852EA0 : C_0084A6A0 {
-    virtual ~C_00852EA0();
+struct boost_io_format_error : std_exception {
+    virtual ~boost_io_format_error();
 };
-C_00852EA0::~C_00852EA0() {}
+boost_io_format_error::~boost_io_format_error() {}
 
 /* SLUS_218.46 0x002D9270 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00853110 (vtable 00853110) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayer3DForwardCamera_Message_MsgBeginBoost (vtable 00853110) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00853110Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_CPlayer3DForwardCamera_Message_MsgBeginBoostFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00853110 : C_0084A930 {
-    virtual ~C_00853110();
+struct CMessageProcess_CMessageCallImp_CPlayer3DForwardCamera_Message_MsgBeginBoost : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayer3DForwardCamera_Message_MsgBeginBoost();
 };
-C_00853110::~C_00853110() {}
+CMessageProcess_CMessageCallImp_CPlayer3DForwardCamera_Message_MsgBeginBoost::~CMessageProcess_CMessageCallImp_CPlayer3DForwardCamera_Message_MsgBeginBoost() {}
 
 /* SLUS_218.46 0x002DA6D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00853240 (vtable 00853240) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgDamage (vtable 00853240) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00853240Fv
+// SYMBOL: __dt__59CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00853240 : C_0084A930 {
-    virtual ~C_00853240();
+struct CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgDamage();
 };
-C_00853240::~C_00853240() {}
+CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgDamage::~CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x002DA730 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00853250 (vtable 00853250) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgHitEventCollision (vtable 00853250) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00853250Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00853250 : C_0084A930 {
-    virtual ~C_00853250();
+struct CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgHitEventCollision();
 };
-C_00853250::~C_00853250() {}
+CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_EnemyShot_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x002FB2B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00853D10 (vtable 00853D10) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID (vtable 00853D10) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00853D10Fv
+// SYMBOL: __dt__77CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchIDFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00853D10 : C_0084A930 {
-    virtual ~C_00853D10();
+struct CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID();
 };
-C_00853D10::~C_00853D10() {}
+CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID::~CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID() {}
 
 /* SLUS_218.46 0x002FB310 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00853D20 (vtable 00853D20) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID (vtable 00853D20) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00853D20Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchIDFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00853D20 : C_0084A930 {
-    virtual ~C_00853D20();
+struct CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID();
 };
-C_00853D20::~C_00853D20() {}
+CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID::~CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID() {}
 
 /* SLUS_218.46 0x00303A30 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00853EB0 (vtable 00853EB0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgFinishCrashWall (vtable 00853EB0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00853EB0Fv
+// SYMBOL: __dt__75CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgFinishCrashWallFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00853EB0 : C_0084A930 {
-    virtual ~C_00853EB0();
+struct CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgFinishCrashWall : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgFinishCrashWall();
 };
-C_00853EB0::~C_00853EB0() {}
+CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgFinishCrashWall::~CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgFinishCrashWall() {}
 
 /* SLUS_218.46 0x00303A90 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00853EC0 (vtable 00853EC0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgStartCrashWall (vtable 00853EC0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00853EC0Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgStartCrashWallFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00853EC0 : C_0084A930 {
-    virtual ~C_00853EC0();
+struct CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgStartCrashWall : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgStartCrashWall();
 };
-C_00853EC0::~C_00853EC0() {}
+CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgStartCrashWall::~CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgStartCrashWall() {}
 
 /* SLUS_218.46 0x00303AF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00853ED0 (vtable 00853ED0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgEndBoost (vtable 00853ED0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00853ED0Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgEndBoostFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00853ED0 : C_0084A930 {
-    virtual ~C_00853ED0();
+struct CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgEndBoost : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgEndBoost();
 };
-C_00853ED0::~C_00853ED0() {}
+CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgEndBoost::~CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgEndBoost() {}
 
 /* SLUS_218.46 0x00303B50 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00853EE0 (vtable 00853EE0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgBeginBoost (vtable 00853EE0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00853EE0Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgBeginBoostFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00853EE0 : C_0084A930 {
-    virtual ~C_00853EE0();
+struct CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgBeginBoost : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgBeginBoost();
 };
-C_00853EE0::~C_00853EE0() {}
+CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgBeginBoost::~CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgBeginBoost() {}
 
 /* SLUS_218.46 0x00303BB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00853EF0 (vtable 00853EF0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraEndQuickStep (vtable 00853EF0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00853EF0Fv
+// SYMBOL: __dt__78CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraEndQuickStepFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00853EF0 : C_0084A930 {
-    virtual ~C_00853EF0();
+struct CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraEndQuickStep : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraEndQuickStep();
 };
-C_00853EF0::~C_00853EF0() {}
+CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraEndQuickStep::~CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraEndQuickStep() {}
 
 /* SLUS_218.46 0x00303C10 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00853F00 (vtable 00853F00) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraBeginQuickStep (vtable 00853F00) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00853F00Fv
+// SYMBOL: __dt__80CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraBeginQuickStepFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00853F00 : C_0084A930 {
-    virtual ~C_00853F00();
+struct CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraBeginQuickStep : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraBeginQuickStep();
 };
-C_00853F00::~C_00853F00() {}
+CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraBeginQuickStep::~CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraBeginQuickStep() {}
 
 /* SLUS_218.46 0x003284C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00854350 (vtable 00854350) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgDamageSuccess (vtable 00854350) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00854350Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00854350 : C_0084A930 {
-    virtual ~C_00854350();
+struct CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgDamageSuccess();
 };
-C_00854350::~C_00854350() {}
+CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgDamageSuccess::~CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgDamageSuccess() {}
 
 /* SLUS_218.46 0x00328520 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00854360 (vtable 00854360) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgGetDamageInfo (vtable 00854360) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00854360Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgGetDamageInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00854360 : C_0084A930 {
-    virtual ~C_00854360();
+struct CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgGetDamageInfo();
 };
-C_00854360::~C_00854360() {}
+CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgGetDamageInfo::~CMessageProcess_CMessageCallImp_GimEvilSpew_Message_MsgGetDamageInfo() {}
 
 /* SLUS_218.46 0x0032D310 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008544D0 (vtable 008544D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicJumpPole_Message_MsgGetExternalTakeOnInfo (vtable 008544D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008544D0Fv
+// SYMBOL: __dt__81CMessageProcess_CMessageCallImp_GimSonicJumpPole_Message_MsgGetExternalTakeOnInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008544D0 : C_0084A930 {
-    virtual ~C_008544D0();
+struct CMessageProcess_CMessageCallImp_GimSonicJumpPole_Message_MsgGetExternalTakeOnInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicJumpPole_Message_MsgGetExternalTakeOnInfo();
 };
-C_008544D0::~C_008544D0() {}
+CMessageProcess_CMessageCallImp_GimSonicJumpPole_Message_MsgGetExternalTakeOnInfo::~CMessageProcess_CMessageCallImp_GimSonicJumpPole_Message_MsgGetExternalTakeOnInfo() {}
 
 /* SLUS_218.46 0x00351620 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00854A60 (vtable 00854A60) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgGetDamageInfo (vtable 00854A60) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00854A60Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgGetDamageInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00854A60 : C_0084A930 {
-    virtual ~C_00854A60();
+struct CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgGetDamageInfo();
 };
-C_00854A60::~C_00854A60() {}
+CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgGetDamageInfo::~CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgGetDamageInfo() {}
 
 /* SLUS_218.46 0x00351680 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00854A70 (vtable 00854A70) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgDamage (vtable 00854A70) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00854A70Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00854A70 : C_0084A930 {
-    virtual ~C_00854A70();
+struct CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgDamage();
 };
-C_00854A70::~C_00854A70() {}
+CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgDamage::~CMessageProcess_CMessageCallImp_GimEvilFlame_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x00359BC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00854BB0 (vtable 00854BB0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgDamageSuccess (vtable 00854BB0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00854BB0Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00854BB0 : C_0084A930 {
-    virtual ~C_00854BB0();
+struct CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgDamageSuccess();
 };
-C_00854BB0::~C_00854BB0() {}
+CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgDamageSuccess::~CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgDamageSuccess() {}
 
 /* SLUS_218.46 0x00359C20 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00854BC0 (vtable 00854BC0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgGetDamageInfo (vtable 00854BC0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00854BC0Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgGetDamageInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00854BC0 : C_0084A930 {
-    virtual ~C_00854BC0();
+struct CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgGetDamageInfo();
 };
-C_00854BC0::~C_00854BC0() {}
+CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgGetDamageInfo::~CMessageProcess_CMessageCallImp_GimEvilPendulum_Message_MsgGetDamageInfo() {}
 
 /* SLUS_218.46 0x0037BA00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00855160 (vtable 00855160) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEntrance_Message_MsgPlayerHaveDisappeared (vtable 00855160) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00855160Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CEntrance_Message_MsgPlayerHaveDisappearedFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00855160 : C_0084A930 {
-    virtual ~C_00855160();
+struct CMessageProcess_CMessageCallImp_CEntrance_Message_MsgPlayerHaveDisappeared : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEntrance_Message_MsgPlayerHaveDisappeared();
 };
-C_00855160::~C_00855160() {}
+CMessageProcess_CMessageCallImp_CEntrance_Message_MsgPlayerHaveDisappeared::~CMessageProcess_CMessageCallImp_CEntrance_Message_MsgPlayerHaveDisappeared() {}
 
 /* SLUS_218.46 0x00380730 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008552A0 (vtable 008552A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgNightMareEliteOrder (vtable 008552A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008552A0Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgNightMareEliteOrderFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008552A0 : C_0084A930 {
-    virtual ~C_008552A0();
+struct CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgNightMareEliteOrder : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgNightMareEliteOrder();
 };
-C_008552A0::~C_008552A0() {}
+CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgNightMareEliteOrder::~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgNightMareEliteOrder() {}
 
 /* SLUS_218.46 0x00380790 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008552B0 (vtable 008552B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgIsFloating (vtable 008552B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008552B0Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgIsFloatingFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008552B0 : C_0084A930 {
-    virtual ~C_008552B0();
+struct CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgIsFloating : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgIsFloating();
 };
-C_008552B0::~C_008552B0() {}
+CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgIsFloating::~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgIsFloating() {}
 
 /* SLUS_218.46 0x003807F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008552C0 (vtable 008552C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetDamageInfo (vtable 008552C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008552C0Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetDamageInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008552C0 : C_0084A930 {
-    virtual ~C_008552C0();
+struct CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetDamageInfo();
 };
-C_008552C0::~C_008552C0() {}
+CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetDamageInfo::~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetDamageInfo() {}
 
 /* SLUS_218.46 0x00380850 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008552D0 (vtable 008552D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetCatchingInfo (vtable 008552D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008552D0Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetCatchingInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008552D0 : C_0084A930 {
-    virtual ~C_008552D0();
+struct CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetCatchingInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetCatchingInfo();
 };
-C_008552D0::~C_008552D0() {}
+CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetCatchingInfo::~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetCatchingInfo() {}
 
 /* SLUS_218.46 0x003808B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008552E0 (vtable 008552E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreReleased (vtable 008552E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008552E0Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreReleasedFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008552E0 : C_0084A930 {
-    virtual ~C_008552E0();
+struct CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreReleased : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreReleased();
 };
-C_008552E0::~C_008552E0() {}
+CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreReleased::~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreReleased() {}
 
 /* SLUS_218.46 0x00380910 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008552F0 (vtable 008552F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreCatched (vtable 008552F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008552F0Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreCatchedFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008552F0 : C_0084A930 {
-    virtual ~C_008552F0();
+struct CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreCatched : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreCatched();
 };
-C_008552F0::~C_008552F0() {}
+CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreCatched::~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgSetYouAreCatched() {}
 
 /* SLUS_218.46 0x00380970 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00855300 (vtable 00855300) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgCanCatching (vtable 00855300) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00855300Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgCanCatchingFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00855300 : C_0084A930 {
-    virtual ~C_00855300();
+struct CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgCanCatching : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgCanCatching();
 };
-C_00855300::~C_00855300() {}
+CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgCanCatching::~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgCanCatching() {}
 
 /* SLUS_218.46 0x003809D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00855310 (vtable 00855310) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgHitEventCollision (vtable 00855310) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00855310Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00855310 : C_0084A930 {
-    virtual ~C_00855310();
+struct CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgHitEventCollision();
 };
-C_00855310::~C_00855310() {}
+CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x00380A30 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00855320 (vtable 00855320) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgDamage (vtable 00855320) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00855320Fv
+// SYMBOL: __dt__63CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00855320 : C_0084A930 {
-    virtual ~C_00855320();
+struct CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgDamage();
 };
-C_00855320::~C_00855320() {}
+CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgDamage::~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x00380A90 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00855330 (vtable 00855330) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetPosition (vtable 00855330) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00855330Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00855330 : C_0084A930 {
-    virtual ~C_00855330();
+struct CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetPosition();
 };
-C_00855330::~C_00855330() {}
+CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetPosition::~CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetPosition() {}
 
 /* SLUS_218.46 0x00388F50 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008559B0 (vtable 008559B0) deriving from C_008559D0 (vtable 008559D0),
+// Family template: MW C++ virtual destructor of CLCubeDefault (vtable 008559B0) deriving from CLCubeBase (vtable 008559D0),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008559B0Fv
+// SYMBOL: __dt__13CLCubeDefaultFv
 #include "common.h"
 #ifndef DEF_C_008559D0
 #define DEF_C_008559D0
-struct C_008559D0 {
-    virtual ~C_008559D0() {}
+struct CLCubeBase {
+    virtual ~CLCubeBase() {}
 };
 #endif
-struct C_008559B0 : C_008559D0 {
-    virtual ~C_008559B0();
+struct CLCubeDefault : CLCubeBase {
+    virtual ~CLCubeDefault();
 };
-C_008559B0::~C_008559B0() {}
+CLCubeDefault::~CLCubeDefault() {}
 
 /* SLUS_218.46 0x00389060 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00855990 (vtable 00855990) deriving from C_008559D0 (vtable 008559D0),
+// Family template: MW C++ virtual destructor of CLCubeMovable (vtable 00855990) deriving from CLCubeBase (vtable 008559D0),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00855990Fv
+// SYMBOL: __dt__13CLCubeMovableFv
 #include "common.h"
 #ifndef DEF_C_008559D0
 #define DEF_C_008559D0
-struct C_008559D0 {
-    virtual ~C_008559D0() {}
+struct CLCubeBase {
+    virtual ~CLCubeBase() {}
 };
 #endif
-struct C_00855990 : C_008559D0 {
-    virtual ~C_00855990();
+struct CLCubeMovable : CLCubeBase {
+    virtual ~CLCubeMovable();
 };
-C_00855990::~C_00855990() {}
+CLCubeMovable::~CLCubeMovable() {}
 
 /* SLUS_218.46 0x0038F9C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00855A70 (vtable 00855A70) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgTellCSD (vtable 00855A70) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00855A70Fv
+// SYMBOL: __dt__64CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgTellCSDFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00855A70 : C_0084A930 {
-    virtual ~C_00855A70();
+struct CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgTellCSD : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgTellCSD();
 };
-C_00855A70::~C_00855A70() {}
+CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgTellCSD::~CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgTellCSD() {}
 
 /* SLUS_218.46 0x0038FA20 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00855A80 (vtable 00855A80) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgHitEventCollision (vtable 00855A80) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00855A80Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00855A80 : C_0084A930 {
-    virtual ~C_00855A80();
+struct CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgHitEventCollision();
 };
-C_00855A80::~C_00855A80() {}
+CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_CScenarioPlay_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x00395B80 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00855FE0 (vtable 00855FE0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicBobsleigh_Message_MsgBobsleighTakeOff (vtable 00855FE0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00855FE0Fv
+// SYMBOL: __dt__77CMessageProcess_CMessageCallImp_GimSonicBobsleigh_Message_MsgBobsleighTakeOffFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00855FE0 : C_0084A930 {
-    virtual ~C_00855FE0();
+struct CMessageProcess_CMessageCallImp_GimSonicBobsleigh_Message_MsgBobsleighTakeOff : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicBobsleigh_Message_MsgBobsleighTakeOff();
 };
-C_00855FE0::~C_00855FE0() {}
+CMessageProcess_CMessageCallImp_GimSonicBobsleigh_Message_MsgBobsleighTakeOff::~CMessageProcess_CMessageCallImp_GimSonicBobsleigh_Message_MsgBobsleighTakeOff() {}
 
 /* SLUS_218.46 0x00398890 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00856130 (vtable 00856130) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgExternalTakeExit (vtable 00856130) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00856130Fv
+// SYMBOL: __dt__79CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgExternalTakeExitFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00856130 : C_0084A930 {
-    virtual ~C_00856130();
+struct CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgExternalTakeExit : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgExternalTakeExit();
 };
-C_00856130::~C_00856130() {}
+CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgExternalTakeExit::~CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgExternalTakeExit() {}
 
 /* SLUS_218.46 0x003988F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00856140 (vtable 00856140) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgGetExternalTakeOnInfo (vtable 00856140) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00856140Fv
+// SYMBOL: __dt__84CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgGetExternalTakeOnInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00856140 : C_0084A930 {
-    virtual ~C_00856140();
+struct CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgGetExternalTakeOnInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgGetExternalTakeOnInfo();
 };
-C_00856140::~C_00856140() {}
+CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgGetExternalTakeOnInfo::~CMessageProcess_CMessageCallImp_GimSonicRocketSideF_Message_MsgGetExternalTakeOnInfo() {}
 
 /* SLUS_218.46 0x00399AE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00856230 (vtable 00856230) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicRocketWall_Message_MsgDamage (vtable 00856230) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00856230Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_GimSonicRocketWall_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00856230 : C_0084A930 {
-    virtual ~C_00856230();
+struct CMessageProcess_CMessageCallImp_GimSonicRocketWall_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicRocketWall_Message_MsgDamage();
 };
-C_00856230::~C_00856230() {}
+CMessageProcess_CMessageCallImp_GimSonicRocketWall_Message_MsgDamage::~CMessageProcess_CMessageCallImp_GimSonicRocketWall_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x003B6CA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008563A0 (vtable 008563A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgSetPosSlidingQTE (vtable 008563A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008563A0Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgSetPosSlidingQTEFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008563A0 : C_0084A930 {
-    virtual ~C_008563A0();
+struct CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgSetPosSlidingQTE : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgSetPosSlidingQTE();
 };
-C_008563A0::~C_008563A0() {}
+CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgSetPosSlidingQTE::~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgSetPosSlidingQTE() {}
 
 /* SLUS_218.46 0x003B6D00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008563B0 (vtable 008563B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlaySlidingQTE (vtable 008563B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008563B0Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlaySlidingQTEFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008563B0 : C_0084A930 {
-    virtual ~C_008563B0();
+struct CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlaySlidingQTE : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlaySlidingQTE();
 };
-C_008563B0::~C_008563B0() {}
+CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlaySlidingQTE::~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlaySlidingQTE() {}
 
 /* SLUS_218.46 0x003B6D60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008563C0 (vtable 008563C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQuickStepQTE (vtable 008563C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008563C0Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQuickStepQTEFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008563C0 : C_0084A930 {
-    virtual ~C_008563C0();
+struct CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQuickStepQTE : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQuickStepQTE();
 };
-C_008563C0::~C_008563C0() {}
+CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQuickStepQTE::~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQuickStepQTE() {}
 
 /* SLUS_218.46 0x003B6DC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008563D0 (vtable 008563D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgActionLinkFinishCombo (vtable 008563D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008563D0Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgActionLinkFinishComboFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008563D0 : C_0084A930 {
-    virtual ~C_008563D0();
+struct CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgActionLinkFinishCombo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgActionLinkFinishCombo();
 };
-C_008563D0::~C_008563D0() {}
+CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgActionLinkFinishCombo::~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgActionLinkFinishCombo() {}
 
 /* SLUS_218.46 0x003B6E20 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008563E0 (vtable 008563E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgHomingAttackTargetInfo (vtable 008563E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008563E0Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgHomingAttackTargetInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008563E0 : C_0084A930 {
-    virtual ~C_008563E0();
+struct CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgHomingAttackTargetInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgHomingAttackTargetInfo();
 };
-C_008563E0::~C_008563E0() {}
+CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgHomingAttackTargetInfo::~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgHomingAttackTargetInfo() {}
 
 /* SLUS_218.46 0x003B6E80 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008563F0 (vtable 008563F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerEnd (vtable 008563F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008563F0Fv
+// SYMBOL: __dt__63CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerEndFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008563F0 : C_0084A930 {
-    virtual ~C_008563F0();
+struct CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerEnd : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerEnd();
 };
-C_008563F0::~C_008563F0() {}
+CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerEnd::~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerEnd() {}
 
 /* SLUS_218.46 0x003B6EE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00856400 (vtable 00856400) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerStart (vtable 00856400) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00856400Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerStartFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00856400 : C_0084A930 {
-    virtual ~C_00856400();
+struct CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerStart : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerStart();
 };
-C_00856400::~C_00856400() {}
+CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerStart::~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgAreaTimerStart() {}
 
 /* SLUS_218.46 0x003B6F40 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00856410 (vtable 00856410) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetCSD (vtable 00856410) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00856410Fv
+// SYMBOL: __dt__57CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetCSDFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00856410 : C_0084A930 {
-    virtual ~C_00856410();
+struct CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetCSD : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetCSD();
 };
-C_00856410::~C_00856410() {}
+CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetCSD::~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetCSD() {}
 
 /* SLUS_218.46 0x003B6FA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00856420 (vtable 00856420) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayCSD (vtable 00856420) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00856420Fv
+// SYMBOL: __dt__58CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayCSDFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00856420 : C_0084A930 {
-    virtual ~C_00856420();
+struct CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayCSD : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayCSD();
 };
-C_00856420::~C_00856420() {}
+CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayCSD::~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayCSD() {}
 
 /* SLUS_218.46 0x003B7000 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00856430 (vtable 00856430) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQTE (vtable 00856430) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00856430Fv
+// SYMBOL: __dt__58CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQTEFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00856430 : C_0084A930 {
-    virtual ~C_00856430();
+struct CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQTE : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQTE();
 };
-C_00856430::~C_00856430() {}
+CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQTE::~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayQTE() {}
 
 /* SLUS_218.46 0x003B7060 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00856440 (vtable 00856440) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayGimmickQTE (vtable 00856440) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00856440Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayGimmickQTEFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00856440 : C_0084A930 {
-    virtual ~C_00856440();
+struct CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayGimmickQTE : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayGimmickQTE();
 };
-C_00856440::~C_00856440() {}
+CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayGimmickQTE::~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgPlayGimmickQTE() {}
 
 /* SLUS_218.46 0x003B70C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00856450 (vtable 00856450) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetRingNum (vtable 00856450) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00856450Fv
+// SYMBOL: __dt__61CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetRingNumFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00856450 : C_0084A930 {
-    virtual ~C_00856450();
+struct CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetRingNum : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetRingNum();
 };
-C_00856450::~C_00856450() {}
+CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetRingNum::~CMessageProcess_CMessageCallImp_CsdDisp_Message_MsgGetRingNum() {}
 
 /* SLUS_218.46 0x003C2150 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008567A0 (vtable 008567A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgExitEvilAction (vtable 008567A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008567A0Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgExitEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008567A0 : C_0084A930 {
-    virtual ~C_008567A0();
+struct CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgExitEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgExitEvilAction();
 };
-C_008567A0::~C_008567A0() {}
+CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgExitEvilAction::~CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgExitEvilAction() {}
 
 /* SLUS_218.46 0x003C21B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008567B0 (vtable 008567B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgForReadyEvilAction (vtable 008567B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008567B0Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgForReadyEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008567B0 : C_0084A930 {
-    virtual ~C_008567B0();
+struct CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgForReadyEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgForReadyEvilAction();
 };
-C_008567B0::~C_008567B0() {}
+CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgForReadyEvilAction::~CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgForReadyEvilAction() {}
 
 /* SLUS_218.46 0x003C2210 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008567C0 (vtable 008567C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgGetActionInfoEvilAction (vtable 008567C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008567C0Fv
+// SYMBOL: __dt__81CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgGetActionInfoEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008567C0 : C_0084A930 {
-    virtual ~C_008567C0();
+struct CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgGetActionInfoEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgGetActionInfoEvilAction();
 };
-C_008567C0::~C_008567C0() {}
+CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgGetActionInfoEvilAction::~CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgGetActionInfoEvilAction() {}
 
 /* SLUS_218.46 0x003D3E50 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008570D0 (vtable 008570D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CExpOrb_Message_MsgDamage (vtable 008570D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008570D0Fv
+// SYMBOL: __dt__57CMessageProcess_CMessageCallImp_CExpOrb_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008570D0 : C_0084A930 {
-    virtual ~C_008570D0();
+struct CMessageProcess_CMessageCallImp_CExpOrb_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CExpOrb_Message_MsgDamage();
 };
-C_008570D0::~C_008570D0() {}
+CMessageProcess_CMessageCallImp_CExpOrb_Message_MsgDamage::~CMessageProcess_CMessageCallImp_CExpOrb_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x003DB920 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00857370 (vtable 00857370) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgExitEvilAction (vtable 00857370) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00857370Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgExitEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00857370 : C_0084A930 {
-    virtual ~C_00857370();
+struct CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgExitEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgExitEvilAction();
 };
-C_00857370::~C_00857370() {}
+CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgExitEvilAction::~CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgExitEvilAction() {}
 
 /* SLUS_218.46 0x003DB980 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00857380 (vtable 00857380) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgForReadyEvilAction (vtable 00857380) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00857380Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgForReadyEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00857380 : C_0084A930 {
-    virtual ~C_00857380();
+struct CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgForReadyEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgForReadyEvilAction();
 };
-C_00857380::~C_00857380() {}
+CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgForReadyEvilAction::~CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgForReadyEvilAction() {}
 
 /* SLUS_218.46 0x003DB9E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00857390 (vtable 00857390) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgGetActionInfoEvilAction (vtable 00857390) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00857390Fv
+// SYMBOL: __dt__79CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgGetActionInfoEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00857390 : C_0084A930 {
-    virtual ~C_00857390();
+struct CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgGetActionInfoEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgGetActionInfoEvilAction();
 };
-C_00857390::~C_00857390() {}
+CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgGetActionInfoEvilAction::~CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgGetActionInfoEvilAction() {}
 
 /* SLUS_218.46 0x003FE6C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00857A10 (vtable 00857A10) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPosition (vtable 00857A10) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00857A10Fv
+// SYMBOL: __dt__81CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00857A10 : C_0084A930 {
-    virtual ~C_00857A10();
+struct CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPosition();
 };
-C_00857A10::~C_00857A10() {}
+CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPosition::~CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPosition() {}
 
 /* SLUS_218.46 0x003FE720 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00857A20 (vtable 00857A20) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPriority (vtable 00857A20) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00857A20Fv
+// SYMBOL: __dt__81CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPriorityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00857A20 : C_0084A930 {
-    virtual ~C_00857A20();
+struct CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPriority : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPriority();
 };
-C_00857A20::~C_00857A20() {}
+CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPriority::~CMessageProcess_CMessageCallImp_GimSonicSpring_Message_MsgGetHomingAttackPriority() {}
 
 /* SLUS_218.46 0x00400B80 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00857AE0 (vtable 00857AE0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicJumpSelector_Message_MsgResultJumpSelector (vtable 00857AE0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00857AE0Fv
+// SYMBOL: __dt__82CMessageProcess_CMessageCallImp_GimSonicJumpSelector_Message_MsgResultJumpSelectorFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00857AE0 : C_0084A930 {
-    virtual ~C_00857AE0();
+struct CMessageProcess_CMessageCallImp_GimSonicJumpSelector_Message_MsgResultJumpSelector : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicJumpSelector_Message_MsgResultJumpSelector();
 };
-C_00857AE0::~C_00857AE0() {}
+CMessageProcess_CMessageCallImp_GimSonicJumpSelector_Message_MsgResultJumpSelector::~CMessageProcess_CMessageCallImp_GimSonicJumpSelector_Message_MsgResultJumpSelector() {}
 
 /* SLUS_218.46 0x004028C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00857BD0 (vtable 00857BD0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateActorID (vtable 00857BD0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00857BD0Fv
+// SYMBOL: __dt__88CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateActorIDFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00857BD0 : C_0084A930 {
-    virtual ~C_00857BD0();
+struct CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateActorID : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateActorID();
 };
-C_00857BD0::~C_00857BD0() {}
+CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateActorID::~CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateActorID() {}
 
 /* SLUS_218.46 0x00402920 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00857BE0 (vtable 00857BE0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateInfo (vtable 00857BE0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00857BE0Fv
+// SYMBOL: __dt__85CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00857BE0 : C_0084A930 {
-    virtual ~C_00857BE0();
+struct CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateInfo();
 };
-C_00857BE0::~C_00857BE0() {}
+CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateInfo::~CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgGetReactionPlateInfo() {}
 
 /* SLUS_218.46 0x00402980 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00857BF0 (vtable 00857BF0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgDeactivate (vtable 00857BF0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00857BF0Fv
+// SYMBOL: __dt__75CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgDeactivateFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00857BF0 : C_0084A930 {
-    virtual ~C_00857BF0();
+struct CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgDeactivate : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgDeactivate();
 };
-C_00857BF0::~C_00857BF0() {}
+CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgDeactivate::~CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgDeactivate() {}
 
 /* SLUS_218.46 0x00405B50 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00857D00 (vtable 00857D00) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CEnemyLinker_Message_MsgHitEventCollision (vtable 00857D00) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00857D00Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_CEnemyLinker_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00857D00 : C_0084A930 {
-    virtual ~C_00857D00();
+struct CMessageProcess_CMessageCallImp_CEnemyLinker_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CEnemyLinker_Message_MsgHitEventCollision();
 };
-C_00857D00::~C_00857D00() {}
+CMessageProcess_CMessageCallImp_CEnemyLinker_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_CEnemyLinker_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x00412DA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00857F20 (vtable 00857F20) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgExitEvilAction (vtable 00857F20) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00857F20Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgExitEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00857F20 : C_0084A930 {
-    virtual ~C_00857F20();
+struct CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgExitEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgExitEvilAction();
 };
-C_00857F20::~C_00857F20() {}
+CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgExitEvilAction::~CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgExitEvilAction() {}
 
 /* SLUS_218.46 0x00412E00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00857F30 (vtable 00857F30) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgForReadyEvilAction (vtable 00857F30) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00857F30Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgForReadyEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00857F30 : C_0084A930 {
-    virtual ~C_00857F30();
+struct CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgForReadyEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgForReadyEvilAction();
 };
-C_00857F30::~C_00857F30() {}
+CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgForReadyEvilAction::~CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgForReadyEvilAction() {}
 
 /* SLUS_218.46 0x00412E60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00857F40 (vtable 00857F40) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgGetActionInfoEvilAction (vtable 00857F40) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00857F40Fv
+// SYMBOL: __dt__79CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgGetActionInfoEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00857F40 : C_0084A930 {
-    virtual ~C_00857F40();
+struct CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgGetActionInfoEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgGetActionInfoEvilAction();
 };
-C_00857F40::~C_00857F40() {}
+CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgGetActionInfoEvilAction::~CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgGetActionInfoEvilAction() {}
 
 /* SLUS_218.46 0x00414E40 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00858050 (vtable 00858050) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPosition (vtable 00858050) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00858050Fv
+// SYMBOL: __dt__81CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00858050 : C_0084A930 {
-    virtual ~C_00858050();
+struct CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPosition();
 };
-C_00858050::~C_00858050() {}
+CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPosition::~CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPosition() {}
 
 /* SLUS_218.46 0x00414EA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00858060 (vtable 00858060) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPriority (vtable 00858060) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00858060Fv
+// SYMBOL: __dt__81CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPriorityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00858060 : C_0084A930 {
-    virtual ~C_00858060();
+struct CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPriority : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPriority();
 };
-C_00858060::~C_00858060() {}
+CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPriority::~CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPriority() {}
 
 /* SLUS_218.46 0x00414F00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00858070 (vtable 00858070) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgDeactivate (vtable 00858070) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00858070Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgDeactivateFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00858070 : C_0084A930 {
-    virtual ~C_00858070();
+struct CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgDeactivate : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgDeactivate();
 };
-C_00858070::~C_00858070() {}
+CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgDeactivate::~CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgDeactivate() {}
 
 /* SLUS_218.46 0x00414F60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00858080 (vtable 00858080) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgExternalTakeExit (vtable 00858080) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00858080Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgExternalTakeExitFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00858080 : C_0084A930 {
-    virtual ~C_00858080();
+struct CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgExternalTakeExit : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgExternalTakeExit();
 };
-C_00858080::~C_00858080() {}
+CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgExternalTakeExit::~CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgExternalTakeExit() {}
 
 /* SLUS_218.46 0x00414FC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00858090 (vtable 00858090) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetExternalTakeOnInfo (vtable 00858090) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00858090Fv
+// SYMBOL: __dt__79CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetExternalTakeOnInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00858090 : C_0084A930 {
-    virtual ~C_00858090();
+struct CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetExternalTakeOnInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetExternalTakeOnInfo();
 };
-C_00858090::~C_00858090() {}
+CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetExternalTakeOnInfo::~CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetExternalTakeOnInfo() {}
 
 /* SLUS_218.46 0x00416F70 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00858160 (vtable 00858160) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgExternalTakeExit (vtable 00858160) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00858160Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgExternalTakeExitFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00858160 : C_0084A930 {
-    virtual ~C_00858160();
+struct CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgExternalTakeExit : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgExternalTakeExit();
 };
-C_00858160::~C_00858160() {}
+CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgExternalTakeExit::~CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgExternalTakeExit() {}
 
 /* SLUS_218.46 0x00416FD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00858170 (vtable 00858170) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetExternalTakeOnInfo (vtable 00858170) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00858170Fv
+// SYMBOL: __dt__77CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetExternalTakeOnInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00858170 : C_0084A930 {
-    virtual ~C_00858170();
+struct CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetExternalTakeOnInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetExternalTakeOnInfo();
 };
-C_00858170::~C_00858170() {}
+CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetExternalTakeOnInfo::~CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetExternalTakeOnInfo() {}
 
 /* SLUS_218.46 0x00417030 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00858180 (vtable 00858180) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPosition (vtable 00858180) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00858180Fv
+// SYMBOL: __dt__79CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00858180 : C_0084A930 {
-    virtual ~C_00858180();
+struct CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPosition();
 };
-C_00858180::~C_00858180() {}
+CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPosition::~CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPosition() {}
 
 /* SLUS_218.46 0x00417090 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00858190 (vtable 00858190) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPriority (vtable 00858190) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00858190Fv
+// SYMBOL: __dt__79CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPriorityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00858190 : C_0084A930 {
-    virtual ~C_00858190();
+struct CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPriority : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPriority();
 };
-C_00858190::~C_00858190() {}
+CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPriority::~CMessageProcess_CMessageCallImp_GimSonicReel_Message_MsgGetHomingAttackPriority() {}
 
 /* SLUS_218.46 0x004199B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008583C0 (vtable 008583C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimTriggerPlaneChangeCamera_Message_MsgGetEventChangeCameraInfo (vtable 008583C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008583C0Fv
+// SYMBOL: __dt__95CMessageProcess_CMessageCallImp_GimTriggerPlaneChangeCamera_Message_MsgGetEventChangeCameraInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008583C0 : C_0084A930 {
-    virtual ~C_008583C0();
+struct CMessageProcess_CMessageCallImp_GimTriggerPlaneChangeCamera_Message_MsgGetEventChangeCameraInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimTriggerPlaneChangeCamera_Message_MsgGetEventChangeCameraInfo();
 };
-C_008583C0::~C_008583C0() {}
+CMessageProcess_CMessageCallImp_GimTriggerPlaneChangeCamera_Message_MsgGetEventChangeCameraInfo::~CMessageProcess_CMessageCallImp_GimTriggerPlaneChangeCamera_Message_MsgGetEventChangeCameraInfo() {}
 
 /* SLUS_218.46 0x0041F200 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00858A10 (vtable 00858A10) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimRing_Message_MsgChangeAdsorbRing (vtable 00858A10) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00858A10Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_GimRing_Message_MsgChangeAdsorbRingFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00858A10 : C_0084A930 {
-    virtual ~C_00858A10();
+struct CMessageProcess_CMessageCallImp_GimRing_Message_MsgChangeAdsorbRing : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimRing_Message_MsgChangeAdsorbRing();
 };
-C_00858A10::~C_00858A10() {}
+CMessageProcess_CMessageCallImp_GimRing_Message_MsgChangeAdsorbRing::~CMessageProcess_CMessageCallImp_GimRing_Message_MsgChangeAdsorbRing() {}
 
 /* SLUS_218.46 0x0041F260 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00858A20 (vtable 00858A20) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPosition (vtable 00858A20) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00858A20Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00858A20 : C_0084A930 {
-    virtual ~C_00858A20();
+struct CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPosition();
 };
-C_00858A20::~C_00858A20() {}
+CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPosition::~CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPosition() {}
 
 /* SLUS_218.46 0x0041F2C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00858A30 (vtable 00858A30) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPriority (vtable 00858A30) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00858A30Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPriorityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00858A30 : C_0084A930 {
-    virtual ~C_00858A30();
+struct CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPriority : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPriority();
 };
-C_00858A30::~C_00858A30() {}
+CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPriority::~CMessageProcess_CMessageCallImp_GimRing_Message_MsgGetLightSpeedDashPriority() {}
 
 /* SLUS_218.46 0x004321A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859210 (vtable 00859210) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgExternalTakeExit (vtable 00859210) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859210Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgExternalTakeExitFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859210 : C_0084A930 {
-    virtual ~C_00859210();
+struct CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgExternalTakeExit : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgExternalTakeExit();
 };
-C_00859210::~C_00859210() {}
+CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgExternalTakeExit::~CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgExternalTakeExit() {}
 
 /* SLUS_218.46 0x00432200 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859220 (vtable 00859220) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgGetExternalTakeOnInfo (vtable 00859220) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859220Fv
+// SYMBOL: __dt__79CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgGetExternalTakeOnInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859220 : C_0084A930 {
-    virtual ~C_00859220();
+struct CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgGetExternalTakeOnInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgGetExternalTakeOnInfo();
 };
-C_00859220::~C_00859220() {}
+CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgGetExternalTakeOnInfo::~CMessageProcess_CMessageCallImp_GimSonicCannon_Message_MsgGetExternalTakeOnInfo() {}
 
 /* SLUS_218.46 0x004360A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859390 (vtable 00859390) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeGetVelocity (vtable 00859390) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859390Fv
+// SYMBOL: __dt__78CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeGetVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859390 : C_0084A930 {
-    virtual ~C_00859390();
+struct CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeGetVelocity : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeGetVelocity();
 };
-C_00859390::~C_00859390() {}
+CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeGetVelocity::~CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeGetVelocity() {}
 
 /* SLUS_218.46 0x00436100 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008593A0 (vtable 008593A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeAddVelocity (vtable 008593A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008593A0Fv
+// SYMBOL: __dt__78CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeAddVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008593A0 : C_0084A930 {
-    virtual ~C_008593A0();
+struct CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeAddVelocity : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeAddVelocity();
 };
-C_008593A0::~C_008593A0() {}
+CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeAddVelocity::~CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeAddVelocity() {}
 
 /* SLUS_218.46 0x00436160 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008593B0 (vtable 008593B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeExit (vtable 008593B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008593B0Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeExitFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008593B0 : C_0084A930 {
-    virtual ~C_008593B0();
+struct CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeExit : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeExit();
 };
-C_008593B0::~C_008593B0() {}
+CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeExit::~CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeExit() {}
 
 /* SLUS_218.46 0x004361C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008593C0 (vtable 008593C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgGetExternalTakeOnInfo (vtable 008593C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008593C0Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgGetExternalTakeOnInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008593C0 : C_0084A930 {
-    virtual ~C_008593C0();
+struct CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgGetExternalTakeOnInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgGetExternalTakeOnInfo();
 };
-C_008593C0::~C_008593C0() {}
+CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgGetExternalTakeOnInfo::~CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgGetExternalTakeOnInfo() {}
 
 /* SLUS_218.46 0x004421E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008594D0 (vtable 008594D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPosition (vtable 008594D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008594D0Fv
+// SYMBOL: __dt__86CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008594D0 : C_0084A930 {
-    virtual ~C_008594D0();
+struct CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPosition();
 };
-C_008594D0::~C_008594D0() {}
+CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPosition::~CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPosition() {}
 
 /* SLUS_218.46 0x00442240 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008594E0 (vtable 008594E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPriority (vtable 008594E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008594E0Fv
+// SYMBOL: __dt__86CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPriorityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008594E0 : C_0084A930 {
-    virtual ~C_008594E0();
+struct CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPriority : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPriority();
 };
-C_008594E0::~C_008594E0() {}
+CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPriority::~CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPriority() {}
 
 /* SLUS_218.46 0x004422A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_008594F0 (vtable 008594F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgExternalTakeExit (vtable 008594F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008594F0Fv
+// SYMBOL: __dt__79CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgExternalTakeExitFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_008594F0 : C_0084A930 {
-    virtual ~C_008594F0();
+struct CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgExternalTakeExit : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgExternalTakeExit();
 };
-C_008594F0::~C_008594F0() {}
+CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgExternalTakeExit::~CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgExternalTakeExit() {}
 
 /* SLUS_218.46 0x00442300 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859500 (vtable 00859500) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetExternalTakeOnInfo (vtable 00859500) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859500Fv
+// SYMBOL: __dt__84CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetExternalTakeOnInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859500 : C_0084A930 {
-    virtual ~C_00859500();
+struct CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetExternalTakeOnInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetExternalTakeOnInfo();
 };
-C_00859500::~C_00859500() {}
+CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetExternalTakeOnInfo::~CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetExternalTakeOnInfo() {}
 
 /* SLUS_218.46 0x0044B6C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859750 (vtable 00859750) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetPosition (vtable 00859750) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859750Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859750 : C_0084A930 {
-    virtual ~C_00859750();
+struct CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetPosition();
 };
-C_00859750::~C_00859750() {}
+CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetPosition::~CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetPosition() {}
 
 /* SLUS_218.46 0x0044B720 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859760 (vtable 00859760) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgIsBrokenForecast (vtable 00859760) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859760Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgIsBrokenForecastFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859760 : C_0084A930 {
-    virtual ~C_00859760();
+struct CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgIsBrokenForecast : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgIsBrokenForecast();
 };
-C_00859760::~C_00859760() {}
+CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgIsBrokenForecast::~CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgIsBrokenForecast() {}
 
 /* SLUS_218.46 0x0044B780 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859770 (vtable 00859770) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPosition (vtable 00859770) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859770Fv
+// SYMBOL: __dt__78CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859770 : C_0084A930 {
-    virtual ~C_00859770();
+struct CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPosition();
 };
-C_00859770::~C_00859770() {}
+CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPosition::~CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPosition() {}
 
 /* SLUS_218.46 0x0044B7E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859780 (vtable 00859780) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPriority (vtable 00859780) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859780Fv
+// SYMBOL: __dt__78CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPriorityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859780 : C_0084A930 {
-    virtual ~C_00859780();
+struct CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPriority : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPriority();
 };
-C_00859780::~C_00859780() {}
+CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPriority::~CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgGetHomingAttackPriority() {}
 
 /* SLUS_218.46 0x0044B840 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859790 (vtable 00859790) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgDamage (vtable 00859790) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859790Fv
+// SYMBOL: __dt__61CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859790 : C_0084A930 {
-    virtual ~C_00859790();
+struct CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgDamage();
 };
-C_00859790::~C_00859790() {}
+CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgDamage::~CMessageProcess_CMessageCallImp_GimSonicBox_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x0044CCF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859850 (vtable 00859850) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgGetPosition (vtable 00859850) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859850Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgGetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859850 : C_0084A930 {
-    virtual ~C_00859850();
+struct CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgGetPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgGetPosition();
 };
-C_00859850::~C_00859850() {}
+CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgGetPosition::~CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgGetPosition() {}
 
 /* SLUS_218.46 0x0044CD50 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859860 (vtable 00859860) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgDamage (vtable 00859860) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859860Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859860 : C_0084A930 {
-    virtual ~C_00859860();
+struct CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgDamage();
 };
-C_00859860::~C_00859860() {}
+CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgDamage::~CMessageProcess_CMessageCallImp_GimEvilBreakable_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x00461090 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859C40 (vtable 00859C40) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilNeedleCommon_Message_MsgGetDamageInfo (vtable 00859C40) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859C40Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_GimEvilNeedleCommon_Message_MsgGetDamageInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859C40 : C_0084A930 {
-    virtual ~C_00859C40();
+struct CMessageProcess_CMessageCallImp_GimEvilNeedleCommon_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilNeedleCommon_Message_MsgGetDamageInfo();
 };
-C_00859C40::~C_00859C40() {}
+CMessageProcess_CMessageCallImp_GimEvilNeedleCommon_Message_MsgGetDamageInfo::~CMessageProcess_CMessageCallImp_GimEvilNeedleCommon_Message_MsgGetDamageInfo() {}
 
 /* SLUS_218.46 0x00464ED0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859EB0 (vtable 00859EB0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgDamageSuccess (vtable 00859EB0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859EB0Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859EB0 : C_0084A930 {
-    virtual ~C_00859EB0();
+struct CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgDamageSuccess();
 };
-C_00859EB0::~C_00859EB0() {}
+CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgDamageSuccess::~CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgDamageSuccess() {}
 
 /* SLUS_218.46 0x00464F30 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859EC0 (vtable 00859EC0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgGetDamageInfo (vtable 00859EC0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859EC0Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgGetDamageInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859EC0 : C_0084A930 {
-    virtual ~C_00859EC0();
+struct CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgGetDamageInfo();
 };
-C_00859EC0::~C_00859EC0() {}
+CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgGetDamageInfo::~CMessageProcess_CMessageCallImp_GimEvilCircleEdge_Message_MsgGetDamageInfo() {}
 
 /* SLUS_218.46 0x00465CA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859F50 (vtable 00859F50) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgDamageSuccess (vtable 00859F50) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859F50Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859F50 : C_0084A930 {
-    virtual ~C_00859F50();
+struct CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgDamageSuccess();
 };
-C_00859F50::~C_00859F50() {}
+CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgDamageSuccess::~CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgDamageSuccess() {}
 
 /* SLUS_218.46 0x00465D00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859F60 (vtable 00859F60) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgGetDamageInfo (vtable 00859F60) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859F60Fv
+// SYMBOL: __dt__73CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgGetDamageInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859F60 : C_0084A930 {
-    virtual ~C_00859F60();
+struct CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgGetDamageInfo();
 };
-C_00859F60::~C_00859F60() {}
+CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgGetDamageInfo::~CMessageProcess_CMessageCallImp_GimEvilDamagable_Message_MsgGetDamageInfo() {}
 
 /* SLUS_218.46 0x00467230 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00859FF0 (vtable 00859FF0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgGetPosition (vtable 00859FF0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00859FF0Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgGetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00859FF0 : C_0084A930 {
-    virtual ~C_00859FF0();
+struct CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgGetPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgGetPosition();
 };
-C_00859FF0::~C_00859FF0() {}
+CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgGetPosition::~CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgGetPosition() {}
 
 /* SLUS_218.46 0x00467290 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085A000 (vtable 0085A000) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgDamage (vtable 0085A000) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085A000Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085A000 : C_0084A930 {
-    virtual ~C_0085A000();
+struct CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgDamage();
 };
-C_0085A000::~C_0085A000() {}
+CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgDamage::~CMessageProcess_CMessageCallImp_GimEvilBreakable2_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x00477410 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085A480 (vtable 0085A480) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamageSuccess (vtable 0085A480) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085A480Fv
+// SYMBOL: __dt__75CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085A480 : C_0084A930 {
-    virtual ~C_0085A480();
+struct CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamageSuccess();
 };
-C_0085A480::~C_0085A480() {}
+CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamageSuccess::~CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamageSuccess() {}
 
 /* SLUS_218.46 0x00477470 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085A490 (vtable 0085A490) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgGetDamageInfo (vtable 0085A490) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085A490Fv
+// SYMBOL: __dt__75CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgGetDamageInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085A490 : C_0084A930 {
-    virtual ~C_0085A490();
+struct CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgGetDamageInfo();
 };
-C_0085A490::~C_0085A490() {}
+CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgGetDamageInfo::~CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgGetDamageInfo() {}
 
 /* SLUS_218.46 0x004774D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085A4A0 (vtable 0085A4A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgHitEventCollision (vtable 0085A4A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085A4A0Fv
+// SYMBOL: __dt__79CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085A4A0 : C_0084A930 {
-    virtual ~C_0085A4A0();
+struct CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgHitEventCollision();
 };
-C_0085A4A0::~C_0085A4A0() {}
+CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x00477530 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085A4B0 (vtable 0085A4B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamage (vtable 0085A4B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085A4B0Fv
+// SYMBOL: __dt__68CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085A4B0 : C_0084A930 {
-    virtual ~C_0085A4B0();
+struct CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamage();
 };
-C_0085A4B0::~C_0085A4B0() {}
+CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamage::~CMessageProcess_CMessageCallImp_GimSonicShrineRobo_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x00487040 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085AA20 (vtable 0085AA20) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgExternalTakeExit (vtable 0085AA20) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085AA20Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgExternalTakeExitFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085AA20 : C_0084A930 {
-    virtual ~C_0085AA20();
+struct CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgExternalTakeExit : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgExternalTakeExit();
 };
-C_0085AA20::~C_0085AA20() {}
+CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgExternalTakeExit::~CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgExternalTakeExit() {}
 
 /* SLUS_218.46 0x004870A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085AA30 (vtable 0085AA30) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetExternalTakeOnInfo (vtable 0085AA30) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085AA30Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetExternalTakeOnInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085AA30 : C_0084A930 {
-    virtual ~C_0085AA30();
+struct CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetExternalTakeOnInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetExternalTakeOnInfo();
 };
-C_0085AA30::~C_0085AA30() {}
+CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetExternalTakeOnInfo::~CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetExternalTakeOnInfo() {}
 
 /* SLUS_218.46 0x00487100 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085AA40 (vtable 0085AA40) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPosition (vtable 0085AA40) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085AA40Fv
+// SYMBOL: __dt__78CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085AA40 : C_0084A930 {
-    virtual ~C_0085AA40();
+struct CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPosition();
 };
-C_0085AA40::~C_0085AA40() {}
+CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPosition::~CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPosition() {}
 
 /* SLUS_218.46 0x00487160 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085AA50 (vtable 0085AA50) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPriority (vtable 0085AA50) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085AA50Fv
+// SYMBOL: __dt__78CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPriorityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085AA50 : C_0084A930 {
-    virtual ~C_0085AA50();
+struct CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPriority : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPriority();
 };
-C_0085AA50::~C_0085AA50() {}
+CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPriority::~CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPriority() {}
 
 /* SLUS_218.46 0x0048F0C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085AB80 (vtable 0085AB80) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicBossBattery_Message_MsgHitEventCollision (vtable 0085AB80) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085AB80Fv
+// SYMBOL: __dt__78CMessageProcess_CMessageCallImp_CSonicBossBattery_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085AB80 : C_0084A930 {
-    virtual ~C_0085AB80();
+struct CMessageProcess_CMessageCallImp_CSonicBossBattery_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicBossBattery_Message_MsgHitEventCollision();
 };
-C_0085AB80::~C_0085AB80() {}
+CMessageProcess_CMessageCallImp_CSonicBossBattery_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_CSonicBossBattery_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x0048F120 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085ABF0 (vtable 0085ABF0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgDamageSuccess (vtable 0085ABF0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085ABF0Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085ABF0 : C_0084A930 {
-    virtual ~C_0085ABF0();
+struct CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgDamageSuccess();
 };
-C_0085ABF0::~C_0085ABF0() {}
+CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgDamageSuccess::~CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgDamageSuccess() {}
 
 /* SLUS_218.46 0x0048F180 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085AC00 (vtable 0085AC00) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgHitEventCollision (vtable 0085AC00) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085AC00Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085AC00 : C_0084A930 {
-    virtual ~C_0085AC00();
+struct CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgHitEventCollision();
 };
-C_0085AC00::~C_0085AC00() {}
+CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_CSonicBossLaser_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x00490AB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085AC80 (vtable 0085AC80) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgDamageSuccess (vtable 0085AC80) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085AC80Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085AC80 : C_0084A930 {
-    virtual ~C_0085AC80();
+struct CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgDamageSuccess();
 };
-C_0085AC80::~C_0085AC80() {}
+CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgDamageSuccess::~CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgDamageSuccess() {}
 
 /* SLUS_218.46 0x00490B10 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085AC90 (vtable 0085AC90) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgHitEventCollision (vtable 0085AC90) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085AC90Fv
+// SYMBOL: __dt__75CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085AC90 : C_0084A930 {
-    virtual ~C_0085AC90();
+struct CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgHitEventCollision();
 };
-C_0085AC90::~C_0085AC90() {}
+CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_CSonicBossShot_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x0049B6A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B150 (vtable 0085B150) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRockHitData (vtable 0085B150) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B150Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRockHitDataFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B150 : C_0084A930 {
-    virtual ~C_0085B150();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRockHitData : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRockHitData();
 };
-C_0085B150::~C_0085B150() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRockHitData::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRockHitData() {}
 
 /* SLUS_218.46 0x0049B700 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B160 (vtable 0085B160) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRingConsume (vtable 0085B160) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B160Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRingConsumeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B160 : C_0084A930 {
-    virtual ~C_0085B160();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRingConsume : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRingConsume();
 };
-C_0085B160::~C_0085B160() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRingConsume::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetRingConsume() {}
 
 /* SLUS_218.46 0x0049B760 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B170 (vtable 0085B170) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetMoveRadius (vtable 0085B170) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B170Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetMoveRadiusFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B170 : C_0084A930 {
-    virtual ~C_0085B170();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetMoveRadius : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetMoveRadius();
 };
-C_0085B170::~C_0085B170() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetMoveRadius::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetMoveRadius() {}
 
 /* SLUS_218.46 0x0049B7C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B180 (vtable 0085B180) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetFlyAttackMode (vtable 0085B180) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B180Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetFlyAttackModeFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B180 : C_0084A930 {
-    virtual ~C_0085B180();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetFlyAttackMode : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetFlyAttackMode();
 };
-C_0085B180::~C_0085B180() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetFlyAttackMode::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetFlyAttackMode() {}
 
 /* SLUS_218.46 0x0049B820 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B190 (vtable 0085B190) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCenterPos (vtable 0085B190) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B190Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCenterPosFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B190 : C_0084A930 {
-    virtual ~C_0085B190();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCenterPos : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCenterPos();
 };
-C_0085B190::~C_0085B190() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCenterPos::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCenterPos() {}
 
 /* SLUS_218.46 0x0049B880 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B1A0 (vtable 0085B1A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCamMoveRad (vtable 0085B1A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B1A0Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCamMoveRadFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B1A0 : C_0084A930 {
-    virtual ~C_0085B1A0();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCamMoveRad : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCamMoveRad();
 };
-C_0085B1A0::~C_0085B1A0() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCamMoveRad::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetCamMoveRad() {}
 
 /* SLUS_218.46 0x0049B8E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B1B0 (vtable 0085B1B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetAttackDisable (vtable 0085B1B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B1B0Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetAttackDisableFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B1B0 : C_0084A930 {
-    virtual ~C_0085B1B0();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetAttackDisable : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetAttackDisable();
 };
-C_0085B1B0::~C_0085B1B0() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetAttackDisable::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetAttackDisable() {}
 
 /* SLUS_218.46 0x0049B940 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B1C0 (vtable 0085B1C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetChipTalkPlayFlag (vtable 0085B1C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B1C0Fv
+// SYMBOL: __dt__77CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetChipTalkPlayFlagFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B1C0 : C_0084A930 {
-    virtual ~C_0085B1C0();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetChipTalkPlayFlag : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetChipTalkPlayFlag();
 };
-C_0085B1C0::~C_0085B1C0() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetChipTalkPlayFlag::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoSetChipTalkPlayFlag() {}
 
 /* SLUS_218.46 0x0049B9A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B1D0 (vtable 0085B1D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsChipTalkPlay (vtable 0085B1D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B1D0Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsChipTalkPlayFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B1D0 : C_0084A930 {
-    virtual ~C_0085B1D0();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsChipTalkPlay : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsChipTalkPlay();
 };
-C_0085B1D0::~C_0085B1D0() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsChipTalkPlay::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsChipTalkPlay() {}
 
 /* SLUS_218.46 0x0049BA00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B1E0 (vtable 0085B1E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsDisableBallHit (vtable 0085B1E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B1E0Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsDisableBallHitFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B1E0 : C_0084A930 {
-    virtual ~C_0085B1E0();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsDisableBallHit : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsDisableBallHit();
 };
-C_0085B1E0::~C_0085B1E0() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsDisableBallHit::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsDisableBallHit() {}
 
 /* SLUS_218.46 0x0049BA60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B1F0 (vtable 0085B1F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsBallReflect (vtable 0085B1F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B1F0Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsBallReflectFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B1F0 : C_0084A930 {
-    virtual ~C_0085B1F0();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsBallReflect : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsBallReflect();
 };
-C_0085B1F0::~C_0085B1F0() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsBallReflect::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsBallReflect() {}
 
 /* SLUS_218.46 0x0049BAC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B200 (vtable 0085B200) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkTgtStartPos (vtable 0085B200) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B200Fv
+// SYMBOL: __dt__75CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkTgtStartPosFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B200 : C_0084A930 {
-    virtual ~C_0085B200();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkTgtStartPos : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkTgtStartPos();
 };
-C_0085B200::~C_0085B200() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkTgtStartPos::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkTgtStartPos() {}
 
 /* SLUS_218.46 0x0049BB20 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B210 (vtable 0085B210) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMtx (vtable 0085B210) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B210Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMtxFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B210 : C_0084A930 {
-    virtual ~C_0085B210();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMtx : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMtx();
 };
-C_0085B210::~C_0085B210() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMtx::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMtx() {}
 
 /* SLUS_218.46 0x0049BB80 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B220 (vtable 0085B220) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMoveMtx (vtable 0085B220) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B220Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMoveMtxFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B220 : C_0084A930 {
-    virtual ~C_0085B220();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMoveMtx : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMoveMtx();
 };
-C_0085B220::~C_0085B220() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMoveMtx::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkMoveMtx() {}
 
 /* SLUS_218.46 0x0049BBE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B230 (vtable 0085B230) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAttackSpeed (vtable 0085B230) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B230Fv
+// SYMBOL: __dt__72CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAttackSpeedFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B230 : C_0084A930 {
-    virtual ~C_0085B230();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAttackSpeed : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAttackSpeed();
 };
-C_0085B230::~C_0085B230() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAttackSpeed::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAttackSpeed() {}
 
 /* SLUS_218.46 0x0049BC40 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B240 (vtable 0085B240) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsAtkData (vtable 0085B240) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B240Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsAtkDataFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B240 : C_0084A930 {
-    virtual ~C_0085B240();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsAtkData : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsAtkData();
 };
-C_0085B240::~C_0085B240() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsAtkData::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoIsAtkData() {}
 
 /* SLUS_218.46 0x0049BCA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B250 (vtable 0085B250) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkRingNum (vtable 0085B250) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B250Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkRingNumFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B250 : C_0084A930 {
-    virtual ~C_0085B250();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkRingNum : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkRingNum();
 };
-C_0085B250::~C_0085B250() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkRingNum::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetAtkRingNum() {}
 
 /* SLUS_218.46 0x0049BD00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B260 (vtable 0085B260) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetConsumeRingInfo (vtable 0085B260) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B260Fv
+// SYMBOL: __dt__76CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetConsumeRingInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B260 : C_0084A930 {
-    virtual ~C_0085B260();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetConsumeRingInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetConsumeRingInfo();
 };
-C_0085B260::~C_0085B260() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetConsumeRingInfo::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgSSoGetConsumeRingInfo() {}
 
 /* SLUS_218.46 0x0049BD60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B270 (vtable 0085B270) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgDamage (vtable 0085B270) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B270Fv
+// SYMBOL: __dt__61CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B270 : C_0084A930 {
-    virtual ~C_0085B270();
+struct CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgDamage();
 };
-C_0085B270::~C_0085B270() {}
+CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgDamage::~CMessageProcess_CMessageCallImp_CSuperSonic_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x004A75C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B930 (vtable 0085B930) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmDarkGaiaFlyingHand_Message_MsgHitEventCollision (vtable 0085B930) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B930Fv
+// SYMBOL: __dt__82CMessageProcess_CMessageCallImp_EnmDarkGaiaFlyingHand_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B930 : C_0084A930 {
-    virtual ~C_0085B930();
+struct CMessageProcess_CMessageCallImp_EnmDarkGaiaFlyingHand_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmDarkGaiaFlyingHand_Message_MsgHitEventCollision();
 };
-C_0085B930::~C_0085B930() {}
+CMessageProcess_CMessageCallImp_EnmDarkGaiaFlyingHand_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_EnmDarkGaiaFlyingHand_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x004A8C20 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085B9C0 (vtable 0085B9C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimSonicDGFeeler_Message_MsgHitEventCollision (vtable 0085B9C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085B9C0Fv
+// SYMBOL: __dt__77CMessageProcess_CMessageCallImp_GimSonicDGFeeler_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085B9C0 : C_0084A930 {
-    virtual ~C_0085B9C0();
+struct CMessageProcess_CMessageCallImp_GimSonicDGFeeler_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicDGFeeler_Message_MsgHitEventCollision();
 };
-C_0085B9C0::~C_0085B9C0() {}
+CMessageProcess_CMessageCallImp_GimSonicDGFeeler_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_GimSonicDGFeeler_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x004D22C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C750 (vtable 0085C750) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsBrokenForecast (vtable 0085C750) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C750Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsBrokenForecastFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C750 : C_0084A930 {
-    virtual ~C_0085C750();
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsBrokenForecast : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsBrokenForecast();
 };
-C_0085C750::~C_0085C750() {}
+CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsBrokenForecast::~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsBrokenForecast() {}
 
 /* SLUS_218.46 0x004D2320 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C760 (vtable 0085C760) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgRideOnUpdate (vtable 0085C760) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C760Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgRideOnUpdateFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C760 : C_0084A930 {
-    virtual ~C_0085C760();
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgRideOnUpdate : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgRideOnUpdate();
 };
-C_0085C760::~C_0085C760() {}
+CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgRideOnUpdate::~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgRideOnUpdate() {}
 
 /* SLUS_218.46 0x004D2380 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C770 (vtable 0085C770) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsGround (vtable 0085C770) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C770Fv
+// SYMBOL: __dt__62CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsGroundFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C770 : C_0084A930 {
-    virtual ~C_0085C770();
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsGround : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsGround();
 };
-C_0085C770::~C_0085C770() {}
+CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsGround::~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsGround() {}
 
 /* SLUS_218.46 0x004D23E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C780 (vtable 0085C780) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreReleased (vtable 0085C780) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C780Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreReleasedFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C780 : C_0084A930 {
-    virtual ~C_0085C780();
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreReleased : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreReleased();
 };
-C_0085C780::~C_0085C780() {}
+CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreReleased::~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreReleased() {}
 
 /* SLUS_218.46 0x004D2440 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C790 (vtable 0085C790) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetCatchingInfo (vtable 0085C790) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C790Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetCatchingInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C790 : C_0084A930 {
-    virtual ~C_0085C790();
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetCatchingInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetCatchingInfo();
 };
-C_0085C790::~C_0085C790() {}
+CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetCatchingInfo::~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetCatchingInfo() {}
 
 /* SLUS_218.46 0x004D24A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C7A0 (vtable 0085C7A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreCatched (vtable 0085C7A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C7A0Fv
+// SYMBOL: __dt__70CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreCatchedFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C7A0 : C_0084A930 {
-    virtual ~C_0085C7A0();
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreCatched : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreCatched();
 };
-C_0085C7A0::~C_0085C7A0() {}
+CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreCatched::~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreCatched() {}
 
 /* SLUS_218.46 0x004D2500 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C7B0 (vtable 0085C7B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetRotation (vtable 0085C7B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C7B0Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetRotationFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C7B0 : C_0084A930 {
-    virtual ~C_0085C7B0();
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetRotation : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetRotation();
 };
-C_0085C7B0::~C_0085C7B0() {}
+CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetRotation::~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetRotation() {}
 
 /* SLUS_218.46 0x004D2560 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C7C0 (vtable 0085C7C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetRotation (vtable 0085C7C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C7C0Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetRotationFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C7C0 : C_0084A930 {
-    virtual ~C_0085C7C0();
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetRotation : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetRotation();
 };
-C_0085C7C0::~C_0085C7C0() {}
+CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetRotation::~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetRotation() {}
 
 /* SLUS_218.46 0x004D25C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C7D0 (vtable 0085C7D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetPosition (vtable 0085C7D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C7D0Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C7D0 : C_0084A930 {
-    virtual ~C_0085C7D0();
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetPosition();
 };
-C_0085C7D0::~C_0085C7D0() {}
+CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetPosition::~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetPosition() {}
 
 /* SLUS_218.46 0x004D2620 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C7E0 (vtable 0085C7E0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetPosition (vtable 0085C7E0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C7E0Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C7E0 : C_0084A930 {
-    virtual ~C_0085C7E0();
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetPosition();
 };
-C_0085C7E0::~C_0085C7E0() {}
+CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetPosition::~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetPosition() {}
 
 /* SLUS_218.46 0x004D2680 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C7F0 (vtable 0085C7F0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetCenterPosition (vtable 0085C7F0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C7F0Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetCenterPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C7F0 : C_0084A930 {
-    virtual ~C_0085C7F0();
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetCenterPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetCenterPosition();
 };
-C_0085C7F0::~C_0085C7F0() {}
+CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetCenterPosition::~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetCenterPosition() {}
 
 /* SLUS_218.46 0x004D26E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C800 (vtable 0085C800) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgCanCatching (vtable 0085C800) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C800Fv
+// SYMBOL: __dt__65CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgCanCatchingFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C800 : C_0084A930 {
-    virtual ~C_0085C800();
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgCanCatching : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgCanCatching();
 };
-C_0085C800::~C_0085C800() {}
+CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgCanCatching::~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgCanCatching() {}
 
 /* SLUS_218.46 0x004D2740 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C810 (vtable 0085C810) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDamage (vtable 0085C810) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C810Fv
+// SYMBOL: __dt__60CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C810 : C_0084A930 {
-    virtual ~C_0085C810();
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDamage();
 };
-C_0085C810::~C_0085C810() {}
+CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDamage::~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x004D27A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C820 (vtable 0085C820) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDead (vtable 0085C820) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C820Fv
+// SYMBOL: __dt__58CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C820 : C_0084A930 {
-    virtual ~C_0085C820();
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDead : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDead();
 };
-C_0085C820::~C_0085C820() {}
+CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDead::~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDead() {}
 
 /* SLUS_218.46 0x004D4680 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C910 (vtable 0085C910) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamageSuccess (vtable 0085C910) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C910Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C910 : C_0084A930 {
-    virtual ~C_0085C910();
+struct CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamageSuccess();
 };
-C_0085C910::~C_0085C910() {}
+CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamageSuccess::~CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamageSuccess() {}
 
 /* SLUS_218.46 0x004D46E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C920 (vtable 0085C920) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgGetDamageInfo (vtable 0085C920) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C920Fv
+// SYMBOL: __dt__74CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgGetDamageInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C920 : C_0084A930 {
-    virtual ~C_0085C920();
+struct CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgGetDamageInfo : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgGetDamageInfo();
 };
-C_0085C920::~C_0085C920() {}
+CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgGetDamageInfo::~CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgGetDamageInfo() {}
 
 /* SLUS_218.46 0x004D4740 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085C930 (vtable 0085C930) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamage (vtable 0085C930) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085C930Fv
+// SYMBOL: __dt__67CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085C930 : C_0084A930 {
-    virtual ~C_0085C930();
+struct CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamage();
 };
-C_0085C930::~C_0085C930() {}
+CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamage::~CMessageProcess_CMessageCallImp_GimEvilDamagable2_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x004D8C00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085CB60 (vtable 0085CB60) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgSwitchOn (vtable 0085CB60) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085CB60Fv
+// SYMBOL: __dt__66CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgSwitchOnFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085CB60 : C_0084A930 {
-    virtual ~C_0085CB60();
+struct CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgSwitchOn : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgSwitchOn();
 };
-C_0085CB60::~C_0085CB60() {}
+CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgSwitchOn::~CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgSwitchOn() {}
 
 /* SLUS_218.46 0x004D8C60 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085CB70 (vtable 0085CB70) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgDamage (vtable 0085CB70) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085CB70Fv
+// SYMBOL: __dt__64CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085CB70 : C_0084A930 {
-    virtual ~C_0085CB70();
+struct CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgDamage : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgDamage();
 };
-C_0085CB70::~C_0085CB70() {}
+CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgDamage::~CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x004D8CC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085CB80 (vtable 0085CB80) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPosition (vtable 0085CB80) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085CB80Fv
+// SYMBOL: __dt__81CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085CB80 : C_0084A930 {
-    virtual ~C_0085CB80();
+struct CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPosition : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPosition();
 };
-C_0085CB80::~C_0085CB80() {}
+CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPosition::~CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPosition() {}
 
 /* SLUS_218.46 0x004D8D20 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085CB90 (vtable 0085CB90) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPriority (vtable 0085CB90) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085CB90Fv
+// SYMBOL: __dt__81CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPriorityFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085CB90 : C_0084A930 {
-    virtual ~C_0085CB90();
+struct CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPriority : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPriority();
 };
-C_0085CB90::~C_0085CB90() {}
+CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPriority::~CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetHomingAttackPriority() {}
 
 /* SLUS_218.46 0x004D8D80 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085CBA0 (vtable 0085CBA0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetVariable (vtable 0085CBA0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085CBA0Fv
+// SYMBOL: __dt__69CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetVariableFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085CBA0 : C_0084A930 {
-    virtual ~C_0085CBA0();
+struct CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetVariable : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetVariable();
 };
-C_0085CBA0::~C_0085CBA0() {}
+CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetVariable::~CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgGetVariable() {}
 
 /* SLUS_218.46 0x004D8DE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085CBB0 (vtable 0085CBB0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgHitEventCollision (vtable 0085CBB0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085CBB0Fv
+// SYMBOL: __dt__75CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085CBB0 : C_0084A930 {
-    virtual ~C_0085CBB0();
+struct CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgHitEventCollision();
 };
-C_0085CBB0::~C_0085CBB0() {}
+CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgHitEventCollision::~CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x004DB370 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085CC10 (vtable 0085CC10) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CSonicStateHomingAttackDG_Message_MsgDamageSuccess (vtable 0085CC10) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085CC10Fv
+// SYMBOL: __dt__82CMessageProcess_CMessageCallImp_CSonicStateHomingAttackDG_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085CC10 : C_0084A930 {
-    virtual ~C_0085CC10();
+struct CMessageProcess_CMessageCallImp_CSonicStateHomingAttackDG_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CSonicStateHomingAttackDG_Message_MsgDamageSuccess();
 };
-C_0085CC10::~C_0085CC10() {}
+CMessageProcess_CMessageCallImp_CSonicStateHomingAttackDG_Message_MsgDamageSuccess::~CMessageProcess_CMessageCallImp_CSonicStateHomingAttackDG_Message_MsgDamageSuccess() {}
 
 /* SLUS_218.46 0x004DD410 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085CC50 (vtable 0085CC50) deriving from C_0084ACF0 (vtable 0084ACF0),
+// Family template: MW C++ virtual destructor of boost_any_holder_CNutsDarkGaiaEye_stcDGShakeCam (vtable 0085CC50) deriving from boost_any_placeholder (vtable 0084ACF0),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085CC50Fv
+// SYMBOL: __dt__47boost_any_holder_CNutsDarkGaiaEye_stcDGShakeCamFv
 #include "common.h"
 #ifndef DEF_C_0084ACF0
 #define DEF_C_0084ACF0
-struct C_0084ACF0 {
-    virtual ~C_0084ACF0() {}
+struct boost_any_placeholder {
+    virtual ~boost_any_placeholder() {}
 };
 #endif
-struct C_0085CC50 : C_0084ACF0 {
-    virtual ~C_0085CC50();
+struct boost_any_holder_CNutsDarkGaiaEye_stcDGShakeCam : boost_any_placeholder {
+    virtual ~boost_any_holder_CNutsDarkGaiaEye_stcDGShakeCam();
 };
-C_0085CC50::~C_0085CC50() {}
+boost_any_holder_CNutsDarkGaiaEye_stcDGShakeCam::~boost_any_holder_CNutsDarkGaiaEye_stcDGShakeCam() {}
 
 /* SLUS_218.46 0x004F51D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085D2A0 (vtable 0085D2A0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgExitEvilAction (vtable 0085D2A0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085D2A0Fv
+// SYMBOL: __dt__71CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgExitEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085D2A0 : C_0084A930 {
-    virtual ~C_0085D2A0();
+struct CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgExitEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgExitEvilAction();
 };
-C_0085D2A0::~C_0085D2A0() {}
+CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgExitEvilAction::~CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgExitEvilAction() {}
 
 /* SLUS_218.46 0x004F5230 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085D2B0 (vtable 0085D2B0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgForReadyEvilAction (vtable 0085D2B0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085D2B0Fv
+// SYMBOL: __dt__75CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgForReadyEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085D2B0 : C_0084A930 {
-    virtual ~C_0085D2B0();
+struct CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgForReadyEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgForReadyEvilAction();
 };
-C_0085D2B0::~C_0085D2B0() {}
+CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgForReadyEvilAction::~CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgForReadyEvilAction() {}
 
 /* SLUS_218.46 0x004F5290 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085D2C0 (vtable 0085D2C0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgGetActionInfoEvilAction (vtable 0085D2C0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085D2C0Fv
+// SYMBOL: __dt__80CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgGetActionInfoEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085D2C0 : C_0084A930 {
-    virtual ~C_0085D2C0();
+struct CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgGetActionInfoEvilAction : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgGetActionInfoEvilAction();
 };
-C_0085D2C0::~C_0085D2C0() {}
+CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgGetActionInfoEvilAction::~CMessageProcess_CMessageCallImp_GimEvilCrank2_Message_MsgGetActionInfoEvilAction() {}
 
 /* SLUS_218.46 0x004F5930 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085D3D0 (vtable 0085D3D0) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_GimCommonRestartPoint_Message_MsgSetRestartPoint (vtable 0085D3D0) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085D3D0Fv
+// SYMBOL: __dt__80CMessageProcess_CMessageCallImp_GimCommonRestartPoint_Message_MsgSetRestartPointFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_0085D3D0 : C_0084A930 {
-    virtual ~C_0085D3D0();
+struct CMessageProcess_CMessageCallImp_GimCommonRestartPoint_Message_MsgSetRestartPoint : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_GimCommonRestartPoint_Message_MsgSetRestartPoint();
 };
-C_0085D3D0::~C_0085D3D0() {}
+CMessageProcess_CMessageCallImp_GimCommonRestartPoint_Message_MsgSetRestartPoint::~CMessageProcess_CMessageCallImp_GimCommonRestartPoint_Message_MsgSetRestartPoint() {}
 
 /* SLUS_218.46 0x004F6D00 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085D580 (vtable 0085D580) deriving from C_00850490 (vtable 00850490),
+// Family template: MW C++ virtual destructor of CSDLIB_CMemoryAllocDefaultPS2 (vtable 0085D580) deriving from CSDLIB_CMemoryAlloc (vtable 00850490),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085D580Fv
+// SYMBOL: __dt__29CSDLIB_CMemoryAllocDefaultPS2Fv
 #include "common.h"
 #ifndef DEF_C_00850490
 #define DEF_C_00850490
-struct C_00850490 {
-    virtual ~C_00850490() {}
+struct CSDLIB_CMemoryAlloc {
+    virtual ~CSDLIB_CMemoryAlloc() {}
 };
 #endif
-struct C_0085D580 : C_00850490 {
-    virtual ~C_0085D580();
+struct CSDLIB_CMemoryAllocDefaultPS2 : CSDLIB_CMemoryAlloc {
+    virtual ~CSDLIB_CMemoryAllocDefaultPS2();
 };
-C_0085D580::~C_0085D580() {}
+CSDLIB_CMemoryAllocDefaultPS2::~CSDLIB_CMemoryAllocDefaultPS2() {}
 
 /* SLUS_218.46 0x00539C10 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_0085D670 (vtable 0085D670) deriving from C_0084A6A0 (vtable 0084A6A0),
+// Family template: MW C++ virtual destructor of std_bad_typeid (vtable 0085D670) deriving from std_exception (vtable 0084A6A0),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0085D670Fv
+// SYMBOL: __dt__14std_bad_typeidFv
 #include "common.h"
 #ifndef DEF_C_0084A6A0
 #define DEF_C_0084A6A0
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
 #endif
-struct C_0085D670 : C_0084A6A0 {
-    virtual ~C_0085D670();
+struct std_bad_typeid : std_exception {
+    virtual ~std_bad_typeid();
 };
-C_0085D670::~C_0085D670() {}
+std_bad_typeid::~std_bad_typeid() {}
 
 /* SLUS_218.46 0x00694BB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of C_00861E40 (vtable 00861E40) deriving from C_0084A930 (vtable 0084A930),
+// Family template: MW C++ virtual destructor of CMessageProcess_CMessageCallImp_CPlayerSpeedStateReactionAttack_Message_MsgDamageSuccess (vtable 00861E40) deriving from CMessageProcess_MessageCallBase (vtable 0084A930),
 // vptr at offset 0 (the base has no data members before it); the base destructor is inline and empty.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00861E40Fv
+// SYMBOL: __dt__88CMessageProcess_CMessageCallImp_CPlayerSpeedStateReactionAttack_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    virtual ~C_0084A930() {}
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase() {}
 };
 #endif
-struct C_00861E40 : C_0084A930 {
-    virtual ~C_00861E40();
+struct CMessageProcess_CMessageCallImp_CPlayerSpeedStateReactionAttack_Message_MsgDamageSuccess : CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_CMessageCallImp_CPlayerSpeedStateReactionAttack_Message_MsgDamageSuccess();
 };
-C_00861E40::~C_00861E40() {}
+CMessageProcess_CMessageCallImp_CPlayerSpeedStateReactionAttack_Message_MsgDamageSuccess::~CMessageProcess_CMessageCallImp_CPlayerSpeedStateReactionAttack_Message_MsgDamageSuccess() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098CE00 (96 bytes) */
 // Family template: MW C++ virtual destructor of C_0086C1F0 (vtable 0086C1F0) deriving from C_0086C250 (vtable 0086C250),

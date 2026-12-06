@@ -1,23 +1,23 @@
 #include "common.h"
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0*);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F94C0(CVector*);
+class CVector {
 public:
     char pad[0xC];
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
 struct Obj { int a; u16 flags; };
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" C_0084A2C0 func_001F9C80(void*);
-extern "C" C_0084A2C0 func_001F93C0(const C_0084A2C0&);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0&, f32);
-extern "C" C_0084A2C0 func_000ED300(const C_0084A2C0&, const C_0084A2C0&);
-extern "C" C_0084A2C0 func_000DB420(const C_0084A2C0&, const C_0084A2C0&);
+extern "C" CVector func_001F9D00(void*);
+extern "C" CVector func_001F9C80(void*);
+extern "C" CVector func_001F93C0(const CVector&);
+extern "C" CVector func_0016F6D0(const CVector&, f32);
+extern "C" CVector func_000ED300(const CVector&, const CVector&);
+extern "C" CVector func_000DB420(const CVector&, const CVector&);
 extern "C" Obj* func_000D6BD0(int);
-extern "C" Obj* GimRing_Construct2(Obj*, C_0084A2C0*, int);
+extern "C" Obj* GimRing_Construct2(Obj*, CVector*, int);
 extern "C" void func_004A0B10(char* self, f32 dt) {
-    C_0084A2C0 vb;
+    CVector vb;
     for (unsigned i = 0; i < *(unsigned*)(self + 0x19C); i++) {
         Obj** pp = (Obj**)(self + 0x1A8 + i * 4);
         if (*pp) {

@@ -8,56 +8,56 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084E0C8Fv
+// SYMBOL: __dt__24Message_MsgSpringImpulseFv
 #include "common.h"
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A640
 #define DEF_C_0084A640
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (28) - (16) > 0
     u8 pad1[(28) - (16)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084E0C8
 #define DEF_C_0084E0C8
-struct C_0084E0C8 : C_0084A640 {
-    virtual ~C_0084E0C8();
+struct Message_MsgSpringImpulse : CMessageTypeSet {
+    virtual ~Message_MsgSpringImpulse();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if (32) - (28 + 4) > 0
     u8 pad3[(32) - (28 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_0084E0C8::~C_0084E0C8() {}
+Message_MsgSpringImpulse::~Message_MsgSpringImpulse() {}
 #endif
 
 /* SLUS_218.46 0x00402E00 (160 bytes) */
@@ -67,56 +67,56 @@ C_0084E0C8::~C_0084E0C8() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00857C48Fv
+// SYMBOL: __dt__27Message_MsgHitReactionPlateFv
 #include "common.h"
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A640
 #define DEF_C_0084A640
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_00857C48
 #define DEF_C_00857C48
-struct C_00857C48 : C_0084A640 {
-    virtual ~C_00857C48();
+struct Message_MsgHitReactionPlate : CMessageTypeSet {
+    virtual ~Message_MsgHitReactionPlate();
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if (48) - (44 + 4) > 0
     u8 pad3[(48) - (44 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_00857C48::~C_00857C48() {}
+Message_MsgHitReactionPlate::~Message_MsgHitReactionPlate() {}
 #endif
 
 /* SLUS_218.46 0x00411A00 (160 bytes) */
@@ -126,56 +126,56 @@ C_00857C48::~C_00857C48() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00857F10Fv
+// SYMBOL: __dt__29Message_MsgSetEvilCrankActionFv
 #include "common.h"
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A640
 #define DEF_C_0084A640
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_00857F10
 #define DEF_C_00857F10
-struct C_00857F10 : C_0084A640 {
-    virtual ~C_00857F10();
+struct Message_MsgSetEvilCrankAction : CMessageTypeSet {
+    virtual ~Message_MsgSetEvilCrankAction();
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if (48) - (44 + 4) > 0
     u8 pad3[(48) - (44 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_00857F10::~C_00857F10() {}
+Message_MsgSetEvilCrankAction::~Message_MsgSetEvilCrankAction() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00928D40 (160 bytes) */

@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x0021FDE0 (144 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00850340 (vtable 00850340, vptr at +0) with a list-like member at +4
+// Family template: MW C++ virtual destructor of CSDLIB_SubjectBase_CSDLIB_CSceneObserver_CSDLIB_CScene (vtable 00850340, vptr at +0) with a list-like member at +4
 // (three nested inline destructors) that erases [begin, end) through func_00109B10 (iterators by const reference,
 // returned by value): begin = word at member+8, end = address of the sentinel at member+4.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00850340Fv
+// SYMBOL: __dt__54CSDLIB_SubjectBase_CSDLIB_CSceneObserver_CSDLIB_CSceneFv
 #include "common.h"
 #ifndef DEF_W7_IT
 #define DEF_W7_IT
@@ -36,20 +36,20 @@ struct W7List3_00109B10 {
     ~W7List3_00109B10() {}
 };
 #endif
-struct C_00850340 {
-    virtual ~C_00850340();
+struct CSDLIB_SubjectBase_CSDLIB_CSceneObserver_CSDLIB_CScene {
+    virtual ~CSDLIB_SubjectBase_CSDLIB_CSceneObserver_CSDLIB_CScene();
     W7List3_00109B10 m4;
 };
-C_00850340::~C_00850340() {}
+CSDLIB_SubjectBase_CSDLIB_CSceneObserver_CSDLIB_CScene::~CSDLIB_SubjectBase_CSDLIB_CSceneObserver_CSDLIB_CScene() {}
 #endif
 
 /* SLUS_218.46 0x0021FE80 (144 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_00850350 (vtable 00850350, vptr at +0) with a list-like member at +4
+// Family template: MW C++ virtual destructor of CSDLIB_CObserverBase_CSDLIB_CScene (vtable 00850350, vptr at +0) with a list-like member at +4
 // (three nested inline destructors) that erases [begin, end) through func_00109B10 (iterators by const reference,
 // returned by value): begin = word at member+8, end = address of the sentinel at member+4.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00850350Fv
+// SYMBOL: __dt__34CSDLIB_CObserverBase_CSDLIB_CSceneFv
 #include "common.h"
 #ifndef DEF_W7_IT
 #define DEF_W7_IT
@@ -78,20 +78,20 @@ struct W7List3_00109B10 {
     ~W7List3_00109B10() {}
 };
 #endif
-struct C_00850350 {
-    virtual ~C_00850350();
+struct CSDLIB_CObserverBase_CSDLIB_CScene {
+    virtual ~CSDLIB_CObserverBase_CSDLIB_CScene();
     W7List3_00109B10 m4;
 };
-C_00850350::~C_00850350() {}
+CSDLIB_CObserverBase_CSDLIB_CScene::~CSDLIB_CObserverBase_CSDLIB_CScene() {}
 #endif
 
 /* SLUS_218.46 0x002830A0 (144 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_00851F50 (vtable 00851F50, vptr at +0) with a list-like member at +4
+// Family template: MW C++ virtual destructor of CSDLIB_SubjectBase_CSDLIB_CNodeObserver_CSDLIB_CNode (vtable 00851F50, vptr at +0) with a list-like member at +4
 // (three nested inline destructors) that erases [begin, end) through func_00109B10 (iterators by const reference,
 // returned by value): begin = word at member+8, end = address of the sentinel at member+4.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00851F50Fv
+// SYMBOL: __dt__52CSDLIB_SubjectBase_CSDLIB_CNodeObserver_CSDLIB_CNodeFv
 #include "common.h"
 #ifndef DEF_W7_IT
 #define DEF_W7_IT
@@ -120,9 +120,9 @@ struct W7List3_00109B10 {
     ~W7List3_00109B10() {}
 };
 #endif
-struct C_00851F50 {
-    virtual ~C_00851F50();
+struct CSDLIB_SubjectBase_CSDLIB_CNodeObserver_CSDLIB_CNode {
+    virtual ~CSDLIB_SubjectBase_CSDLIB_CNodeObserver_CSDLIB_CNode();
     W7List3_00109B10 m4;
 };
-C_00851F50::~C_00851F50() {}
+CSDLIB_SubjectBase_CSDLIB_CNodeObserver_CSDLIB_CNode::~CSDLIB_SubjectBase_CSDLIB_CNodeObserver_CSDLIB_CNode() {}
 #endif

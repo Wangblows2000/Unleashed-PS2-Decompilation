@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_mi2k9_base1oo_body_call_call0.cpp",
  "template_sha256": "a4dd74b6561f4a6888cfe44306903962473c7b3733a0240ecbb4d98cf5f44a79",
  "generated_source": "src/families/w7_dt_mi2k9_base1oo_body_call_call0.cpp",
- "generated_source_sha256": "80bbc65bda1a545471b1ce266130f65ec6a3c4f940ffc77602f3805d60e01b5c",
+ "generated_source_sha256": "6049e5ab5e9e606f9e75ccd34cec7ccd38995e6db58390ef9a3249d1bdcd6110",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x004CD3A0",
    "size": 124,
-   "symbol": "__dt__10C_0085C560Fv",
+   "symbol": "__dt__17GimRingGenerator4Fv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,19 +24,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_001089E0Fv": "0x001089E0",
-    "__vt__10C_0085C560": "0x0085C560",
+    "__vt__17GimRingGenerator4": "0x0085C560",
     "func_0041C070": "0x0041C070",
     "func_004CD4A0": "0x004CD4A0"
    },
    "original_bytes_sha256": "dfb962a21f4df026037b5cef2dae376a30c489318f5bae9c019ef4a9033d698f",
    "compiled_function_sha256": "aebc12d3b81276e2b6f171034f21bd8bab4ed197a837fbc6b877a642ab7b997a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085C560Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x004CDEB0",
    "size": 124,
-   "symbol": "__dt__10C_0085C660Fv",
+   "symbol": "__dt__19GimEvilBoxGeneratorFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -44,15 +45,17 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_001089E0Fv": "0x001089E0",
-    "__vt__10C_0085C660": "0x0085C660",
+    "__vt__19GimEvilBoxGenerator": "0x0085C660",
     "func_004CDF90": "0x004CDF90",
     "func_004CE0D0": "0x004CE0D0"
    },
    "original_bytes_sha256": "a16ebe57762b1c96823805ef63e2d7694630551dc8a1898023d2f83e67cc834f",
    "compiled_function_sha256": "aebc12d3b81276e2b6f171034f21bd8bab4ed197a837fbc6b877a642ab7b997a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085C660Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

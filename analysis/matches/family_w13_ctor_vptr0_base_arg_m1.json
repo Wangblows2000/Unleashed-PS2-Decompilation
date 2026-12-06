@@ -2,7 +2,7 @@
  "template": "src/templates/w13_ctor_vptr0_base_arg_m1.cpp",
  "template_sha256": "7b4f937372c665969a15f079d664c8453c82cadbe7a23003480b09f3bb849efd",
  "generated_source": "src/families/w13_ctor_vptr0_base_arg_m1.cpp",
- "generated_source_sha256": "c7f4c2a4da3e6c1471ad568092b4aa26e9bc920b6e70413f8f516bbbad623f2f",
+ "generated_source_sha256": "17bc5144e6deadfaaa1f09529fcdb4b319f4b41a5297aa5d732aed36cb96e1f7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,88 +16,94 @@
    "module": "SLUS_218.46",
    "function": "0x00176840",
    "size": 56,
-   "symbol": "__ct__10C_0084BD80Fv",
+   "symbol": "__ct__30CPlayerSpeedContext_CStateWalkFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__ct__11CC_00176CF0Fi": "0x00176CF0",
-    "__vt__10C_0084BD80": "0x0084BD80"
+    "__vt__30CPlayerSpeedContext_CStateWalk": "0x0084BD80"
    },
    "original_bytes_sha256": "88fa7876a0e3f818e4c19d9f6b82cb67090c0826787bc7eb06e288bdbb154b77",
    "compiled_function_sha256": "e6bd2788c73fe7d5300e5cd889470a02274b0329544c255fd9f2b463dcae710b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__10C_0084BD80Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00393010",
    "size": 56,
-   "symbol": "__ct__10C_00855E80Fv",
+   "symbol": "__ct__27CSonicStateSpinStartingDashFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__ct__11CC_00176CF0Fi": "0x00176CF0",
-    "__vt__10C_00855E80": "0x00855E80"
+    "__vt__27CSonicStateSpinStartingDash": "0x00855E80"
    },
    "original_bytes_sha256": "cac7dd37ed79cee794352acd745bcb6dcdb673feb06358dec9ba2aa8aa1da85b",
    "compiled_function_sha256": "e6bd2788c73fe7d5300e5cd889470a02274b0329544c255fd9f2b463dcae710b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__10C_00855E80Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00393C30",
    "size": 56,
-   "symbol": "__ct__10C_00855F20Fv",
+   "symbol": "__ct__27CSonicStateSpinStartingDemoFv",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__ct__11CC_00176CF0Fi": "0x00176CF0",
-    "__vt__10C_00855F20": "0x00855F20"
+    "__vt__27CSonicStateSpinStartingDemo": "0x00855F20"
    },
    "original_bytes_sha256": "441e3f54d048c7f3274727dc54b50535a2e7822c3c9ed4dd3fede0c2548a6508",
    "compiled_function_sha256": "e6bd2788c73fe7d5300e5cd889470a02274b0329544c255fd9f2b463dcae710b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__10C_00855F20Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x0047E8C0",
    "size": 56,
-   "symbol": "__ct__10C_0085A560Fv",
+   "symbol": "__ct__23CSonicStateStompingLandFv",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__ct__11CC_00176CF0Fi": "0x00176CF0",
-    "__vt__10C_0085A560": "0x0085A560"
+    "__vt__23CSonicStateStompingLand": "0x0085A560"
    },
    "original_bytes_sha256": "4365a6ecf7685bcbff6065b8950702b23b810bf799949aa8098bf8dd58518f3b",
    "compiled_function_sha256": "e6bd2788c73fe7d5300e5cd889470a02274b0329544c255fd9f2b463dcae710b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__10C_0085A560Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x004C9920",
    "size": 56,
-   "symbol": "__ct__10C_0085C2A0Fv",
+   "symbol": "__ct__22CSonicStateOnWaterWalkFv",
    "instance": 4,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__ct__11CC_00176CF0Fi": "0x00176CF0",
-    "__vt__10C_0085C2A0": "0x0085C2A0"
+    "__vt__22CSonicStateOnWaterWalk": "0x0085C2A0"
    },
    "original_bytes_sha256": "f68fcfc20147e996896b4a09d0668d16a32813cdd939589a8e8594cb3932b985",
    "compiled_function_sha256": "e6bd2788c73fe7d5300e5cd889470a02274b0329544c255fd9f2b463dcae710b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__10C_0085C2A0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

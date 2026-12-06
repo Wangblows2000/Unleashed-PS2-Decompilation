@@ -3,85 +3,85 @@
 
 /* SLUS_218.46 0x00176840 (56 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW constructor of C_0084BD80 (vptr at 0) whose base CC_00176CF0 has an out-of-line constructor taking
+// Family template: MW constructor of CPlayerSpeedContext_CStateWalk (vptr at 0) whose base CC_00176CF0 has an out-of-line constructor taking
 // the integer -1; stores its vtable and returns this. Class names are placeholders.
-// SYMBOL: __ct__10C_0084BD80Fv
+// SYMBOL: __ct__30CPlayerSpeedContext_CStateWalkFv
 #include "common.h"
 struct CC_00176CF0 {
     CC_00176CF0(s32 n);
     virtual ~CC_00176CF0();
 };
-struct C_0084BD80 : CC_00176CF0 {
-    C_0084BD80();
-    virtual ~C_0084BD80();
+struct CPlayerSpeedContext_CStateWalk : CC_00176CF0 {
+    CPlayerSpeedContext_CStateWalk();
+    virtual ~CPlayerSpeedContext_CStateWalk();
 };
-C_0084BD80::C_0084BD80() : CC_00176CF0(-1) {}
+CPlayerSpeedContext_CStateWalk::CPlayerSpeedContext_CStateWalk() : CC_00176CF0(-1) {}
 #endif
 
 /* SLUS_218.46 0x00393010 (56 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW constructor of C_00855E80 (vptr at 0) whose base CC_00176CF0 has an out-of-line constructor taking
+// Family template: MW constructor of CSonicStateSpinStartingDash (vptr at 0) whose base CC_00176CF0 has an out-of-line constructor taking
 // the integer -1; stores its vtable and returns this. Class names are placeholders.
-// SYMBOL: __ct__10C_00855E80Fv
+// SYMBOL: __ct__27CSonicStateSpinStartingDashFv
 #include "common.h"
 struct CC_00176CF0 {
     CC_00176CF0(s32 n);
     virtual ~CC_00176CF0();
 };
-struct C_00855E80 : CC_00176CF0 {
-    C_00855E80();
-    virtual ~C_00855E80();
+struct CSonicStateSpinStartingDash : CC_00176CF0 {
+    CSonicStateSpinStartingDash();
+    virtual ~CSonicStateSpinStartingDash();
 };
-C_00855E80::C_00855E80() : CC_00176CF0(-1) {}
+CSonicStateSpinStartingDash::CSonicStateSpinStartingDash() : CC_00176CF0(-1) {}
 #endif
 
 /* SLUS_218.46 0x00393C30 (56 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW constructor of C_00855F20 (vptr at 0) whose base CC_00176CF0 has an out-of-line constructor taking
+// Family template: MW constructor of CSonicStateSpinStartingDemo (vptr at 0) whose base CC_00176CF0 has an out-of-line constructor taking
 // the integer -1; stores its vtable and returns this. Class names are placeholders.
-// SYMBOL: __ct__10C_00855F20Fv
+// SYMBOL: __ct__27CSonicStateSpinStartingDemoFv
 #include "common.h"
 struct CC_00176CF0 {
     CC_00176CF0(s32 n);
     virtual ~CC_00176CF0();
 };
-struct C_00855F20 : CC_00176CF0 {
-    C_00855F20();
-    virtual ~C_00855F20();
+struct CSonicStateSpinStartingDemo : CC_00176CF0 {
+    CSonicStateSpinStartingDemo();
+    virtual ~CSonicStateSpinStartingDemo();
 };
-C_00855F20::C_00855F20() : CC_00176CF0(-1) {}
+CSonicStateSpinStartingDemo::CSonicStateSpinStartingDemo() : CC_00176CF0(-1) {}
 #endif
 
 /* SLUS_218.46 0x0047E8C0 (56 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW constructor of C_0085A560 (vptr at 0) whose base CC_00176CF0 has an out-of-line constructor taking
+// Family template: MW constructor of CSonicStateStompingLand (vptr at 0) whose base CC_00176CF0 has an out-of-line constructor taking
 // the integer -1; stores its vtable and returns this. Class names are placeholders.
-// SYMBOL: __ct__10C_0085A560Fv
+// SYMBOL: __ct__23CSonicStateStompingLandFv
 #include "common.h"
 struct CC_00176CF0 {
     CC_00176CF0(s32 n);
     virtual ~CC_00176CF0();
 };
-struct C_0085A560 : CC_00176CF0 {
-    C_0085A560();
-    virtual ~C_0085A560();
+struct CSonicStateStompingLand : CC_00176CF0 {
+    CSonicStateStompingLand();
+    virtual ~CSonicStateStompingLand();
 };
-C_0085A560::C_0085A560() : CC_00176CF0(-1) {}
+CSonicStateStompingLand::CSonicStateStompingLand() : CC_00176CF0(-1) {}
 #endif
 
 /* SLUS_218.46 0x004C9920 (56 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW constructor of C_0085C2A0 (vptr at 0) whose base CC_00176CF0 has an out-of-line constructor taking
+// Family template: MW constructor of CSonicStateOnWaterWalk (vptr at 0) whose base CC_00176CF0 has an out-of-line constructor taking
 // the integer -1; stores its vtable and returns this. Class names are placeholders.
-// SYMBOL: __ct__10C_0085C2A0Fv
+// SYMBOL: __ct__22CSonicStateOnWaterWalkFv
 #include "common.h"
 struct CC_00176CF0 {
     CC_00176CF0(s32 n);
     virtual ~CC_00176CF0();
 };
-struct C_0085C2A0 : CC_00176CF0 {
-    C_0085C2A0();
-    virtual ~C_0085C2A0();
+struct CSonicStateOnWaterWalk : CC_00176CF0 {
+    CSonicStateOnWaterWalk();
+    virtual ~CSonicStateOnWaterWalk();
 };
-C_0085C2A0::C_0085C2A0() : CC_00176CF0(-1) {}
+CSonicStateOnWaterWalk::CSonicStateOnWaterWalk() : CC_00176CF0(-1) {}
 #endif

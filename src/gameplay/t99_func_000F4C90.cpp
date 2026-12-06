@@ -1,6 +1,6 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_000DB420(void*, void*);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_000DB420(void*, void*);
 struct CB {
     long use;
     long weak;
@@ -28,7 +28,7 @@ struct CC_002AAEF0 {
     f32 f14;
     f32 f18;
     s32 w1C;
-    C_0084A2C0 v20;
+    CVector v20;
     f32 f30;
     char pad34[0xB0 - 0x34];
     CC_002AAEF0();
@@ -46,7 +46,7 @@ struct A {
     f32 f14;
     s32 w18;
     char pad1c[4];
-    C_0084A2C0 v20;
+    CVector v20;
     f32 f30;
 };
 extern "C" void func_00168080(void*, SP);

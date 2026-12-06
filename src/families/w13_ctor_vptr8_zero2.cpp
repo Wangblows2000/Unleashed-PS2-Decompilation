@@ -3,15 +3,15 @@
 
 /* SLUS_218.46 0x002A34D0 (28 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW constructor of C_00852340 (two words before the vptr at +8): clears both words; returns this.
+// Family template: MW constructor of CSqNuts (two words before the vptr at +8): clears both words; returns this.
 // Class name is a placeholder.
-// SYMBOL: __ct__10C_00852340Fv
+// SYMBOL: __ct__7CSqNutsFv
 #include "common.h"
-struct C_00852340 {
+struct CSqNuts {
     u32 unk0;
     u32 unk4;
-    C_00852340();
+    CSqNuts();
     virtual void unk_v0();
 };
-C_00852340::C_00852340() : unk0(0), unk4(0) {}
+CSqNuts::CSqNuts() : unk0(0), unk4(0) {}
 #endif

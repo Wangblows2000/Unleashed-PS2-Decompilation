@@ -1,7 +1,7 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z;
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {} };
 extern "C" void func_001FA490(void*, const void*);
 struct M { f32 m[16];
     M() {}
@@ -21,18 +21,18 @@ void func_00539F80(void* obj, void* dtor, void* chain);
 void func_002AFA30(void*, s32, M*);
 char* func_002D6230(s32);
 M func_001EF2E0(s32);
-C_0084A2C0 func_0016E680(char*);
-C_0084A2C0 func_001F93C0(const C_0084A2C0&);
-C_0084A2C0 func_00183250(char*);
-f32 func_001F9300(const C_0084A2C0*, const C_0084A2C0&);
-C_0084A2C0 func_001F9CF0(const M&);
-Q func_001F8B20(const C_0084A2C0&, f32);
+CVector func_0016E680(char*);
+CVector func_001F93C0(const CVector&);
+CVector func_00183250(char*);
+f32 func_001F9300(const CVector*, const CVector&);
+CVector func_001F9CF0(const M&);
+Q func_001F8B20(const CVector&, f32);
 M func_001F8A30(const Q&);
-C_0084A2C0 func_001FA620(const M&, const C_0084A2C0&);
+CVector func_001FA620(const M&, const CVector&);
 M func_001FA500(const M&, const M&);
-C_0084A2C0 func_0016DE60(char*);
-C_0084A2C0 func_000ED300(const C_0084A2C0&, const C_0084A2C0&);
-void func_001F9D70(M*, const C_0084A2C0&);
+CVector func_0016DE60(char*);
+CVector func_000ED300(const CVector&, const CVector&);
+void func_001F9D70(M*, const CVector&);
 void func_001FA090(M*, f32, f32, f32);
 }
 static inline void* Mgr() {
@@ -56,8 +56,8 @@ extern "C" void func_00387790(char* s) {
     char* o = func_002D6230(*(s32*)(s + 0x20));
     M m = func_001EF2E0(*(s32*)(o + 0xD0));
     bool flag = false;
-    C_0084A2C0 n = func_001F93C0(func_0016E680(o));
-    C_0084A2C0 b = func_00183250(o);
+    CVector n = func_001F93C0(func_0016E680(o));
+    CVector b = func_00183250(o);
     f32 d = func_001F9300(&n, b);
     if (d >= 0.0f) flag = true;
     f32 ad = fabsf(d);
@@ -67,7 +67,7 @@ extern "C" void func_00387790(char* s) {
     M r;
     if (flag) r = func_001F8A30(func_001F8B20(func_001F9CF0(m), 3.141592f));
     else r = D_007C2DE0;
-    C_0084A2C0 w = func_001FA620(m, C_0084A2C0(0.0f, 0.1f, 0.0f));
+    CVector w = func_001FA620(m, CVector(0.0f, 0.1f, 0.0f));
     m = func_001FA500(r, m);
     func_001F9D70(&m, func_000ED300(func_0016DE60(o), w));
     func_001FA090(&m, sc, sc, sc);

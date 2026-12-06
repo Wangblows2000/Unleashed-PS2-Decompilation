@@ -2,7 +2,7 @@
 struct W19B { u32 d[4]; };
 struct S509 { u32 d[8]; };
 struct Cp { u32 d[15]; };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 class UnkVirt_00463BC0 { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(int, int); };
 extern "C" u8 D_00859E30[];
 extern "C" u8 D_00859E60[];
@@ -22,8 +22,8 @@ extern "C" void MoveLineSystem_Construct(void*);
 extern "C" void func_00463FB0(void*);
 extern "C" void func_004640D0(void*);
 extern "C" void func_004642A0(void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" void func_001F80F0(void*, C_0084A2C0*);
+extern "C" CVector func_001F9D00(void*);
+extern "C" void func_001F80F0(void*, CVector*);
 extern "C" void* GimEvilCircleEdge_Construct(char* t, char* s) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
@@ -50,7 +50,7 @@ extern "C" void* GimEvilCircleEdge_Construct(char* t, char* s) {
     func_004640D0(t);
     func_004642A0(t);
     {
-        C_0084A2C0 v = func_001F9D00(t + 0xC0);
+        CVector v = func_001F9D00(t + 0xC0);
         func_001F80F0(t, &v);
     }
     ((UnkVirt_00463BC0*)t)->v19(2, 0x7D0);

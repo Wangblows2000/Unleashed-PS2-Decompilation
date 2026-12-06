@@ -3,17 +3,17 @@
 
 /* SLUS_218.46 0x00286270 (40 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW constructor of C_0084A180 (one word before the vptr at +4): clears the words at 0, 8, 0xC and
+// Family template: MW constructor of CSDLIB_RCPtrAbs_RCObject (one word before the vptr at +4): clears the words at 0, 8, 0xC and
 // stores -1 at +0x10; returns this. Class name is a placeholder.
-// SYMBOL: __ct__10C_0084A180Fv
+// SYMBOL: __ct__24CSDLIB_RCPtrAbs_RCObjectFv
 #include "common.h"
-struct C_0084A180 {
+struct CSDLIB_RCPtrAbs_RCObject {
     u32 unk0;
-    C_0084A180();
+    CSDLIB_RCPtrAbs_RCObject();
     virtual void unk_v0();
     u32 unk8;
     u32 unkC;
     s32 unk10;
 };
-C_0084A180::C_0084A180() : unk0(0), unk8(0), unkC(0), unk10(-1) {}
+CSDLIB_RCPtrAbs_RCObject::CSDLIB_RCPtrAbs_RCObject() : unk0(0), unk8(0), unkC(0), unk10(-1) {}
 #endif

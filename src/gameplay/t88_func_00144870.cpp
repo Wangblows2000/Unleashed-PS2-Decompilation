@@ -15,21 +15,21 @@ public:
     WeakRef* _weakref;
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-class C_0084B0A0;
-extern "C" void func_00149EA0(void** chain, C_0084B0A0* o);
-class C_0084B0A0 : public C_0084B1E0 {
+class SQCollectable;
+extern "C" void func_00149EA0(void** chain, SQCollectable* o);
+class SQCollectable : public C_0084B1E0 {
 public:
-    virtual ~C_0084B0A0() {}
-    C_0084B0A0* _next;
-    C_0084B0A0* _prev;
+    virtual ~SQCollectable() {}
+    SQCollectable* _next;
+    SQCollectable* _prev;
     SS* _sharedstate;
 };
-class C_0084B1B0 : public C_0084B0A0 {
+class SQDelegable : public SQCollectable {
 public:
-    virtual ~C_0084B1B0() {}
-    C_0084B1B0* _delegate;
-    bool SetDelegate(C_0084B1B0* mt) {
-        C_0084B1B0* temp = mt;
+    virtual ~SQDelegable() {}
+    SQDelegable* _delegate;
+    bool SetDelegate(SQDelegable* mt) {
+        SQDelegable* temp = mt;
         while (temp) {
             if (temp->_delegate == this) return false;
             temp = temp->_delegate;
@@ -43,11 +43,11 @@ public:
         return true;
     }
 };
-class C_0084B110 : public C_0084B1B0 {
+class SQUserData : public SQDelegable {
 public:
-    virtual ~C_0084B110() {
+    virtual ~SQUserData() {
         if (!(_uiRef & 0x80000000)) func_00149EA0(&_sharedstate->_gc_chain, this);
         SetDelegate(0);
     }
 };
-C_0084B110* g_t88_00144870(C_0084B110* p) { delete p; return p; }
+SQUserData* g_t88_00144870(SQUserData* p) { delete p; return p; }

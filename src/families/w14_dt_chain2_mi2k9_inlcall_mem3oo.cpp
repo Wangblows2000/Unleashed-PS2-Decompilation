@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x00233C80 (180 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00850BD0 (vtable 00850BD0) : C_00850B60 (inline destructor: func_00232E00(this);
+// Family template: MW C++ virtual destructor of CObjGuidePath (vtable 00850BD0) : CObjPathBase (inline destructor: func_00232E00(this);
 // members CD_0017E4D0 at +276, CD_0017E420 at +288, CD_002311C0 at +296, out of line, flags -1) : CD_00241210 (out of line, flags
 // 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). Class names are
 // placeholders.
-// SYMBOL: __dt__10C_00850BD0Fv
+// SYMBOL: __dt__13CObjGuidePathFv
 #include "common.h"
 extern "C" void func_00232E00(void* self);
 #ifndef DEF_CD_0017E4D0
@@ -47,16 +47,16 @@ struct CD_00241210 : UnkP_00233C80, UnkQ_00233C80 {
 #endif
 #ifndef DEF_C_00850B60
 #define DEF_C_00850B60
-struct C_00850B60 : CD_00241210 {
+struct CObjPathBase : CD_00241210 {
     u8 pad0[276 - 0x4C];
     CD_0017E4D0 m0;
     CD_0017E420 m1;
     CD_002311C0 m2;
-    virtual ~C_00850B60() { func_00232E00(this); }
+    virtual ~CObjPathBase() { func_00232E00(this); }
 };
 #endif
-struct C_00850BD0 : C_00850B60 {
-    virtual ~C_00850BD0();
+struct CObjGuidePath : CObjPathBase {
+    virtual ~CObjGuidePath();
 };
-C_00850BD0::~C_00850BD0() {}
+CObjGuidePath::~CObjGuidePath() {}
 #endif

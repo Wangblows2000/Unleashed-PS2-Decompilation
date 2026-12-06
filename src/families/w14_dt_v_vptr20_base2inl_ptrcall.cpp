@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x00109D60 (160 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084AF10 (vtable 0084AF10, vptr at +0x20 after its bases) with two
+// Family template: MW C++ virtual destructor of CMessageManager (vtable 0084AF10, vptr at +0x20 after its bases) with two
 // non-polymorphic bases, each deriving (inline, empty) from a holder whose inline destructor calls func(this, p) when
 // its pointer at +4 is set: UnkB1 at +0 (func_0010A760) and UnkB2 at +0x10 (func_0010AAF0). Class names are placeholders.
-// SYMBOL: __dt__10C_0084AF10Fv
+// SYMBOL: __dt__15CMessageManagerFv
 #include "common.h"
 extern "C" void func_0010A760(void* self, void* p);
 extern "C" void func_0010AAF0(void* self, void* p);
@@ -36,8 +36,8 @@ struct UnkH2_00109D60 {
 struct UnkB2_00109D60 : UnkH2_00109D60 {
     ~UnkB2_00109D60() {}
 };
-struct C_0084AF10 : UnkB1_00109D60, UnkB2_00109D60 {
-    virtual ~C_0084AF10();
+struct CMessageManager : UnkB1_00109D60, UnkB2_00109D60 {
+    virtual ~CMessageManager();
 };
-C_0084AF10::~C_0084AF10() {}
+CMessageManager::~CMessageManager() {}
 #endif

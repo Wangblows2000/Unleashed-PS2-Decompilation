@@ -1,8 +1,8 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 extern "C" f32 D_00873230;
 struct O2A9120 { char pad[0x114]; void* p114; };
@@ -13,9 +13,9 @@ extern "C" void func_00185AB0(O2A9120* o, f32 v);
 extern "C" s32 func_00167510(void* p, s32* a, f32* b, s32 id);
 extern "C" f32 func_00167660(s32 a);
 extern "C" f32 func_00184230(O2A9120* o);
-extern "C" C_0084A2C0 func_00184270(O2A9120* o);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0& v, f32 s);
-extern "C" void func_00183320(O2A9120* o, const C_0084A2C0& v);
+extern "C" CVector func_00184270(O2A9120* o);
+extern "C" CVector func_0016F6D0(const CVector& v, f32 s);
+extern "C" void func_00183320(O2A9120* o, const CVector& v);
 extern "C" void func_001DC470(O2A9120* o);
 inline f32 getParam(O2A9120* o, s32 id) {
     s32 p;

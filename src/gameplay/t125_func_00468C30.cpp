@@ -9,7 +9,7 @@ extern "C" char D_007FCCB0[];
 extern "C" void func_002194A0(void* d, void* s, const char* a, const char* b, int n);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, const char* a, const char* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, const char* a, const char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; void rel() { CSDLIB_RCPtrAbs_Construct2(this, 0); } };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, const char* a, const char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; void rel() { CSDLIB_RCPtrAbs_Construct2(this, 0); } };
 struct CD_000D2760 {
     u32 w0;
     u32 w4;
@@ -36,7 +36,7 @@ extern "C" void* func_00364F90();
 extern "C" s32 func_00367270(void* p, s32 n);
 static inline void set(Obj* self, const char* k, const char* v) {
     func_00217920(self->m24C, k);
-    C_00850390 c(self->m24C, k, v);
+    CSDLIB_RCPtr_CSDLIB_CScene c(self->m24C, k, v);
     CSDLIB_RCPtrAbs_Construct2(&c, 0);
 }
 static inline void setFmt(Obj* self, const char* k) {

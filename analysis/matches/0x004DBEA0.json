@@ -14,15 +14,15 @@
     "D_0087398C": "0x0087398C",
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0085CCC0": "0x0085CCC0",
-    "__vt__10C_0085CCF0": "0x0085CCF0",
-    "__vt__10C_0085CD08": "0x0085CD08",
-    "__vt__10C_0085CD70": "0x0085CD70",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__24Message_MsgIsPlayerInput": "0x0085CD08",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__38CSonicStateAirBoostLinear_CStateABoost": "0x0085CCC0",
+    "__vt__46CStateMachine_CSonicStateAirBoostLinear_CState": "0x0085CD70",
+    "__vt__69boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateABoost": "0x0085CCF0",
+    "__vt__7CVector": "0x0084A2C0",
+    "__vt__8CMessage": "0x0084A630",
     "func_000D15C0": "0x000D15C0",
     "func_000D2760": "0x000D2760",
     "func_000DCC90": "0x000DCC90",
@@ -59,12 +59,12 @@
     {
       "offset": "0x34",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0085CD08"
+      "symbol": "__vt__24Message_MsgIsPlayerInput"
     },
     {
       "offset": "0x3c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0085CD08"
+      "symbol": "__vt__24Message_MsgIsPlayerInput"
     },
     {
       "offset": "0x38",
@@ -129,12 +129,12 @@
     {
       "offset": "0x128",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x130",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x144",
@@ -144,12 +144,12 @@
     {
       "offset": "0x14c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x154",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x150",
@@ -189,32 +189,32 @@
     {
       "offset": "0x1f8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0085CD70"
+      "symbol": "__vt__46CStateMachine_CSonicStateAirBoostLinear_CState"
     },
     {
       "offset": "0x200",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0085CD70"
+      "symbol": "__vt__46CStateMachine_CSonicStateAirBoostLinear_CState"
     },
     {
       "offset": "0x1fc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0085CCC0"
+      "symbol": "__vt__38CSonicStateAirBoostLinear_CStateABoost"
     },
     {
       "offset": "0x204",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0085CCC0"
+      "symbol": "__vt__38CSonicStateAirBoostLinear_CStateABoost"
     },
     {
       "offset": "0x210",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x218",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x21c",
@@ -229,32 +229,32 @@
     {
       "offset": "0x240",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A720"
+      "symbol": "__vt__28boost_detail_sp_counted_base"
     },
     {
       "offset": "0x248",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A720"
+      "symbol": "__vt__28boost_detail_sp_counted_base"
     },
     {
       "offset": "0x250",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0085CCF0"
+      "symbol": "__vt__69boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateABoost"
     },
     {
       "offset": "0x258",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0085CCF0"
+      "symbol": "__vt__69boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateABoost"
     },
     {
       "offset": "0x290",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A6B0"
+      "symbol": "__vt__13std_bad_alloc"
     },
     {
       "offset": "0x298",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A6B0"
+      "symbol": "__vt__13std_bad_alloc"
     },
     {
       "offset": "0x29c",
@@ -264,12 +264,12 @@
     {
       "offset": "0x2a4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A6A0"
+      "symbol": "__vt__13std_exception"
     },
     {
       "offset": "0x2a8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A6A0"
+      "symbol": "__vt__13std_exception"
     },
     {
       "offset": "0x2b8",
@@ -284,12 +284,12 @@
     {
       "offset": "0x3dc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A630"
+      "symbol": "__vt__8CMessage"
     },
     {
       "offset": "0x3e4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A630"
+      "symbol": "__vt__8CMessage"
     }
   ],
   "word_diffs": [
@@ -549,13 +549,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "deff87302cbc16f341ddb75ab6775d3b1fc2c5a950aac3e9af29254134dc8901",
     "source": "src/gameplay/s12f_func_004DBEA0.cpp",
-    "source_sha256": "328ea85be44516fb842ee05498229194361976883fdba203374830e7deaf80bc",
+    "source_sha256": "687e78653fade00869fdcb0f3822c0a2188a5703f2e670c783dd128bb3f49c0c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "31d48d8fdbd97575835a2037f48cbaf99c5ee861cec7c60cff551f3765fb0b42",
+    "object_sha256": "f2ad42d3d95cd6eead32591f2722b5be49fe4b0a9d9fb43366cec88f48a9229c",
     "compiled_function_sha256": "958fb2d1c9d7912de972f73f4272bcaca2f38d205e59b1da865c87c5438d705f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

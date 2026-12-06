@@ -3,21 +3,21 @@
 
 /* SLUS_218.46 0x0016EA60 (116 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: member-wise assignment of a {vec4 @+0, C_0084A2C0 @+0x10, D @+0x20} record from `src` into
+// Family template: member-wise assignment of a {vec4 @+0, CVector @+0x10, D @+0x20} record from `src` into
 // `this + 0x10`: four float copies, the out-of-line C assignment func_000DB420(dst, src) (returns C by value; the
-// temporary is destroyed at once), then the out-of-line D assignment func_001FA490(dst, src). C_0084A2C0 is the small
+// temporary is destroyed at once), then the out-of-line D assignment func_001FA490(dst, src). CVector is the small
 // polymorphic value class of w12_return_value_from_init. Names unknown.
 // SYMBOL: func_0016EA60
 #include "common.h"
 #ifndef DEF_W12_RVALNC_0084A2C0
 #define DEF_W12_RVALNC_0084A2C0
-class C_0084A2C0 {
+class CVector {
 public:
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A2C0() { unk0 = unk4 = unk8 = 0; }
-    virtual ~C_0084A2C0() {}
+    CVector() { unk0 = unk4 = unk8 = 0; }
+    virtual ~CVector() {}
     virtual void unk_key();
 };
 #endif
@@ -25,7 +25,7 @@ public:
 #define DEF_W12_V4REC
 struct W12V4f { f32 x, y, z, w; };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* dst, const void* src);
+extern "C" CVector func_000DB420(void* dst, const void* src);
 extern "C" void func_001FA490(void* dst, const void* src);
 extern "C" void func_0016EA60(u8* self, const u8* src) {
     W12V4f* d = (W12V4f*)(self + 0x10);

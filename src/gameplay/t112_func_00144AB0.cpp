@@ -37,31 +37,31 @@ public:
     virtual ~C_0084B1E0();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-class C_0084B0A0 : public C_0084B1E0 {
+class SQCollectable : public C_0084B1E0 {
 public:
     u32 n4;
     P8_144AB0* p8;
     char padC[8];
     char* p14;
     char pad18[4];
-    virtual ~C_0084B0A0() {}
+    virtual ~SQCollectable() {}
 };
 inline C_0084B1E0::~C_0084B1E0() {
-    C_0084B0A0* t = (C_0084B0A0*)this;
+    SQCollectable* t = (SQCollectable*)this;
     if (t->p8) {
         t->p8->c = 0x1000001;
         t->p8->d = 0;
     }
 }
-class C_0084B130 : public C_0084B0A0 {
+class SQNativeClosure : public SQCollectable {
 public:
     VP144AB0 v1C;
     VE144AB0 v28;
     E144AB0 e34;
     char pad3C[4];
     E144AB0 e40;
-    virtual ~C_0084B130();
+    virtual ~SQNativeClosure();
 };
-C_0084B130::~C_0084B130() {
+SQNativeClosure::~SQNativeClosure() {
     if (!(n4 & 0x80000000)) func_00149EA0(p14 + 0x3C, this);
 }

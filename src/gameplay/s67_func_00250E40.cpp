@@ -1,15 +1,15 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct W { char b[16]; };
 extern "C" void func_0024ECA0(void*);
 extern "C" int func_0010D300(void*);
 extern "C" void func_001EDF90(int, void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" void func_001EF1E0(void*, const C_0084A2C0&);
+extern "C" CVector func_001F9D00(void*);
+extern "C" void func_001EF1E0(void*, const CVector&);
 extern "C" W func_001F8B90(void*);
 extern "C" void func_001EF2A0(void*, const W&);
-extern "C" C_0084A2C0 func_001FA620(void*, void*);
-extern "C" C_0084A2C0 func_000DB420(void*, const C_0084A2C0&);
+extern "C" CVector func_001FA620(void*, void*);
+extern "C" CVector func_000DB420(void*, const CVector&);
 extern "C" f32 func_0067B4B8(f32, f32);
 extern char D_0087F7B0[];
 extern char D_00880F30[];

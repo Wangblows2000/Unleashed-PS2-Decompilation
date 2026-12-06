@@ -1,26 +1,26 @@
 #include "common.h"
-class C_0084A630 {
+class CMessage {
 public:
     s32 a;
     char pad4[8];
-    C_0084A630() : a(0) {}
-    virtual ~C_0084A630() {}
+    CMessage() : a(0) {}
+    virtual ~CMessage() {}
 };
-class C_0084AF70 : public C_0084A630 {
+class Message_MsgIsBoost : public CMessage {
 public:
     u8 b;
-    C_0084AF70() : b(0) {}
-    virtual ~C_0084AF70() {}
+    Message_MsgIsBoost() : b(0) {}
+    virtual ~Message_MsgIsBoost() {}
 };
-class C_00859300 : public C_0084A630 {
+class Message_MsgGetBoostMaxSpeed : public CMessage {
 public:
     f32 f;
-    virtual ~C_00859300() {}
+    virtual ~Message_MsgGetBoostMaxSpeed() {}
 };
-class C_00856D78 : public C_0084A630 {
+class Message_MsgGetMaxSpeed : public CMessage {
 public:
     f32 f;
-    virtual ~C_00856D78() {}
+    virtual ~Message_MsgGetMaxSpeed() {}
 };
 class UnkVirt_004353D0 {
 public:
@@ -67,7 +67,7 @@ public:
     virtual void v39();
     virtual void v40();
     virtual void v41();
-    virtual void v42(class C_0084AF70* q);
+    virtual void v42(class Message_MsgIsBoost* q);
     virtual void v43();
     virtual void v44();
     virtual void v45();
@@ -81,7 +81,7 @@ public:
     virtual void v53();
     virtual void v54();
     virtual void v55();
-    virtual void v56(class C_00856D78* q);
+    virtual void v56(class Message_MsgGetMaxSpeed* q);
     virtual void v57();
     virtual void v58();
     virtual void v59();
@@ -121,21 +121,21 @@ public:
     virtual void v93();
     virtual void v94();
     virtual void v95();
-    virtual void v96(class C_00859300* q);
+    virtual void v96(class Message_MsgGetBoostMaxSpeed* q);
 };
 extern "C" s32 D_00872F48;
 extern "C" UnkVirt_004353D0* func_001ED790(s32 a, s32 b, s32 c);
 extern "C" f32 func_004353D0() {
     UnkVirt_004353D0* o = func_001ED790(D_00872F48, 0, 0);
     if (o) {
-        C_0084AF70 q;
+        Message_MsgIsBoost q;
         o->v42(&q);
         if (q.b) {
-            C_00859300 r;
+            Message_MsgGetBoostMaxSpeed r;
             o->v96(&r);
             return r.f;
         } else {
-            C_00856D78 t;
+            Message_MsgGetMaxSpeed t;
             o->v56(&t);
             return t.f;
         }

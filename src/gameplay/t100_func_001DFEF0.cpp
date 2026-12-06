@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 class UnkVirt_001DFEF0 {
 public:
     long use;
@@ -21,16 +21,16 @@ struct SP {
     SC pn;
 };
 extern "C" char D_007BDD00[];
-extern "C" C_0084A2C0 func_001E0990(void* self);
+extern "C" CVector func_001E0990(void* self);
 extern "C" void func_001E80D0(void* self);
 extern "C" void func_001E74D0(void* self);
-extern "C" s32 func_001DDBD0(void* self, void* a, C_0084A2C0* b, void* c, void* d);
+extern "C" s32 func_001DDBD0(void* self, void* a, CVector* b, void* c, void* d);
 extern "C" s32 func_001E8220(void* self);
 extern "C" SP func_001E95D0(void* m, const s32& k);
 extern "C" s32 func_001E81E0(void* self);
 extern "C" bool func_0016E8B0(void* self, char* s, s32 n, s32 v, SP p);
 extern "C" void func_001DFEF0(char* self) {
-    C_0084A2C0 t = func_001E0990(self);
+    CVector t = func_001E0990(self);
     func_001E80D0(self);
     func_001E74D0(self);
     if (func_001DDBD0(self, self + 0xEC0, &t, self + 0xD90, self + 0xF40)) {

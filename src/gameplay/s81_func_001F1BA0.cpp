@@ -1,14 +1,14 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_0084A2C0 {
+class CVector {
 public:
     char pad[0xC];
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
 struct Val {
-    C_0084A2C0 a;
-    C_0084A2C0 b;
+    CVector a;
+    CVector b;
     u32 u;
     f32 f;
     Val(const Val& o) : a(o.a), b(o.b), u(o.u), f(o.f) {}

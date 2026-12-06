@@ -5,14 +5,14 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): func_00278BB0(this, func_001F8AC0(&D_00880F90, this->unk2636)) with a 16-byte temporary;
 // then func_000DB420(this + 2640, func_001DA790(func_001F8A30(this + 0x530), &D_00880F30)): nested temporaries, two of which are
-// string-like objects (vptr C_0084A2C0 at +0xC, trivially destroyed). Names and meanings UNKNOWN.
+// string-like objects (vptr CVector at +0xC, trivially destroyed). Names and meanings UNKNOWN.
 // SYMBOL: func_0037F260
 #include "common.h"
-struct C_0084A2C0 {
+struct CVector {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 struct W9Tmp16 {
     u32 unk0;
@@ -29,8 +29,8 @@ extern u8 D_00880F30[];
 W9Tmp16 func_001F8AC0(void* tbl, u32 key);
 void func_00278BB0(void* self, const W9Tmp16& v);
 W9Tmp40 func_001F8A30(void* src);
-C_0084A2C0 func_001DA790(const W9Tmp40& a, void* b);
-C_0084A2C0 func_000DB420(void* dst, const C_0084A2C0& s);
+CVector func_001DA790(const W9Tmp40& a, void* b);
+CVector func_000DB420(void* dst, const CVector& s);
 }
 extern "C" void func_0037F260(u8* self) {
     func_00278BB0(self, func_001F8AC0(D_00880F90, *(u32*)(self + 2636)));

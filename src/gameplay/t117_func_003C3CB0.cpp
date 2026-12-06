@@ -25,9 +25,9 @@ extern "C" void* func_00552A30(void*, u32, s32);
 extern "C" void func_003C4010(void*);
 extern "C" void func_003C40D0(void*);
 extern "C" void func_001F80F0(void*, void*);
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void*);
-class C_008569B0 {
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void*);
+class GimEvilHandle {
 public:
     char pad[0x1C];
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
@@ -97,7 +97,7 @@ extern "C" S* GimEvilHandle_Construct(S* self, P* p) {
     func_003C4010(self);
     func_003C40D0(self);
     func_001F80F0(self, &func_001F9D00(self->mC0));
-    ((C_008569B0*)self)->v19(2, 2000);
+    ((GimEvilHandle*)self)->v19(2, 2000);
     return self;
 }
 /* GimEvilHandle_Construct was func_003C3CB0 (address 0x003C3CB0); evidence: analysis/naming/names.csv */

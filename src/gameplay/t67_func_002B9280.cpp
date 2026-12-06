@@ -10,11 +10,11 @@ class Y44 : public CD_002BD000 { public: ~Y44() {} };
 class X44 : public Y44 { public: ~X44() {} };
 struct Sub4 { char pad[0x10]; CD_000D2760 s; ~Sub4() {} };
 struct Owned { char pad0[4]; Sub4 s4; CD_003171F0 m24; X44 m44; };
-class C_00852B60 : public CD_000E45D0 {
+class FreeCursor : public CD_000E45D0 {
 public:
     CD_000D2850 m20;
     char pad30[0x4C - 0x30];
     Owned* p;
-    virtual ~C_00852B60();
+    virtual ~FreeCursor();
 };
-C_00852B60::~C_00852B60() { delete p; }
+FreeCursor::~FreeCursor() { delete p; }

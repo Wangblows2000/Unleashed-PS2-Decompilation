@@ -9,20 +9,20 @@ void func_00287FE0(void* p, s32 a);
 void func_00287FF0(void* p, s32 a);
 }
 struct Bs { Bs() { CSDLIB_RCPtrAbs_Construct(this); } };
-class C_00850390 : public Bs {
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs {
 public:
-    C_00850390() { func_00286560(this, 0); }
-    ~C_00850390() { CSDLIB_RCPtrAbs_Construct2(this, 0); }
+    CSDLIB_RCPtr_CSDLIB_CScene() { func_00286560(this, 0); }
+    ~CSDLIB_RCPtr_CSDLIB_CScene() { CSDLIB_RCPtrAbs_Construct2(this, 0); }
     virtual void v0();
     char pad[0x4];
-    bool operator!=(const C_00850390& o) const { void* x = func_00286520(&o); return func_00286520(this) != x; }
+    bool operator!=(const CSDLIB_RCPtr_CSDLIB_CScene& o) const { void* x = func_00286520(&o); return func_00286520(this) != x; }
 };
-extern "C" C_00850390 func_00218A10(void* self, void* a);
-extern "C" C_00850390 func_002843D0(void* p, void* a);
+extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_00218A10(void* self, void* a);
+extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_002843D0(void* p, void* a);
 extern "C" void func_00218700(void** self, void* a, u32 n) {
-    C_00850390 r = func_00218A10(self, a);
-    if (r != C_00850390()) {
-        C_00850390 t = func_002843D0(*self, a);
+    CSDLIB_RCPtr_CSDLIB_CScene r = func_00218A10(self, a);
+    if (r != CSDLIB_RCPtr_CSDLIB_CScene()) {
+        CSDLIB_RCPtr_CSDLIB_CScene t = func_002843D0(*self, a);
         if (func_00286520(&t)) {
             switch (n) {
             case 1:

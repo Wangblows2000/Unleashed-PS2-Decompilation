@@ -1,8 +1,8 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 extern "C" double D_0086FF90;
-extern "C" C_0084A2C0 func_001DA7A0(const void*, const void*);
-extern "C" C_0084A2C0 func_001F93C0(const void*);
+extern "C" CVector func_001DA7A0(const void*, const void*);
+extern "C" CVector func_001F93C0(const void*);
 extern "C" f32 Vec3_Normalize(const void*);
 extern "C" f32 func_001F96E0(const void*, const void*);
 extern "C" f32 func_00516E00(f32);
@@ -10,14 +10,14 @@ extern "C" double func_00688688(f32);
 extern "C" double func_0067A730(double);
 extern "C" int func_005395E0(double, double);
 extern "C" int func_00539590(double, double);
-extern "C" C_0084A2C0 func_000DB420(void*, const C_0084A2C0&);
+extern "C" CVector func_000DB420(void*, const CVector&);
 inline f32 mx(f32 a, f32 b) { return (a < b) ? b : a; }
 inline f32 mn(f32 a, f32 b) { return (a > b) ? b : a; }
 inline void set(f32* o, f32 a, f32 b, f32 c, f32 d) { o[0] = a; o[1] = b; o[2] = c; o[3] = d; }
 extern "C" int func_001F90B0(f32* out, void* a, void* b, void* c) {
-    C_0084A2C0 u = func_001F93C0(&func_001DA7A0(c, a));
-    C_0084A2C0 v = func_001F93C0(&func_001DA7A0(c, b));
-    C_0084A2C0 w = func_001DA7A0(&u, &v);
+    CVector u = func_001F93C0(&func_001DA7A0(c, a));
+    CVector v = func_001F93C0(&func_001DA7A0(c, b));
+    CVector w = func_001DA7A0(&u, &v);
     f32 len = Vec3_Normalize(&w);
     f32 d = func_001F96E0(&u, &v);
     f32 h = 0.5f * mn(mx(d, -1.0f), 1.0f);

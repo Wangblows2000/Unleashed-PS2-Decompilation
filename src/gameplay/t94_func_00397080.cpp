@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct M39 { f32 m[16]; };
 struct Q39 { f32 a, b, c, d; };
 class UnkVirt_00397080 {
@@ -28,10 +28,10 @@ extern "C" char D_007C2DD0[];
 extern "C" void func_001FA490(M39*, const M39*);
 extern "C" void func_001F9F00(M39*, f32);
 extern "C" Q39 func_001F8B90(const M39*);
-extern "C" C_0084A2C0 func_001F9D00(const M39*);
+extern "C" CVector func_001F9D00(const M39*);
 extern "C" void* func_00109970(S39*, int);
 extern "C" void* func_00109540(S39*, int);
-extern "C" void func_00212DD0(void*, const C_0084A2C0&);
+extern "C" void func_00212DD0(void*, const CVector&);
 extern "C" void func_002119A0(void*, void*);
 extern "C" void func_0020F470(void*, f32);
 extern "C" void func_001FE260(void*, M39*);

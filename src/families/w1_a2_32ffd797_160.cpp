@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084ADA0Fv
+// SYMBOL: __dt__16NeParticle_ModelFv
 #include "common.h"
 extern "C" void func_001084F0(void* p);
 #ifndef DEF_CD_000D2760
@@ -20,7 +20,7 @@ struct CD_000D2760 {
 #endif
 #ifndef DEF_C_0084ADA0
 #define DEF_C_0084ADA0
-struct C_0084ADA0 {
+struct NeParticle_Model {
 #if (0) - (0) > 0
     u8 pad1[(0) - (0)];
 #endif
@@ -40,10 +40,10 @@ struct C_0084ADA0 {
 #if (36) - (32 + 4) > 0
     u8 pad5[(36) - (32 + 4)];
 #endif
-    virtual ~C_0084ADA0();
+    virtual ~NeParticle_Model();
 };
 #endif
-C_0084ADA0::~C_0084ADA0() {
+NeParticle_Model::~NeParticle_Model() {
         if (f1 != 0) {
         func_001084F0(f1);
     }

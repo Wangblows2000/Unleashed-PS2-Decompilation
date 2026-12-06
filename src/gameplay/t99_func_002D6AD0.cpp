@@ -1,25 +1,25 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 V;
+typedef CVector V;
 extern "C" V func_000DB420(void*, const void*);
 extern "C" V func_0025BDC0(void*, const void*);
-struct C_0084A630 {
+struct CMessage {
     s32 a;
     char pad[8];
-    C_0084A630() : a(0) {}
-    virtual ~C_0084A630() {}
+    CMessage() : a(0) {}
+    virtual ~CMessage() {}
 };
-struct C_00852918 : C_0084A630 {
+struct Message_MsgGetCameraTargetPosition : CMessage {
     V* p;
-    C_00852918(V* q) : p(q) {}
-    virtual ~C_00852918() {}
+    Message_MsgGetCameraTargetPosition(V* q) : p(q) {}
+    virtual ~Message_MsgGetCameraTargetPosition() {}
 };
 class UnkVirt_002D6AD0 {
 public:
@@ -67,7 +67,7 @@ public:
     virtual void v40();
     virtual void v41();
     virtual void v42();
-    virtual void v43(C_00852918*);
+    virtual void v43(Message_MsgGetCameraTargetPosition*);
 };
 struct Pl { char pad[0x14C]; V v14C; };
 struct S2D { char pad[0x60]; V v60; V v70; };
@@ -86,7 +86,7 @@ extern "C" void func_002D6AD0(S2D* s) {
     cam = func_001ED790(D_00872F48, 0, 0);
     V v;
     if (!func_001ED7D0(D_00872F48, 0, 0)) {
-        C_00852918 o(&v);
+        Message_MsgGetCameraTargetPosition o(&v);
         if (cam) cam->v43(&o);
         func_000DB420(&v, o.p);
     } else {

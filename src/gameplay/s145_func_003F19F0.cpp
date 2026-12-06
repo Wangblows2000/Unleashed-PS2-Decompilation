@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 class O { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(int); };
 struct VC { f32 x, y, z; int w; };
 extern "C" char D_007F5710[];
@@ -11,7 +11,7 @@ extern "C" char* func_000FDA10(int, int);
 extern "C" void func_00108D70(void*, int, int);
 extern "C" O* func_001090D0(void*, int);
 extern "C" void func_002152F0(void*, void*);
-extern "C" C_0084A2C0 func_003F12F0(int);
+extern "C" CVector func_003F12F0(int);
 extern "C" char* func_00552A30(void*, int, int);
 extern "C" char* hkpBoxShape_Construct(char*, VC, f32);
 extern "C" void func_001091E0(void*, char*);
@@ -30,7 +30,7 @@ extern "C" void func_003F19F0(char* t) {
     func_002152F0(func_001090D0(t, 0), t + 0xC0);
     func_001090D0(t, 1)->v3(D_00872FA0);
     func_002152F0(func_001090D0(t, 1), t + 0xC0);
-    C_0084A2C0 v = func_003F12F0(*(int*)(t + 0x19C));
+    CVector v = func_003F12F0(*(int*)(t + 0x19C));
     char* p = func_00552A30(D_00872F58, 0x30, 0x26);
     *(s16*)(p + 4) = 0x30;
     if (p) {

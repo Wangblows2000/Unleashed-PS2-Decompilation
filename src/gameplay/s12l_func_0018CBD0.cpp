@@ -1,17 +1,17 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0();
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_0084A2C0(const C_0084A2C0& o);
-    virtual ~C_0084A2C0() {}
+    CVector();
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector(const CVector& o);
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 V;
+typedef CVector V;
 extern "C" void func_001F94C0(V*);
 extern "C" void func_001F9760(V*, const V*);
-inline C_0084A2C0::C_0084A2C0() { func_001F94C0(this); }
-inline C_0084A2C0::C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
+inline CVector::CVector() { func_001F94C0(this); }
+inline CVector::CVector(const CVector& o) { func_001F9760(this, &o); }
 struct M { f32 m[16]; };
 extern "C" const V D_007C2DD0;
 struct Slot {

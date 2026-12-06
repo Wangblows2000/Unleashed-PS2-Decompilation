@@ -11,9 +11,9 @@
   "reasons": [],
   "symbols": {
     "D_007C2DD0": "0x007C2DD0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
+    "__vt__7CVector": "0x0084A2C0",
     "func_0016F6D0": "0x0016F6D0",
-    "func_001F92E0__10C_0084A2C0FRC10C_0084A2C0": "0x001F92E0",
+    "func_001F92E0__7CVectorFRC7CVector": "0x001F92E0",
     "func_001F94C0": "0x001F94C0",
     "func_001F9760": "0x001F9760",
     "func_00229910": "0x00229910",
@@ -24,12 +24,12 @@
     {
       "offset": "0x4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0xc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x2c",
@@ -39,12 +39,12 @@
     {
       "offset": "0x34",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x3c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x40",
@@ -54,12 +54,12 @@
     {
       "offset": "0x48",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x50",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x54",
@@ -89,12 +89,12 @@
     {
       "offset": "0x94",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x9c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x98",
@@ -119,17 +119,17 @@
     {
       "offset": "0xc4",
       "type": "R_MIPS_26",
-      "symbol": "func_001F92E0__10C_0084A2C0FRC10C_0084A2C0"
+      "symbol": "func_001F92E0__7CVectorFRC7CVector"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0xd4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0xe0",
@@ -139,17 +139,17 @@
     {
       "offset": "0xec",
       "type": "R_MIPS_26",
-      "symbol": "func_001F92E0__10C_0084A2C0FRC10C_0084A2C0"
+      "symbol": "func_001F92E0__7CVectorFRC7CVector"
     },
     {
       "offset": "0xf4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0xfc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x108",
@@ -159,12 +159,12 @@
     {
       "offset": "0x110",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x118",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     }
   ],
   "word_diffs": [
@@ -319,13 +319,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "757fb08836f4ef78c13c120651e0e1c125d7c7f672095b9dea9095634991e572",
     "source": "src/gameplay/t89_func_00238D70.cpp",
-    "source_sha256": "f34d21a2d867673f2273600c6c3156c9bd6e135ce16b00638430e033c76c26a7",
+    "source_sha256": "78ddbdb98f2f3b44433102b5daf3944ebbf220811ab952bc5954dd889d0871e9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "184cf4700ac2ea3bb951fc02ab7cae75c24c313b315a7e7655a260afc7d76f57",
+    "object_sha256": "d74702b1ddf59286d0c2ebc612b8b8787c8fcf8c7244c80ac9931e129d204baf",
     "compiled_function_sha256": "46160570a540107fe2cfbc5b94ba6f863f44c4e065ddbff4cdd436b088a25416"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -2,7 +2,7 @@
  "template": "src/templates/w19_ctor_vptrC_f32x3.cpp",
  "template_sha256": "fcbba52ef03c6d703e87564e1a1ea22466ee1cf29b8fdcf1edde4a5b6eea147e",
  "generated_source": "src/families/w19_ctor_vptrC_f32x3.cpp",
- "generated_source_sha256": "d082c371241611691d6795c3af31828901e5ace2c8f1c693d2ec855ec43fa235",
+ "generated_source_sha256": "bebfbfd664183c792b281897bfea64ec236bc7c40c33b4bff0c37aeb883aaa58",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,19 +16,21 @@
    "module": "SLUS_218.46",
    "function": "0x000ED340",
    "size": 32,
-   "symbol": "__ct__10C_0084A2C0Ffff",
+   "symbol": "__ct__7CVectorFfff",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0084A2C0": "0x0084A2C0"
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "00c8e98ccee63b6c736479e45dcdb6f5bd8ccb64d26430aa15eba459d8bc2df3",
    "compiled_function_sha256": "be27647fa58038716c622e90d611e924b5939d392d7391a5de0775f52418c816",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__10C_0084A2C0Ffff"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

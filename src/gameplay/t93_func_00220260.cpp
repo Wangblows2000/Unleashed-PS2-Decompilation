@@ -2,8 +2,8 @@
 struct O { char p; };
 struct L;
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
-class C_00850390 { public: C_00850390(const C_00850390& o); virtual ~C_00850390() { CSDLIB_RCPtrAbs_Construct2(this, 0); } char pad[4]; };
-typedef C_00850390 (O::*PM)(void*);
+class CSDLIB_RCPtr_CSDLIB_CScene { public: CSDLIB_RCPtr_CSDLIB_CScene(const CSDLIB_RCPtr_CSDLIB_CScene& o); virtual ~CSDLIB_RCPtr_CSDLIB_CScene() { CSDLIB_RCPtrAbs_Construct2(this, 0); } char pad[4]; };
+typedef CSDLIB_RCPtr_CSDLIB_CScene (O::*PM)(void*);
 struct T1 {};
 extern "C" void func_0021D3C0();
 extern "C" char D_007C5B58[];
@@ -16,7 +16,7 @@ extern "C" int func_0011A5C0(L* l, int n);
 extern "C" void sq_settop(L* l, int n);
 extern "C" void func_00119B80(L* l, int n);
 extern "C" int sq_call(L* l, int a, int b, int c);
-extern "C" void CsdmRCPtr_Assign(void* d, C_00850390* s);
+extern "C" void CsdmRCPtr_Assign(void* d, CSDLIB_RCPtr_CSDLIB_CScene* s);
 static inline void* get(L* l, int i) {
     void* a = 0;
     sq_getinstanceup(l, i, &a, func_0021D3C0);
@@ -35,7 +35,7 @@ static inline int push(L* l) {
 }
 extern "C" int func_00220260(O* o, PM* pm, L* l, int idx) {
     PM f = *pm;
-    C_00850390 r = (o->*f)(func_001F4550(T1(), l, idx));
+    CSDLIB_RCPtr_CSDLIB_CScene r = (o->*f)(func_001F4550(T1(), l, idx));
     if (push(l)) {
         void* b = get(l, -1);
         if (b) CsdmRCPtr_Assign(b, &r);

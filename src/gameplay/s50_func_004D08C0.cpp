@@ -1,11 +1,11 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void* in);
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void* in);
 extern "C" u8* D_00872F48;
 extern "C" void func_004D08C0(u8* self) {
     f32 y;
     {
-        C_0084A2C0 t = func_001F9D00(self + 0xC0);
+        CVector t = func_001F9D00(self + 0xC0);
         y = t.y;
     }
     f32 lim = *(f32*)(D_00872F48 + 0x168);

@@ -3,27 +3,27 @@
 
 /* SLUS_218.46 0x0016C170 (80 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `*(C*)arg->+N1 = func_0016DE60(self->+N0);` for the small polymorphic value class C_0084A2C0 (see
+// Family template: `*(C*)arg->+N1 = func_0016DE60(self->+N0);` for the small polymorphic value class CVector (see
 // w12_return_value_from_init): the getter returns C through the hidden pointer and the out-of-line assignment
 // func_000DB420(dst, &src) also returns C by value; both temporaries are destroyed (vptr restores). Names unknown.
 // SYMBOL: func_0016C170
 #include "common.h"
 #ifndef DEF_W12_RVALNC_0084A2C0
 #define DEF_W12_RVALNC_0084A2C0
-class C_0084A2C0 {
+class CVector {
 public:
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A2C0() { unk0 = unk4 = unk8 = 0; }
-    virtual ~C_0084A2C0() {}
+    CVector() { unk0 = unk4 = unk8 = 0; }
+    virtual ~CVector() {}
     virtual void unk_key();
 };
 #endif
-extern "C" C_0084A2C0 func_0016DE60(void* p);
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0* dst, const C_0084A2C0* src);
+extern "C" CVector func_0016DE60(void* p);
+extern "C" CVector func_000DB420(CVector* dst, const CVector* src);
 extern "C" void func_0016C170(u8* self, u8* arg) {
-    C_0084A2C0 v = func_0016DE60(*(void**)(self + 368));
-    func_000DB420(*(C_0084A2C0**)(arg + 16), &v);
+    CVector v = func_0016DE60(*(void**)(self + 368));
+    func_000DB420(*(CVector**)(arg + 16), &v);
 }
 #endif

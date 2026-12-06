@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_body_clear_mem_wrap_oo.cpp",
  "template_sha256": "216981081c81af2318519bcee367b7a5d1e26fcd7647d36befff9c71bf024d81",
  "generated_source": "src/families/w7_dt_v_body_clear_mem_wrap_oo.cpp",
- "generated_source_sha256": "ecb04206b1ef4079bbe59602ba7f4a8919fa47c927ba738ffc746664547db3c1",
+ "generated_source_sha256": "4b0f5bc05fe1a3a53d4ef854949be93629dff6bf620afae4b4b19c5c0ab4e562",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x00216D80",
    "size": 120,
-   "symbol": "__dt__10C_008503B0Fv",
+   "symbol": "__dt__35CSDLIB_CResourceBase_CSDLIB_ProjectFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,18 +24,19 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_0084A130": "0x0084A130",
-    "__vt__10C_008503B0": "0x008503B0"
+    "__vt__26CSDLIB_RCPtr_unsigned_char": "0x0084A130",
+    "__vt__35CSDLIB_CResourceBase_CSDLIB_Project": "0x008503B0"
    },
    "original_bytes_sha256": "c73b9ab973f1a9188604e29463fc7c73e26f8cf8d43e771b2a86eb6210f7b5b0",
    "compiled_function_sha256": "1b77f62effb3c1bc45e85e77b57614dd86a91c9177c026d7b700294ccdffb7aa",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008503B0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00219BC0",
    "size": 120,
-   "symbol": "__dt__10C_00850360Fv",
+   "symbol": "__dt__33CSDLIB_CResourceBase_CSDLIB_SceneFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -43,18 +44,19 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_0084A130": "0x0084A130",
-    "__vt__10C_00850360": "0x00850360"
+    "__vt__26CSDLIB_RCPtr_unsigned_char": "0x0084A130",
+    "__vt__33CSDLIB_CResourceBase_CSDLIB_Scene": "0x00850360"
    },
    "original_bytes_sha256": "36d1730507271ef5e167b1ff4292382bcfc65480ef8952472a43e51d7fa7d56f",
    "compiled_function_sha256": "1b77f62effb3c1bc45e85e77b57614dd86a91c9177c026d7b700294ccdffb7aa",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00850360Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00280690",
    "size": 120,
-   "symbol": "__dt__10C_00851ED0Fv",
+   "symbol": "__dt__41CSDLIB_CResourceBase_CSDLIB_MotionPaletteFv",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -62,18 +64,19 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_0084A130": "0x0084A130",
-    "__vt__10C_00851ED0": "0x00851ED0"
+    "__vt__26CSDLIB_RCPtr_unsigned_char": "0x0084A130",
+    "__vt__41CSDLIB_CResourceBase_CSDLIB_MotionPalette": "0x00851ED0"
    },
    "original_bytes_sha256": "39d7f08f1f36bc10e7fc01de647441390de108f0d1267105740fa5dbaf39f9ef",
    "compiled_function_sha256": "1b77f62effb3c1bc45e85e77b57614dd86a91c9177c026d7b700294ccdffb7aa",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851ED0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002808A0",
    "size": 120,
-   "symbol": "__dt__10C_00851EB0Fv",
+   "symbol": "__dt__41CSDLIB_CResourceBase_CSDLIB_MotionPatternFv",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -81,18 +84,19 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_0084A130": "0x0084A130",
-    "__vt__10C_00851EB0": "0x00851EB0"
+    "__vt__26CSDLIB_RCPtr_unsigned_char": "0x0084A130",
+    "__vt__41CSDLIB_CResourceBase_CSDLIB_MotionPattern": "0x00851EB0"
    },
    "original_bytes_sha256": "b6661ea543c1b3f06b318895b8f3fba39f6bab4b437f1a9ea2be83ef25eeef4a",
    "compiled_function_sha256": "1b77f62effb3c1bc45e85e77b57614dd86a91c9177c026d7b700294ccdffb7aa",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851EB0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002821C0",
    "size": 120,
-   "symbol": "__dt__10C_00851F40Fv",
+   "symbol": "__dt__36CSDLIB_CResourceBase_CSDLIB_FontListFv",
    "instance": 4,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -100,18 +104,19 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_0084A130": "0x0084A130",
-    "__vt__10C_00851F40": "0x00851F40"
+    "__vt__26CSDLIB_RCPtr_unsigned_char": "0x0084A130",
+    "__vt__36CSDLIB_CResourceBase_CSDLIB_FontList": "0x00851F40"
    },
    "original_bytes_sha256": "03a218127f92b1fbdd0dfff6105bc3ae113fcfe9229a9c53ba2f6a8277d5c478",
    "compiled_function_sha256": "1b77f62effb3c1bc45e85e77b57614dd86a91c9177c026d7b700294ccdffb7aa",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851F40Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00282240",
    "size": 120,
-   "symbol": "__dt__10C_00851F60Fv",
+   "symbol": "__dt__32CSDLIB_CResourceBase_CSDLIB_NodeFv",
    "instance": 5,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -119,14 +124,16 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_0084A130": "0x0084A130",
-    "__vt__10C_00851F60": "0x00851F60"
+    "__vt__26CSDLIB_RCPtr_unsigned_char": "0x0084A130",
+    "__vt__32CSDLIB_CResourceBase_CSDLIB_Node": "0x00851F60"
    },
    "original_bytes_sha256": "9cbebb1d430e9a433312d16369baf29b1fecfa6c8e069c2ad34170f7ef70a852",
    "compiled_function_sha256": "1b77f62effb3c1bc45e85e77b57614dd86a91c9177c026d7b700294ccdffb7aa",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851F60Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

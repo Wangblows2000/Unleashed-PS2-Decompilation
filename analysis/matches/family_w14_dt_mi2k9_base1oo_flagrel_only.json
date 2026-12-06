@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_base1oo_flagrel_only.cpp",
  "template_sha256": "dd7ec4c60a356d01ed800dd3a6d97163cd3bcc35d58fe2597e654a3e2452ab74",
  "generated_source": "src/families/w14_dt_mi2k9_base1oo_flagrel_only.cpp",
- "generated_source_sha256": "9de3624ecbe6e146c42a39fb06dc7733ae4dad40c1d18171a5e4093ee2686bf5",
+ "generated_source_sha256": "a64ce851ada434afae488dd5e98c6806d428fadaeb1c99d5708342922fc111af",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x00419600",
    "size": 168,
-   "symbol": "__dt__10C_00858330Fv",
+   "symbol": "__dt__27GimTriggerPlaneChangeCameraFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -27,18 +27,19 @@
     "D_00892250": "0x00892250",
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_0041B560Fv": "0x0041B560",
-    "__vt__10C_00858330": "0x00858330",
+    "__vt__27GimTriggerPlaneChangeCamera": "0x00858330",
     "func_000FAF80": "0x000FAF80"
    },
    "original_bytes_sha256": "4062435a2916402d6a933ae1822f60f18e1aa27ad9528b52e555652c1e634445",
    "compiled_function_sha256": "525db22e7e8e702b61c52ac7d6ec69217742247629f79f68a1c78e8e731a9071",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00858330Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x004F5800",
    "size": 168,
-   "symbol": "__dt__10C_0085D350Fv",
+   "symbol": "__dt__21GimCommonRestartPointFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -49,12 +50,13 @@
     "D_008989C0": "0x008989C0",
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_001089E0Fv": "0x001089E0",
-    "__vt__10C_0085D350": "0x0085D350",
+    "__vt__21GimCommonRestartPoint": "0x0085D350",
     "func_000FAF80": "0x000FAF80"
    },
    "original_bytes_sha256": "189bb037a92c38aac7ebe1028e899b86d3f632e8c022d8c10f4730665ebeb095",
    "compiled_function_sha256": "5e5af834cb7afe0578ffdcda84c5a80ddf2a6ebe95e6d99bea3470f3ce62dc2e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085D350Fv"
   },
   {
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
@@ -76,9 +78,11 @@
    },
    "original_bytes_sha256": "0e9414d6de7b00e6941b31c0aa726d6c1f1a3760cabacc63d8d82cf19196d9a4",
    "compiled_function_sha256": "dac6d47b8e47e26bb8030346f1fb9f3a704ca6c9830821cb662c932999c070e8",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086EAA0Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

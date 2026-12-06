@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_v_chain2_meminl_opdel_vs4.cpp",
  "template_sha256": "7dde97bef9c40513b4b23bc8a83d3acaf6819262d4f06f897d4bd951e1728014",
  "generated_source": "src/families/w14_dt_v_chain2_meminl_opdel_vs4.cpp",
- "generated_source_sha256": "0bfca8a61a668c2375c935661b1f853cd7f3ce5c84d7a342d45ddae7a1649fd0",
+ "generated_source_sha256": "7b15a094b46a6891443fbe57efe557a85b557cf99c00834642e7043f3de8324d",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,63 +16,67 @@
    "module": "SLUS_218.46",
    "function": "0x00280470",
    "size": 156,
-   "symbol": "__dt__10C_00851E80Fv",
+   "symbol": "__dt__14CSDLIB_CMotionFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_0084A130": "0x0084A130",
-    "__vt__10C_00851E80": "0x00851E80",
-    "__vt__10C_00851E90": "0x00851E90",
+    "__vt__14CSDLIB_CMotion": "0x00851E80",
+    "__vt__26CSDLIB_RCPtr_unsigned_char": "0x0084A130",
+    "__vt__34CSDLIB_CResourceBase_CSDLIB_Motion": "0x00851E90",
     "func_0028DEE0": "0x0028DEE0"
    },
    "original_bytes_sha256": "935feca11dc9a5a073ef86a390a770de5314f42b7f101680adbb5cbf68c21949",
    "compiled_function_sha256": "01665404b050e5d4adb41cc78eb2b5ac7edf3933293723124f8b7cb44a16c166",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851E80Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00280920",
    "size": 156,
-   "symbol": "__dt__10C_00851EC0Fv",
+   "symbol": "__dt__21CSDLIB_CMotionPaletteFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_0084A130": "0x0084A130",
-    "__vt__10C_00851EC0": "0x00851EC0",
-    "__vt__10C_00851ED0": "0x00851ED0",
+    "__vt__21CSDLIB_CMotionPalette": "0x00851EC0",
+    "__vt__26CSDLIB_RCPtr_unsigned_char": "0x0084A130",
+    "__vt__41CSDLIB_CResourceBase_CSDLIB_MotionPalette": "0x00851ED0",
     "func_0028DEE0": "0x0028DEE0"
    },
    "original_bytes_sha256": "4f2943058a05682c3d7dbaa795ea8afac4cc25b0228bb309bda2ad11678352a0",
    "compiled_function_sha256": "01665404b050e5d4adb41cc78eb2b5ac7edf3933293723124f8b7cb44a16c166",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851EC0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00282540",
    "size": 156,
-   "symbol": "__dt__10C_00851F30Fv",
+   "symbol": "__dt__16CSDLIB_CFontListFv",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_0084A130": "0x0084A130",
-    "__vt__10C_00851F30": "0x00851F30",
-    "__vt__10C_00851F40": "0x00851F40",
+    "__vt__16CSDLIB_CFontList": "0x00851F30",
+    "__vt__26CSDLIB_RCPtr_unsigned_char": "0x0084A130",
+    "__vt__36CSDLIB_CResourceBase_CSDLIB_FontList": "0x00851F40",
     "func_0028DEE0": "0x0028DEE0"
    },
    "original_bytes_sha256": "400f1a3ff3802fc90272ab5d3168f0fdc775fa81216c0933f98f042fdad0a65a",
    "compiled_function_sha256": "01665404b050e5d4adb41cc78eb2b5ac7edf3933293723124f8b7cb44a16c166",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851F30Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

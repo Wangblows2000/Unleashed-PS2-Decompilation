@@ -9,13 +9,13 @@ extern "C" void func_000D91A0(void* a, int b);
 extern "C" void func_003204A0(void* a, int b);
 extern "C" void func_000D6BF0(void* p);
 extern "C" void* D_00872F48;
-class C_00856B70 {
+class MAttract {
 public:
-    virtual ~C_00856B70();
+    virtual ~MAttract();
     void* m4; void* m8; void* mC;
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_00856B70::~C_00856B70() {
+MAttract::~MAttract() {
     func_004CA960();
     func_00215B80(1);
     func_003C6D50(mC, 1);

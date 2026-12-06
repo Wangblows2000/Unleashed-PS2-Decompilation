@@ -32,14 +32,14 @@ struct UnkSharedPtr {
     UnkSharedPtr() : px(0), pn() {}
     UnkSharedPtr(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {}
 };
-class C_0084A2C0;
-extern "C" void func_001F9760(C_0084A2C0* d, const void* s);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F9760(CVector* d, const void* s);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_0084A2C0(const void* s) { func_001F9760(this, s); }
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector(const void* s) { func_001F9760(this, s); }
+    virtual ~CVector() {}
 };
 struct U { u32 v; };
 struct Bits;
@@ -63,9 +63,9 @@ void func_0067D008(void*, char*);
 void func_0067B560();
 struct T16 { f32 m[16]; };
 T16 func_001FA500(const void*, const void*);
-C_0084A2C0 func_001F9D00(const T16&);
+CVector func_001F9D00(const T16&);
 s32 func_002A61B0(void*, Bits*);
-UnkSharedPtr func_002DA830(s32*, C_0084A2C0*, C_0084A2C0*);
+UnkSharedPtr func_002DA830(s32*, CVector*, CVector*);
 void InvokeTargetByIdWithFileLine(void* p, char* n, s32 k, s32 id, UnkSharedPtr sp);
 }
 inline Bits build(U a0) {
@@ -92,8 +92,8 @@ inline s32 mk() {
 }
 extern "C" s32 func_0048CC50(char* self, s32* id) {
     if (*(u16*)(self + 4) & 1) return 0;
-    C_0084A2C0 v(&func_001F9D00(func_001FA500(self + 0x200, self + 0x240)));
-    C_0084A2C0 z(0.0f, 0.0f, 0.0f);
+    CVector v(&func_001F9D00(func_001FA500(self + 0x200, self + 0x240)));
+    CVector z(0.0f, 0.0f, 0.0f);
     s32 u = mk();
     InvokeTargetByIdWithFileLine(self + 0x20, D_007FEEC0, 0x431, *id, cr(func_002DA830(&u, &v, &z)));
     return 1;

@@ -15,7 +15,7 @@ struct M20 {
     void reset() { if (p) { func_005F4340(p); p = 0; } }
     ~M20() { reset(); }
 };
-class C_0084F520 : public CD_00201B80 {
+class CPhantomUnit : public CD_00201B80 {
 public:
     void* p4;
     char pad8[0x18];
@@ -23,10 +23,10 @@ public:
     char pad24[0xC];
     R* p30;
     R* p34;
-    virtual ~C_0084F520();
+    virtual ~CPhantomUnit();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0084F520::~C_0084F520() {
+CPhantomUnit::~CPhantomUnit() {
     if (p4) func_001F25C0(p4, this);
     if (m20.p) {
         func_005F4410(m20.p);

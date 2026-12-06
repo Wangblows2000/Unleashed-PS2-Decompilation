@@ -4,8 +4,8 @@ class CC_0010BA30 { public: char pad[0x28]; virtual void w0(); CC_0010BA30(); };
 struct CC_000E57E0 { char b[8]; CC_000E57E0(); };
 struct CC_000FD090 { char b[4]; CC_000FD090(); };
 struct CC_000E57D0 { s32 v; CC_000E57D0(s32); };
-class C_0085A6F0;
-extern "C" C_0085A6F0* D_00873820;
+class MAutoSave;
+extern "C" MAutoSave* D_00873820;
 extern "C" s32 D_00872C0C;
 extern "C" void* func_002159C0();
 extern "C" void func_00109ED0(void*, CC_0010BA30*);
@@ -14,15 +14,15 @@ extern "C" void* func_000E65B0(void*);
 extern "C" s32 func_002C0660(void*, s32);
 extern "C" void func_00215B80(s32);
 extern "C" void func_000E1FE0(s32);
-class C_0085A6F0 : public CC_003206F0, public CC_0010BA30 {
+class MAutoSave : public CC_003206F0, public CC_0010BA30 {
 public:
     s32 f38, f3C, f40, f44;
     CC_000E57E0 m48;
     s32 f50;
     CC_000FD090 m54;
-    C_0085A6F0();
+    MAutoSave();
 };
-C_0085A6F0::C_0085A6F0() : f38(0), f3C(0), f50(0) {
+MAutoSave::MAutoSave() : f38(0), f3C(0), f50(0) {
     func_00109ED0(func_002159C0(), this);
     if (!D_00873820) D_00873820 = this;
     f44 = 0;

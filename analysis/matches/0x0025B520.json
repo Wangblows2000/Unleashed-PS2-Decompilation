@@ -2,7 +2,7 @@
   "function": "0x0025B520",
   "module": "SLUS_218.46",
   "size": 152,
-  "symbol": "__ct__10C_008516B0Fv",
+  "symbol": "__ct__21ModeSonicMotionViewerFv",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -13,7 +13,7 @@
     "CVector_Construct2": "0x000EBD60",
     "D_008730D8": "0x008730D8",
     "__ct__11CC_000D85D0Fv": "0x000D85D0",
-    "__vt__10C_008516B0": "0x008516B0",
+    "__vt__21ModeSonicMotionViewer": "0x008516B0",
     "func_000E57C0": "0x000E57C0",
     "func_000E57D0": "0x000E57D0",
     "func_000E57E0": "0x000E57E0"
@@ -27,12 +27,12 @@
     {
       "offset": "0x14",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008516B0"
+      "symbol": "__vt__21ModeSonicMotionViewer"
     },
     {
       "offset": "0x1c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008516B0"
+      "symbol": "__vt__21ModeSonicMotionViewer"
     },
     {
       "offset": "0x38",
@@ -127,11 +127,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0d03766a86169ba5d244c7a78f2349d9fe8113198adec922eda60ffee710edb0",
     "source": "src/gameplay/s21_func_0025B520.cpp",
-    "source_sha256": "ddd98622b800aa7a6d4961d9604b12b51f7970a904106aefb53b7ae21da6dbb5",
+    "source_sha256": "baae0fc880dd48a180a6ddc4bf92935cde0f0fc5dba8a7ad7f8aba860ae40e48",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f5406cf54edf97d43bafdba2f31c4478f751b76c0e8717a26842d2abed9ec31a",
+    "object_sha256": "fe98ab868b36d9391afe747cd05d9c340e10d9a0a916527217a9b193dbc7f460",
     "compiled_function_sha256": "7315a8c3db7b69fd75ba1c07e9b67339d8abe117203fdffc2084e687bd1ac28b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

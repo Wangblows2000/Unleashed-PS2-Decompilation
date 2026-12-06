@@ -8,15 +8,15 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084B340Fv
+// SYMBOL: __dt__23boost_bad_function_callFv
 #include "common.h"
 #ifndef DEF_C_0084A6A0
 #define DEF_C_0084A6A0
-struct C_0084A6A0 {
+struct std_exception {
 #if (0) - (0) > 0
     u8 pad1[(0) - (0)];
 #endif
-    virtual ~C_0084A6A0() {}
+    virtual ~std_exception() {}
 };
 #endif
 #ifndef DEF_CD_00160490
@@ -35,8 +35,8 @@ struct UnkObj1_00160370 {
 };
 #ifndef DEF_C_0084B350
 #define DEF_C_0084B350
-struct C_0084B350 : C_0084A6A0 {
-    virtual ~C_0084B350() {}
+struct std_runtime_error : std_exception {
+    virtual ~std_runtime_error() {}
 #if (4) - (0 + 4) > 0
     u8 pad2[(4) - (0 + 4)];
 #endif
@@ -45,9 +45,9 @@ struct C_0084B350 : C_0084A6A0 {
 #endif
 #ifndef DEF_C_0084B340
 #define DEF_C_0084B340
-struct C_0084B340 : C_0084B350 {
-    virtual ~C_0084B340();
+struct boost_bad_function_call : std_runtime_error {
+    virtual ~boost_bad_function_call();
 };
 #endif
-C_0084B340::~C_0084B340() {}
+boost_bad_function_call::~boost_bad_function_call() {}
 #endif

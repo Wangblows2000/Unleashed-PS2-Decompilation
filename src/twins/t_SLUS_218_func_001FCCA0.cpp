@@ -1,19 +1,19 @@
 #include "common.h"
 #ifndef DEF_W13_SP_NEW_HEAP_COMMON
 #define DEF_W13_SP_NEW_HEAP_COMMON
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
@@ -33,19 +33,19 @@ struct CC_001FCEF0 {
     char pad2[0x28 - 0x10];
     CC_001FCEF0(const Str& a, const Str& b);
 };
-struct C_0084F5B0 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision : boost_detail_sp_counted_base {
     CC_001FCEF0* px_;
-    C_0084F5B0(CC_001FCEF0* p) : px_(p) {}
-    virtual ~C_0084F5B0();
+    boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision(CC_001FCEF0* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision();
 };
 extern "C" void func_000E9D30(void* pn, CC_001FCEF0* p, CC_001FCEF0* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(CC_001FCEF0* p) : pi_(0) {
-        pi_ = new C_0084F5B0(p);
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };

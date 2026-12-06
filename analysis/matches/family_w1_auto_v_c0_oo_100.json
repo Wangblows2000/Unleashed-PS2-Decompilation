@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_auto_v_c0_oo_100.cpp",
  "template_sha256": "006b85642f25f1ead992cb24c755ed70ae49343a05a0061f739d142ee8e65e7b",
  "generated_source": "src/families/w1_auto_v_c0_oo_100.cpp",
- "generated_source_sha256": "dedb987743970c07bae45c70d9cbefe210c8c3f04d5d1fdfa6501973b51696de",
+ "generated_source_sha256": "de9bbade3d30a3933382abc96a380392565a369621e45fe4bf85b276718db536",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -209,7 +209,7 @@
    "module": "SLUS_218.46",
    "function": "0x00201B80",
    "size": 100,
-   "symbol": "__dt__10C_0084F690Fv",
+   "symbol": "__dt__12CPhysicsUnitFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -217,17 +217,18 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000D2760Fv": "0x000D2760",
-    "__vt__10C_0084F690": "0x0084F690"
+    "__vt__12CPhysicsUnit": "0x0084F690"
    },
    "original_bytes_sha256": "2ff52319ebd7e8d43800e82d1bb4a468bf0a5b143c796e052cd01d57a0113502",
    "compiled_function_sha256": "d143968d4f4ea3329daa271f566f77dd6a40fe7c4d94823793adfc4610bc6ce3",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084F690Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00222BA0",
    "size": 100,
-   "symbol": "__dt__10C_00850440Fv",
+   "symbol": "__dt__16CSDLIB_CReadFileFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -235,13 +236,15 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000D2760Fv": "0x000D2760",
-    "__vt__10C_00850440": "0x00850440"
+    "__vt__16CSDLIB_CReadFile": "0x00850440"
    },
    "original_bytes_sha256": "3710ca9c0b9449a740d0a59722211530545b0f2f79bbbc958e1b873fbd467224",
    "compiled_function_sha256": "4ce11f77fd92361e9d59464be17d5dbc4ec4716a6051cf3df0053b0b36ee1259",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00850440Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

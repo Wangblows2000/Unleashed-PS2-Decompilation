@@ -7,24 +7,24 @@ void func_000D15C0(void*);
 void func_000E9D30(void*, void*, void*);
 }
 void* operator new(unsigned n) { return func_000D6BD0(n); }
-class C_0084A630 { public: int a; char pad[8]; C_0084A630() { a = 0; } virtual ~C_0084A630() {} };
-class C_0084A640 : public C_0084A630 { public: virtual ~C_0084A640() {} };
-class C_00856818 : public C_0084A640 { public: f32 b; C_00856818(f32 v) { b = v; } virtual ~C_00856818() {} };
-class C_0084A720 { public: long use; long weak; C_0084A720() { use = 1; weak = 1; } virtual ~C_0084A720() {} };
-class C_00856800 : public C_0084A720 { public: C_00856818* p; C_00856800(C_00856818* q) { p = q; } virtual ~C_00856800() {} };
-class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
-class C_0084A6B0 : public C_0084A6A0 { public: virtual ~C_0084A6B0() { func_000D15C0(this); } };
-struct SP { C_00856818* p; C_0084A720* c; };
+class CMessage { public: int a; char pad[8]; CMessage() { a = 0; } virtual ~CMessage() {} };
+class CMessageTypeSet : public CMessage { public: virtual ~CMessageTypeSet() {} };
+class Message_MsgSetRatioEvilAction : public CMessageTypeSet { public: f32 b; Message_MsgSetRatioEvilAction(f32 v) { b = v; } virtual ~Message_MsgSetRatioEvilAction() {} };
+class boost_detail_sp_counted_base { public: long use; long weak; boost_detail_sp_counted_base() { use = 1; weak = 1; } virtual ~boost_detail_sp_counted_base() {} };
+class boost_detail_sp_counted_impl_p_Message_MsgSetRatioEvilAction : public boost_detail_sp_counted_base { public: Message_MsgSetRatioEvilAction* p; boost_detail_sp_counted_impl_p_Message_MsgSetRatioEvilAction(Message_MsgSetRatioEvilAction* q) { p = q; } virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetRatioEvilAction() {} };
+class std_exception { public: virtual ~std_exception() {} };
+class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() { func_000D15C0(this); } };
+struct SP { Message_MsgSetRatioEvilAction* p; boost_detail_sp_counted_base* c; };
 extern "C" void func_003C24E0(SP* s, f32* f) {
   HeapStack_Push(2);
-  C_00856818* p = new C_00856818(*f);
+  Message_MsgSetRatioEvilAction* p = new Message_MsgSetRatioEvilAction(*f);
   HeapStack_Pop();
   s->p = p;
   s->c = 0;
-  s->c = new C_00856800(p);
+  s->c = new boost_detail_sp_counted_impl_p_Message_MsgSetRatioEvilAction(p);
   if (!s->c) {
     delete p;
-    C_0084A6B0 e;
+    std_bad_alloc e;
   }
   func_000E9D30(&s->c, p, p);
 }

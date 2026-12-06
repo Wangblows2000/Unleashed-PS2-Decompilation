@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084E140Fv
+// SYMBOL: __dt__18CStateRunQuickStepFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -42,11 +42,11 @@ struct CD_00176100 {
 #endif
 #ifndef DEF_C_0084BDB0
 #define DEF_C_0084BDB0
-struct C_0084BDB0 : CD_00176100 {
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BDB0() {}
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 #endif
 struct UnkObj2_001A3980 {
@@ -69,39 +69,39 @@ struct UnkObj1_001A3980 {
 };
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (140) - (128) > 0
     u8 pad1[(140) - (128)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (124) - (112) > 0
     u8 pad1[(124) - (112)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084E140
 #define DEF_C_0084E140
-struct C_0084E140 : C_0084BDB0 {
-    virtual ~C_0084E140();
+struct CStateRunQuickStep : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CStateRunQuickStep();
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
-    C_0084A2C0 m7;
+    CVector m7;
 #if (128) - (124 + 4) > 0
     u8 pad3[(128) - (124 + 4)];
 #endif
-    C_0084A2C0 m6;
+    CVector m6;
 #if (152) - (140 + 4) > 0
     u8 pad4[(152) - (140 + 4)];
 #endif
     UnkObj1_001A3980 m5;
 };
 #endif
-C_0084E140::~C_0084E140() {}
+CStateRunQuickStep::~CStateRunQuickStep() {}
 #endif

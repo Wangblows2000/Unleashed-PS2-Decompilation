@@ -26,7 +26,7 @@
     "D_00897790": "0x00897790",
     "D_008977C0": "0x008977C0",
     "__register_global_object": "0x00539F80",
-    "__vt__10C_00850390": "0x00850390",
+    "__vt__26CSDLIB_RCPtr_CSDLIB_CScene": "0x00850390",
     "func_000E1670": "0x000E1670",
     "func_000E16E0": "0x000E16E0",
     "func_000E1950": "0x000E1950",
@@ -207,12 +207,12 @@
     {
       "offset": "0x17c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x184",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x18c",
@@ -237,12 +237,12 @@
     {
       "offset": "0x1b8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x1c0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x1c8",
@@ -857,11 +857,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6ef868cde27088f29ac21b9eabfd50cc3ad3d58c0565ae64d01a0761cd9fdd05",
     "source": "src/gameplay/v07_func_00424140.cpp",
-    "source_sha256": "553a9c5479cb051dd6ce6ee5e3a1a2360aac5b1d54a22a0f8a311110cb444540",
+    "source_sha256": "fc068d88a4fabc5c6e5b0db785d682b9654a3c67b840ca69a0efa359bbc90ab2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "7061146854b669024c0c79da48d0c788ed6e348c13b12ccbfc141a3cf452287a",
+    "object_sha256": "11b1600c2c4904308cf6e62eccfa2b73609d7b51d1e7a7850de92f2ddf8c5371",
     "compiled_function_sha256": "1b961fa5c9ec8c6daf31dd19a31d8326d548cd28c25a9c28ab5b1f49941ddd52"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

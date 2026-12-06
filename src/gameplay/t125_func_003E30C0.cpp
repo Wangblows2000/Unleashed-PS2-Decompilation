@@ -7,7 +7,7 @@ extern "C" char D_007F4BF0[];
 extern "C" void func_002194A0(void* d, void* s, const char* a, const char* b, int n);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, const char* a, const char* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, const char* a, const char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, const char* a, const char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 struct Obj {
     char pad[0x4FC]; char m4FC[0x920 - 0x4FC]; s32 n920; s32 n924; u8 b928;
     void set(u8 v) { b928 = v; if (b928) n924++; else n924--; }
@@ -39,20 +39,20 @@ static inline void* Mgr() {
 extern "C" void func_003E30C0(Obj* self) {
     if (self->n920 == 0) {
         if (!func_00217440(self->m4FC, D_007F4C58, D_007F4A60)) {
-            C_00850390 c(self->m4FC, D_007F4C58, D_007F4A60);
+            CSDLIB_RCPtr_CSDLIB_CScene c(self->m4FC, D_007F4C58, D_007F4A60);
             CSDLIB_RCPtrAbs_Construct2(&c, 0);
         }
     } else {
-        C_00850390 c(self->m4FC, D_007F4C58, D_007F4960);
+        CSDLIB_RCPtr_CSDLIB_CScene c(self->m4FC, D_007F4C58, D_007F4960);
         CSDLIB_RCPtrAbs_Construct2(&c, 0);
     }
     if (self->n920 == 1) {
         if (!func_00217440(self->m4FC, D_007F4C68, D_007F4A60)) {
-            C_00850390 c(self->m4FC, D_007F4C68, D_007F4A60);
+            CSDLIB_RCPtr_CSDLIB_CScene c(self->m4FC, D_007F4C68, D_007F4A60);
             CSDLIB_RCPtrAbs_Construct2(&c, 0);
         }
     } else {
-        C_00850390 c(self->m4FC, D_007F4C68, D_007F4960);
+        CSDLIB_RCPtr_CSDLIB_CScene c(self->m4FC, D_007F4C68, D_007F4960);
         CSDLIB_RCPtrAbs_Construct2(&c, 0);
     }
     Flags* m = func_000E19A0(Mgr());
@@ -64,7 +64,7 @@ extern "C" void func_003E30C0(Obj* self) {
     if (m->n8 & 1) {
         if (self->n920 == 1) {
             func_00445C80(self);
-            C_00850390 c(self->m4FC, D_007F4C68, D_007F4BF0);
+            CSDLIB_RCPtr_CSDLIB_CScene c(self->m4FC, D_007F4C68, D_007F4BF0);
             CSDLIB_RCPtrAbs_Construct2(&c, 0);
             self->set(1);
         }

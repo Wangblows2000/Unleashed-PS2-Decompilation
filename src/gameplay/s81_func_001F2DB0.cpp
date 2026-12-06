@@ -1,22 +1,22 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
 struct Frame {
-    C_0084A2C0 a;
-    C_0084A2C0 b;
+    CVector a;
+    CVector b;
     u32 r;
     f32 t;
     char padx[0x10];
 };
 struct R8 { u32 a, b; };
 extern "C" u32 func_001F12D0(void* n);
-extern "C" C_0084A2C0 func_001F11E0(void* v);
-extern "C" C_0084A2C0 func_000DB420(const C_0084A2C0& a, const C_0084A2C0& b);
+extern "C" CVector func_001F11E0(void* v);
+extern "C" CVector func_000DB420(const CVector& a, const CVector& b);
 extern "C" R8 func_001F1AE0(void* s, Frame* f);
 extern "C" f32 D_00880300[], D_00880304[], D_00880308[], D_00880320[], D_00880324[], D_00880328[];
 struct N { char pad[0xC]; N* next; };

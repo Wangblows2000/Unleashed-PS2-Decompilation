@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x003584B0 (476 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00854B30 (vtable 00854B30) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEvilPendulum (vtable 00854B30) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_00358FB0(this); func_003589A0(this); func_003587D0(this); then the shared-flag release (u8 flag at +368;
 // global count D_0087339C; func_000FAF80(&D_00886AF0) at zero; global u8 D_00873398 cleared; flag cleared).
@@ -11,7 +11,7 @@
 // +476, CD_002F3970 at +508, a one-slot sound holder (inline destructor stops the slot handle
 // through the shared sound manager: static D_00874A00, cache D_00873264, guard D_00872C2C, node
 // D_00886B10) at +512. Class names are placeholders.
-// SYMBOL: __dt__10C_00854B30Fv
+// SYMBOL: __dt__15GimEvilPendulumFv
 #include "common.h"
 extern "C" void func_00358FB0(void* self);
 extern "C" void func_003589A0(void* self);
@@ -121,7 +121,7 @@ struct CD_001089E0 : UnkP_003584B0, UnkQ_003584B0 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00854B30 : CD_001089E0 {
+struct GimEvilPendulum : CD_001089E0 {
     u8 pad0[368 - 0x4C];
     u8 flag;
 #if 444 - (368 + 1) > 0
@@ -140,9 +140,9 @@ struct C_00854B30 : CD_001089E0 {
     u8 pad4[512 - (508 + 4)];
 #endif
     UnkSndHold_003584B0 m3;
-    virtual ~C_00854B30();
+    virtual ~GimEvilPendulum();
 };
-C_00854B30::~C_00854B30() {
+GimEvilPendulum::~GimEvilPendulum() {
     func_00358FB0(this);
     func_003589A0(this);
     func_003587D0(this);

@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008543B0Fv
+// SYMBOL: __dt__19CSonicHorizonCameraFv
 #include "common.h"
 #ifndef DEF_CD_000F78D0
 #define DEF_CD_000F78D0
@@ -21,122 +21,122 @@ struct CD_000F78D0 {
 #endif
 #ifndef DEF_C_0084AC70
 #define DEF_C_0084AC70
-struct C_0084AC70 : CD_000F78D0 {
+struct CCameraController : CD_000F78D0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084AC70() {}
+    virtual ~CCameraController() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (252) - (240) > 0
     u8 pad1[(252) - (240)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (236) - (224) > 0
     u8 pad1[(236) - (224)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (220) - (208) > 0
     u8 pad1[(220) - (208)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (204) - (192) > 0
     u8 pad1[(204) - (192)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (188) - (176) > 0
     u8 pad1[(188) - (176)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (172) - (160) > 0
     u8 pad1[(172) - (160)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (156) - (144) > 0
     u8 pad1[(156) - (144)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (140) - (128) > 0
     u8 pad1[(140) - (128)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_008543B0
 #define DEF_C_008543B0
-struct C_008543B0 : C_0084AC70 {
-    virtual ~C_008543B0();
+struct CSonicHorizonCamera : CCameraController {
+    virtual ~CSonicHorizonCamera();
 #if (128) - (0 + 4) > 0
     u8 pad2[(128) - (0 + 4)];
 #endif
-    C_0084A2C0 m8;
+    CVector m8;
 #if (144) - (140 + 4) > 0
     u8 pad3[(144) - (140 + 4)];
 #endif
-    C_0084A2C0 m7;
+    CVector m7;
 #if (160) - (156 + 4) > 0
     u8 pad4[(160) - (156 + 4)];
 #endif
-    C_0084A2C0 m6;
+    CVector m6;
 #if (176) - (172 + 4) > 0
     u8 pad5[(176) - (172 + 4)];
 #endif
-    C_0084A2C0 m5;
+    CVector m5;
 #if (192) - (188 + 4) > 0
     u8 pad6[(192) - (188 + 4)];
 #endif
-    C_0084A2C0 m4;
+    CVector m4;
 #if (208) - (204 + 4) > 0
     u8 pad7[(208) - (204 + 4)];
 #endif
-    C_0084A2C0 m3;
+    CVector m3;
 #if (224) - (220 + 4) > 0
     u8 pad8[(224) - (220 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if (240) - (236 + 4) > 0
     u8 pad9[(240) - (236 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_008543B0::~C_008543B0() {}
+CSonicHorizonCamera::~CSonicHorizonCamera() {}
 #endif

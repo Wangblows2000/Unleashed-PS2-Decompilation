@@ -1,10 +1,10 @@
 #include "common.h"
 // Picks random animation ids from two local tables and sets up the controlled object (TENTATIVE roles).
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 class UnkVirt_001BBE20 {
 public:
@@ -25,12 +25,12 @@ extern "C" void func_0016E2C0(void* o, int id);
 extern "C" void func_001E2BC0(void* o);
 extern "C" int func_00167510(int h, int* a, f32* b, int n);
 extern "C" f32 func_00167660(int a);
-extern "C" void func_001832D0(void* o, const C_0084A2C0& v);
+extern "C" void func_001832D0(void* o, const CVector& v);
 extern "C" void func_00183660(void* o);
 extern "C" void func_001856D0(void* o, int s);
 extern "C" void func_00185D60(void* o, f32 v);
-extern "C" C_0084A2C0 func_00188FA0(void* o);
-extern "C" C_0084A2C0 func_000DB420(void* d, const C_0084A2C0* s);
+extern "C" CVector func_00188FA0(void* o);
+extern "C" CVector func_000DB420(void* d, const CVector* s);
 extern "C" void func_001BBE20(char* self) {
     UnkVirt_001BBE20* o = func_00164070(self);
     int a;
@@ -42,7 +42,7 @@ extern "C" void func_001BBE20(char* self) {
     f32 v;
     if (func_00167510(o->h114, &a, &b, 0xD7)) v = b * func_00167660(a);
     else v = D_00872EF8;
-    func_001832D0(o, C_0084A2C0(0.0f, v, 0.0f));
+    func_001832D0(o, CVector(0.0f, v, 0.0f));
     func_00183660(o);
     func_001856D0(o, 0x1A);
     o->v36(t2[func_001E2BD0(o) % 6]);

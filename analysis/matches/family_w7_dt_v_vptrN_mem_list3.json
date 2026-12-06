@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_vptrN_mem_list3.cpp",
  "template_sha256": "c8c4e0951cd02d52b7f0d1abe3dd260cbde75469761630b64c40a942ef2af19e",
  "generated_source": "src/families/w7_dt_v_vptrN_mem_list3.cpp",
- "generated_source_sha256": "7ec8473957b1beeecaf9e49a1732673d349572736340e53b1170f2a360beb8cc",
+ "generated_source_sha256": "1819dc631bc1938b4990da19ee984ba689a8a655b0cc1bf063959ef1b1bc47fc",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,21 +16,23 @@
    "module": "SLUS_218.46",
    "function": "0x003637F0",
    "size": 144,
-   "symbol": "__dt__10C_00854EB8Fv",
+   "symbol": "__dt__13CIdPostOfficeFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_00854EB8": "0x00854EB8",
+    "__vt__13CIdPostOffice": "0x00854EB8",
     "func_00364000": "0x00364000"
    },
    "original_bytes_sha256": "550f31ea3c244c57877718b1cde8b569ce9ec633e3a3733928181d3bb132a714",
    "compiled_function_sha256": "588304a3590ab784f4e5d52a7cd08952fd8334d44440ed1db2682ae02f362958",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00854EB8Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

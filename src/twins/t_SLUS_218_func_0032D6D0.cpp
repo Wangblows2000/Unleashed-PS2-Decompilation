@@ -6,33 +6,33 @@ extern "C" void func_000D15C0(void*);
 extern "C" void func_000E9D30(void*, void*, void*);
 extern "C" void func_001F9760(void*, void*);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
-class C_0084A630 { public: s32 a; char pad[8]; C_0084A630() : a(0) {} virtual ~C_0084A630() {} };
-class C_0084A640 : public C_0084A630 { public: virtual ~C_0084A640() {} };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} C_0084A2C0(void* s) { func_001F9760(this, s); } };
-class C_0084E0C8 : public C_0084A640 {
+class CMessage { public: s32 a; char pad[8]; CMessage() : a(0) {} virtual ~CMessage() {} };
+class CMessageTypeSet : public CMessage { public: virtual ~CMessageTypeSet() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} CVector(void* s) { func_001F9760(this, s); } };
+class Message_MsgSpringImpulse : public CMessageTypeSet {
 public:
-    C_0084A2C0 m10, m20;
+    CVector m10, m20;
     f32 f0, f1;
     u8 b0, b1, b2;
     s32 c;
-    C_0084E0C8(void* s1, void* s2, f32 a, f32 b, u8 x, u8 y, u8 z, s32 cc) : m10(s1), m20(s2), f0(a), f1(b), b0(x), b1(y), b2(z), c(cc) {}
-    virtual ~C_0084E0C8() {}
+    Message_MsgSpringImpulse(void* s1, void* s2, f32 a, f32 b, u8 x, u8 y, u8 z, s32 cc) : m10(s1), m20(s2), f0(a), f1(b), b0(x), b1(y), b2(z), c(cc) {}
+    virtual ~Message_MsgSpringImpulse() {}
 };
-class C_0084A720 { public: s64 use, weak; virtual ~C_0084A720() {} C_0084A720() : use(1), weak(1) {} };
-class C_0084E0B0 : public C_0084A720 { public: C_0084E0C8* p; C_0084E0B0(C_0084E0C8* q) : p(q) {} virtual ~C_0084E0B0() {} };
-class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
-class C_0084A6B0 : public C_0084A6A0 { public: virtual ~C_0084A6B0() {} };
-struct SP { C_0084E0C8* px; C_0084E0B0* pn; };
+class boost_detail_sp_counted_base { public: s64 use, weak; virtual ~boost_detail_sp_counted_base() {} boost_detail_sp_counted_base() : use(1), weak(1) {} };
+class boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse : public boost_detail_sp_counted_base { public: Message_MsgSpringImpulse* p; boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse(Message_MsgSpringImpulse* q) : p(q) {} virtual ~boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse() {} };
+class std_exception { public: virtual ~std_exception() {} };
+class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() {} };
+struct SP { Message_MsgSpringImpulse* px; boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse* pn; };
 extern "C" void func_0032D6D0(SP* out, void* s1, void* s2, f32* pa, f32* pb, u8* x, u8* y, u8* z, s32* pc) {
     HeapStack_Push(2);
-    C_0084E0C8* p = new C_0084E0C8(s1, s2, *pa, *pb, *x, *y, *z, *pc);
+    Message_MsgSpringImpulse* p = new Message_MsgSpringImpulse(s1, s2, *pa, *pb, *x, *y, *z, *pc);
     HeapStack_Pop();
     out->px = p;
     out->pn = 0;
-    out->pn = new C_0084E0B0(p);
+    out->pn = new boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse(p);
     if (!out->pn) {
         delete p;
-        C_0084A6B0 e;
+        std_bad_alloc e;
         func_000D15C0(&e);
     }
     func_000E9D30(&out->pn, p, p);

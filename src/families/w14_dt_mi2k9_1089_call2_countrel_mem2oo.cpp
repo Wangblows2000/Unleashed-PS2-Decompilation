@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x003C3EF0 (192 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_008569B0 (vtable 008569B0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEvilHandle (vtable 008569B0) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_003C41A0(this);
 // func_003C40A0(this); decrement the global count D_008734CC; if the global object pointer D_008734C8 is set and the count
 // reached zero, set bit 0 of its u16 at +4 and clear the pointer. Members (out of line, flags -1): CD_003D7AE0 at +416,
 // CD_000DA130 at +448. Class names are placeholders.
-// SYMBOL: __dt__10C_008569B0Fv
+// SYMBOL: __dt__13GimEvilHandleFv
 #include "common.h"
 extern "C" void func_003C41A0(void* self);
 extern "C" void func_003C40A0(void* self);
@@ -55,13 +55,13 @@ struct CD_001089E0 : UnkP_003C3EF0, UnkQ_003C3EF0 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_008569B0 : CD_001089E0 {
+struct GimEvilHandle : CD_001089E0 {
     u8 pad0[416 - 0x4C];
     CD_003D7AE0 m0;
     CD_000DA130 m1;
-    virtual ~C_008569B0();
+    virtual ~GimEvilHandle();
 };
-C_008569B0::~C_008569B0() {
+GimEvilHandle::~GimEvilHandle() {
     func_003C41A0(this);
     func_003C40A0(this);
     --D_008734CC;

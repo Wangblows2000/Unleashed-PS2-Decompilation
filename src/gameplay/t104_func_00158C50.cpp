@@ -13,7 +13,7 @@ extern "C" void sq_setreleasehook(HSQUIRRELVM v, s32 idx, s32 (*hook)(void*, s32
 extern "C" s32 func_00158BA0(void* p, s32 size);
 extern "C" void* func_000D6BD0(u32 n);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
-class C_0084B240 {
+class SQStream {
 public:
     virtual s32 Read(void* buffer, s32 size) = 0;
     virtual s32 Write(void* buffer, s32 size) = 0;
@@ -24,10 +24,10 @@ public:
     virtual bool IsValid() = 0;
     virtual bool EOS() = 0;
 };
-class C_0084B2A0 : public C_0084B240 {
+class SQFile : public SQStream {
 public:
-    C_0084B2A0(void* file, bool owns) { _handle = file; _owns = owns; }
-    virtual ~C_0084B2A0();
+    SQFile(void* file, bool owns) { _handle = file; _owns = owns; }
+    virtual ~SQFile();
     s32 Read(void* buffer, s32 size);
     s32 Write(void* buffer, s32 size);
     s32 Flush();
@@ -44,7 +44,7 @@ extern "C" s32 func_00158C50(HSQUIRRELVM v) {
     const char* filename;
     const char* mode;
     bool owns = true;
-    C_0084B2A0* f;
+    SQFile* f;
     void* newf;
     if (func_00119080(v, 2) == 0x08000010 && func_00119080(v, 3) == 0x08000010) {
         sq_getstring(v, 2, &filename);
@@ -57,7 +57,7 @@ extern "C" s32 func_00158C50(HSQUIRRELVM v) {
     } else {
         return sq_throwerror(v, D_007ACA80);
     }
-    f = new C_0084B2A0(newf, owns);
+    f = new SQFile(newf, owns);
     if (sq_setinstanceup(v, 1, f) < 0) {
         delete f;
         return sq_throwerror(v, D_007ACA90);

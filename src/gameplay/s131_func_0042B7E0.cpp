@@ -1,12 +1,12 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" void* D_00873234;
 extern "C" s8 D_00872CEC;
 extern "C" char D_0087C600[];
 extern "C" char D_00897840[];
 extern "C" void func_001FA490(void*, void*);
-extern "C" C_0084A2C0 func_0042A990(int);
-extern "C" void func_001FA070(void*, C_0084A2C0*);
+extern "C" CVector func_0042A990(int);
+extern "C" void func_001FA070(void*, CVector*);
 extern "C" void func_002AF3C0(void*);
 extern "C" void func_002AF400();
 extern "C" void func_00539F80(void*, void (*)(), void*);
@@ -29,7 +29,7 @@ extern "C" void func_0042B7E0(char* self, int f) {
             char b[0x40];
             func_001FA490(b, self + 0xC0);
             {
-                C_0084A2C0 t = func_0042A990(*(int*)(self + 0x19C));
+                CVector t = func_0042A990(*(int*)(self + 0x19C));
                 func_001FA070(b, &t);
             }
             *(int*)(self + 0x220) = func_002AF780(inst(), 0xFF, b, 0, 0);

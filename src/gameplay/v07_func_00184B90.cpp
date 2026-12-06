@@ -30,11 +30,11 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
 };
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 { public: f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 CV;
+class CVector { public: f32 x, y, z;
+    CVector() { func_001F94C0(this); }
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {} };
+typedef CVector CV;
 struct Hit { CV p; CV n; void* o; };
 class CC_001FE690 { public: char b[0x10]; CC_001FE690(); };
 class CC_001FE960 { public: char b[0x10]; CC_001FE960(int); };

@@ -17,29 +17,29 @@ inline u8* instA() {
     }
     return D_008730B0;
 }
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0*);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F94C0(CVector*);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
-class C_0084A630 {
+class CMessage {
 public:
     s32 m0;
     s32 m4;
     s32 m8;
-    C_0084A630() : m0(0) {}
-    virtual ~C_0084A630() {}
+    CMessage() : m0(0) {}
+    virtual ~CMessage() {}
 };
-class C_00851D80 : public C_0084A630 {
+class Message_MsgGetGroundInfo : public CMessage {
 public:
-    C_0084A2C0 v;
+    CVector v;
     s32 m20;
     u8 flag;
-    C_00851D80() {}
-    virtual ~C_00851D80() {}
+    Message_MsgGetGroundInfo() {}
+    virtual ~Message_MsgGetGroundInfo() {}
 };
 class UnkVirt_0038CF30 {
 public:
@@ -56,7 +56,7 @@ public:
     virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
     virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43();
     virtual void v44(); virtual void v45(); virtual void v46(); virtual void v47();
-    virtual void v48(); virtual void v49(); virtual void v50(C_0084A630*);
+    virtual void v48(); virtual void v49(); virtual void v50(CMessage*);
 };
 struct G { char pad0[0x798]; s32 m798; char pad79C[0x7E8 - 0x79C]; void* m7E8; };
 extern "C" G* D_00872CE8;
@@ -107,7 +107,7 @@ extern "C" s32 func_0038CF30(void* self, P* p) {
         func_000E5580(self, 1);
         break;
     case 5:
-        C_00851D80 v;
+        Message_MsgGetGroundInfo v;
         func_001ED790(D_00872F48, 0, 0)->v50(&v);
         if (!v.flag) return 0;
         break;

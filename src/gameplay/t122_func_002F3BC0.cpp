@@ -7,7 +7,7 @@ public:
     char pad0[8];
     virtual ~CD_002A34F0();
 };
-class C_00853CA0 : public CD_002A34F0 {
+class CNutsStage : public CD_002A34F0 {
 public:
     char pC[0x24];
     void* m30;
@@ -41,10 +41,10 @@ public:
     void* m454;
     char p458[0x4];
     void* m45C;
-    virtual ~C_00853CA0();
+    virtual ~CNutsStage();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_00853CA0::~C_00853CA0() {
+CNutsStage::~CNutsStage() {
     if (m3B0) { DelArr(m3B0); m3B0 = 0; }
     if (m3B8) { func_000D6C10(m3B8); m3B8 = 0; }
     if (m30) { DelArr(m30); m30 = 0; }

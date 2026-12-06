@@ -102,7 +102,7 @@ struct CD_001089E0 : UnkP_004349B0, UnkQ_004349B0 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00859310 : CD_001089E0 {
+struct GimSonicIvy : CD_001089E0 {
     u8 pad0[0x170 - 0x4C];
     u8 flag;
 #if 0x1A8 - (0x170 + 1) > 0
@@ -114,9 +114,9 @@ struct C_00859310 : CD_001089E0 {
     u8 pad3[0x280 - (0x248 + 4)];
 #endif
     UnkSndHold_004349B0 m2;
-    virtual ~C_00859310();
+    virtual ~GimSonicIvy();
 };
-C_00859310::~C_00859310() {
+GimSonicIvy::~GimSonicIvy() {
     func_00434E50(this);
     func_00434D90(this);
     if (flag) {

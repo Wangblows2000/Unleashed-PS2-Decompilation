@@ -2,7 +2,7 @@
 extern "C" void* func_000D6BD0(unsigned n);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 class CC_003C6AD0 { public: char pad[0x28]; virtual void v0() {} CC_003C6AD0(void* a); };
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector() {} };
 struct O { char pad[0xC]; void* m; };
 extern "C" void* D_00872F48;
 extern "C" f32 D_008708E0;
@@ -23,7 +23,7 @@ extern "C" void MAttract_vfunc00(O* p) {
   func_001FF310();
   func_002A67A0();
   {
-    C_0084A2C0 v(0.0f, D_008708E0, 0.0f);
+    CVector v(0.0f, D_008708E0, 0.0f);
     func_001ECE10(D_00872F48, 0x400, &v);
   }
   func_001EC990(D_00872F48, 1.0f);

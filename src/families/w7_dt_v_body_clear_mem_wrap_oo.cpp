@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x00216D80 (120 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_008503B0 (vtable 008503B0, vptr at +0) with a user body that clears the
-// word at +12; member at +4 of class C_0084A130 (vtable 0084A130, inline destructor) whose base destructor CD_00286430 is
+// Family template: MW C++ virtual destructor of CSDLIB_CResourceBase_CSDLIB_Project (vtable 008503B0, vptr at +0) with a user body that clears the
+// word at +12; member at +4 of class CSDLIB_RCPtr_unsigned_char (vtable 0084A130, inline destructor) whose base destructor CD_00286430 is
 // out of line (called with flags 0 after a null check of the member address).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_008503B0Fv
+// SYMBOL: __dt__35CSDLIB_CResourceBase_CSDLIB_ProjectFv
 #include "common.h"
 #ifndef DEF_CD_00286430
 #define DEF_CD_00286430
@@ -17,33 +17,33 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_0084A130
 #define DEF_C_0084A130
-struct C_0084A130 : CD_00286430 {
-    virtual ~C_0084A130() {}
+struct CSDLIB_RCPtr_unsigned_char : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_unsigned_char() {}
 };
 #endif
-struct C_008503B0 {
-    virtual ~C_008503B0();
+struct CSDLIB_CResourceBase_CSDLIB_Project {
+    virtual ~CSDLIB_CResourceBase_CSDLIB_Project();
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
-    C_0084A130 m;
+    CSDLIB_RCPtr_unsigned_char m;
 #if 12 - 4 - 4 > 0
     u8 pad1[12 - 4 - 4];
 #endif
     s32 w;
 };
-C_008503B0::~C_008503B0() {
+CSDLIB_CResourceBase_CSDLIB_Project::~CSDLIB_CResourceBase_CSDLIB_Project() {
     w = 0;
 }
 #endif
 
 /* SLUS_218.46 0x00219BC0 (120 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_00850360 (vtable 00850360, vptr at +0) with a user body that clears the
-// word at +12; member at +4 of class C_0084A130 (vtable 0084A130, inline destructor) whose base destructor CD_00286430 is
+// Family template: MW C++ virtual destructor of CSDLIB_CResourceBase_CSDLIB_Scene (vtable 00850360, vptr at +0) with a user body that clears the
+// word at +12; member at +4 of class CSDLIB_RCPtr_unsigned_char (vtable 0084A130, inline destructor) whose base destructor CD_00286430 is
 // out of line (called with flags 0 after a null check of the member address).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00850360Fv
+// SYMBOL: __dt__33CSDLIB_CResourceBase_CSDLIB_SceneFv
 #include "common.h"
 #ifndef DEF_CD_00286430
 #define DEF_CD_00286430
@@ -53,33 +53,33 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_0084A130
 #define DEF_C_0084A130
-struct C_0084A130 : CD_00286430 {
-    virtual ~C_0084A130() {}
+struct CSDLIB_RCPtr_unsigned_char : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_unsigned_char() {}
 };
 #endif
-struct C_00850360 {
-    virtual ~C_00850360();
+struct CSDLIB_CResourceBase_CSDLIB_Scene {
+    virtual ~CSDLIB_CResourceBase_CSDLIB_Scene();
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
-    C_0084A130 m;
+    CSDLIB_RCPtr_unsigned_char m;
 #if 12 - 4 - 4 > 0
     u8 pad1[12 - 4 - 4];
 #endif
     s32 w;
 };
-C_00850360::~C_00850360() {
+CSDLIB_CResourceBase_CSDLIB_Scene::~CSDLIB_CResourceBase_CSDLIB_Scene() {
     w = 0;
 }
 #endif
 
 /* SLUS_218.46 0x00280690 (120 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_00851ED0 (vtable 00851ED0, vptr at +0) with a user body that clears the
-// word at +12; member at +4 of class C_0084A130 (vtable 0084A130, inline destructor) whose base destructor CD_00286430 is
+// Family template: MW C++ virtual destructor of CSDLIB_CResourceBase_CSDLIB_MotionPalette (vtable 00851ED0, vptr at +0) with a user body that clears the
+// word at +12; member at +4 of class CSDLIB_RCPtr_unsigned_char (vtable 0084A130, inline destructor) whose base destructor CD_00286430 is
 // out of line (called with flags 0 after a null check of the member address).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00851ED0Fv
+// SYMBOL: __dt__41CSDLIB_CResourceBase_CSDLIB_MotionPaletteFv
 #include "common.h"
 #ifndef DEF_CD_00286430
 #define DEF_CD_00286430
@@ -89,33 +89,33 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_0084A130
 #define DEF_C_0084A130
-struct C_0084A130 : CD_00286430 {
-    virtual ~C_0084A130() {}
+struct CSDLIB_RCPtr_unsigned_char : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_unsigned_char() {}
 };
 #endif
-struct C_00851ED0 {
-    virtual ~C_00851ED0();
+struct CSDLIB_CResourceBase_CSDLIB_MotionPalette {
+    virtual ~CSDLIB_CResourceBase_CSDLIB_MotionPalette();
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
-    C_0084A130 m;
+    CSDLIB_RCPtr_unsigned_char m;
 #if 12 - 4 - 4 > 0
     u8 pad1[12 - 4 - 4];
 #endif
     s32 w;
 };
-C_00851ED0::~C_00851ED0() {
+CSDLIB_CResourceBase_CSDLIB_MotionPalette::~CSDLIB_CResourceBase_CSDLIB_MotionPalette() {
     w = 0;
 }
 #endif
 
 /* SLUS_218.46 0x002808A0 (120 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of C_00851EB0 (vtable 00851EB0, vptr at +0) with a user body that clears the
-// word at +12; member at +4 of class C_0084A130 (vtable 0084A130, inline destructor) whose base destructor CD_00286430 is
+// Family template: MW C++ virtual destructor of CSDLIB_CResourceBase_CSDLIB_MotionPattern (vtable 00851EB0, vptr at +0) with a user body that clears the
+// word at +12; member at +4 of class CSDLIB_RCPtr_unsigned_char (vtable 0084A130, inline destructor) whose base destructor CD_00286430 is
 // out of line (called with flags 0 after a null check of the member address).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00851EB0Fv
+// SYMBOL: __dt__41CSDLIB_CResourceBase_CSDLIB_MotionPatternFv
 #include "common.h"
 #ifndef DEF_CD_00286430
 #define DEF_CD_00286430
@@ -125,33 +125,33 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_0084A130
 #define DEF_C_0084A130
-struct C_0084A130 : CD_00286430 {
-    virtual ~C_0084A130() {}
+struct CSDLIB_RCPtr_unsigned_char : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_unsigned_char() {}
 };
 #endif
-struct C_00851EB0 {
-    virtual ~C_00851EB0();
+struct CSDLIB_CResourceBase_CSDLIB_MotionPattern {
+    virtual ~CSDLIB_CResourceBase_CSDLIB_MotionPattern();
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
-    C_0084A130 m;
+    CSDLIB_RCPtr_unsigned_char m;
 #if 12 - 4 - 4 > 0
     u8 pad1[12 - 4 - 4];
 #endif
     s32 w;
 };
-C_00851EB0::~C_00851EB0() {
+CSDLIB_CResourceBase_CSDLIB_MotionPattern::~CSDLIB_CResourceBase_CSDLIB_MotionPattern() {
     w = 0;
 }
 #endif
 
 /* SLUS_218.46 0x002821C0 (120 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ virtual destructor of C_00851F40 (vtable 00851F40, vptr at +0) with a user body that clears the
-// word at +12; member at +4 of class C_0084A130 (vtable 0084A130, inline destructor) whose base destructor CD_00286430 is
+// Family template: MW C++ virtual destructor of CSDLIB_CResourceBase_CSDLIB_FontList (vtable 00851F40, vptr at +0) with a user body that clears the
+// word at +12; member at +4 of class CSDLIB_RCPtr_unsigned_char (vtable 0084A130, inline destructor) whose base destructor CD_00286430 is
 // out of line (called with flags 0 after a null check of the member address).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00851F40Fv
+// SYMBOL: __dt__36CSDLIB_CResourceBase_CSDLIB_FontListFv
 #include "common.h"
 #ifndef DEF_CD_00286430
 #define DEF_CD_00286430
@@ -161,33 +161,33 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_0084A130
 #define DEF_C_0084A130
-struct C_0084A130 : CD_00286430 {
-    virtual ~C_0084A130() {}
+struct CSDLIB_RCPtr_unsigned_char : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_unsigned_char() {}
 };
 #endif
-struct C_00851F40 {
-    virtual ~C_00851F40();
+struct CSDLIB_CResourceBase_CSDLIB_FontList {
+    virtual ~CSDLIB_CResourceBase_CSDLIB_FontList();
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
-    C_0084A130 m;
+    CSDLIB_RCPtr_unsigned_char m;
 #if 12 - 4 - 4 > 0
     u8 pad1[12 - 4 - 4];
 #endif
     s32 w;
 };
-C_00851F40::~C_00851F40() {
+CSDLIB_CResourceBase_CSDLIB_FontList::~CSDLIB_CResourceBase_CSDLIB_FontList() {
     w = 0;
 }
 #endif
 
 /* SLUS_218.46 0x00282240 (120 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ virtual destructor of C_00851F60 (vtable 00851F60, vptr at +0) with a user body that clears the
-// word at +12; member at +4 of class C_0084A130 (vtable 0084A130, inline destructor) whose base destructor CD_00286430 is
+// Family template: MW C++ virtual destructor of CSDLIB_CResourceBase_CSDLIB_Node (vtable 00851F60, vptr at +0) with a user body that clears the
+// word at +12; member at +4 of class CSDLIB_RCPtr_unsigned_char (vtable 0084A130, inline destructor) whose base destructor CD_00286430 is
 // out of line (called with flags 0 after a null check of the member address).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00851F60Fv
+// SYMBOL: __dt__32CSDLIB_CResourceBase_CSDLIB_NodeFv
 #include "common.h"
 #ifndef DEF_CD_00286430
 #define DEF_CD_00286430
@@ -197,22 +197,22 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_0084A130
 #define DEF_C_0084A130
-struct C_0084A130 : CD_00286430 {
-    virtual ~C_0084A130() {}
+struct CSDLIB_RCPtr_unsigned_char : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_unsigned_char() {}
 };
 #endif
-struct C_00851F60 {
-    virtual ~C_00851F60();
+struct CSDLIB_CResourceBase_CSDLIB_Node {
+    virtual ~CSDLIB_CResourceBase_CSDLIB_Node();
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
-    C_0084A130 m;
+    CSDLIB_RCPtr_unsigned_char m;
 #if 12 - 4 - 4 > 0
     u8 pad1[12 - 4 - 4];
 #endif
     s32 w;
 };
-C_00851F60::~C_00851F60() {
+CSDLIB_CResourceBase_CSDLIB_Node::~CSDLIB_CResourceBase_CSDLIB_Node() {
     w = 0;
 }
 #endif

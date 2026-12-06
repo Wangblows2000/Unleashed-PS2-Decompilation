@@ -2,7 +2,7 @@
  "template": "src/templates/w14_g1089_c3_m3D7AE0_DA130_3D7EA0_3D8580_SND.cpp",
  "template_sha256": "f451e482f97059294281b53a4bd4b85ace3b719de4d17460ea822faa855b212f",
  "generated_source": "src/families/w14_g1089_c3_m3D7AE0_DA130_3D7EA0_3D8580_SND.cpp",
- "generated_source_sha256": "75070b3048930dafc7d1e757bb049bb25ad1a3fc701f9866bf98542aa5def43d",
+ "generated_source_sha256": "2f1e8f3e2ab7dbbf1c9f446c6221a0e1450d0fcd01f0d5ccf19c0b0065513cb7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x0047FA90",
    "size": 432,
-   "symbol": "__dt__10C_0085A600Fv",
+   "symbol": "__dt__15GimEvilElevatorFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -33,7 +33,7 @@
     "__dt__11CD_003D7EA0Fv": "0x003D7EA0",
     "__dt__11CD_003D8580Fv": "0x003D8580",
     "__register_global_object": "0x00539F80",
-    "__vt__10C_0085A600": "0x0085A600",
+    "__vt__15GimEvilElevator": "0x0085A600",
     "func_002C2510": "0x002C2510",
     "func_002C2570": "0x002C2570",
     "func_002C5000": "0x002C5000",
@@ -43,9 +43,11 @@
    },
    "original_bytes_sha256": "afcc530d2e09c2ad5a5fe2b1258e58680b9f6963cf0ecbbe4e3af63095d8b7bc",
    "compiled_function_sha256": "0f93b2da342d66fc0ccbeb06bc11ab5f21c7635577ba7ab0b1438294a31e52da",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085A600Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

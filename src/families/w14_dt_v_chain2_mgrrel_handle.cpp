@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x004C8240 (240 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0085C170 (vtable 0085C170, vptr +0) : C_0084BD20 (inline empty destructor) :
-// CD_00169AF0 (out of line, flags 0). C_0085C170 body: if the handle at +120 is not -1, release it with func_002AFBD0(manager,
+// Family template: MW C++ virtual destructor of CSSonicContext_CStateFlyAtkStart (vtable 0085C170, vptr +0) : CPlayerSpeedContext_CStateSpeedBase (inline empty destructor) :
+// CD_00169AF0 (out of line, flags 0). CSSonicContext_CStateFlyAtkStart body: if the handle at +120 is not -1, release it with func_002AFBD0(manager,
 // handle) (shared static manager: function-local static D_0087C600 behind an inlined accessor, pointer cache
 // D_00873234, guard byte D_00872CEC, node D_00898610) and set it to -1. Class names are placeholders.
-// SYMBOL: __dt__10C_0085C170Fv
+// SYMBOL: __dt__32CSSonicContext_CStateFlyAtkStartFv
 #include "common.h"
 #ifndef DEF_W14_HANDLE_MANAGER
 #define DEF_W14_HANDLE_MANAGER
@@ -39,16 +39,16 @@ struct CD_00169AF0 {
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 #endif
-struct C_0085C170 : C_0084BD20 {
+struct CSSonicContext_CStateFlyAtkStart : CPlayerSpeedContext_CStateSpeedBase {
     u8 pad0[120 - 4];
     s32 handle;
-    virtual ~C_0085C170();
+    virtual ~CSSonicContext_CStateFlyAtkStart();
 };
-C_0085C170::~C_0085C170() {
+CSSonicContext_CStateFlyAtkStart::~CSSonicContext_CStateFlyAtkStart() {
     if (handle != -1) {
         func_002AFBD0(W14Mgr_004C8240(), handle);
         handle = -1;

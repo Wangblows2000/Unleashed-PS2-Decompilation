@@ -1,9 +1,9 @@
 #include "common.h"
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0*);
-extern "C" void func_00517E30(C_0084A2C0*, void*);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } C_0084A2C0(void* p) { func_00517E30(this, p); } virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector;
+extern "C" void func_001F94C0(CVector*);
+extern "C" void func_00517E30(CVector*, void*);
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } CVector(void* p) { func_00517E30(this, p); } virtual ~CVector() {} };
+typedef CVector V;
 struct M { char b[64]; } __attribute__((aligned(16)));
 struct P4 { f32 x, y, z, w; };
 extern "C" {

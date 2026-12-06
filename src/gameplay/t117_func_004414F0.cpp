@@ -26,9 +26,9 @@ extern "C" void func_00441AC0(void*);
 extern "C" void NNMotion_Construct(void*);
 extern "C" void* hkpSphereShape_Construct(void*, f32);
 extern "C" void func_001F80F0(void*, void*);
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void*);
-class C_00859450 {
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void*);
+class GimSonicFerrisWheel {
 public:
     char pad[0x1C];
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
@@ -107,7 +107,7 @@ extern "C" S* GimSonicFerrisWheel_Construct(S* self, P* p) {
     func_004419E0(self);
     func_00441AC0(self);
     func_001F80F0(self, &func_001F9D00(self->mC0));
-    ((C_00859450*)self)->v19(2, 2000);
+    ((GimSonicFerrisWheel*)self)->v19(2, 2000);
     return self;
 }
 /* GimSonicFerrisWheel_Construct was func_004414F0 (address 0x004414F0); evidence: analysis/naming/names.csv */

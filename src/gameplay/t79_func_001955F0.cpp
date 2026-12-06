@@ -1,12 +1,12 @@
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 { virtual ~C_0084A6A0() {} };
-struct C_0084A6B0 : C_0084A6A0 {};
+struct std_exception { virtual ~std_exception() {} };
+struct std_bad_alloc : std_exception {};
 class CC_00163E30 {
 public:
     virtual void v0() {}
@@ -15,39 +15,39 @@ public:
     virtual ~CC_00163E30();
     CC_00163E30();
 };
-class C_0084B4B0 : public CC_00163E30 {
+class CStateMachine_CPlayerContext_CState : public CC_00163E30 {
 public:
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
-class C_0084B990 : public C_0084B4B0 {
+class IPostureInput : public CStateMachine_CPlayerContext_CState {
 public:
-    C_0084B990() {}
-    virtual ~C_0084B990();
+    IPostureInput() {}
+    virtual ~IPostureInput();
 };
-class C_0084B960 : public C_0084B990 {
+class CPlayerSpeedPostureInputOutOfControl : public IPostureInput {
 public:
     char pad[0x5C - 4];
     f32 f5C;
-    C_0084B960() { f5C = -1.0f; }
-    virtual ~C_0084B960();
+    CPlayerSpeedPostureInputOutOfControl() { f5C = -1.0f; }
+    virtual ~CPlayerSpeedPostureInputOutOfControl();
 };
-struct C_0084C780 : C_0084A720 {
-    C_0084B960* px_;
-    C_0084C780(C_0084B960* p) : px_(p) {}
-    virtual ~C_0084C780();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfControl : boost_detail_sp_counted_base {
+    CPlayerSpeedPostureInputOutOfControl* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfControl(CPlayerSpeedPostureInputOutOfControl* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfControl();
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
-struct R { C_0084B960* px; C_0084A720* pi; };
+struct R { CPlayerSpeedPostureInputOutOfControl* px; boost_detail_sp_counted_base* pi; };
 extern "C" void func_001955F0(R* t) {
-    C_0084B960* o = new C_0084B960;
+    CPlayerSpeedPostureInputOutOfControl* o = new CPlayerSpeedPostureInputOutOfControl;
     t->px = o;
     t->pi = 0;
-    t->pi = new C_0084C780(o);
+    t->pi = new boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfControl(o);
     if (t->pi == 0) {
         delete o;
-        func_000D15C0(C_0084A6B0());
+        func_000D15C0(std_bad_alloc());
     }
     func_000E9D30(&t->pi, o, o);
 }

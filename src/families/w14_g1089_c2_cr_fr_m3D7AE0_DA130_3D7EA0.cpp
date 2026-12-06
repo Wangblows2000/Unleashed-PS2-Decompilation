@@ -3,14 +3,14 @@
 
 /* SLUS_218.46 0x00401D40 (260 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00857B50 (vtable 00857B50) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicReactionPlate (vtable 00857B50) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_00402050(this); func_00402100(this); then decrement the global count D_008735D8 and, if the global object
 // pointer D_008735D4 is set and the count reached zero, set bit 0 of its u16 at +4 and clear it; then the
 // shared-flag release (u8 flag at +368; global count D_008735E0; func_000FAF80(&D_00891F60) at zero; global
 // u8 D_008735DC cleared; flag cleared). Members (out of line, flags -1; classes fixed by address):
 // CD_003D7AE0 at +448, CD_000DA130 at +480, CD_003D7EA0 at +504. Class names are placeholders.
-// SYMBOL: __dt__10C_00857B50Fv
+// SYMBOL: __dt__21GimSonicReactionPlateFv
 #include "common.h"
 extern "C" void func_00402050(void* self);
 extern "C" void func_00402100(void* self);
@@ -59,7 +59,7 @@ struct CD_001089E0 : UnkP_00401D40, UnkQ_00401D40 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00857B50 : CD_001089E0 {
+struct GimSonicReactionPlate : CD_001089E0 {
     u8 pad0[368 - 0x4C];
     u8 flag;
 #if 448 - (368 + 1) > 0
@@ -74,9 +74,9 @@ struct C_00857B50 : CD_001089E0 {
     u8 pad3[504 - (480 + 4)];
 #endif
     CD_003D7EA0 m2;
-    virtual ~C_00857B50();
+    virtual ~GimSonicReactionPlate();
 };
-C_00857B50::~C_00857B50() {
+GimSonicReactionPlate::~GimSonicReactionPlate() {
     func_00402050(this);
     func_00402100(this);
     --D_008735D8;

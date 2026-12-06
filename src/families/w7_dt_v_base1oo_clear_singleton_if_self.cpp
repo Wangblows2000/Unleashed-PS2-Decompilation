@@ -3,13 +3,13 @@
 
 /* SLUS_218.46 0x000E57F0 (116 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084A550 (vtable 0084A550, vptr at +0) : CD_000D85F0 (destructor out of
+// Family template: MW C++ virtual destructor of TESTACTION (vtable 0084A550, vptr at +0) : CD_000D85F0 (destructor out of
 // line, called with flags 0) with a user body that clears the global instance pointer D_00872CE4 when it points to
 // this object. Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084A550Fv
+// SYMBOL: __dt__10TESTACTIONFv
 #include "common.h"
-struct C_0084A550;
-extern C_0084A550* D_00872CE4;
+struct TESTACTION;
+extern TESTACTION* D_00872CE4;
 #ifndef DEF_CD_000D85F0
 #define DEF_CD_000D85F0
 struct CD_000D85F0 {
@@ -19,23 +19,23 @@ struct CD_000D85F0 {
     virtual ~CD_000D85F0();
 };
 #endif
-struct C_0084A550 : CD_000D85F0 {
-    virtual ~C_0084A550();
+struct TESTACTION : CD_000D85F0 {
+    virtual ~TESTACTION();
 };
-C_0084A550::~C_0084A550() {
+TESTACTION::~TESTACTION() {
     if (D_00872CE4 == this) D_00872CE4 = 0;
 }
 #endif
 
 /* SLUS_218.46 0x000F2130 (116 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_0084A7D0 (vtable 0084A7D0, vptr at +0) : CD_000D85F0 (destructor out of
+// Family template: MW C++ virtual destructor of MDebugSelect (vtable 0084A7D0, vptr at +0) : CD_000D85F0 (destructor out of
 // line, called with flags 0) with a user body that clears the global instance pointer D_00872CF8 when it points to
 // this object. Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084A7D0Fv
+// SYMBOL: __dt__12MDebugSelectFv
 #include "common.h"
-struct C_0084A7D0;
-extern C_0084A7D0* D_00872CF8;
+struct MDebugSelect;
+extern MDebugSelect* D_00872CF8;
 #ifndef DEF_CD_000D85F0
 #define DEF_CD_000D85F0
 struct CD_000D85F0 {
@@ -45,23 +45,23 @@ struct CD_000D85F0 {
     virtual ~CD_000D85F0();
 };
 #endif
-struct C_0084A7D0 : CD_000D85F0 {
-    virtual ~C_0084A7D0();
+struct MDebugSelect : CD_000D85F0 {
+    virtual ~MDebugSelect();
 };
-C_0084A7D0::~C_0084A7D0() {
+MDebugSelect::~MDebugSelect() {
     if (D_00872CF8 == this) D_00872CF8 = 0;
 }
 #endif
 
 /* SLUS_218.46 0x0040DE20 (116 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_00857EB0 (vtable 00857EB0, vptr at +0) : CD_003204A0 (destructor out of
+// Family template: MW C++ virtual destructor of MSave (vtable 00857EB0, vptr at +0) : CD_003204A0 (destructor out of
 // line, called with flags 0) with a user body that clears the global instance pointer D_008735F4 when it points to
 // this object. Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00857EB0Fv
+// SYMBOL: __dt__5MSaveFv
 #include "common.h"
-struct C_00857EB0;
-extern C_00857EB0* D_008735F4;
+struct MSave;
+extern MSave* D_008735F4;
 #ifndef DEF_CD_003204A0
 #define DEF_CD_003204A0
 struct CD_003204A0 {
@@ -71,10 +71,10 @@ struct CD_003204A0 {
     virtual ~CD_003204A0();
 };
 #endif
-struct C_00857EB0 : CD_003204A0 {
-    virtual ~C_00857EB0();
+struct MSave : CD_003204A0 {
+    virtual ~MSave();
 };
-C_00857EB0::~C_00857EB0() {
+MSave::~MSave() {
     if (D_008735F4 == this) D_008735F4 = 0;
 }
 #endif

@@ -28,19 +28,19 @@ struct SP {
     SP() : px(0), pn() {}
     SP(const SP& r) : px(r.px), pn(r.pn) {}
 };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern f32 D_008702D4;
-extern "C" C_0084A2C0 func_0016E680(void*);
+extern "C" CVector func_0016E680(void*);
 extern "C" void func_001E80D0(void*);
 extern "C" void func_001E74D0(void*);
-extern "C" int func_001DDBD0(void*, void*, C_0084A2C0*, void*, void*);
+extern "C" int func_001DDBD0(void*, void*, CVector*, void*, void*);
 extern "C" int func_001E8220(void*);
 extern "C" SP func_001E95D0(void*, int*);
 extern "C" int func_001E81E0(void*);
 extern "C" u8 func_0016E8B0(void*, void*, int, int, SP*);
 extern char D_00801AB0[];
 extern "C" void func_0049FE30(char* self) {
-    C_0084A2C0 v = func_0016E680(self);
+    CVector v = func_0016E680(self);
     func_001E80D0(self);
     func_001E74D0(self);
     if (func_001DDBD0(self, self + 0xEC0, &v, self + 0x1474, self + 0x1490)) {

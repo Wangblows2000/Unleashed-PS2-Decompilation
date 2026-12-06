@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x001F7A30 (196 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template Generated (w14 gen2): MW C++ destructor of C_0084F460 with base CD_0023AC20 (K9 layout)
+// Family template Generated (w14 gen2): MW C++ destructor of SetObjectCharacter with base CD_0023AC20 (K9 layout)
 // body: ('vthis', 17); ('vthis', 19); ('call', 2064656); ('call', 2064496)
 // members: mem@0x50, mem@0x7C, mem@0xA8. Concrete addresses; class names are placeholders.
-// SYMBOL: __dt__10C_0084F460Fv
+// SYMBOL: __dt__18SetObjectCharacterFv
 #include "common.h"
 extern "C" void func_001F8110(void* p);
 extern "C" void func_001F8070(void* p);
@@ -35,12 +35,12 @@ struct CD_0023AC20 : UnkP_X, UnkQ_X {
     virtual ~CD_0023AC20();
 };
 #endif
-struct C_0084F460 : CD_0023AC20 {
+struct SetObjectCharacter : CD_0023AC20 {
     u8 pad0[0x4];
     CD_000D2850 m50;
     CD_000D2850 m7C;
     CD_002EA7D0 mA8;
-    virtual ~C_0084F460();
+    virtual ~SetObjectCharacter();
     virtual void unk_v10();
     virtual void unk_v11();
     virtual void unk_v12();
@@ -52,7 +52,7 @@ struct C_0084F460 : CD_0023AC20 {
     virtual void unk_v18();
     virtual void unk_v19();
 };
-C_0084F460::~C_0084F460() {
+SetObjectCharacter::~SetObjectCharacter() {
     unk_v17();
     unk_v19();
     func_001F8110(this);

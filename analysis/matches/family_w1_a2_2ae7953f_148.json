@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_2ae7953f_148.cpp",
  "template_sha256": "8b8103601b86d94123a9d0f79db0fe163140519045680e699b300e233f071774",
  "generated_source": "src/families/w1_a2_2ae7953f_148.cpp",
- "generated_source_sha256": "1e9056ca3fc75c1dea04f3d0c1529148c9ea0016fb87d624c70f651099588121",
+ "generated_source_sha256": "50d9fcd7ebd2499abc59ccafe99c1e7871d1e80e91f405da42131b417adac0c3",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -155,7 +155,7 @@
    "module": "SLUS_218.46",
    "function": "0x00175100",
    "size": 148,
-   "symbol": "__dt__10C_0084BBA0Fv",
+   "symbol": "__dt__29CPlayerSpeedPosture3DStandardFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -164,15 +164,17 @@
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F4F80Fv": "0x000F4F80",
     "__dt__11CD_00173340Fv": "0x00173340",
-    "__vt__10C_0084BA90": "0x0084BA90",
-    "__vt__10C_0084BBA0": "0x0084BBA0",
-    "__vt__10C_0084BBE0": "0x0084BBE0"
+    "__vt__27CPlayerSpeedPosture3DCommon": "0x0084BA90",
+    "__vt__29CPlayerSpeedPosture3DStandard": "0x0084BBA0",
+    "__vt__43CStateMachine_CPlayerSpeedPosture3DStandard": "0x0084BBE0"
    },
    "original_bytes_sha256": "58284dc5383263c3187b965af2265b5e5bf69b3e197e2223226fc8c47871059a",
    "compiled_function_sha256": "f386bf187e2f09b01642108d852c0642a21a58093bd052639d8c67e4f612bc6f",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084BBA0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

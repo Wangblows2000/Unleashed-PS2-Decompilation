@@ -1,8 +1,8 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct W { char b[16]; };
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" void func_001F97A0(W*, C_0084A2C0*);
+extern "C" CVector func_001F9D00(void*);
+extern "C" void func_001F97A0(W*, CVector*);
 extern "C" void func_002C2510(void*);
 extern "C" void func_002C2570();
 extern "C" void func_00539F80(void*, void*, void*);
@@ -14,7 +14,7 @@ extern "C" M* D_00873264;
 extern "C" s8 D_00872C2C;
 extern "C" void GimSonicDGFeeler_vfunc03(char* s) {
     W w;
-    C_0084A2C0 a = func_001F9D00(s + 0xC0);
+    CVector a = func_001F9D00(s + 0xC0);
     func_001F97A0(&w, &a);
     int h = *(int*)(s + 0x1B4);
     if (D_00873264 == 0) {

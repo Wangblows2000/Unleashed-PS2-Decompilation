@@ -2,7 +2,7 @@
  "template": "src/templates/w1_delete_member_inline_dtor.cpp",
  "template_sha256": "b91706384aa5cead095e8921de187da7cb0aa0975912d0428135df8713979a12",
  "generated_source": "src/families/w1_delete_member_inline_dtor.cpp",
- "generated_source_sha256": "b33cf877e6e86df0ad8741fabf1a82932fc1135c4cc3d1aaa7bcab16dc1efdc1",
+ "generated_source_sha256": "de9357ecbfc685c7537978997f4bc9afbd6b9ea999057773bd0d67ea43c31530",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -28,7 +28,8 @@
    },
    "original_bytes_sha256": "748b264d2d2552118289ff25ebcb3a9e96915c3769d447ad375a837750cd1ae0",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsEggLancer_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -46,7 +47,8 @@
    },
    "original_bytes_sha256": "69df3b6413b7214a3c1c17e63ab7f1589c1174b9c6f35b650ead07f614451097",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsMoray_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -64,7 +66,8 @@
    },
    "original_bytes_sha256": "9fc414b424c22e63217cce5a7a9d123cce299ecc135008321f130c75878813a4",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsCureMaster_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -82,7 +85,8 @@
    },
    "original_bytes_sha256": "2f65bec6d86b7a41cdcb5f3ed4f95f6c3c64d2b8004a3a84de117798ae0d9268",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsFireMaster_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -100,7 +104,8 @@
    },
    "original_bytes_sha256": "95e126a041b36583824d20d47e8b50bddefae9dba310ae740b081e6ff0c049ad",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsThunderMaster_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -118,7 +123,8 @@
    },
    "original_bytes_sha256": "c190a26209671ad2a1d4b944b98f0c8f0c91686ffcbe3ff4c871ee3c6b61191a",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsSpookyMaster_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -136,7 +142,8 @@
    },
    "original_bytes_sha256": "699425cb3bd63fb766207fd89a76f65bbbf7f74a684c80b78a18e4d5a1600982",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsTitan_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -154,7 +161,8 @@
    },
    "original_bytes_sha256": "5cb339937a7ec3bef9463afc7b7bd6d922450fbb820bd1016d93fc18698eba33",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsThunderFloat_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -172,7 +180,8 @@
    },
    "original_bytes_sha256": "82739f2d340a9b16dc5b15b4d022f85e76d130ae3760ccbe84f8cb9635f0b962",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsDarkFloatCannon_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -190,7 +199,8 @@
    },
    "original_bytes_sha256": "58aba78294394658d1a7e1098539ce5e230fb696618d0f47166032271adc8e59",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsDarkFloat_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -208,7 +218,8 @@
    },
    "original_bytes_sha256": "ed1b9d996b2c7e4550858c8705c484ac4da350ea04dc2834540f4439f59c5d0a",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsRedSpooky_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -226,7 +237,8 @@
    },
    "original_bytes_sha256": "6f9d08a8a95f62a87ac804ed60b87a1fe9b2a5a1511c91bd28b2861ba6169843",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsSpooky_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -244,7 +256,8 @@
    },
    "original_bytes_sha256": "f52165ce07b125bad920c74acc4e7e9fe9b27cacbaf7e212321845e7fcd49790",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsRedReckLess_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -262,7 +275,8 @@
    },
    "original_bytes_sha256": "6affe51d2c99159e3b1b4f5a48b2794551bb60dd99d57ad049843a0de2301b6e",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsLittleReckLess_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -280,7 +294,8 @@
    },
    "original_bytes_sha256": "e317e2c1111a9ac1ff0246814441ca0d9ab2d86be762df71bb1d1e3e8e0ee405",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsKillerBee_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -298,7 +313,8 @@
    },
    "original_bytes_sha256": "a7725504efd98dded1bbf0da08f3f29693562fd8db14a0c81a7f02abf465f0c9",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsBigMother_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -312,11 +328,12 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_002A34F0Fv": "0x002A34F0",
-    "__vt__10C_00855870": "0x00855870"
+    "__vt__15CNutsBraveHeart": "0x00855870"
    },
    "original_bytes_sha256": "4ed5066f86cd79c742bab4cb79eb3d3a1528e5e0116537299fdc44c96e613b86",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsBraveHeart_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -334,7 +351,8 @@
    },
    "original_bytes_sha256": "bf8f34c7a58cf8f47d72f4b1954492f001cd6ae204eb911e65c39b96d47a63fd",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsEggFighterSword_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -352,7 +370,8 @@
    },
    "original_bytes_sha256": "cea03a4fe5cb9c12b2043635e2a5048050d463c9daab455c5694823263b58cdf",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsEggFighterSpring_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -370,7 +389,8 @@
    },
    "original_bytes_sha256": "d607066a94c0304682db2f0f7b04ff06312badfe543042c4b47796e2f117ddfd",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsEggFighterShield_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -388,7 +408,8 @@
    },
    "original_bytes_sha256": "065d3778d73b15d4111812a8b8bc0191dce2f8d611642cad095d5db9fc67c203",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsEggShackle_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -406,7 +427,8 @@
    },
    "original_bytes_sha256": "fa49d346e9d0c0e33a2365d8c447c2f2afbd85663fd53586297d71c56fa56cc8",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsNightmare_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -424,7 +446,8 @@
    },
    "original_bytes_sha256": "0e2f53b679ac15908fe3ab420474c3e2f572e19260ed885dca16cfc71454cb26",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsEggFighterNormal_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -442,7 +465,8 @@
    },
    "original_bytes_sha256": "0aa43ad7773b08c7396a3afe1f041a9a4ecca30128ed2d408ed936e370b38097",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsMoleCannon_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -460,7 +484,8 @@
    },
    "original_bytes_sha256": "daa024dfe099cab2a6f46e35d664600ff7b87245bcf95a5fb615b901aedfd1d8",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsSpinner_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -478,7 +503,8 @@
    },
    "original_bytes_sha256": "83d26e5a4748b671b3b60a6361c2bf55270bb66520e80742b26298d842afcab4",
    "compiled_function_sha256": "f8284145e093dcef54a4a779d6955ac5f3cc4cc3e1b026ebc8837dc0e092645e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "boost_detail_sp_counted_impl_p_CNutsSpanner_vfunc01"
   }
  ],
  "date": "2026-11-25",

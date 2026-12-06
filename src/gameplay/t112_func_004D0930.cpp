@@ -67,11 +67,11 @@ struct UnkSharedPtr {
 };
 #endif
 extern "C" void func_001F9760(void* d, const void* s);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
 struct R4D0930 { int a; int b; int c; };
 struct Ret4D0930 { int v; Ret4D0930() {} };
@@ -80,10 +80,10 @@ extern "C" void* func_00109540(void*, int);
 extern "C" void func_001FE260(void* p, void* s);
 extern "C" void func_001FD0F0(void*, R4D0930*, int);
 extern "C" void func_00109B10(Ret4D0930*, R4D0930*, int*, int**);
-extern "C" const C_0084A2C0 D_007C2DD0;
+extern "C" const CVector D_007C2DD0;
 extern "C" char D_008045B0[];
 extern "C" int func_0010BB70(void* p);
-extern "C" UnkSharedPtr func_00328620(const u32& k, const C_0084A2C0& a, const C_0084A2C0& b);
+extern "C" UnkSharedPtr func_00328620(const u32& k, const CVector& a, const CVector& b);
 extern "C" void func_0010BD30(void* p, const void* s, int n, int a, f32 f, UnkSharedPtr sp);
 struct S4D0930 { char pad[0x20]; char a20[0xA0]; char aC0[0x120]; u8 b1E0; char pad2[0x260 - 0x1E1]; u32 n260; };
 inline bool isDone(S4D0930* s) { return s->b1E0 == 2; }
@@ -114,5 +114,5 @@ extern "C" void func_004D0930(S4D0930* self) {
         func_00109B10(&ret, &r, &v, &p);
     }
     k = self->n260;
-    func_0010BD30(self->a20, D_008045B0, 0x3A9, func_0010BB70(self->a20), 0.0f, UnkSharedPtr((const UnkSharedPtr&)func_00328620(k, C_0084A2C0(D_007C2DD0), C_0084A2C0(D_007C2DD0))));
+    func_0010BD30(self->a20, D_008045B0, 0x3A9, func_0010BB70(self->a20), 0.0f, UnkSharedPtr((const UnkSharedPtr&)func_00328620(k, CVector(D_007C2DD0), CVector(D_007C2DD0))));
 }

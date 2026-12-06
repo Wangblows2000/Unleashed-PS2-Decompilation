@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084BC00Fv
+// SYMBOL: __dt__23CPlayerSpeedPostureStopFv
 #include "common.h"
 #ifndef DEF_CD_00169A80
 #define DEF_CD_00169A80
@@ -28,11 +28,11 @@ struct CD_00175320 {
 #endif
 #ifndef DEF_C_0084BC80
 #define DEF_C_0084BC80
-struct C_0084BC80 : CD_00169A80 {
+struct CPlayerSpeedPostureBridge : CD_00169A80 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BC80() {}
+    virtual ~CPlayerSpeedPostureBridge() {}
 #if (92) - (0 + 4) > 0
     u8 pad2[(92) - (0 + 4)];
 #endif
@@ -41,11 +41,11 @@ struct C_0084BC80 : CD_00169A80 {
 #endif
 #ifndef DEF_C_0084BC00
 #define DEF_C_0084BC00
-struct C_0084BC00 : C_0084BC80 {
-    virtual ~C_0084BC00();
+struct CPlayerSpeedPostureStop : CPlayerSpeedPostureBridge {
+    virtual ~CPlayerSpeedPostureStop();
 };
 #endif
-C_0084BC00::~C_0084BC00() {}
+CPlayerSpeedPostureStop::~CPlayerSpeedPostureStop() {}
 #endif
 
 /* SLUS_218.46 0x00175A50 (128 bytes) */
@@ -55,7 +55,7 @@ C_0084BC00::~C_0084BC00() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084BC40Fv
+// SYMBOL: __dt__24CPlayerSpeedPostureBrakeFv
 #include "common.h"
 #ifndef DEF_CD_00169A80
 #define DEF_CD_00169A80
@@ -75,11 +75,11 @@ struct CD_00175320 {
 #endif
 #ifndef DEF_C_0084BC80
 #define DEF_C_0084BC80
-struct C_0084BC80 : CD_00169A80 {
+struct CPlayerSpeedPostureBridge : CD_00169A80 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BC80() {}
+    virtual ~CPlayerSpeedPostureBridge() {}
 #if (92) - (0 + 4) > 0
     u8 pad2[(92) - (0 + 4)];
 #endif
@@ -88,11 +88,11 @@ struct C_0084BC80 : CD_00169A80 {
 #endif
 #ifndef DEF_C_0084BC40
 #define DEF_C_0084BC40
-struct C_0084BC40 : C_0084BC80 {
-    virtual ~C_0084BC40();
+struct CPlayerSpeedPostureBrake : CPlayerSpeedPostureBridge {
+    virtual ~CPlayerSpeedPostureBrake();
 };
 #endif
-C_0084BC40::~C_0084BC40() {}
+CPlayerSpeedPostureBrake::~CPlayerSpeedPostureBrake() {}
 #endif
 
 /* SLUS_218.46 0x0019A940 (128 bytes) */
@@ -102,7 +102,7 @@ C_0084BC40::~C_0084BC40() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00853650Fv
+// SYMBOL: __dt__31CPlayerSpeedPostureShoesSlidingFv
 #include "common.h"
 #ifndef DEF_CD_00169A80
 #define DEF_CD_00169A80
@@ -122,11 +122,11 @@ struct CD_00175320 {
 #endif
 #ifndef DEF_C_0084BC80
 #define DEF_C_0084BC80
-struct C_0084BC80 : CD_00169A80 {
+struct CPlayerSpeedPostureBridge : CD_00169A80 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BC80() {}
+    virtual ~CPlayerSpeedPostureBridge() {}
 #if (92) - (0 + 4) > 0
     u8 pad2[(92) - (0 + 4)];
 #endif
@@ -135,11 +135,11 @@ struct C_0084BC80 : CD_00169A80 {
 #endif
 #ifndef DEF_C_00853650
 #define DEF_C_00853650
-struct C_00853650 : C_0084BC80 {
-    virtual ~C_00853650();
+struct CPlayerSpeedPostureShoesSliding : CPlayerSpeedPostureBridge {
+    virtual ~CPlayerSpeedPostureShoesSliding();
 };
 #endif
-C_00853650::~C_00853650() {}
+CPlayerSpeedPostureShoesSliding::~CPlayerSpeedPostureShoesSliding() {}
 #endif
 
 /* SLUS_218.46 0x0019ABE0 (128 bytes) */
@@ -149,7 +149,7 @@ C_00853650::~C_00853650() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00854170Fv
+// SYMBOL: __dt__26CSonicPostureWallJumpReadyFv
 #include "common.h"
 #ifndef DEF_CD_00169A80
 #define DEF_CD_00169A80
@@ -169,11 +169,11 @@ struct CD_00175320 {
 #endif
 #ifndef DEF_C_0084BC80
 #define DEF_C_0084BC80
-struct C_0084BC80 : CD_00169A80 {
+struct CPlayerSpeedPostureBridge : CD_00169A80 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BC80() {}
+    virtual ~CPlayerSpeedPostureBridge() {}
 #if (92) - (0 + 4) > 0
     u8 pad2[(92) - (0 + 4)];
 #endif
@@ -182,11 +182,11 @@ struct C_0084BC80 : CD_00169A80 {
 #endif
 #ifndef DEF_C_00854170
 #define DEF_C_00854170
-struct C_00854170 : C_0084BC80 {
-    virtual ~C_00854170();
+struct CSonicPostureWallJumpReady : CPlayerSpeedPostureBridge {
+    virtual ~CSonicPostureWallJumpReady();
 };
 #endif
-C_00854170::~C_00854170() {}
+CSonicPostureWallJumpReady::~CSonicPostureWallJumpReady() {}
 #endif
 
 /* SLUS_218.46 0x0019AE80 (128 bytes) */
@@ -196,7 +196,7 @@ C_00854170::~C_00854170() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00854830Fv
+// SYMBOL: __dt__26CSonicPostureWallWalkReadyFv
 #include "common.h"
 #ifndef DEF_CD_00169A80
 #define DEF_CD_00169A80
@@ -216,11 +216,11 @@ struct CD_00175320 {
 #endif
 #ifndef DEF_C_0084BC80
 #define DEF_C_0084BC80
-struct C_0084BC80 : CD_00169A80 {
+struct CPlayerSpeedPostureBridge : CD_00169A80 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BC80() {}
+    virtual ~CPlayerSpeedPostureBridge() {}
 #if (92) - (0 + 4) > 0
     u8 pad2[(92) - (0 + 4)];
 #endif
@@ -229,11 +229,11 @@ struct C_0084BC80 : CD_00169A80 {
 #endif
 #ifndef DEF_C_00854830
 #define DEF_C_00854830
-struct C_00854830 : C_0084BC80 {
-    virtual ~C_00854830();
+struct CSonicPostureWallWalkReady : CPlayerSpeedPostureBridge {
+    virtual ~CSonicPostureWallWalkReady();
 };
 #endif
-C_00854830::~C_00854830() {}
+CSonicPostureWallWalkReady::~CSonicPostureWallWalkReady() {}
 #endif
 
 /* SLUS_218.46 0x0019B1C0 (128 bytes) */
@@ -243,7 +243,7 @@ C_00854830::~C_00854830() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084CA00Fv
+// SYMBOL: __dt__54TPostureExternalTakeObject_CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 #ifndef DEF_CD_00175280
 #define DEF_CD_00175280
@@ -263,11 +263,11 @@ struct CD_000DB3D0 {
 #endif
 #ifndef DEF_C_00854970
 #define DEF_C_00854970
-struct C_00854970 : CD_00175280 {
+struct CPlayerSpeedPostureExternalTakeObject : CD_00175280 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00854970() {}
+    virtual ~CPlayerSpeedPostureExternalTakeObject() {}
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
@@ -276,11 +276,11 @@ struct C_00854970 : CD_00175280 {
 #endif
 #ifndef DEF_C_0084CA00
 #define DEF_C_0084CA00
-struct C_0084CA00 : C_00854970 {
-    virtual ~C_0084CA00();
+struct TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon : CPlayerSpeedPostureExternalTakeObject {
+    virtual ~TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon();
 };
 #endif
-C_0084CA00::~C_0084CA00() {}
+TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon::~TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon() {}
 #endif
 
 /* SLUS_218.46 0x001ADCF0 (128 bytes) */
@@ -290,7 +290,7 @@ C_0084CA00::~C_0084CA00() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00862030Fv
+// SYMBOL: __dt__28CSonicStateBobsleighAirBoostFv
 #include "common.h"
 #ifndef DEF_CD_00176100
 #define DEF_CD_00176100
@@ -310,11 +310,11 @@ struct CD_000DB3D0 {
 #endif
 #ifndef DEF_C_0084E1D0
 #define DEF_C_0084E1D0
-struct C_0084E1D0 : CD_00176100 {
+struct CSonicStateAirBoost : CD_00176100 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084E1D0() {}
+    virtual ~CSonicStateAirBoost() {}
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
@@ -323,11 +323,11 @@ struct C_0084E1D0 : CD_00176100 {
 #endif
 #ifndef DEF_C_00862030
 #define DEF_C_00862030
-struct C_00862030 : C_0084E1D0 {
-    virtual ~C_00862030();
+struct CSonicStateBobsleighAirBoost : CSonicStateAirBoost {
+    virtual ~CSonicStateBobsleighAirBoost();
 };
 #endif
-C_00862030::~C_00862030() {}
+CSonicStateBobsleighAirBoost::~CSonicStateBobsleighAirBoost() {}
 #endif
 
 /* SLUS_218.46 0x00205A50 (128 bytes) */
@@ -337,7 +337,7 @@ C_00862030::~C_00862030() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084F780Fv
+// SYMBOL: __dt__54TPostureExternalTakeObject_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 #ifndef DEF_CD_00175280
 #define DEF_CD_00175280
@@ -357,11 +357,11 @@ struct CD_000DB3D0 {
 #endif
 #ifndef DEF_C_00854970
 #define DEF_C_00854970
-struct C_00854970 : CD_00175280 {
+struct CPlayerSpeedPostureExternalTakeObject : CD_00175280 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00854970() {}
+    virtual ~CPlayerSpeedPostureExternalTakeObject() {}
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
@@ -370,11 +370,11 @@ struct C_00854970 : CD_00175280 {
 #endif
 #ifndef DEF_C_0084F780
 #define DEF_C_0084F780
-struct C_0084F780 : C_00854970 {
-    virtual ~C_0084F780();
+struct TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon : CPlayerSpeedPostureExternalTakeObject {
+    virtual ~TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon();
 };
 #endif
-C_0084F780::~C_0084F780() {}
+TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon::~TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon() {}
 #endif
 
 /* SLUS_218.46 0x00497B30 (128 bytes) */
@@ -384,7 +384,7 @@ C_0084F780::~C_0084F780() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0085B050Fv
+// SYMBOL: __dt__24CSSonicPosture3DStandardFv
 #include "common.h"
 #ifndef DEF_CD_00173AE0
 #define DEF_CD_00173AE0
@@ -404,11 +404,11 @@ struct CD_00173BC0 {
 #endif
 #ifndef DEF_C_0084BBA0
 #define DEF_C_0084BBA0
-struct C_0084BBA0 : CD_00173AE0 {
+struct CPlayerSpeedPosture3DStandard : CD_00173AE0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BBA0() {}
+    virtual ~CPlayerSpeedPosture3DStandard() {}
 #if (92) - (0 + 4) > 0
     u8 pad2[(92) - (0 + 4)];
 #endif
@@ -417,11 +417,11 @@ struct C_0084BBA0 : CD_00173AE0 {
 #endif
 #ifndef DEF_C_0085B050
 #define DEF_C_0085B050
-struct C_0085B050 : C_0084BBA0 {
-    virtual ~C_0085B050();
+struct CSSonicPosture3DStandard : CPlayerSpeedPosture3DStandard {
+    virtual ~CSSonicPosture3DStandard();
 };
 #endif
-C_0085B050::~C_0085B050() {}
+CSSonicPosture3DStandard::~CSSonicPosture3DStandard() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F8280 (128 bytes) */

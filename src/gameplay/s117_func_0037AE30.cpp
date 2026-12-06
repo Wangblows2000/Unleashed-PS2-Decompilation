@@ -96,22 +96,22 @@ class UnkVirt_0037AE30 { public: char pad[0x1C];
     virtual void v93();
     virtual void v94(void* a);
 };
-class C_0084A630 { public: s32 a; char pad[8]; virtual ~C_0084A630() {} };
-class C_0084A610 : public C_0084A630 { public: C_0084A610() { a = 0; } };
-class C_00855100 : public C_0084A630 { public: u8 b; C_00855100() { a = 0; b = 0; } };
+class CMessage { public: s32 a; char pad[8]; virtual ~CMessage() {} };
+class Message_MsgIsDead : public CMessage { public: Message_MsgIsDead() { a = 0; } };
+class Message_MsgIsSquat : public CMessage { public: u8 b; Message_MsgIsSquat() { a = 0; b = 0; } };
 extern "C" UnkVirt_0037AE30* func_001ED790(void* g, int a, int b);
 extern "C" void* D_00872F48;
 struct S117K { char pad[0x5C]; s32 f5c; s32 f60; char pad2[4]; f32 f68; char pad3[4]; f32 f70; s32 f74; };
 extern "C" s32 func_0037AE30(S117K* self, f32 dt) {
     if (self->f5c != 0) {
     if (self->f60 == 0) {
-    C_0084A610 q;
+    Message_MsgIsDead q;
     s32 r = func_001ED790(D_00872F48, 0, 0)->v61(&q);
     if (r) {
         self->f60 = 1;
         return r;
     }
-    C_00855100 q2;
+    Message_MsgIsSquat q2;
     func_001ED790(D_00872F48, 0, 1)->v94(&q2);
     if (q2.b == 1) {
         if (self->f68 < 0.9f) self->f68 = 0.9f;

@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_chain2_memwrap2_oo.cpp",
  "template_sha256": "cd3aaae7aacceec8c747054f4905b0c1560f167759290d4bf934600d48d105aa",
  "generated_source": "src/families/w7_dt_chain2_memwrap2_oo.cpp",
- "generated_source_sha256": "e6989692572ef56f0a034864cc8f1d6e325a003d4d5a7b6fa54d566153edafe7",
+ "generated_source_sha256": "52462b3f890156e232a1bb4d44ae313b11ed22d83fa101b4a5c7dfb84290ae4b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x002FBD60",
    "size": 132,
-   "symbol": "__dt__10C_00853DC0Fv",
+   "symbol": "__dt__17CFontConverseDataFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,14 +24,16 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_002FC570Fv": "0x002FC570",
-    "__vt__10C_00853DC0": "0x00853DC0",
-    "__vt__10C_00853DD0": "0x00853DD0"
+    "__vt__13CFontDataBase": "0x00853DD0",
+    "__vt__17CFontConverseData": "0x00853DC0"
    },
    "original_bytes_sha256": "80b332a4712408d67104085e740888df53e58ab2b9f336c6d9a35f3373f9b88a",
    "compiled_function_sha256": "ee9628eac9f130bf0e93c196c014474c731e807d3b3289fe9b9a48ed4e7f0f65",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00853DC0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

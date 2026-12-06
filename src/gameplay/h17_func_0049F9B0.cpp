@@ -5,8 +5,8 @@
  * TENTATIVE: meaning of the flag and fields; the temporary's type (vector idiom).
  */
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_000DB420(int, int);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_000DB420(int, int);
 extern "C" void func_0049F9B0(char* self, int a) {
     *(u8*)(self + 0x1418) = 1;
     *(s32*)(self + 0x141C) = 0;

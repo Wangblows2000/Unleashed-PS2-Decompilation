@@ -7,7 +7,7 @@
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_0085CC20Fv
+// SYMBOL: __dt__25CSonicStateHomingAttackDGFv
 #include "common.h"
 extern "C" void CSonicStateHomingAttack_vfunc02(void* self);
 extern "C" void CSonicStateHomingAttackDG_vfunc02(void* self);
@@ -20,15 +20,15 @@ struct CD_00176100 {
     virtual ~CD_00176100();
 };
 #endif
-struct C_0084E250 : CD_00176100 {
-    virtual ~C_0084E250() {
+struct CSonicStateHomingAttack : CD_00176100 {
+    virtual ~CSonicStateHomingAttack() {
         CSonicStateHomingAttack_vfunc02(this);
     }
 };
-struct C_0085CC20 : C_0084E250 {
-    virtual ~C_0085CC20();
+struct CSonicStateHomingAttackDG : CSonicStateHomingAttack {
+    virtual ~CSonicStateHomingAttackDG();
 };
-C_0085CC20::~C_0085CC20() {
+CSonicStateHomingAttackDG::~CSonicStateHomingAttackDG() {
     CSonicStateHomingAttackDG_vfunc02(this);
 }
 #endif

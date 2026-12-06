@@ -1,6 +1,6 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual void v0(); C_0084A2C0() {} };
-struct W { char pad[0x10]; C_0084A2C0 a; };
+class CVector { public: char pad[0xC]; virtual void v0(); CVector() {} };
+struct W { char pad[0x10]; CVector a; };
 extern "C" u8 D_0084A2C0[];
 struct V { char b[0x40]; };
 extern "C" f32 D_00870060;

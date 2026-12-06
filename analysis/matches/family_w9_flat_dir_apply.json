@@ -2,7 +2,7 @@
  "template": "src/templates/w9_flat_dir_apply.cpp",
  "template_sha256": "a8e3e19f240b288c3fdde4c5003801cac3aea0c68582d9200c4a27d79f1b618f",
  "generated_source": "src/families/w9_flat_dir_apply.cpp",
- "generated_source_sha256": "875482c3debcac911bad886ef12a5c7a5c923d03faa2c622e40d37b5bda9514d",
+ "generated_source_sha256": "887737f4d2356671feed98c3fc9c34db59bb84052746c52fa57a9de145fa1045",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0084A2C0": "0x0084A2C0",
+    "__vt__7CVector": "0x0084A2C0",
     "func_000DB420": "0x000DB420",
     "func_000ED2F0": "0x000ED2F0",
     "func_001F93C0": "0x001F93C0",
@@ -31,7 +31,8 @@
    },
    "original_bytes_sha256": "b91fcb55b84f00706f3bc48bac4cd957bdfc44aecf1dcfde60315be6f757d7be",
    "compiled_function_sha256": "514fd8b0c281277c72f7fd2290e65be958fd7236cf80bec1a521d046425a091f",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00380480"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -52,9 +53,11 @@
    },
    "original_bytes_sha256": "78c77abe32e3092e00f7572d9b34731b32a3efae19e627edee8da3a59bc21763",
    "compiled_function_sha256": "e8acd84acf891cebc592740e13363a22547a273afc07e3f50996980736833a59",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008E0000"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

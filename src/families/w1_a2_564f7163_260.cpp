@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00850760Fv
+// SYMBOL: __dt__34CForwardPathControllerSingleOffsetFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -33,11 +33,11 @@ struct UnkSpCountedBase {
 #endif
 #ifndef DEF_C_008507B0
 #define DEF_C_008507B0
-struct C_008507B0 {
+struct CForwardPathController {
 #if (0) - (0) > 0
     u8 pad1[(0) - (0)];
 #endif
-    virtual ~C_008507B0() {}
+    virtual ~CForwardPathController() {}
 };
 #endif
 struct UnkObj3_0022D340 {
@@ -85,8 +85,8 @@ struct UnkObj8_0022D340 {
 };
 #ifndef DEF_C_00850760
 #define DEF_C_00850760
-struct C_00850760 : C_008507B0 {
-    virtual ~C_00850760();
+struct CForwardPathControllerSingleOffset : CForwardPathController {
+    virtual ~CForwardPathControllerSingleOffset();
 #if (4) - (0 + 4) > 0
     u8 pad2[(4) - (0 + 4)];
 #endif
@@ -97,5 +97,5 @@ struct C_00850760 : C_008507B0 {
     UnkObj1_0022D340 m7;
 };
 #endif
-C_00850760::~C_00850760() {}
+CForwardPathControllerSingleOffset::~CForwardPathControllerSingleOffset() {}
 #endif

@@ -3,7 +3,7 @@ struct W19B { u32 d[4]; };
 struct S509 { u32 d[8]; };
 struct B88 { u32 d[22]; };
 extern "C" void func_00517E30(void*, void*);
-class C_0084A2C0 { public: char pad[0xC]; C_0084A2C0(void* s) { func_00517E30(this, s); } virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; CVector(void* s) { func_00517E30(this, s); } virtual ~CVector() {} };
 extern "C" u8 D_00856860[];
 extern "C" u8 D_00856890[];
 extern S509 D_00877120;
@@ -59,7 +59,7 @@ extern "C" void* GimEvilGroundBox_Construct(char* t, B88* src) {
     func_003C2E40(t);
     func_003C3040(t);
     for (int i = 0; i < 4; i++) *(int*)(t + 0x1D8 + i * 4) = 0;
-    C_0084A2C0 v(t + 0x178);
+    CVector v(t + 0x178);
     func_001F80F0(t, &v);
     return t;
 }

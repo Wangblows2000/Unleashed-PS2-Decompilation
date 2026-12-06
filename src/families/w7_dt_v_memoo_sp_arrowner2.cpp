@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x00228570 (260 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00850528 (vtable 00850528, vptr at +0, no base) with members destroyed in
+// Family template: MW C++ virtual destructor of KeyframedPathScene (vtable 00850528, vptr at +0, no base) with members destroyed in
 // reverse order: CD_00229300 at +8 (out of line, flags -1), boost::shared_ptr at +0x14 (inline release, long counts),
 // array owners at +0x1C and +0x20 whose inline destructors delete[] arrays of CD_00228410 / CD_00228360
 // (__destroy_new_array). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00850528Fv
+// SYMBOL: __dt__18KeyframedPathSceneFv
 #include "common.h"
 #ifndef DEF_CD_00229300
 #define DEF_CD_00229300
@@ -56,8 +56,8 @@ template <class T> struct W7ArrOwner {
     T* p;
     ~W7ArrOwner() { delete[] p; }
 };
-struct C_00850528 {
-    virtual ~C_00850528();
+struct KeyframedPathScene {
+    virtual ~KeyframedPathScene();
     s32 unk4;
     CD_00229300 m8;
     u8 pad[8];
@@ -65,5 +65,5 @@ struct C_00850528 {
     W7ArrOwner<CD_00228410> m1c;
     W7ArrOwner<CD_00228360> m20;
 };
-C_00850528::~C_00850528() {}
+KeyframedPathScene::~KeyframedPathScene() {}
 #endif

@@ -22,7 +22,7 @@ extern "C" void func_002C2570(void* p, s32 f);
 extern "C" void func_00539F80(void* obj, void* dtor, void* chain);
 extern "C" void func_002C5000(void* p, s32 a, s32 id, s32 b);
 struct Bs { Bs(void* s) { func_002194A0(this, s, D_007D5050, D_007D4FB8, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s) : Bs(s) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s) : Bs(s) {} virtual void v0(); char pad[0x4]; };
 static inline SndMgr* GetSnd() {
     if (!D_00873264) {
         if (!D_00872C2C) {
@@ -49,7 +49,7 @@ extern "C" void func_00337490(char* self) {
     func_00335460(self);
     func_003357C0(self);
     if (func_002173B0(self + 0x1A4, D_007D5050) && func_00217440(self + 0x1A4, D_007D5050, D_007D4FB0)) {
-        C_00850390 a(self + 0x1A4);
+        CSDLIB_RCPtr_CSDLIB_CScene a(self + 0x1A4);
         CSDLIB_RCPtrAbs_Construct2(&a, 0);
         func_002C5C30(0x1303A9, 0x10, 1, 0);
     }

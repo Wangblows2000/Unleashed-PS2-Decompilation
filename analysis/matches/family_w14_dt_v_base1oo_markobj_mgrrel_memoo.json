@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_v_base1oo_markobj_mgrrel_memoo.cpp",
  "template_sha256": "d99d7e07be720124633ed3f1610e3f4dd989d5500ca835478250b223e5ebc4cb",
  "generated_source": "src/families/w14_dt_v_base1oo_markobj_mgrrel_memoo.cpp",
- "generated_source_sha256": "3fc9f8771ee0fe5c9a3177f4fcd1917c840a32dbd68d71d7ed1fdfafe70e75f4",
+ "generated_source_sha256": "9c5dc24a214a5dac27bb20bbcd30c56af63137d0d9728bbca2e918e2f729056e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x004D6B60",
    "size": 260,
-   "symbol": "__dt__10C_0085CA10Fv",
+   "symbol": "__dt__17clItemGetItemDispFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -30,16 +30,18 @@
     "__dt__11CD_000D2850Fv": "0x000D2850",
     "__dt__11CD_000E45D0Fv": "0x000E45D0",
     "__register_global_object": "0x00539F80",
-    "__vt__10C_0085CA10": "0x0085CA10",
+    "__vt__17clItemGetItemDisp": "0x0085CA10",
     "func_002AF3C0": "0x002AF3C0",
     "func_002AF400": "0x002AF400",
     "func_002AFBD0": "0x002AFBD0"
    },
    "original_bytes_sha256": "52c4736c8d8a597748f830c0f782448108c1d46ee67db4fc2b1759710d56f04b",
    "compiled_function_sha256": "09c73247ac0a59d4a6be2e6db81f72f75347d0be87033b2526ae5d27c1ddffc7",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085CA10Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

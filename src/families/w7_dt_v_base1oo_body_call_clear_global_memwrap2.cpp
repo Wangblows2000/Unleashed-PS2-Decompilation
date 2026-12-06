@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x002DAB90 (132 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00853260 (vtable 00853260, vptr at +8) : CD_002A34F0 (destructor out of
+// Family template: MW C++ virtual destructor of CGimmickCubeMan (vtable 00853260, vptr at +8) : CD_002A34F0 (destructor out of
 // line, flags 0) with a user body: func_002DB3F0(this); D_00873298 = 0. Member at +20 with two nested inline destructor
 // levels whose inner class derives from CD_002DC520 (out of line, flags 0).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00853260Fv
+// SYMBOL: __dt__15CGimmickCubeManFv
 #include "common.h"
 extern "C" void func_002DB3F0(void* self);
 extern void* D_00873298;
@@ -31,14 +31,14 @@ struct W7Outer_002DC520 {
     W7Inner_002DC520 i;
     ~W7Outer_002DC520() {}
 };
-struct C_00853260 : CD_002A34F0 {
-    virtual ~C_00853260();
+struct CGimmickCubeMan : CD_002A34F0 {
+    virtual ~CGimmickCubeMan();
 #if 20 - 8 - 4 > 0
     u8 pad0[20 - 8 - 4];
 #endif
     W7Outer_002DC520 m;
 };
-C_00853260::~C_00853260() {
+CGimmickCubeMan::~CGimmickCubeMan() {
     func_002DB3F0(this);
     D_00873298 = 0;
 }

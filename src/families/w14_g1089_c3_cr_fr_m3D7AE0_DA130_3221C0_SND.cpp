@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00413780 (520 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00857FD0 (vtable 00857FD0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicPulley (vtable 00857FD0) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_00413BC0(this); func_00413B50(this); func_00413AA0(this); then decrement the global count D_00873604 and, if
 // the global object pointer D_00873600 is set and the count reached zero, set bit 0 of its u16 at +4 and
@@ -13,7 +13,7 @@
 // one-slot sound holder (inline destructor stops the slot handle through the shared sound manager:
 // static D_00874A00, cache D_00873264, guard D_00872C2C, node D_00892130) at +660. Class names are
 // placeholders.
-// SYMBOL: __dt__10C_00857FD0Fv
+// SYMBOL: __dt__14GimSonicPulleyFv
 #include "common.h"
 extern "C" void func_00413BC0(void* self);
 extern "C" void func_00413B50(void* self);
@@ -129,7 +129,7 @@ struct CD_001089E0 : UnkP_00413780, UnkQ_00413780 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00857FD0 : CD_001089E0 {
+struct GimSonicPulley : CD_001089E0 {
     u8 pad0[368 - 0x4C];
     u8 flag;
 #if 432 - (368 + 1) > 0
@@ -148,9 +148,9 @@ struct C_00857FD0 : CD_001089E0 {
     u8 pad4[660 - (496 + 4)];
 #endif
     UnkSndHold_00413780 m3;
-    virtual ~C_00857FD0();
+    virtual ~GimSonicPulley();
 };
-C_00857FD0::~C_00857FD0() {
+GimSonicPulley::~GimSonicPulley() {
     func_00413BC0(this);
     func_00413B50(this);
     func_00413AA0(this);

@@ -4,18 +4,18 @@
 /* SLUS_218.46 0x0024F5B0 (52 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: `func_000DB420(arg->m16, this + 1088); return 1;` where func_000DB420 returns by value a
-// 16-byte object of class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_0024F5B0
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* p, void* sub);
+extern "C" CVector func_000DB420(void* p, void* sub);
 extern "C" s32 func_0024F5B0(u8* self, u8* arg) {
     func_000DB420(*(void**)(arg + 16), self + 1088);
     return 1;
@@ -25,18 +25,18 @@ extern "C" s32 func_0024F5B0(u8* self, u8* arg) {
 /* SLUS_218.46 0x0037F8E0 (52 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: `func_000DB420(arg->m16, this + 1312); return 1;` where func_000DB420 returns by value a
-// 16-byte object of class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded
+// 16-byte object of class CVector (vptr at +0xC, inline empty virtual destructor); the discarded
 // temporary is destroyed in place (vtable re-stored). Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_0037F8E0
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* p, void* sub);
+extern "C" CVector func_000DB420(void* p, void* sub);
 extern "C" s32 func_0037F8E0(u8* self, u8* arg) {
     func_000DB420(*(void**)(arg + 16), self + 1312);
     return 1;

@@ -1,13 +1,13 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_0084A2C0 {
+class CVector {
 public:
     char pad[0xC];
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
 struct A { f32 x0; char p0[0xC]; A(const A& o) : x0(o.x0) {} };
-struct B { u32 u10; char p1[0xC]; C_0084A2C0 v; u32 u30; u32 u34; B(const B& o) : u10(o.u10), v(o.v), u30(o.u30), u34(o.u34) {} };
+struct B { u32 u10; char p1[0xC]; CVector v; u32 u30; u32 u34; B(const B& o) : u10(o.u10), v(o.v), u30(o.u30), u34(o.u34) {} };
 struct Val { A a; B b; Val(const Val& o) : a(o.a), b(o.b) {} };
 inline void* operator new(unsigned int, void* p) { return p; }
 struct UnkStdio { u32 unk0; u32 unk4; u32 unk8; void* unkC; };

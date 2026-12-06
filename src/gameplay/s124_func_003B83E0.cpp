@@ -19,7 +19,7 @@ extern s8 D_00872C34;
 extern char D_007F18F0[]; extern char D_007F1968[];
 struct S16 { u32 w0; char c[4]; u32 p; };
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 #define CSTR(t) ((t.w0 & 1) ? (void*)t.p : (void*)((char*)&t + 1))
 extern "C" void func_003B83E0(char* self) {
     if (!D_00872CC0) {
@@ -37,7 +37,7 @@ extern "C" void func_003B83E0(char* self) {
         int v = *(int*)(self + 0xD1C);
         if (v >= 0) {
             func_00312420(&t, (s8)(v + 0x31));
-            { C_00850390 a(*(void**)(self + 0x874), CSTR(t), D_007F1968); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
+            { CSDLIB_RCPtr_CSDLIB_CScene a(*(void**)(self + 0x874), CSTR(t), D_007F1968); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
             func_00445A00(self);
             *(u8*)(self + 0xD2C) = 1;
         }

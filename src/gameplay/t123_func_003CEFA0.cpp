@@ -31,22 +31,22 @@ struct List {
     It end() { return It(&head); }
 };
 extern "C" void func_001F94C0(void* p);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
 struct S { char pad0[0x20]; char o20[0xA0]; char vC0[0xC4]; int i184; };
 extern "C" char D_007C2DD0[];
 extern "C" char D_007F2F40[];
 extern "C" void* func_00109540(S* s, s32 n);
 extern "C" void func_001FD0F0(void* o, List* l, s32 f);
-extern "C" C_0084A2C0 func_001F9D00(void* p);
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0* d, const void* s);
+extern "C" CVector func_001F9D00(void* p);
+extern "C" CVector func_000DB420(CVector* d, const void* s);
 extern "C" void* func_00201C00(void* p);
-extern "C" SP func_002DA830(const int& id, const C_0084A2C0& a, const C_0084A2C0& b);
+extern "C" SP func_002DA830(const int& id, const CVector& a, const CVector& b);
 extern "C" void* func_0010BB70(void* p);
 extern "C" void func_0010BD30(void* o, const char* file, int line, void* h, f32 f, SP sp);
 extern "C" void func_003CEFA0(S* self) {
     List l;
-    C_0084A2C0 a;
-    C_0084A2C0 b;
+    CVector a;
+    CVector b;
     func_001FD0F0(func_00109540(self, 0), &l, 0);
     if (l.size == 0) return;
     func_000DB420(&a, &func_001F9D00(self->vC0));

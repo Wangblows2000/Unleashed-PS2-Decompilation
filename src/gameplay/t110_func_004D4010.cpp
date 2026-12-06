@@ -11,10 +11,10 @@ struct SP {
   SP() {}
   SP(const SP& o) : p(o.p), sc(o.sc) {}
 };
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 struct FILEX { u8 p[0xC]; void* err; };
 extern FILEX* D_0077F760[];
@@ -56,9 +56,9 @@ extern "C" u32 func_002A61B0(void*, const CC_00193BA0&);
 extern "C" void func_0010BD30(void*, const void*, int, int, f32, SP);
 extern "C" int func_001ED750(void*, int, int);
 extern "C" void* func_001090D0(void*, int);
-extern "C" C_0084A2C0 func_00214E20(void*);
-extern "C" C_0084A2C0 func_00215030(void*);
-extern "C" SP func_00328620(const u32&, const C_0084A2C0&, const C_0084A2C0&);
+extern "C" CVector func_00214E20(void*);
+extern "C" CVector func_00215030(void*);
+extern "C" SP func_00328620(const u32&, const CVector&, const CVector&);
 static inline u32 getMask(Idx k) { return func_002A61B0(D_008731BC, W1(k).b); }
 extern "C" void func_004D4010(char* t) {
     u32 mask = getMask(D_008731DC);

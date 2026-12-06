@@ -3,14 +3,14 @@
 
 /* SLUS_218.46 0x0047FA90 (432 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0085A600 (vtable 0085A600) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEvilElevator (vtable 0085A600) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_00480020(this); func_0047FFD0(this); func_0047FE10(this). Members (out of line, flags -1; classes fixed by
 // address): CD_003D7AE0 at +416, CD_000DA130 at +448, CD_003D7EA0 at +472, CD_003D8580 at +512, a
 // one-slot sound holder (inline destructor stops the slot handle through the shared sound manager:
 // static D_00874A00, cache D_00873264, guard D_00872C2C, node D_00898080) at +672. Class names are
 // placeholders.
-// SYMBOL: __dt__10C_0085A600Fv
+// SYMBOL: __dt__15GimEvilElevatorFv
 #include "common.h"
 extern "C" void func_00480020(void* self);
 extern "C" void func_0047FFD0(void* self);
@@ -120,7 +120,7 @@ struct CD_001089E0 : UnkP_0047FA90, UnkQ_0047FA90 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_0085A600 : CD_001089E0 {
+struct GimEvilElevator : CD_001089E0 {
 #if 416 - 0x4C > 0
     u8 pad1[416 - 0x4C];
 #endif
@@ -141,9 +141,9 @@ struct C_0085A600 : CD_001089E0 {
     u8 pad5[672 - (512 + 4)];
 #endif
     UnkSndHold_0047FA90 m4;
-    virtual ~C_0085A600();
+    virtual ~GimEvilElevator();
 };
-C_0085A600::~C_0085A600() {
+GimEvilElevator::~GimEvilElevator() {
     func_00480020(this);
     func_0047FFD0(this);
     func_0047FE10(this);

@@ -12,12 +12,12 @@
   "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084FC30": "0x0084FC30",
-    "__vt__10C_0084FC60": "0x0084FC60",
-    "__vt__10C_0084FCB0": "0x0084FCB0",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__42CPlayerSpeedStateTrickJump_CStateBeginSlow": "0x0084FC30",
+    "__vt__47CStateMachine_CPlayerSpeedStateTrickJump_CState": "0x0084FCB0",
+    "__vt__73boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBeginSlow": "0x0084FC60",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30",
     "func_00163F80": "0x00163F80",
@@ -42,22 +42,22 @@
     {
       "offset": "0x44",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084FCB0"
+      "symbol": "__vt__47CStateMachine_CPlayerSpeedStateTrickJump_CState"
     },
     {
       "offset": "0x4c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084FCB0"
+      "symbol": "__vt__47CStateMachine_CPlayerSpeedStateTrickJump_CState"
     },
     {
       "offset": "0x48",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084FC30"
+      "symbol": "__vt__42CPlayerSpeedStateTrickJump_CStateBeginSlow"
     },
     {
       "offset": "0x50",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084FC30"
+      "symbol": "__vt__42CPlayerSpeedStateTrickJump_CStateBeginSlow"
     },
     {
       "offset": "0x68",
@@ -67,32 +67,32 @@
     {
       "offset": "0x78",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A720"
+      "symbol": "__vt__28boost_detail_sp_counted_base"
     },
     {
       "offset": "0x80",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A720"
+      "symbol": "__vt__28boost_detail_sp_counted_base"
     },
     {
       "offset": "0x88",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084FC60"
+      "symbol": "__vt__73boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBeginSlow"
     },
     {
       "offset": "0x90",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084FC60"
+      "symbol": "__vt__73boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBeginSlow"
     },
     {
       "offset": "0xc8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A6B0"
+      "symbol": "__vt__13std_bad_alloc"
     },
     {
       "offset": "0xd0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A6B0"
+      "symbol": "__vt__13std_bad_alloc"
     },
     {
       "offset": "0xd4",
@@ -102,12 +102,12 @@
     {
       "offset": "0xdc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A6A0"
+      "symbol": "__vt__13std_exception"
     },
     {
       "offset": "0xe0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A6A0"
+      "symbol": "__vt__13std_exception"
     },
     {
       "offset": "0xf0",
@@ -222,13 +222,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "44a9dc9940b43c2e4910c8a1a83be35eeb4b87e8f6091483fd5eee135530fdcb",
     "source": "src/gameplay/t115_func_00207ED0.cpp",
-    "source_sha256": "359f8a1ec7a31d603ebed8fd75f098829639bbb9b8767202fa5282dcbd6d07f8",
+    "source_sha256": "e0412d5a47c23348b30a4ac8dcc623494e0b867ab776cfa9d6e3384d38707a0b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "274af23b629f4029fed9b1db8e6162ff1fa2e6e785d7a9bc2708c68f297366ac",
+    "object_sha256": "52f29f1fd7ca06c0a5d7dee08160857f74d18087860b8b08a20407511c6d1ab4",
     "compiled_function_sha256": "165f0e9fbbc145b91037c230232c13cdcf5f35a6d99c136b8ca2608486fc964d"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -95,13 +95,13 @@ class CD_000D85F0 {
 public:
     virtual ~CD_000D85F0();
 };
-class C_008517B0 : public CD_000D85F0 {
+class MTestMovie : public CD_000D85F0 {
 public:
     In* m4;
-    virtual ~C_008517B0();
+    virtual ~MTestMovie();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_008517B0::~C_008517B0() {
+MTestMovie::~MTestMovie() {
     func_0023BC40(Mgr4());
     ((UnkVirt_0025CAA0*)Mgr3())->v3(1.0f);
     func_000E5460(Mgr3());

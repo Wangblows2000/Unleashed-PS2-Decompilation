@@ -4,9 +4,9 @@
 /* SLUS_218.46 0x002DA830 (424 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: boost::shared_ptr<T>(new T(a, b, c)) returned by value (hidden pointer), allocation bracketed by
-// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
+// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = Message_MsgDamage : CMessageTypeSet : CMessage
 // (same base chain and base layout as w2_boost_shared_ptr_new_heap_inline3), size 0x60: unk10 = a, unk14 = 1,
-// three 0x10-byte sub-objects C_0084A2C0 at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
+// three 0x10-byte sub-objects CVector at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
 // out-of-line three-float copy 001F9760, which does not return this, so it is not a constructor), then a member at
 // 0x50 whose inline constructor zeroes 3 words through a local pointer in a counted loop (indexing the member
 // array directly, or a pointer-walking element-array construction, gives different code); T's constructor takes a by value (the caller's load of a comes first). shared_count part as in boost_shared_ptr_new (fixed main-executable
@@ -15,41 +15,41 @@
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
 #endif
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A640 : C_0084A630 {
-    C_0084A640() {}
-    virtual ~C_0084A640();
+struct CMessageTypeSet : CMessage {
+    CMessageTypeSet() {}
+    virtual ~CMessageTypeSet();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_0084A2C0 {
+struct CVector {
     f32 x;
     f32 y;
     f32 z;
-    C_0084A2C0(const void* v) { func_001F9760(this, v); }
-    virtual ~C_0084A2C0();
+    CVector(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -58,44 +58,44 @@ struct UnkZero3 {
         for (u32 i = 0; i < 3; i++) p[i] = 0;
     }
 };
-struct C_0084EC38 : C_0084A640 {
+struct Message_MsgDamage : CMessageTypeSet {
     u32 unk10;
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_0084A2C0 unk20;
-    C_0084A2C0 unk30;
-    C_0084A2C0 unk40;
+    CVector unk20;
+    CVector unk30;
+    CVector unk40;
     UnkZero3 unk50;
     u32 unk5C;
-    C_0084EC38(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
+    Message_MsgDamage(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
     }
-    virtual ~C_0084EC38();
+    virtual ~Message_MsgDamage();
 };
-struct C_0084EC20 : C_0084A720 {
-    C_0084EC38* px_;
-    C_0084EC20(C_0084EC38* p) : px_(p) {}
-    virtual ~C_0084EC20();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage : boost_detail_sp_counted_base {
+    Message_MsgDamage* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgDamage(Message_MsgDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage();
 };
-extern "C" void func_000E9D30(void* pn, C_0084EC38* p, C_0084EC38* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgDamage* p, Message_MsgDamage* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084EC38* p) : pi_(0) {
-        pi_ = new C_0084EC20(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgDamage(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084EC38* px;
+    Message_MsgDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084EC38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgDamage* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_002DA830(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
-    C_0084EC38* p = new C_0084EC38(a, b, c);
+    Message_MsgDamage* p = new Message_MsgDamage(a, b, c);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -104,9 +104,9 @@ extern "C" UnkSharedPtr func_002DA830(const u32& a, const void* b, const void* c
 /* SLUS_218.46 0x00328620 (424 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: boost::shared_ptr<T>(new T(a, b, c)) returned by value (hidden pointer), allocation bracketed by
-// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
+// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = Message_MsgDamage : CMessageTypeSet : CMessage
 // (same base chain and base layout as w2_boost_shared_ptr_new_heap_inline3), size 0x60: unk10 = a, unk14 = 1,
-// three 0x10-byte sub-objects C_0084A2C0 at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
+// three 0x10-byte sub-objects CVector at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
 // out-of-line three-float copy 001F9760, which does not return this, so it is not a constructor), then a member at
 // 0x50 whose inline constructor zeroes 3 words through a local pointer in a counted loop (indexing the member
 // array directly, or a pointer-walking element-array construction, gives different code); T's constructor takes a by value (the caller's load of a comes first). shared_count part as in boost_shared_ptr_new (fixed main-executable
@@ -115,41 +115,41 @@ extern "C" UnkSharedPtr func_002DA830(const u32& a, const void* b, const void* c
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
 #endif
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A640 : C_0084A630 {
-    C_0084A640() {}
-    virtual ~C_0084A640();
+struct CMessageTypeSet : CMessage {
+    CMessageTypeSet() {}
+    virtual ~CMessageTypeSet();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_0084A2C0 {
+struct CVector {
     f32 x;
     f32 y;
     f32 z;
-    C_0084A2C0(const void* v) { func_001F9760(this, v); }
-    virtual ~C_0084A2C0();
+    CVector(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -158,44 +158,44 @@ struct UnkZero3 {
         for (u32 i = 0; i < 3; i++) p[i] = 0;
     }
 };
-struct C_0084EC38 : C_0084A640 {
+struct Message_MsgDamage : CMessageTypeSet {
     u32 unk10;
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_0084A2C0 unk20;
-    C_0084A2C0 unk30;
-    C_0084A2C0 unk40;
+    CVector unk20;
+    CVector unk30;
+    CVector unk40;
     UnkZero3 unk50;
     u32 unk5C;
-    C_0084EC38(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
+    Message_MsgDamage(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
     }
-    virtual ~C_0084EC38();
+    virtual ~Message_MsgDamage();
 };
-struct C_0084EC20 : C_0084A720 {
-    C_0084EC38* px_;
-    C_0084EC20(C_0084EC38* p) : px_(p) {}
-    virtual ~C_0084EC20();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage : boost_detail_sp_counted_base {
+    Message_MsgDamage* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgDamage(Message_MsgDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage();
 };
-extern "C" void func_000E9D30(void* pn, C_0084EC38* p, C_0084EC38* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgDamage* p, Message_MsgDamage* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084EC38* p) : pi_(0) {
-        pi_ = new C_0084EC20(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgDamage(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084EC38* px;
+    Message_MsgDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084EC38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgDamage* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00328620(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
-    C_0084EC38* p = new C_0084EC38(a, b, c);
+    Message_MsgDamage* p = new Message_MsgDamage(a, b, c);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -204,9 +204,9 @@ extern "C" UnkSharedPtr func_00328620(const u32& a, const void* b, const void* c
 /* SLUS_218.46 0x003287D0 (424 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: boost::shared_ptr<T>(new T(a, b, c)) returned by value (hidden pointer), allocation bracketed by
-// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
+// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = Message_MsgDamage : CMessageTypeSet : CMessage
 // (same base chain and base layout as w2_boost_shared_ptr_new_heap_inline3), size 0x60: unk10 = a, unk14 = 1,
-// three 0x10-byte sub-objects C_0084A2C0 at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
+// three 0x10-byte sub-objects CVector at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
 // out-of-line three-float copy 001F9760, which does not return this, so it is not a constructor), then a member at
 // 0x50 whose inline constructor zeroes 3 words through a local pointer in a counted loop (indexing the member
 // array directly, or a pointer-walking element-array construction, gives different code); T's constructor takes a by value (the caller's load of a comes first). shared_count part as in boost_shared_ptr_new (fixed main-executable
@@ -215,41 +215,41 @@ extern "C" UnkSharedPtr func_00328620(const u32& a, const void* b, const void* c
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
 #endif
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A640 : C_0084A630 {
-    C_0084A640() {}
-    virtual ~C_0084A640();
+struct CMessageTypeSet : CMessage {
+    CMessageTypeSet() {}
+    virtual ~CMessageTypeSet();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_0084A2C0 {
+struct CVector {
     f32 x;
     f32 y;
     f32 z;
-    C_0084A2C0(const void* v) { func_001F9760(this, v); }
-    virtual ~C_0084A2C0();
+    CVector(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -258,44 +258,44 @@ struct UnkZero3 {
         for (u32 i = 0; i < 3; i++) p[i] = 0;
     }
 };
-struct C_0084EC38 : C_0084A640 {
+struct Message_MsgDamage : CMessageTypeSet {
     u32 unk10;
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_0084A2C0 unk20;
-    C_0084A2C0 unk30;
-    C_0084A2C0 unk40;
+    CVector unk20;
+    CVector unk30;
+    CVector unk40;
     UnkZero3 unk50;
     u32 unk5C;
-    C_0084EC38(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
+    Message_MsgDamage(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
     }
-    virtual ~C_0084EC38();
+    virtual ~Message_MsgDamage();
 };
-struct C_0084EC20 : C_0084A720 {
-    C_0084EC38* px_;
-    C_0084EC20(C_0084EC38* p) : px_(p) {}
-    virtual ~C_0084EC20();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage : boost_detail_sp_counted_base {
+    Message_MsgDamage* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgDamage(Message_MsgDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage();
 };
-extern "C" void func_000E9D30(void* pn, C_0084EC38* p, C_0084EC38* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgDamage* p, Message_MsgDamage* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084EC38* p) : pi_(0) {
-        pi_ = new C_0084EC20(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgDamage(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084EC38* px;
+    Message_MsgDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084EC38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgDamage* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_003287D0(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
-    C_0084EC38* p = new C_0084EC38(a, b, c);
+    Message_MsgDamage* p = new Message_MsgDamage(a, b, c);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -304,9 +304,9 @@ extern "C" UnkSharedPtr func_003287D0(const u32& a, const void* b, const void* c
 /* SLUS_218.46 0x00359D20 (424 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: boost::shared_ptr<T>(new T(a, b, c)) returned by value (hidden pointer), allocation bracketed by
-// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
+// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = Message_MsgDamage : CMessageTypeSet : CMessage
 // (same base chain and base layout as w2_boost_shared_ptr_new_heap_inline3), size 0x60: unk10 = a, unk14 = 1,
-// three 0x10-byte sub-objects C_0084A2C0 at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
+// three 0x10-byte sub-objects CVector at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
 // out-of-line three-float copy 001F9760, which does not return this, so it is not a constructor), then a member at
 // 0x50 whose inline constructor zeroes 3 words through a local pointer in a counted loop (indexing the member
 // array directly, or a pointer-walking element-array construction, gives different code); T's constructor takes a by value (the caller's load of a comes first). shared_count part as in boost_shared_ptr_new (fixed main-executable
@@ -315,41 +315,41 @@ extern "C" UnkSharedPtr func_003287D0(const u32& a, const void* b, const void* c
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
 #endif
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A640 : C_0084A630 {
-    C_0084A640() {}
-    virtual ~C_0084A640();
+struct CMessageTypeSet : CMessage {
+    CMessageTypeSet() {}
+    virtual ~CMessageTypeSet();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_0084A2C0 {
+struct CVector {
     f32 x;
     f32 y;
     f32 z;
-    C_0084A2C0(const void* v) { func_001F9760(this, v); }
-    virtual ~C_0084A2C0();
+    CVector(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -358,44 +358,44 @@ struct UnkZero3 {
         for (u32 i = 0; i < 3; i++) p[i] = 0;
     }
 };
-struct C_0084EC38 : C_0084A640 {
+struct Message_MsgDamage : CMessageTypeSet {
     u32 unk10;
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_0084A2C0 unk20;
-    C_0084A2C0 unk30;
-    C_0084A2C0 unk40;
+    CVector unk20;
+    CVector unk30;
+    CVector unk40;
     UnkZero3 unk50;
     u32 unk5C;
-    C_0084EC38(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
+    Message_MsgDamage(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
     }
-    virtual ~C_0084EC38();
+    virtual ~Message_MsgDamage();
 };
-struct C_0084EC20 : C_0084A720 {
-    C_0084EC38* px_;
-    C_0084EC20(C_0084EC38* p) : px_(p) {}
-    virtual ~C_0084EC20();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage : boost_detail_sp_counted_base {
+    Message_MsgDamage* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgDamage(Message_MsgDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage();
 };
-extern "C" void func_000E9D30(void* pn, C_0084EC38* p, C_0084EC38* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgDamage* p, Message_MsgDamage* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084EC38* p) : pi_(0) {
-        pi_ = new C_0084EC20(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgDamage(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084EC38* px;
+    Message_MsgDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084EC38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgDamage* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00359D20(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
-    C_0084EC38* p = new C_0084EC38(a, b, c);
+    Message_MsgDamage* p = new Message_MsgDamage(a, b, c);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -404,9 +404,9 @@ extern "C" UnkSharedPtr func_00359D20(const u32& a, const void* b, const void* c
 /* SLUS_218.46 0x00380F80 (424 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: boost::shared_ptr<T>(new T(a, b, c)) returned by value (hidden pointer), allocation bracketed by
-// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
+// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = Message_MsgDamage : CMessageTypeSet : CMessage
 // (same base chain and base layout as w2_boost_shared_ptr_new_heap_inline3), size 0x60: unk10 = a, unk14 = 1,
-// three 0x10-byte sub-objects C_0084A2C0 at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
+// three 0x10-byte sub-objects CVector at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
 // out-of-line three-float copy 001F9760, which does not return this, so it is not a constructor), then a member at
 // 0x50 whose inline constructor zeroes 3 words through a local pointer in a counted loop (indexing the member
 // array directly, or a pointer-walking element-array construction, gives different code); T's constructor takes a by value (the caller's load of a comes first). shared_count part as in boost_shared_ptr_new (fixed main-executable
@@ -415,41 +415,41 @@ extern "C" UnkSharedPtr func_00359D20(const u32& a, const void* b, const void* c
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
 #endif
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A640 : C_0084A630 {
-    C_0084A640() {}
-    virtual ~C_0084A640();
+struct CMessageTypeSet : CMessage {
+    CMessageTypeSet() {}
+    virtual ~CMessageTypeSet();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_0084A2C0 {
+struct CVector {
     f32 x;
     f32 y;
     f32 z;
-    C_0084A2C0(const void* v) { func_001F9760(this, v); }
-    virtual ~C_0084A2C0();
+    CVector(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -458,44 +458,44 @@ struct UnkZero3 {
         for (u32 i = 0; i < 3; i++) p[i] = 0;
     }
 };
-struct C_0084EC38 : C_0084A640 {
+struct Message_MsgDamage : CMessageTypeSet {
     u32 unk10;
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_0084A2C0 unk20;
-    C_0084A2C0 unk30;
-    C_0084A2C0 unk40;
+    CVector unk20;
+    CVector unk30;
+    CVector unk40;
     UnkZero3 unk50;
     u32 unk5C;
-    C_0084EC38(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
+    Message_MsgDamage(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
     }
-    virtual ~C_0084EC38();
+    virtual ~Message_MsgDamage();
 };
-struct C_0084EC20 : C_0084A720 {
-    C_0084EC38* px_;
-    C_0084EC20(C_0084EC38* p) : px_(p) {}
-    virtual ~C_0084EC20();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage : boost_detail_sp_counted_base {
+    Message_MsgDamage* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgDamage(Message_MsgDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage();
 };
-extern "C" void func_000E9D30(void* pn, C_0084EC38* p, C_0084EC38* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgDamage* p, Message_MsgDamage* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084EC38* p) : pi_(0) {
-        pi_ = new C_0084EC20(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgDamage(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084EC38* px;
+    Message_MsgDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084EC38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgDamage* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00380F80(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
-    C_0084EC38* p = new C_0084EC38(a, b, c);
+    Message_MsgDamage* p = new Message_MsgDamage(a, b, c);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -504,9 +504,9 @@ extern "C" UnkSharedPtr func_00380F80(const u32& a, const void* b, const void* c
 /* SLUS_218.46 0x00395DC0 (424 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: boost::shared_ptr<T>(new T(a, b, c)) returned by value (hidden pointer), allocation bracketed by
-// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
+// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = Message_MsgDamage : CMessageTypeSet : CMessage
 // (same base chain and base layout as w2_boost_shared_ptr_new_heap_inline3), size 0x60: unk10 = a, unk14 = 1,
-// three 0x10-byte sub-objects C_0084A2C0 at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
+// three 0x10-byte sub-objects CVector at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
 // out-of-line three-float copy 001F9760, which does not return this, so it is not a constructor), then a member at
 // 0x50 whose inline constructor zeroes 3 words through a local pointer in a counted loop (indexing the member
 // array directly, or a pointer-walking element-array construction, gives different code); T's constructor takes a by value (the caller's load of a comes first). shared_count part as in boost_shared_ptr_new (fixed main-executable
@@ -515,41 +515,41 @@ extern "C" UnkSharedPtr func_00380F80(const u32& a, const void* b, const void* c
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
 #endif
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A640 : C_0084A630 {
-    C_0084A640() {}
-    virtual ~C_0084A640();
+struct CMessageTypeSet : CMessage {
+    CMessageTypeSet() {}
+    virtual ~CMessageTypeSet();
 };
 extern "C" void func_001F9760(void* self, const void* v);
-struct C_0084A2C0 {
+struct CVector {
     f32 x;
     f32 y;
     f32 z;
-    C_0084A2C0(const void* v) { func_001F9760(this, v); }
-    virtual ~C_0084A2C0();
+    CVector(const void* v) { func_001F9760(this, v); }
+    virtual ~CVector();
 };
 struct UnkZero3 {
     u32 v[3];
@@ -558,44 +558,44 @@ struct UnkZero3 {
         for (u32 i = 0; i < 3; i++) p[i] = 0;
     }
 };
-struct C_0084EC38 : C_0084A640 {
+struct Message_MsgDamage : CMessageTypeSet {
     u32 unk10;
     u32 unk14;
     u32 unk18;
     u32 unk1C;
-    C_0084A2C0 unk20;
-    C_0084A2C0 unk30;
-    C_0084A2C0 unk40;
+    CVector unk20;
+    CVector unk30;
+    CVector unk40;
     UnkZero3 unk50;
     u32 unk5C;
-    C_0084EC38(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
+    Message_MsgDamage(u32 a, const void* b, const void* c) : unk10(a), unk14(1), unk20(b), unk30(c), unk40(b) {
     }
-    virtual ~C_0084EC38();
+    virtual ~Message_MsgDamage();
 };
-struct C_0084EC20 : C_0084A720 {
-    C_0084EC38* px_;
-    C_0084EC20(C_0084EC38* p) : px_(p) {}
-    virtual ~C_0084EC20();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage : boost_detail_sp_counted_base {
+    Message_MsgDamage* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgDamage(Message_MsgDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage();
 };
-extern "C" void func_000E9D30(void* pn, C_0084EC38* p, C_0084EC38* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgDamage* p, Message_MsgDamage* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084EC38* p) : pi_(0) {
-        pi_ = new C_0084EC20(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgDamage(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084EC38* px;
+    Message_MsgDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084EC38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgDamage* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00395DC0(const u32& a, const void* b, const void* c) {
     HeapStack_Push(2);
-    C_0084EC38* p = new C_0084EC38(a, b, c);
+    Message_MsgDamage* p = new Message_MsgDamage(a, b, c);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

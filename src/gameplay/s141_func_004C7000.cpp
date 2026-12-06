@@ -5,7 +5,7 @@ struct Vec16 { char pad[0xC]; void* vp; };
 struct Pair { int a; char pad[0xC]; Vec16 v1; Vec16 v2; int b; };
 struct Q2 { Vec16 v0; Vec16 v1; };
 struct B64 { u32 d[16]; };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 class UnkVirt_004C7000 { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
     virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18();
@@ -31,8 +31,8 @@ extern "C" void func_004C72B0(void*);
 extern "C" u8 D_0084A2C0[];
 extern "C" u8 D_007C2DD0[];
 extern "C" u8 D_007C2DE0[];
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" void func_001F80F0(void*, const C_0084A2C0&);
+extern "C" CVector func_001F9D00(void*);
+extern "C" void func_001F80F0(void*, const CVector&);
 extern "C" void* GimEntrLight2_Construct(char* t, B64* src) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
@@ -61,7 +61,7 @@ extern "C" void* GimEntrLight2_Construct(char* t, B64* src) {
     *(int*)(t + 0x254) = 0;
     func_004C72B0(t);
     {
-        C_0084A2C0 v = func_001F9D00(t + 0xC0);
+        CVector v = func_001F9D00(t + 0xC0);
         func_001F80F0(t, v);
     }
     return t;

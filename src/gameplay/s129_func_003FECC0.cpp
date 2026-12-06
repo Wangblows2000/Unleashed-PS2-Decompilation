@@ -11,8 +11,8 @@ extern "C" void func_003FF0E0(void*);
 extern "C" void func_003FF2E0(void*);
 extern "C" void func_003FF300(void*);
 extern "C" void func_001F80F0(void*, void*);
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void* a);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void* a);
 extern "C" char D_00877120[]; extern "C" char D_00891F10[];
 extern "C" u8 D_00857A90[];
 extern "C" void* D_00872CD8; extern "C" s8 D_00872C48;
@@ -25,7 +25,7 @@ static inline int getv() {
 }
 class CC_00108940 { public: char pad[0x1C]; virtual void v0() {} CC_00108940(void* p, int b); };
 struct W17 { u32 w[17]; };
-class C_00857A60 : public CC_00108940 {
+class GimSonicJumpSelector : public CC_00108940 {
 public:
     char pad2[0x170 - 0x20];
     u8 f170;
@@ -34,14 +34,14 @@ public:
     u8 f228, f229;
     char pad4[2];
     s32 t22C[8];
-    C_00857A60(void* p);
+    GimSonicJumpSelector(void* p);
     virtual void v0() {} virtual void v1() {} virtual void v2() {} virtual void v3() {} virtual void v4() {}
     virtual void v5() {} virtual void v6() {} virtual void v7() {} virtual void v8() {} virtual void v9() {}
     virtual void v10() {} virtual void v11() {} virtual void v12() {} virtual void v13() {} virtual void v14() {}
     virtual void v15() {} virtual void v16() {} virtual void v17() {} virtual void v18() {}
     virtual void v19(int, int);
 };
-C_00857A60::C_00857A60(void* p) : CC_00108940(p, getv()) {
+GimSonicJumpSelector::GimSonicJumpSelector(void* p) : CC_00108940(p, getv()) {
     *(void**)((char*)this + 0x48) = D_00857A90;
     f170 = 0;
     w174 = *(W17*)p;

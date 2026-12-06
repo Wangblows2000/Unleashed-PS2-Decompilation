@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00853568Fv
+// SYMBOL: __dt__31Message_MsgPushCameraControllerFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -33,17 +33,17 @@ struct UnkSpCountedBase {
 #endif
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A640
 #define DEF_C_0084A640
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
 #endif
 struct UnkObj1_002DF570 {
@@ -81,8 +81,8 @@ struct UnkObj4_002DF570 {
 };
 #ifndef DEF_C_00853568
 #define DEF_C_00853568
-struct C_00853568 : C_0084A640 {
-    virtual ~C_00853568();
+struct Message_MsgPushCameraController : CMessageTypeSet {
+    virtual ~Message_MsgPushCameraController();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
@@ -93,5 +93,5 @@ struct C_00853568 : C_0084A640 {
     UnkObj1_002DF570 m3;
 };
 #endif
-C_00853568::~C_00853568() {}
+Message_MsgPushCameraController::~Message_MsgPushCameraController() {}
 #endif

@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 extern "C" char* D_00872CD8;
 extern "C" s8 D_00872C48;
 extern "C" char D_00877120[];
@@ -9,8 +9,8 @@ extern "C" void TMainTask_Destruct(void*);
 extern "C" void func_00539F80(void*, void (*)(void*), void*);
 extern "C" int func_000E5540(void*, int);
 extern "C" void func_00691B00(void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" void func_001F80F0(void*, const C_0084A2C0&);
+extern "C" CVector func_001F9D00(void*);
+extern "C" void func_001F80F0(void*, const CVector&);
 static inline int get_00691910() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
@@ -27,14 +27,14 @@ class B1b_00691910 : public B1_00691910 { public: char pad2[0x48 - 0x20]; };
 class B2_00691910 { public: virtual void w0(); };
 class CC_00108940 : public B1b_00691910, public B2_00691910 { public: CC_00108940(u32*, int); };
 struct W15_00691910 { u32 w[15]; };
-class C_00861D40 : public CC_00108940 {
+class GimSonicCollision2 : public CC_00108940 {
 public:
     char pad3[0x170 - 0x4C];
     W15_00691910 m170;
     u8 b1AC, b1AD, b1AE, b1AF;
-    C_00861D40(u32* src);
+    GimSonicCollision2(u32* src);
 };
-C_00861D40::C_00861D40(u32* src) : CC_00108940(src, get_00691910()) {
+GimSonicCollision2::GimSonicCollision2(u32* src) : CC_00108940(src, get_00691910()) {
     m170 = *(W15_00691910*)src;
     b1AC = 0;
     b1AD = 0;

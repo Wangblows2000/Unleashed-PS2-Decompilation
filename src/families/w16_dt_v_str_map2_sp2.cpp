@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x000F9720 (408 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084B3C0 (vtable 0084B3C0, vptr 0, no base) with members MSL string
+// Family template: MW C++ virtual destructor of CStateMachineBase_CStateBase (vtable 0084B3C0, vptr 0, no base) with members MSL string
 // +0x14; two maps of the same type at +0x28 and +0x38 (inline destructors erase through the w16 tree erase
 // func_000FBE70 when the root is set; two nested destructors, two `this` checks); boost::shared_ptr +0x48 and +0x50.
 // Deleting path calls operator delete. Layout read from the code; roles TENTATIVE.
-// SYMBOL: __dt__10C_0084B3C0Fv
+// SYMBOL: __dt__28CStateMachineBase_CStateBaseFv
 #include "common.h"
 void operator delete(void* p);
 #ifndef DEF_W16_STR
@@ -68,8 +68,8 @@ struct W16MTree_000FBE70 {
 struct W16Map_000FBE70 {
     W16MTree_000FBE70 tree;
 };
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0();
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase();
     u32 unk4[4];
     W16Str name;
     u32 unk20[2];
@@ -78,5 +78,5 @@ struct C_0084B3C0 {
     W16SharedPtr sp0;
     W16SharedPtr sp1;
 };
-C_0084B3C0::~C_0084B3C0() {}
+CStateMachineBase_CStateBase::~CStateMachineBase_CStateBase() {}
 #endif

@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00851800Fv
+// SYMBOL: __dt__16NNhkMotionObjectFv
 #include "common.h"
 #ifndef DEF_CD_000DBD90
 #define DEF_CD_000DBD90
@@ -22,27 +22,27 @@ struct CD_000DBD90 {
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (172) - (160) > 0
     u8 pad1[(172) - (160)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_00851800
 #define DEF_C_00851800
-struct C_00851800 : CD_000DBD90 {
+struct NNhkMotionObject : CD_000DBD90 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00851800();
+    virtual ~NNhkMotionObject();
 #if (160) - (0 + 4) > 0
     u8 pad2[(160) - (0 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_00851800::~C_00851800() {
+NNhkMotionObject::~NNhkMotionObject() {
         unk_v1();
 }
 #endif

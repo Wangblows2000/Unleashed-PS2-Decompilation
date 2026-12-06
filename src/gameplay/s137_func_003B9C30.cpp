@@ -12,7 +12,7 @@ extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_003B94B0(void*);
 extern "C" void PauseMenu_ConfirmSelection(void*);
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_003B9C30(char* self) {
     char* a[3] = {D_007F1AE0, D_007F1AD0, 0};
     for (int i = 0; a[i]; i++) {
@@ -29,10 +29,10 @@ extern "C" void func_003B9C30(char* self) {
             }
             if (func_002173B0(self + 0x3A8, a[i])) {
                 if (i == *(int*)(self + 0xD24)) {
-                    C_00850390 t(self + 0x3A8, a[i], D_007F1970);
+                    CSDLIB_RCPtr_CSDLIB_CScene t(self + 0x3A8, a[i], D_007F1970);
                     CSDLIB_RCPtrAbs_Construct2(&t, 0);
                 } else {
-                    C_00850390 t(self + 0x3A8, a[i], D_007F1880);
+                    CSDLIB_RCPtr_CSDLIB_CScene t(self + 0x3A8, a[i], D_007F1880);
                     CSDLIB_RCPtrAbs_Construct2(&t, 0);
                 }
                 func_00343AC0(*(void**)(self + 0x588), 1.0f);

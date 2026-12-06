@@ -3,19 +3,19 @@
 
 /* SLUS_218.46 0x000E34A0 (40 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: constructor of C_0084A4B0 (vptr at +4): +8 = &D_0087C320 (global outside small data), bytes +0 and +1 =
+// Family template: constructor of SKELETON (vptr at +4): +8 = &D_0087C320 (global outside small data), bytes +0 and +1 =
 // 0; returns this. Names unknown.
-// SYMBOL: __ct__10C_0084A4B0Fv
+// SYMBOL: __ct__8SKELETONFv
 #include "common.h"
 extern u8 D_0087C320[];
-struct C_0084A4B0 {
+struct SKELETON {
     u8 unk0;
     u8 unk1;
     virtual void unk_v0();
     void* unk8;
-    C_0084A4B0();
+    SKELETON();
 };
-C_0084A4B0::C_0084A4B0() {
+SKELETON::SKELETON() {
     unk8 = D_0087C320;
     unk0 = 0;
     unk1 = 0;

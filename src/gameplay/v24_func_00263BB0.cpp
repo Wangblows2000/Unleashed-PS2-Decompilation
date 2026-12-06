@@ -13,21 +13,21 @@ s32 func_00184EC0(void*, f32);
 void func_001F94C0(void*);
 }
 void* operator new(unsigned n) { return func_000D6BD0(n); }
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
 class CC_00163E30 { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual ~CC_00163E30(); CC_00163E30(); char pad[0x58]; };
-class C_00851950 : public CC_00163E30 { public: C_00851950() {} virtual ~C_00851950() {} };
-class C_008518E0 : public C_00851950 { public: C_008518E0() {} virtual ~C_008518E0() {} char pad2[4]; };
-class C_0084A720 {
+class CStateMachine_CPlayerSpeedPosture2DCommon_CState : public CC_00163E30 { public: CStateMachine_CPlayerSpeedPosture2DCommon_CState() {} virtual ~CStateMachine_CPlayerSpeedPosture2DCommon_CState() {} };
+class CPlayerSpeedPosture2DCommon_CStateNormal : public CStateMachine_CPlayerSpeedPosture2DCommon_CState { public: CPlayerSpeedPosture2DCommon_CStateNormal() {} virtual ~CPlayerSpeedPosture2DCommon_CStateNormal() {} char pad2[4]; };
+class boost_detail_sp_counted_base {
 public:
     long use_count_;
     long weak_count_;
-    C_0084A720() { use_count_ = 1; weak_count_ = 1; }
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() { use_count_ = 1; weak_count_ = 1; }
+    virtual ~boost_detail_sp_counted_base() {}
     virtual void dispose() = 0;
     virtual void destroy();
     void add_ref_copy() { ++use_count_; }
@@ -41,11 +41,11 @@ public:
         if (--weak_count_ == 0) destroy();
     }
 };
-class C_00851930 : public C_0084A720 { public: C_008518E0* p; C_00851930(C_008518E0* q) { p = q; } virtual ~C_00851930() {} virtual void dispose(); };
-class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
-class C_0084A6B0 : public C_0084A6A0 { public: virtual ~C_0084A6B0() { func_000D15C0(this); } };
+class boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateNormal : public boost_detail_sp_counted_base { public: CPlayerSpeedPosture2DCommon_CStateNormal* p; boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateNormal(CPlayerSpeedPosture2DCommon_CStateNormal* q) { p = q; } virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateNormal() {} virtual void dispose(); };
+class std_exception { public: virtual ~std_exception() {} };
+class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() { func_000D15C0(this); } };
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(const UnkSharedCount& r) : pi_(r.pi_) {
         if (pi_ != 0) pi_->add_ref_copy();
     }
@@ -58,21 +58,21 @@ struct UnkSharedPtr {
     void* px;
     UnkSharedCount pn;
     UnkSharedPtr(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {}
-    UnkSharedPtr(C_008518E0* t) {
+    UnkSharedPtr(CPlayerSpeedPosture2DCommon_CStateNormal* t) {
         px = t;
         pn.pi_ = 0;
-        pn.pi_ = new C_00851930(t);
+        pn.pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateNormal(t);
         if (!pn.pi_) {
             delete t;
-            C_0084A6B0 e;
+            std_bad_alloc e;
         }
         func_000E9D30(&pn, t, t);
     }
 };
 extern "C" UnkSharedPtr func_001847F0(void*);
-extern "C" void func_00238480(void*, C_0084A2C0*);
-extern "C" C_0084A2C0 func_000ED2F0(const C_0084A2C0&, void*);
-extern "C" f32 func_001F93B0(const C_0084A2C0*);
+extern "C" void func_00238480(void*, CVector*);
+extern "C" CVector func_000ED2F0(const CVector&, void*);
+extern "C" f32 func_001F93B0(const CVector*);
 extern "C" UnkSharedPtr func_00163F80(void* self, UnkSharedPtr p, f32 f);
 extern "C" void func_00263BB0(char* self) {
     void* a = func_00164070(self);
@@ -89,10 +89,10 @@ extern "C" void func_00263BB0(char* self) {
             UnkSharedPtr t = func_001847F0(func_00170A40(a));
             o = t.px;
         }
-        C_0084A2C0 v;
+        CVector v;
         func_00238480(o, &v);
         if (func_001F93B0(&func_000ED2F0(v, self + 0x60)) > 0.25f) {
-            UnkSharedPtr p(new C_008518E0);
+            UnkSharedPtr p(new CPlayerSpeedPosture2DCommon_CStateNormal);
             func_00163F80(self, p, 0.0f);
             return;
         }

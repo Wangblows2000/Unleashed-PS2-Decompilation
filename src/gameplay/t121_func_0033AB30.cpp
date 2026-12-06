@@ -23,8 +23,8 @@ extern "C" void func_00217600(char*, const char*, f32);
 extern "C" void func_002194A0(void* d, void* s, const char* a, const char* b, int n);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, const char* a, const char* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, const char* a, const char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
-static inline void Play(void* s, const char* a, const char* b) { C_00850390 o(s, a, b); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, const char* a, const char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+static inline void Play(void* s, const char* a, const char* b) { CSDLIB_RCPtr_CSDLIB_CScene o(s, a, b); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
 extern "C" void func_0033AB30(char* s) {
     func_00217340(s + 0x18C, D_007D52F8);
     func_002178B0(s + 0x18C, D_007D52F8);

@@ -13,14 +13,14 @@
     "HeapStack_Pop": "0x000D64A0",
     "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A640": "0x0084A640",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_00857C30": "0x00857C30",
-    "__vt__10C_00857C48": "0x00857C48",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__15CMessageTypeSet": "0x0084A640",
+    "__vt__27Message_MsgHitReactionPlate": "0x00857C48",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__58boost_detail_sp_counted_impl_p_Message_MsgHitReactionPlate": "0x00857C30",
+    "__vt__7CVector": "0x0084A2C0",
+    "__vt__8CMessage": "0x0084A630",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30",
     "func_001F9760": "0x001F9760"
@@ -39,42 +39,42 @@
     {
       "offset": "0x50",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A630"
+      "symbol": "__vt__8CMessage"
     },
     {
       "offset": "0x58",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A630"
+      "symbol": "__vt__8CMessage"
     },
     {
       "offset": "0x5c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A640"
+      "symbol": "__vt__15CMessageTypeSet"
     },
     {
       "offset": "0x68",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A640"
+      "symbol": "__vt__15CMessageTypeSet"
     },
     {
       "offset": "0x60",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00857C48"
+      "symbol": "__vt__27Message_MsgHitReactionPlate"
     },
     {
       "offset": "0x70",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00857C48"
+      "symbol": "__vt__27Message_MsgHitReactionPlate"
     },
     {
       "offset": "0x64",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x78",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x90",
@@ -84,12 +84,12 @@
     {
       "offset": "0x98",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0xa0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0xa8",
@@ -109,32 +109,32 @@
     {
       "offset": "0xd4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A720"
+      "symbol": "__vt__28boost_detail_sp_counted_base"
     },
     {
       "offset": "0xdc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A720"
+      "symbol": "__vt__28boost_detail_sp_counted_base"
     },
     {
       "offset": "0xe4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00857C30"
+      "symbol": "__vt__58boost_detail_sp_counted_impl_p_Message_MsgHitReactionPlate"
     },
     {
       "offset": "0xec",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00857C30"
+      "symbol": "__vt__58boost_detail_sp_counted_impl_p_Message_MsgHitReactionPlate"
     },
     {
       "offset": "0x124",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A6B0"
+      "symbol": "__vt__13std_bad_alloc"
     },
     {
       "offset": "0x12c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A6B0"
+      "symbol": "__vt__13std_bad_alloc"
     },
     {
       "offset": "0x130",
@@ -144,12 +144,12 @@
     {
       "offset": "0x138",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A6A0"
+      "symbol": "__vt__13std_exception"
     },
     {
       "offset": "0x13c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A6A0"
+      "symbol": "__vt__13std_exception"
     },
     {
       "offset": "0x14c",
@@ -294,11 +294,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8045cadd49e2c2ea0bfe53f40acf8d79441377b45ef0ea9cc0dd5d84482fb2d3",
     "source": "src/gameplay/s129_func_00402C80.cpp",
-    "source_sha256": "6f86afd0e59503de59c8e076d63babf9b8d75b65df3953e69bb9d466acdf5f54",
+    "source_sha256": "b7cd6c1babe70c433cb9b0e954b03ea1beebadea9b439c7606f6f0c30b1f00f0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "6e5ecbc6edf7b087d95e2363211a6ecfe84eb7baa1eef4b0f1d2b5ed309c740c",
+    "object_sha256": "d50d2b66360c09ca6f50c4e3d5271cd79d3acc565c6446967b5e0aaea5bd2e70",
     "compiled_function_sha256": "406285a73f7bb232e77f7f9a6ab45c6b13cb138b9ffd7158a053751eca0cf3c5"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

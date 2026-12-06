@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x003637F0 (144 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00854EB8 (vtable 00854EB8, no base) with a list-like member at +8
+// Family template: MW C++ virtual destructor of CIdPostOffice (vtable 00854EB8, no base) with a list-like member at +8
 // (three nested inline destructors; erases [begin, end) through func_00364000, iterators by const reference: begin =
 // word at member+8, end = sentinel at member+4) followed by the vptr at +20.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00854EB8Fv
+// SYMBOL: __dt__13CIdPostOfficeFv
 #include "common.h"
 struct W7It {
     void* p;
@@ -30,13 +30,13 @@ struct W7List3 {
     W7ListMid3 mid;
     ~W7List3() {}
 };
-struct C_00854EB8 {
+struct CIdPostOffice {
     u8 pad0[8];
     W7List3 m;
 #if 20 - 20 > 0
     u8 pad1[20 - 20];
 #endif
-    virtual ~C_00854EB8();
+    virtual ~CIdPostOffice();
 };
-C_00854EB8::~C_00854EB8() {}
+CIdPostOffice::~CIdPostOffice() {}
 #endif

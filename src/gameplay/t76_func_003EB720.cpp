@@ -1,17 +1,17 @@
 #include "common.h"
-class C_0084A630 {
+class CMessage {
 public:
     s32 a;
     char pad4[8];
-    C_0084A630() : a(0) {}
-    virtual ~C_0084A630() {}
+    CMessage() : a(0) {}
+    virtual ~CMessage() {}
 };
-class C_00851578 : public C_0084A630 {
+class Message_MsgPlayCSD : public CMessage {
 public:
     void* p;
     s32 v;
-    C_00851578(void* p_, s32 v_) : p(p_), v(v_) {}
-    virtual ~C_00851578() {}
+    Message_MsgPlayCSD(void* p_, s32 v_) : p(p_), v(v_) {}
+    virtual ~Message_MsgPlayCSD() {}
 };
 struct S { s32 n0; s32 n4; s32 n8; f32 fC; };
 struct O { char pad[0x3E0]; f32 f3E0; };
@@ -19,7 +19,7 @@ extern "C" s32 D_00872F48;
 extern "C" u8 D_007F51A8[];
 extern "C" s32 D_00763170[];
 extern "C" void* func_001ED970(s32 a);
-extern "C" void func_003A2060(void* a, C_0084A630* o);
+extern "C" void func_003A2060(void* a, CMessage* o);
 extern "C" void func_003EB720(S* s, O* o) {
     s32 changed = 0;
     s32 cur = s->n4;
@@ -40,7 +40,7 @@ extern "C" void func_003EB720(S* s, O* o) {
     if (changed) {
         s->n4 = s->n0;
         if (func_001ED970(D_00872F48)) {
-            C_00851578 t(D_007F51A8, D_00763170[s->n0]);
+            Message_MsgPlayCSD t(D_007F51A8, D_00763170[s->n0]);
             func_003A2060(func_001ED970(D_00872F48), &t);
         }
     }

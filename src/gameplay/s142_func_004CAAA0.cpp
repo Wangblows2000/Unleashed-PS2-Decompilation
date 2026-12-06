@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern f32 D_0087392C;
 extern const char* D_00872760;
 extern "C" char* func_00164070(void*);
@@ -8,8 +8,8 @@ extern "C" int func_00167510(void*, int*, f32*, int);
 extern "C" f32 func_00167660(int);
 extern "C" f32 func_00184230(void*);
 extern "C" void func_0016E2C0(void*, int);
-extern "C" C_0084A2C0 func_00183250(void*);
-extern "C" f32 func_001F93A0(C_0084A2C0*);
+extern "C" CVector func_00183250(void*);
+extern "C" f32 func_001F93A0(CVector*);
 extern "C" void func_000DCC90(void*, const char*);
 extern "C" void func_0016E760(void*, void*);
 extern "C" void func_000D2760(void*, int);
@@ -29,7 +29,7 @@ extern "C" void func_004CAAA0(char* self) {
     if (func_00182E50(s0)) {
         f32 f20;
         {
-            C_0084A2C0 t = func_00183250(s0);
+            CVector t = func_00183250(s0);
             f20 = func_001F93A0(&t);
         }
         f32 f0;

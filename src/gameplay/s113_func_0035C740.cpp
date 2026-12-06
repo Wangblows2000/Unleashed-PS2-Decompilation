@@ -1,8 +1,8 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_000DB420(void* a, C_0084A2C0 b);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_000DB420(void* a, CVector b);
 extern "C" void func_00322290(void* a, int b, int c);
-extern "C" C_0084A2C0 func_001F9D00(int a);
+extern "C" CVector func_001F9D00(int a);
 extern "C" void func_0035C040(void* self, f32 v);
 class UnkVirt_0035C740 {
 public:

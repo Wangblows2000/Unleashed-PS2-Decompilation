@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector() {} };
 struct Q { f32 x, y, z, w; };
 struct M40 { char b[0x40]; };
 class UnkVirt_004CF7D0 { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(s32 a); };
@@ -11,11 +11,11 @@ void func_001096B0(S* s, s32 a);
 UnkVirt_004CF7D0* func_00109970(S* s, s32 i);
 UnkVirt_004CF7D0* func_00109540(S* s, s32 i);
 void func_001091E0(S* s, s32 a);
-C_0084A2C0 func_001F9D00(const M40* m);
+CVector func_001F9D00(const M40* m);
 Q func_001F8B90(const M40* m);
-void func_00212DD0(UnkVirt_004CF7D0* o, const C_0084A2C0& v);
+void func_00212DD0(UnkVirt_004CF7D0* o, const CVector& v);
 void func_00211690(UnkVirt_004CF7D0* o, const Q& v);
-void func_002119A0(UnkVirt_004CF7D0* o, const C_0084A2C0& v);
+void func_002119A0(UnkVirt_004CF7D0* o, const CVector& v);
 void func_0020F470(UnkVirt_004CF7D0* o, f32 f);
 }
 inline void Do(S* self, s32 i) {
@@ -23,7 +23,7 @@ inline void Do(S* self, s32 i) {
     func_00212DD0(func_00109970(self, i), func_001F9D00(&self->mC0));
     UnkVirt_004CF7D0* o = func_00109970(self, i);
     func_00211690(o, func_001F8B90(&self->mC0));
-    func_002119A0(func_00109970(self, i), C_0084A2C0(0.0f, 0.0f, 0.0f));
+    func_002119A0(func_00109970(self, i), CVector(0.0f, 0.0f, 0.0f));
     UnkVirt_004CF7D0* o2 = func_00109970(self, i);
     func_0020F470(o2, self->v1());
 }

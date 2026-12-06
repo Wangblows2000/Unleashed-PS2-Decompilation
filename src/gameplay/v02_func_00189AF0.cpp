@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" u8 D_0084A2C0[];
-struct C_0084A2C0 {
+struct CVector {
     f32 x, y, z;
     void* vt;
-    C_0084A2C0(const C_0084A2C0&);
-    ~C_0084A2C0() { vt = D_0084A2C0; }
+    CVector(const CVector&);
+    ~CVector() { vt = D_0084A2C0; }
 };
 class UnkSPB_00189AF0 {
 public:
@@ -39,9 +39,9 @@ extern "C" const char D_007B1930[];
 extern "C" void func_00189FD0(void* o, int f);
 extern "C" SP func_00192C70();
 extern "C" void func_0016E8B0(void* o, const char* s, int n, void* a, SP p);
-extern "C" C_0084A2C0 func_00189010(void* o);
-extern "C" C_0084A2C0 func_0016FF70(const C_0084A2C0& v);
-extern "C" C_0084A2C0 func_000DB420(void* a, const C_0084A2C0& b);
+extern "C" CVector func_00189010(void* o);
+extern "C" CVector func_0016FF70(const CVector& v);
+extern "C" CVector func_000DB420(void* a, const CVector& b);
 extern "C" SP func_0016EA40(void* o, const CO_000DCC90_000D2760& x);
 extern "C" SP func_00192890(SP p);
 extern "C" void func_00694740(char* a, char* b, s32 c, s32 d, void* e, f32 f, f32 g);

@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_c3bac0c1_204.cpp",
  "template_sha256": "436bc2daf0c54b88a2a7ff0f250f4e8f85087388a9e7187a152d054b53e6897e",
  "generated_source": "src/families/w1_a2_c3bac0c1_204.cpp",
- "generated_source_sha256": "48bc1b26602b7bd8c0c77ebdb8283199006ad176ee21e74a271eed2beec51b83",
+ "generated_source_sha256": "4567cc044611249a314f2d78eefe1b9b2abcffda6ccbc89a11b9f3567435ed08",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -83,7 +83,7 @@
    "module": "SLUS_218.46",
    "function": "0x00229FB0",
    "size": 204,
-   "symbol": "__dt__10C_008505D8Fv",
+   "symbol": "__dt__20PathAnimation_EntityFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -91,13 +91,15 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_0022A3D0Fv": "0x0022A3D0",
-    "__vt__10C_008505D8": "0x008505D8"
+    "__vt__20PathAnimation_Entity": "0x008505D8"
    },
    "original_bytes_sha256": "6cc46ee068ca0be55c37cc5d14a4bc8e5997875cc7a7588fb0b6a0b99cc42117",
    "compiled_function_sha256": "3511ab1d9b5c543a19fa538b2ac77c202c6c0b7fcf3ce6e94169d8df8541f104",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008505D8Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

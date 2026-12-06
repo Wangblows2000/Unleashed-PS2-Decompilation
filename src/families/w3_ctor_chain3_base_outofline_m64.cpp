@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x002094F0 (80 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ default constructor of C_0084FD90 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_0084FD90; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CPlayerSpeedStateBattery (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CPlayerSpeedStateBattery; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_0084FD90Fv
+// SYMBOL: __ct__24CPlayerSpeedStateBatteryFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -17,33 +17,33 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_0084FD90 : C_0084BD20 {
-    C_0084FD90();
-    virtual ~C_0084FD90();
+struct CPlayerSpeedStateBattery : CPlayerSpeedContext_CStateSpeedBase {
+    CPlayerSpeedStateBattery();
+    virtual ~CPlayerSpeedStateBattery();
 };
-C_0084FD90::C_0084FD90() {}
+CPlayerSpeedStateBattery::CPlayerSpeedStateBattery() {}
 #endif
 
 /* SLUS_218.46 0x002DDF30 (80 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ default constructor of C_00853350 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_00853350; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CPlayerSpeedStateExternalControl (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CPlayerSpeedStateExternalControl; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00853350Fv
+// SYMBOL: __ct__32CPlayerSpeedStateExternalControlFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -54,33 +54,33 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_00853350 : C_0084BD20 {
-    C_00853350();
-    virtual ~C_00853350();
+struct CPlayerSpeedStateExternalControl : CPlayerSpeedContext_CStateSpeedBase {
+    CPlayerSpeedStateExternalControl();
+    virtual ~CPlayerSpeedStateExternalControl();
 };
-C_00853350::C_00853350() {}
+CPlayerSpeedStateExternalControl::CPlayerSpeedStateExternalControl() {}
 #endif
 
 /* SLUS_218.46 0x002DFB00 (80 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ default constructor of C_008535E0 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_008535E0; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CPlayerSpeedStateTrickJumpSuccess (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CPlayerSpeedStateTrickJumpSuccess; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_008535E0Fv
+// SYMBOL: __ct__33CPlayerSpeedStateTrickJumpSuccessFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -91,33 +91,33 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_008535E0 : C_0084BD20 {
-    C_008535E0();
-    virtual ~C_008535E0();
+struct CPlayerSpeedStateTrickJumpSuccess : CPlayerSpeedContext_CStateSpeedBase {
+    CPlayerSpeedStateTrickJumpSuccess();
+    virtual ~CPlayerSpeedStateTrickJumpSuccess();
 };
-C_008535E0::C_008535E0() {}
+CPlayerSpeedStateTrickJumpSuccess::CPlayerSpeedStateTrickJumpSuccess() {}
 #endif
 
 /* SLUS_218.46 0x00390FB0 (80 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ default constructor of C_00855C10 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_00855C10; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CPlayerSpeedStateHangOnBase (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CPlayerSpeedStateHangOnBase; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00855C10Fv
+// SYMBOL: __ct__27CPlayerSpeedStateHangOnBaseFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -128,33 +128,33 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_00855C10 : C_0084BD20 {
-    C_00855C10();
-    virtual ~C_00855C10();
+struct CPlayerSpeedStateHangOnBase : CPlayerSpeedContext_CStateSpeedBase {
+    CPlayerSpeedStateHangOnBase();
+    virtual ~CPlayerSpeedStateHangOnBase();
 };
-C_00855C10::C_00855C10() {}
+CPlayerSpeedStateHangOnBase::CPlayerSpeedStateHangOnBase() {}
 #endif
 
 /* SLUS_218.46 0x00391710 (80 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ default constructor of C_00855CD0 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_00855CD0; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CSonicStateScenarioStageStart (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CSonicStateScenarioStageStart; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00855CD0Fv
+// SYMBOL: __ct__29CSonicStateScenarioStageStartFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -165,33 +165,33 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_00855CD0 : C_0084BD20 {
-    C_00855CD0();
-    virtual ~C_00855CD0();
+struct CSonicStateScenarioStageStart : CPlayerSpeedContext_CStateSpeedBase {
+    CSonicStateScenarioStageStart();
+    virtual ~CSonicStateScenarioStageStart();
 };
-C_00855CD0::C_00855CD0() {}
+CSonicStateScenarioStageStart::CSonicStateScenarioStageStart() {}
 #endif
 
 /* SLUS_218.46 0x003919B0 (80 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ default constructor of C_00855D00 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_00855D00; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CSonicStateScenarioStageFinishBase (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CSonicStateScenarioStageFinishBase; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00855D00Fv
+// SYMBOL: __ct__34CSonicStateScenarioStageFinishBaseFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -202,33 +202,33 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_00855D00 : C_0084BD20 {
-    C_00855D00();
-    virtual ~C_00855D00();
+struct CSonicStateScenarioStageFinishBase : CPlayerSpeedContext_CStateSpeedBase {
+    CSonicStateScenarioStageFinishBase();
+    virtual ~CSonicStateScenarioStageFinishBase();
 };
-C_00855D00::C_00855D00() {}
+CSonicStateScenarioStageFinishBase::CSonicStateScenarioStageFinishBase() {}
 #endif
 
 /* SLUS_218.46 0x00392D80 (80 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: MW C++ default constructor of C_00855E50 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_00855E50; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CSonicStateSpinStartingStumble (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CSonicStateSpinStartingStumble; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00855E50Fv
+// SYMBOL: __ct__30CSonicStateSpinStartingStumbleFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -239,33 +239,33 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_00855E50 : C_0084BD20 {
-    C_00855E50();
-    virtual ~C_00855E50();
+struct CSonicStateSpinStartingStumble : CPlayerSpeedContext_CStateSpeedBase {
+    CSonicStateSpinStartingStumble();
+    virtual ~CSonicStateSpinStartingStumble();
 };
-C_00855E50::C_00855E50() {}
+CSonicStateSpinStartingStumble::CSonicStateSpinStartingStumble() {}
 #endif
 
 /* SLUS_218.46 0x0046FB40 (80 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ default constructor of C_0085A040 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_0085A040; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CSonicStateHangOnCannonFire (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CSonicStateHangOnCannonFire; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_0085A040Fv
+// SYMBOL: __ct__27CSonicStateHangOnCannonFireFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -276,33 +276,33 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_0085A040 : C_0084BD20 {
-    C_0085A040();
-    virtual ~C_0085A040();
+struct CSonicStateHangOnCannonFire : CPlayerSpeedContext_CStateSpeedBase {
+    CSonicStateHangOnCannonFire();
+    virtual ~CSonicStateHangOnCannonFire();
 };
-C_0085A040::C_0085A040() {}
+CSonicStateHangOnCannonFire::CSonicStateHangOnCannonFire() {}
 #endif
 
 /* SLUS_218.46 0x00491DA0 (80 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ default constructor of C_0085AD90 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_0085AD90; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CSSonicStateScenarioStageStart (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CSSonicStateScenarioStageStart; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_0085AD90Fv
+// SYMBOL: __ct__30CSSonicStateScenarioStageStartFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -313,33 +313,33 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_0085AD90 : C_0084BD20 {
-    C_0085AD90();
-    virtual ~C_0085AD90();
+struct CSSonicStateScenarioStageStart : CPlayerSpeedContext_CStateSpeedBase {
+    CSSonicStateScenarioStageStart();
+    virtual ~CSSonicStateScenarioStageStart();
 };
-C_0085AD90::C_0085AD90() {}
+CSSonicStateScenarioStageStart::CSSonicStateScenarioStageStart() {}
 #endif
 
 /* SLUS_218.46 0x00491FC0 (80 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: MW C++ default constructor of C_0085ADC0 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_0085ADC0; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CSSonicContext_CStateFly (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CSSonicContext_CStateFly; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_0085ADC0Fv
+// SYMBOL: __ct__24CSSonicContext_CStateFlyFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -350,33 +350,33 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_0085ADC0 : C_0084BD20 {
-    C_0085ADC0();
-    virtual ~C_0085ADC0();
+struct CSSonicContext_CStateFly : CPlayerSpeedContext_CStateSpeedBase {
+    CSSonicContext_CStateFly();
+    virtual ~CSSonicContext_CStateFly();
 };
-C_0085ADC0::C_0085ADC0() {}
+CSSonicContext_CStateFly::CSSonicContext_CStateFly() {}
 #endif
 
 /* SLUS_218.46 0x00492350 (80 bytes) */
 #if FAMILY_INSTANCE == 10
-// Family template: MW C++ default constructor of C_0085ADF0 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_0085ADF0; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CSSonicContext_CStateFlyAttack (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CSSonicContext_CStateFlyAttack; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_0085ADF0Fv
+// SYMBOL: __ct__30CSSonicContext_CStateFlyAttackFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -387,33 +387,33 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_0085ADF0 : C_0084BD20 {
-    C_0085ADF0();
-    virtual ~C_0085ADF0();
+struct CSSonicContext_CStateFlyAttack : CPlayerSpeedContext_CStateSpeedBase {
+    CSSonicContext_CStateFlyAttack();
+    virtual ~CSSonicContext_CStateFlyAttack();
 };
-C_0085ADF0::C_0085ADF0() {}
+CSSonicContext_CStateFlyAttack::CSSonicContext_CStateFlyAttack() {}
 #endif
 
 /* SLUS_218.46 0x004CA9D0 (80 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: MW C++ default constructor of C_0085C3D0 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_0085C3D0; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CPlayerSpeedStateStop (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CPlayerSpeedStateStop; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_0085C3D0Fv
+// SYMBOL: __ct__21CPlayerSpeedStateStopFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -424,33 +424,33 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_0085C3D0 : C_0084BD20 {
-    C_0085C3D0();
-    virtual ~C_0085C3D0();
+struct CPlayerSpeedStateStop : CPlayerSpeedContext_CStateSpeedBase {
+    CPlayerSpeedStateStop();
+    virtual ~CPlayerSpeedStateStop();
 };
-C_0085C3D0::C_0085C3D0() {}
+CPlayerSpeedStateStop::CPlayerSpeedStateStop() {}
 #endif
 
 /* SLUS_218.46 0x004D48D0 (80 bytes) */
 #if FAMILY_INSTANCE == 12
-// Family template: MW C++ default constructor of C_0085C940 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_0085C940; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CSSonicContext_CStateFlyReflect (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CSSonicContext_CStateFlyReflect; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_0085C940Fv
+// SYMBOL: __ct__31CSSonicContext_CStateFlyReflectFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -461,33 +461,33 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_0085C940 : C_0084BD20 {
-    C_0085C940();
-    virtual ~C_0085C940();
+struct CSSonicContext_CStateFlyReflect : CPlayerSpeedContext_CStateSpeedBase {
+    CSSonicContext_CStateFlyReflect();
+    virtual ~CSSonicContext_CStateFlyReflect();
 };
-C_0085C940::C_0085C940() {}
+CSSonicContext_CStateFlyReflect::CSSonicContext_CStateFlyReflect() {}
 #endif
 
 /* SLUS_218.46 0x004E28F0 (80 bytes) */
 #if FAMILY_INSTANCE == 13
-// Family template: MW C++ default constructor of C_0085D0E0 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_0085D0E0; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CSonicStateScenarioPlayMotion (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CSonicStateScenarioPlayMotion; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_0085D0E0Fv
+// SYMBOL: __ct__29CSonicStateScenarioPlayMotionFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -498,33 +498,33 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_0085D0E0 : C_0084BD20 {
-    C_0085D0E0();
-    virtual ~C_0085D0E0();
+struct CSonicStateScenarioPlayMotion : CPlayerSpeedContext_CStateSpeedBase {
+    CSonicStateScenarioPlayMotion();
+    virtual ~CSonicStateScenarioPlayMotion();
 };
-C_0085D0E0::C_0085D0E0() {}
+CSonicStateScenarioPlayMotion::CSonicStateScenarioPlayMotion() {}
 #endif
 
 /* SLUS_218.46 0x004E6320 (80 bytes) */
 #if FAMILY_INSTANCE == 14
-// Family template: MW C++ default constructor of C_0085D170 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084BD20 <- C_0085D170; the two middle constructors are inline and C_0084BD20 zeroes a 64-bit
+// Family template: MW C++ default constructor of CSonicStateDamageFreeze (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- CPlayerSpeedContext_CStateSpeedBase <- CSonicStateDamageFreeze; the two middle constructors are inline and CPlayerSpeedContext_CStateSpeedBase zeroes a 64-bit
 // member at +96. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_0085D170Fv
+// SYMBOL: __ct__23CSonicStateDamageFreezeFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -535,23 +535,23 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     u8 pad[96 - 4];
     s64 unk;
-    C_0084BD20() : unk(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
 #endif
-struct C_0085D170 : C_0084BD20 {
-    C_0085D170();
-    virtual ~C_0085D170();
+struct CSonicStateDamageFreeze : CPlayerSpeedContext_CStateSpeedBase {
+    CSonicStateDamageFreeze();
+    virtual ~CSonicStateDamageFreeze();
 };
-C_0085D170::C_0085D170() {}
+CSonicStateDamageFreeze::CSonicStateDamageFreeze() {}
 #endif

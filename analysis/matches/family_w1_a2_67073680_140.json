@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_67073680_140.cpp",
  "template_sha256": "183e7729fee5a952ff518a6a1f5cde9015ad4fba8e23c326607783fa2744dc51",
  "generated_source": "src/families/w1_a2_67073680_140.cpp",
- "generated_source_sha256": "ac35343a403fbe46ed47326de98e2501c5fff5dc3d90c9fa3313adf9c3763dff",
+ "generated_source_sha256": "97a01a49fae4931169999f5176e9dbd7121f55080da158279befb01e0914892d",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -317,7 +317,7 @@
    "module": "SLUS_218.46",
    "function": "0x00204660",
    "size": 140,
-   "symbol": "__dt__10C_00851820Fv",
+   "symbol": "__dt__29CPlayerSpeedPosture2DStandardFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -327,18 +327,19 @@
     "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
     "__dt__11CD_00173340Fv": "0x00173340",
     "__dt__11CD_002046F0Fv": "0x002046F0",
-    "__vt__10C_00851820": "0x00851820",
-    "__vt__10C_00851980": "0x00851980"
+    "__vt__27CPlayerSpeedPosture2DCommon": "0x00851980",
+    "__vt__29CPlayerSpeedPosture2DStandard": "0x00851820"
    },
    "original_bytes_sha256": "d12d5ca4c6540f431b7aaa118693c4db6784f6bd618f8efb3f5f69679ef08cbb",
    "compiled_function_sha256": "0d61a187e8a9ebdb078940c5713dc27b7bb4cba5c8c641d004131f8c884d4603",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851820Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00204910",
    "size": 140,
-   "symbol": "__dt__10C_008573E0Fv",
+   "symbol": "__dt__32CPlayerSpeedPosture2DVerticalAirFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -348,18 +349,19 @@
     "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
     "__dt__11CD_00173340Fv": "0x00173340",
     "__dt__11CD_002046F0Fv": "0x002046F0",
-    "__vt__10C_00851980": "0x00851980",
-    "__vt__10C_008573E0": "0x008573E0"
+    "__vt__27CPlayerSpeedPosture2DCommon": "0x00851980",
+    "__vt__32CPlayerSpeedPosture2DVerticalAir": "0x008573E0"
    },
    "original_bytes_sha256": "94f41f6dcae971ac6b6c0582cf11e5aa3a3ca3405295a37316545977e58259d7",
    "compiled_function_sha256": "0d61a187e8a9ebdb078940c5713dc27b7bb4cba5c8c641d004131f8c884d4603",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008573E0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00204F50",
    "size": 140,
-   "symbol": "__dt__10C_008519C0Fv",
+   "symbol": "__dt__22CSonicPosture2DSlidingFv",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -369,18 +371,19 @@
     "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
     "__dt__11CD_00173340Fv": "0x00173340",
     "__dt__11CD_002046F0Fv": "0x002046F0",
-    "__vt__10C_00851980": "0x00851980",
-    "__vt__10C_008519C0": "0x008519C0"
+    "__vt__22CSonicPosture2DSliding": "0x008519C0",
+    "__vt__27CPlayerSpeedPosture2DCommon": "0x00851980"
    },
    "original_bytes_sha256": "016075385b57350b290ae738967a3182e4a3a49283b8704ee9e461ec03c4b847",
    "compiled_function_sha256": "0d61a187e8a9ebdb078940c5713dc27b7bb4cba5c8c641d004131f8c884d4603",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008519C0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00205C40",
    "size": 140,
-   "symbol": "__dt__10C_00856540Fv",
+   "symbol": "__dt__24CSonicPosture2DBobsleighFv",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -390,18 +393,19 @@
     "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
     "__dt__11CD_00173340Fv": "0x00173340",
     "__dt__11CD_002046F0Fv": "0x002046F0",
-    "__vt__10C_00851980": "0x00851980",
-    "__vt__10C_00856540": "0x00856540"
+    "__vt__24CSonicPosture2DBobsleigh": "0x00856540",
+    "__vt__27CPlayerSpeedPosture2DCommon": "0x00851980"
    },
    "original_bytes_sha256": "c9f683ce156ff886715e619d52daf3ef5d7bcb42497d42e6b12b72fda38daae0",
    "compiled_function_sha256": "0d61a187e8a9ebdb078940c5713dc27b7bb4cba5c8c641d004131f8c884d4603",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00856540Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00205E40",
    "size": 140,
-   "symbol": "__dt__10C_0085C440Fv",
+   "symbol": "__dt__25CPlayerSpeedPostureStop2DFv",
    "instance": 4,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -411,12 +415,13 @@
     "__dt__11CD_000DB3D0Fv": "0x000DB3D0",
     "__dt__11CD_00173340Fv": "0x00173340",
     "__dt__11CD_002046F0Fv": "0x002046F0",
-    "__vt__10C_00851980": "0x00851980",
-    "__vt__10C_0085C440": "0x0085C440"
+    "__vt__25CPlayerSpeedPostureStop2D": "0x0085C440",
+    "__vt__27CPlayerSpeedPosture2DCommon": "0x00851980"
    },
    "original_bytes_sha256": "b5bad14545d8a6037a46b9ceddc494af4334bc2addc43b1b75e824fc867e7462",
    "compiled_function_sha256": "0d61a187e8a9ebdb078940c5713dc27b7bb4cba5c8c641d004131f8c884d4603",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085C440Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -436,7 +441,8 @@
    },
    "original_bytes_sha256": "7926dc7021aa77dc0d88d8b3a8dd7d48fdae183eed67d1fb3f55b0a09a54f907",
    "compiled_function_sha256": "1371d0db61c0628f01023e5a9b73c0bfd145d94ec58f450fd1e1fb582bc518f6",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00862B90Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -456,9 +462,11 @@
    },
    "original_bytes_sha256": "60aee18baca1856e5158474659dced5527f48194484b2fe1eeb2050928e00a31",
    "compiled_function_sha256": "1371d0db61c0628f01023e5a9b73c0bfd145d94ec58f450fd1e1fb582bc518f6",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00862C70Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

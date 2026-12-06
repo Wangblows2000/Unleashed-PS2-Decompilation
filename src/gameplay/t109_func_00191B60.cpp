@@ -1,8 +1,8 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" f32 fabsf(f32);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); } virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector { public: f32 x, y, z; CVector(const CVector& o) { func_001F9760(this, &o); } virtual ~CVector() {} };
+typedef CVector V;
 struct S91 { char pad[0x114]; void* m114; char p1[0x130 - 0x118]; V m130; char p2[0x250 - 0x140]; V m250; char p3[0x37C - 0x260]; void* m37C; char p4[0x464 - 0x380]; u8 m464; char p5[0x5F8 - 0x465]; s32 m5F8; };
 extern "C" f32 D_00872E4C;
 extern "C" int func_001788D0(void* p, int id);

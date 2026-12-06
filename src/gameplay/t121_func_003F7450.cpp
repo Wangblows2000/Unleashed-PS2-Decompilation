@@ -1,13 +1,13 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 { public: f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z;
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {} };
 struct CD_000FD0C0 { char pad[0x18]; u32 x18; char p1C[0x2C - 0x1C]; CD_000FD0C0(const CD_000FD0C0&); ~CD_000FD0C0(); };
 struct E { char p0[0x140]; f32 x140, x144, x148; s32 x14C; };
 struct S {
     void* x0; u16 h4; char p6[0x1C - 6]; void* vt1C; E e[8];
-    char oAA0[0xACC - 0xAA0]; char oACC[0xB00 - 0xACC]; C_0084A2C0 vB00; f32 xB10, xB14, xB18; u8 bB1C;
+    char oAA0[0xACC - 0xAA0]; char oACC[0xB00 - 0xACC]; CVector vB00; f32 xB10, xB14, xB18; u8 bB1C;
 };
 extern "C" {
 extern u8 D_008578B0[];
@@ -33,8 +33,8 @@ void func_000FE160(void*, void*);
 void func_000DA1A0(void*, int);
 void func_000DA330(void*, int, s32, int);
 void func_000DAC00(void*);
-C_0084A2C0 func_001F9D00(void*);
-C_0084A2C0 func_000DB420(C_0084A2C0*, const C_0084A2C0&);
+CVector func_001F9D00(void*);
+CVector func_000DB420(CVector*, const CVector&);
 void func_003F87F0(void*);
 }
 extern "C" S* CVector_Construct74(S* s, s32 a, void* p, u8* q) {
@@ -64,7 +64,7 @@ extern "C" S* CVector_Construct74(S* s, s32 a, void* p, u8* q) {
     if (D_00871FC8 != z) {
         func_000DB420(&s->vB00, func_001F9D00(p));
     } else {
-        func_000DB420(&s->vB00, C_0084A2C0(D_00871FCC, D_00871FD0, D_00871FD4));
+        func_000DB420(&s->vB00, CVector(D_00871FCC, D_00871FD0, D_00871FD4));
     }
     s->xB18 = 0.8f;
     D_008735A8 = q;

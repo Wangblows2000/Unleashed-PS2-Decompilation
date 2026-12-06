@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x00177830 (92 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: constructor of C_0084BEA0 (class chain as in w19_sp_new_chain3_zero2: out-of-line base constructor
-// CC_00163E30 of size 0x60, inline constructors of C_0084B4B0 and C_0084BD20 (zeroes the 64-bit value at +0x60) and C_0084BEA0),
+// Family template: constructor of CPlayerSpeedContext_CStateJumpShort (class chain as in w19_sp_new_chain3_zero2: out-of-line base constructor
+// CC_00163E30 of size 0x60, inline constructors of CStateMachine_CPlayerContext_CState and CPlayerSpeedContext_CStateSpeedBase (zeroes the 64-bit value at +0x60) and CPlayerSpeedContext_CStateJumpShort),
 // whose body calls func_00176C80(this, 1); returns this. Names and fields UNKNOWN.
-// SYMBOL: __ct__10C_0084BEA0Fv
+// SYMBOL: __ct__35CPlayerSpeedContext_CStateJumpShortFv
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -18,30 +18,30 @@ struct CC_00163E30 : UnkObjBase {
     u8 unk[0x60 - 4];
     CC_00163E30();
 };
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     long unk60;
-    C_0084BD20() : unk60(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk60(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
-struct C_0084BEA0;
-extern "C" void func_00176C80(C_0084BEA0* self, s32 v);
-struct C_0084BEA0 : C_0084BD20 {
-    C_0084BEA0();
-    virtual ~C_0084BEA0();
+struct CPlayerSpeedContext_CStateJumpShort;
+extern "C" void func_00176C80(CPlayerSpeedContext_CStateJumpShort* self, s32 v);
+struct CPlayerSpeedContext_CStateJumpShort : CPlayerSpeedContext_CStateSpeedBase {
+    CPlayerSpeedContext_CStateJumpShort();
+    virtual ~CPlayerSpeedContext_CStateJumpShort();
 };
-C_0084BEA0::C_0084BEA0() { func_00176C80(this, 1); }
+CPlayerSpeedContext_CStateJumpShort::CPlayerSpeedContext_CStateJumpShort() { func_00176C80(this, 1); }
 #endif
 
 /* SLUS_218.46 0x00177FF0 (92 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: constructor of C_0084BF10 (class chain as in w19_sp_new_chain3_zero2: out-of-line base constructor
-// CC_00163E30 of size 0x60, inline constructors of C_0084B4B0 and C_0084BD20 (zeroes the 64-bit value at +0x60) and C_0084BF10),
+// Family template: constructor of CPlayerSpeedContext_CStateJumpBall (class chain as in w19_sp_new_chain3_zero2: out-of-line base constructor
+// CC_00163E30 of size 0x60, inline constructors of CStateMachine_CPlayerContext_CState and CPlayerSpeedContext_CStateSpeedBase (zeroes the 64-bit value at +0x60) and CPlayerSpeedContext_CStateJumpBall),
 // whose body calls func_00176C80(this, 1); returns this. Names and fields UNKNOWN.
-// SYMBOL: __ct__10C_0084BF10Fv
+// SYMBOL: __ct__34CPlayerSpeedContext_CStateJumpBallFv
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -53,20 +53,20 @@ struct CC_00163E30 : UnkObjBase {
     u8 unk[0x60 - 4];
     CC_00163E30();
 };
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     long unk60;
-    C_0084BD20() : unk60(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk60(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
-struct C_0084BF10;
-extern "C" void func_00176C80(C_0084BF10* self, s32 v);
-struct C_0084BF10 : C_0084BD20 {
-    C_0084BF10();
-    virtual ~C_0084BF10();
+struct CPlayerSpeedContext_CStateJumpBall;
+extern "C" void func_00176C80(CPlayerSpeedContext_CStateJumpBall* self, s32 v);
+struct CPlayerSpeedContext_CStateJumpBall : CPlayerSpeedContext_CStateSpeedBase {
+    CPlayerSpeedContext_CStateJumpBall();
+    virtual ~CPlayerSpeedContext_CStateJumpBall();
 };
-C_0084BF10::C_0084BF10() { func_00176C80(this, 1); }
+CPlayerSpeedContext_CStateJumpBall::CPlayerSpeedContext_CStateJumpBall() { func_00176C80(this, 1); }
 #endif

@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x002FA260 (164 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00853D00 (vtable 00853D00, vptr at +8) : CD_002A34F0 (destructor out of
+// Family template: MW C++ virtual destructor of CNutsBattleField (vtable 00853D00, vptr at +8) : CD_002A34F0 (destructor out of
 // line, flags 0) with a user body that frees two cookie arrays (at +72 and +80): if set, free through an inline
 // helper with its own null check (operator delete[] on p - 16) and clear. Deleting path: __dl__FPv.
-// SYMBOL: __dt__10C_00853D00Fv
+// SYMBOL: __dt__16CNutsBattleFieldFv
 #include "common.h"
 void operator delete[](void* p);
 static inline void W7FreeCookie(void* q) {
@@ -21,8 +21,8 @@ struct CD_002A34F0 {
     virtual ~CD_002A34F0();
 };
 #endif
-struct C_00853D00 : CD_002A34F0 {
-    virtual ~C_00853D00();
+struct CNutsBattleField : CD_002A34F0 {
+    virtual ~CNutsBattleField();
 #if 72 - 8 - 4 > 0
     u8 pad0[72 - 8 - 4];
 #endif
@@ -32,7 +32,7 @@ struct C_00853D00 : CD_002A34F0 {
 #endif
     void* b;
 };
-C_00853D00::~C_00853D00() {
+CNutsBattleField::~CNutsBattleField() {
     if (a) {
         W7FreeCookie(a);
         a = 0;

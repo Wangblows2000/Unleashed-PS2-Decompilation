@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008523E0Fv
+// SYMBOL: __dt__26CSonicPostureGrindSideJumpFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -42,11 +42,11 @@ struct CD_00173340 {
 #endif
 #ifndef DEF_C_0084BA90
 #define DEF_C_0084BA90
-struct C_0084BA90 : CD_00173340 {
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BA90() {}
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
 #endif
 struct UnkObj2_0019A6B0 {
@@ -69,15 +69,15 @@ struct UnkObj1_0019A6B0 {
 };
 #ifndef DEF_C_008523E0
 #define DEF_C_008523E0
-struct C_008523E0 : C_0084BA90 {
-    virtual ~C_008523E0();
+struct CSonicPostureGrindSideJump : CPlayerSpeedPosture3DCommon {
+    virtual ~CSonicPostureGrindSideJump();
 #if (92) - (0 + 4) > 0
     u8 pad2[(92) - (0 + 4)];
 #endif
     UnkObj1_0019A6B0 m5;
 };
 #endif
-C_008523E0::~C_008523E0() {}
+CSonicPostureGrindSideJump::~CSonicPostureGrindSideJump() {}
 #endif
 
 /* SLUS_218.46 0x001A55F0 (224 bytes) */
@@ -87,7 +87,7 @@ C_008523E0::~C_008523E0() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00852480Fv
+// SYMBOL: __dt__24CSonicStateGrindJumpSideFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -121,11 +121,11 @@ struct CD_00169AF0 {
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : CD_00169AF0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BD20() {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 #endif
 struct UnkObj2_001A55F0 {
@@ -148,13 +148,13 @@ struct UnkObj1_001A55F0 {
 };
 #ifndef DEF_C_00852480
 #define DEF_C_00852480
-struct C_00852480 : C_0084BD20 {
-    virtual ~C_00852480();
+struct CSonicStateGrindJumpSide : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateGrindJumpSide();
 #if (108) - (0 + 4) > 0
     u8 pad2[(108) - (0 + 4)];
 #endif
     UnkObj1_001A55F0 m5;
 };
 #endif
-C_00852480::~C_00852480() {}
+CSonicStateGrindJumpSide::~CSonicStateGrindJumpSide() {}
 #endif

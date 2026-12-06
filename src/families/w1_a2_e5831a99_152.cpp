@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084E170Fv
+// SYMBOL: __dt__21CSonicStateSelectJumpFv
 #include "common.h"
 #ifndef DEF_CD_00169AF0
 #define DEF_CD_00169AF0
@@ -21,20 +21,20 @@ struct CD_00169AF0 {
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : CD_00169AF0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BD20() {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (172) - (160) > 0
     u8 pad1[(172) - (160)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct UnkObj1_001A5880 {
@@ -42,17 +42,17 @@ struct UnkObj1_001A5880 {
 #if (160) - (112) > 0
     u8 pad1[(160) - (112)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 };
 #ifndef DEF_C_0084E170
 #define DEF_C_0084E170
-struct C_0084E170 : C_0084BD20 {
-    virtual ~C_0084E170();
+struct CSonicStateSelectJump : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateSelectJump();
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
     UnkObj1_001A5880 m3;
 };
 #endif
-C_0084E170::~C_0084E170() {}
+CSonicStateSelectJump::~CSonicStateSelectJump() {}
 #endif

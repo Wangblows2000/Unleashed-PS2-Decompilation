@@ -1,10 +1,10 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 V;
+typedef CVector V;
 struct Q {
     u8 p0[0x420]; s32 u420; s32 u424; s32 u428; s32 u42C; f32 f430; f32 f434;
     s32 u438; s32 u43C; u8 p2[0x47C - 0x440]; s32 u47C;

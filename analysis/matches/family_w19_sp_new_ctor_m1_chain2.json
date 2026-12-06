@@ -2,7 +2,7 @@
  "template": "src/templates/w19_sp_new_ctor_m1_chain2.cpp",
  "template_sha256": "7d83090bbebf9e97405c8accfb6a381246c8524e640324fb18c91af8e9ee3f0a",
  "generated_source": "src/families/w19_sp_new_ctor_m1_chain2.cpp",
- "generated_source_sha256": "18a1ffd0bfbd176830c2269d246e32074709bcfcd150726f9b3b0aded2557d62",
+ "generated_source_sha256": "02402bbd56d9d72f0cc7f921c866f8ee988c72d833950ef38f70938e8d59742c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,20 +24,22 @@
    "symbols": {
     "__ct__11CC_00176CF0Fi": "0x00176CF0",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084BED0": "0x0084BED0",
-    "__vt__10C_0084DC90": "0x0084DC90",
-    "__vt__10C_008532B0": "0x008532B0",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__15CSonicStateLand": "0x008532B0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__30CPlayerSpeedContext_CStateLand": "0x0084BED0",
+    "__vt__46boost_detail_sp_counted_impl_p_CSonicStateLand": "0x0084DC90",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "ab2a9b43369c78f6a1f166fb1e3b53027fdddc87c640327cc6fa00fa4f330316",
    "compiled_function_sha256": "8f186862487a0307ec5e51b38059a7fecbfd8197400a589f5c0bdcb5a2dd29d4",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001A2CE0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

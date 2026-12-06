@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template (variant of w13_sp_new_heap_inline3_arg2: second argument by const reference, object size 24): returns
 // boost::shared_ptr<T>(new T(a, b)) by value (hidden pointer); allocation bracketed by the heap-id push/pop
-// (HeapStack_Push(2) / HeapStack_Pop()); T's constructor inlined over a three-level chain C_0084A630 : C_0084A600 : C_0084EF08
+// (HeapStack_Push(2) / HeapStack_Pop()); T's constructor inlined over a three-level chain CMessage : CMessageTypeGet : Message_MsgGetHomingAttackPriority
 // (vtables stored in order at +0xC, the base clears its first word), T stores a and b at +0x10/+0x14, size 0x18.
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base 0x0084A720, impl 0084EEF0, BOOST_NO_EXCEPTIONS path with
 // delete p through virtual slot 0, bad_alloc 0x0084A6B0 : exception 0x0084A6A0), sp_enable_shared_from_this
@@ -14,65 +14,65 @@
 #include "common.h"
 #ifndef DEF_W13_SP_NEW_HEAP_COMMON
 #define DEF_W13_SP_NEW_HEAP_COMMON
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
 #endif
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A600 : C_0084A630 {
-    C_0084A600() {}
-    virtual ~C_0084A600();
+struct CMessageTypeGet : CMessage {
+    CMessageTypeGet() {}
+    virtual ~CMessageTypeGet();
 };
-struct C_0084EF08 : C_0084A600 {
+struct Message_MsgGetHomingAttackPriority : CMessageTypeGet {
     u32 unk10;
     u32 unk14;
     u8 padx[24 - 0x18];
-    C_0084EF08(u32 a, u32 b) : unk10(a), unk14(b) {}
-    virtual ~C_0084EF08();
+    Message_MsgGetHomingAttackPriority(u32 a, u32 b) : unk10(a), unk14(b) {}
+    virtual ~Message_MsgGetHomingAttackPriority();
 };
-struct C_0084EEF0 : C_0084A720 {
-    C_0084EF08* px_;
-    C_0084EEF0(C_0084EF08* p) : px_(p) {}
-    virtual ~C_0084EEF0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPriority : boost_detail_sp_counted_base {
+    Message_MsgGetHomingAttackPriority* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPriority(Message_MsgGetHomingAttackPriority* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPriority();
 };
-extern "C" void func_000E9D30(void* pn, C_0084EF08* p, C_0084EF08* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgGetHomingAttackPriority* p, Message_MsgGetHomingAttackPriority* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084EF08* p) : pi_(0) {
-        pi_ = new C_0084EEF0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgGetHomingAttackPriority* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPriority(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084EF08* px;
+    Message_MsgGetHomingAttackPriority* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084EF08* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetHomingAttackPriority* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001E9290(u32 a, const u32& b) {
     HeapStack_Push(2);
-    C_0084EF08* p = new C_0084EF08(a, b);
+    Message_MsgGetHomingAttackPriority* p = new Message_MsgGetHomingAttackPriority(a, b);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -82,7 +82,7 @@ extern "C" UnkSharedPtr func_001E9290(u32 a, const u32& b) {
 #if FAMILY_INSTANCE == 1
 // Family template (variant of w13_sp_new_heap_inline3_arg2: second argument by const reference, object size 24): returns
 // boost::shared_ptr<T>(new T(a, b)) by value (hidden pointer); allocation bracketed by the heap-id push/pop
-// (HeapStack_Push(2) / HeapStack_Pop()); T's constructor inlined over a three-level chain C_0084A630 : C_0084A600 : C_0084EED8
+// (HeapStack_Push(2) / HeapStack_Pop()); T's constructor inlined over a three-level chain CMessage : CMessageTypeGet : Message_MsgGetHomingAttackPosition
 // (vtables stored in order at +0xC, the base clears its first word), T stores a and b at +0x10/+0x14, size 0x18.
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base 0x0084A720, impl 0084EEC0, BOOST_NO_EXCEPTIONS path with
 // delete p through virtual slot 0, bad_alloc 0x0084A6B0 : exception 0x0084A6A0), sp_enable_shared_from_this
@@ -91,65 +91,65 @@ extern "C" UnkSharedPtr func_001E9290(u32 a, const u32& b) {
 #include "common.h"
 #ifndef DEF_W13_SP_NEW_HEAP_COMMON
 #define DEF_W13_SP_NEW_HEAP_COMMON
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
 #endif
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A600 : C_0084A630 {
-    C_0084A600() {}
-    virtual ~C_0084A600();
+struct CMessageTypeGet : CMessage {
+    CMessageTypeGet() {}
+    virtual ~CMessageTypeGet();
 };
-struct C_0084EED8 : C_0084A600 {
+struct Message_MsgGetHomingAttackPosition : CMessageTypeGet {
     u32 unk10;
     u32 unk14;
     u8 padx[24 - 0x18];
-    C_0084EED8(u32 a, u32 b) : unk10(a), unk14(b) {}
-    virtual ~C_0084EED8();
+    Message_MsgGetHomingAttackPosition(u32 a, u32 b) : unk10(a), unk14(b) {}
+    virtual ~Message_MsgGetHomingAttackPosition();
 };
-struct C_0084EEC0 : C_0084A720 {
-    C_0084EED8* px_;
-    C_0084EEC0(C_0084EED8* p) : px_(p) {}
-    virtual ~C_0084EEC0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition : boost_detail_sp_counted_base {
+    Message_MsgGetHomingAttackPosition* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition(Message_MsgGetHomingAttackPosition* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition();
 };
-extern "C" void func_000E9D30(void* pn, C_0084EED8* p, C_0084EED8* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgGetHomingAttackPosition* p, Message_MsgGetHomingAttackPosition* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084EED8* p) : pi_(0) {
-        pi_ = new C_0084EEC0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgGetHomingAttackPosition* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084EED8* px;
+    Message_MsgGetHomingAttackPosition* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084EED8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetHomingAttackPosition* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001E9430(u32 a, const u32& b) {
     HeapStack_Push(2);
-    C_0084EED8* p = new C_0084EED8(a, b);
+    Message_MsgGetHomingAttackPosition* p = new Message_MsgGetHomingAttackPosition(a, b);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -159,7 +159,7 @@ extern "C" UnkSharedPtr func_001E9430(u32 a, const u32& b) {
 #if FAMILY_INSTANCE == 2
 // Family template (variant of w13_sp_new_heap_inline3_arg2: second argument by const reference, object size 24): returns
 // boost::shared_ptr<T>(new T(a, b)) by value (hidden pointer); allocation bracketed by the heap-id push/pop
-// (HeapStack_Push(2) / HeapStack_Pop()); T's constructor inlined over a three-level chain C_0084A630 : C_0084A600 : C_0084EED8
+// (HeapStack_Push(2) / HeapStack_Pop()); T's constructor inlined over a three-level chain CMessage : CMessageTypeGet : Message_MsgGetHomingAttackPosition
 // (vtables stored in order at +0xC, the base clears its first word), T stores a and b at +0x10/+0x14, size 0x18.
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base 0x0084A720, impl 0084EEC0, BOOST_NO_EXCEPTIONS path with
 // delete p through virtual slot 0, bad_alloc 0x0084A6B0 : exception 0x0084A6A0), sp_enable_shared_from_this
@@ -168,65 +168,65 @@ extern "C" UnkSharedPtr func_001E9430(u32 a, const u32& b) {
 #include "common.h"
 #ifndef DEF_W13_SP_NEW_HEAP_COMMON
 #define DEF_W13_SP_NEW_HEAP_COMMON
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
 #endif
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A600 : C_0084A630 {
-    C_0084A600() {}
-    virtual ~C_0084A600();
+struct CMessageTypeGet : CMessage {
+    CMessageTypeGet() {}
+    virtual ~CMessageTypeGet();
 };
-struct C_0084EED8 : C_0084A600 {
+struct Message_MsgGetHomingAttackPosition : CMessageTypeGet {
     u32 unk10;
     u32 unk14;
     u8 padx[24 - 0x18];
-    C_0084EED8(u32 a, u32 b) : unk10(a), unk14(b) {}
-    virtual ~C_0084EED8();
+    Message_MsgGetHomingAttackPosition(u32 a, u32 b) : unk10(a), unk14(b) {}
+    virtual ~Message_MsgGetHomingAttackPosition();
 };
-struct C_0084EEC0 : C_0084A720 {
-    C_0084EED8* px_;
-    C_0084EEC0(C_0084EED8* p) : px_(p) {}
-    virtual ~C_0084EEC0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition : boost_detail_sp_counted_base {
+    Message_MsgGetHomingAttackPosition* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition(Message_MsgGetHomingAttackPosition* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition();
 };
-extern "C" void func_000E9D30(void* pn, C_0084EED8* p, C_0084EED8* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgGetHomingAttackPosition* p, Message_MsgGetHomingAttackPosition* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084EED8* p) : pi_(0) {
-        pi_ = new C_0084EEC0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgGetHomingAttackPosition* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084EED8* px;
+    Message_MsgGetHomingAttackPosition* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084EED8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetHomingAttackPosition* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001E95D0(u32 a, const u32& b) {
     HeapStack_Push(2);
-    C_0084EED8* p = new C_0084EED8(a, b);
+    Message_MsgGetHomingAttackPosition* p = new Message_MsgGetHomingAttackPosition(a, b);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

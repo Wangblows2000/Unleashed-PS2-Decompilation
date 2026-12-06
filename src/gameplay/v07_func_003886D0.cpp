@@ -1,6 +1,6 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 CV;
+class CVector { public: f32 x, y, z; CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector() {} };
+typedef CVector CV;
 struct Mtx { f32 m[16]; };
 extern "C" void func_001FA490(void*, const void*);
 struct M { char b[0x40]; M(const void* o) { func_001FA490(this, o); } M(const M& o) { func_001FA490(this, &o); }

@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x003D3DB0 (148 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (single layout): MW C++ non-virtual destructor of CD_003D3DB0 with an array of 16 x 0x10-byte
-// CD_000DB3D0 at +0 (__destroy_arr) and polymorphic members C_0084A2C0 at +0x160 and +0x170 (inline empty destructors,
+// CD_000DB3D0 at +0 (__destroy_arr) and polymorphic members CVector at +0x160 and +0x170 (inline empty destructors,
 // vptr at +0xC inside). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11CD_003D3DB0Fv
 #include "common.h"
@@ -17,16 +17,16 @@ struct CD_000DB3D0 {
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct CD_003D3DB0 {
     CD_000DB3D0 a[16];
     u8 pad0[0x60];
-    C_0084A2C0 m160;
-    C_0084A2C0 m170;
+    CVector m160;
+    CVector m170;
     ~CD_003D3DB0();
 };
 CD_003D3DB0::~CD_003D3DB0() {}

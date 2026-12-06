@@ -1,15 +1,15 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* v);
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} C_0084A2C0() { func_001F94C0(this); } };
-struct Q { C_0084A2C0 p; C_0084A2C0 q; int r; };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} CVector() { func_001F94C0(this); } };
+struct Q { CVector p; CVector q; int r; };
 extern "C" void func_00202200(int a, int b);
 extern "C" void func_002021F0(int a, int b);
 extern "C" int func_002021E0(int a, void* q);
 extern "C" int func_00201C00(int a);
 extern "C" int func_0010BB70(int a);
 extern "C" void func_00450B30(void* t, int a, int b);
-extern "C" C_0084A2C0 func_000ED2F0(void* a, int b);
-extern "C" float func_001F93A0(const C_0084A2C0& v);
+extern "C" CVector func_000ED2F0(void* a, int b);
+extern "C" float func_001F93A0(const CVector& v);
 struct T { char pad0[0x114]; int o114; int f118; int f11C; char pad1[0x50]; float f170; };
 extern "C" float CPyramidHandle_vfunc01(T* t, int a1, int a2) {
     func_00202200(t->o114, a2);

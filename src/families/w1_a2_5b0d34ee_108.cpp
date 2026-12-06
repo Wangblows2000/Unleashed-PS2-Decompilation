@@ -21,11 +21,11 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_00850400
 #define DEF_C_00850400
-struct C_00850400 : CD_00286430 {
+struct CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase : CD_00286430 {
 #if (4) - (4 + 4) > 0
     u8 pad1[(4) - (4 + 4)];
 #endif
-    virtual ~C_00850400() {}
+    virtual ~CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase() {}
 };
 #endif
 struct CD_00221460 {
@@ -33,7 +33,7 @@ struct CD_00221460 {
 #if (4) - (0) > 0
     u8 pad1[(4) - (0)];
 #endif
-    C_00850400 m1;
+    CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase m1;
 };
 CD_00221460::~CD_00221460() {}
 #endif
@@ -58,11 +58,11 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_00850380
 #define DEF_C_00850380
-struct C_00850380 : CD_00286430 {
+struct CSDLIB_RCPtr_CSDLIB_CNode : CD_00286430 {
 #if (8) - (8 + 4) > 0
     u8 pad1[(8) - (8 + 4)];
 #endif
-    virtual ~C_00850380() {}
+    virtual ~CSDLIB_RCPtr_CSDLIB_CNode() {}
 };
 #endif
 struct CD_002217D0 {
@@ -70,7 +70,7 @@ struct CD_002217D0 {
 #if (8) - (0) > 0
     u8 pad1[(8) - (0)];
 #endif
-    C_00850380 m1;
+    CSDLIB_RCPtr_CSDLIB_CNode m1;
 };
 CD_002217D0::~CD_002217D0() {}
 #endif
@@ -95,11 +95,11 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_00850390
 #define DEF_C_00850390
-struct C_00850390 : CD_00286430 {
+struct CSDLIB_RCPtr_CSDLIB_CScene : CD_00286430 {
 #if (4) - (4 + 4) > 0
     u8 pad1[(4) - (4 + 4)];
 #endif
-    virtual ~C_00850390() {}
+    virtual ~CSDLIB_RCPtr_CSDLIB_CScene() {}
 };
 #endif
 struct CD_00221B40 {
@@ -107,7 +107,7 @@ struct CD_00221B40 {
 #if (4) - (0) > 0
     u8 pad1[(4) - (0)];
 #endif
-    C_00850390 m1;
+    CSDLIB_RCPtr_CSDLIB_CScene m1;
 };
 CD_00221B40::~CD_00221B40() {}
 #endif
@@ -132,11 +132,11 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_00850390
 #define DEF_C_00850390
-struct C_00850390 : CD_00286430 {
+struct CSDLIB_RCPtr_CSDLIB_CScene : CD_00286430 {
 #if (4) - (4 + 4) > 0
     u8 pad1[(4) - (4 + 4)];
 #endif
-    virtual ~C_00850390() {}
+    virtual ~CSDLIB_RCPtr_CSDLIB_CScene() {}
 };
 #endif
 struct CD_00221EB0 {
@@ -144,7 +144,7 @@ struct CD_00221EB0 {
 #if (4) - (0) > 0
     u8 pad1[(4) - (0)];
 #endif
-    C_00850390 m1;
+    CSDLIB_RCPtr_CSDLIB_CScene m1;
 };
 CD_00221EB0::~CD_00221EB0() {}
 #endif
@@ -169,11 +169,11 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_00850380
 #define DEF_C_00850380
-struct C_00850380 : CD_00286430 {
+struct CSDLIB_RCPtr_CSDLIB_CNode : CD_00286430 {
 #if (4) - (4 + 4) > 0
     u8 pad1[(4) - (4 + 4)];
 #endif
-    virtual ~C_00850380() {}
+    virtual ~CSDLIB_RCPtr_CSDLIB_CNode() {}
 };
 #endif
 struct CD_00282B60 {
@@ -181,7 +181,7 @@ struct CD_00282B60 {
 #if (4) - (0) > 0
     u8 pad1[(4) - (0)];
 #endif
-    C_00850380 m1;
+    CSDLIB_RCPtr_CSDLIB_CNode m1;
 };
 CD_00282B60::~CD_00282B60() {}
 #endif
@@ -206,11 +206,11 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_00851F70
 #define DEF_C_00851F70
-struct C_00851F70 : CD_00286430 {
+struct CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase : CD_00286430 {
 #if (4) - (4 + 4) > 0
     u8 pad1[(4) - (4 + 4)];
 #endif
-    virtual ~C_00851F70() {}
+    virtual ~CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase() {}
 };
 #endif
 struct CD_002833F0 {
@@ -218,7 +218,7 @@ struct CD_002833F0 {
 #if (4) - (0) > 0
     u8 pad1[(4) - (0)];
 #endif
-    C_00851F70 m1;
+    CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase m1;
 };
 CD_002833F0::~CD_002833F0() {}
 #endif
@@ -243,11 +243,11 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_0084A120
 #define DEF_C_0084A120
-struct C_0084A120 : CD_00286430 {
+struct CSDLIB_RCPtr_CSDLIB_CTexList : CD_00286430 {
 #if (12) - (12 + 4) > 0
     u8 pad1[(12) - (12 + 4)];
 #endif
-    virtual ~C_0084A120() {}
+    virtual ~CSDLIB_RCPtr_CSDLIB_CTexList() {}
 };
 #endif
 struct CD_0028C870 {
@@ -255,7 +255,7 @@ struct CD_0028C870 {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    C_0084A120 m1;
+    CSDLIB_RCPtr_CSDLIB_CTexList m1;
 };
 CD_0028C870::~CD_0028C870() {}
 #endif

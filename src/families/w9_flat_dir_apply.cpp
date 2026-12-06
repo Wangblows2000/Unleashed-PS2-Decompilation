@@ -5,32 +5,32 @@
 #if FAMILY_INSTANCE == 0
 // Family template (TENTATIVE): a = vector at this+2640, b = vector at this+1312, c = vector at *tgt (copies via
 // constructor calling func_001F9760); c.y = b.y = 0; d = func_000ED2F0(c, b); func_000DB420(&d, func_001F93C0(d)) (assign, result
-// discarded); d.y = a.y = 0; return func_001F96E0(&a, &d) (f32). Vector class: vptr C_0084A2C0 at +0xC. Names UNKNOWN.
+// discarded); d.y = a.y = 0; return func_001F96E0(&a, &d) (f32). Vector class: vptr CVector at +0xC. Names UNKNOWN.
 // SYMBOL: func_00380480
 #include "common.h"
-struct C_0084A2C0;
-extern "C" void func_001F9760(C_0084A2C0* self, const void* src);
-struct C_0084A2C0 {
+struct CVector;
+extern "C" void func_001F9760(CVector* self, const void* src);
+struct CVector {
     f32 x;
     f32 y;
     f32 z;
-    C_0084A2C0(const void* s) { func_001F9760(this, s); }
-    C_0084A2C0(const C_0084A2C0& o);
-    virtual ~C_0084A2C0() {}
+    CVector(const void* s) { func_001F9760(this, s); }
+    CVector(const CVector& o);
+    virtual ~CVector() {}
 };
 extern "C" {
-C_0084A2C0 func_000ED2F0(const C_0084A2C0& a, const C_0084A2C0& b);
-C_0084A2C0 func_001F93C0(const C_0084A2C0& v);
-C_0084A2C0 func_000DB420(C_0084A2C0* dst, const C_0084A2C0& v);
-f32 func_001F96E0(C_0084A2C0* a, C_0084A2C0* b);
+CVector func_000ED2F0(const CVector& a, const CVector& b);
+CVector func_001F93C0(const CVector& v);
+CVector func_000DB420(CVector* dst, const CVector& v);
+f32 func_001F96E0(CVector* a, CVector* b);
 }
 extern "C" f32 func_00380480(u8* self, void* tgt) {
-    C_0084A2C0 a(self + 2640);
-    C_0084A2C0 b(self + 1312);
-    C_0084A2C0 c(tgt);
+    CVector a(self + 2640);
+    CVector b(self + 1312);
+    CVector c(tgt);
     c.y = 0.0f;
     b.y = 0.0f;
-    C_0084A2C0 d = func_000ED2F0(c, b);
+    CVector d = func_000ED2F0(c, b);
     func_000DB420(&d, func_001F93C0(d));
     d.y = 0.0f;
     a.y = 0.0f;

@@ -3,20 +3,20 @@
 
 /* SLUS_218.46 0x002DDC70 (40 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW constructor of C_00853320(b) : C_0084ED30 (vptr at 0, both constructors inline): clears the 64-bit
+// Family template: MW constructor of CSonicProxyListener(b) : CCharacterProxyListener (vptr at 0, both constructors inline): clears the 64-bit
 // field at +8 and stores b at +0x10; returns this. Class names are placeholders.
-// SYMBOL: __ct__10C_00853320FUi
+// SYMBOL: __ct__19CSonicProxyListenerFUi
 #include "common.h"
-struct C_0084ED30 {
-    C_0084ED30() {}
+struct CCharacterProxyListener {
+    CCharacterProxyListener() {}
     virtual void unk_v0();
 };
-struct C_00853320 : C_0084ED30 {
+struct CSonicProxyListener : CCharacterProxyListener {
     u32 unk4;
     long unk8;
     u32 unk10;
-    C_00853320(u32 b);
+    CSonicProxyListener(u32 b);
     virtual void unk_v0();
 };
-C_00853320::C_00853320(u32 b) : unk8(0), unk10(b) {}
+CSonicProxyListener::CSonicProxyListener(u32 b) : unk8(0), unk10(b) {}
 #endif

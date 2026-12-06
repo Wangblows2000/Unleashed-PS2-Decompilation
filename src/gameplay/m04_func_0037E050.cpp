@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001FA490(void* d, const void* s);
 struct Mtx37E050 { char b[0x40]; Mtx37E050(const Mtx37E050& o) { func_001FA490(this, &o); } };
-class C_0084A2C0 { public: f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector { public: f32 x, y, z;
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {} };
+typedef CVector V;
 class UnkVirt_0037E050 { public: char pad[0x1C];
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();

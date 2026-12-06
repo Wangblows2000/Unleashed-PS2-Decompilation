@@ -29,7 +29,7 @@
     "D_00874C40": "0x00874C40",
     "D_00898920": "0x00898920",
     "__ptmf_scall": "0x0053A030",
-    "__vt__10C_00850390": "0x00850390",
+    "__vt__26CSDLIB_RCPtr_CSDLIB_CScene": "0x00850390",
     "func_000E1670": "0x000E1670",
     "func_000E16E0": "0x000E16E0",
     "func_000E19A0": "0x000E19A0",
@@ -335,12 +335,12 @@
     {
       "offset": "0x22c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x234",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x23c",
@@ -395,12 +395,12 @@
     {
       "offset": "0x298",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x2a0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x2a8",
@@ -780,11 +780,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a9aa0513e3e8786d220188480b391b96211392ecf23c91cebfc1a28d2919016d",
     "source": "src/gameplay/t126_func_004EF440.cpp",
-    "source_sha256": "4f1a7ab0c3b86b305b8a10205d66a6f975761adfcde9a6e96d26e1b7e73d972a",
+    "source_sha256": "acfc1b056e93d17b91881d795618495a23192daba38c8057d8b115a04fc32558",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9273d87d3395493e07ba32bd14bc60389e4b13edcf5093e9ff401a26ed7adc9b",
+    "object_sha256": "2a766bb90f9a08177c5c42b25f72d356fa49db9f2ad5586b56a840e2635653f7",
     "compiled_function_sha256": "701085b7d44543a3f12b13ea0056a878c1a61181e065a33666756da395a25460"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

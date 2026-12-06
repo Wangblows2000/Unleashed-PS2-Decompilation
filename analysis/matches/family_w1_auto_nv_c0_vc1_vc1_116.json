@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_auto_nv_c0_vc1_vc1_116.cpp",
  "template_sha256": "55f9d8784e4d3499d1c20711e399e2c1e4d1456cd2fa8a9c7d29f0b117227d4b",
  "generated_source": "src/families/w1_auto_nv_c0_vc1_vc1_116.cpp",
- "generated_source_sha256": "56ea204542cdc903b49131e77250881760863a77e252b85c2a76642c74e6c270",
+ "generated_source_sha256": "3df60acca14db20811af3e8b7096c1b5aa19c22c03604f0a184d98c374459321",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -264,11 +264,12 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0"
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "7111af5866014f90d5a553b46eca40cedef9d95a15e3acfb718ecf83b83c0385",
    "compiled_function_sha256": "5445e5c7a53f48c5746005fe38da620dea88237ec36ee0068698cc9b08842994",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__11CD_0017E580Fv"
   },
   {
    "module": "SLUS_218.46",
@@ -281,11 +282,12 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0"
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "7111af5866014f90d5a553b46eca40cedef9d95a15e3acfb718ecf83b83c0385",
    "compiled_function_sha256": "5445e5c7a53f48c5746005fe38da620dea88237ec36ee0068698cc9b08842994",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__11CD_00246570Fv"
   },
   {
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
@@ -302,9 +304,11 @@
    },
    "original_bytes_sha256": "230cce08f82aa8afbf211a80e1f7da4715877a73a6d5dc94df3bd01be7e149d2",
    "compiled_function_sha256": "5445e5c7a53f48c5746005fe38da620dea88237ec36ee0068698cc9b08842994",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__11CD_0098AD10Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

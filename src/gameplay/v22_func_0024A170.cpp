@@ -10,7 +10,7 @@ struct S {
     char m860[0x938 - 0x860]; char m938[0x2640 - 0x938]; char m2640[4];
 };
 class CC_001FA490 { public: char d[0x40]; CC_001FA490(const CC_001FA490& o); };
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 extern "C" int func_0024C300(S* s);
 extern "C" int func_00250570(S* s, s32 a, f32 f);
 extern "C" int func_0024BF30(S* s, s32 a, int b);
@@ -19,8 +19,8 @@ extern "C" void func_0025FE00(void* p, f32 f);
 extern "C" void func_0024C2C0(S* s, f32 f);
 extern "C" void func_001F9D70(CC_001FA490* m, void* p);
 extern "C" void func_001F9F50(CC_001FA490* m, int a);
-extern "C" C_0084A2C0 func_001DA790(CC_001FA490* m, void* p);
-extern "C" void func_002519D0(S* s, int a, C_0084A2C0* v);
+extern "C" CVector func_001DA790(CC_001FA490* m, void* p);
+extern "C" void func_002519D0(S* s, int a, CVector* v);
 extern "C" void func_001EF3E0(S* s);
 extern "C" s32 func_00260130(void* p);
 extern "C" f32 func_002600C0(void* p);
@@ -71,7 +71,7 @@ extern "C" void func_0024A170(S* s) {
             func_001F9D70(&m, D_007C2DD0);
             int ang = (s->h40E & 4) ? 0x4000 : 0xC000;
             func_001F9F50(&m, ang);
-            C_0084A2C0 v = func_001DA790(&m, D_00880F30);
+            CVector v = func_001DA790(&m, D_00880F30);
             func_002519D0(s, s->w3CC + ang, &v);
             func_001EF3E0(s);
             s->h40E &= 0xFFEB;

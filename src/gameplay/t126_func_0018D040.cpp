@@ -1,18 +1,18 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); } virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector(const CVector& o) { func_001F9760(this, &o); } virtual ~CVector() {} };
 extern "C" char D_007C2DE0[];
-extern "C" C_0084A2C0 func_00189010(char* s);
-extern "C" C_0084A2C0 func_0016FF70(const C_0084A2C0& a);
-extern "C" C_0084A2C0 func_00183250(char* s);
-extern "C" f32 func_001F9300(C_0084A2C0* a, const C_0084A2C0& b);
-extern "C" void func_0018BF80(char* s, int id, C_0084A2C0* a, C_0084A2C0* b, char* t);
-extern "C" void func_0018C4C0(char* s, int id, void* a, C_0084A2C0* b, char* t);
-extern "C" int func_0018D640(char* s, C_0084A2C0* b, char* e);
+extern "C" CVector func_00189010(char* s);
+extern "C" CVector func_0016FF70(const CVector& a);
+extern "C" CVector func_00183250(char* s);
+extern "C" f32 func_001F9300(CVector* a, const CVector& b);
+extern "C" void func_0018BF80(char* s, int id, CVector* a, CVector* b, char* t);
+extern "C" void func_0018C4C0(char* s, int id, void* a, CVector* b, char* t);
+extern "C" int func_0018D640(char* s, CVector* b, char* e);
 extern "C" void func_0018CA00(char* s, int id, f32 f);
-extern "C" int func_0018D040(char* self, C_0084A2C0* p, f32 f) {
-    C_0084A2C0 v(*p);
-    C_0084A2C0 d = func_0016FF70(func_00189010(self));
+extern "C" int func_0018D040(char* self, CVector* p, f32 f) {
+    CVector v(*p);
+    CVector d = func_0016FF70(func_00189010(self));
     f32 r = func_001F9300(&d, func_00183250(self));
     if (r <= 0.0f) {
         func_0018BF80(self, 0x15, &v, &d, D_007C2DE0);

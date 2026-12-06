@@ -2,13 +2,13 @@
 extern "C" void* func_000D6BD0(unsigned int n);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 struct Val { s32 a, b; };
-class C_0084A200 {
+class FadeAdaptor {
 public:
     s32 x0;
     f32 f4;
     u8 b8, b9, bA, bB;
     s32 xC;
-    C_0084A200() { f4 = 0.025f; x0 = 0; b8 = 0; b9 = 0; bA = 0; bB = 0xFF; xC = 0; }
+    FadeAdaptor() { f4 = 0.025f; x0 = 0; b8 = 0; b9 = 0; bA = 0; bB = 0xFF; xC = 0; }
     virtual void v0();
 };
 struct Arg { s32 a, b; Arg(const Val& x) { b = x.b; a = x.a; } };
@@ -47,7 +47,7 @@ static inline Val getv(void* L) {
     }
     return v;
 }
-static inline void reg(void* L, Obj& o, C_0084A200* h, s32& r) {
+static inline void reg(void* L, Obj& o, FadeAdaptor* h, s32& r) {
         Obj t;
         SqObject_RawSetIntUserPointer(&t, (s32)func_000D3720, h);
         SqObject_RawSetStringObject(&o, D_007A6488, &t);
@@ -65,7 +65,7 @@ static inline void reg(void* L, Obj& o, C_0084A200* h, s32& r) {
 }
 extern "C" s32 func_000D3500(void* L) {
     s32 r;
-    C_0084A200* h = new C_0084A200();
+    FadeAdaptor* h = new FadeAdaptor();
     Obj o(getv(L));
     reg(L, o, h, r);
     sq_setinstanceup(L, 1, h);

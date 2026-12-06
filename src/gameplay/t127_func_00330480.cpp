@@ -76,12 +76,12 @@ public:
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
     virtual void* v10();
 };
-class C_00854750 : public CC_000D85D0 {
+class MLastResult : public CC_000D85D0 {
 public:
     CC_00330960* m4;
-    C_00854750();
+    MLastResult();
 };
-C_00854750::C_00854750() {
+MLastResult::MLastResult() {
     m4 = new CC_00330960(this);
     func_000D8FB0(this);
     func_000E1750(Mgr1());

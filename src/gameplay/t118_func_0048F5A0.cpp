@@ -54,13 +54,13 @@ class CC_000DACB0 { public: virtual void v0(); virtual void v1(); virtual void v
 class CC_000DA100 { public: char pad[0x18]; CC_000DA100(); };
 class CC_000D2930 { public: char pad[0x30]; CC_000D2930(); };
 extern "C" void func_000DA520(CC_000DA100* p, CC_000DACB0* q, char* r);
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0(); C_0084A2C0() { func_001F94C0(this); } };
+class CVector { public: f32 x, y, z; virtual ~CVector(); CVector() { func_001F94C0(this); } };
 class B1 { public: char pad[0x1C]; virtual void u0(); virtual void k1(); virtual void k2(); virtual void k3(); virtual void k4(); virtual void k5(); virtual void k6(); virtual void k7(); virtual void k8(); virtual void k9(); };
 class B2 { public: char pad[0x28]; virtual void w0(); };
 class CC_0023ABD0 : public B1, public B2 { public: char f4C[4]; CC_0023ABD0(void* r); };
-class C_0085AC20;
-extern "C" s32 func_0023AD70(C_0085AC20* s, const CO_000DCC90_000D2760& n, s32 a, s32 b, const CC_001FA490& m);
-class C_0085AC20 : public CC_0023ABD0 {
+class CSonicBossShot;
+extern "C" s32 func_0023AD70(CSonicBossShot* s, const CO_000DCC90_000D2760& n, s32 a, s32 b, const CC_001FA490& m);
+class CSonicBossShot : public CC_0023ABD0 {
 public:
     CC_000DACB0 m50;
     CC_000DA100 m190;
@@ -71,13 +71,13 @@ public:
     CC_001FA490 m220;
     s32 f260;
     char f264[0xC];
-    C_0084A2C0 m270;
+    CVector m270;
     s32 f280;
     u8 f284;
     virtual void u0();
-    C_0085AC20(s32 a);
+    CSonicBossShot(s32 a);
 };
-C_0085AC20::C_0085AC20(s32 a) : CC_0023ABD0(func_000E5540(get1(), 7)), f1A8(0), f1AC(a),
+CSonicBossShot::CSonicBossShot(s32 a) : CC_0023ABD0(func_000E5540(get1(), 7)), f1A8(0), f1AC(a),
     m1E0(D_007C2DE0), m220(D_007C2DE0), f260(-1), f280(0), f284(0) {
     func_00109F00(get2(), 1, (B2*)this);
     void* s0 = func_001F7DA0(0x12);

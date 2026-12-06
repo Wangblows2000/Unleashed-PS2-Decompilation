@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_efb64d4a_116.cpp",
  "template_sha256": "9ed79d49ef4481bd118b38ce72d7ef85cf14cf2537e81a9fc54a42dfc6eeb944",
  "generated_source": "src/families/w1_a2_efb64d4a_116.cpp",
- "generated_source_sha256": "5ea74f1c51765455a27beeb2349b4193b34d1f7d19171957ea205fb91a846ff0",
+ "generated_source_sha256": "3b5b25ef74381425feedc04f22e632e951d5e6b2532b9a456eaa01c31c3b3459",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -221,7 +221,7 @@
    "module": "SLUS_218.46",
    "function": "0x002C28A0",
    "size": 116,
-   "symbol": "__dt__10C_00852CF0Fv",
+   "symbol": "__dt__9ADXPlayerFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -229,17 +229,18 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_002C24C0Fv": "0x002C24C0",
-    "__vt__10C_00852CF0": "0x00852CF0"
+    "__vt__9ADXPlayer": "0x00852CF0"
    },
    "original_bytes_sha256": "be417494e473d0efbd08e407fd4af219dd9c9e48d2c9dd162a7aec153535ce60",
    "compiled_function_sha256": "b2873aed077b0159394454fb20f9d66e914c360f13be16206c650135cbfd789d",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00852CF0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x0031C960",
    "size": 116,
-   "symbol": "__dt__10C_00853F60Fv",
+   "symbol": "__dt__9AIXPlayerFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -247,13 +248,15 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_002C24C0Fv": "0x002C24C0",
-    "__vt__10C_00853F60": "0x00853F60"
+    "__vt__9AIXPlayer": "0x00853F60"
    },
    "original_bytes_sha256": "833ad168ec629efbad986b6d91e42066551f31239f22fce658547921ba7cd01a",
    "compiled_function_sha256": "b2873aed077b0159394454fb20f9d66e914c360f13be16206c650135cbfd789d",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00853F60Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

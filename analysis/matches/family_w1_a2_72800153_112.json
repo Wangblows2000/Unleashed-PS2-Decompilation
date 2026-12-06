@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_72800153_112.cpp",
  "template_sha256": "ddbf0bb6f47eaf3ad4010302739ce7b308bbf0f298e392295e6f453daeb3c4cf",
  "generated_source": "src/families/w1_a2_72800153_112.cpp",
- "generated_source_sha256": "12d8f735e82c4d9d7c591e15c6737ba5763d11c5b6175fbdd534933800910923",
+ "generated_source_sha256": "2f5fe574a00bd51937fd98ee80c840e77292b92fd7bc242cd4248006b3ff908c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -203,21 +203,23 @@
    "module": "SLUS_218.46",
    "function": "0x001786B0",
    "size": 112,
-   "symbol": "__dt__10C_0084BF40Fv",
+   "symbol": "__dt__20CBitSet_unsigned_intFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084BF40": "0x0084BF40",
+    "__vt__20CBitSet_unsigned_int": "0x0084BF40",
     "func_000D6700": "0x000D6700"
    },
    "original_bytes_sha256": "997a1e77193661abf3ebfc7c8731e2becec7841f10a3faa2480ed9f2d4fce72e",
    "compiled_function_sha256": "58fca4b4638c5c08cac1ac14bf30ce24f9a14ff43ade0b2a46f120c9a56668c3",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084BF40Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

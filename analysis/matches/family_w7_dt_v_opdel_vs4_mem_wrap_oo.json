@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_opdel_vs4_mem_wrap_oo.cpp",
  "template_sha256": "1d7b5b50e0caebf4e4c4bb924c7b77b9e7deb6a223fadef26eb69a5c61298756",
  "generated_source": "src/families/w7_dt_v_opdel_vs4_mem_wrap_oo.cpp",
- "generated_source_sha256": "dfff95310b8fdabc3543615189894bad360d0c6a10ad4ad8e211a750b4d8a863",
+ "generated_source_sha256": "9097ce8aa218f9246a1b23f99706a4e614611a0038afc978763ff7f31a67a4f8",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,22 +16,24 @@
    "module": "SLUS_218.46",
    "function": "0x0027F860",
    "size": 136,
-   "symbol": "__dt__10C_0084A140Fv",
+   "symbol": "__dt__15CSDLIB_CTexListFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_0084A130": "0x0084A130",
-    "__vt__10C_0084A140": "0x0084A140",
+    "__vt__15CSDLIB_CTexList": "0x0084A140",
+    "__vt__26CSDLIB_RCPtr_unsigned_char": "0x0084A130",
     "func_0028DEE0": "0x0028DEE0"
    },
    "original_bytes_sha256": "991d823adc90d3af67cc79368fac10c1607a2cded0b0301a63f2b1158af92ac0",
    "compiled_function_sha256": "9d540458427deb81016df8bea193dd9816d57998fd5873e45e33f8767296ddd3",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084A140Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

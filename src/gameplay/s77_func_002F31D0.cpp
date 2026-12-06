@@ -24,10 +24,10 @@ static inline void* sobj(int n) {
 }
 class CC_002F1910 { public: char pad[0x630]; CC_002F1910(); };
 class CC_000E4520 { public: int g0; char pad[0x18]; virtual void v0() {} CC_000E4520(void* a); };
-class C_00853C40 : public CC_000E4520 {
+class CObjNutsBattle : public CC_000E4520 {
 public:
     CC_002F1910 m; int tail; char pad2[0xC];
-    C_00853C40(void* a, int x) : CC_000E4520(a) {
+    CObjNutsBattle(void* a, int x) : CC_000E4520(a) {
         g0 = D_0087189C;
         func_002A3540(&m, x);
         tail = 0;
@@ -37,7 +37,7 @@ public:
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 extern "C" void* func_002F31D0(int x) {
     if (D_008732C0) return D_008732C0;
-    C_00853C40* p = new C_00853C40(sobj(9), x);
+    CObjNutsBattle* p = new CObjNutsBattle(sobj(9), x);
     D_008732C0 = p;
     return p;
 }

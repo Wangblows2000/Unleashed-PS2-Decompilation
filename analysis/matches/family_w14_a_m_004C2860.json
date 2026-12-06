@@ -2,7 +2,7 @@
  "template": "src/templates/w14_a_m_004C2860.cpp",
  "template_sha256": "b805912a4fd3464ae14eb561d6c2edc8dadd6ee56ce96cedad17a5614c403b92",
  "generated_source": "src/families/w14_a_m_004C2860.cpp",
- "generated_source_sha256": "49bcb238735a1455ecd94ed824042ac163871966fdf8739091710679b68a3443",
+ "generated_source_sha256": "e34039468b57bc98322cb443c76602ba6b9cf3f516e06689c89169acdd3e0f42",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x004C2860",
    "size": 204,
-   "symbol": "__dt__10C_0085BF00Fv",
+   "symbol": "__dt__18GimCommonFieldWallFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -28,16 +28,18 @@
     "__dt__11CD_001089E0Fv": "0x001089E0",
     "__dt__11CD_003D7AE0Fv": "0x003D7AE0",
     "__dt__11CD_003D8580Fv": "0x003D8580",
-    "__vt__10C_0085BF00": "0x0085BF00",
+    "__vt__18GimCommonFieldWall": "0x0085BF00",
     "func_004C3100": "0x004C3100",
     "func_004C33D0": "0x004C33D0",
     "func_004C34E0": "0x004C34E0"
    },
    "original_bytes_sha256": "e69e3d661296f3ca5a7c23c4649144ea1f3e3a2e15deb6bd2c6a7e4d2cd24f83",
    "compiled_function_sha256": "287b7e12a7636e61e4da2a259acc4845ea1da25bab9f68df5717ac0d51ee4d4e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085BF00Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

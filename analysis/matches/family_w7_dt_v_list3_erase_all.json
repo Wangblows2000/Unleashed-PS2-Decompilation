@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_list3_erase_all.cpp",
  "template_sha256": "76093ad314bf0cedbc7c4b4bf113d90e96e878374ba03b593de60dad1c65368b",
  "generated_source": "src/families/w7_dt_v_list3_erase_all.cpp",
- "generated_source_sha256": "a6033c1a74b18539d9a332247e9638dd6a3ebd5255d250d79394af368786d8a7",
+ "generated_source_sha256": "eae40606c2d2f82661f92c18ed4ee697ec1040495b56029ef78d7a433b70daff",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,57 +16,61 @@
    "module": "SLUS_218.46",
    "function": "0x0021FDE0",
    "size": 144,
-   "symbol": "__dt__10C_00850340Fv",
+   "symbol": "__dt__54CSDLIB_SubjectBase_CSDLIB_CSceneObserver_CSDLIB_CSceneFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_00850340": "0x00850340",
+    "__vt__54CSDLIB_SubjectBase_CSDLIB_CSceneObserver_CSDLIB_CScene": "0x00850340",
     "func_00109B10": "0x00109B10"
    },
    "original_bytes_sha256": "f800f5e72446a2241796ecbbb124dc601babe453bfde357c0acb0e019f2eb06a",
    "compiled_function_sha256": "119dfcbc1082f1b23f4c86ee45ee1a8e435b86889362ded1eb55e64a74ab2069",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00850340Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x0021FE80",
    "size": 144,
-   "symbol": "__dt__10C_00850350Fv",
+   "symbol": "__dt__34CSDLIB_CObserverBase_CSDLIB_CSceneFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_00850350": "0x00850350",
+    "__vt__34CSDLIB_CObserverBase_CSDLIB_CScene": "0x00850350",
     "func_00109B10": "0x00109B10"
    },
    "original_bytes_sha256": "e2fd2a56d20c5baea912222ef3d5c38da412c0704b6fdf561fa6ef005a31f215",
    "compiled_function_sha256": "119dfcbc1082f1b23f4c86ee45ee1a8e435b86889362ded1eb55e64a74ab2069",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00850350Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002830A0",
    "size": 144,
-   "symbol": "__dt__10C_00851F50Fv",
+   "symbol": "__dt__52CSDLIB_SubjectBase_CSDLIB_CNodeObserver_CSDLIB_CNodeFv",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_00851F50": "0x00851F50",
+    "__vt__52CSDLIB_SubjectBase_CSDLIB_CNodeObserver_CSDLIB_CNode": "0x00851F50",
     "func_00109B10": "0x00109B10"
    },
    "original_bytes_sha256": "336c438675fae7bb758a97eb2d05a4a43106e3b4640a16ca3b9c22370bba177a",
    "compiled_function_sha256": "119dfcbc1082f1b23f4c86ee45ee1a8e435b86889362ded1eb55e64a74ab2069",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851F50Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -2,14 +2,14 @@
 struct P { u32 w[24]; };
 struct M { u8 b[0x40]; };
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
 struct B3 { u8 a, b, c; B3() : a(0), b(0), c(0) {} };
-struct Box { C_0084A2C0 a, b, c, d; };
+struct Box { CVector a, b, c, d; };
 class CC_00108940 {
 public:
     char pad[0x1C];
@@ -45,13 +45,13 @@ static inline void* Mgr() {
     }
     return D_00872CD8;
 }
-class C_0085AA90;
-extern "C" void func_00487B70(C_0085AA90*);
-extern "C" void func_00487C20(C_0085AA90*);
-extern "C" void func_00487D90(C_0085AA90*);
-extern "C" C_0084A2C0 func_001F9D00(const M&);
-extern "C" void func_001F80F0(C_0085AA90*, const C_0084A2C0&);
-class C_0085AA90 : public CC_00108940 {
+class GimEvilBigElevator;
+extern "C" void func_00487B70(GimEvilBigElevator*);
+extern "C" void func_00487C20(GimEvilBigElevator*);
+extern "C" void func_00487D90(GimEvilBigElevator*);
+extern "C" CVector func_001F9D00(const M&);
+extern "C" void func_001F80F0(GimEvilBigElevator*, const CVector&);
+class GimEvilBigElevator : public CC_00108940 {
 public:
     V48 m48;
     char pad3[0xC0 - 0x4C];
@@ -65,13 +65,13 @@ public:
     char pad5[0x240 - 0x233];
     Box box;
     char pad6[0x20];
-    C_0084A2C0 v2A0;
-    C_0084A2C0 v2B0;
+    CVector v2A0;
+    CVector v2B0;
     s32 i2C0, i2C4;
     virtual void v0();
-    C_0085AA90(const P* q);
+    GimEvilBigElevator(const P* q);
 };
-C_0085AA90::C_0085AA90(const P* q) : CC_00108940(q, func_000E5540(Mgr(), 8)), p(*q) {
+GimEvilBigElevator::GimEvilBigElevator(const P* q) : CC_00108940(q, func_000E5540(Mgr(), 8)), p(*q) {
     i2C0 = -1;
     i2C4 = -1;
     func_00487B70(this);

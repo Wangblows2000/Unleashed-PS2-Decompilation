@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x0022C3B0 (336 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00850660 (vtable 00850660) : CD_001FBA10 (vptr 0, out of line, flags 0;
-// destructor + 10 virtuals, so the secondary sub-table starts at vtable + 0x34), C_00850640 at +0x3C (vptr 0, inline
+// Family template: MW C++ virtual destructor of CPathPhantomCollision (vtable 00850660) : CD_001FBA10 (vptr 0, out of line, flags 0;
+// destructor + 10 virtuals, so the secondary sub-table starts at vtable + 0x34), CPathCollisionBase at +0x3C (vptr 0, inline
 // empty virtual destructor; members boost::shared_ptr at +4 and +0xC). No body. Roles TENTATIVE.
-// SYMBOL: __dt__10C_00850660Fv
+// SYMBOL: __dt__21CPathPhantomCollisionFv
 #include "common.h"
 #ifndef DEF_W16_SP
 #define DEF_W16_SP
@@ -59,14 +59,14 @@ struct CD_001FBA10 {
 #endif
 #ifndef DEF_C_00850640
 #define DEF_C_00850640
-struct C_00850640 {
-    virtual ~C_00850640() {}
+struct CPathCollisionBase {
+    virtual ~CPathCollisionBase() {}
     W16SharedPtr a;
     W16SharedPtr b;
 };
 #endif
-struct C_00850660 : CD_001FBA10, C_00850640 {
-    virtual ~C_00850660();
+struct CPathPhantomCollision : CD_001FBA10, CPathCollisionBase {
+    virtual ~CPathPhantomCollision();
 };
-C_00850660::~C_00850660() {}
+CPathPhantomCollision::~CPathPhantomCollision() {}
 #endif

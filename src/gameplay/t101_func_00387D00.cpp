@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_001FA490(void*, const void*);
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct V { f32 x, y, z, w; };
 struct M { f32 m[16]; M() {} M& operator=(const M& o) { func_001FA490(this, &o); return *this; } };
 class UnkVirt_00387D00 {
@@ -39,12 +39,12 @@ extern "C" R* func_002D6230(void*);
 extern "C" M func_001EF350(void*);
 extern "C" s32 func_00185FE0(R*);
 extern "C" void func_0016C280(void*, const char*, M*);
-extern "C" C_0084A2C0 func_001F9CF0(const M&);
-extern "C" V func_001F8B20(const C_0084A2C0&, f32);
+extern "C" CVector func_001F9CF0(const M&);
+extern "C" V func_001F8B20(const CVector&, f32);
 extern "C" M func_001F8A30(const V&);
 extern "C" M func_001FA500(const M&, const M&);
-extern "C" C_0084A2C0 func_001F9D00(const M&);
-extern "C" void func_001F9D70(M*, const C_0084A2C0&);
+extern "C" CVector func_001F9D00(const M&);
+extern "C" void func_001F9D70(M*, const CVector&);
 extern "C" void func_002AFA30(void*, s32, M*);
 extern "C" void func_00387D00(UnkVirt_00387D00* t) {
     if (!t->f28) return;

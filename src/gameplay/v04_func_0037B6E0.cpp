@@ -1,23 +1,23 @@
 #include "common.h"
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* d);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F94C0(CVector* d);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630() {}
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage() {}
 };
-struct C_0084EF38 : C_0084A630 {
-    C_0084A2C0* out;
-    C_0084EF38(C_0084A2C0* v) : out(v) {}
-    virtual ~C_0084EF38() {}
+struct Message_MsgGetPosition : CMessage {
+    CVector* out;
+    Message_MsgGetPosition(CVector* v) : out(v) {}
+    virtual ~Message_MsgGetPosition() {}
 };
 struct UnkVirt_0037B6E0 {
     char pad[0x1C];
@@ -84,7 +84,7 @@ struct UnkVirt_0037B6E0 {
     virtual void v60();
     virtual void v61();
     virtual void v62();
-    virtual s32 v63(C_0084EF38* q);
+    virtual s32 v63(Message_MsgGetPosition* q);
 };
 struct UnkVirt_0037B6E0b {
     long use_count_;
@@ -122,8 +122,8 @@ extern "C" s32 func_001ED750(s32 m, s32 a, s32 b);
 extern "C" SPD func_00112470();
 extern "C" void InvokeTargetByIdWithFileLine(void* q, void* d, s32 n, s32 k, SP p);
 extern "C" void func_0037B6E0() {
-    C_0084A2C0 pos;
-    C_0084EF38 q(&pos);
+    CVector pos;
+    Message_MsgGetPosition q(&pos);
     s32 hit = 0;
     if (func_001ED790(D_00872F48, 0, 1)->v63(&q)) {
         if (pos.y < -25.0f) hit = 1;

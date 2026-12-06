@@ -9,7 +9,7 @@ extern "C" void func_00217920(void*, void*);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 struct Str { char b[8]; };
 static inline int chk(char* s, int n) {
     void* o = func_00420540(func_00420340());
@@ -22,7 +22,7 @@ extern "C" void func_004B8030(char* s, int n) {
     func_00681230(&str, D_008030A8, n + 1);
     if (chk(s, n) == 1 || chk(s, n) == 2) {
         func_00217920(s + 0x1CC, &str);
-        C_00850390 a(s + 0x1CC, &str, D_008030B8);
+        CSDLIB_RCPtr_CSDLIB_CScene a(s + 0x1CC, &str, D_008030B8);
         CSDLIB_RCPtrAbs_Construct2(&a, 0);
     }
 }

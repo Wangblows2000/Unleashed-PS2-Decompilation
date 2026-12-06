@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x001FD270 (188 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084F610 (vtable 0084F610, vptr +0) : C_0085F0B0 (inline empty destructor;
+// Family template: MW C++ virtual destructor of CShapeCollision_MyAllCdBodyPairCollector (vtable 0084F610, vptr +0) : hkpAllCdBodyPairCollector (inline empty destructor;
 // member at +8 of class CD_001FD330, destructor out of line, flags -1) : CD_001FD4E0 (out of line, flags 0). Class
 // operator delete (inline): if the pointer is set, push it on the allocator's free list 11 (D_00872F58; head +124,
 // count +128, limit +0x20) or else free it with func_00552630(allocator, 11, p). Interpretation TENTATIVE.
 // Class names are placeholders.
-// SYMBOL: __dt__10C_0084F610Fv
+// SYMBOL: __dt__40CShapeCollision_MyAllCdBodyPairCollectorFv
 #include "common.h"
 #ifndef DEF_W14_HKALLOC2
 #define DEF_W14_HKALLOC2
@@ -57,14 +57,14 @@ struct CD_001FD330 {
 #endif
 #ifndef DEF_C_0085F0B0
 #define DEF_C_0085F0B0
-struct C_0085F0B0 : CD_001FD4E0 {
+struct hkpAllCdBodyPairCollector : CD_001FD4E0 {
     CD_001FD330 m;
-    virtual ~C_0085F0B0() {}
+    virtual ~hkpAllCdBodyPairCollector() {}
     W14_FL_OPDEL_001FD270
 };
 #endif
-struct C_0084F610 : C_0085F0B0 {
-    virtual ~C_0084F610();
+struct CShapeCollision_MyAllCdBodyPairCollector : hkpAllCdBodyPairCollector {
+    virtual ~CShapeCollision_MyAllCdBodyPairCollector();
 };
-C_0084F610::~C_0084F610() {}
+CShapeCollision_MyAllCdBodyPairCollector::~CShapeCollision_MyAllCdBodyPairCollector() {}
 #endif

@@ -9,18 +9,18 @@ extern M* D_00873264;
 extern s8 D_00872C2C;
 extern u8 D_00874A00[];
 extern u8 D_0087FBC0[];
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
-class C_0084B038 {
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
+class CSoundNodeInfo {
 public:
     u8 pad0[8];
     s32 id;
     u32 flags;
     u8 pad10[0x10];
-    C_0084A2C0 v;
-    virtual ~C_0084B038();
+    CVector v;
+    virtual ~CSoundNodeInfo();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0084B038::~C_0084B038() {
+CSoundNodeInfo::~CSoundNodeInfo() {
     s32 i = id;
     if (i != -1 && (flags & 1)) {
         if (!D_00873264) {

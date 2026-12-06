@@ -1,20 +1,20 @@
 #include "common.h"
-class C_0084A2C0;
-extern "C" void func_00517E30(C_0084A2C0* r, void* p);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() {} C_0084A2C0(void* p) { func_00517E30(this, p); } C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector;
+extern "C" void func_00517E30(CVector* r, void* p);
+class CVector { public: f32 x, y, z; CVector() {} CVector(void* p) { func_00517E30(this, p); } CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector() {} };
+typedef CVector V;
 struct M { f32 m[16]; };
 extern "C" void func_001FA490(M* d, const void* s);
 struct Mat { M m; Mat(const void* s) { func_001FA490(&m, s); } };
-class C_0084A630 { public: s32 a; s32 b; s32 c; C_0084A630() : a(0) {} virtual ~C_0084A630() {} virtual void v1() = 0; };
-class C_00852A58 : public C_0084A630 { public: s32* out; C_00852A58(s32* p) : out(p) {} virtual void v1(); s32 get() { return *out; } };
+class CMessage { public: s32 a; s32 b; s32 c; CMessage() : a(0) {} virtual ~CMessage() {} virtual void v1() = 0; };
+class Message_MsgGetSonicGearType : public CMessage { public: s32* out; Message_MsgGetSonicGearType(s32* p) : out(p) {} virtual void v1(); s32 get() { return *out; } };
 class Obj { public: u8 pad[0x1C];
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
     virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
     virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29();
     virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
     virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43(); virtual void v44(); virtual void v45(); virtual void v46(); virtual void v47();
-    virtual void accept(C_0084A630* v); };
+    virtual void accept(CMessage* v); };
 extern u8* D_00872F48;
 extern f32 D_008719E8;
 extern f32 D_008719FC;
@@ -34,7 +34,7 @@ extern "C" void func_0032AFB0(u8* self) {
     Obj* o = func_001ED790(D_00872F48, 0, 0);
     Mat m(D_00872F48 + 0x120);
     {
-        C_00852A58 vis(&res);
+        Message_MsgGetSonicGearType vis(&res);
         if (o) o->accept(&vis);
         res = vis.get();
     }

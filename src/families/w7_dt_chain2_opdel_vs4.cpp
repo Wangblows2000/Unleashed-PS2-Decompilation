@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x000D2590 (116 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084A170 : C_0084A180 (inline, empty base destructor), vptr at +4.
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_unsigned_char_RCObjectImp : CSDLIB_RCPtrAbs_RCObject (inline, empty base destructor), vptr at +4.
 // The base has a class operator delete that frees through an allocator object returned by func_0028DEE0()
 // (virtual call, slot 4, with the pointer). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084A170Fv
+// SYMBOL: __dt__38CSDLIB_RCPtr_unsigned_char_RCObjectImpFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -21,26 +21,26 @@ struct W7AllocVs4 {
 extern "C" W7AllocVs4* func_0028DEE0();
 #ifndef DEF_C_0084A180
 #define DEF_C_0084A180
-struct C_0084A180 {
+struct CSDLIB_RCPtrAbs_RCObject {
 #if 4 > 0
     u8 unk0[4];
 #endif
-    virtual ~C_0084A180() {}
+    virtual ~CSDLIB_RCPtrAbs_RCObject() {}
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_0084A170 : C_0084A180 {
-    virtual ~C_0084A170();
+struct CSDLIB_RCPtr_unsigned_char_RCObjectImp : CSDLIB_RCPtrAbs_RCObject {
+    virtual ~CSDLIB_RCPtr_unsigned_char_RCObjectImp();
 };
-C_0084A170::~C_0084A170() {}
+CSDLIB_RCPtr_unsigned_char_RCObjectImp::~CSDLIB_RCPtr_unsigned_char_RCObjectImp() {}
 #endif
 
 /* SLUS_218.46 0x000D2610 (116 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_0084A190 : C_0084A180 (inline, empty base destructor), vptr at +4.
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_CSDLIB_CTexList_RCObjectImp : CSDLIB_RCPtrAbs_RCObject (inline, empty base destructor), vptr at +4.
 // The base has a class operator delete that frees through an allocator object returned by func_0028DEE0()
 // (virtual call, slot 4, with the pointer). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_0084A190Fv
+// SYMBOL: __dt__40CSDLIB_RCPtr_CSDLIB_CTexList_RCObjectImpFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -55,26 +55,26 @@ struct W7AllocVs4 {
 extern "C" W7AllocVs4* func_0028DEE0();
 #ifndef DEF_C_0084A180
 #define DEF_C_0084A180
-struct C_0084A180 {
+struct CSDLIB_RCPtrAbs_RCObject {
 #if 4 > 0
     u8 unk0[4];
 #endif
-    virtual ~C_0084A180() {}
+    virtual ~CSDLIB_RCPtrAbs_RCObject() {}
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_0084A190 : C_0084A180 {
-    virtual ~C_0084A190();
+struct CSDLIB_RCPtr_CSDLIB_CTexList_RCObjectImp : CSDLIB_RCPtrAbs_RCObject {
+    virtual ~CSDLIB_RCPtr_CSDLIB_CTexList_RCObjectImp();
 };
-C_0084A190::~C_0084A190() {}
+CSDLIB_RCPtr_CSDLIB_CTexList_RCObjectImp::~CSDLIB_RCPtr_CSDLIB_CTexList_RCObjectImp() {}
 #endif
 
 /* SLUS_218.46 0x00222170 (116 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_008503C0 : C_0084A180 (inline, empty base destructor), vptr at +4.
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_CSDLIB_CSceneList_RCObjectImp : CSDLIB_RCPtrAbs_RCObject (inline, empty base destructor), vptr at +4.
 // The base has a class operator delete that frees through an allocator object returned by func_0028DEE0()
 // (virtual call, slot 4, with the pointer). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008503C0Fv
+// SYMBOL: __dt__42CSDLIB_RCPtr_CSDLIB_CSceneList_RCObjectImpFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -89,26 +89,26 @@ struct W7AllocVs4 {
 extern "C" W7AllocVs4* func_0028DEE0();
 #ifndef DEF_C_0084A180
 #define DEF_C_0084A180
-struct C_0084A180 {
+struct CSDLIB_RCPtrAbs_RCObject {
 #if 4 > 0
     u8 unk0[4];
 #endif
-    virtual ~C_0084A180() {}
+    virtual ~CSDLIB_RCPtrAbs_RCObject() {}
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_008503C0 : C_0084A180 {
-    virtual ~C_008503C0();
+struct CSDLIB_RCPtr_CSDLIB_CSceneList_RCObjectImp : CSDLIB_RCPtrAbs_RCObject {
+    virtual ~CSDLIB_RCPtr_CSDLIB_CSceneList_RCObjectImp();
 };
-C_008503C0::~C_008503C0() {}
+CSDLIB_RCPtr_CSDLIB_CSceneList_RCObjectImp::~CSDLIB_RCPtr_CSDLIB_CSceneList_RCObjectImp() {}
 #endif
 
 /* SLUS_218.46 0x002221F0 (116 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of C_008503D0 : C_0084A180 (inline, empty base destructor), vptr at +4.
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_CSDLIB_CScene_RCObjectImp : CSDLIB_RCPtrAbs_RCObject (inline, empty base destructor), vptr at +4.
 // The base has a class operator delete that frees through an allocator object returned by func_0028DEE0()
 // (virtual call, slot 4, with the pointer). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008503D0Fv
+// SYMBOL: __dt__38CSDLIB_RCPtr_CSDLIB_CScene_RCObjectImpFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -123,26 +123,26 @@ struct W7AllocVs4 {
 extern "C" W7AllocVs4* func_0028DEE0();
 #ifndef DEF_C_0084A180
 #define DEF_C_0084A180
-struct C_0084A180 {
+struct CSDLIB_RCPtrAbs_RCObject {
 #if 4 > 0
     u8 unk0[4];
 #endif
-    virtual ~C_0084A180() {}
+    virtual ~CSDLIB_RCPtrAbs_RCObject() {}
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_008503D0 : C_0084A180 {
-    virtual ~C_008503D0();
+struct CSDLIB_RCPtr_CSDLIB_CScene_RCObjectImp : CSDLIB_RCPtrAbs_RCObject {
+    virtual ~CSDLIB_RCPtr_CSDLIB_CScene_RCObjectImp();
 };
-C_008503D0::~C_008503D0() {}
+CSDLIB_RCPtr_CSDLIB_CScene_RCObjectImp::~CSDLIB_RCPtr_CSDLIB_CScene_RCObjectImp() {}
 #endif
 
 /* SLUS_218.46 0x00222270 (116 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ virtual destructor of C_008503E0 : C_0084A180 (inline, empty base destructor), vptr at +4.
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_CSDLIB_CNode_RCObjectImp : CSDLIB_RCPtrAbs_RCObject (inline, empty base destructor), vptr at +4.
 // The base has a class operator delete that frees through an allocator object returned by func_0028DEE0()
 // (virtual call, slot 4, with the pointer). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008503E0Fv
+// SYMBOL: __dt__37CSDLIB_RCPtr_CSDLIB_CNode_RCObjectImpFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -157,26 +157,26 @@ struct W7AllocVs4 {
 extern "C" W7AllocVs4* func_0028DEE0();
 #ifndef DEF_C_0084A180
 #define DEF_C_0084A180
-struct C_0084A180 {
+struct CSDLIB_RCPtrAbs_RCObject {
 #if 4 > 0
     u8 unk0[4];
 #endif
-    virtual ~C_0084A180() {}
+    virtual ~CSDLIB_RCPtrAbs_RCObject() {}
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_008503E0 : C_0084A180 {
-    virtual ~C_008503E0();
+struct CSDLIB_RCPtr_CSDLIB_CNode_RCObjectImp : CSDLIB_RCPtrAbs_RCObject {
+    virtual ~CSDLIB_RCPtr_CSDLIB_CNode_RCObjectImp();
 };
-C_008503E0::~C_008503E0() {}
+CSDLIB_RCPtr_CSDLIB_CNode_RCObjectImp::~CSDLIB_RCPtr_CSDLIB_CNode_RCObjectImp() {}
 #endif
 
 /* SLUS_218.46 0x002222F0 (116 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ virtual destructor of C_008503F0 : C_0084A180 (inline, empty base destructor), vptr at +4.
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_char_RCObjectImp : CSDLIB_RCPtrAbs_RCObject (inline, empty base destructor), vptr at +4.
 // The base has a class operator delete that frees through an allocator object returned by func_0028DEE0()
 // (virtual call, slot 4, with the pointer). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_008503F0Fv
+// SYMBOL: __dt__29CSDLIB_RCPtr_char_RCObjectImpFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -191,26 +191,26 @@ struct W7AllocVs4 {
 extern "C" W7AllocVs4* func_0028DEE0();
 #ifndef DEF_C_0084A180
 #define DEF_C_0084A180
-struct C_0084A180 {
+struct CSDLIB_RCPtrAbs_RCObject {
 #if 4 > 0
     u8 unk0[4];
 #endif
-    virtual ~C_0084A180() {}
+    virtual ~CSDLIB_RCPtrAbs_RCObject() {}
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_008503F0 : C_0084A180 {
-    virtual ~C_008503F0();
+struct CSDLIB_RCPtr_char_RCObjectImp : CSDLIB_RCPtrAbs_RCObject {
+    virtual ~CSDLIB_RCPtr_char_RCObjectImp();
 };
-C_008503F0::~C_008503F0() {}
+CSDLIB_RCPtr_char_RCObjectImp::~CSDLIB_RCPtr_char_RCObjectImp() {}
 #endif
 
 /* SLUS_218.46 0x00222870 (116 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: MW C++ virtual destructor of C_00850410 : C_0084A180 (inline, empty base destructor), vptr at +4.
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase_RCObjectImp : CSDLIB_RCPtrAbs_RCObject (inline, empty base destructor), vptr at +4.
 // The base has a class operator delete that frees through an allocator object returned by func_0028DEE0()
 // (virtual call, slot 4, with the pointer). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00850410Fv
+// SYMBOL: __dt__51CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase_RCObjectImpFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -225,26 +225,26 @@ struct W7AllocVs4 {
 extern "C" W7AllocVs4* func_0028DEE0();
 #ifndef DEF_C_0084A180
 #define DEF_C_0084A180
-struct C_0084A180 {
+struct CSDLIB_RCPtrAbs_RCObject {
 #if 4 > 0
     u8 unk0[4];
 #endif
-    virtual ~C_0084A180() {}
+    virtual ~CSDLIB_RCPtrAbs_RCObject() {}
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_00850410 : C_0084A180 {
-    virtual ~C_00850410();
+struct CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase_RCObjectImp : CSDLIB_RCPtrAbs_RCObject {
+    virtual ~CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase_RCObjectImp();
 };
-C_00850410::~C_00850410() {}
+CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase_RCObjectImp::~CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase_RCObjectImp() {}
 #endif
 
 /* SLUS_218.46 0x00280AB0 (116 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ virtual destructor of C_00851EE0 : C_0084A180 (inline, empty base destructor), vptr at +4.
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_CSDLIB_MATRIX1_RCObjectImp : CSDLIB_RCPtrAbs_RCObject (inline, empty base destructor), vptr at +4.
 // The base has a class operator delete that frees through an allocator object returned by func_0028DEE0()
 // (virtual call, slot 4, with the pointer). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851EE0Fv
+// SYMBOL: __dt__39CSDLIB_RCPtr_CSDLIB_MATRIX1_RCObjectImpFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -259,26 +259,26 @@ struct W7AllocVs4 {
 extern "C" W7AllocVs4* func_0028DEE0();
 #ifndef DEF_C_0084A180
 #define DEF_C_0084A180
-struct C_0084A180 {
+struct CSDLIB_RCPtrAbs_RCObject {
 #if 4 > 0
     u8 unk0[4];
 #endif
-    virtual ~C_0084A180() {}
+    virtual ~CSDLIB_RCPtrAbs_RCObject() {}
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_00851EE0 : C_0084A180 {
-    virtual ~C_00851EE0();
+struct CSDLIB_RCPtr_CSDLIB_MATRIX1_RCObjectImp : CSDLIB_RCPtrAbs_RCObject {
+    virtual ~CSDLIB_RCPtr_CSDLIB_MATRIX1_RCObjectImp();
 };
-C_00851EE0::~C_00851EE0() {}
+CSDLIB_RCPtr_CSDLIB_MATRIX1_RCObjectImp::~CSDLIB_RCPtr_CSDLIB_MATRIX1_RCObjectImp() {}
 #endif
 
 /* SLUS_218.46 0x00283A10 (116 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ virtual destructor of C_00851F80 : C_0084A180 (inline, empty base destructor), vptr at +4.
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_RCObjectImp : CSDLIB_RCPtrAbs_RCObject (inline, empty base destructor), vptr at +4.
 // The base has a class operator delete that frees through an allocator object returned by func_0028DEE0()
 // (virtual call, slot 4, with the pointer). Class names are placeholders (C_<vtable address>).
-// SYMBOL: __dt__10C_00851F80Fv
+// SYMBOL: __dt__50CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_RCObjectImpFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -293,16 +293,16 @@ struct W7AllocVs4 {
 extern "C" W7AllocVs4* func_0028DEE0();
 #ifndef DEF_C_0084A180
 #define DEF_C_0084A180
-struct C_0084A180 {
+struct CSDLIB_RCPtrAbs_RCObject {
 #if 4 > 0
     u8 unk0[4];
 #endif
-    virtual ~C_0084A180() {}
+    virtual ~CSDLIB_RCPtrAbs_RCObject() {}
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_00851F80 : C_0084A180 {
-    virtual ~C_00851F80();
+struct CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_RCObjectImp : CSDLIB_RCPtrAbs_RCObject {
+    virtual ~CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_RCObjectImp();
 };
-C_00851F80::~C_00851F80() {}
+CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_RCObjectImp::~CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase_RCObjectImp() {}
 #endif

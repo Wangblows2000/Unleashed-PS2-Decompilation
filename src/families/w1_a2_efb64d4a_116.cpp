@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00852CF0Fv
+// SYMBOL: __dt__9ADXPlayerFv
 #include "common.h"
 #ifndef DEF_CD_002C24C0
 #define DEF_CD_002C24C0
@@ -23,14 +23,14 @@ struct CD_002C24C0 {
 #endif
 #ifndef DEF_C_00852CF0
 #define DEF_C_00852CF0
-struct C_00852CF0 : CD_002C24C0 {
+struct ADXPlayer : CD_002C24C0 {
 #if (8) - (8 + 4) > 0
     u8 pad1[(8) - (8 + 4)];
 #endif
-    virtual ~C_00852CF0();
+    virtual ~ADXPlayer();
 };
 #endif
-C_00852CF0::~C_00852CF0() {
+ADXPlayer::~ADXPlayer() {
         unk_v2();
 }
 #endif
@@ -42,7 +42,7 @@ C_00852CF0::~C_00852CF0() {
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00853F60Fv
+// SYMBOL: __dt__9AIXPlayerFv
 #include "common.h"
 #ifndef DEF_CD_002C24C0
 #define DEF_CD_002C24C0
@@ -57,14 +57,14 @@ struct CD_002C24C0 {
 #endif
 #ifndef DEF_C_00853F60
 #define DEF_C_00853F60
-struct C_00853F60 : CD_002C24C0 {
+struct AIXPlayer : CD_002C24C0 {
 #if (8) - (8 + 4) > 0
     u8 pad1[(8) - (8 + 4)];
 #endif
-    virtual ~C_00853F60();
+    virtual ~AIXPlayer();
 };
 #endif
-C_00853F60::~C_00853F60() {
+AIXPlayer::~AIXPlayer() {
         unk_v2();
 }
 #endif

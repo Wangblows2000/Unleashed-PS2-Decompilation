@@ -1,11 +1,11 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 V;
-class CC_001F93C0 : public C_0084A2C0 { public: CC_001F93C0(const C_0084A2C0& o); };
+typedef CVector V;
+class CC_001F93C0 : public CVector { public: CC_001F93C0(const CVector& o); };
 inline const V& cr(const V& x) { return x; }
 struct Msg { char pad[0x20]; s32 f20; };
 struct Self {

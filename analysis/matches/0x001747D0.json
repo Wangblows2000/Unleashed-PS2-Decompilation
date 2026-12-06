@@ -15,12 +15,12 @@
     "D_00870B08": "0x00870B08",
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084BAD0": "0x0084BAD0",
-    "__vt__10C_0084BB50": "0x0084BB50",
-    "__vt__10C_0084BB70": "0x0084BB70",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__45CPlayerSpeedPosture3DStandard_CStateHighSpeed": "0x0084BAD0",
+    "__vt__50CStateMachine_CPlayerSpeedPosture3DStandard_CState": "0x0084BB70",
+    "__vt__76boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateHighSpeed": "0x0084BB50",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30",
     "func_00163F80": "0x00163F80",
@@ -89,22 +89,22 @@
     {
       "offset": "0x98",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084BB70"
+      "symbol": "__vt__50CStateMachine_CPlayerSpeedPosture3DStandard_CState"
     },
     {
       "offset": "0xa0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084BB70"
+      "symbol": "__vt__50CStateMachine_CPlayerSpeedPosture3DStandard_CState"
     },
     {
       "offset": "0x9c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084BAD0"
+      "symbol": "__vt__45CPlayerSpeedPosture3DStandard_CStateHighSpeed"
     },
     {
       "offset": "0xa4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084BAD0"
+      "symbol": "__vt__45CPlayerSpeedPosture3DStandard_CStateHighSpeed"
     },
     {
       "offset": "0xbc",
@@ -114,32 +114,32 @@
     {
       "offset": "0xcc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A720"
+      "symbol": "__vt__28boost_detail_sp_counted_base"
     },
     {
       "offset": "0xd4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A720"
+      "symbol": "__vt__28boost_detail_sp_counted_base"
     },
     {
       "offset": "0xdc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084BB50"
+      "symbol": "__vt__76boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateHighSpeed"
     },
     {
       "offset": "0xe4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084BB50"
+      "symbol": "__vt__76boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateHighSpeed"
     },
     {
       "offset": "0x11c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A6B0"
+      "symbol": "__vt__13std_bad_alloc"
     },
     {
       "offset": "0x124",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A6B0"
+      "symbol": "__vt__13std_bad_alloc"
     },
     {
       "offset": "0x128",
@@ -149,12 +149,12 @@
     {
       "offset": "0x130",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A6A0"
+      "symbol": "__vt__13std_exception"
     },
     {
       "offset": "0x134",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A6A0"
+      "symbol": "__vt__13std_exception"
     },
     {
       "offset": "0x144",
@@ -309,13 +309,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3171d663453b3d5b6c296aac35f95e658cd07441bd2d40db11e4d8a147778c03",
     "source": "src/gameplay/m07_func_001747D0.cpp",
-    "source_sha256": "1e230cd591c2abe80732e508b3ae1fd52c93ae159e0e8833c1d4c252bf906814",
+    "source_sha256": "0bf2c98e5030049d45ccceec89e9f0f7c00bffc316152b5dddb938fa45c6cad7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "c9865cdbd24f57f4f6298ce31c03738067213223e84123421a4687c68353a3d9",
+    "object_sha256": "204508fc8e2573896a184b4733277bb2831a476f09c472987d3004b18466af30",
     "compiled_function_sha256": "580b214568eff44f08acdcd181a66e2a4065786c6f1a04aa687f55f895faf769"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

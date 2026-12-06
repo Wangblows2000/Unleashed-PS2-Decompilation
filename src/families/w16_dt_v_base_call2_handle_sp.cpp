@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x001FA900 (276 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084F4F0 (vtable 0084F4F0, vptr 0) : CD_00201B80 (out of line, flags 0).
+// Family template: MW C++ virtual destructor of CAabbAndCastUnit (vtable 0084F4F0, vptr 0) : CD_00201B80 (out of line, flags 0).
 // Body: `if (p4) func_001F25C0(p4, this); func_001FAAF0(this);`. Members: handle holder at +0x24 (inline destructor:
 // `if (h) { func_005F4340(h); h = 0; }`) and boost::shared_ptr at +0x2C. Roles TENTATIVE.
-// SYMBOL: __dt__10C_0084F4F0Fv
+// SYMBOL: __dt__16CAabbAndCastUnitFv
 #include "common.h"
 void operator delete(void* p);
 #ifndef DEF_W16_SP
@@ -61,13 +61,13 @@ struct W16Handle_005F4340 {
         }
     }
 };
-struct C_0084F4F0 : CD_00201B80 {
+struct CAabbAndCastUnit : CD_00201B80 {
     W16Handle_005F4340 handle;
     u32 unk28;
     W16SharedPtr sp;
-    virtual ~C_0084F4F0();
+    virtual ~CAabbAndCastUnit();
 };
-C_0084F4F0::~C_0084F4F0() {
+CAabbAndCastUnit::~CAabbAndCastUnit() {
     if (p4) func_001F25C0(p4, this);
     func_001FAAF0(this);
 }

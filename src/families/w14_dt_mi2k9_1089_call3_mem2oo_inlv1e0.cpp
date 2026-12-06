@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x004483C0 (180 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_008595F0 (vtable 008595F0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicBreakable (vtable 008595F0) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_00448640(this); func_004485A0(this); func_00448D70().
 // Members (out of line, flags -1): CD_003D7AE0 at +0x1A0, CD_000DA130 at +0x1C0; and
-// C_0084A2C0 at +0x1E0 (vptr +0xC, inline empty destructor). Offsets fixed. Class names are
+// CVector at +0x1E0 (vptr +0xC, inline empty destructor). Offsets fixed. Class names are
 // placeholders.
-// SYMBOL: __dt__10C_008595F0Fv
+// SYMBOL: __dt__17GimSonicBreakableFv
 #include "common.h"
 extern "C" void func_00448640(void* self);
 extern "C" void func_004485A0(void* self);
@@ -29,9 +29,9 @@ struct CD_000DA130 {
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct UnkP_004483C0 {
@@ -57,14 +57,14 @@ struct CD_001089E0 : UnkP_004483C0, UnkQ_004483C0 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_008595F0 : CD_001089E0 {
+struct GimSonicBreakable : CD_001089E0 {
     u8 pad0[0x1A0 - 0x4C];
     CD_003D7AE0 m0;
     CD_000DA130 m1;
-    C_0084A2C0 m3;
-    virtual ~C_008595F0();
+    CVector m3;
+    virtual ~GimSonicBreakable();
 };
-C_008595F0::~C_008595F0() {
+GimSonicBreakable::~GimSonicBreakable() {
     func_00448640(this);
     func_004485A0(this);
     func_00448D70();

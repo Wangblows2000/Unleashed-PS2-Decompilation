@@ -37,10 +37,10 @@ struct CO_000DCC90_000D2760 {
     CO_000DCC90_000D2760(u32 a);
     ~CO_000DCC90_000D2760();
 };
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* p);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector;
+extern "C" void func_001F94C0(CVector* p);
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
+typedef CVector V;
 struct S18 { char pad[0x114]; u32 m114; char pad1[0x18]; u8 m130[0x160]; u8 m290[0x1D4]; u8 b464; };
 extern u32 D_00870B9C;
 extern f32 D_00872E4C;

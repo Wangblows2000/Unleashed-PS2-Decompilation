@@ -4,13 +4,13 @@
 /* SLUS_218.46 0x0044A200 (256 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (members CD_003D7AE0 / CD_000DA130 and func_000FAF80 fixed by address): MW C++ virtual destructor
-// of C_008596D0 (vtable 008596D0) : CD_001089E0 (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor
+// of GimSonicBox (vtable 008596D0) : CD_001089E0 (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor
 // plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_0044A7B0(this); func_0044A770(this); func_0044A410(this); decrement
 // the global count D_008736F0 and, if the global object pointer D_008736EC is set and the count reached zero, set bit 0 of
 // its u16 at +4 and clear it; then the shared-flag release (u8 flag at +368; global count D_008736F8;
 // func_000FAF80(&D_00897BA0) at zero; global u8 D_008736F4 cleared; flag cleared). Members (out of line, flags -1):
 // CD_003D7AE0 at +424, CD_000DA130 at +456. Class names are placeholders.
-// SYMBOL: __dt__10C_008596D0Fv
+// SYMBOL: __dt__11GimSonicBoxFv
 #include "common.h"
 extern "C" void func_0044A7B0(void* self);
 extern "C" void func_0044A770(void* self);
@@ -56,7 +56,7 @@ struct CD_001089E0 : UnkP_0044A200, UnkQ_0044A200 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_008596D0 : CD_001089E0 {
+struct GimSonicBox : CD_001089E0 {
     u8 pad0[368 - 0x4C];
     u8 flag;
     u8 pad1[424 - 368 - 1];
@@ -65,9 +65,9 @@ struct C_008596D0 : CD_001089E0 {
     u8 pad2[456 - 424 - 0x20];
 #endif
     CD_000DA130 m1;
-    virtual ~C_008596D0();
+    virtual ~GimSonicBox();
 };
-C_008596D0::~C_008596D0() {
+GimSonicBox::~GimSonicBox() {
     func_0044A7B0(this);
     func_0044A770(this);
     func_0044A410(this);
@@ -91,13 +91,13 @@ C_008596D0::~C_008596D0() {
 /* SLUS_218.46 0x004868D0 (256 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template (members CD_003D7AE0 / CD_000DA130 and func_000FAF80 fixed by address): MW C++ virtual destructor
-// of C_0085A9A0 (vtable 0085A9A0) : CD_001089E0 (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor
+// of GimSonicBar (vtable 0085A9A0) : CD_001089E0 (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor
 // plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_00486BB0(this); func_00486B90(this); func_00486AE0(this); decrement
 // the global count D_0087382C and, if the global object pointer D_00873828 is set and the count reached zero, set bit 0 of
 // its u16 at +4 and clear it; then the shared-flag release (u8 flag at +368; global count D_00873834;
 // func_000FAF80(&D_008980F0) at zero; global u8 D_00873830 cleared; flag cleared). Members (out of line, flags -1):
 // CD_003D7AE0 at +420, CD_000DA130 at +452. Class names are placeholders.
-// SYMBOL: __dt__10C_0085A9A0Fv
+// SYMBOL: __dt__11GimSonicBarFv
 #include "common.h"
 extern "C" void func_00486BB0(void* self);
 extern "C" void func_00486B90(void* self);
@@ -143,7 +143,7 @@ struct CD_001089E0 : UnkP_004868D0, UnkQ_004868D0 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_0085A9A0 : CD_001089E0 {
+struct GimSonicBar : CD_001089E0 {
     u8 pad0[368 - 0x4C];
     u8 flag;
     u8 pad1[420 - 368 - 1];
@@ -152,9 +152,9 @@ struct C_0085A9A0 : CD_001089E0 {
     u8 pad2[452 - 420 - 0x20];
 #endif
     CD_000DA130 m1;
-    virtual ~C_0085A9A0();
+    virtual ~GimSonicBar();
 };
-C_0085A9A0::~C_0085A9A0() {
+GimSonicBar::~GimSonicBar() {
     func_00486BB0(this);
     func_00486B90(this);
     func_00486AE0(this);

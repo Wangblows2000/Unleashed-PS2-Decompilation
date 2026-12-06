@@ -1,7 +1,7 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" f32 func_00517E70(f32*);
-extern "C" C_0084A2C0 func_000DB420(f32*, void*);
+extern "C" CVector func_000DB420(f32*, void*);
 extern char D_007C2DD0[];
 extern "C" f32 Vec3_Normalize(f32* v) {
     f32 l = func_00517E70(v);

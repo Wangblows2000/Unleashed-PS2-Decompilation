@@ -11,7 +11,7 @@ extern "C" void func_000DCC90(S16*, char*);
 extern "C" void func_000D2760(S16*, s32);
 extern "C" s32 func_00100740(S16*, char*);
 struct Bs { Bs(void* s, void* a, s32 b, s32 n) { func_002194A0(this, s, a, b, n); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* a, s32 b, s32 n) : Bs(s, a, b, n) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a, s32 b, s32 n) : Bs(s, a, b, n) {} virtual void v0(); char pad[0x4]; };
 struct Obj { char pad[0x10]; void* f10; S16 name; };
 struct Self { char pad[0x4C]; Obj* f4C; };
 extern "C" char D_007CE1D8[], D_007CE1E0[], D_007CE1E8[], D_007CE1F8[], D_007CE200[], D_007CE210[], D_007CE220[], D_007CE230[], D_007CE250[];
@@ -41,7 +41,7 @@ extern "C" s32 func_002BC130(Self* self, void* L) {
             s32 v = 0;
             s32 lt2 = top < 2;
             if (!lt2) sq_getstring(L, 2, &v);
-            C_00850390 a(self->f4C->f10, n, v, k);
+            CSDLIB_RCPtr_CSDLIB_CScene a(self->f4C->f10, n, v, k);
             CSDLIB_RCPtrAbs_Construct2(&a, 0);
         }
         func_000D2760(&s, -1);

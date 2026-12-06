@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084B620 {
+class CPlayer {
 public:
     char pad[0x1C];
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -51,7 +51,7 @@ extern "C" char* CTransformObject_Destruct2(char* t, s16 flag) {
     if (t) {
         *(void**)(t + 0x1C) = D_0084B620;
         *(void**)(t + 0x48) = D_0084B650;
-        ((C_0084B620*)t)->v31();
+        ((CPlayer*)t)->v31();
         if (((u8*)t)[0x110]) {
             if (D_00872E10 > 0) {
                 if (--D_00872E10 == 0) {

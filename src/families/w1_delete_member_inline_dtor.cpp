@@ -467,7 +467,7 @@ extern "C" void boost_detail_sp_counted_impl_p_CNutsBigMother_vfunc01(UnkHolder_
 
 /* SLUS_218.46 0x002F10C0 (72 bytes) */
 #if FAMILY_INSTANCE == 16
-// Family template: deletes the object held at holder+24. Its class C_00855870 (vtable 00855870, vptr at 8) has an
+// Family template: deletes the object held at holder+24. Its class CNutsBraveHeart (vtable 00855870, vptr at 8) has an
 // inline, non-virtual destructor and derives from CD_002A34F0, whose destructor is out of line (flags 0). The
 // enclosing class and the function's real name are unknown; a free function with the address-based name is used.
 // SYMBOL: boost_detail_sp_counted_impl_p_CNutsBraveHeart_vfunc01
@@ -482,12 +482,12 @@ struct CD_002A34F0 {
     ~CD_002A34F0();
 };
 #endif
-struct C_00855870 : CD_002A34F0 {
-    ~C_00855870() {}
+struct CNutsBraveHeart : CD_002A34F0 {
+    ~CNutsBraveHeart() {}
 };
 struct UnkHolder_002F10C0 {
     u8 unk0[24];
-    C_00855870* p;
+    CNutsBraveHeart* p;
 };
 extern "C" void boost_detail_sp_counted_impl_p_CNutsBraveHeart_vfunc01(UnkHolder_002F10C0* self) {
     delete self->p;

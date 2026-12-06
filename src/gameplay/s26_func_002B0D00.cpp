@@ -1,6 +1,6 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_000DB420(void*, void*);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_000DB420(void*, void*);
 extern "C" void func_002B21E0(void*);
 extern "C" void func_002B0D00(char* a0, char* a1) {
     char* s0 = *(char**)(a1 + 0x10);

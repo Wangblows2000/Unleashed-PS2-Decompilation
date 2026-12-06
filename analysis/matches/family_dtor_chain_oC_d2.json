@@ -2,7 +2,7 @@
  "template": "src/templates/dtor_chain_oC_d2.cpp",
  "template_sha256": "57757aeb76ff13f6f9f6716e625fa0c2d82a431917f3bb4dd0720853891ddf37",
  "generated_source": "src/families/dtor_chain_oC_d2.cpp",
- "generated_source_sha256": "cfc9b3b3d84a180c0376aaa8636b607af234d9e5ea5fc7afd8a1035d7b587d8f",
+ "generated_source_sha256": "d51581849c16a4f21633e005bb78f8b4a8ebd9bbc3686e1219d77309364ad6fa",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s",
@@ -16,55 +16,58 @@
    "module": "SLUS_218.46",
    "function": "0x000ECCD0",
    "size": 96,
-   "symbol": "__dt__10C_0084A640Fv",
+   "symbol": "__dt__15CMessageTypeSetFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A640": "0x0084A640"
+    "__vt__15CMessageTypeSet": "0x0084A640",
+    "__vt__8CMessage": "0x0084A630"
    },
    "original_bytes_sha256": "4c8fc7d68662fb2b23b407feb94cc826770d7f952a635a5147a624da5265cb23",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084A640Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x000EDDB0",
    "size": 96,
-   "symbol": "__dt__10C_0084A600Fv",
+   "symbol": "__dt__15CMessageTypeGetFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A600": "0x0084A600",
-    "__vt__10C_0084A630": "0x0084A630"
+    "__vt__15CMessageTypeGet": "0x0084A600",
+    "__vt__8CMessage": "0x0084A630"
    },
    "original_bytes_sha256": "f26179336120068039151642217ccb2eb6ff019d0a2343262b3055f758f1cc64",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084A600Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00245CE0",
    "size": 96,
-   "symbol": "__dt__10C_00850F20Fv",
+   "symbol": "__dt__10CActorPosiFv",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_00850F20": "0x00850F20"
+    "__vt__10CActorPosi": "0x00850F20",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "5ac79fc9f32cacb22889f9e464f0e17ca5f513658fc47996f811a4962ae387f6",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00850F20Fv"
   },
   {
    "module": "PS2ROOT/BIN/BEETLE.BIN",
@@ -82,7 +85,8 @@
    },
    "original_bytes_sha256": "a2d7ef304c389953f45837263b22ed850803d4e5b57eae1f9ee56aad363a1a97",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086C180Fv"
   },
   {
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
@@ -100,7 +104,8 @@
    },
    "original_bytes_sha256": "42d6c0a777a44d9db07837496a06f033aac51a01e3c888042c879771672b0bbd",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086E190Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -118,7 +123,8 @@
    },
    "original_bytes_sha256": "c2436c2b2cac74c4e1c23e331f7af698458842327ab6c73a8f93ac671053c62f",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00862308Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -136,7 +142,8 @@
    },
    "original_bytes_sha256": "6f0cc146a53f554bd23e57366913aad20232b399ae72d6ccdc8ea3874b497bfa",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00866748Fv"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
@@ -154,7 +161,8 @@
    },
    "original_bytes_sha256": "7ff22c5e98462e09867f4d913d731db45c7c4cf46dde8140fded5e2e5f5d6279",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086F868Fv"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
@@ -172,7 +180,8 @@
    },
    "original_bytes_sha256": "51af0fba009e6f7b4d2b8d4a5ed76a85022b17f95d6619c4a1b0e0e869495570",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086EFA8Fv"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
@@ -190,7 +199,8 @@
    },
    "original_bytes_sha256": "47ac1377c9988968ba3dbc313f7a1dc1ae25f7377252450343e873c00b4bdd47",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086EF68Fv"
   },
   {
    "module": "PS2ROOT/BIN/KEEPER.BIN",
@@ -208,7 +218,8 @@
    },
    "original_bytes_sha256": "d38b41477a123b829385ffd175ac96cbeeca17af1b2f4edc1ecf7c6a7a32f9fe",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086FD48Fv"
   },
   {
    "module": "PS2ROOT/BIN/KEEPER.BIN",
@@ -226,7 +237,8 @@
    },
    "original_bytes_sha256": "7dbc4f6156f0dee2d1d8f72b3bf5e9b133900aecd2c9d857e3e4617e50aaba28",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086FD08Fv"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
@@ -244,7 +256,8 @@
    },
    "original_bytes_sha256": "9bdb452d8044343c86662c5240b7d38d29995f4ff0bc4588237ab9fdf07cb88a",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086DB40Fv"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
@@ -262,7 +275,8 @@
    },
    "original_bytes_sha256": "7e2831e77dc3116c80a3992b9a3073601652835e425371ffc3248d51795ff690",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086DB10Fv"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
@@ -280,7 +294,8 @@
    },
    "original_bytes_sha256": "a8b7d4dc7a3c0b3513eef690d6decce0b7710df71718fe018c8971445ae416ac",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086CA88Fv"
   },
   {
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
@@ -298,7 +313,8 @@
    },
    "original_bytes_sha256": "e0d363e3ec34136418944082ae555c658e94d8e7d0132b8e69f9a0694e04eb9b",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086BB58Fv"
   },
   {
    "module": "PS2ROOT/BIN/RAYBIRD.BIN",
@@ -316,7 +332,8 @@
    },
    "original_bytes_sha256": "fd5721c19fd021c1de81484174e209a1e4fbbd22e76560e89396e8f6cfca2f9b",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086D548Fv"
   },
   {
    "module": "PS2ROOT/BIN/RAYBIRD.BIN",
@@ -334,9 +351,11 @@
    },
    "original_bytes_sha256": "b43c89f7aa3533b89ef03c06e15eba64fa3ce295100658e8e8cf971f5fe11f8b",
    "compiled_function_sha256": "d495a267c4ef678ee011fded4ac4643d457e15bd40234e3b2f5f7de12f42988c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086D510Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

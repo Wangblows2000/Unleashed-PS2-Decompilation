@@ -2,7 +2,7 @@
 extern "C" void* func_000D6BD0(unsigned int n);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 struct Val { s32 a, b; };
-class C_00854D20 { public: virtual void v0(); };
+class CSoundSq { public: virtual void v0(); };
 struct Arg { s32 a, b; Arg(const Val& x) { b = x.b; a = x.a; } };
 struct CO_001F47C0_001F4700;
 extern "C" void func_001F5B10(CO_001F47C0_001F4700* o);
@@ -41,7 +41,7 @@ static inline Val getv(void* L) {
     }
     return v;
 }
-static inline void reg(void* L, Obj& o, C_00854D20* h, s32& r) {
+static inline void reg(void* L, Obj& o, CSoundSq* h, s32& r) {
         Obj t;
         SqObject_RawSetIntUserPointer(&t, (s32)func_0035F5C0, h);
         SqObject_RawSetStringObject(&o, D_007EACC8, &t);
@@ -60,7 +60,7 @@ static inline void reg(void* L, Obj& o, C_00854D20* h, s32& r) {
 extern "C" s32 func_0035FAF0(void* L) {
     if (func_00119AD0(L) == 1) {
         s32 r;
-        C_00854D20* h = new C_00854D20();
+        CSoundSq* h = new CSoundSq();
         Obj o(getv(L));
         reg(L, o, h, r);
         sq_setinstanceup(L, 1, h);

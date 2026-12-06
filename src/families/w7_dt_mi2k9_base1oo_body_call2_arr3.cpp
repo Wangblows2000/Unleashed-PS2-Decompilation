@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x004DF130 (196 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ virtual destructor of C_0085CEB0 (vtable 0085CEB0) deriving from CD_001089E0
+// Family template (single layout): MW C++ virtual destructor of GimMissPointMarker (vtable 0085CEB0) deriving from CD_001089E0
 // (destructor out of line, flags 0), which has two polymorphic bases: UnkP (vptr at 0x1C, destructor plus 9 more
 // virtual functions, primary sub-table 0x30 bytes) and UnkQ (vptr at 0x48). User body: func_004DF870(this);
 // func_004DF790(this). Members: arrays of 3 x 0x20-byte CD_003D7AE0 at +0x1A8, 3 x 0x18-byte CD_000DA130 at +0x208 and 2 x
 // 0x28-byte CD_003D7EA0 at +0x250 (__destroy_arr). Class names are placeholders.
-// SYMBOL: __dt__10C_0085CEB0Fv
+// SYMBOL: __dt__18GimMissPointMarkerFv
 #include "common.h"
 extern "C" void func_004DF870(void* self);
 extern "C" void func_004DF790(void* self);
@@ -47,14 +47,14 @@ struct CD_001089E0 : UnkP_004DF130, UnkQ_004DF130 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_0085CEB0 : CD_001089E0 {
-    virtual ~C_0085CEB0();
+struct GimMissPointMarker : CD_001089E0 {
+    virtual ~GimMissPointMarker();
     u8 pad0[0x1A8 - 0x4C];
     CD_003D7AE0 a[3];
     CD_000DA130 b[3];
     CD_003D7EA0 c[2];
 };
-C_0085CEB0::~C_0085CEB0() {
+GimMissPointMarker::~GimMissPointMarker() {
     func_004DF870(this);
     func_004DF790(this);
 }

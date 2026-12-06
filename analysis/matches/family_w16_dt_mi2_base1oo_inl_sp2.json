@@ -2,7 +2,7 @@
  "template": "src/templates/w16_dt_mi2_base1oo_inl_sp2.cpp",
  "template_sha256": "9ba612e8735fac6084dc3dce530e1f5741f70936170e8696b2722df3ce0bfcfe",
  "generated_source": "src/families/w16_dt_mi2_base1oo_inl_sp2.cpp",
- "generated_source_sha256": "6b449d705d764680bd517137bd6faa8b785333ddc4d4624a17b551f7d18a2f2a",
+ "generated_source_sha256": "1ff7bc0480ef40641b946a9371f28eb63157be74f267da65d4127ba6e681666c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x0022C3B0",
    "size": 336,
-   "symbol": "__dt__10C_00850660Fv",
+   "symbol": "__dt__21CPathPhantomCollisionFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,14 +24,16 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_001FBA10Fv": "0x001FBA10",
-    "__vt__10C_00850640": "0x00850640",
-    "__vt__10C_00850660": "0x00850660"
+    "__vt__18CPathCollisionBase": "0x00850640",
+    "__vt__21CPathPhantomCollision": "0x00850660"
    },
    "original_bytes_sha256": "259ef95ba3b82b5635c6fd7b8d58de14a67dac0b07c59fd4a2be2c84c08db013",
    "compiled_function_sha256": "7f60a1af7a1254199e798e65e4e35bf4c91c061564789b6a820fd89ff7462aee",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00850660Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -7,16 +7,16 @@
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_0084A1E0Fv
+// SYMBOL: __dt__9DisplayerFv
 #include "common.h"
 extern "C" void func_000D2BE0(void* self);
-struct C_0084A1E0 {
+struct Displayer {
 #if 24 > 0
     u8 unk0[24];
 #endif
-    virtual ~C_0084A1E0();
+    virtual ~Displayer();
 };
-C_0084A1E0::~C_0084A1E0() {
+Displayer::~Displayer() {
     func_000D2BE0(this);
 }
 #endif
@@ -27,16 +27,16 @@ C_0084A1E0::~C_0084A1E0() {
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_0084A2B0Fv
+// SYMBOL: __dt__9NNTexListFv
 #include "common.h"
 extern "C" void func_000DA190(void* self);
-struct C_0084A2B0 {
+struct NNTexList {
 #if 0 > 0
     u8 unk0[0];
 #endif
-    virtual ~C_0084A2B0();
+    virtual ~NNTexList();
 };
-C_0084A2B0::~C_0084A2B0() {
+NNTexList::~NNTexList() {
     func_000DA190(this);
 }
 #endif
@@ -47,16 +47,16 @@ C_0084A2B0::~C_0084A2B0() {
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_0084A3D8Fv
+// SYMBOL: __dt__18TextureArchiveDataFv
 #include "common.h"
 extern "C" void func_000DE100(void* self);
-struct C_0084A3D8 {
+struct TextureArchiveData {
 #if 24 > 0
     u8 unk0[24];
 #endif
-    virtual ~C_0084A3D8();
+    virtual ~TextureArchiveData();
 };
-C_0084A3D8::~C_0084A3D8() {
+TextureArchiveData::~TextureArchiveData() {
     func_000DE100(this);
 }
 #endif
@@ -67,16 +67,16 @@ C_0084A3D8::~C_0084A3D8() {
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_0084A3F0Fv
+// SYMBOL: __dt__14CPadAttachBaseFv
 #include "common.h"
 extern "C" void func_000E2120(void* self);
-struct C_0084A3F0 {
+struct CPadAttachBase {
 #if 276 > 0
     u8 unk0[276];
 #endif
-    virtual ~C_0084A3F0();
+    virtual ~CPadAttachBase();
 };
-C_0084A3F0::~C_0084A3F0() {
+CPadAttachBase::~CPadAttachBase() {
     func_000E2120(this);
 }
 #endif
@@ -87,16 +87,16 @@ C_0084A3F0::~C_0084A3F0() {
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_00850E30Fv
+// SYMBOL: __dt__12MovieManagerFv
 #include "common.h"
 extern "C" void func_0023BC40(void* self);
-struct C_00850E30 {
+struct MovieManager {
 #if 140 > 0
     u8 unk0[140];
 #endif
-    virtual ~C_00850E30();
+    virtual ~MovieManager();
 };
-C_00850E30::~C_00850E30() {
+MovieManager::~MovieManager() {
     func_0023BC40(this);
 }
 #endif
@@ -107,16 +107,16 @@ C_00850E30::~C_00850E30() {
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_00853FF0Fv
+// SYMBOL: __dt__12CSfxNodeInfoFv
 #include "common.h"
 extern "C" void func_0031D500(void* self);
-struct C_00853FF0 {
+struct CSfxNodeInfo {
 #if 96 > 0
     u8 unk0[96];
 #endif
-    virtual ~C_00853FF0();
+    virtual ~CSfxNodeInfo();
 };
-C_00853FF0::~C_00853FF0() {
+CSfxNodeInfo::~CSfxNodeInfo() {
     func_0031D500(this);
 }
 #endif
@@ -127,16 +127,16 @@ C_00853FF0::~C_00853FF0() {
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_008572C0Fv
+// SYMBOL: __dt__7NNModelFv
 #include "common.h"
 extern "C" void func_003D7B40(void* self);
-struct C_008572C0 {
+struct NNModel {
 #if 0 > 0
     u8 unk0[0];
 #endif
-    virtual ~C_008572C0();
+    virtual ~NNModel();
 };
-C_008572C0::~C_008572C0() {
+NNModel::~NNModel() {
     func_003D7B40(this);
 }
 #endif
@@ -147,16 +147,16 @@ C_008572C0::~C_008572C0() {
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_008572D0Fv
+// SYMBOL: __dt__8NNMotionFv
 #include "common.h"
 extern "C" void func_003D7F00(void* self);
-struct C_008572D0 {
+struct NNMotion {
 #if 0 > 0
     u8 unk0[0];
 #endif
-    virtual ~C_008572D0();
+    virtual ~NNMotion();
 };
-C_008572D0::~C_008572D0() {
+NNMotion::~NNMotion() {
     func_003D7F00(this);
 }
 #endif
@@ -167,16 +167,16 @@ C_008572D0::~C_008572D0() {
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_0085D648Fv
+// SYMBOL: __dt__12CSwapTexListFv
 #include "common.h"
 extern "C" void func_00509B70(void* self);
-struct C_0085D648 {
+struct CSwapTexList {
 #if 0 > 0
     u8 unk0[0];
 #endif
-    virtual ~C_0085D648();
+    virtual ~CSwapTexList();
 };
-C_0085D648::~C_0085D648() {
+CSwapTexList::~CSwapTexList() {
     func_00509B70(this);
 }
 #endif

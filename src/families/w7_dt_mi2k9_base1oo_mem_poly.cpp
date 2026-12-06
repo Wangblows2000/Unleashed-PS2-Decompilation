@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x00426D10 (132 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00858CB0 (vtable 00858CB0) deriving from CD_00425480 (destructor out of
+// Family template: MW C++ virtual destructor of GimCommonFloor2 (vtable 00858CB0) deriving from CD_00425480 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (vptr at 28, destructor plus 9 more virtual functions,
-// so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). Member at +528 of polymorphic class C_0084A2C0
+// so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). Member at +528 of polymorphic class CVector
 // (inline empty destructor, vptr at +540 absolute). Class names are placeholders; virtual names unknown.
-// SYMBOL: __dt__10C_00858CB0Fv
+// SYMBOL: __dt__15GimCommonFloor2Fv
 #include "common.h"
 struct UnkP_00426D10 {
 #if 28 > 0
@@ -38,17 +38,17 @@ struct CD_00425480 : UnkP_00426D10, UnkQ_00426D10 {
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if 540 - 528 > 0
     u8 unk0[540 - 528];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-struct C_00858CB0 : CD_00425480 {
-    virtual ~C_00858CB0();
+struct GimCommonFloor2 : CD_00425480 {
+    virtual ~GimCommonFloor2();
     u8 pad[528 - 72 - 4];
-    C_0084A2C0 m;
+    CVector m;
 };
-C_00858CB0::~C_00858CB0() {}
+GimCommonFloor2::~GimCommonFloor2() {}
 #endif

@@ -3,13 +3,13 @@
 
 /* SLUS_218.46 0x000ED340 (32 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: constructor of C_0084A2C0(x, y, z): vptr at +0xC after three floats; returns this. Names unknown.
-// SYMBOL: __ct__10C_0084A2C0Ffff
+// Family template: constructor of CVector(x, y, z): vptr at +0xC after three floats; returns this. Names unknown.
+// SYMBOL: __ct__7CVectorFfff
 #include "common.h"
-struct C_0084A2C0 {
+struct CVector {
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c);
+    CVector(f32 a, f32 b, f32 c);
     virtual void unk_v0();
 };
-C_0084A2C0::C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+CVector::CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
 #endif

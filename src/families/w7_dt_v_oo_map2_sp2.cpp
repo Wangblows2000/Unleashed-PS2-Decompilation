@@ -3,12 +3,12 @@
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098C6F0 (384 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084B3C0 (vtable 0084B3C0, vptr at +0) with members destroyed in
+// Family template: MW C++ virtual destructor of CStateMachineBase_CStateBase (vtable 0084B3C0, vptr at +0) with members destroyed in
 // reverse order: object at +0x14 with out-of-line destructor CD_0098F3A0 (flags -1), map-like members at +0x28 and
 // +0x38 (erase func_00990060(m, root) if root at m+4 is set), boost::shared_ptr members at +0x48 and +0x50 (inline
 // sp_counted_base::release(): long counts at +0/+8, vptr at +0x10, dispose slot 1, destroy slot 2).
 // Layout from the code; interpretation TENTATIVE. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084B3C0Fv
+// SYMBOL: __dt__28CStateMachineBase_CStateBaseFv
 #include "common.h"
 extern "C" void func_00990060(void* self, void* root);
 struct CD_0098F3A0 {
@@ -58,8 +58,8 @@ struct W7SharedPtr {
     W7SharedCount pn;
     ~W7SharedPtr() {}
 };
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0();
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase();
     u8 pad4[0x10];
     CD_0098F3A0 m14;
     W7Map m28;
@@ -67,17 +67,17 @@ struct C_0084B3C0 {
     W7SharedPtr m48;
     W7SharedPtr m50;
 };
-C_0084B3C0::~C_0084B3C0() {}
+CStateMachineBase_CStateBase::~CStateMachineBase_CStateBase() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00992020 (384 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_0084B3C0 (vtable 0084B3C0, vptr at +0) with members destroyed in
+// Family template: MW C++ virtual destructor of CStateMachineBase_CStateBase (vtable 0084B3C0, vptr at +0) with members destroyed in
 // reverse order: object at +0x14 with out-of-line destructor CD_0098C4C0 (flags -1), map-like members at +0x28 and
 // +0x38 (erase func_00993970(m, root) if root at m+4 is set), boost::shared_ptr members at +0x48 and +0x50 (inline
 // sp_counted_base::release(): long counts at +0/+8, vptr at +0x10, dispose slot 1, destroy slot 2).
 // Layout from the code; interpretation TENTATIVE. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084B3C0Fv
+// SYMBOL: __dt__28CStateMachineBase_CStateBaseFv
 #include "common.h"
 extern "C" void func_00993970(void* self, void* root);
 struct CD_0098C4C0 {
@@ -127,8 +127,8 @@ struct W7SharedPtr {
     W7SharedCount pn;
     ~W7SharedPtr() {}
 };
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0();
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase();
     u8 pad4[0x10];
     CD_0098C4C0 m14;
     W7Map m28;
@@ -136,17 +136,17 @@ struct C_0084B3C0 {
     W7SharedPtr m48;
     W7SharedPtr m50;
 };
-C_0084B3C0::~C_0084B3C0() {}
+CStateMachineBase_CStateBase::~CStateMachineBase_CStateBase() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DEE60 (384 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_0084B3C0 (vtable 0084B3C0, vptr at +0) with members destroyed in
+// Family template: MW C++ virtual destructor of CStateMachineBase_CStateBase (vtable 0084B3C0, vptr at +0) with members destroyed in
 // reverse order: object at +0x14 with out-of-line destructor CD_008D3660 (flags -1), map-like members at +0x28 and
 // +0x38 (erase func_008DFFF0(m, root) if root at m+4 is set), boost::shared_ptr members at +0x48 and +0x50 (inline
 // sp_counted_base::release(): long counts at +0/+8, vptr at +0x10, dispose slot 1, destroy slot 2).
 // Layout from the code; interpretation TENTATIVE. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084B3C0Fv
+// SYMBOL: __dt__28CStateMachineBase_CStateBaseFv
 #include "common.h"
 extern "C" void func_008DFFF0(void* self, void* root);
 struct CD_008D3660 {
@@ -196,8 +196,8 @@ struct W7SharedPtr {
     W7SharedCount pn;
     ~W7SharedPtr() {}
 };
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0();
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase();
     u8 pad4[0x10];
     CD_008D3660 m14;
     W7Map m28;
@@ -205,17 +205,17 @@ struct C_0084B3C0 {
     W7SharedPtr m48;
     W7SharedPtr m50;
 };
-C_0084B3C0::~C_0084B3C0() {}
+CStateMachineBase_CStateBase::~CStateMachineBase_CStateBase() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E2AE0 (384 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of C_0084B3C0 (vtable 0084B3C0, vptr at +0) with members destroyed in
+// Family template: MW C++ virtual destructor of CStateMachineBase_CStateBase (vtable 0084B3C0, vptr at +0) with members destroyed in
 // reverse order: object at +0x14 with out-of-line destructor CD_008D7720 (flags -1), map-like members at +0x28 and
 // +0x38 (erase func_008E3310(m, root) if root at m+4 is set), boost::shared_ptr members at +0x48 and +0x50 (inline
 // sp_counted_base::release(): long counts at +0/+8, vptr at +0x10, dispose slot 1, destroy slot 2).
 // Layout from the code; interpretation TENTATIVE. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084B3C0Fv
+// SYMBOL: __dt__28CStateMachineBase_CStateBaseFv
 #include "common.h"
 extern "C" void func_008E3310(void* self, void* root);
 struct CD_008D7720 {
@@ -265,8 +265,8 @@ struct W7SharedPtr {
     W7SharedCount pn;
     ~W7SharedPtr() {}
 };
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0();
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase();
     u8 pad4[0x10];
     CD_008D7720 m14;
     W7Map m28;
@@ -274,17 +274,17 @@ struct C_0084B3C0 {
     W7SharedPtr m48;
     W7SharedPtr m50;
 };
-C_0084B3C0::~C_0084B3C0() {}
+CStateMachineBase_CStateBase::~CStateMachineBase_CStateBase() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x0098BEC0 (384 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ virtual destructor of C_0084B3C0 (vtable 0084B3C0, vptr at +0) with members destroyed in
+// Family template: MW C++ virtual destructor of CStateMachineBase_CStateBase (vtable 0084B3C0, vptr at +0) with members destroyed in
 // reverse order: object at +0x14 with out-of-line destructor CD_009890F0 (flags -1), map-like members at +0x28 and
 // +0x38 (erase func_0098CBC0(m, root) if root at m+4 is set), boost::shared_ptr members at +0x48 and +0x50 (inline
 // sp_counted_base::release(): long counts at +0/+8, vptr at +0x10, dispose slot 1, destroy slot 2).
 // Layout from the code; interpretation TENTATIVE. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084B3C0Fv
+// SYMBOL: __dt__28CStateMachineBase_CStateBaseFv
 #include "common.h"
 extern "C" void func_0098CBC0(void* self, void* root);
 struct CD_009890F0 {
@@ -334,8 +334,8 @@ struct W7SharedPtr {
     W7SharedCount pn;
     ~W7SharedPtr() {}
 };
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0();
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase();
     u8 pad4[0x10];
     CD_009890F0 m14;
     W7Map m28;
@@ -343,17 +343,17 @@ struct C_0084B3C0 {
     W7SharedPtr m48;
     W7SharedPtr m50;
 };
-C_0084B3C0::~C_0084B3C0() {}
+CStateMachineBase_CStateBase::~CStateMachineBase_CStateBase() {}
 #endif
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x0098FE80 (384 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ virtual destructor of C_0084B3C0 (vtable 0084B3C0, vptr at +0) with members destroyed in
+// Family template: MW C++ virtual destructor of CStateMachineBase_CStateBase (vtable 0084B3C0, vptr at +0) with members destroyed in
 // reverse order: object at +0x14 with out-of-line destructor CD_00994490 (flags -1), map-like members at +0x28 and
 // +0x38 (erase func_009950A0(m, root) if root at m+4 is set), boost::shared_ptr members at +0x48 and +0x50 (inline
 // sp_counted_base::release(): long counts at +0/+8, vptr at +0x10, dispose slot 1, destroy slot 2).
 // Layout from the code; interpretation TENTATIVE. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084B3C0Fv
+// SYMBOL: __dt__28CStateMachineBase_CStateBaseFv
 #include "common.h"
 extern "C" void func_009950A0(void* self, void* root);
 struct CD_00994490 {
@@ -403,8 +403,8 @@ struct W7SharedPtr {
     W7SharedCount pn;
     ~W7SharedPtr() {}
 };
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0();
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase();
     u8 pad4[0x10];
     CD_00994490 m14;
     W7Map m28;
@@ -412,17 +412,17 @@ struct C_0084B3C0 {
     W7SharedPtr m48;
     W7SharedPtr m50;
 };
-C_0084B3C0::~C_0084B3C0() {}
+CStateMachineBase_CStateBase::~CStateMachineBase_CStateBase() {}
 #endif
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00992D80 (384 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: MW C++ virtual destructor of C_0084B3C0 (vtable 0084B3C0, vptr at +0) with members destroyed in
+// Family template: MW C++ virtual destructor of CStateMachineBase_CStateBase (vtable 0084B3C0, vptr at +0) with members destroyed in
 // reverse order: object at +0x14 with out-of-line destructor CD_009968C0 (flags -1), map-like members at +0x28 and
 // +0x38 (erase func_00997580(m, root) if root at m+4 is set), boost::shared_ptr members at +0x48 and +0x50 (inline
 // sp_counted_base::release(): long counts at +0/+8, vptr at +0x10, dispose slot 1, destroy slot 2).
 // Layout from the code; interpretation TENTATIVE. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084B3C0Fv
+// SYMBOL: __dt__28CStateMachineBase_CStateBaseFv
 #include "common.h"
 extern "C" void func_00997580(void* self, void* root);
 struct CD_009968C0 {
@@ -472,8 +472,8 @@ struct W7SharedPtr {
     W7SharedCount pn;
     ~W7SharedPtr() {}
 };
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0();
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase();
     u8 pad4[0x10];
     CD_009968C0 m14;
     W7Map m28;
@@ -481,17 +481,17 @@ struct C_0084B3C0 {
     W7SharedPtr m48;
     W7SharedPtr m50;
 };
-C_0084B3C0::~C_0084B3C0() {}
+CStateMachineBase_CStateBase::~CStateMachineBase_CStateBase() {}
 #endif
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099DF80 (384 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ virtual destructor of C_0084B3C0 (vtable 0084B3C0, vptr at +0) with members destroyed in
+// Family template: MW C++ virtual destructor of CStateMachineBase_CStateBase (vtable 0084B3C0, vptr at +0) with members destroyed in
 // reverse order: object at +0x14 with out-of-line destructor CD_00991A50 (flags -1), map-like members at +0x28 and
 // +0x38 (erase func_0099F060(m, root) if root at m+4 is set), boost::shared_ptr members at +0x48 and +0x50 (inline
 // sp_counted_base::release(): long counts at +0/+8, vptr at +0x10, dispose slot 1, destroy slot 2).
 // Layout from the code; interpretation TENTATIVE. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084B3C0Fv
+// SYMBOL: __dt__28CStateMachineBase_CStateBaseFv
 #include "common.h"
 extern "C" void func_0099F060(void* self, void* root);
 struct CD_00991A50 {
@@ -541,8 +541,8 @@ struct W7SharedPtr {
     W7SharedCount pn;
     ~W7SharedPtr() {}
 };
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0();
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase();
     u8 pad4[0x10];
     CD_00991A50 m14;
     W7Map m28;
@@ -550,5 +550,5 @@ struct C_0084B3C0 {
     W7SharedPtr m48;
     W7SharedPtr m50;
 };
-C_0084B3C0::~C_0084B3C0() {}
+CStateMachineBase_CStateBase::~CStateMachineBase_CStateBase() {}
 #endif

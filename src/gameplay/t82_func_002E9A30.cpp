@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); } virtual ~C_0084A2C0(); };
+class CVector { public: f32 x, y, z; CVector(const CVector& o) { func_001F9760(this, &o); } virtual ~CVector(); };
 extern "C" s8 D_00872CEC;
 extern "C" char* D_00873234;
 extern "C" char D_0087C600[];
@@ -11,13 +11,13 @@ extern "C" void func_00539F80(void*, void (*)(void*), void*);
 extern "C" s32 func_002AF780(void*, void*, int, int, int);
 class Unk_002E9A30 {
 public:
-    C_0084A2C0 a, b, c;
+    CVector a, b, c;
     f32 f30, f34;
     u8 b38;
     s32 p3C;
-    Unk_002E9A30(void* n, const C_0084A2C0& pa, const C_0084A2C0& pb, const C_0084A2C0& pc);
+    Unk_002E9A30(void* n, const CVector& pa, const CVector& pb, const CVector& pc);
 };
-Unk_002E9A30::Unk_002E9A30(void* n, const C_0084A2C0& pa, const C_0084A2C0& pb, const C_0084A2C0& pc) : a(pa), b(pb), c(pc) {
+Unk_002E9A30::Unk_002E9A30(void* n, const CVector& pa, const CVector& pb, const CVector& pc) : a(pa), b(pb), c(pc) {
     f30 = 1.0f;
     f34 = 1.0f;
     b38 = 1;

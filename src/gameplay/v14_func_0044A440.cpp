@@ -1,6 +1,6 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
+typedef CVector V;
 struct M { char b[0x40]; };
 struct Q4 { f32 v[4]; };
 struct K { f32 v[4]; };

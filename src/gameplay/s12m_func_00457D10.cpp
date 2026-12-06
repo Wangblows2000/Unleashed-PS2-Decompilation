@@ -30,9 +30,9 @@ extern "C" char D_007FBCC8[];
 extern "C" u8 D_00872230;
 
 struct Bs { Bs(void* s, const char* a, const char* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs {
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs {
 public:
-    C_00850390(void* s, const char* a, const char* b) : Bs(s, a, b) {}
+    CSDLIB_RCPtr_CSDLIB_CScene(void* s, const char* a, const char* b) : Bs(s, a, b) {}
     virtual void v0();
     char pad[0x4];
 };
@@ -41,41 +41,41 @@ struct S457D10 { char pad0[8]; f32 a; char pad1[0x38 - 0xC]; f32 b; char pad2[0x
 
 extern "C" void func_00457D10(S457D10* self) {
     func_00217920(self->g->w, D_007FBBC0);
-    { C_00850390 o(self->g->w, D_007FBBC0, D_007FBBE0); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
+    { CSDLIB_RCPtr_CSDLIB_CScene o(self->g->w, D_007FBBC0, D_007FBBE0); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
     func_00217920(self->g->w, D_007FBBF8);
     func_00217920(self->g->w, D_007FBC08);
     func_00217920(self->g->w, D_007FBC18);
     func_00217990(self->g->w, D_007FBBF8, D_007FBC28);
     func_00217920(self->g->w, D_007FBC38);
-    { C_00850390 o(self->g->w, D_007FBC38, D_007FBC40); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
+    { CSDLIB_RCPtr_CSDLIB_CScene o(self->g->w, D_007FBC38, D_007FBC40); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
     func_00217920(self->g->w, D_007FBC48);
-    { C_00850390 o(self->g->w, D_007FBC48, D_007FBBE0); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
+    { CSDLIB_RCPtr_CSDLIB_CScene o(self->g->w, D_007FBC48, D_007FBBE0); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
     func_00217920(self->g->w, D_007FBC50);
-    { C_00850390 o(self->g->w, D_007FBC50, D_007FBBE0); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
+    { CSDLIB_RCPtr_CSDLIB_CScene o(self->g->w, D_007FBC50, D_007FBBE0); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
     char buf[0x28];
     u32 i;
     for (i = 0; i < 3; i++) {
         func_00681230(buf, D_007FBC60, i + 1);
         func_00217920(self->g->w, buf);
-        C_00850390 o(self->g->w, buf, D_007FBBE0);
+        CSDLIB_RCPtr_CSDLIB_CScene o(self->g->w, buf, D_007FBBE0);
         CSDLIB_RCPtrAbs_Construct2(&o, 0);
     }
     for (; i < 10; i++) {
         func_00681230(buf, D_007FBC60, i + 1);
         func_00217920(self->g->w, buf);
-        C_00850390 o(self->g->w, buf, D_007FBC70);
+        CSDLIB_RCPtr_CSDLIB_CScene o(self->g->w, buf, D_007FBC70);
         CSDLIB_RCPtrAbs_Construct2(&o, 0);
     }
     for (i = 0; i < 4; i++) {
         func_00681230(buf, D_007FBC78, i + 1);
-        { C_00850390 o(self->g->w, buf, D_007FBC70); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
+        { CSDLIB_RCPtr_CSDLIB_CScene o(self->g->w, buf, D_007FBC70); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
         func_002178B0(self->g->w, buf);
     }
     func_00217920(self->g->w, D_007FBC88);
-    { C_00850390 o(self->g->w, D_007FBC88, D_007FBC98); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
-    { C_00850390 o(self->g->w, D_007FBCA0, D_007FBC98); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
-    { C_00850390 o(self->g->w, D_007FBCB0, D_007FBC98); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
-    { C_00850390 o(self->g->w, D_007FBCC0, D_007FBC98); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
+    { CSDLIB_RCPtr_CSDLIB_CScene o(self->g->w, D_007FBC88, D_007FBC98); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
+    { CSDLIB_RCPtr_CSDLIB_CScene o(self->g->w, D_007FBCA0, D_007FBC98); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
+    { CSDLIB_RCPtr_CSDLIB_CScene o(self->g->w, D_007FBCB0, D_007FBC98); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
+    { CSDLIB_RCPtr_CSDLIB_CScene o(self->g->w, D_007FBCC0, D_007FBC98); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
     func_002178B0(self->g->w, D_007FBC48);
     func_002178B0(self->g->w, D_007FBC50);
     if (D_00872230) {

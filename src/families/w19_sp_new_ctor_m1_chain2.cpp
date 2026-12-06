@@ -6,18 +6,18 @@
 // Family template: boost::shared_ptr<T>(new T) by value, T (size 112) = out-of-line base ctor CC_00176CF0(-1), then two inline ctors (vtables 0084BED0, 008532B0). Variant of w19_sp_new_ctor_arg_call. Names unknown.
 // SYMBOL: func_001A2CE0
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -28,36 +28,36 @@ struct CC_00176CF0 : UnkObjBase {
     u8 unk[112 - 4];
     CC_00176CF0(s32 a);
 };
-struct C_0084BED0 : CC_00176CF0 {
-    C_0084BED0() : CC_00176CF0(-1) { }
-    virtual ~C_0084BED0();
+struct CPlayerSpeedContext_CStateLand : CC_00176CF0 {
+    CPlayerSpeedContext_CStateLand() : CC_00176CF0(-1) { }
+    virtual ~CPlayerSpeedContext_CStateLand();
 };
-struct C_008532B0 : C_0084BED0 {
-    C_008532B0() { }
-    virtual ~C_008532B0();
+struct CSonicStateLand : CPlayerSpeedContext_CStateLand {
+    CSonicStateLand() { }
+    virtual ~CSonicStateLand();
 };
-struct C_0084DC90 : C_0084A720 {
-    C_008532B0* px_;
-    C_0084DC90(C_008532B0* p) : px_(p) {}
-    virtual ~C_0084DC90();
+struct boost_detail_sp_counted_impl_p_CSonicStateLand : boost_detail_sp_counted_base {
+    CSonicStateLand* px_;
+    boost_detail_sp_counted_impl_p_CSonicStateLand(CSonicStateLand* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateLand();
 };
-extern "C" void func_000E9D30(void* pn, C_008532B0* p, C_008532B0* q);
+extern "C" void func_000E9D30(void* pn, CSonicStateLand* p, CSonicStateLand* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_008532B0* p) : pi_(0) {
-        pi_ = new C_0084DC90(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CSonicStateLand* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CSonicStateLand(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_008532B0* px;
+    CSonicStateLand* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008532B0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CSonicStateLand* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001A2CE0() {
-    return UnkSharedPtr(new C_008532B0());
+    return UnkSharedPtr(new CSonicStateLand());
 }
 #endif

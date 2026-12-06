@@ -8,30 +8,30 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084F180Fv
+// SYMBOL: __dt__23Message_MsgHitRigidBodyFv
 #include "common.h"
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A640
 #define DEF_C_0084A640
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct UnkObj2_001F0950 {
@@ -66,8 +66,8 @@ struct UnkObj5_001F0950 {
 };
 #ifndef DEF_C_0084F180
 #define DEF_C_0084F180
-struct C_0084F180 : C_0084A640 {
-    virtual ~C_0084F180();
+struct Message_MsgHitRigidBody : CMessageTypeSet {
+    virtual ~Message_MsgHitRigidBody();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
@@ -79,8 +79,8 @@ struct C_0084F180 : C_0084A640 {
 #if (48) - (36 + 4) > 0
     u8 pad4[(48) - (36 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_0084F180::~C_0084F180() {}
+Message_MsgHitRigidBody::~Message_MsgHitRigidBody() {}
 #endif

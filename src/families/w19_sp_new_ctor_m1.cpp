@@ -3,21 +3,21 @@
 
 /* SLUS_218.46 0x001A2EE0 (232 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: boost::shared_ptr<T>(new T) by value, T (size 112) = out-of-line base ctor CC_00176CF0(-1), own vtable C_0084BD50 (inline ctor stores it). Variant of w19_sp_new_ctor_arg_call. Names unknown.
+// Family template: boost::shared_ptr<T>(new T) by value, T (size 112) = out-of-line base ctor CC_00176CF0(-1), own vtable CPlayerSpeedContext_CStateLandJumpShort (inline ctor stores it). Variant of w19_sp_new_ctor_arg_call. Names unknown.
 // SYMBOL: func_001A2EE0
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -28,33 +28,33 @@ struct CC_00176CF0 : UnkObjBase {
     u8 unk[112 - 4];
     CC_00176CF0(s32 a);
 };
-struct C_0084BD50;
-struct C_0084BD50 : CC_00176CF0 {
-    C_0084BD50() : CC_00176CF0(-1) { }
-    virtual ~C_0084BD50();
+struct CPlayerSpeedContext_CStateLandJumpShort;
+struct CPlayerSpeedContext_CStateLandJumpShort : CC_00176CF0 {
+    CPlayerSpeedContext_CStateLandJumpShort() : CC_00176CF0(-1) { }
+    virtual ~CPlayerSpeedContext_CStateLandJumpShort();
 };
-struct C_0084DC70 : C_0084A720 {
-    C_0084BD50* px_;
-    C_0084DC70(C_0084BD50* p) : px_(p) {}
-    virtual ~C_0084DC70();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateLandJumpShort : boost_detail_sp_counted_base {
+    CPlayerSpeedContext_CStateLandJumpShort* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateLandJumpShort(CPlayerSpeedContext_CStateLandJumpShort* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateLandJumpShort();
 };
-extern "C" void func_000E9D30(void* pn, C_0084BD50* p, C_0084BD50* q);
+extern "C" void func_000E9D30(void* pn, CPlayerSpeedContext_CStateLandJumpShort* p, CPlayerSpeedContext_CStateLandJumpShort* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084BD50* p) : pi_(0) {
-        pi_ = new C_0084DC70(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CPlayerSpeedContext_CStateLandJumpShort* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateLandJumpShort(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084BD50* px;
+    CPlayerSpeedContext_CStateLandJumpShort* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084BD50* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CPlayerSpeedContext_CStateLandJumpShort* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001A2EE0() {
-    return UnkSharedPtr(new C_0084BD50());
+    return UnkSharedPtr(new CPlayerSpeedContext_CStateLandJumpShort());
 }
 #endif

@@ -1,13 +1,13 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_0084A2C0(void* src);
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector(void* src);
+    virtual ~CVector() {}
 };
-extern "C" void func_00517E30(C_0084A2C0* d, void* s);
-inline C_0084A2C0::C_0084A2C0(void* src) { func_00517E30(this, src); }
+extern "C" void func_00517E30(CVector* d, void* s);
+inline CVector::CVector(void* src) { func_00517E30(this, src); }
 struct Q { f32 a, b, c, d; };
 struct B48 { int w[12]; };
 struct Str { u32 w0; char pad[4]; char* data; };
@@ -55,7 +55,7 @@ extern "C" void func_00473140(void*, f32, f32, f32);
 extern "C" Q func_00516E40(void*);
 extern "C" void func_00473150(void*, const Q&);
 extern "C" void func_00473110(void*, void*);
-extern "C" void func_001FA130(void*, const C_0084A2C0&, const Q&, const C_0084A2C0&);
+extern "C" void func_001FA130(void*, const CVector&, const Q&, const CVector&);
 extern "C" void* func_000D6BD0(u32);
 extern "C" void* CVector_Construct88(void*, void*);
 extern "C" void* func_004CC7D0(void*);
@@ -137,7 +137,7 @@ extern "C" char* GimSonicShrineRobo_Construct(char* t, B48* src) {
     func_00473150(t, func_00516E40(t + 0x4E8));
     func_00473110(t, t + 0x4DC);
     f32 g;
-    func_001FA130(t + 0xC0, C_0084A2C0(t + 0x4DC), func_00516E40(t + 0x4E8), C_0084A2C0(g = *(f32*)(t + 0x500), g, g));
+    func_001FA130(t + 0xC0, CVector(t + 0x4DC), func_00516E40(t + 0x4E8), CVector(g = *(f32*)(t + 0x500), g, g));
     void* p = func_000D6BD0(0xC0);
     if (p) p = CVector_Construct88(p, t);
     *(void**)(t + 0x5A8) = p;

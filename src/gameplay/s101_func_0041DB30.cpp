@@ -1,12 +1,12 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 extern "C" int func_001099E0(void*, int);
 extern "C" void* func_000D6BD0(unsigned);
 extern "C" void GimAdsorbRing_Construct(void*, void*, int, f32, f32);
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" int func_001F81F0(const C_0084A2C0&, f32);
+extern "C" CVector func_001F9D00(void*);
+extern "C" int func_001F81F0(const CVector&, f32);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
-class CC_0041EEF0 { public: char pad[0x180]; CC_0041EEF0(const C_0084A2C0&, int); };
+class CC_0041EEF0 { public: char pad[0x180]; CC_0041EEF0(const CVector&, int); };
 extern "C" void func_0041DC30(void*, int);
 extern "C" void func_0041DB30(char* self) {
     if (func_001099E0(self, 1)) {
@@ -16,7 +16,7 @@ extern "C" void func_0041DB30(char* self) {
     } else {
         int r;
         {
-            C_0084A2C0 t = func_001F9D00(self + 0xC0);
+            CVector t = func_001F9D00(self + 0xC0);
             r = func_001F81F0(t, *(f32*)(self + 0x1A8));
         }
         if (r) {

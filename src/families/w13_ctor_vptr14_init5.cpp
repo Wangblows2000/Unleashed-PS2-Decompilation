@@ -3,18 +3,18 @@
 
 /* SLUS_218.46 0x002B7F50 (44 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW constructor of C_00852B48(b, c) (five words before the vptr at +0x14): stores 0, 1, 0, b, c;
+// Family template: MW constructor of CBinaryStream(b, c) (five words before the vptr at +0x14): stores 0, 1, 0, b, c;
 // returns this. Class name is a placeholder.
-// SYMBOL: __ct__10C_00852B48FUiUi
+// SYMBOL: __ct__13CBinaryStreamFUiUi
 #include "common.h"
-struct C_00852B48 {
+struct CBinaryStream {
     u32 unk0;
     s32 unk4;
     u32 unk8;
     u32 unkC;
     u32 unk10;
-    C_00852B48(u32 b, u32 c);
+    CBinaryStream(u32 b, u32 c);
     virtual void unk_v0();
 };
-C_00852B48::C_00852B48(u32 b, u32 c) : unk0(0), unk4(1), unk8(0), unkC(b), unk10(c) {}
+CBinaryStream::CBinaryStream(u32 b, u32 c) : unk0(0), unk4(1), unk8(0), unkC(b), unk10(c) {}
 #endif

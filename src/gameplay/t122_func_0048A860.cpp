@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct M40 { char b[0x40]; };
 extern "C" {
 extern void* D_00873234;
@@ -12,9 +12,9 @@ void func_00539F80(void* obj, void* dtor, void* chain);
 s32 func_002AF780(void* m, s32 a, s32 b, s32 c, s32 d);
 void func_0048ADA0(void* self, s32 n);
 void func_001FA490(M40* d, const void* s);
-C_0084A2C0 func_001F9D00(const M40* m);
-C_0084A2C0 func_000ED300(const C_0084A2C0& a, const C_0084A2C0& b);
-void func_001F9D70(M40* m, const C_0084A2C0& v);
+CVector func_001F9D00(const M40* m);
+CVector func_000ED300(const CVector& a, const CVector& b);
+void func_001F9D70(M40* m, const CVector& v);
 void func_001FA500(M40* o, const void* a, const M40* b);
 void func_001F9EC0(M40* m, s32 a);
 void func_001FA090(M40* m, f32 x, f32 y, f32 z);
@@ -45,7 +45,7 @@ extern "C" void func_0048A860(char* self) {
         }
         M40 m;
         func_001FA490(&m, self + 0x3A0);
-        func_001F9D70(&m, func_000ED300(func_001F9D00(&m), *(C_0084A2C0*)(self + 0x440)));
+        func_001F9D70(&m, func_000ED300(func_001F9D00(&m), *(CVector*)(self + 0x440)));
         M40 m2;
         func_001FA500(&m2, self + 0x360, &m);
         f32 s = 3.0f * (1.0f + (*(f32*)(self + 0x450) - 0.5f));

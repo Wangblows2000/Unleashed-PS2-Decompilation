@@ -1,9 +1,9 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct M2BF360 { f32 m[16]; M2BF360(const M2BF360& o); };
 extern "C" M2BF360 func_001F8A30(void* a);
-extern "C" C_0084A2C0 func_002BEEC0(void* s, const M2BF360& m, s32 ang);
-extern "C" C_0084A2C0 func_000DB420(void* a, const C_0084A2C0& b);
+extern "C" CVector func_002BEEC0(void* s, const M2BF360& m, s32 ang);
+extern "C" CVector func_000DB420(void* a, const CVector& b);
 struct S2BF360 {
     char pad0[0x130];
     f32 f130; f32 f134; f32 f138;

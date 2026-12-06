@@ -8,21 +8,21 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084F1A8Fv
+// SYMBOL: __dt__25Message_MsgLeaveRigidBodyFv
 #include "common.h"
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A640
 #define DEF_C_0084A640
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
 #endif
 struct UnkObj1_001F0680 {
@@ -57,8 +57,8 @@ struct UnkObj4_001F0680 {
 };
 #ifndef DEF_C_0084F1A8
 #define DEF_C_0084F1A8
-struct C_0084F1A8 : C_0084A640 {
-    virtual ~C_0084F1A8();
+struct Message_MsgLeaveRigidBody : CMessageTypeSet {
+    virtual ~Message_MsgLeaveRigidBody();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
@@ -69,7 +69,7 @@ struct C_0084F1A8 : C_0084A640 {
     UnkObj1_001F0680 m3;
 };
 #endif
-C_0084F1A8::~C_0084F1A8() {}
+Message_MsgLeaveRigidBody::~Message_MsgLeaveRigidBody() {}
 #endif
 
 /* SLUS_218.46 0x001FCB70 (192 bytes) */
@@ -79,21 +79,21 @@ C_0084F1A8::~C_0084F1A8() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084F5C8Fv
+// SYMBOL: __dt__28Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A640
 #define DEF_C_0084A640
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
 #endif
 struct UnkObj1_001FCB70 {
@@ -128,8 +128,8 @@ struct UnkObj4_001FCB70 {
 };
 #ifndef DEF_C_0084F5C8
 #define DEF_C_0084F5C8
-struct C_0084F5C8 : C_0084A640 {
-    virtual ~C_0084F5C8();
+struct Message_MsgHitEventCollision : CMessageTypeSet {
+    virtual ~Message_MsgHitEventCollision();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
@@ -140,7 +140,7 @@ struct C_0084F5C8 : C_0084A640 {
     UnkObj1_001FCB70 m3;
 };
 #endif
-C_0084F5C8::~C_0084F5C8() {}
+Message_MsgHitEventCollision::~Message_MsgHitEventCollision() {}
 #endif
 
 /* SLUS_218.46 0x001FCE30 (192 bytes) */
@@ -150,21 +150,21 @@ C_0084F5C8::~C_0084F5C8() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084F598Fv
+// SYMBOL: __dt__30Message_MsgLeaveEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A640
 #define DEF_C_0084A640
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
 #endif
 struct UnkObj1_001FCE30 {
@@ -199,8 +199,8 @@ struct UnkObj4_001FCE30 {
 };
 #ifndef DEF_C_0084F598
 #define DEF_C_0084F598
-struct C_0084F598 : C_0084A640 {
-    virtual ~C_0084F598();
+struct Message_MsgLeaveEventCollision : CMessageTypeSet {
+    virtual ~Message_MsgLeaveEventCollision();
 #if (16) - (12 + 4) > 0
     u8 pad2[(16) - (12 + 4)];
 #endif
@@ -211,5 +211,5 @@ struct C_0084F598 : C_0084A640 {
     UnkObj1_001FCE30 m3;
 };
 #endif
-C_0084F598::~C_0084F598() {}
+Message_MsgLeaveEventCollision::~Message_MsgLeaveEventCollision() {}
 #endif

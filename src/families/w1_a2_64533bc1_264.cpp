@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00852BD0Fv
+// SYMBOL: __dt__11CPyramidBarFv
 #include "common.h"
 #ifndef DEF_CD_002BD140
 #define DEF_CD_002BD140
@@ -21,103 +21,103 @@ struct CD_002BD140 {
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (428) - (416) > 0
     u8 pad1[(428) - (416)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (412) - (400) > 0
     u8 pad1[(412) - (400)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (396) - (384) > 0
     u8 pad1[(396) - (384)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (380) - (368) > 0
     u8 pad1[(380) - (368)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (364) - (352) > 0
     u8 pad1[(364) - (352)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (348) - (336) > 0
     u8 pad1[(348) - (336)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (316) - (304) > 0
     u8 pad1[(316) - (304)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_00852BD0
 #define DEF_C_00852BD0
-struct C_00852BD0 : CD_002BD140 {
+struct CPyramidBar : CD_002BD140 {
 #if (296) - (296 + 4) > 0
     u8 pad1[(296) - (296 + 4)];
 #endif
-    virtual ~C_00852BD0();
+    virtual ~CPyramidBar();
 #if (304) - (296 + 4) > 0
     u8 pad2[(304) - (296 + 4)];
 #endif
-    C_0084A2C0 m7;
+    CVector m7;
 #if (336) - (316 + 4) > 0
     u8 pad3[(336) - (316 + 4)];
 #endif
-    C_0084A2C0 m6;
+    CVector m6;
 #if (352) - (348 + 4) > 0
     u8 pad4[(352) - (348 + 4)];
 #endif
-    C_0084A2C0 m5;
+    CVector m5;
 #if (368) - (364 + 4) > 0
     u8 pad5[(368) - (364 + 4)];
 #endif
-    C_0084A2C0 m4;
+    CVector m4;
 #if (384) - (380 + 4) > 0
     u8 pad6[(384) - (380 + 4)];
 #endif
-    C_0084A2C0 m3;
+    CVector m3;
 #if (400) - (396 + 4) > 0
     u8 pad7[(400) - (396 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if (416) - (412 + 4) > 0
     u8 pad8[(416) - (412 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_00852BD0::~C_00852BD0() {}
+CPyramidBar::~CPyramidBar() {}
 #endif

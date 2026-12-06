@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x0033A140 (104 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: a by-value temporary returned by func_002194A0(this+396, D_007D51B0, D_007D51C0, 1) is destroyed at
-// once (its class C_00850390 has an inline destructor that restores its vtable and calls the out-of-line base
+// once (its class CSDLIB_RCPtr_CSDLIB_CScene has an inline destructor that restores its vtable and calls the out-of-line base
 // destructor CD_00286430 with flag 0), then func_00217920(this+396, D_007D51B0). D_007D51B0/D_007D51C0/D_007D51B0 are strings
 // (TENTATIVE). Real names unknown.
 // SYMBOL: func_0033A140
@@ -15,10 +15,10 @@ struct CD_00286430 {
     virtual ~CD_00286430();
     u32 unk4;
 };
-struct C_00850390 : CD_00286430 {
-    ~C_00850390() {}
+struct CSDLIB_RCPtr_CSDLIB_CScene : CD_00286430 {
+    ~CSDLIB_RCPtr_CSDLIB_CScene() {}
 };
-extern "C" C_00850390 func_002194A0(void* obj, const char* a, const char* b, s32 n);
+extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_002194A0(void* obj, const char* a, const char* b, s32 n);
 #endif
 extern "C" char D_007D51B0[];
 extern "C" char D_007D51C0[];
@@ -33,7 +33,7 @@ extern "C" void func_0033A140(u8* self) {
 /* SLUS_218.46 0x0047A100 (104 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: a by-value temporary returned by func_002194A0(this+464, D_007FE020, D_007FDE68, 1) is destroyed at
-// once (its class C_00850390 has an inline destructor that restores its vtable and calls the out-of-line base
+// once (its class CSDLIB_RCPtr_CSDLIB_CScene has an inline destructor that restores its vtable and calls the out-of-line base
 // destructor CD_00286430 with flag 0), then BasicString_AssignCStr(this+488, D_007FDE68). D_007FE020/D_007FDE68/D_007FDE68 are strings
 // (TENTATIVE). Real names unknown.
 // SYMBOL: func_0047A100
@@ -44,10 +44,10 @@ struct CD_00286430 {
     virtual ~CD_00286430();
     u32 unk4;
 };
-struct C_00850390 : CD_00286430 {
-    ~C_00850390() {}
+struct CSDLIB_RCPtr_CSDLIB_CScene : CD_00286430 {
+    ~CSDLIB_RCPtr_CSDLIB_CScene() {}
 };
-extern "C" C_00850390 func_002194A0(void* obj, const char* a, const char* b, s32 n);
+extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_002194A0(void* obj, const char* a, const char* b, s32 n);
 #endif
 extern "C" char D_007FE020[];
 extern "C" char D_007FDE68[];
@@ -62,7 +62,7 @@ extern "C" void func_0047A100(u8* self) {
 /* SLUS_218.46 0x0047A170 (104 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: a by-value temporary returned by func_002194A0(this+464, D_007FE020, D_007FDE78, 1) is destroyed at
-// once (its class C_00850390 has an inline destructor that restores its vtable and calls the out-of-line base
+// once (its class CSDLIB_RCPtr_CSDLIB_CScene has an inline destructor that restores its vtable and calls the out-of-line base
 // destructor CD_00286430 with flag 0), then BasicString_AssignCStr(this+488, D_007FDE78). D_007FE020/D_007FDE78/D_007FDE78 are strings
 // (TENTATIVE). Real names unknown.
 // SYMBOL: func_0047A170
@@ -73,10 +73,10 @@ struct CD_00286430 {
     virtual ~CD_00286430();
     u32 unk4;
 };
-struct C_00850390 : CD_00286430 {
-    ~C_00850390() {}
+struct CSDLIB_RCPtr_CSDLIB_CScene : CD_00286430 {
+    ~CSDLIB_RCPtr_CSDLIB_CScene() {}
 };
-extern "C" C_00850390 func_002194A0(void* obj, const char* a, const char* b, s32 n);
+extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_002194A0(void* obj, const char* a, const char* b, s32 n);
 #endif
 extern "C" char D_007FE020[];
 extern "C" char D_007FDE78[];
@@ -91,7 +91,7 @@ extern "C" void func_0047A170(u8* self) {
 /* SLUS_218.46 0x0047A510 (104 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: a by-value temporary returned by func_002194A0(this+500, D_007FE038, D_007FDE68, 1) is destroyed at
-// once (its class C_00850390 has an inline destructor that restores its vtable and calls the out-of-line base
+// once (its class CSDLIB_RCPtr_CSDLIB_CScene has an inline destructor that restores its vtable and calls the out-of-line base
 // destructor CD_00286430 with flag 0), then BasicString_AssignCStr(this+524, D_007FDE68). D_007FE038/D_007FDE68/D_007FDE68 are strings
 // (TENTATIVE). Real names unknown.
 // SYMBOL: func_0047A510
@@ -102,10 +102,10 @@ struct CD_00286430 {
     virtual ~CD_00286430();
     u32 unk4;
 };
-struct C_00850390 : CD_00286430 {
-    ~C_00850390() {}
+struct CSDLIB_RCPtr_CSDLIB_CScene : CD_00286430 {
+    ~CSDLIB_RCPtr_CSDLIB_CScene() {}
 };
-extern "C" C_00850390 func_002194A0(void* obj, const char* a, const char* b, s32 n);
+extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_002194A0(void* obj, const char* a, const char* b, s32 n);
 #endif
 extern "C" char D_007FE038[];
 extern "C" char D_007FDE68[];
@@ -120,7 +120,7 @@ extern "C" void func_0047A510(u8* self) {
 /* SLUS_218.46 0x0047A580 (104 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: a by-value temporary returned by func_002194A0(this+500, D_007FE038, D_007FDE78, 1) is destroyed at
-// once (its class C_00850390 has an inline destructor that restores its vtable and calls the out-of-line base
+// once (its class CSDLIB_RCPtr_CSDLIB_CScene has an inline destructor that restores its vtable and calls the out-of-line base
 // destructor CD_00286430 with flag 0), then BasicString_AssignCStr(this+524, D_007FDE78). D_007FE038/D_007FDE78/D_007FDE78 are strings
 // (TENTATIVE). Real names unknown.
 // SYMBOL: func_0047A580
@@ -131,10 +131,10 @@ struct CD_00286430 {
     virtual ~CD_00286430();
     u32 unk4;
 };
-struct C_00850390 : CD_00286430 {
-    ~C_00850390() {}
+struct CSDLIB_RCPtr_CSDLIB_CScene : CD_00286430 {
+    ~CSDLIB_RCPtr_CSDLIB_CScene() {}
 };
-extern "C" C_00850390 func_002194A0(void* obj, const char* a, const char* b, s32 n);
+extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_002194A0(void* obj, const char* a, const char* b, s32 n);
 #endif
 extern "C" char D_007FE038[];
 extern "C" char D_007FDE78[];

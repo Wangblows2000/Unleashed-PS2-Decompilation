@@ -67,9 +67,9 @@ extern "C" char D_007EF430[];
 extern "C" void* D_00872F48;
 extern "C" char* func_001ED750(void* a, int b, int c);
 extern "C" void func_001F8130(void* a, int b);
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void* a);
-extern "C" int func_001F81F0(const C_0084A2C0& a, f32 f);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void* a);
+extern "C" int func_001F81F0(const CVector& a, f32 f);
 extern "C" UnkSharedPtr func_00395C30(void* a);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, char* s, int n, char* v, UnkSharedPtr p);
 extern "C" void func_00394C60(char* self) {

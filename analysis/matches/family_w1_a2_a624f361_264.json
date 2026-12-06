@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_a624f361_264.cpp",
  "template_sha256": "b9ed78ded16c12f0129de201784a1bf62afcdc27c2110391d60674d222e0714c",
  "generated_source": "src/families/w1_a2_a624f361_264.cpp",
- "generated_source_sha256": "50797cee3f94263b84c5ad6a8216aa88dfb1014863950726985e6d85624c11ca",
+ "generated_source_sha256": "1a1561f3cb75fb51ccb4e90d30ff02aec1ec22ec793efedcc8c8221bd76e60e0",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -53,22 +53,24 @@
    "module": "SLUS_218.46",
    "function": "0x002DF570",
    "size": 264,
-   "symbol": "__dt__10C_00853568Fv",
+   "symbol": "__dt__31Message_MsgPushCameraControllerFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A640": "0x0084A640",
-    "__vt__10C_00853568": "0x00853568"
+    "__vt__15CMessageTypeSet": "0x0084A640",
+    "__vt__31Message_MsgPushCameraController": "0x00853568",
+    "__vt__8CMessage": "0x0084A630"
    },
    "original_bytes_sha256": "c926e7d6443259ac613d555a48742a703c21904da4febcb0ed75ba2cc846e261",
    "compiled_function_sha256": "3491712b64dbef98ef12d6a1d74f14ac3f6b130913eb4933ba5351ed57650440",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00853568Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

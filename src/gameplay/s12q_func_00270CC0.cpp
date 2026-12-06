@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct Q { f32 v[16]; Q() {} };
 struct St {
     char p0[8]; s32 w8; s32 wC; char p10[0x2C - 0x10]; s32 w2C; char p30[0x36 - 0x30]; u8 b36; char p37[0x41 - 0x37]; u8 b41;
@@ -17,20 +17,20 @@ extern "C" void func_00248930(Pl*, int);
 extern "C" void func_0024ADA0(Pl*, int);
 extern "C" void func_0024C2C0(Pl*, f32);
 extern "C" Q func_001FA2C0(s32);
-extern "C" C_0084A2C0 func_001DA790(Q*, void*);
-extern "C" f32 func_001F96E0(void*, C_0084A2C0*);
-extern "C" C_0084A2C0 func_001DA7A0(void*, C_0084A2C0*);
+extern "C" CVector func_001DA790(Q*, void*);
+extern "C" f32 func_001F96E0(void*, CVector*);
+extern "C" CVector func_001DA7A0(void*, CVector*);
 extern "C" void func_002485E0(Pl*, int, int);
 extern "C" void func_002F8B60(f32);
 extern "C" void func_0025FE00(void*, f32);
 extern "C" int func_0024C300(Pl*);
 extern "C" f32 func_002600C0(void*);
 extern "C" int func_001EF220(Pl*);
-extern "C" C_0084A2C0 func_000ED2F0(void*, int);
-extern "C" void func_00248520(Pl*, C_0084A2C0*, f32);
+extern "C" CVector func_000ED2F0(void*, int);
+extern "C" void func_00248520(Pl*, CVector*, f32);
 extern "C" int func_0024C400(Pl*);
-extern "C" C_0084A2C0 func_00248890(Pl*);
-extern "C" C_0084A2C0 func_0016F6D0(C_0084A2C0*, f32);
+extern "C" CVector func_00248890(Pl*);
+extern "C" CVector func_0016F6D0(CVector*, f32);
 extern "C" void func_002676B0(St*, int, Pl*);
 extern "C" void func_002F1700(void*);
 extern "C" void func_002733A0(St*, Pl*);
@@ -65,12 +65,12 @@ extern "C" void func_00270CC0(St* st, Pl* pl) {
         if (st->w2C) {
             mode = 3;
             Q a = func_001FA2C0(st->w8C);
-            C_0084A2C0 b = func_001DA790(&a, D_00880F30);
+            CVector b = func_001DA790(&a, D_00880F30);
             f32 d = func_001F96E0(pl->o460, &b);
             if (d >= 0.7f) an = 0x49;
             else if (d < -0.7f) an = 0x48;
             else {
-                C_0084A2C0 c = func_001DA7A0(pl->o460, &b);
+                CVector c = func_001DA7A0(pl->o460, &b);
                 if (c.y > 0.0f) an = 0x4A;
                 else an = 0x4B;
             }
@@ -104,7 +104,7 @@ extern "C" void func_00270CC0(St* st, Pl* pl) {
     } else if (st->w8 == 4) {
         mode = 1;
         pl->b380 = 1;
-        C_0084A2C0 t = func_000ED2F0(pl->o5A0, func_001EF220(pl));
+        CVector t = func_000ED2F0(pl->o5A0, func_001EF220(pl));
         func_00248520(pl, &t, 0.7f);
         if (func_0024C300(pl)) st->w8 = 2;
         pl->w580 = 0;
@@ -122,9 +122,9 @@ extern "C" void func_00270CC0(St* st, Pl* pl) {
         st->f140 = 0.0f;
         st->f148 = 0.0f;
     } else if (mode == 3 || mode == 4) {
-        C_0084A2C0 m = func_0016F6D0(&func_00248890(pl), 60.0f / pl->f3DC);
+        CVector m = func_0016F6D0(&func_00248890(pl), 60.0f / pl->f3DC);
         Q r = func_001FA2C0(pl->w3CC);
-        C_0084A2C0 s = func_001DA790(&r, &m);
+        CVector s = func_001DA790(&r, &m);
         st->f140 = s.x;
         st->f148 = s.z;
         if (mode == 4) {

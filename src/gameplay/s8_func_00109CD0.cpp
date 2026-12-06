@@ -8,13 +8,13 @@ struct Sub { int x[4]; };
 struct P { char pad[0x10]; Sub sub; };
 static inline void f1(P* p, int* c, int* d) { func_0010AE50(&p->sub, c, d); }
 static inline void f2(P* p) { func_0010AE10((void*)((int)p + 0x10)); }
-class C_0084AF10 {
+class CMessageManager {
 public:
     char pad[0x20];
-    C_0084AF10();
+    CMessageManager();
     virtual void v0();
 };
-C_0084AF10::C_0084AF10() {
+CMessageManager::CMessageManager() {
     int a, b, c, d;
     func_0010AAD0(this, &a, &b);
     f1((P*)this, &c, &d);

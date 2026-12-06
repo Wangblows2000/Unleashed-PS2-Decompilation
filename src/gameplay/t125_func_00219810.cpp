@@ -8,13 +8,13 @@ public:
     virtual ~CO_00286410_00286430();
 };
 extern "C" void CsdmRCPtr_Assign(void* d, const void* s);
-class C_00850390 : public CO_00286410_00286430 {
+class CSDLIB_RCPtr_CSDLIB_CScene : public CO_00286410_00286430 {
 public:
     s32 v;
-    C_00850390(const C_00850390& o) { CsdmRCPtr_Assign(this, &o); }
-    virtual ~C_00850390() {}
+    CSDLIB_RCPtr_CSDLIB_CScene(const CSDLIB_RCPtr_CSDLIB_CScene& o) { CsdmRCPtr_Assign(this, &o); }
+    virtual ~CSDLIB_RCPtr_CSDLIB_CScene() {}
 };
-typedef C_00850390 SP;
+typedef CSDLIB_RCPtr_CSDLIB_CScene SP;
 class UnkVirt_00219810 {
 public:
     virtual ~UnkVirt_00219810();

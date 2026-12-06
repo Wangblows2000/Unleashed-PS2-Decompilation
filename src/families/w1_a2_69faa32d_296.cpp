@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00851A10Fv
+// SYMBOL: __dt__11CFreeCameraFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -42,11 +42,11 @@ struct CD_000F78D0 {
 #endif
 #ifndef DEF_C_0084AC70
 #define DEF_C_0084AC70
-struct C_0084AC70 : CD_000F78D0 {
+struct CCameraController : CD_000F78D0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084AC70() {}
+    virtual ~CCameraController() {}
 };
 #endif
 struct UnkObj2_00265E70 {
@@ -69,52 +69,52 @@ struct UnkObj1_00265E70 {
 };
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (140) - (128) > 0
     u8 pad1[(140) - (128)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (124) - (112) > 0
     u8 pad1[(124) - (112)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (108) - (96) > 0
     u8 pad1[(108) - (96)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_00851A10
 #define DEF_C_00851A10
-struct C_00851A10 : C_0084AC70 {
-    virtual ~C_00851A10();
+struct CFreeCamera : CCameraController {
+    virtual ~CFreeCamera();
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
-    C_0084A2C0 m8;
+    CVector m8;
 #if (112) - (108 + 4) > 0
     u8 pad3[(112) - (108 + 4)];
 #endif
-    C_0084A2C0 m7;
+    CVector m7;
 #if (128) - (124 + 4) > 0
     u8 pad4[(128) - (124 + 4)];
 #endif
-    C_0084A2C0 m6;
+    CVector m6;
 #if (200) - (140 + 4) > 0
     u8 pad5[(200) - (140 + 4)];
 #endif
     UnkObj1_00265E70 m5;
 };
 #endif
-C_00851A10::~C_00851A10() {}
+CFreeCamera::~CFreeCamera() {}
 #endif

@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00854970Fv
+// SYMBOL: __dt__37CPlayerSpeedPostureExternalTakeObjectFv
 #include "common.h"
 #ifndef DEF_CD_00169A80
 #define DEF_CD_00169A80
@@ -28,11 +28,11 @@ struct CD_00175320 {
 #endif
 #ifndef DEF_C_0084BC80
 #define DEF_C_0084BC80
-struct C_0084BC80 : CD_00169A80 {
+struct CPlayerSpeedPostureBridge : CD_00169A80 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BC80() {}
+    virtual ~CPlayerSpeedPostureBridge() {}
 #if (92) - (0 + 4) > 0
     u8 pad2[(92) - (0 + 4)];
 #endif
@@ -41,22 +41,22 @@ struct C_0084BC80 : CD_00169A80 {
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (124) - (112) > 0
     u8 pad1[(124) - (112)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_00854970
 #define DEF_C_00854970
-struct C_00854970 : C_0084BC80 {
-    virtual ~C_00854970();
+struct CPlayerSpeedPostureExternalTakeObject : CPlayerSpeedPostureBridge {
+    virtual ~CPlayerSpeedPostureExternalTakeObject();
 #if (112) - (92 + 4) > 0
     u8 pad3[(112) - (92 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 };
 #endif
-C_00854970::~C_00854970() {}
+CPlayerSpeedPostureExternalTakeObject::~CPlayerSpeedPostureExternalTakeObject() {}
 #endif

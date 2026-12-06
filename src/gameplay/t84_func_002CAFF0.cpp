@@ -9,11 +9,11 @@ extern u8 D_00877120[];
 extern u8 D_00885AC0[];
 extern "C" u8 D_00852DE0[];
 extern "C" void* D_00872F48;
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 class CC_002C72F0 {
 public:
@@ -26,7 +26,7 @@ extern "C" void* func_000E5540(void* m, s32 n);
 extern "C" void TObject_Construct(S* s, void* p);
 extern "C" void func_001FF310();
 extern "C" void func_002A67A0();
-extern "C" void func_001ECE10(void* p, s32 n, const C_0084A2C0& v);
+extern "C" void func_001ECE10(void* p, s32 n, const CVector& v);
 extern "C" void func_001EC990(void* p, f32 k);
 static inline void* inst() {
     if (!D_00872CD8) {
@@ -45,7 +45,7 @@ extern "C" S* WorldMap_Construct(S* s, void* p) {
     s->f20 = new CC_002C72F0(s, p);
     func_001FF310();
     func_002A67A0();
-    func_001ECE10(D_00872F48, 0x400, C_0084A2C0(0.0f, -9.8f, 0.0f));
+    func_001ECE10(D_00872F48, 0x400, CVector(0.0f, -9.8f, 0.0f));
     func_001EC990(D_00872F48, 1.0f);
     return s;
 }

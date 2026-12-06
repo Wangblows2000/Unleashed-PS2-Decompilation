@@ -3,45 +3,45 @@
 
 /* SLUS_218.46 0x001F2170 (268 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084F310 (vtable 0084F310) with five polymorphic bases, all destructors
-// inline and empty: C_0085DB50 : C_0084AE90 at +0 (Havok-style referenced object: destructor plus 2 virtuals, u16 size at +4,
-// class operator delete through func_00552AF0(D_00872F58, p, size, 38)) and interfaces C_0084F3D0 (+8; destructor + 1
-// virtual), C_0084F3B0 (+0xC; destructor + 3), C_0084F3A0 (+0x10; destructor + 1), C_0084F390 (+0x14). Interpretation
+// Family template: MW C++ virtual destructor of hkpCollisionFilter (vtable 0084F310) with five polymorphic bases, all destructors
+// inline and empty: hkReferencedObject : hkBaseObject at +0 (Havok-style referenced object: destructor plus 2 virtuals, u16 size at +4,
+// class operator delete through func_00552AF0(D_00872F58, p, size, 38)) and interfaces hkpCollidableCollidableFilter (+8; destructor + 1
+// virtual), hkpShapeCollectionFilter (+0xC; destructor + 3), hkpRayShapeCollectionFilter (+0x10; destructor + 1), hkpRayCollidableFilter (+0x14). Interpretation
 // TENTATIVE. Class names are placeholders.
-// SYMBOL: __dt__10C_0084F310Fv
+// SYMBOL: __dt__18hkpCollisionFilterFv
 #include "common.h"
 extern void* D_00872F58;
 extern "C" void func_00552AF0(void* mem, void* p, s32 size, s32 cls);
 #ifndef DEF_C_0084AE90
 #define DEF_C_0084AE90
-struct C_0084AE90 {
-    virtual ~C_0084AE90() {}
+struct hkBaseObject {
+    virtual ~hkBaseObject() {}
     virtual void unk_b1();
     virtual void unk_b2();
     u16 memSize;
     u16 unk6;
     static void operator delete(void* p) {
-        func_00552AF0(D_00872F58, p, ((C_0084AE90*)p)->memSize, 38);
+        func_00552AF0(D_00872F58, p, ((hkBaseObject*)p)->memSize, 38);
     }
 };
 #endif
 #ifndef DEF_C_0085DB50
 #define DEF_C_0085DB50
-struct C_0085DB50 : C_0084AE90 {
-    virtual ~C_0085DB50() {}
+struct hkReferencedObject : hkBaseObject {
+    virtual ~hkReferencedObject() {}
 };
 #endif
 #ifndef DEF_C_0084F3D0
 #define DEF_C_0084F3D0
-struct C_0084F3D0 {
-    virtual ~C_0084F3D0() {}
+struct hkpCollidableCollidableFilter {
+    virtual ~hkpCollidableCollidableFilter() {}
     virtual void unk_c1();
 };
 #endif
 #ifndef DEF_C_0084F3B0
 #define DEF_C_0084F3B0
-struct C_0084F3B0 {
-    virtual ~C_0084F3B0() {}
+struct hkpShapeCollectionFilter {
+    virtual ~hkpShapeCollectionFilter() {}
     virtual void unk_d1();
     virtual void unk_d2();
     virtual void unk_d3();
@@ -49,19 +49,19 @@ struct C_0084F3B0 {
 #endif
 #ifndef DEF_C_0084F3A0
 #define DEF_C_0084F3A0
-struct C_0084F3A0 {
-    virtual ~C_0084F3A0() {}
+struct hkpRayShapeCollectionFilter {
+    virtual ~hkpRayShapeCollectionFilter() {}
     virtual void unk_e1();
 };
 #endif
 #ifndef DEF_C_0084F390
 #define DEF_C_0084F390
-struct C_0084F390 {
-    virtual ~C_0084F390() {}
+struct hkpRayCollidableFilter {
+    virtual ~hkpRayCollidableFilter() {}
 };
 #endif
-struct C_0084F310 : C_0085DB50, C_0084F3D0, C_0084F3B0, C_0084F3A0, C_0084F390 {
-    virtual ~C_0084F310();
+struct hkpCollisionFilter : hkReferencedObject, hkpCollidableCollidableFilter, hkpShapeCollectionFilter, hkpRayShapeCollectionFilter, hkpRayCollidableFilter {
+    virtual ~hkpCollisionFilter();
 };
-C_0084F310::~C_0084F310() {}
+hkpCollisionFilter::~hkpCollisionFilter() {}
 #endif

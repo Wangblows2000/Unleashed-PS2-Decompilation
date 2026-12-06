@@ -66,13 +66,13 @@ struct UnkSharedPtr {
     void reset() { UnkSharedPtr().swap(*this); }
 };
 #endif
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* v);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F94C0(CVector* v);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
 struct M40;
 extern "C" void func_001FA490(M40* d, const M40* s);
@@ -88,15 +88,15 @@ extern "C" char D_007C2DE0[];
 extern "C" UnkSharedPtr func_001EDAF0(void* g, void* k);
 extern "C" const M40& func_00238EF0(void* p);
 extern "C" void func_00238EC0(void* p, void* m);
-extern "C" void func_002384E0(f32 f, void* p, C_0084A2C0* a, C_0084A2C0* b, C_0084A2C0* c);
-extern "C" void func_001FA0B0(M40* m, C_0084A2C0* v);
+extern "C" void func_002384E0(f32 f, void* p, CVector* a, CVector* b, CVector* c);
+extern "C" void func_001FA0B0(M40* m, CVector* v);
 extern "C" void func_001F9E60(M40* m);
 extern "C" M40 func_001FA500(void* p, M40* m);
 extern "C" void func_00322290(Self* self, void* k, void* q) {
     M40 m;
-    C_0084A2C0 a;
-    C_0084A2C0 b;
-    C_0084A2C0 c;
+    CVector a;
+    CVector b;
+    CVector c;
     self->sp = func_001EDAF0(D_00872F48, k);
     if (self->sp.px) {
         m = func_00238EF0(self->sp.px);

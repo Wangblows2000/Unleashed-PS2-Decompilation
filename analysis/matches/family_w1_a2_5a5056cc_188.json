@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_5a5056cc_188.cpp",
  "template_sha256": "a245affcefd68859146c02512a192a15088bade83a9a9d90b6923c9c177204c7",
  "generated_source": "src/families/w1_a2_5a5056cc_188.cpp",
- "generated_source_sha256": "32cbad50e5f41520bae76463ae4f61750ece978c4df90b0707eced6a839b8833",
+ "generated_source_sha256": "f6c6058f1c5a5389d992cfb52c37ca87391c5bc4c952df7f8b3bc05bb7dd2faa",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -71,7 +71,7 @@
    "module": "SLUS_218.46",
    "function": "0x0016FCA0",
    "size": 188,
-   "symbol": "__dt__10C_0084B9C0Fv",
+   "symbol": "__dt__34CPlayerSpeedPostureInput3DStandardFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -79,19 +79,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00169AF0Fv": "0x00169AF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084B990": "0x0084B990",
-    "__vt__10C_0084B9C0": "0x0084B9C0"
+    "__vt__13IPostureInput": "0x0084B990",
+    "__vt__34CPlayerSpeedPostureInput3DStandard": "0x0084B9C0",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "991c4372a6bb9508103368f81cb53ec2a2c74d045e875b0830d3250d61321724",
    "compiled_function_sha256": "b2f2bc240e7cb95897aef56c16695de5170db2101519275a53f5ccf1a6446cad",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084B9C0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x004E1480",
    "size": 188,
-   "symbol": "__dt__10C_0085CF70Fv",
+   "symbol": "__dt__19CSonicAutoRunCameraFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -99,15 +100,17 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F78D0Fv": "0x000F78D0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084AC70": "0x0084AC70",
-    "__vt__10C_0085CF70": "0x0085CF70"
+    "__vt__17CCameraController": "0x0084AC70",
+    "__vt__19CSonicAutoRunCamera": "0x0085CF70",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "52ceb34f47c6c747bcc18974c9e0f3ee97ee5e42999310a0fa83f23216b7265d",
    "compiled_function_sha256": "387d1ba8715a5831474f965329cfcbbf7175441ce512bec70f7fc2d1731ac670",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085CF70Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

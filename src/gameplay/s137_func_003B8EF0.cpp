@@ -13,7 +13,7 @@ void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 }
 struct S16 { u32 w0; char c[4]; u32 p; };
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 #define CSTR(t) ((t.w0 & 1) ? (void*)t.p : (void*)((char*)&t + 1))
 extern "C" char D_007F18B0[], D_007F1938[], D_007F1870[], D_007F1888[], D_007F18F0[], D_007F1948[], D_007F1958[];
 extern "C" u8 D_0087F7B0[];

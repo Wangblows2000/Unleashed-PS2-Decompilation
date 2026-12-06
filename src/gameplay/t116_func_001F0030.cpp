@@ -18,16 +18,16 @@ struct CO_000F98C0_000D2760 {
     ~CO_000F98C0_000D2760();
 };
 typedef CO_000F98C0_000D2760 Str;
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 class UnkVirt_001F0030 { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual int v4(); };
 struct Nd { char pad[0xC]; Nd* up; };
 struct Q { int x0; Nd* x4; int x8; char* xC; int x10; };
 extern "C" UnkVirt_001F0030* func_001F12D0(Nd*);
 extern "C" char* func_00201C00(void*);
 extern "C" int func_001FF1D0(int, int);
-extern "C" C_0084A2C0 func_001F11E0(int);
+extern "C" CVector func_001F11E0(int);
 extern "C" Str func_00201C10(void*);
-extern "C" SP func_001F07B0(Str, Str, const C_0084A2C0&);
+extern "C" SP func_001F07B0(Str, Str, const CVector&);
 extern "C" int func_0010BB70(char*);
 extern "C" void InvokeTargetByIdWithFileLine(char*, const char*, int, int, SP2);
 extern "C" char D_007BE850[];
@@ -43,7 +43,7 @@ extern "C" void func_001F0030(char* self, Q* q) {
             int a = (*(UnkVirt_001F0030**)(self + 8))->v4();
             int b = s2->v4();
             if (func_001FF1D0(a, b)) {
-                const C_0084A2C0& v = func_001F11E0(q->x10);
+                const CVector& v = func_001F11E0(q->x10);
                 InvokeTargetByIdWithFileLine(s1, D_007BE850, 0x3E, func_0010BB70(s0),
                     func_001F07B0(func_00201C10(*(void**)(self + 8)), func_00201C10(s2), v));
             }

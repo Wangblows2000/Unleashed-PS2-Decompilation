@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct Q { f32 v[4]; };
 struct M { char b[0x40]; };
 class UnkVirt_003947C0 { public: char pad[0x1C]; virtual void v0(); virtual f32 v1(); char pad2[0xC0 - 0x20]; M m; };
@@ -7,11 +7,11 @@ struct G { char pad[0x20]; void* p20; void* p24; };
 extern "C" G* D_00873418;
 extern "C" void func_001096B0(UnkVirt_003947C0*, void*);
 extern "C" void func_001091E0(UnkVirt_003947C0*, void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
+extern "C" CVector func_001F9D00(void*);
 extern "C" Q func_001F8B90(void*);
 extern "C" void* func_00109970(UnkVirt_003947C0*, s32);
 extern "C" void* func_00109540(UnkVirt_003947C0*, s32);
-extern "C" void func_00212DD0(void*, const C_0084A2C0&);
+extern "C" void func_00212DD0(void*, const CVector&);
 extern "C" void func_00211690(void*, const Q&);
 extern "C" void func_0020F470(void*, f32);
 extern "C" void func_001FE260(void*, void*);

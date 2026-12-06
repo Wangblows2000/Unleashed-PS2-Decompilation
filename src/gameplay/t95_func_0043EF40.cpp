@@ -2,10 +2,10 @@
 extern "C" void func_000DCC90(void* s, const char* c);
 extern "C" void func_000D2760(void* s, s32 f);
 struct Str { u32 flag; u32 pad; char* p; Str(const char* c) { func_000DCC90(this, c); } ~Str() { func_000D2760(this, -1); } };
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct Q { char pad[0xC]; s32 nC; char pad2[4]; s32 n14; };
 struct S {
-    char pad[0xA0]; u8 bA0; char pA1[3]; s32 nA4; u8 bA8; char pA9[7]; C_0084A2C0 vB0; u8 bC0; u8 bC1; char pC2[2];
+    char pad[0xA0]; u8 bA0; char pA1[3]; s32 nA4; u8 bA8; char pA9[7]; CVector vB0; u8 bC0; u8 bC1; char pC2[2];
     s32 nC4; s32 nC8; char pCC[0x268 - 0xCC]; u8 b268, b269, b26A, b26B; s32 n26C; f32 f270;
 };
 extern "C" const char* D_008720CC;
@@ -14,8 +14,8 @@ extern "C" void* func_00170A40();
 extern "C" Q* func_001E6A40(void* p);
 extern "C" void func_0016E5C0(void* p, const Str& s, f32 f);
 extern "C" u8 func_001856C0(void* p, s32 n);
-extern "C" C_0084A2C0 func_00188FA0(void* p);
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0& a, const C_0084A2C0& b);
+extern "C" CVector func_00188FA0(void* p);
+extern "C" CVector func_000DB420(CVector& a, const CVector& b);
 extern "C" void func_001856D0(void* p, s32 n);
 extern "C" void func_0043F0B0(S* s, s32 f);
 extern "C" f32 func_00189030(void* p);

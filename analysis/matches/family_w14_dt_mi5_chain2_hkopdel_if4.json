@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi5_chain2_hkopdel_if4.cpp",
  "template_sha256": "ff9d651327f9a4ce916a59ea8e83a424eb606976bf366f43f4a4bcad9aa75627",
  "generated_source": "src/families/w14_dt_mi5_chain2_hkopdel_if4.cpp",
- "generated_source_sha256": "8ac36d6d8ba262399e69d8a5703b6e7f663b2759d34db5b7cee18f1b028f25cc",
+ "generated_source_sha256": "a5401b31b2e4a893af72fa4f19f057b4472417e94f02bb4b6a77131c500c7bee",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,27 +16,29 @@
    "module": "SLUS_218.46",
    "function": "0x001F2170",
    "size": 268,
-   "symbol": "__dt__10C_0084F310Fv",
+   "symbol": "__dt__18hkpCollisionFilterFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "D_00872F58": "0x00872F58",
-    "__vt__10C_0084AE90": "0x0084AE90",
-    "__vt__10C_0084F310": "0x0084F310",
-    "__vt__10C_0084F390": "0x0084F390",
-    "__vt__10C_0084F3A0": "0x0084F3A0",
-    "__vt__10C_0084F3B0": "0x0084F3B0",
-    "__vt__10C_0084F3D0": "0x0084F3D0",
-    "__vt__10C_0085DB50": "0x0085DB50",
+    "__vt__12hkBaseObject": "0x0084AE90",
+    "__vt__18hkReferencedObject": "0x0085DB50",
+    "__vt__18hkpCollisionFilter": "0x0084F310",
+    "__vt__22hkpRayCollidableFilter": "0x0084F390",
+    "__vt__24hkpShapeCollectionFilter": "0x0084F3B0",
+    "__vt__27hkpRayShapeCollectionFilter": "0x0084F3A0",
+    "__vt__29hkpCollidableCollidableFilter": "0x0084F3D0",
     "func_00552AF0": "0x00552AF0"
    },
    "original_bytes_sha256": "6f9fcc056bbfd910135dbefaa0463cdc77d2d6df27707b54d38890c331c77c2a",
    "compiled_function_sha256": "18220e899629c63d37daeb57a89ef56f6d1e910654e99a4273f292d02edac13c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084F310Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

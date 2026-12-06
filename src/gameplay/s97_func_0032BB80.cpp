@@ -19,9 +19,9 @@ extern "C" void NNMotion_Construct(void* t);
 extern "C" void func_001FA490(void* d, void* s);
 extern "C" void func_0032BE60(void* t);
 extern "C" void func_0032C010(void* t);
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void* s);
-extern "C" void func_001F80F0(void* t, C_0084A2C0* v);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void* s);
+extern "C" void func_001F80F0(void* t, CVector* v);
 class B { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(int a, int b); };
 struct Q { int d[11]; };
 extern "C" void* GimSonicJumpPole_Construct(char* t, Q* s) {

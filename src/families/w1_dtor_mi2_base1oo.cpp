@@ -3,13 +3,13 @@
 
 /* SLUS_218.46 0x0025AEB0 (108 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00851770 (vtable 00851770) deriving from CD_0039BD80 (destructor out of
+// Family template: MW C++ virtual destructor of CSonicViewObject (vtable 00851770) deriving from CD_0039BD80 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (0 bytes of data, vptr at 0, 3 virtual functions
 // after the destructor, so the primary sub-table is 0x18 bytes) and UnkQ (vptr at 228). The destructor stores the
 // primary vtable at 0 and the secondary sub-table (same vtable object, +0x18) at 228.
 // Body: 0 call(s) func_X(this); no destructible members.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_00851770Fv
+// SYMBOL: __dt__16CSonicViewObjectFv
 #include "common.h"
 struct UnkP_0025AEB0 {
 #if 0 > 0
@@ -32,8 +32,8 @@ struct CD_0039BD80 : UnkP_0025AEB0, UnkQ_0025AEB0 {
     virtual ~CD_0039BD80();
 };
 #endif
-struct C_00851770 : CD_0039BD80 {
-    virtual ~C_00851770();
+struct CSonicViewObject : CD_0039BD80 {
+    virtual ~CSonicViewObject();
 };
-C_00851770::~C_00851770() {}
+CSonicViewObject::~CSonicViewObject() {}
 #endif

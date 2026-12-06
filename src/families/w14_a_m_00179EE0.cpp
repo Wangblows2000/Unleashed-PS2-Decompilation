@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x00179EE0 (216 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template Generated (w14 gen2): MW C++ destructor of C_0084C1D0 with base CD_0016A780 (K9 layout)
+// Family template Generated (w14 gen2): MW C++ destructor of CPlayerSpeed with base CD_0016A780 (K9 layout)
 // body: ('vthis', 28); ('fr', 880, 1027968, 8912304, 8859204, 8859200); ('call', 1481904); ('mark', 900, False, True)
 // members: . Concrete addresses; class names are placeholders.
-// SYMBOL: __dt__10C_0084C1D0Fv
+// SYMBOL: __dt__12CPlayerSpeedFv
 #include "common.h"
 struct W14MarkObj { u32 unk0; u16 flags; };
 extern "C" void func_000FAF80(void* p);
@@ -37,12 +37,12 @@ struct CD_0016A780 : UnkP_X, UnkQ_X {
     virtual ~CD_0016A780();
 };
 #endif
-struct C_0084C1D0 : CD_0016A780 {
+struct CPlayerSpeed : CD_0016A780 {
     u8 pad0[0x324];
     u8 flag370;
     u8 pad1[0x13];
     W14MarkObj* p384;
-    virtual ~C_0084C1D0();
+    virtual ~CPlayerSpeed();
     virtual void unk_v10();
     virtual void unk_v11();
     virtual void unk_v12();
@@ -63,7 +63,7 @@ struct C_0084C1D0 : CD_0016A780 {
     virtual void unk_v27();
     virtual void unk_v28();
 };
-C_0084C1D0::~C_0084C1D0() {
+CPlayerSpeed::~CPlayerSpeed() {
     unk_v28();
     if (flag370) {
         if (D_00872E44 > 0) {

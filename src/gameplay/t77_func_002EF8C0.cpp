@@ -15,23 +15,23 @@ public:
     ~C_00869520() {}
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-class C_0084A720 { public: long use; long weak; C_0084A720() { use = 1; weak = 1; } virtual ~C_0084A720() {} };
-class C_008538A0 : public C_0084A720 { public: C_00869520* p; C_008538A0(C_00869520* q) { p = q; } virtual ~C_008538A0() {} };
-class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
-class C_0084A6B0 : public C_0084A6A0 { public: virtual ~C_0084A6B0() { func_000D15C0(this); } };
+class boost_detail_sp_counted_base { public: long use; long weak; boost_detail_sp_counted_base() { use = 1; weak = 1; } virtual ~boost_detail_sp_counted_base() {} };
+class boost_detail_sp_counted_impl_p_CNutsFireChargePosition : public boost_detail_sp_counted_base { public: C_00869520* p; boost_detail_sp_counted_impl_p_CNutsFireChargePosition(C_00869520* q) { p = q; } virtual ~boost_detail_sp_counted_impl_p_CNutsFireChargePosition() {} };
+class std_exception { public: virtual ~std_exception() {} };
+class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() { func_000D15C0(this); } };
 class CC_002EF8C0 {
 public:
     C_00869520* p;
-    C_0084A720* c;
+    boost_detail_sp_counted_base* c;
     CC_002EF8C0(C_00869520* q);
 };
 CC_002EF8C0::CC_002EF8C0(C_00869520* q) {
     p = q;
     c = 0;
-    c = new C_008538A0(q);
+    c = new boost_detail_sp_counted_impl_p_CNutsFireChargePosition(q);
     if (!c) {
         delete q;
-        C_0084A6B0 e;
+        std_bad_alloc e;
     }
     func_000E9D30(&c, q, q);
 }

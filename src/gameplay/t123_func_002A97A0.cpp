@@ -7,14 +7,14 @@ void func_00168CE0(void*);
 int func_00680488();
 }
 void* operator new(unsigned n) { return func_000D6BD0(n); }
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 class CC_00163E30 { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual ~CC_00163E30(); CC_00163E30(); char pad[0x58]; };
-class C_00852660 : public CC_00163E30 { public: C_00852660() {} virtual ~C_00852660() {} };
-class C_00852520 : public C_00852660 { public: C_00852520() {} virtual ~C_00852520() {} };
-class C_0084A720 { public: long use; long weak; C_0084A720() { use = 1; weak = 1; } virtual ~C_0084A720() {} };
-class C_00852640 : public C_0084A720 { public: C_00852520* p; C_00852640(C_00852520* q) { p = q; } virtual ~C_00852640() {} };
-class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
-class C_0084A6B0 : public C_0084A6A0 { public: virtual ~C_0084A6B0() { func_000D15C0(this); } };
+class CStateMachine_CBoostCameraPlugin_CState : public CC_00163E30 { public: CStateMachine_CBoostCameraPlugin_CState() {} virtual ~CStateMachine_CBoostCameraPlugin_CState() {} };
+class CBoostCameraPlugin_CStateNoBoost : public CStateMachine_CBoostCameraPlugin_CState { public: CBoostCameraPlugin_CStateNoBoost() {} virtual ~CBoostCameraPlugin_CStateNoBoost() {} };
+class boost_detail_sp_counted_base { public: long use; long weak; boost_detail_sp_counted_base() { use = 1; weak = 1; } virtual ~boost_detail_sp_counted_base() {} };
+class boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateNoBoost : public boost_detail_sp_counted_base { public: CBoostCameraPlugin_CStateNoBoost* p; boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateNoBoost(CBoostCameraPlugin_CStateNoBoost* q) { p = q; } virtual ~boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateNoBoost() {} };
+class std_exception { public: virtual ~std_exception() {} };
+class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() { func_000D15C0(this); } };
 class SpCB { public: long use; long weak; virtual void v0(); virtual void dispose(); virtual void destroy();
     void add_ref() { ++use; }
     void weak_release() { if (--weak == 0) destroy(); }
@@ -27,13 +27,13 @@ struct SC {
 };
 struct SP {
     void* px; SC pn;
-    SP(C_00852520* p) {
+    SP(CBoostCameraPlugin_CStateNoBoost* p) {
         px = p;
         pn.pi = 0;
-        pn.pi = (SpCB*)new C_00852640(p);
+        pn.pi = (SpCB*)new boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateNoBoost(p);
         if (!pn.pi) {
             delete p;
-            C_0084A6B0 e;
+            std_bad_alloc e;
         }
         func_000E9D30(&pn, p, p);
     }
@@ -42,7 +42,7 @@ class V3C { public: virtual void v0(); virtual void v1(); virtual void v2(void* 
 struct S { char pad0[0x14]; int i14; char pad18[0x20 - 0x18]; char v20[0x10]; f32 f30; int i34; f32 f38; V3C o3C; };
 extern "C" char D_007C2DD0[];
 extern "C" int D_008709F4;
-extern "C" C_0084A2C0 func_000DB420(void* a, void* b);
+extern "C" CVector func_000DB420(void* a, void* b);
 extern "C" SP func_00162200(void* o, f32 f, SP s);
 extern "C" void CBoostCameraPlugin_vfunc00(S* self) {
     func_00168CE0(self);
@@ -52,7 +52,7 @@ extern "C" void CBoostCameraPlugin_vfunc00(S* self) {
     self->i34 = 0;
     self->f38 = 0.06f * (4.656613e-10f * (f32)func_00680488());
     self->o3C.v2(self);
-    C_00852520* p = new C_00852520;
+    CBoostCameraPlugin_CStateNoBoost* p = new CBoostCameraPlugin_CStateNoBoost;
     SP s(p);
     func_00162200(&self->o3C, 0.0f, s);
 }

@@ -8,21 +8,21 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084EC38Fv
+// SYMBOL: __dt__17Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A630
 #define DEF_C_0084A630
-struct C_0084A630 {
+struct CMessage {
 #if (12) - (0) > 0
     u8 pad1[(12) - (0)];
 #endif
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
 #endif
 #ifndef DEF_C_0084A640
 #define DEF_C_0084A640
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
 #endif
 struct UnkObj1_001CF6D0 {
@@ -42,54 +42,54 @@ struct UnkObj1_001CF6D0 {
 };
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (76) - (64) > 0
     u8 pad1[(76) - (64)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084EC38
 #define DEF_C_0084EC38
-struct C_0084EC38 : C_0084A640 {
-    virtual ~C_0084EC38();
+struct Message_MsgDamage : CMessageTypeSet {
+    virtual ~Message_MsgDamage();
 #if (32) - (12 + 4) > 0
     u8 pad2[(32) - (12 + 4)];
 #endif
-    C_0084A2C0 m6;
+    CVector m6;
 #if (48) - (44 + 4) > 0
     u8 pad3[(48) - (44 + 4)];
 #endif
-    C_0084A2C0 m5;
+    CVector m5;
 #if (64) - (60 + 4) > 0
     u8 pad4[(64) - (60 + 4)];
 #endif
-    C_0084A2C0 m4;
+    CVector m4;
 #if (80) - (76 + 4) > 0
     u8 pad5[(80) - (76 + 4)];
 #endif
     UnkObj1_001CF6D0 m3;
 };
 #endif
-C_0084EC38::~C_0084EC38() {}
+Message_MsgDamage::~Message_MsgDamage() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098DD50 (228 bytes) */

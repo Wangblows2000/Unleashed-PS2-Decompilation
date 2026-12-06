@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_base1oo_vcall26.cpp",
  "template_sha256": "672028d001aabee6840dee386d2d59094ca3f13cfdb75aedf918e40313df4538",
  "generated_source": "src/families/w14_dt_mi2k9_base1oo_vcall26.cpp",
- "generated_source_sha256": "407e8a6b49c4b6a2dc00f8f6f03ed838623382b6e57143507070556232b51c8e",
+ "generated_source_sha256": "e5ce396ef3c5563f2297475a5d37e2059770954deb30e7c128ff8549cbc041af",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x0041AD00",
    "size": 128,
-   "symbol": "__dt__10C_00858590Fv",
+   "symbol": "__dt__15GimTriggerSolidFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,13 +24,15 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_0041B3E0Fv": "0x0041B3E0",
-    "__vt__10C_00858590": "0x00858590"
+    "__vt__15GimTriggerSolid": "0x00858590"
    },
    "original_bytes_sha256": "e48186418efa7e0abc8469caaefb10a45e7aa66eb3de85383ca87949718d596d",
    "compiled_function_sha256": "69e1685ad6d20c512890c75747a33fe8ca146165bd21407902bdb57251a7dd2a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00858590Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
 extern "C" void func_001FA490(void* d, const void* s);
 class Mtx {
@@ -37,7 +37,7 @@ extern "C" void func_00114360(char* e, s32 n, Mtx* a, Self_00114120* self, void*
 extern "C" void func_00114120(Self_00114120* self) {
     Mtx a;
     M m110;
-    C_0084A2C0 v;
+    CVector v;
     Mtx mC0(*func_000D9360());
     s32 i;
     if (self->f24 & 2) {

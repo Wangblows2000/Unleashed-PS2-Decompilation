@@ -16,7 +16,7 @@ public:
     static void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
 struct G { CC_00216C70 a; A3 b; A3 c; };
-class C_00859900 : public CC_000E4520 {
+class TItemGet : public CC_000E4520 {
 public:
     virtual void v0();
     CC_00222DC0 m20;
@@ -25,9 +25,9 @@ public:
     s32 f88; u8 f8C; char p8D[7]; s32 f94; E16* f98; s32 f9C; u8 fA0; char pA1[3];
     G g1; G g2;
     CC_003457F0* f104; s32 f108; s32 f10C; u8 f110;
-    C_00859900();
+    TItemGet();
 };
-C_00859900::C_00859900() {
+TItemGet::TItemGet() {
     f104 = 0;
     func_000E5580(this, 2);
     f88 = 0;

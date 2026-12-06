@@ -1,8 +1,8 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 struct P38 { s32 w[14]; };
 class UnkVirt_004F38D0 {
@@ -32,8 +32,8 @@ void NNTexList_Construct(void*);
 void NNMotion_Construct(void*);
 void func_004F4830(u8*);
 void func_004F49C0(u8*);
-C_0084A2C0 func_001F9D00(const void*);
-void func_001F80F0(u8*, const C_0084A2C0&);
+CVector func_001F9D00(const void*);
+void func_001F80F0(u8*, const CVector&);
 }
 inline void* GetMgr() {
     if (!D_00872CD8) {

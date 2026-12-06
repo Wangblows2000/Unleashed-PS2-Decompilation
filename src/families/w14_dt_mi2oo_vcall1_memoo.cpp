@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x0039BD80 (152 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00856240 (vtable 00856240) with two bases whose destructors are out of
+// Family template: MW C++ virtual destructor of NNOptMotionObject (vtable 00856240) with two bases whose destructors are out of
 // line (flags 0): CD_000DBD90 at +0 (vptr +0; destructor plus 3 virtuals, so the primary sub-table is 0x18 bytes;
 // size 32) and CD_0028FA40 at +32 (vptr at +228 absolute). User body: virtual slot 1 on this. Member at +320 of
 // class CD_00440E10 (out of line, flags -1). Class names are placeholders; virtual names unknown.
-// SYMBOL: __dt__10C_00856240Fv
+// SYMBOL: __dt__17NNOptMotionObjectFv
 #include "common.h"
 #ifndef DEF_CD_000DBD90
 #define DEF_CD_000DBD90
@@ -33,14 +33,14 @@ struct CD_00440E10 {
     ~CD_00440E10();
 };
 #endif
-struct C_00856240 : CD_000DBD90, CD_0028FA40 {
+struct NNOptMotionObject : CD_000DBD90, CD_0028FA40 {
 #if 320 - 228 - 4 > 0
     u8 pad0[320 - 228 - 4];
 #endif
     CD_00440E10 m;
-    virtual ~C_00856240();
+    virtual ~NNOptMotionObject();
 };
-C_00856240::~C_00856240() {
+NNOptMotionObject::~NNOptMotionObject() {
     unk_v1();
 }
 #endif

@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_c874587d_124.cpp",
  "template_sha256": "2629415cddc06e3fe80138a73e8e1bd1502d60cddbfbd05ef5b7cb7204b3f0dc",
  "generated_source": "src/families/w1_a2_c874587d_124.cpp",
- "generated_source_sha256": "1318a3a15f58895609e6422d6efad085d4c4d0e8a1d158b2ffbba5b50b62a565",
+ "generated_source_sha256": "6299610c71c4231de2671d2cc4eaac1c7faade372827f4d364d41395276f1cd0",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -425,7 +425,7 @@
    "module": "SLUS_218.46",
    "function": "0x000D4650",
    "size": 124,
-   "symbol": "__dt__10C_0084A230Fv",
+   "symbol": "__dt__17FileIoSyncManagerFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -433,12 +433,13 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000E45D0Fv": "0x000E45D0",
-    "__vt__10C_0084A230": "0x0084A230",
+    "__vt__17FileIoSyncManager": "0x0084A230",
     "func_000D6700": "0x000D6700"
    },
    "original_bytes_sha256": "5a7fa382b13c56ad8c4e5a4bf88128a4723d16f904beefeaf867b8914419f143",
    "compiled_function_sha256": "b314afc89ae5d782a0ddbdbe32c791304859bcec09b3fda39432d994a23a42e7",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084A230Fv"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
@@ -457,9 +458,11 @@
    },
    "original_bytes_sha256": "a801c046866af6582ea95507eaf000fcc4e6c707e374306aa0693ea7ac837389",
    "compiled_function_sha256": "d49e83b138b080bc0ca45e4a7b6b64f357009601f1706d5334db9da3e1cb37ad",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086FAB8Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x003E9EC0 (192 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template Generated (w14 gen2): MW C++ destructor of C_008574F0 with base CD_001089E0 (K9 layout)
+// Family template Generated (w14 gen2): MW C++ destructor of GimEvilColumn2 with base CD_001089E0 (K9 layout)
 // body: ('vthis', 23); ('call', 4105440); ('call', 4104704)
 // members: arr@0x1BC, arr@0x21C. Concrete addresses; class names are placeholders.
-// SYMBOL: __dt__10C_008574F0Fv
+// SYMBOL: __dt__14GimEvilColumn2Fv
 #include "common.h"
 extern "C" void func_003EA4E0(void* p);
 extern "C" void func_003EA200(void* p);
@@ -35,11 +35,11 @@ struct CD_001089E0 : UnkP_X, UnkQ_X {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_008574F0 : CD_001089E0 {
+struct GimEvilColumn2 : CD_001089E0 {
     u8 pad0[0x170];
     CD_003D7AE0 a1BC[3];
     CD_000DA130 a21C[3];
-    virtual ~C_008574F0();
+    virtual ~GimEvilColumn2();
     virtual void unk_v10();
     virtual void unk_v11();
     virtual void unk_v12();
@@ -55,7 +55,7 @@ struct C_008574F0 : CD_001089E0 {
     virtual void unk_v22();
     virtual void unk_v23();
 };
-C_008574F0::~C_008574F0() {
+GimEvilColumn2::~GimEvilColumn2() {
     unk_v23();
     func_003EA4E0(this);
     func_003EA200(this);

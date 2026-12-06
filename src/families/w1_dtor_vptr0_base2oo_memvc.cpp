@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x0019A4B0 (140 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00854C70 (vtable 00854C70, vptr at +0x0) : C_0084BA90 (vtable 0084BA90,
-// inline destructor) : CD_00173340 (destructor out of line, called with flags 0). C_00854C70 owns a member at 96
-// of class C_0084A2C0 (108 - 96 bytes of data, then its vptr; inline empty virtual destructor).
+// Family template: MW C++ virtual destructor of CSonicPostureGrindJumpConstant (vtable 00854C70, vptr at +0x0) : CPlayerSpeedPosture3DCommon (vtable 0084BA90,
+// inline destructor) : CD_00173340 (destructor out of line, called with flags 0). CSonicPostureGrindJumpConstant owns a member at 96
+// of class CVector (108 - 96 bytes of data, then its vptr; inline empty virtual destructor).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00854C70Fv
+// SYMBOL: __dt__30CSonicPostureGrindJumpConstantFv
 #include "common.h"
 #ifndef DEF_CD_00173340
 #define DEF_CD_00173340
@@ -15,30 +15,30 @@ struct CD_00173340 {
     virtual ~CD_00173340();
 };
 #endif
-struct C_0084BA90 : CD_00173340 {
-    virtual ~C_0084BA90() {}
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[108 - 96];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_00854C70 : C_0084BA90 {
+struct CSonicPostureGrindJumpConstant : CPlayerSpeedPosture3DCommon {
 #if 96 - 4 > 0
     u8 pad[96 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_00854C70();
+    CVector m0;
+    virtual ~CSonicPostureGrindJumpConstant();
 };
-C_00854C70::~C_00854C70() {}
+CSonicPostureGrindJumpConstant::~CSonicPostureGrindJumpConstant() {}
 #endif
 
 /* SLUS_218.46 0x001A25D0 (140 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_0084DF70 (vtable 0084DF70, vptr at +0x0) : C_0084BD20 (vtable 0084BD20,
-// inline destructor) : CD_00169AF0 (destructor out of line, called with flags 0). C_0084DF70 owns a member at 112
-// of class C_0084A2C0 (124 - 112 bytes of data, then its vptr; inline empty virtual destructor).
+// Family template: MW C++ virtual destructor of CSonicContext_CStateJumpHurdle (vtable 0084DF70, vptr at +0x0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20,
+// inline destructor) : CD_00169AF0 (destructor out of line, called with flags 0). CSonicContext_CStateJumpHurdle owns a member at 112
+// of class CVector (124 - 112 bytes of data, then its vptr; inline empty virtual destructor).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084DF70Fv
+// SYMBOL: __dt__30CSonicContext_CStateJumpHurdleFv
 #include "common.h"
 #ifndef DEF_CD_00169AF0
 #define DEF_CD_00169AF0
@@ -46,30 +46,30 @@ struct CD_00169AF0 {
     virtual ~CD_00169AF0();
 };
 #endif
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[124 - 112];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_0084DF70 : C_0084BD20 {
+struct CSonicContext_CStateJumpHurdle : CPlayerSpeedContext_CStateSpeedBase {
 #if 112 - 4 > 0
     u8 pad[112 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_0084DF70();
+    CVector m0;
+    virtual ~CSonicContext_CStateJumpHurdle();
 };
-C_0084DF70::~C_0084DF70() {}
+CSonicContext_CStateJumpHurdle::~CSonicContext_CStateJumpHurdle() {}
 #endif
 
 /* SLUS_218.46 0x001A67B0 (140 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_0084E2B0 (vtable 0084E2B0, vptr at +0x0) : C_0084B4B0 (vtable 0084B4B0,
-// inline destructor) : CD_000F9720 (destructor out of line, called with flags 0). C_0084E2B0 owns a member at 96
-// of class C_0084A2C0 (108 - 96 bytes of data, then its vptr; inline empty virtual destructor).
+// Family template: MW C++ virtual destructor of CSonicStateHomingAttackAfter (vtable 0084E2B0, vptr at +0x0) : CStateMachine_CPlayerContext_CState (vtable 0084B4B0,
+// inline destructor) : CD_000F9720 (destructor out of line, called with flags 0). CSonicStateHomingAttackAfter owns a member at 96
+// of class CVector (108 - 96 bytes of data, then its vptr; inline empty virtual destructor).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084E2B0Fv
+// SYMBOL: __dt__28CSonicStateHomingAttackAfterFv
 #include "common.h"
 #ifndef DEF_CD_000F9720
 #define DEF_CD_000F9720
@@ -77,30 +77,30 @@ struct CD_000F9720 {
     virtual ~CD_000F9720();
 };
 #endif
-struct C_0084B4B0 : CD_000F9720 {
-    virtual ~C_0084B4B0() {}
+struct CStateMachine_CPlayerContext_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerContext_CState() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[108 - 96];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_0084E2B0 : C_0084B4B0 {
+struct CSonicStateHomingAttackAfter : CStateMachine_CPlayerContext_CState {
 #if 96 - 4 > 0
     u8 pad[96 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_0084E2B0();
+    CVector m0;
+    virtual ~CSonicStateHomingAttackAfter();
 };
-C_0084E2B0::~C_0084E2B0() {}
+CSonicStateHomingAttackAfter::~CSonicStateHomingAttackAfter() {}
 #endif
 
 /* SLUS_218.46 0x001A7190 (140 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of C_0084E1D0 (vtable 0084E1D0, vptr at +0x0) : C_0084BD20 (vtable 0084BD20,
-// inline destructor) : CD_00169AF0 (destructor out of line, called with flags 0). C_0084E1D0 owns a member at 112
-// of class C_0084A2C0 (124 - 112 bytes of data, then its vptr; inline empty virtual destructor).
+// Family template: MW C++ virtual destructor of CSonicStateAirBoost (vtable 0084E1D0, vptr at +0x0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20,
+// inline destructor) : CD_00169AF0 (destructor out of line, called with flags 0). CSonicStateAirBoost owns a member at 112
+// of class CVector (124 - 112 bytes of data, then its vptr; inline empty virtual destructor).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084E1D0Fv
+// SYMBOL: __dt__19CSonicStateAirBoostFv
 #include "common.h"
 #ifndef DEF_CD_00169AF0
 #define DEF_CD_00169AF0
@@ -108,30 +108,30 @@ struct CD_00169AF0 {
     virtual ~CD_00169AF0();
 };
 #endif
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[124 - 112];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_0084E1D0 : C_0084BD20 {
+struct CSonicStateAirBoost : CPlayerSpeedContext_CStateSpeedBase {
 #if 112 - 4 > 0
     u8 pad[112 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_0084E1D0();
+    CVector m0;
+    virtual ~CSonicStateAirBoost();
 };
-C_0084E1D0::~C_0084E1D0() {}
+CSonicStateAirBoost::~CSonicStateAirBoost() {}
 #endif
 
 /* SLUS_218.46 0x001A75B0 (140 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ virtual destructor of C_0084FB60 (vtable 0084FB60, vptr at +0x0) : C_0084BD20 (vtable 0084BD20,
-// inline destructor) : CD_00169AF0 (destructor out of line, called with flags 0). C_0084FB60 owns a member at 112
-// of class C_0084A2C0 (124 - 112 bytes of data, then its vptr; inline empty virtual destructor).
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateReactionLand (vtable 0084FB60, vptr at +0x0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20,
+// inline destructor) : CD_00169AF0 (destructor out of line, called with flags 0). CPlayerSpeedStateReactionLand owns a member at 112
+// of class CVector (124 - 112 bytes of data, then its vptr; inline empty virtual destructor).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084FB60Fv
+// SYMBOL: __dt__29CPlayerSpeedStateReactionLandFv
 #include "common.h"
 #ifndef DEF_CD_00169AF0
 #define DEF_CD_00169AF0
@@ -139,30 +139,30 @@ struct CD_00169AF0 {
     virtual ~CD_00169AF0();
 };
 #endif
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[124 - 112];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_0084FB60 : C_0084BD20 {
+struct CPlayerSpeedStateReactionLand : CPlayerSpeedContext_CStateSpeedBase {
 #if 112 - 4 > 0
     u8 pad[112 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_0084FB60();
+    CVector m0;
+    virtual ~CPlayerSpeedStateReactionLand();
 };
-C_0084FB60::~C_0084FB60() {}
+CPlayerSpeedStateReactionLand::~CPlayerSpeedStateReactionLand() {}
 #endif
 
 /* SLUS_218.46 0x002632A0 (140 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ virtual destructor of C_00851860 (vtable 00851860, vptr at +0x0) : C_00851950 (vtable 00851950,
-// inline destructor) : CD_000F9720 (destructor out of line, called with flags 0). C_00851860 owns a member at 96
-// of class C_0084A2C0 (108 - 96 bytes of data, then its vptr; inline empty virtual destructor).
+// Family template: MW C++ virtual destructor of CPlayerSpeedPosture2DCommon_CStateReversePath (vtable 00851860, vptr at +0x0) : CStateMachine_CPlayerSpeedPosture2DCommon_CState (vtable 00851950,
+// inline destructor) : CD_000F9720 (destructor out of line, called with flags 0). CPlayerSpeedPosture2DCommon_CStateReversePath owns a member at 96
+// of class CVector (108 - 96 bytes of data, then its vptr; inline empty virtual destructor).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00851860Fv
+// SYMBOL: __dt__45CPlayerSpeedPosture2DCommon_CStateReversePathFv
 #include "common.h"
 #ifndef DEF_CD_000F9720
 #define DEF_CD_000F9720
@@ -170,30 +170,30 @@ struct CD_000F9720 {
     virtual ~CD_000F9720();
 };
 #endif
-struct C_00851950 : CD_000F9720 {
-    virtual ~C_00851950() {}
+struct CStateMachine_CPlayerSpeedPosture2DCommon_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerSpeedPosture2DCommon_CState() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[108 - 96];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_00851860 : C_00851950 {
+struct CPlayerSpeedPosture2DCommon_CStateReversePath : CStateMachine_CPlayerSpeedPosture2DCommon_CState {
 #if 96 - 4 > 0
     u8 pad[96 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_00851860();
+    CVector m0;
+    virtual ~CPlayerSpeedPosture2DCommon_CStateReversePath();
 };
-C_00851860::~C_00851860() {}
+CPlayerSpeedPosture2DCommon_CStateReversePath::~CPlayerSpeedPosture2DCommon_CStateReversePath() {}
 #endif
 
 /* SLUS_218.46 0x002ABBB0 (140 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: MW C++ virtual destructor of C_00852800 (vtable 00852800, vptr at +0x0) : C_0084AC70 (vtable 0084AC70,
-// inline destructor) : CD_000F78D0 (destructor out of line, called with flags 0). C_00852800 owns a member at 176
-// of class C_0084A2C0 (188 - 176 bytes of data, then its vptr; inline empty virtual destructor).
+// Family template: MW C++ virtual destructor of CEvilFixCamera (vtable 00852800, vptr at +0x0) : CCameraController (vtable 0084AC70,
+// inline destructor) : CD_000F78D0 (destructor out of line, called with flags 0). CEvilFixCamera owns a member at 176
+// of class CVector (188 - 176 bytes of data, then its vptr; inline empty virtual destructor).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00852800Fv
+// SYMBOL: __dt__14CEvilFixCameraFv
 #include "common.h"
 #ifndef DEF_CD_000F78D0
 #define DEF_CD_000F78D0
@@ -201,30 +201,30 @@ struct CD_000F78D0 {
     virtual ~CD_000F78D0();
 };
 #endif
-struct C_0084AC70 : CD_000F78D0 {
-    virtual ~C_0084AC70() {}
+struct CCameraController : CD_000F78D0 {
+    virtual ~CCameraController() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[188 - 176];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_00852800 : C_0084AC70 {
+struct CEvilFixCamera : CCameraController {
 #if 176 - 4 > 0
     u8 pad[176 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_00852800();
+    CVector m0;
+    virtual ~CEvilFixCamera();
 };
-C_00852800::~C_00852800() {}
+CEvilFixCamera::~CEvilFixCamera() {}
 #endif
 
 /* SLUS_218.46 0x00381380 (140 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ virtual destructor of C_008555D0 (vtable 008555D0, vptr at +0x0) : C_00855540 (vtable 00855540,
-// inline destructor) : CD_000F9720 (destructor out of line, called with flags 0). C_008555D0 owns a member at 96
-// of class C_0084A2C0 (108 - 96 bytes of data, then its vptr; inline empty virtual destructor).
+// Family template: MW C++ virtual destructor of EnmBraveHeart_CStateFindMoveLinear (vtable 008555D0, vptr at +0x0) : CStateMachine_EnmBraveHeart_CState (vtable 00855540,
+// inline destructor) : CD_000F9720 (destructor out of line, called with flags 0). EnmBraveHeart_CStateFindMoveLinear owns a member at 96
+// of class CVector (108 - 96 bytes of data, then its vptr; inline empty virtual destructor).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_008555D0Fv
+// SYMBOL: __dt__34EnmBraveHeart_CStateFindMoveLinearFv
 #include "common.h"
 #ifndef DEF_CD_000F9720
 #define DEF_CD_000F9720
@@ -232,30 +232,30 @@ struct CD_000F9720 {
     virtual ~CD_000F9720();
 };
 #endif
-struct C_00855540 : CD_000F9720 {
-    virtual ~C_00855540() {}
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[108 - 96];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_008555D0 : C_00855540 {
+struct EnmBraveHeart_CStateFindMoveLinear : CStateMachine_EnmBraveHeart_CState {
 #if 96 - 4 > 0
     u8 pad[96 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_008555D0();
+    CVector m0;
+    virtual ~EnmBraveHeart_CStateFindMoveLinear();
 };
-C_008555D0::~C_008555D0() {}
+EnmBraveHeart_CStateFindMoveLinear::~EnmBraveHeart_CStateFindMoveLinear() {}
 #endif
 
 /* SLUS_218.46 0x00381C40 (140 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ virtual destructor of C_008557B0 (vtable 008557B0, vptr at +0x0) : C_00855540 (vtable 00855540,
-// inline destructor) : CD_000F9720 (destructor out of line, called with flags 0). C_008557B0 owns a member at 112
-// of class C_0084A2C0 (124 - 112 bytes of data, then its vptr; inline empty virtual destructor).
+// Family template: MW C++ virtual destructor of EnmBraveHeart_CStateWalk (vtable 008557B0, vptr at +0x0) : CStateMachine_EnmBraveHeart_CState (vtable 00855540,
+// inline destructor) : CD_000F9720 (destructor out of line, called with flags 0). EnmBraveHeart_CStateWalk owns a member at 112
+// of class CVector (124 - 112 bytes of data, then its vptr; inline empty virtual destructor).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_008557B0Fv
+// SYMBOL: __dt__24EnmBraveHeart_CStateWalkFv
 #include "common.h"
 #ifndef DEF_CD_000F9720
 #define DEF_CD_000F9720
@@ -263,30 +263,30 @@ struct CD_000F9720 {
     virtual ~CD_000F9720();
 };
 #endif
-struct C_00855540 : CD_000F9720 {
-    virtual ~C_00855540() {}
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[124 - 112];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_008557B0 : C_00855540 {
+struct EnmBraveHeart_CStateWalk : CStateMachine_EnmBraveHeart_CState {
 #if 112 - 4 > 0
     u8 pad[112 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_008557B0();
+    CVector m0;
+    virtual ~EnmBraveHeart_CStateWalk();
 };
-C_008557B0::~C_008557B0() {}
+EnmBraveHeart_CStateWalk::~EnmBraveHeart_CStateWalk() {}
 #endif
 
 /* SLUS_218.46 0x00382060 (140 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: MW C++ virtual destructor of C_008556F0 (vtable 008556F0, vptr at +0x0) : C_00855540 (vtable 00855540,
-// inline destructor) : CD_000F9720 (destructor out of line, called with flags 0). C_008556F0 owns a member at 112
-// of class C_0084A2C0 (124 - 112 bytes of data, then its vptr; inline empty virtual destructor).
+// Family template: MW C++ virtual destructor of EnmBraveHeart_CStateDamage (vtable 008556F0, vptr at +0x0) : CStateMachine_EnmBraveHeart_CState (vtable 00855540,
+// inline destructor) : CD_000F9720 (destructor out of line, called with flags 0). EnmBraveHeart_CStateDamage owns a member at 112
+// of class CVector (124 - 112 bytes of data, then its vptr; inline empty virtual destructor).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_008556F0Fv
+// SYMBOL: __dt__26EnmBraveHeart_CStateDamageFv
 #include "common.h"
 #ifndef DEF_CD_000F9720
 #define DEF_CD_000F9720
@@ -294,30 +294,30 @@ struct CD_000F9720 {
     virtual ~CD_000F9720();
 };
 #endif
-struct C_00855540 : CD_000F9720 {
-    virtual ~C_00855540() {}
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[124 - 112];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_008556F0 : C_00855540 {
+struct EnmBraveHeart_CStateDamage : CStateMachine_EnmBraveHeart_CState {
 #if 112 - 4 > 0
     u8 pad[112 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_008556F0();
+    CVector m0;
+    virtual ~EnmBraveHeart_CStateDamage();
 };
-C_008556F0::~C_008556F0() {}
+EnmBraveHeart_CStateDamage::~EnmBraveHeart_CStateDamage() {}
 #endif
 
 /* SLUS_218.46 0x00497150 (140 bytes) */
 #if FAMILY_INSTANCE == 10
-// Family template: MW C++ virtual destructor of C_0085AFD0 (vtable 0085AFD0, vptr at +0x0) : C_0084BA90 (vtable 0084BA90,
-// inline destructor) : CD_00173340 (destructor out of line, called with flags 0). C_0085AFD0 owns a member at 96
-// of class C_0084A2C0 (108 - 96 bytes of data, then its vptr; inline empty virtual destructor).
+// Family template: MW C++ virtual destructor of CSSonicPosture3DFlyAttack (vtable 0085AFD0, vptr at +0x0) : CPlayerSpeedPosture3DCommon (vtable 0084BA90,
+// inline destructor) : CD_00173340 (destructor out of line, called with flags 0). CSSonicPosture3DFlyAttack owns a member at 96
+// of class CVector (108 - 96 bytes of data, then its vptr; inline empty virtual destructor).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0085AFD0Fv
+// SYMBOL: __dt__25CSSonicPosture3DFlyAttackFv
 #include "common.h"
 #ifndef DEF_CD_00173340
 #define DEF_CD_00173340
@@ -325,30 +325,30 @@ struct CD_00173340 {
     virtual ~CD_00173340();
 };
 #endif
-struct C_0084BA90 : CD_00173340 {
-    virtual ~C_0084BA90() {}
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[108 - 96];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_0085AFD0 : C_0084BA90 {
+struct CSSonicPosture3DFlyAttack : CPlayerSpeedPosture3DCommon {
 #if 96 - 4 > 0
     u8 pad[96 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_0085AFD0();
+    CVector m0;
+    virtual ~CSSonicPosture3DFlyAttack();
 };
-C_0085AFD0::~C_0085AFD0() {}
+CSSonicPosture3DFlyAttack::~CSSonicPosture3DFlyAttack() {}
 #endif
 
 /* SLUS_218.46 0x00499250 (140 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: MW C++ virtual destructor of C_0085C130 (vtable 0085C130, vptr at +0x0) : C_0084BA90 (vtable 0084BA90,
-// inline destructor) : CD_00173340 (destructor out of line, called with flags 0). C_0085C130 owns a member at 96
-// of class C_0084A2C0 (108 - 96 bytes of data, then its vptr; inline empty virtual destructor).
+// Family template: MW C++ virtual destructor of CSSonicPosture3DFlyAtkStart (vtable 0085C130, vptr at +0x0) : CPlayerSpeedPosture3DCommon (vtable 0084BA90,
+// inline destructor) : CD_00173340 (destructor out of line, called with flags 0). CSSonicPosture3DFlyAtkStart owns a member at 96
+// of class CVector (108 - 96 bytes of data, then its vptr; inline empty virtual destructor).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0085C130Fv
+// SYMBOL: __dt__27CSSonicPosture3DFlyAtkStartFv
 #include "common.h"
 #ifndef DEF_CD_00173340
 #define DEF_CD_00173340
@@ -356,30 +356,30 @@ struct CD_00173340 {
     virtual ~CD_00173340();
 };
 #endif
-struct C_0084BA90 : CD_00173340 {
-    virtual ~C_0084BA90() {}
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[108 - 96];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_0085C130 : C_0084BA90 {
+struct CSSonicPosture3DFlyAtkStart : CPlayerSpeedPosture3DCommon {
 #if 96 - 4 > 0
     u8 pad[96 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_0085C130();
+    CVector m0;
+    virtual ~CSSonicPosture3DFlyAtkStart();
 };
-C_0085C130::~C_0085C130() {}
+CSSonicPosture3DFlyAtkStart::~CSSonicPosture3DFlyAtkStart() {}
 #endif
 
 /* SLUS_218.46 0x004DC320 (140 bytes) */
 #if FAMILY_INSTANCE == 12
-// Family template: MW C++ virtual destructor of C_0085CCC0 (vtable 0085CCC0, vptr at +0x0) : C_0085CD70 (vtable 0085CD70,
-// inline destructor) : CD_000F9720 (destructor out of line, called with flags 0). C_0085CCC0 owns a member at 96
-// of class C_0084A2C0 (108 - 96 bytes of data, then its vptr; inline empty virtual destructor).
+// Family template: MW C++ virtual destructor of CSonicStateAirBoostLinear_CStateABoost (vtable 0085CCC0, vptr at +0x0) : CStateMachine_CSonicStateAirBoostLinear_CState (vtable 0085CD70,
+// inline destructor) : CD_000F9720 (destructor out of line, called with flags 0). CSonicStateAirBoostLinear_CStateABoost owns a member at 96
+// of class CVector (108 - 96 bytes of data, then its vptr; inline empty virtual destructor).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0085CCC0Fv
+// SYMBOL: __dt__38CSonicStateAirBoostLinear_CStateABoostFv
 #include "common.h"
 #ifndef DEF_CD_000F9720
 #define DEF_CD_000F9720
@@ -387,21 +387,21 @@ struct CD_000F9720 {
     virtual ~CD_000F9720();
 };
 #endif
-struct C_0085CD70 : CD_000F9720 {
-    virtual ~C_0085CD70() {}
+struct CStateMachine_CSonicStateAirBoostLinear_CState : CD_000F9720 {
+    virtual ~CStateMachine_CSonicStateAirBoostLinear_CState() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[108 - 96];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_0085CCC0 : C_0085CD70 {
+struct CSonicStateAirBoostLinear_CStateABoost : CStateMachine_CSonicStateAirBoostLinear_CState {
 #if 96 - 4 > 0
     u8 pad[96 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_0085CCC0();
+    CVector m0;
+    virtual ~CSonicStateAirBoostLinear_CStateABoost();
 };
-C_0085CCC0::~C_0085CCC0() {}
+CSonicStateAirBoostLinear_CStateABoost::~CSonicStateAirBoostLinear_CStateABoost() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F8160 (140 bytes) */

@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_mi2k9_base1oo_mem_poly.cpp",
  "template_sha256": "560294210aaef6a95e26a0f63a8afa9e00057fc00eea22b52f2c41cc9aca024c",
  "generated_source": "src/families/w7_dt_mi2k9_base1oo_mem_poly.cpp",
- "generated_source_sha256": "f4c9a4286e8184a424044e0ff31e91280bd8066305215e4d4f1e391a3288cedb",
+ "generated_source_sha256": "eb76b67d69037a9e219bc8c7aab65a1ffe88118bdfc5d2de5993e9a23070da77",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x00426D10",
    "size": 132,
-   "symbol": "__dt__10C_00858CB0Fv",
+   "symbol": "__dt__15GimCommonFloor2Fv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,14 +24,16 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00425480Fv": "0x00425480",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_00858CB0": "0x00858CB0"
+    "__vt__15GimCommonFloor2": "0x00858CB0",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "c9c855fda7acc5a88b8bcb9e8ef89ea6a7421b0ac06f0c31685b0a90a070a143",
    "compiled_function_sha256": "324d3e047a883b1c7cdb4fc047ed6cec7a58fc74a0520a638c5b3e403d2ecf79",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00858CB0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

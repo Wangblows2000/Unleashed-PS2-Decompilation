@@ -2,7 +2,7 @@
  "template": "src/templates/w9_boost_shared_ptr_new_heap_t40c_ovl.cpp",
  "template_sha256": "a24a37aa695fd0863c6be08ff33709b0455451a1a8b996fb23ccb9ca6f68d052",
  "generated_source": "src/families/w9_boost_shared_ptr_new_heap_t40c_ovl.cpp",
- "generated_source_sha256": "ab50af816c0d700eaa5cbb96cf913ae5cf4ab95efeb76a0ddf44106e833e8d6e",
+ "generated_source_sha256": "140886c85361a24c48b302b845b3280ba7e5b0e300133127b305507ee3f0b5f5",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -26,21 +26,22 @@
     "HeapStack_Pop": "0x000D64A0",
     "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A640": "0x0084A640",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084ECB0": "0x0084ECB0",
-    "__vt__10C_0084ECC8": "0x0084ECC8",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__15CMessageTypeSet": "0x0084A640",
+    "__vt__24Message_MsgDamageSuccess": "0x0084ECC8",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__55boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess": "0x0084ECB0",
+    "__vt__7CVector": "0x0084A2C0",
+    "__vt__8CMessage": "0x0084A630",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30",
     "func_001F9760": "0x001F9760"
    },
    "original_bytes_sha256": "11976e6160caa36e3947a7ddc5135c9176226a406857e3777510d41cb7c400c1",
    "compiled_function_sha256": "fc338c800b28f2f5d4b6c1ef860d5c7c8deaf5d6f82be632a57331266ffc0de0",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00380E10"
   },
   {
    "module": "SLUS_218.46",
@@ -56,21 +57,22 @@
     "HeapStack_Pop": "0x000D64A0",
     "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A640": "0x0084A640",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084ECB0": "0x0084ECB0",
-    "__vt__10C_0084ECC8": "0x0084ECC8",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__15CMessageTypeSet": "0x0084A640",
+    "__vt__24Message_MsgDamageSuccess": "0x0084ECC8",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__55boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess": "0x0084ECB0",
+    "__vt__7CVector": "0x0084A2C0",
+    "__vt__8CMessage": "0x0084A630",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30",
     "func_001F9760": "0x001F9760"
    },
    "original_bytes_sha256": "11976e6160caa36e3947a7ddc5135c9176226a406857e3777510d41cb7c400c1",
    "compiled_function_sha256": "fc338c800b28f2f5d4b6c1ef860d5c7c8deaf5d6f82be632a57331266ffc0de0",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0044CE50"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -100,7 +102,8 @@
    },
    "original_bytes_sha256": "12ae999eb7bcf25ed002552ccc2d53670295a9fc6278fdd9021412850f4d3eb8",
    "compiled_function_sha256": "fc338c800b28f2f5d4b6c1ef860d5c7c8deaf5d6f82be632a57331266ffc0de0",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_008D6C20"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
@@ -130,7 +133,8 @@
    },
    "original_bytes_sha256": "283bc250a73ae3dc867053a00f3db1f580861cea29334f9ad405a42c9f53fe15",
    "compiled_function_sha256": "fc338c800b28f2f5d4b6c1ef860d5c7c8deaf5d6f82be632a57331266ffc0de0",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00994690"
   }
  ],
  "date": "2026-11-25",

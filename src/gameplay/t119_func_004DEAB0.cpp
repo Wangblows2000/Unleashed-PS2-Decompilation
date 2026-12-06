@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct SndMgr { u8 on; u8 pad[3]; void* impl; };
 struct Ent { s32 p0; s32 p1; u8 b0 : 1; u8 b1 : 1; u8 b2 : 1; u8 b3 : 1; u8 b4 : 1; u8 b5 : 1; u8 pad9[3]; f32 f; };
 struct Pair { s32 key; s32 id; };
@@ -13,8 +13,8 @@ void func_002C2570(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void func_002C5000(void* m, s32 id, s32 a, s32 b);
 Ent* func_00693480(s32 id);
-C_0084A2C0 func_001F9D00(const void* m);
-void func_00327F90(Pair* out, s32 a, s32 b, C_0084A2C0* v, s32 c, s32 d, f32 f);
+CVector func_001F9D00(const void* m);
+void func_00327F90(Pair* out, s32 a, s32 b, CVector* v, s32 c, s32 d, f32 f);
 }
 static inline SndMgr* Mgr() {
     if (!D_00873264) {
@@ -52,7 +52,7 @@ extern "C" void func_004DEAB0(u8* self) {
     Handle h;
     {
         Ent* p = func_00693480(0xFB);
-        C_0084A2C0 v = func_001F9D00(self + 0xC0);
+        CVector v = func_001F9D00(self + 0xC0);
         if (p) {
             if (p->b0) {
                 func_00327F90(h.a, p->b3, p->p0, &v, p->b4, p->b5, p->f);

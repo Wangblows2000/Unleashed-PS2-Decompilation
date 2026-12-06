@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0085B560Fv
+// SYMBOL: __dt__14CSSonicContextFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -98,89 +98,89 @@ struct UnkObj11_0049C670 {
 };
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (5228) - (5216) > 0
     u8 pad1[(5228) - (5216)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (5196) - (5184) > 0
     u8 pad1[(5196) - (5184)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (5164) - (5152) > 0
     u8 pad1[(5164) - (5152)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (5068) - (5056) > 0
     u8 pad1[(5068) - (5056)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (4924) - (4912) > 0
     u8 pad1[(4924) - (4912)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (4908) - (4896) > 0
     u8 pad1[(4908) - (4896)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0085B560
 #define DEF_C_0085B560
-struct C_0085B560 : CD_001D0340 {
+struct CSSonicContext : CD_001D0340 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0085B560();
+    virtual ~CSSonicContext();
 #if (4896) - (0 + 4) > 0
     u8 pad2[(4896) - (0 + 4)];
 #endif
-    C_0084A2C0 m21;
+    CVector m21;
 #if (4912) - (4908 + 4) > 0
     u8 pad3[(4912) - (4908 + 4)];
 #endif
-    C_0084A2C0 m20;
+    CVector m20;
 #if (5056) - (4924 + 4) > 0
     u8 pad4[(5056) - (4924 + 4)];
 #endif
-    C_0084A2C0 m19;
+    CVector m19;
 #if (5152) - (5068 + 4) > 0
     u8 pad5[(5152) - (5068 + 4)];
 #endif
-    C_0084A2C0 m18;
+    CVector m18;
 #if (5184) - (5164 + 4) > 0
     u8 pad6[(5184) - (5164 + 4)];
 #endif
-    C_0084A2C0 m17;
+    CVector m17;
 #if (5216) - (5196 + 4) > 0
     u8 pad7[(5216) - (5196 + 4)];
 #endif
-    C_0084A2C0 m16;
+    CVector m16;
 #if (5236) - (5228 + 4) > 0
     u8 pad8[(5236) - (5228 + 4)];
 #endif
@@ -195,7 +195,7 @@ struct C_0085B560 : CD_001D0340 {
     UnkObj1_0049C670 m5;
 };
 #endif
-C_0085B560::~C_0085B560() {
+CSSonicContext::~CSSonicContext() {
         func_0049E440(this);
     func_0049CD20(this);
 }

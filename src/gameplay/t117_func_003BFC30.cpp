@@ -1,9 +1,9 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 struct Mat;
 extern "C" void func_001FA490(Mat*, const Mat*);
@@ -16,8 +16,8 @@ extern "C" Mat D_007C2DE0;
 extern "C" double func_00688688(f32);
 extern "C" int func_005395B0(double, double);
 extern "C" void func_001F9F50(Mat*, s32);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0&, f32);
-extern "C" void func_001FA0B0(Mat*, const C_0084A2C0*);
+extern "C" CVector func_0016F6D0(const CVector&, f32);
+extern "C" void func_001FA0B0(Mat*, const CVector*);
 extern "C" Mat func_001FA500(void*, const Mat&);
 class UnkVirt_003BFC30 {
 public:
@@ -57,7 +57,7 @@ extern "C" void func_003BFC30(S* self, u32 idx) {
         Mat m(D_007C2DE0);
         if (func_005395B0(func_00688688(self->m1C8), 0.0)) {
             func_001F9F50(&m, (s32)(182.04443359375f * ((360.0f / (f32)self->m1C0) * (f32)idx)));
-            C_0084A2C0 v(0.0f, 0.0f, self->m294);
+            CVector v(0.0f, 0.0f, self->m294);
             func_001FA0B0(&m, &func_0016F6D0(v, (f32)(self->m1C0 - 1)));
         }
         m = func_001FA500(self->m180, m);

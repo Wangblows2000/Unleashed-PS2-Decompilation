@@ -4,19 +4,19 @@
 /* SLUS_218.46 0x0044AF00 (84 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: `func_000DB420(arg->m16, func_001F9D00(this+192)); return 1;` where both callees return by
-// value 16-byte objects of class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the two
+// value 16-byte objects of class CVector (vptr at +0xC, inline empty virtual destructor); the two
 // temporaries are destroyed in place (vtable re-stored). Class name is a placeholder.
 // SYMBOL: func_0044AF00
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_001F9D00(void* sub);
-extern "C" C_0084A2C0 func_000DB420(void* p, const C_0084A2C0& v);
+extern "C" CVector func_001F9D00(void* sub);
+extern "C" CVector func_000DB420(void* p, const CVector& v);
 extern "C" s32 func_0044AF00(u8* self, u8* arg) {
     func_000DB420(*(void**)(arg + 16), func_001F9D00(self + 192));
     return 1;
@@ -26,19 +26,19 @@ extern "C" s32 func_0044AF00(u8* self, u8* arg) {
 /* SLUS_218.46 0x0044AFA0 (84 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: `func_000DB420(arg->m16, func_001F9D00(this+192)); return 1;` where both callees return by
-// value 16-byte objects of class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the two
+// value 16-byte objects of class CVector (vptr at +0xC, inline empty virtual destructor); the two
 // temporaries are destroyed in place (vtable re-stored). Class name is a placeholder.
 // SYMBOL: func_0044AFA0
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_001F9D00(void* sub);
-extern "C" C_0084A2C0 func_000DB420(void* p, const C_0084A2C0& v);
+extern "C" CVector func_001F9D00(void* sub);
+extern "C" CVector func_000DB420(void* p, const CVector& v);
 extern "C" s32 func_0044AFA0(u8* self, u8* arg) {
     func_000DB420(*(void**)(arg + 16), func_001F9D00(self + 192));
     return 1;
@@ -48,19 +48,19 @@ extern "C" s32 func_0044AFA0(u8* self, u8* arg) {
 /* SLUS_218.46 0x0044CC90 (84 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: `func_000DB420(arg->m16, func_001F9D00(this+192)); return 1;` where both callees return by
-// value 16-byte objects of class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the two
+// value 16-byte objects of class CVector (vptr at +0xC, inline empty virtual destructor); the two
 // temporaries are destroyed in place (vtable re-stored). Class name is a placeholder.
 // SYMBOL: func_0044CC90
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_001F9D00(void* sub);
-extern "C" C_0084A2C0 func_000DB420(void* p, const C_0084A2C0& v);
+extern "C" CVector func_001F9D00(void* sub);
+extern "C" CVector func_000DB420(void* p, const CVector& v);
 extern "C" s32 func_0044CC90(u8* self, u8* arg) {
     func_000DB420(*(void**)(arg + 16), func_001F9D00(self + 192));
     return 1;
@@ -70,19 +70,19 @@ extern "C" s32 func_0044CC90(u8* self, u8* arg) {
 /* SLUS_218.46 0x004671D0 (84 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: `func_000DB420(arg->m16, func_001F9D00(this+192)); return 1;` where both callees return by
-// value 16-byte objects of class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the two
+// value 16-byte objects of class CVector (vptr at +0xC, inline empty virtual destructor); the two
 // temporaries are destroyed in place (vtable re-stored). Class name is a placeholder.
 // SYMBOL: func_004671D0
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_001F9D00(void* sub);
-extern "C" C_0084A2C0 func_000DB420(void* p, const C_0084A2C0& v);
+extern "C" CVector func_001F9D00(void* sub);
+extern "C" CVector func_000DB420(void* p, const CVector& v);
 extern "C" s32 func_004671D0(u8* self, u8* arg) {
     func_000DB420(*(void**)(arg + 16), func_001F9D00(self + 192));
     return 1;
@@ -92,19 +92,19 @@ extern "C" s32 func_004671D0(u8* self, u8* arg) {
 /* SLUS_218.46 0x00486F90 (84 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: `func_000DB420(arg->m16, func_001F9D00(this+192)); return 1;` where both callees return by
-// value 16-byte objects of class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the two
+// value 16-byte objects of class CVector (vptr at +0xC, inline empty virtual destructor); the two
 // temporaries are destroyed in place (vtable re-stored). Class name is a placeholder.
 // SYMBOL: func_00486F90
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_001F9D00(void* sub);
-extern "C" C_0084A2C0 func_000DB420(void* p, const C_0084A2C0& v);
+extern "C" CVector func_001F9D00(void* sub);
+extern "C" CVector func_000DB420(void* p, const CVector& v);
 extern "C" s32 func_00486F90(u8* self, u8* arg) {
     func_000DB420(*(void**)(arg + 16), func_001F9D00(self + 192));
     return 1;
@@ -114,19 +114,19 @@ extern "C" s32 func_00486F90(u8* self, u8* arg) {
 /* SLUS_218.46 0x004D1550 (84 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: `func_000DB420(arg->m16, func_001F9D00(this+192)); return 1;` where both callees return by
-// value 16-byte objects of class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the two
+// value 16-byte objects of class CVector (vptr at +0xC, inline empty virtual destructor); the two
 // temporaries are destroyed in place (vtable re-stored). Class name is a placeholder.
 // SYMBOL: func_004D1550
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_001F9D00(void* sub);
-extern "C" C_0084A2C0 func_000DB420(void* p, const C_0084A2C0& v);
+extern "C" CVector func_001F9D00(void* sub);
+extern "C" CVector func_000DB420(void* p, const CVector& v);
 extern "C" s32 func_004D1550(u8* self, u8* arg) {
     func_000DB420(*(void**)(arg + 16), func_001F9D00(self + 192));
     return 1;
@@ -136,19 +136,19 @@ extern "C" s32 func_004D1550(u8* self, u8* arg) {
 /* SLUS_218.46 0x004D15B0 (84 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: `func_000DB420(arg->m16, func_001F9D00(this+192)); return 1;` where both callees return by
-// value 16-byte objects of class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the two
+// value 16-byte objects of class CVector (vptr at +0xC, inline empty virtual destructor); the two
 // temporaries are destroyed in place (vtable re-stored). Class name is a placeholder.
 // SYMBOL: func_004D15B0
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_001F9D00(void* sub);
-extern "C" C_0084A2C0 func_000DB420(void* p, const C_0084A2C0& v);
+extern "C" CVector func_001F9D00(void* sub);
+extern "C" CVector func_000DB420(void* p, const CVector& v);
 extern "C" s32 func_004D15B0(u8* self, u8* arg) {
     func_000DB420(*(void**)(arg + 16), func_001F9D00(self + 192));
     return 1;

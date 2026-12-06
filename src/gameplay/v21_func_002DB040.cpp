@@ -2,7 +2,7 @@
 extern "C" f32 fabsf(f32);
 extern "C" void func_001F94C0(void* v);
 extern "C" f32 func_001F93B0(void* v);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
 struct E {
     s32 a;
     s32 b;
@@ -24,12 +24,12 @@ struct It {
 struct Tbl { char b[0x40]; };
 extern "C" Tbl D_00885BB0[];
 struct S { char pad[0x18]; s32 n; E* d; It begin() { return It(d); } It end() { return It(d + n); } };
-extern "C" C_0084A2C0 func_000ED2F0(void* m, void* v);
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0& a, const C_0084A2C0& b);
-extern "C" C_0084A2C0 func_001DA790(void* a, void* m);
+extern "C" CVector func_000ED2F0(void* m, void* v);
+extern "C" CVector func_000DB420(CVector& a, const CVector& b);
+extern "C" CVector func_001DA790(void* a, void* m);
 extern "C" s32 func_002DB040(S* self, s32 unused, void* mtx, s32* out, s32 max) {
-    C_0084A2C0 a;
-    C_0084A2C0 b;
+    CVector a;
+    CVector b;
     s32 count = 0;
     s32 n = 0;
     for (It it = self->begin(); it != self->end(); ++it) {

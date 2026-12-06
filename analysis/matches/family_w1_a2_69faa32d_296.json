@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_69faa32d_296.cpp",
  "template_sha256": "a3635687b1e0136b26282899971e8a628506f68c43a4315e2178273b4dac508a",
  "generated_source": "src/families/w1_a2_69faa32d_296.cpp",
- "generated_source_sha256": "8fe1e52ef3f5960cda710418192bb6332689a8f7045687cddf7e7a2ca3197fac",
+ "generated_source_sha256": "c68fc4f5024e1bb5f34c92e516f7e1b0719408ef223988bf37a8c8984b83e77c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -35,7 +35,7 @@
    "module": "SLUS_218.46",
    "function": "0x00265E70",
    "size": 296,
-   "symbol": "__dt__10C_00851A10Fv",
+   "symbol": "__dt__11CFreeCameraFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -43,15 +43,17 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F78D0Fv": "0x000F78D0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084AC70": "0x0084AC70",
-    "__vt__10C_00851A10": "0x00851A10"
+    "__vt__11CFreeCamera": "0x00851A10",
+    "__vt__17CCameraController": "0x0084AC70",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "2d8becdeed0f56c60b243f291e665a70f93e488d34d5354ff64252ed3312986d",
    "compiled_function_sha256": "0f8c4054d33cf64a43cfe1de36cea307bd5172bbc3a2fb8095bfc1dcd8ae0c35",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851A10Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

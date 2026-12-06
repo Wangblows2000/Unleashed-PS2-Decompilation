@@ -40,13 +40,13 @@ struct Str {
         return sh ? s.size : size_;
     }
 };
-struct C_0084A6A0 { virtual ~C_0084A6A0() {} };
-struct C_00852E90 : C_0084A6A0 {
+struct std_exception { virtual ~std_exception() {} };
+struct boost_io_too_few_args : std_exception {
     s32 a;
     s32 b;
-    C_00852E90(s32 x, s32 y) : a(x), b(y) {}
+    boost_io_too_few_args(s32 x, s32 y) : a(x), b(y) {}
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct Elem {
     s32 kind;
     Str a;
@@ -73,7 +73,7 @@ extern "C" void func_002CE870(Str* s, u32 n, char c);
 extern "C" Str func_002CDA70(Obj* o) {
     if (o->n == 0) return o->s;
     if (o->i1C < o->i20 && (func_002CE750(o) & 2)) {
-        func_000D15C0(C_00852E90(o->i1C, o->i20));
+        func_000D15C0(boost_io_too_few_args(o->i1C, o->i20));
     }
     Str t;
     func_000DD1C0(&t, func_002CF310(o));

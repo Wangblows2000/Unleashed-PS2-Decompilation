@@ -19,6 +19,6 @@ static inline void* sobj() {
     return func_000E5540(D_00872CD8, 0x11);
 }
 class CC_000E4520 { public: char pad0[4]; unsigned short flags; char pad[0x16]; virtual void v0() {} CC_000E4520(void* a); };
-class C_00853060 : public CC_000E4520 { public: int f20; int f24; C_00853060(void* a, int b) : CC_000E4520(a), f20(b) { flags |= 8; } virtual void v0() {} };
-class C_008536D0 : public C_00853060 { public: s8 a, b; int c; C_008536D0(int x); virtual void v0() {} };
-C_008536D0::C_008536D0(int x) : C_00853060(sobj(), x), a(0), b(0), c(0) {}
+class CParticleState : public CC_000E4520 { public: int f20; int f24; CParticleState(void* a, int b) : CC_000E4520(a), f20(b) { flags |= 8; } virtual void v0() {} };
+class CSonicEffectRun : public CParticleState { public: s8 a, b; int c; CSonicEffectRun(int x); virtual void v0() {} };
+CSonicEffectRun::CSonicEffectRun(int x) : CParticleState(sobj(), x), a(0), b(0), c(0) {}

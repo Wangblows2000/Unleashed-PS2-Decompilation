@@ -2,16 +2,16 @@
 extern "C" void* func_000D6BD0(unsigned int n);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 extern "C" void func_001F94C0(void* p);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
 extern "C" s32 D_00815CA0[];
 extern "C" char D_007C2DD0[];
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0* v, char* s);
+extern "C" CVector func_000DB420(CVector* v, char* s);
 struct Hd {
     s32 x0;
     s32 x4;
     s32 x8;
     u8 bC;
-    C_0084A2C0 v;
+    CVector v;
     Hd() { x0 = 0; x4 = 0; x8 = D_00815CA0[0]; bC = 1; func_000DB420(&v, D_007C2DD0); }
 };
 struct Val { s32 a, b; };

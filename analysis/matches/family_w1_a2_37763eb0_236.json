@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_37763eb0_236.cpp",
  "template_sha256": "1cf8cee2c2df92dc5f6e9b3a633bc35137bbd17e09949c5f82a4878b3ace82b2",
  "generated_source": "src/families/w1_a2_37763eb0_236.cpp",
- "generated_source_sha256": "5c66822c0784af3a4203560ba650732788c6be0ea0b2a1d623f9b4e8fdf52c3f",
+ "generated_source_sha256": "e732fe8a8f07a0d29ea88601580f45861ca91eac2c88f03a76e26fb0fa6444b9",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -96,13 +96,15 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0"
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "7391f195c9edd0216b368c30c3cd779797e3eb9e89d10c3854850387c32aeefe",
    "compiled_function_sha256": "746e3538d5b33aa33115e3b8eb448ce07a759c6a9e9daaace89606a7fa167249",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__11CD_004CB7C0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

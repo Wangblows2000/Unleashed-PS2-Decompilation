@@ -10,7 +10,7 @@
   "words_total": 62,
   "reasons": [],
   "symbols": {
-    "__vt__10C_0084A2C0": "0x0084A2C0",
+    "__vt__7CVector": "0x0084A2C0",
     "func_000DB420": "0x000DB420",
     "func_001F9290": "0x001F9290",
     "func_001F94C0": "0x001F94C0",
@@ -23,12 +23,12 @@
     {
       "offset": "0x4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0xc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x1c",
@@ -48,12 +48,12 @@
     {
       "offset": "0x78",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x80",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x94",
@@ -78,12 +78,12 @@
     {
       "offset": "0xdc",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0xe0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     }
   ],
   "word_diffs": [
@@ -158,13 +158,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6c2b1920e01e9dc03026ea09c347eb0060bdd832cc3f819812b6f95f69d35f99",
     "source": "src/gameplay/t78_func_003974A0.cpp",
-    "source_sha256": "556a1169fb9084dcd0f9fc9bd0b21066ff654b39b4c41b76268509955f4f8ca5",
+    "source_sha256": "9efe5bfe8e78dccc53fbac1301c6ef9b46a83c9231c97a81634129f4448d1f0d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "3994e57668c843008289d96e8eeca93957f23cfffea0aadb89aba6ab66e50d19",
+    "object_sha256": "5bb6db4a33b6601b355d593b733fbb13064466f390ec7e572a8d71b8acad30f8",
     "compiled_function_sha256": "bfa8636e35c24403e14085c3c90152558390a54de231c865ff22b17913b74cc4"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

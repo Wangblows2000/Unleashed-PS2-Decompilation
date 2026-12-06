@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x00465450 (212 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00859ED0 (vtable 00859ED0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEvilDamagable (vtable 00859ED0) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_004658D0(this); func_00465890(this); func_004656B0(this);
 // then the shared-flag release (u8 flag at +368; global count D_00873788; func_000FAF80(&D_00897E30) at zero; global u8
 // D_00873784 cleared; flag cleared). Members (out of line, flags -1): CD_003D7AE0 at +420, CD_000DA130 at +452.
 // Class names are placeholders.
-// SYMBOL: __dt__10C_00859ED0Fv
+// SYMBOL: __dt__16GimEvilDamagableFv
 #include "common.h"
 extern "C" void func_004658D0(void* self);
 extern "C" void func_00465890(void* self);
@@ -54,15 +54,15 @@ struct CD_001089E0 : UnkP_00465450, UnkQ_00465450 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00859ED0 : CD_001089E0 {
+struct GimEvilDamagable : CD_001089E0 {
     u8 pad0[368 - 0x4C];
     u8 flag;
     u8 pad1[420 - 368 - 1];
     CD_003D7AE0 m0;
     CD_000DA130 m1;
-    virtual ~C_00859ED0();
+    virtual ~GimEvilDamagable();
 };
-C_00859ED0::~C_00859ED0() {
+GimEvilDamagable::~GimEvilDamagable() {
     func_004658D0(this);
     func_00465890(this);
     func_004656B0(this);

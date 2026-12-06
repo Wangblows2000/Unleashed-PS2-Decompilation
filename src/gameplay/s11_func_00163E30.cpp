@@ -1,8 +1,8 @@
 #include "common.h"
 extern "C" void func_00166420(void* a, void* b, void* c);
-class C_0084B3C0 {
+class CStateMachineBase_CStateBase {
 public:
-    C_0084B3C0();
+    CStateMachineBase_CStateBase();
     virtual void v0();
     s32 f4, f8;
     s32 padc;
@@ -16,7 +16,7 @@ public:
     s32 f48, f4c, f50, f54;
     u8 f58;
 };
-C_0084B3C0::C_0084B3C0() {
+CStateMachineBase_CStateBase::CStateMachineBase_CStateBase() {
     char* b = (char*)this + 0x14;
     f4 = 0; f8 = 0; f10 = 0;
     for (u32 i = 0; i < 3; i++) { int j = i << 2; *(s32*)((int)b + j) = 0; }

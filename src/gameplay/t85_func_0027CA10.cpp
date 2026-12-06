@@ -1,7 +1,7 @@
 #include "common.h"
 // Toggle-style setup (TENTATIVE): when +0x4C is clear, resolves n ids through func_00260540(res, id) into
 // the vector at +0x40 (grow func_005484A0), resets the transform state and sets +0x4C; otherwise clears it.
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct Hd { void* p; Hd(void* q) : p(q) {} };
 struct T85V { Hd* data; u32 size; u32 cap : 30; u32 fl : 2; };
 struct T85O_0027CA10 {
@@ -19,7 +19,7 @@ struct T85O_0027CA10 {
 };
 extern "C" void* func_00260540(void* res, u32 id);
 extern "C" void func_005484A0(T85V* v, s32 n);
-extern "C" C_0084A2C0 func_000DB420(void* a, void* b);
+extern "C" CVector func_000DB420(void* a, void* b);
 extern "C" u8 D_007C2DD0[];
 extern "C" void func_0027CA10(T85O_0027CA10* self, u32* ids, s32 n, void* res) {
     if (self->x4C == 0) {

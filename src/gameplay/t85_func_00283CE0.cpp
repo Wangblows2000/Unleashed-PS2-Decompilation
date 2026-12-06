@@ -1,6 +1,6 @@
 #include "common.h"
 // Assignment (TENTATIVE): copies members +4, +0xC and +0x30 from src, then replaces the owned object at
-// +0x38 with a fresh C_00851F30 (allocated through func_0028DEE0()'s virtual slot 3 with file D_007CB570,
+// +0x38 with a fresh CSDLIB_CFontList (allocated through func_0028DEE0()'s virtual slot 3 with file D_007CB570,
 // line 0x53) that copies src's object through virtual slot 1.
 extern "C" char D_007CB570[];
 class UnkVirt_00283CE0 {

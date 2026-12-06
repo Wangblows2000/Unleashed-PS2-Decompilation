@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_v_chain2_meminlN_nvoo_freelist_opdel.cpp",
  "template_sha256": "b356ccba96a17b2a68840bd9e86565cf704dbef7f467b85865e3d0d09e08abaa",
  "generated_source": "src/families/w14_dt_v_chain2_meminlN_nvoo_freelist_opdel.cpp",
- "generated_source_sha256": "8977dd6f1e8914f638cea936101737697c5d2c955231ac37601e21d54bf57411",
+ "generated_source_sha256": "e28b7f501bf9684c46403d070fd181342513555d6a73b627ff7c722be3d65d96",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x001FDBB0",
    "size": 184,
-   "symbol": "__dt__10C_0085F0D0Fv",
+   "symbol": "__dt__22hkpAllCdPointCollectorFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,15 +24,17 @@
    "symbols": {
     "D_00872F58": "0x00872F58",
     "__dt__11CD_001FDC70Fv": "0x001FDC70",
-    "__vt__10C_0084F600": "0x0084F600",
-    "__vt__10C_0085F0D0": "0x0085F0D0",
+    "__vt__19hkpCdPointCollector": "0x0084F600",
+    "__vt__22hkpAllCdPointCollector": "0x0085F0D0",
     "func_00552630": "0x00552630"
    },
    "original_bytes_sha256": "2229cdb934cffcc351203b212f27428921b35f8b95bc5b1778b253bd890bfa07",
    "compiled_function_sha256": "4aec0df39642d4cb70e0f1422f80194ff743e5261cbea56af55987abec47c2c9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085F0D0Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

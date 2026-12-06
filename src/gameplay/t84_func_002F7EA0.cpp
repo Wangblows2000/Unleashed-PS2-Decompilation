@@ -6,36 +6,36 @@ extern "C" T84A3 D_0075F350;
 extern "C" T84A3 D_0075F360;
 extern "C" char D_007A9978[];
 extern "C" char D_007A99C8[];
-class C_0084A930 {
+class CMessageProcess_MessageCallBase {
 public:
-    C_0084A930() {}
+    CMessageProcess_MessageCallBase() {}
     virtual void v0();
     static void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
-class C_00853D20 : public C_0084A930 {
+class CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID : public CMessageProcess_MessageCallBase {
 public:
     f32 x, y, z;
     u8 b10;
     char pad11[7];
-    C_00853D20(T84A3 a) : x(a.v[0]), y(a.v[1]), z(a.v[2]) { b10 = 1; }
+    CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID(T84A3 a) : x(a.v[0]), y(a.v[1]), z(a.v[2]) { b10 = 1; }
     virtual void v0();
 };
-class C_00853D10 : public C_0084A930 {
+class CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID : public CMessageProcess_MessageCallBase {
 public:
     f32 x, y, z;
     u8 b10;
     char pad11[7];
-    C_00853D10(T84A3 a) : x(a.v[0]), y(a.v[1]), z(a.v[2]) { b10 = 1; }
+    CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID(T84A3 a) : x(a.v[0]), y(a.v[1]), z(a.v[2]) { b10 = 1; }
     virtual void v0();
 };
-extern "C" void func_0010C250(void* p, T84Nm n, C_0084A930* o);
+extern "C" void func_0010C250(void* p, T84Nm n, CMessageProcess_MessageCallBase* o);
 extern "C" void func_002F7EA0(void* self, void* p) {
     {
         T84Nm n(D_007A9978);
-        func_0010C250(p, n, new C_00853D20(D_0075F350));
+        func_0010C250(p, n, new CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID(D_0075F350));
     }
     {
         T84Nm n(D_007A99C8);
-        func_0010C250(p, n, new C_00853D10(D_0075F360));
+        func_0010C250(p, n, new CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID(D_0075F360));
     }
 }

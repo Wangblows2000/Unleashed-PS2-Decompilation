@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
 struct X { f32 m[16]; };
 class SCB {
 public:
@@ -41,23 +41,23 @@ extern "C" void* func_00109540(void*, s32);
 extern "C" void func_001FD0F0(void*, List*, s32);
 extern "C" void* func_00201C00(void*);
 extern "C" void* func_0010BB70(void*);
-extern "C" SP func_003C6540(const C_0084A2C0&);
-extern "C" SP func_001E9100(const C_0084A2C0&);
-extern "C" SP func_003C6660(const C_0084A2C0&, void*);
+extern "C" SP func_003C6540(const CVector&);
+extern "C" SP func_001E9100(const CVector&);
+extern "C" SP func_003C6660(const CVector&, void*);
 extern "C" bool InvokeTargetByIdWithFileLine(void*, const char*, s32, void*, SPB);
 extern "C" void func_0010BD30(void*, const char*, s32, void*, SPB, f32);
-extern "C" C_0084A2C0 func_001F9C80(void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0*, const C_0084A2C0&);
-extern "C" C_0084A2C0 func_000ED2F0(const C_0084A2C0&, const C_0084A2C0&);
-extern "C" C_0084A2C0 func_0016FF70(const C_0084A2C0&);
-extern "C" C_0084A2C0 func_001DA790(const void*, const C_0084A2C0&);
-extern "C" f32 func_001F96E0(const C_0084A2C0&, const C_0084A2C0&);
+extern "C" CVector func_001F9C80(void*);
+extern "C" CVector func_001F9D00(void*);
+extern "C" CVector func_000DB420(CVector*, const CVector&);
+extern "C" CVector func_000ED2F0(const CVector&, const CVector&);
+extern "C" CVector func_0016FF70(const CVector&);
+extern "C" CVector func_001DA790(const void*, const CVector&);
+extern "C" f32 func_001F96E0(const CVector&, const CVector&);
 extern "C" double func_00688688(f32);
 extern "C" s32 func_005395E0(double, long);
-extern "C" void func_001F94D0(C_0084A2C0*, f32);
+extern "C" void func_001F94D0(CVector*, f32);
 extern "C" void func_001FA490(X*, void*);
-extern "C" void func_001F9D70(X*, const C_0084A2C0&);
+extern "C" void func_001F9D70(X*, const CVector&);
 extern "C" void func_002AF3C0(void*);
 extern "C" void func_002AF400(void*);
 extern "C" void func_00539F80(void*, void (*)(void*), void*);
@@ -88,10 +88,10 @@ extern "C" void func_003C5A40(char* s) {
         It e = l.end();
         for (It it = l.begin(); it != e; ++it) {
             void* o = func_0010BB70(func_00201C00(it.p->val));
-            C_0084A2C0 a;
-            C_0084A2C0 b;
-            C_0084A2C0 c;
-            C_0084A2C0 d;
+            CVector a;
+            CVector b;
+            CVector c;
+            CVector d;
             bool ok = InvokeTargetByIdWithFileLine(s + 0x20, D_007F2570, 0x1DB, o, func_003C6540(a));
             if (!ok) InvokeTargetByIdWithFileLine(s + 0x20, D_007F2570, 0x1DC, o, func_001E9100(a));
             func_000DB420(&b, func_001F9C80(s + 0xC0));

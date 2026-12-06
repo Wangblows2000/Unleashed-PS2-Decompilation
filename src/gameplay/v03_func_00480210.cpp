@@ -1,14 +1,14 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 extern "C" void func_001F9760(void* d, const void* s);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(const C_0084A2C0& s) { func_001F9760(this, &s); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(const CVector& s) { func_001F9760(this, &s); }
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 C;
+typedef CVector C;
 class CB {
 public:
     s64 use;

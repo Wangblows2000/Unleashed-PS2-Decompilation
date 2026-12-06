@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int a);
-class C_0084A120 { public: virtual void v0(); ~C_0084A120() { CSDLIB_RCPtrAbs_Construct2(this, 0); } } __attribute__((aligned(8)));
+class CSDLIB_RCPtr_CSDLIB_CTexList { public: virtual void v0(); ~CSDLIB_RCPtr_CSDLIB_CTexList() { CSDLIB_RCPtrAbs_Construct2(this, 0); } } __attribute__((aligned(8)));
 struct P_004BE5F0 { char pad[0xC]; int pC; };
 extern "C" int func_00216E60(void* p);
-extern "C" C_0084A120 func_002851E0(P_004BE5F0* p);
-extern "C" int func_00286520(C_0084A120* t);
+extern "C" CSDLIB_RCPtr_CSDLIB_CTexList func_002851E0(P_004BE5F0* p);
+extern "C" int func_00286520(CSDLIB_RCPtr_CSDLIB_CTexList* t);
 extern "C" void func_002184A0(void* p, f32 a, f32 b, f32 c);
 extern "C" f32 func_0067B168();
 extern "C" void func_003462C0(void* p, int a, int b, int c);
@@ -18,7 +18,7 @@ extern "C" void func_004BE5F0(S_004BE5F0* self) {
         if (self->p724->pC) {
             int r;
             {
-                C_0084A120 t = func_002851E0(self->p724);
+                CSDLIB_RCPtr_CSDLIB_CTexList t = func_002851E0(self->p724);
                 r = func_00286520(&t);
             }
             if (r && self->b180 == 1) {

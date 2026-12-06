@@ -3,13 +3,13 @@
 
 /* SLUS_218.46 0x002CFA30 (336 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00852F10 (vtable 00852F10) with a virtual base (iostream-style class
-// TENTATIVE): C_00852F10 : H (boost::shared_ptr holder at 0), C_00852EE0 (at +8: virtual-base pointer at +0, vptr +4,
-// inline empty destructor) where C_00852EE0 : virtual C_00852EC8 (inline empty destructor) : CD_0053BA00 (vptr 0, out of
+// Family template: MW C++ virtual destructor of boost_io_basic_oaltstringstream_char_std_char_traits_char_std_allocator_char (vtable 00852F10) with a virtual base (iostream-style class
+// TENTATIVE): boost_io_basic_oaltstringstream_char_std_char_traits_char_std_allocator_char : H (boost::shared_ptr holder at 0), std_basic_ostream_char_std_char_traits_char (at +8: virtual-base pointer at +0, vptr +4,
+// inline empty destructor) where std_basic_ostream_char_std_char_traits_char : virtual std_basic_ios_char_std_char_traits_char (inline empty destructor) : CD_0053BA00 (vptr 0, out of
 // line; word +4 and 8-byte-aligned data +8..+0x47, then the MW virtual-base displacement word at +0x48).
-// C_00852F10 adds its own vptr (+0x10); the 8-aligned virtual base sits at +0x18 and is destroyed only for the complete object.
+// boost_io_basic_oaltstringstream_char_std_char_traits_char_std_allocator_char adds its own vptr (+0x10); the 8-aligned virtual base sits at +0x18 and is destroyed only for the complete object.
 // Layout and vtable order verified by byte match; class identities TENTATIVE.
-// SYMBOL: __dt__10C_00852F10Fv
+// SYMBOL: __dt__76boost_io_basic_oaltstringstream_char_std_char_traits_char_std_allocator_charFv
 #include "common.h"
 void operator delete(void* p);
 #ifndef DEF_W16_SP
@@ -54,8 +54,8 @@ struct CD_0053BA00 {
 #endif
 #ifndef DEF_C_00852EC8
 #define DEF_C_00852EC8
-struct C_00852EC8 : CD_0053BA00 {
-    virtual ~C_00852EC8() {}
+struct std_basic_ios_char_std_char_traits_char : CD_0053BA00 {
+    virtual ~std_basic_ios_char_std_char_traits_char() {}
 };
 #endif
 struct W16SpHoldV {
@@ -63,12 +63,12 @@ struct W16SpHoldV {
 };
 #ifndef DEF_C_00852EE0
 #define DEF_C_00852EE0
-struct C_00852EE0 : virtual C_00852EC8 {
-    virtual ~C_00852EE0() {}
+struct std_basic_ostream_char_std_char_traits_char : virtual std_basic_ios_char_std_char_traits_char {
+    virtual ~std_basic_ostream_char_std_char_traits_char() {}
 };
 #endif
-struct C_00852F10 : W16SpHoldV, C_00852EE0 {
-    virtual ~C_00852F10();
+struct boost_io_basic_oaltstringstream_char_std_char_traits_char_std_allocator_char : W16SpHoldV, std_basic_ostream_char_std_char_traits_char {
+    virtual ~boost_io_basic_oaltstringstream_char_std_char_traits_char_std_allocator_char();
 };
-C_00852F10::~C_00852F10() {}
+boost_io_basic_oaltstringstream_char_std_char_traits_char_std_allocator_char::~boost_io_basic_oaltstringstream_char_std_char_traits_char_std_allocator_char() {}
 #endif

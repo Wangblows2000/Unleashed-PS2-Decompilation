@@ -20,7 +20,7 @@ extern SgA D_00872D74;
 extern s8 D_00872D70;
 extern SgA* D_00873314;
 extern char D_008982B0[];
-class C_0085B6E0 : public CD_000E45D0 {
+class TCredit : public CD_000E45D0 {
 public:
     CD_000E2C20 m20;
     CD_000D2850 m144;
@@ -41,10 +41,10 @@ public:
     CD_004A0F60 m264[6];
     CD_000D2760 m3E4;
     CD_004A3D40 m3F0;
-    virtual ~C_0085B6E0();
+    virtual ~TCredit();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0085B6E0::~C_0085B6E0() {
+TCredit::~TCredit() {
     if (*((u8*)this + 0x1B4)) {
         if (!D_00873314) {
             if (!D_00872D70) {

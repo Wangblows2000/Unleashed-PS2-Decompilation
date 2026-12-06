@@ -3,30 +3,30 @@
 
 /* SLUS_218.46 0x004C7190 (208 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (offsets fixed): MW C++ virtual destructor of C_0085C0C0 (vtable 0085C0C0) : CD_001089E0 (out of line,
+// Family template (offsets fixed): MW C++ virtual destructor of GimEntrLight2 (vtable 0085C0C0) : CD_001089E0 (out of line,
 // flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
-// func_004C7340(this). Members: +0x1C0 a holder (inline destructor) with two objects of class C_0084A2C0 (16 bytes, vptr
-// +0xC, inline empty destructor) at +0x10 and +0x20; +0x200 a holder with one C_0084A2C0 at +0. Class names are
+// func_004C7340(this). Members: +0x1C0 a holder (inline destructor) with two objects of class CVector (16 bytes, vptr
+// +0xC, inline empty destructor) at +0x10 and +0x20; +0x200 a holder with one CVector at +0. Class names are
 // placeholders.
-// SYMBOL: __dt__10C_0085C0C0Fv
+// SYMBOL: __dt__13GimEntrLight2Fv
 #include "common.h"
 extern "C" void func_004C7340(void* self);
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct UnkW1_004C7190 {
     u8 unk0[0x10];
-    C_0084A2C0 a;
-    C_0084A2C0 b;
+    CVector a;
+    CVector b;
     u8 unk30[0x10];
     ~UnkW1_004C7190() {}
 };
 struct UnkW2_004C7190 {
-    C_0084A2C0 a;
+    CVector a;
     ~UnkW2_004C7190() {}
 };
 struct UnkP_004C7190 {
@@ -52,13 +52,13 @@ struct CD_001089E0 : UnkP_004C7190, UnkQ_004C7190 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_0085C0C0 : CD_001089E0 {
+struct GimEntrLight2 : CD_001089E0 {
     u8 pad0[0x1C0 - 0x4C];
     UnkW1_004C7190 w1;
     UnkW2_004C7190 w2;
-    virtual ~C_0085C0C0();
+    virtual ~GimEntrLight2();
 };
-C_0085C0C0::~C_0085C0C0() {
+GimEntrLight2::~GimEntrLight2() {
     func_004C7340(this);
 }
 #endif

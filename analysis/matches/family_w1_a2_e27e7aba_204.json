@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_e27e7aba_204.cpp",
  "template_sha256": "7b5d937200f124917c07d71632ec4bfa6127d127c50ba5fbea3206322ea62446",
  "generated_source": "src/families/w1_a2_e27e7aba_204.cpp",
- "generated_source_sha256": "1f591516dcaf96cd417791749d4e95e75c2f5e420434feb6bbc91a011658eb0e",
+ "generated_source_sha256": "90638382e9b41dfa5f91f2dfbf8a40a07df1de77050372990f83a462f8b9c1f9",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -77,7 +77,7 @@
    "module": "SLUS_218.46",
    "function": "0x001AE8E0",
    "size": 204,
-   "symbol": "__dt__10C_0085CDA0Fv",
+   "symbol": "__dt__25CSonicStateAirBoostLinearFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -87,17 +87,19 @@
     "__dt__11CD_000F4F80Fv": "0x000F4F80",
     "__dt__11CD_00169AF0Fv": "0x00169AF0",
     "__dt__11CD_002A34F0Fv": "0x002A34F0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084D070": "0x0084D070",
-    "__vt__10C_0085CDA0": "0x0085CDA0",
-    "__vt__10C_0085CFE8": "0x0085CFE8"
+    "__vt__16CNutsDarkGaiaEye": "0x0085CFE8",
+    "__vt__25CSonicStateAirBoostLinear": "0x0085CDA0",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__39CStateMachine_CSonicStateAirBoostLinear": "0x0084D070",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "58e3482e63c35f2a0e79317fdd47f490b2bfe83163f1f844127c5418fddc4656",
    "compiled_function_sha256": "efe2d2c5ea20d99d50b6e3a4b88f9e1b6d7257d3fd400a3ccb278740c2ad6e52",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085CDA0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

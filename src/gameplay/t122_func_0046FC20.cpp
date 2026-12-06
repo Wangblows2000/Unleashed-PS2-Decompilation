@@ -44,7 +44,7 @@ struct UnkSharedPtr {
         return *this;
     }
 };
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct M40 { char b[0x40]; };
 class UnkVirt_0046FC20 {
 public:
@@ -59,7 +59,7 @@ public:
     virtual void v36(s32 a);
 };
 class O : public UnkVirt_0046FC20 { public: char p0[0xD0 - 4]; char* mD0; };
-struct Self { char p0[0x70]; C_0084A2C0 m70; C_0084A2C0 m80; f32 m90; };
+struct Self { char p0[0x70]; CVector m70; CVector m80; f32 m90; };
 extern "C" {
 extern char D_007FD150[];
 O* func_00164070(void* self);
@@ -69,14 +69,14 @@ void func_0016E2C0(O* o, s32 a);
 s32 func_0018D5E0(O* o);
 UnkSharedPtr func_0034EC90(M40* m);
 bool InvokeTargetByIdWithFileLine(void* a, char* s, int n, s32 v, UnkSharedPtr p);
-C_0084A2C0 func_001F9C80(const M40* m);
-C_0084A2C0 func_001F9C90(const M40* m);
-C_0084A2C0 func_001F93C0(const C_0084A2C0& a);
-C_0084A2C0 func_000DB420(const C_0084A2C0& a, const C_0084A2C0& b);
-C_0084A2C0 func_00190210(O* o);
-f32 func_001F9300(const C_0084A2C0& a, const C_0084A2C0& b);
-void func_001F94D0(C_0084A2C0* a, f32 f);
-void func_001859B0(O* o, C_0084A2C0* a);
+CVector func_001F9C80(const M40* m);
+CVector func_001F9C90(const M40* m);
+CVector func_001F93C0(const CVector& a);
+CVector func_000DB420(const CVector& a, const CVector& b);
+CVector func_00190210(O* o);
+f32 func_001F9300(const CVector& a, const CVector& b);
+void func_001F94D0(CVector* a, f32 f);
+void func_001859B0(O* o, CVector* a);
 f32 func_0016E3B0(O* o);
 void func_00391000(Self* self);
 }
@@ -94,7 +94,7 @@ extern "C" void func_0046FC20(Self* self) {
     func_000DB420(self->m80, func_001F93C0(func_001F9C80(&m)));
     func_000DB420(self->m70, func_001F93C0(func_001F9C90(&m)));
     {
-        C_0084A2C0 d = func_001F93C0(func_00190210(o));
+        CVector d = func_001F93C0(func_00190210(o));
         if (func_001F9300(self->m70, d) <= 0.0f) func_001F94D0(&self->m70, -1.0f);
         else func_001F94D0(&self->m80, -1.0f);
         func_001859B0(o, &self->m70);

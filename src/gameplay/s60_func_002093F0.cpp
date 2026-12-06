@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 class P { public: virtual void v0(); };
 class Q {
 public:
@@ -15,9 +15,9 @@ extern "C" Q* func_00164070();
 extern "C" void func_0016E2C0(Q*, int);
 extern "C" void func_001832D0(Q*, char*);
 extern "C" void func_001871A0(Q*, float);
-extern "C" C_0084A2C0 func_00185EE0(Q*);
-extern "C" C_0084A2C0 func_0016FF70(C_0084A2C0*);
-extern "C" void func_001859B0(Q*, C_0084A2C0*);
+extern "C" CVector func_00185EE0(Q*);
+extern "C" CVector func_0016FF70(CVector*);
+extern "C" void func_001859B0(Q*, CVector*);
 extern "C" void func_000DCC90(void*, char*);
 extern "C" void func_000D2760(void*, int);
 struct Bs { char pad[16]; };
@@ -27,8 +27,8 @@ extern "C" void func_002093F0() {
   func_0016E2C0(q, 0x3E);
   func_001832D0(q, D_007C2DD0);
   func_001871A0(q, -1.0f);
-  { C_0084A2C0 a = func_00185EE0(q);
-  C_0084A2C0 b = func_0016FF70(&a);
+  { CVector a = func_00185EE0(q);
+  CVector b = func_0016FF70(&a);
   func_001859B0(q, &b); }
   func_000DCC90(&s, D_007C4610);
   q->v35(&s);

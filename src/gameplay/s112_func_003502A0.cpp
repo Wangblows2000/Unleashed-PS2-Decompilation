@@ -13,8 +13,8 @@ extern "C" void Gimmick_Construct2(void* self, void* src, s32 a);
 extern "C" void func_0034FCA0();
 extern "C" void func_00350600(void* self);
 extern "C" void func_003506F0(void* self);
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void* p);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void* p);
 extern "C" void func_001F80F0(void* self, void* t);
 extern "C" void* GimEvilFlame_Construct(u8* self, s32* src) {
     if (!D_00872CD8) {

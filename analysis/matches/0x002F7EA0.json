@@ -14,9 +14,9 @@
     "D_0075F360": "0x0075F360",
     "D_007A9978": "0x007A9978",
     "D_007A99C8": "0x007A99C8",
-    "__vt__10C_0084A930": "0x0084A930",
-    "__vt__10C_00853D10": "0x00853D10",
-    "__vt__10C_00853D20": "0x00853D20",
+    "__vt__31CMessageProcess_MessageCallBase": "0x0084A930",
+    "__vt__74CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID": "0x00853D20",
+    "__vt__77CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID": "0x00853D10",
     "func_000D6BD0": "0x000D6BD0",
     "func_0010C250": "0x0010C250"
   },
@@ -59,22 +59,22 @@
     {
       "offset": "0x3c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0x40",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0x48",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00853D20"
+      "symbol": "__vt__74CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID"
     },
     {
       "offset": "0x50",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00853D20"
+      "symbol": "__vt__74CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoIntoSwitchID"
     },
     {
       "offset": "0x88",
@@ -119,22 +119,22 @@
     {
       "offset": "0xb8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0xbc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0xc4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00853D10"
+      "symbol": "__vt__77CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00853D10"
+      "symbol": "__vt__77CMessageProcess_CMessageCallImp_CEvilEnemyMan_Message_MsgYouGoOutFromSwitchID"
     },
     {
       "offset": "0x104",
@@ -269,13 +269,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3a8e2d92ffc240e22440ddd5ac764da6da89ac191c5ff8ab4675cbbeaa7704d5",
     "source": "src/gameplay/t84_func_002F7EA0.cpp",
-    "source_sha256": "68b8ab4fdaea88a7a1fcd98ea49b9e0faa93b938c194face4022f5c48f36d7ce",
+    "source_sha256": "68738022657abbb898a6d448ec5c44fba0f902ada7c140d9b624d995c6b1b1de",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e90954356dd7b3570271cc8fc2fc80bdc30b30eac783ebc9e87c7ea48cdc4fcc",
+    "object_sha256": "8f0f2129b6e9b8734592d2aa062242fd9c04ebe3544762989c606ebb74f859ac",
     "compiled_function_sha256": "8479f9e30b37f4e84c1fcbd4fc84664f8fbf945ab6afd4927de45e67cce34a52"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

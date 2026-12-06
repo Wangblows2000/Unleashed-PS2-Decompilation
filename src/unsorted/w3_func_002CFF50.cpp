@@ -1,14 +1,14 @@
 /*
- * __ct__10C_00852EC8Fv -- SLUS_218.46, 0x002CFF50, 32 bytes. Generated constructor-chain reconstruction: inline root, 2 vtable store(s) at +0x0.
+ * __ct__39std_basic_ios_char_std_char_traits_charFv -- SLUS_218.46, 0x002CFF50, 32 bytes. Generated constructor-chain reconstruction: inline root, 2 vtable store(s) at +0x0.
  * Class names are placeholders (C_<vtable address>, CC_<out-of-line constructor address>); member names unknown.
  */
 #include "common.h"
-struct C_0085D680 {
-    C_0085D680() {}
-    virtual ~C_0085D680();
+struct std_ios_base {
+    std_ios_base() {}
+    virtual ~std_ios_base();
 };
-struct C_00852EC8 : C_0085D680 {
-    C_00852EC8();
-    virtual ~C_00852EC8();
+struct std_basic_ios_char_std_char_traits_char : std_ios_base {
+    std_basic_ios_char_std_char_traits_char();
+    virtual ~std_basic_ios_char_std_char_traits_char();
 };
-C_00852EC8::C_00852EC8() {}
+std_basic_ios_char_std_char_traits_char::std_basic_ios_char_std_char_traits_char() {}

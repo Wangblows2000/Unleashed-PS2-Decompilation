@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
 extern "C" void func_00517E30(void*, const void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(const void* a) { func_00517E30(this, a); }
-    virtual ~C_0084A2C0() {}
+    CVector(const void* a) { func_00517E30(this, a); }
+    virtual ~CVector() {}
 };
 struct S90 { s32 w[36]; };
 struct Q4A { f32 v[4]; };
@@ -54,9 +54,9 @@ extern "C" void CMessageManager_Destruct(void*, s32);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_00109F00(void*, s32, void*);
 extern "C" void func_00516E40(Q4A*, void*);
-extern "C" void func_001FA0B0(void*, C_0084A2C0*);
+extern "C" void func_001FA0B0(void*, CVector*);
 extern "C" void func_001F9E80(void*, Q4A*);
-extern "C" void func_00278B40(void*, C_0084A2C0*);
+extern "C" void func_00278B40(void*, CVector*);
 extern "C" void func_00278BB0(void*, Q4A*);
 extern "C" void func_001FA490(void*, void*);
 static inline void* mgr() {
@@ -91,7 +91,7 @@ extern "C" T4A5670* EnmDarkGaiaFlyingHand_Construct(T4A5670* s, S90* src) {
     void* up = s;
     if (s) up = (char*)s + 0x20;
     func_00109F00(mgr(), 1, up);
-    C_0084A2C0 v((char*)s + 0x99C);
+    CVector v((char*)s + 0x99C);
     Q4A q;
     func_00516E40(&q, (char*)s + 0x9A8);
     func_001FA0B0(s->o4D0, &v);

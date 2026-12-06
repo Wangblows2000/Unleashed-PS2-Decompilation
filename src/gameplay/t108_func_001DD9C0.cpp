@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 class SpCB { public: long use; long weak; virtual void v0(); virtual void dispose(); virtual void destroy();
     void add_ref() { ++use; }
     void weak_release() { if (--weak == 0) destroy(); }
@@ -14,10 +14,10 @@ extern "C" void func_000DCC90(void*, void*);
 extern "C" void func_000D2760(void*, int);
 struct T { int a, b, c; T(void* d) { func_000DCC90(this, d); } ~T() { func_000D2760(this, -1); } };
 extern "C" void* D_008710A0;
-extern "C" C_0084A2C0 func_001F93C0(const void*);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0&, f32);
-extern "C" C_0084A2C0 func_000ED2F0(const void*, const C_0084A2C0&);
-extern "C" void func_0016DE50(void*, const C_0084A2C0&);
+extern "C" CVector func_001F93C0(const void*);
+extern "C" CVector func_0016F6D0(const CVector&, f32);
+extern "C" CVector func_000ED2F0(const void*, const CVector&);
+extern "C" void func_0016DE50(void*, const CVector&);
 extern "C" SP func_0016EA40(void*, const T&);
 extern "C" void func_001B78A0(void*, void*, void*, void*, f32, int, f32, int);
 extern "C" void func_0016E770(void*, SP);

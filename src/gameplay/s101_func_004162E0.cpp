@@ -1,10 +1,10 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct V { char b[64]; } __attribute__((aligned(16)));
 extern "C" void func_00416950(void*, void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
+extern "C" CVector func_001F9D00(void*);
 extern "C" f32 func_00416940(void*);
-extern "C" int func_001F81F0(const C_0084A2C0&, f32);
+extern "C" int func_001F81F0(const CVector&, f32);
 extern "C" void func_004164A0(void*);
 extern "C" void func_004162E0(char* self, f32 dt) {
     if (*(f32*)(self + 0x22C) > 0.0f) {

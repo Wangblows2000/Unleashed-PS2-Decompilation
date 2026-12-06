@@ -1,7 +1,7 @@
 #include "common.h"
 struct W19B { u32 d[4]; };
 struct S509 { u32 d[8]; };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" u8 D_00857580[];
 extern "C" u8 D_008575B0[];
 extern S509 D_00877120;
@@ -18,8 +18,8 @@ extern "C" void NNTexList_Construct(void*);
 extern "C" void NNMotion_Construct(void*);
 extern "C" void func_001F9D70(void*, void*);
 extern "C" void func_003EE930(void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" void func_001F80F0(void*, C_0084A2C0*);
+extern "C" CVector func_001F9D00(void*);
+extern "C" void func_001F80F0(void*, CVector*);
 extern "C" void* GimItems_Construct(char* t, u8 a, void* b) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
@@ -38,7 +38,7 @@ extern "C" void* GimItems_Construct(char* t, u8 a, void* b) {
     *(u8*)(t + 0x1D0) = a;
     func_001F9D70(t + 0xC0, b);
     func_003EE930(t);
-    C_0084A2C0 v = func_001F9D00(t + 0xC0);
+    CVector v = func_001F9D00(t + 0xC0);
     func_001F80F0(t, &v);
     return t;
 }

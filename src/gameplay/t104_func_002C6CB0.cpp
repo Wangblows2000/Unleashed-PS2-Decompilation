@@ -29,14 +29,14 @@ static inline Mgr* inst() {
     return D_00873264;
 }
 struct CD_000E45D0 { char pad[0x1C]; virtual ~CD_000E45D0(); };
-class C_00852DB0 : public CD_000E45D0 {
+class TObjVOICE : public CD_000E45D0 {
 public:
     char pad2[4];
     s32 id;
-    virtual ~C_00852DB0();
+    virtual ~TObjVOICE();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_00852DB0::~C_00852DB0() {
+TObjVOICE::~TObjVOICE() {
     func_002C7090(this);
     UnkVirt_002C6CB0* r = inst()->q->r;
     if (r) r->v10(id);

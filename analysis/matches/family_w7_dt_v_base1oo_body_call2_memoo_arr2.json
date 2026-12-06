@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_base1oo_body_call2_memoo_arr2.cpp",
  "template_sha256": "2957ea1655350cc3c5a1ed8e322b6d335006b179db76ed78fcfd2aa70a22e99f",
  "generated_source": "src/families/w7_dt_v_base1oo_body_call2_memoo_arr2.cpp",
- "generated_source_sha256": "c20bba5fdc26807971b4ca862a3d7750538615fe952fa2a9a23cdd57a31a317c",
+ "generated_source_sha256": "f9233995ca6d3abf3a22cce95d4bd64bb25c8ac430fde06d530aabecadd8de3f",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x00325020",
    "size": 172,
-   "symbol": "__dt__10C_00854370Fv",
+   "symbol": "__dt__17StaticGimEvilSpewFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -28,15 +28,17 @@
     "__dt__11CD_000DA130Fv": "0x000DA130",
     "__dt__11CD_000E45D0Fv": "0x000E45D0",
     "__dt__11CD_003D7AE0Fv": "0x003D7AE0",
-    "__vt__10C_00854370": "0x00854370",
+    "__vt__17StaticGimEvilSpew": "0x00854370",
     "func_003253C0": "0x003253C0",
     "func_00325500": "0x00325500"
    },
    "original_bytes_sha256": "ad3f9b229dcd37df86b3328d7c33fb01bc7df0119c7cbd875d717e6b98daf3e8",
    "compiled_function_sha256": "e5680460ddeacfc538f23b18b3143dc5e723b289ae9f136269ef2e16aea7c50f",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00854370Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

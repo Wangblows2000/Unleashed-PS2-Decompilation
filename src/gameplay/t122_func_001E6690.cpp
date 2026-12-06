@@ -45,22 +45,22 @@ struct UnkSharedPtr {
     }
 };
 extern "C" void func_001F9760(void* d, const void* s);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); } virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector(const CVector& o) { func_001F9760(this, &o); } virtual ~CVector() {} };
 class UnkVirt_001E6690 {
 public:
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5();
-    virtual f32 v6(const C_0084A2C0* a, f32 k);
+    virtual f32 v6(const CVector* a, f32 k);
     virtual void v7(); virtual void v8();
     virtual void v9(f32 k);
 };
 struct P { char pad[0x10]; UnkSharedPtr m10; };
 extern "C" {
 extern char D_007BDD00[];
-bool func_001D7D80(void* self, s32* key, C_0084A2C0 v, f32 f);
+bool func_001D7D80(void* self, s32* key, CVector v, f32 f);
 UnkSharedPtr func_001E8950();
 bool InvokeTargetByIdWithFileLine(void* a, char* s, int n, s32 v, UnkSharedPtr p);
 }
-extern "C" bool func_001E6690(char* self, const C_0084A2C0* a, UnkSharedPtr* out, s32* key, f32 f) {
+extern "C" bool func_001E6690(char* self, const CVector* a, UnkSharedPtr* out, s32* key, f32 f) {
     if (func_001D7D80(self, key, *a, f)) {
         UnkSharedPtr p = func_001E8950();
         if (InvokeTargetByIdWithFileLine(*(char**)(self + 0xD0) + 0x20, D_007BDD00, 0x2294, *key, p)) {

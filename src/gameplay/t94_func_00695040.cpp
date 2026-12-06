@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector() {} };
 class UnkVirt_00695040 {
 public:
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -19,9 +19,9 @@ extern "C" UnkVirt_00695040* func_00164070(S69*);
 extern "C" void func_00185AB0(UnkVirt_00695040*, f32);
 extern "C" void func_001856E0(UnkVirt_00695040*, int);
 extern "C" void func_00183660(UnkVirt_00695040*);
-extern "C" C_0084A2C0 func_00188FA0(UnkVirt_00695040*);
-extern "C" C_0084A2C0 func_000DB420(void*, const C_0084A2C0&);
-extern "C" void func_00189070(UnkVirt_00695040*, const C_0084A2C0&);
+extern "C" CVector func_00188FA0(UnkVirt_00695040*);
+extern "C" CVector func_000DB420(void*, const CVector&);
+extern "C" void func_00189070(UnkVirt_00695040*, const CVector&);
 extern "C" void func_00188860(UnkVirt_00695040*, G3*);
 extern "C" void func_0016E2C0(UnkVirt_00695040*, int);
 extern "C" void func_006955F0(S69*);
@@ -35,7 +35,7 @@ extern "C" void func_00695040(S69* s) {
     func_00183660(o);
     func_000DB420(s->m90, func_00188FA0(o));
     {
-        C_0084A2C0 z(0.0f, 0.0f, 0.0f);
+        CVector z(0.0f, 0.0f, 0.0f);
         func_00189070(o, z);
     }
     f32 k = 0.0f;

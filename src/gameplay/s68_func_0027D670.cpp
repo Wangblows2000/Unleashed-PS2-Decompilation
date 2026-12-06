@@ -9,8 +9,8 @@ struct S34 { int a; S38c b; int z; ~S34() {} };
 struct W : CD_0027D7B0 { ~W() {} };
 struct W2 : W { ~W2() {} };
 struct Pad14 { char p[0x14]; };
-class C_00851D50 : public CD_000E45D0, public Pad14, public S34, public W2 {
+class CTrickJumpQTE : public CD_000E45D0, public Pad14, public S34, public W2 {
 public:
-    virtual ~C_00851D50();
+    virtual ~CTrickJumpQTE();
 };
-C_00851D50::~C_00851D50() {}
+CTrickJumpQTE::~CTrickJumpQTE() {}

@@ -2,13 +2,13 @@
 struct X178 { char b[0xC]; };
 struct Q4 { char b[0x10]; };
 struct B16 { u8 b[16]; B16() {} };
-class C_0084A2C0;
-extern "C" void func_00517E30(C_0084A2C0* v, const X178* s);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_00517E30(CVector* v, const X178* s);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(const X178& s) { func_00517E30(this, &s); }
-    virtual ~C_0084A2C0() {}
+    CVector(const X178& s) { func_00517E30(this, &s); }
+    virtual ~CVector() {}
 };
 struct Qt;
 extern "C" void func_00516E40(Qt* q, const Q4* s);
@@ -37,7 +37,7 @@ void func_001095A0(Self*, s32, s32);
 void func_00109110(Self*, s32, s32);
 UnkVirt_0032DF00* func_00109970(Self*, s32);
 UnkVirt_0032DF00* func_00109540(Self*, s32);
-void func_00212DD0(void*, C_0084A2C0*);
+void func_00212DD0(void*, CVector*);
 void func_00211690(void*, Qt*);
 void func_002119A0(void*, void*);
 void func_0020F470(void*, f32);
@@ -49,7 +49,7 @@ void func_001FE260(void*, void*);
 extern "C" void func_0032DF00(Self* self) {
     void* m = func_001F7D20(D_007D4BF0[self->n19C]);
     {
-        C_0084A2C0 v(self->x178);
+        CVector v(self->x178);
         Qt q(self->x184);
         s32 b = ((E*)func_000FDA10(func_000FDA10(m, 3), 0))->b;
         func_001095A0(self, ((E*)func_000FDA10(func_000FDA10(m, 3), 0))->a, b);

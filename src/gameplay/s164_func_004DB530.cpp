@@ -1,11 +1,11 @@
 #include "common.h"
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* v);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F94C0(CVector* v);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
 class UnkVirt_004DB530 {
 public:
@@ -46,7 +46,7 @@ extern "C" char* CVector_Construct90(char* self) {
     CStateMachineBase_Construct(m);
     *(void**)m = D_0084D070;
     *(void**)(self + 0xCC) = D_0084A2C0;
-    func_001F94C0((C_0084A2C0*)(self + 0xC0));
+    func_001F94C0((CVector*)(self + 0xC0));
     CNutsDarkGaiaEye_Construct(self + 0xD0);
     ((UnkVirt_004DB530*)(self + 0x68))->v2(self);
     *(s32*)(self + 0x184) = D_0087F7BC[0] - 1;

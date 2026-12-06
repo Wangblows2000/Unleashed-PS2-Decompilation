@@ -16,29 +16,29 @@ public:
     char pad10[0x30];
     CC_001F0A30(CC_000F98C0 a, CC_000F98C0 b, void* c);
 };
-class C_0084A720 {
+class boost_detail_sp_counted_base {
 public:
     long use;
     long weak;
-    C_0084A720() : use(1), weak(1) {}
-    virtual ~C_0084A720();
+    boost_detail_sp_counted_base() : use(1), weak(1) {}
+    virtual ~boost_detail_sp_counted_base();
 };
-class C_0084F190 : public C_0084A720 {
+class boost_detail_sp_counted_impl_p_Message_MsgHitRigidBody : public boost_detail_sp_counted_base {
 public:
     CC_001F0A30* p;
-    C_0084F190(CC_001F0A30* q) : p(q) {}
-    virtual ~C_0084F190();
+    boost_detail_sp_counted_impl_p_Message_MsgHitRigidBody(CC_001F0A30* q) : p(q) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgHitRigidBody();
 };
-class C_0084A6A0 { public: C_0084A6A0() {} virtual ~C_0084A6A0() {} };
-class C_0084A6B0 : public C_0084A6A0 { public: C_0084A6B0() {} virtual ~C_0084A6B0() {} };
-extern "C" void func_000D15C0(const C_0084A6B0& e);
+class std_exception { public: std_exception() {} virtual ~std_exception() {} };
+class std_bad_alloc : public std_exception { public: std_bad_alloc() {} virtual ~std_bad_alloc() {} };
+extern "C" void func_000D15C0(const std_bad_alloc& e);
 struct SCT {
-    C_0084A720* pi;
+    boost_detail_sp_counted_base* pi;
     SCT(CC_001F0A30* p) : pi(0) {
-        pi = new C_0084F190(p);
+        pi = new boost_detail_sp_counted_impl_p_Message_MsgHitRigidBody(p);
         if (pi == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };

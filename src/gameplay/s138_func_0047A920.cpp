@@ -12,7 +12,7 @@ void func_00406400(void* p);
 }
 extern char D_007FDE50[]; extern char D_007FDD90[];
 struct M { u32 w[16]; };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" void func_00407310(void* r, void* a, int n);
 extern "C" void func_0047A920(char* self) {
     for (int i = 2; i >= 0; i--) {
@@ -25,8 +25,8 @@ extern "C" void func_0047A920(char* self) {
                     M q;
                     func_00407310(&q, self + 0x400, *np);
                     func_00406C90(self + 0x220, (*(u32*)nm & 1) ? *(void**)(e + 0x44C) : (void*)(e + 0x445));
-                    { C_0084A2C0 a; func_001F9760(&a, self + 0x470 + i * 16); func_00406DF0(self + 0x220, &a); }
-                    { C_0084A2C0 b; func_00517E30(&b, D_007FDD90 + i * 12); func_00406E40(self + 0x220, &b); }
+                    { CVector a; func_001F9760(&a, self + 0x470 + i * 16); func_00406DF0(self + 0x220, &a); }
+                    { CVector b; func_00517E30(&b, D_007FDD90 + i * 12); func_00406E40(self + 0x220, &b); }
                     M c;
                     func_001FA490(&c, &q);
                     func_00406E90(self + 0x220, &c);

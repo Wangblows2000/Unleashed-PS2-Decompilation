@@ -2,7 +2,7 @@
  "template": "src/templates/w19_sp_new_owned_member.cpp",
  "template_sha256": "9396258f1a53ead86b4455f0d01992cdcb2a29b7c27ec07bb48a7acc45805334",
  "generated_source": "src/families/w19_sp_new_owned_member.cpp",
- "generated_source_sha256": "d2ae5e42267107b624a60f2dbe8b44e2ec91bf5b212ad1e6d84cf3bda3204047",
+ "generated_source_sha256": "4ea954636525cb2524448591771abb00814cc24eb036d8d80de92bea2b3a6cf7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -25,17 +25,18 @@
     "__ct__11CC_001733B0Fv": "0x001733B0",
     "__ct__11CC_00175550Fv": "0x00175550",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084CD40": "0x0084CD40",
-    "__vt__10C_0084CD60": "0x0084CD60",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__41TPostureBrake_CPlayerSpeedPosture3DCommon": "0x0084CD60",
+    "__vt__72boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture3DCommon": "0x0084CD40",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "4b4dda0b75c9424566687cfeec26173e3dd77c2cadca465de910fd9af467ed7e",
    "compiled_function_sha256": "0d005d989219a736aaeeac61dd854d2171fe7583c30ccd2f30448d411aab86d7",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00198E20"
   },
   {
    "module": "SLUS_218.46",
@@ -50,17 +51,18 @@
     "__ct__11CC_001733B0Fv": "0x001733B0",
     "__ct__11CC_00175220Fv": "0x00175220",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084CCE0": "0x0084CCE0",
-    "__vt__10C_0084CD00": "0x0084CD00",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__40TPostureStop_CPlayerSpeedPosture3DCommon": "0x0084CD00",
+    "__vt__71boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture3DCommon": "0x0084CCE0",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "244a865002a3114d9dab0f726c0c1bddd8da8df6b9e286e478fa1161e3f1005a",
    "compiled_function_sha256": "266f837c842cfe413f43aac10df7e69eaab726f992470dcc70595c022ad402bc",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00199040"
   },
   {
    "module": "SLUS_218.46",
@@ -75,17 +77,18 @@
     "__ct__11CC_001733B0Fv": "0x001733B0",
     "__ct__11CC_0020B660Fv": "0x0020B660",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084CBE0": "0x0084CBE0",
-    "__vt__10C_0084CC00": "0x0084CC00",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__50TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon": "0x0084CC00",
+    "__vt__81boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon": "0x0084CBE0",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "e28bdae90434e9630a0b628c33357eef4394c15ac389569775d1b928eaa8a22e",
    "compiled_function_sha256": "f8e72d512a6e52fa947742886415aa1c855fcb4cee8e35e166cbe75798fd450c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00199BC0"
   },
   {
    "module": "SLUS_218.46",
@@ -100,17 +103,18 @@
     "__ct__11CC_001733B0Fv": "0x001733B0",
     "__ct__11CC_002E0540Fv": "0x002E0540",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084CB00": "0x0084CB00",
-    "__vt__10C_0084CB20": "0x0084CB20",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__48TPostureShoesSliding_CPlayerSpeedPosture3DCommon": "0x0084CB20",
+    "__vt__79boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture3DCommon": "0x0084CB00",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "0f5c50333929a5ca184f0d6a23d96649feb0a5cfc47deb7959752b5637195ef1",
    "compiled_function_sha256": "266f837c842cfe413f43aac10df7e69eaab726f992470dcc70595c022ad402bc",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0019A820"
   },
   {
    "module": "SLUS_218.46",
@@ -125,17 +129,18 @@
     "__ct__11CC_001733B0Fv": "0x001733B0",
     "__ct__11CC_00321A80Fv": "0x00321A80",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084CAA0": "0x0084CAA0",
-    "__vt__10C_0084CAC0": "0x0084CAC0",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__49TPostureWallJumpReady_CPlayerSpeedPosture3DCommon": "0x0084CAC0",
+    "__vt__80boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture3DCommon": "0x0084CAA0",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "451bd39ddedde468ad4dbdab9dafe747b1a5d26a54d79caccadb197bf984af6e",
    "compiled_function_sha256": "266f837c842cfe413f43aac10df7e69eaab726f992470dcc70595c022ad402bc",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0019AAC0"
   },
   {
    "module": "SLUS_218.46",
@@ -150,17 +155,18 @@
     "__ct__11CC_001733B0Fv": "0x001733B0",
     "__ct__11CC_0033C8D0Fv": "0x0033C8D0",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084CA40": "0x0084CA40",
-    "__vt__10C_0084CA60": "0x0084CA60",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__49TPostureWallWalkReady_CPlayerSpeedPosture3DCommon": "0x0084CA60",
+    "__vt__80boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture3DCommon": "0x0084CA40",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "0afafd48cca8b6650b39861ed6437495912525414c0097eb285ae9fefffdf1ae",
    "compiled_function_sha256": "266f837c842cfe413f43aac10df7e69eaab726f992470dcc70595c022ad402bc",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0019AD60"
   },
   {
    "module": "SLUS_218.46",
@@ -175,17 +181,18 @@
     "__ct__11CC_001733B0Fv": "0x001733B0",
     "__ct__11CC_0034E650Fv": "0x0034E650",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084C9E0": "0x0084C9E0",
-    "__vt__10C_0084CA00": "0x0084CA00",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__54TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon": "0x0084CA00",
+    "__vt__85boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon": "0x0084C9E0",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "fc8ee0efd276f6a6afcf46a0a068d1b60bc4f4f376245dd5f751b75354b7cc58",
    "compiled_function_sha256": "bb491784fa0a415c63633923d4b4388beebcbfcd600b696414da6d1869f225fe",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0019B000"
   },
   {
    "module": "SLUS_218.46",
@@ -200,17 +207,18 @@
     "__ct__11CC_00175550Fv": "0x00175550",
     "__ct__11CC_00260DA0Fv": "0x00260DA0",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084F9C0": "0x0084F9C0",
-    "__vt__10C_0084F9E0": "0x0084F9E0",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__41TPostureBrake_CPlayerSpeedPosture2DCommon": "0x0084F9E0",
+    "__vt__72boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture2DCommon": "0x0084F9C0",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "ad0336ebc162574c35f6f0ace7c2a4a6cb6074a7f5a5a3eff6138ef691d3b6ac",
    "compiled_function_sha256": "ba62bf27d8308894704890852e34d51e37e829b2d5e1caac64fc43e6c1658623",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00204A30"
   },
   {
    "module": "SLUS_218.46",
@@ -225,17 +233,18 @@
     "__ct__11CC_00175220Fv": "0x00175220",
     "__ct__11CC_00260DA0Fv": "0x00260DA0",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084F960": "0x0084F960",
-    "__vt__10C_0084F980": "0x0084F980",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__40TPostureStop_CPlayerSpeedPosture2DCommon": "0x0084F980",
+    "__vt__71boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture2DCommon": "0x0084F960",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "3e02313f23d384baf24a1c48fcf38e56ed35c7baac1d78c88bf1305328f79b32",
    "compiled_function_sha256": "f0da8ea0bdb048e907982b37c3b982d0451185a36ff62a78d6a093fda2b0f9c7",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00204C50"
   },
   {
    "module": "SLUS_218.46",
@@ -250,17 +259,18 @@
     "__ct__11CC_0020B660Fv": "0x0020B660",
     "__ct__11CC_00260DA0Fv": "0x00260DA0",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084F8E0": "0x0084F8E0",
-    "__vt__10C_0084F900": "0x0084F900",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__50TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon": "0x0084F900",
+    "__vt__81boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon": "0x0084F8E0",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "b741330f3678079e413b72df18accbfdb25a70dbb569745dc67dff041bcbdbc3",
    "compiled_function_sha256": "34f5d4422f6baa7c418605687b9811e87395006e9a7cad768dd228b4a923dd10",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00205070"
   },
   {
    "module": "SLUS_218.46",
@@ -275,17 +285,18 @@
     "__ct__11CC_00260DA0Fv": "0x00260DA0",
     "__ct__11CC_002E0540Fv": "0x002E0540",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084F880": "0x0084F880",
-    "__vt__10C_0084F8A0": "0x0084F8A0",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__48TPostureShoesSliding_CPlayerSpeedPosture2DCommon": "0x0084F8A0",
+    "__vt__79boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture2DCommon": "0x0084F880",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "c3f4f413108ff9a69a7e2e180648416aab16db9f48474b97c8b6afa38160b009",
    "compiled_function_sha256": "f0da8ea0bdb048e907982b37c3b982d0451185a36ff62a78d6a093fda2b0f9c7",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_002052D0"
   },
   {
    "module": "SLUS_218.46",
@@ -300,17 +311,18 @@
     "__ct__11CC_00260DA0Fv": "0x00260DA0",
     "__ct__11CC_00321A80Fv": "0x00321A80",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084F820": "0x0084F820",
-    "__vt__10C_0084F840": "0x0084F840",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__49TPostureWallJumpReady_CPlayerSpeedPosture2DCommon": "0x0084F840",
+    "__vt__80boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture2DCommon": "0x0084F820",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "6a6ec489bd4aa966c19335e6c75efda8cc95243186ca264eaae587c00c8f102b",
    "compiled_function_sha256": "f0da8ea0bdb048e907982b37c3b982d0451185a36ff62a78d6a093fda2b0f9c7",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_002054F0"
   },
   {
    "module": "SLUS_218.46",
@@ -325,17 +337,18 @@
     "__ct__11CC_00260DA0Fv": "0x00260DA0",
     "__ct__11CC_0033C8D0Fv": "0x0033C8D0",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084F7C0": "0x0084F7C0",
-    "__vt__10C_0084F7E0": "0x0084F7E0",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__49TPostureWallWalkReady_CPlayerSpeedPosture2DCommon": "0x0084F7E0",
+    "__vt__80boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture2DCommon": "0x0084F7C0",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "f53043fb4340b5b6b704817147acc278bcaf05ad0d5bbbee1b62aaae5d23dda4",
    "compiled_function_sha256": "f0da8ea0bdb048e907982b37c3b982d0451185a36ff62a78d6a093fda2b0f9c7",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00205710"
   },
   {
    "module": "SLUS_218.46",
@@ -350,19 +363,21 @@
     "__ct__11CC_00260DA0Fv": "0x00260DA0",
     "__ct__11CC_0034E650Fv": "0x0034E650",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084F760": "0x0084F760",
-    "__vt__10C_0084F780": "0x0084F780",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__54TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon": "0x0084F780",
+    "__vt__85boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon": "0x0084F760",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "52b27e0efd97009efa176149f60dd8a1bd660fc9d18108dd196659a20c0f41bf",
    "compiled_function_sha256": "d1733d7d4fda1e6daea4afd2ffe8127459e54e62f4788b8a02c46821ed208890",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00205930"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

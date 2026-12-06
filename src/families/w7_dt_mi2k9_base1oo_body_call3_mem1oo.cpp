@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x0044B140 (144 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00859660 (vtable 00859660) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimSonicBoxPiece (vtable 00859660) deriving from CD_001089E0 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (vptr at 28, destructor plus 9 more virtual functions,
 // so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). User body: func_0044B680(this); func_0044B580(this);
 // func_0044B3C0(this). Member with out-of-line destructor (flags -1): CD_000DA130 at +380.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_00859660Fv
+// SYMBOL: __dt__16GimSonicBoxPieceFv
 #include "common.h"
 extern "C" void func_0044B680(void* self);
 extern "C" void func_0044B580(void* self);
@@ -44,12 +44,12 @@ struct CD_001089E0 : UnkP_0044B140, UnkQ_0044B140 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00859660 : CD_001089E0 {
-    virtual ~C_00859660();
+struct GimSonicBoxPiece : CD_001089E0 {
+    virtual ~GimSonicBoxPiece();
     u8 pad0[380 - 72 - 4];
     CD_000DA130 a;
 };
-C_00859660::~C_00859660() {
+GimSonicBoxPiece::~GimSonicBoxPiece() {
     func_0044B680(this);
     func_0044B580(this);
     func_0044B3C0(this);

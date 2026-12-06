@@ -64,11 +64,11 @@ struct UnkSharedPtr {
     void reset() { UnkSharedPtr().swap(*this); }
 };
 extern "C" void func_001F9760(void*, const void*);
-class C_0084A2C0 {
+class CVector {
 public:
     char pad[0xC];
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
 extern "C" char* D_00872F48;
 extern "C" char D_007D4A20[];
@@ -76,15 +76,15 @@ extern "C" char D_007D4A38[];
 extern "C" char D_007D4A40[];
 extern "C" char D_007D4A48[];
 extern "C" char D_007D4A50[];
-extern "C" C_0084A2C0 func_001F9CF0(void*);
-extern "C" C_0084A2C0 func_001F93C0(const C_0084A2C0&);
+extern "C" CVector func_001F9CF0(void*);
+extern "C" CVector func_001F93C0(const CVector&);
 extern "C" f32 func_0032D2B0(void*);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0&, f32);
-extern "C" UnkSharedPtr func_0032D6D0(const C_0084A2C0&, const C_0084A2C0&, const char*, const char*, const char*, const char*, const char*, const char*);
+extern "C" CVector func_0016F6D0(const CVector&, f32);
+extern "C" UnkSharedPtr func_0032D6D0(const CVector&, const CVector&, const char*, const char*, const char*, const char*, const char*, const char*);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, char* s, int n, void* v, UnkSharedPtr p);
 extern "C" void func_0032CE50(char* self) {
-    C_0084A2C0 a(*(C_0084A2C0*)(D_00872F48 + 0xD0));
-    C_0084A2C0 b = func_0016F6D0(func_001F93C0(func_001F9CF0(self + 0xC0)), func_0032D2B0(self));
+    CVector a(*(CVector*)(D_00872F48 + 0xD0));
+    CVector b = func_0016F6D0(func_001F93C0(func_001F9CF0(self + 0xC0)), func_0032D2B0(self));
     UnkSharedPtr p = func_0032D6D0(a, b, D_007D4A38, D_007D4A40, D_007D4A48, D_007D4A48, D_007D4A48, D_007D4A50);
     InvokeTargetByIdWithFileLine(self + 0x20, D_007D4A20, 0x18D, *(void**)(self + 0x204), p);
 }

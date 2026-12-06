@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x0010DEB0 (60 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ default constructor of C_0084AF60 (vtable 0084AF60, vptr at +8) deriving from CC_002A34D0
+// Family template: MW C++ default constructor of CGameSetting_CNutsMission (vtable 0084AF60, vptr at +8) deriving from CC_002A34D0
 // (out-of-line default constructor at 002A34D0, 8 bytes of data before its vptr); the derived constructor
 // zeroes two words at +0xC and +0x10. Class names are placeholders.
-// SYMBOL: __ct__10C_0084AF60Fv
+// SYMBOL: __ct__25CGameSetting_CNutsMissionFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0_B8
 #define DEF_CC_002A34D0_B8
@@ -16,21 +16,21 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_0084AF60 : CC_002A34D0 {
+struct CGameSetting_CNutsMission : CC_002A34D0 {
     u32 unkC;
     u32 unk10;
-    C_0084AF60();
-    virtual ~C_0084AF60();
+    CGameSetting_CNutsMission();
+    virtual ~CGameSetting_CNutsMission();
 };
-C_0084AF60::C_0084AF60() : unkC(0), unk10(0) {}
+CGameSetting_CNutsMission::CGameSetting_CNutsMission() : unkC(0), unk10(0) {}
 #endif
 
 /* SLUS_218.46 0x002F66A0 (60 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ default constructor of C_00853C80 (vtable 00853C80, vptr at +8) deriving from CC_002A34D0
+// Family template: MW C++ default constructor of CNutsSeeThrough (vtable 00853C80, vptr at +8) deriving from CC_002A34D0
 // (out-of-line default constructor at 002A34D0, 8 bytes of data before its vptr); the derived constructor
 // zeroes two words at +0xC and +0x10. Class names are placeholders.
-// SYMBOL: __ct__10C_00853C80Fv
+// SYMBOL: __ct__15CNutsSeeThroughFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0_B8
 #define DEF_CC_002A34D0_B8
@@ -40,11 +40,11 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_00853C80 : CC_002A34D0 {
+struct CNutsSeeThrough : CC_002A34D0 {
     u32 unkC;
     u32 unk10;
-    C_00853C80();
-    virtual ~C_00853C80();
+    CNutsSeeThrough();
+    virtual ~CNutsSeeThrough();
 };
-C_00853C80::C_00853C80() : unkC(0), unk10(0) {}
+CNutsSeeThrough::CNutsSeeThrough() : unkC(0), unk10(0) {}
 #endif

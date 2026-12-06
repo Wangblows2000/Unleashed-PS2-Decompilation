@@ -2,7 +2,7 @@
 struct W19B { u32 d[4]; };
 struct S509 { u32 d[8]; };
 struct B44 { u32 d[11]; };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 class UnkVirt_004C9ED0 { public: char pad[0x1C];
   virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
   virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
@@ -25,8 +25,8 @@ extern "C" void NNModel_Construct(void*);
 extern "C" void NNTexList_Construct(void*);
 extern "C" void func_001EDFF0(void*, int);
 extern "C" void func_004CA160(void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" void func_001F80F0(void*, C_0084A2C0*);
+extern "C" CVector func_001F9D00(void*);
+extern "C" void func_001F80F0(void*, CVector*);
 extern "C" void* GimRing2_Construct(char* t, B44* a) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
@@ -45,7 +45,7 @@ extern "C" void* GimRing2_Construct(char* t, B44* a) {
     func_001EDFF0(D_00872F48, 1);
     func_004CA160(t);
     {
-        C_0084A2C0 v = func_001F9D00(t + 0xC0);
+        CVector v = func_001F9D00(t + 0xC0);
         func_001F80F0(t, &v);
     }
     ((UnkVirt_004C9ED0*)t)->v19(2, 0x7D0);

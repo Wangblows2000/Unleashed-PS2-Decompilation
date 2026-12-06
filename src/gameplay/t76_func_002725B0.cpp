@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, void* s);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(void* p) { func_001F9760(this, p); }
-    virtual ~C_0084A2C0() {}
+    CVector(void* p) { func_001F9760(this, p); }
+    virtual ~CVector() {}
 };
 struct S {
     char pad0[0xC];
@@ -20,7 +20,7 @@ struct S {
 };
 extern "C" void func_0024BF30(void* p, s32 a, s32 b);
 extern "C" void* func_001EF220(void* p);
-extern "C" void func_002746B0(S* s, void* p, C_0084A2C0* v, s32 n);
+extern "C" void func_002746B0(S* s, void* p, CVector* v, s32 n);
 extern "C" void func_002725B0(S* s, void* p) {
     if (s->nC == 0) {
         func_0024BF30(p, 0xA2, 0);
@@ -30,7 +30,7 @@ extern "C" void func_002725B0(S* s, void* p) {
         s->b47 = 1;
     }
     if (s->nC < 2) {
-        C_0084A2C0 v(func_001EF220(p));
+        CVector v(func_001EF220(p));
         v.y = s->f88;
         func_002746B0(s, p, &v, 1);
     }

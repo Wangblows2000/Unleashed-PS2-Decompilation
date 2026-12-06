@@ -3,14 +3,14 @@ extern "C" void func_002C2510(void*);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_002C2570();
 extern "C" void func_002C5000(int, int, int, int);
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void*);
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void*);
 struct X { int a; int b; u8 f0:1, f1:1, f2:1, f3:1, f4:1, f5:1; char pad[3]; f32 v; };
 extern "C" X* func_00693480(int);
 struct G { u8 on; char pad[3]; int h; int c; };
 struct Ent { int key; int val; };
 struct Cont;
-extern "C" void func_00327F90(Cont*, int, int, C_0084A2C0*, int, int, f32);
+extern "C" void func_00327F90(Cont*, int, int, CVector*, int, int, f32);
 extern char D_00874A00[];
 extern char D_00898580[];
 extern G* D_00873264;
@@ -52,7 +52,7 @@ struct Cont {
             p->key = -1;
         }
     }
-    void Play(X* x, C_0084A2C0* pos) {
+    void Play(X* x, CVector* pos) {
         if (!x) return;
         if (x->f0) {
             func_00327F90(this, x->f3, x->a, pos, x->f4, x->f5, x->v);
@@ -69,7 +69,7 @@ struct Cont {
 };
 
 extern "C" void func_004C4DE0(char* self, int mode) {
-    C_0084A2C0 pos = func_001F9D00(self + 0xC0);
+    CVector pos = func_001F9D00(self + 0xC0);
     Cont c;
     switch (mode) {
     case 0:

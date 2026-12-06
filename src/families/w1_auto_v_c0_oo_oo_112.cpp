@@ -7,7 +7,7 @@
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_0084A650Fv
+// SYMBOL: __dt__22Message_MsgSetPositionFv
 #include "common.h"
 #ifndef DEF_CD_000ECCD0
 #define DEF_CD_000ECCD0
@@ -25,14 +25,14 @@ struct CD_000DB3D0 {
     ~CD_000DB3D0();
 };
 #endif
-struct C_0084A650 : CD_000ECCD0 {
-    virtual ~C_0084A650();
+struct Message_MsgSetPosition : CD_000ECCD0 {
+    virtual ~Message_MsgSetPosition();
 #if 16 - (12 + 4) > 0
     u8 pad0[16 - (12 + 4)];
 #endif
     CD_000DB3D0 m1;
 };
-C_0084A650::~C_0084A650() {}
+Message_MsgSetPosition::~Message_MsgSetPosition() {}
 #endif
 
 /* SLUS_218.46 0x000F1970 (112 bytes) */
@@ -41,7 +41,7 @@ C_0084A650::~C_0084A650() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_0084A758Fv
+// SYMBOL: __dt__28Message_MsgSetStartTransformFv
 #include "common.h"
 #ifndef DEF_CD_000ECCD0
 #define DEF_CD_000ECCD0
@@ -59,14 +59,14 @@ struct CD_000DB3D0 {
     ~CD_000DB3D0();
 };
 #endif
-struct C_0084A758 : CD_000ECCD0 {
-    virtual ~C_0084A758();
+struct Message_MsgSetStartTransform : CD_000ECCD0 {
+    virtual ~Message_MsgSetStartTransform();
 #if 16 - (12 + 4) > 0
     u8 pad0[16 - (12 + 4)];
 #endif
     CD_000DB3D0 m1;
 };
-C_0084A758::~C_0084A758() {}
+Message_MsgSetStartTransform::~Message_MsgSetStartTransform() {}
 #endif
 
 /* SLUS_218.46 0x0033CD00 (112 bytes) */
@@ -75,7 +75,7 @@ C_0084A758::~C_0084A758() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_008548E0Fv
+// SYMBOL: __dt__10TAdventureFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
@@ -93,14 +93,14 @@ struct CD_000D2850 {
     ~CD_000D2850();
 };
 #endif
-struct C_008548E0 : CD_000E45D0 {
-    virtual ~C_008548E0();
+struct TAdventure : CD_000E45D0 {
+    virtual ~TAdventure();
 #if 32 - (28 + 4) > 0
     u8 pad0[32 - (28 + 4)];
 #endif
     CD_000D2850 m1;
 };
-C_008548E0::~C_008548E0() {}
+TAdventure::~TAdventure() {}
 #endif
 
 /* SLUS_218.46 0x003FA7F0 (112 bytes) */
@@ -109,7 +109,7 @@ C_008548E0::~C_008548E0() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_00857950Fv
+// SYMBOL: __dt__6TMovieFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
@@ -127,14 +127,14 @@ struct CD_000D2850 {
     ~CD_000D2850();
 };
 #endif
-struct C_00857950 : CD_000E45D0 {
-    virtual ~C_00857950();
+struct TMovie : CD_000E45D0 {
+    virtual ~TMovie();
 #if 32 - (28 + 4) > 0
     u8 pad0[32 - (28 + 4)];
 #endif
     CD_000D2850 m1;
 };
-C_00857950::~C_00857950() {}
+TMovie::~TMovie() {}
 #endif
 
 /* SLUS_218.46 0x003FBD00 (112 bytes) */
@@ -143,7 +143,7 @@ C_00857950::~C_00857950() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_008578E8Fv
+// SYMBOL: __dt__10CNutsMovieFv
 #include "common.h"
 #ifndef DEF_CD_002A34F0
 #define DEF_CD_002A34F0
@@ -161,14 +161,14 @@ struct CD_000FD0C0 {
     ~CD_000FD0C0();
 };
 #endif
-struct C_008578E8 : CD_002A34F0 {
-    virtual ~C_008578E8();
+struct CNutsMovie : CD_002A34F0 {
+    virtual ~CNutsMovie();
 #if 2068 - (8 + 4) > 0
     u8 pad0[2068 - (8 + 4)];
 #endif
     CD_000FD0C0 m1;
 };
-C_008578E8::~C_008578E8() {}
+CNutsMovie::~CNutsMovie() {}
 #endif
 
 /* SLUS_218.46 0x004ADE70 (112 bytes) */
@@ -177,7 +177,7 @@ C_008578E8::~C_008578E8() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_0085BCA0Fv
+// SYMBOL: __dt__20ClearResult_TCSDDrawFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
@@ -195,14 +195,14 @@ struct CD_000D2850 {
     ~CD_000D2850();
 };
 #endif
-struct C_0085BCA0 : CD_000E45D0 {
-    virtual ~C_0085BCA0();
+struct ClearResult_TCSDDraw : CD_000E45D0 {
+    virtual ~ClearResult_TCSDDraw();
 #if 32 - (28 + 4) > 0
     u8 pad0[32 - (28 + 4)];
 #endif
     CD_000D2850 m1;
 };
-C_0085BCA0::~C_0085BCA0() {}
+ClearResult_TCSDDraw::~ClearResult_TCSDDraw() {}
 #endif
 
 /* SLUS_218.46 0x004F31F0 (112 bytes) */
@@ -211,7 +211,7 @@ C_0085BCA0::~C_0085BCA0() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_0085D1E0Fv
+// SYMBOL: __dt__14World_TCSDDrawFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
@@ -229,14 +229,14 @@ struct CD_000D2850 {
     ~CD_000D2850();
 };
 #endif
-struct C_0085D1E0 : CD_000E45D0 {
-    virtual ~C_0085D1E0();
+struct World_TCSDDraw : CD_000E45D0 {
+    virtual ~World_TCSDDraw();
 #if 32 - (28 + 4) > 0
     u8 pad0[32 - (28 + 4)];
 #endif
     CD_000D2850 m1;
 };
-C_0085D1E0::~C_0085D1E0() {}
+World_TCSDDraw::~World_TCSDDraw() {}
 #endif
 
 /* SLUS_218.46 0x004FF7B0 (112 bytes) */
@@ -245,7 +245,7 @@ C_0085D1E0::~C_0085D1E0() {}
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_0085D5E0Fv
+// SYMBOL: __dt__11PS2SkeletonFv
 #include "common.h"
 #ifndef DEF_CD_000E34D0
 #define DEF_CD_000E34D0
@@ -263,12 +263,12 @@ struct CD_005090F0 {
     ~CD_005090F0();
 };
 #endif
-struct C_0085D5E0 : CD_000E34D0 {
-    virtual ~C_0085D5E0();
+struct PS2Skeleton : CD_000E34D0 {
+    virtual ~PS2Skeleton();
 #if 5381 - (4 + 4) > 0
     u8 pad0[5381 - (4 + 4)];
 #endif
     CD_005090F0 m1;
 };
-C_0085D5E0::~C_0085D5E0() {}
+PS2Skeleton::~PS2Skeleton() {}
 #endif

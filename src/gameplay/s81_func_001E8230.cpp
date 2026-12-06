@@ -34,20 +34,20 @@ struct UnkSharedPtr {
 };
 extern "C" void func_001F94C0(void* p);
 extern "C" void func_001F9760(void* d, const void* s);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
 extern "C" f32 D_008701C4;
 extern "C" char D_007BDD00[];
-extern "C" UnkSharedPtr func_001E9100(const C_0084A2C0& v);
+extern "C" UnkSharedPtr func_001E9100(const CVector& v);
 extern "C" u8 func_0016E8B0(void* self, const char* s, int n, int a, const UnkSharedPtr& p);
-extern "C" void func_001E83B0(void* self, const C_0084A2C0& v);
+extern "C" void func_001E83B0(void* self, const CVector& v);
 extern "C" void func_001E8230(void* self, int a) {
-    C_0084A2C0 v;
+    CVector v;
     u8 r;
     {
         UnkSharedPtr p = func_001E9100(v);
@@ -55,6 +55,6 @@ extern "C" void func_001E8230(void* self, int a) {
     }
     if (r) {
         v.y += D_008701C4;
-        func_001E83B0(self, C_0084A2C0(v));
+        func_001E83B0(self, CVector(v));
     }
 }

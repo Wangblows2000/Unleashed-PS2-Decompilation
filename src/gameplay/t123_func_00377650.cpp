@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct T60 { char b[0x10]; T60(int p); ~T60(); };
 extern "C" void func_000DCC90(T60* t, int p);
 extern "C" void func_000D2760(T60* t, int f);
@@ -23,19 +23,19 @@ extern "C" void func_0016E760(O* o, const T60& t);
 extern "C" void func_001856D0(O* o, int n);
 extern "C" void func_001DC470(O* o);
 extern "C" void func_00185AB0(O* o, f32 f);
-extern "C" C_0084A2C0 func_00183250(O* o);
-extern "C" f32 func_001F93A0(const C_0084A2C0& v);
+extern "C" CVector func_00183250(O* o);
+extern "C" f32 func_001F93A0(const CVector& v);
 extern "C" void* func_0018F280(O* o, int n);
-extern "C" C_0084A2C0 func_00183720(O* o);
+extern "C" CVector func_00183720(O* o);
 extern "C" int func_00167510(void* p, int* a, f32* b, int n);
 extern "C" f32 func_00167660(int a);
-extern "C" C_0084A2C0 func_001F93C0(const C_0084A2C0& v);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0& v, f32 s);
-extern "C" void func_00183320(O* o, const C_0084A2C0& v);
+extern "C" CVector func_001F93C0(const CVector& v);
+extern "C" CVector func_0016F6D0(const CVector& v, f32 s);
+extern "C" void func_00183320(O* o, const CVector& v);
 extern "C" void func_0016E2C0(O* o, int n);
 extern "C" void func_0016E370(O* o, f32 f);
-extern "C" C_0084A2C0 func_0016E680(O* o);
-extern "C" void func_001832D0(O* o, const C_0084A2C0& v);
+extern "C" CVector func_0016E680(O* o);
+extern "C" void func_001832D0(O* o, const CVector& v);
 extern "C" void func_00176D50(S* s);
 static inline f32 lim(void* p) {
     int a;
@@ -57,7 +57,7 @@ extern "C" void func_00377650(S* self) {
     if (self->b74) {
         void* p = func_0018F280(o, 1);
         if (func_001F93A0(func_00183720(o)) > lim(p)) {
-            C_0084A2C0 t = func_0016F6D0(func_001F93C0(func_00183720(o)), lim(p));
+            CVector t = func_0016F6D0(func_001F93C0(func_00183720(o)), lim(p));
             func_00183320(o, t);
         }
         func_0016E2C0(o, 0x51);

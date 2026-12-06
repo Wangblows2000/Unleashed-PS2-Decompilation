@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x003F76C0 (184 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ virtual destructor of C_008578B0 (vtable 008578B0, vptr at +0x1C) : CD_000E45D0
+// Family template (single layout): MW C++ virtual destructor of CLensFlare (vtable 008578B0, vptr at +0x1C) : CD_000E45D0
 // (destructor out of line, flags 0) with a user body: func_000DA210(&D_008915C0); D_008735A4 = 0. Members: array of 8 x
 // 0x150-byte CD_003F7F30 at +0x20 (__destroy_arr), CD_000FD0C0 at +0xAA0 and CD_000D2850 at +0xACC (flags -1), polymorphic
-// C_0084A2C0 at +0xB00 (inline empty destructor, vptr at +0xC inside). Deleting path: __dl__FPv. Placeholder names.
-// SYMBOL: __dt__10C_008578B0Fv
+// CVector at +0xB00 (inline empty destructor, vptr at +0xC inside). Deleting path: __dl__FPv. Placeholder names.
+// SYMBOL: __dt__10CLensFlareFv
 #include "common.h"
 extern "C" void func_000DA210(void* p);
 extern u8 D_008915C0[];
@@ -33,21 +33,21 @@ struct CD_000D2850 { s32 unk0; ~CD_000D2850(); };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-struct C_008578B0 : CD_000E45D0 {
-    virtual ~C_008578B0();
+struct CLensFlare : CD_000E45D0 {
+    virtual ~CLensFlare();
     CD_003F7F30 a[8];
     CD_000FD0C0 maa0;
     u8 pad0[0x28];
     CD_000D2850 macc;
     u8 pad1[0x30];
-    C_0084A2C0 mb00;
+    CVector mb00;
 };
-C_008578B0::~C_008578B0() {
+CLensFlare::~CLensFlare() {
     func_000DA210(D_008915C0);
     D_008735A4 = 0;
 }

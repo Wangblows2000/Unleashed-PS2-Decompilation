@@ -10,7 +10,7 @@ extern "C" int func_00217440(char*, char*, char*);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, char* a, char* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, char* a, char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, char* a, char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_003DD790(char* self) {
     const char* tab[2] = { D_007F4938, D_007F4948 };
     char a[0x20];
@@ -23,7 +23,7 @@ extern "C" void func_003DD790(char* self) {
                     func_00681230(b, D_007F48F0, tab[k], j + 1);
                     if (func_00217440(self + 0x4FC, a, b)) {
                         func_00681230(b, D_007F4950, j + 1);
-                        C_00850390 o(self + 0x4FC, a, b);
+                        CSDLIB_RCPtr_CSDLIB_CScene o(self + 0x4FC, a, b);
                         CSDLIB_RCPtrAbs_Construct2(&o, 0);
                     }
                 }

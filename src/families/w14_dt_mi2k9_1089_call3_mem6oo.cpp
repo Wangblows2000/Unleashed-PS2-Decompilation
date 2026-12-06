@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x004BF460 (204 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0085BDF0 (vtable 0085BDF0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEntrDoor (vtable 0085BDF0) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_004BFBA0(this);
 // func_004BFA00(this); func_004BF800(this). Members (out of line, flags -1): CD_003D7AE0, CD_000DA130, CD_003D7EA0 at +444/476/500,
 // then CD_003D7AE0, CD_000DA130, CD_003D8580 at +540/572/596. Class names are placeholders.
-// SYMBOL: __dt__10C_0085BDF0Fv
+// SYMBOL: __dt__11GimEntrDoorFv
 #include "common.h"
 #define W14PAD(n) (((n) > 0) ? (n) : 1)
 extern "C" void func_004BFBA0(void* self);
@@ -64,7 +64,7 @@ struct CD_001089E0 : UnkP_004BF460, UnkQ_004BF460 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_0085BDF0 : CD_001089E0 {
+struct GimEntrDoor : CD_001089E0 {
     u8 pad0[444 - 0x4C];
     CD_003D7AE0 m0;
     CD_000DA130 m1;
@@ -73,9 +73,9 @@ struct C_0085BDF0 : CD_001089E0 {
     CD_003D7AE0 m3;
     CD_000DA130 m4;
     CD_003D8580 m5;
-    virtual ~C_0085BDF0();
+    virtual ~GimEntrDoor();
 };
-C_0085BDF0::~C_0085BDF0() {
+GimEntrDoor::~GimEntrDoor() {
     func_004BFBA0(this);
     func_004BFA00(this);
     func_004BF800(this);

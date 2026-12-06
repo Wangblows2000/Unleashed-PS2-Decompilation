@@ -1,9 +1,9 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 extern "C" void func_001FA490(void* d, const void* s);
 struct M {
@@ -63,11 +63,11 @@ struct G { char pad[0x40]; M m; };
 extern "C" G* D_00872F48;
 struct S { char pad[0x68]; u8 b68; };
 extern "C" UnkVirt_00391B50* func_00164070();
-extern "C" C_0084A2C0 func_001F9D00(const M& m);
-extern "C" void func_0016DE50(UnkVirt_00391B50* o, const C_0084A2C0& q);
-extern "C" C_0084A2C0 func_001F9C80(const M& m);
-extern "C" void func_001859B0(UnkVirt_00391B50* o, const C_0084A2C0& v);
-extern "C" Q func_001F8AC0(const C_0084A2C0& v, s32 n);
+extern "C" CVector func_001F9D00(const M& m);
+extern "C" void func_0016DE50(UnkVirt_00391B50* o, const CVector& q);
+extern "C" CVector func_001F9C80(const M& m);
+extern "C" void func_001859B0(UnkVirt_00391B50* o, const CVector& v);
+extern "C" Q func_001F8AC0(const CVector& v, s32 n);
 extern "C" void func_00184130(UnkVirt_00391B50* o, const Q& q);
 extern "C" void func_00184160(UnkVirt_00391B50* o);
 extern "C" void func_0016E2C0(UnkVirt_00391B50* o, s32 n);
@@ -78,7 +78,7 @@ extern "C" void func_00391B50(S* s) {
     M m(D_00872F48->m);
     func_0016DE50(o, func_001F9D00(m));
     func_001859B0(o, func_001F9C80(m));
-    func_00184130(o, func_001F8AC0(C_0084A2C0(0.0f, 1.0f, 0.0f), 0));
+    func_00184130(o, func_001F8AC0(CVector(0.0f, 1.0f, 0.0f), 0));
     func_00184160(o);
     func_0016E2C0(o, 0xCD);
     func_001856E0(o, 0x54);

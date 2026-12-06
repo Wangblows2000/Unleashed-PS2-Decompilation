@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_mi2k9_base1oo_body_call2_mem2oo.cpp",
  "template_sha256": "0755edb4e4821ff239c4e1e91ca6039e56b5fca2eb0faad227079639f327f6c7",
  "generated_source": "src/families/w7_dt_mi2k9_base1oo_body_call2_mem2oo.cpp",
- "generated_source_sha256": "e2841e1c60f1b4d549f98ca37915205ce0576ef38769755b38b7e5c13a6e9855",
+ "generated_source_sha256": "f7049858f7ec19171da26c61e760cef3e8d1828cc2753afd83287ee9172a2c4f",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x0042AC20",
    "size": 148,
-   "symbol": "__dt__10C_00859020Fv",
+   "symbol": "__dt__17GimCommonGoalRingFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -26,19 +26,20 @@
     "__dt__11CD_000DA130Fv": "0x000DA130",
     "__dt__11CD_001089E0Fv": "0x001089E0",
     "__dt__11CD_003D7AE0Fv": "0x003D7AE0",
-    "__vt__10C_00859020": "0x00859020",
+    "__vt__17GimCommonGoalRing": "0x00859020",
     "func_0042AE80": "0x0042AE80",
     "func_0042B090": "0x0042B090"
    },
    "original_bytes_sha256": "3adf41d132895ba12d33a7cb9c985317f9ca91879ed4bab7cb0e846d3938a69a",
    "compiled_function_sha256": "b632e723a99213820e5394e648016f6a942aeb551da35bf8ae7e82ac33be5d42",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00859020Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00461350",
    "size": 148,
-   "symbol": "__dt__10C_00859CD0Fv",
+   "symbol": "__dt__19GimCommonDecorationFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -48,15 +49,17 @@
     "__dt__11CD_000DA130Fv": "0x000DA130",
     "__dt__11CD_001089E0Fv": "0x001089E0",
     "__dt__11CD_003D7AE0Fv": "0x003D7AE0",
-    "__vt__10C_00859CD0": "0x00859CD0",
+    "__vt__19GimCommonDecoration": "0x00859CD0",
     "func_00461540": "0x00461540",
     "func_00461680": "0x00461680"
    },
    "original_bytes_sha256": "19423d305f01c8b6f9a84a660c2ac34ec2310bc5d22b8c28320011168312cc8b",
    "compiled_function_sha256": "b632e723a99213820e5394e648016f6a942aeb551da35bf8ae7e82ac33be5d42",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00859CD0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

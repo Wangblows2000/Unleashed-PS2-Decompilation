@@ -7,19 +7,19 @@
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_00852E50Fv
+// SYMBOL: __dt__72boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_charFv
 #include "common.h"
 extern "C" void func_002CDF50(void* self);
-struct C_00852E10 {
+struct std_basic_streambuf_char_std_char_traits_char {
 #if 0 > 0
     u8 unk0[0];
 #endif
-    virtual ~C_00852E10() {}
+    virtual ~std_basic_streambuf_char_std_char_traits_char() {}
 };
-struct C_00852E50 : C_00852E10 {
-    virtual ~C_00852E50();
+struct boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char : std_basic_streambuf_char_std_char_traits_char {
+    virtual ~boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char();
 };
-C_00852E50::~C_00852E50() {
+boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char::~boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char() {
     func_002CDF50(this);
 }
 #endif

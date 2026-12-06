@@ -2,13 +2,13 @@
 extern "C" void* func_000D6BD0(unsigned n);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 struct F4 { f32 a, b, c, d; };
-class C_0084ACF0 { public: virtual void v0() {} };
-class C_0085CC50 : public C_0084ACF0 {
+class boost_any_placeholder { public: virtual void v0() {} };
+class boost_any_holder_CNutsDarkGaiaEye_stcDGShakeCam : public boost_any_placeholder {
 public:
     F4 f;
-    C_0085CC50(const f32* p) : f(*(const F4*)(p + 1)) {}
+    boost_any_holder_CNutsDarkGaiaEye_stcDGShakeCam(const f32* p) : f(*(const F4*)(p + 1)) {}
     virtual void v0() {}
 };
-extern "C" C_0085CC50* func_004DD5A0(f32* p) {
-    return new C_0085CC50(p);
+extern "C" boost_any_holder_CNutsDarkGaiaEye_stcDGShakeCam* func_004DD5A0(f32* p) {
+    return new boost_any_holder_CNutsDarkGaiaEye_stcDGShakeCam(p);
 }

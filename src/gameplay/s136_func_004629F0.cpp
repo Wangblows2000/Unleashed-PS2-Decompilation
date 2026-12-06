@@ -21,7 +21,7 @@ extern "C" void func_00463020(void*, int);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s) { func_002194A0(this, s, D_007FC320, D_007FC328, 3); } };
-class C_00850390 : public Bs { public: C_00850390(void* s) : Bs(s) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s) : Bs(s) {} virtual void v0(); char pad[0x4]; };
 static inline Inst* get() {
     if (!D_00872C08) {
         if (!D_00872C04) {
@@ -36,7 +36,7 @@ static inline Inst* get() {
 extern "C" void func_004629F0(char* t) {
     HeapStack_Push(1);
     {
-        C_00850390 a(*(char**)(t + 0x50) + 0x38);
+        CSDLIB_RCPtr_CSDLIB_CScene a(*(char**)(t + 0x50) + 0x38);
         CSDLIB_RCPtrAbs_Construct2(&a, 0);
     }
     int m = get()->mode == 6;

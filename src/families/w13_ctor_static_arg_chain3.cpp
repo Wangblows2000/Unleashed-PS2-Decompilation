@@ -3,13 +3,13 @@
 
 /* SLUS_218.46 0x002D5010 (200 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: out-of-line MW constructor of C_00852F70(a) over a three-level class chain: the base CC_000E4520
+// Family template: out-of-line MW constructor of CSonicEffectBoost(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
 // where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_00885AD0; guard/cache in small data, same as
-// w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_00852F70 stores -1
+// w4_two_cached_statics_then_query); the middle class CParticleState stores a at +0x20 and sets flag 8 at +4; CSonicEffectBoost stores -1
 // at +0x28. Field meanings and real names unknown.
-// SYMBOL: __ct__10C_00852F70FPv
+// SYMBOL: __ct__17CSonicEffectBoostFPv
 #include "common.h"
 #ifndef DEF_W13_CTOR_STATIC_ARG_CHAIN3
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
@@ -40,31 +40,31 @@ static inline void* W13GetStatic_002D5010() {
     }
     return D_00872CD8;
 }
-struct C_00853060 : CC_000E4520 {
+struct CParticleState : CC_000E4520 {
     void* unk20;
-    C_00853060(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
+    CParticleState(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
     virtual void unk_v0();
 };
-struct C_00852F70 : C_00853060 {
+struct CSonicEffectBoost : CParticleState {
     u32 unk24;
     s32 unk28;
-    C_00852F70(void* a);
+    CSonicEffectBoost(void* a);
     virtual void unk_v0();
 };
-C_00852F70::C_00852F70(void* a) : C_00853060(func_000E5540(W13GetStatic_002D5010(), 0x11), a) {
+CSonicEffectBoost::CSonicEffectBoost(void* a) : CParticleState(func_000E5540(W13GetStatic_002D5010(), 0x11), a) {
     unk28 = -1;
 }
 #endif
 
 /* SLUS_218.46 0x002EA290 (200 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: out-of-line MW constructor of C_008537F0(a) over a three-level class chain: the base CC_000E4520
+// Family template: out-of-line MW constructor of CSonicEffectLightSpeedDash(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
 // where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_00885E20; guard/cache in small data, same as
-// w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_008537F0 stores -1
+// w4_two_cached_statics_then_query); the middle class CParticleState stores a at +0x20 and sets flag 8 at +4; CSonicEffectLightSpeedDash stores -1
 // at +0x28. Field meanings and real names unknown.
-// SYMBOL: __ct__10C_008537F0FPv
+// SYMBOL: __ct__26CSonicEffectLightSpeedDashFPv
 #include "common.h"
 #ifndef DEF_W13_CTOR_STATIC_ARG_CHAIN3
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
@@ -95,31 +95,31 @@ static inline void* W13GetStatic_002EA290() {
     }
     return D_00872CD8;
 }
-struct C_00853060 : CC_000E4520 {
+struct CParticleState : CC_000E4520 {
     void* unk20;
-    C_00853060(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
+    CParticleState(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
     virtual void unk_v0();
 };
-struct C_008537F0 : C_00853060 {
+struct CSonicEffectLightSpeedDash : CParticleState {
     u32 unk24;
     s32 unk28;
-    C_008537F0(void* a);
+    CSonicEffectLightSpeedDash(void* a);
     virtual void unk_v0();
 };
-C_008537F0::C_008537F0(void* a) : C_00853060(func_000E5540(W13GetStatic_002EA290(), 0x11), a) {
+CSonicEffectLightSpeedDash::CSonicEffectLightSpeedDash(void* a) : CParticleState(func_000E5540(W13GetStatic_002EA290(), 0x11), a) {
     unk28 = -1;
 }
 #endif
 
 /* SLUS_218.46 0x00387070 (200 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: out-of-line MW constructor of C_008558A0(a) over a three-level class chain: the base CC_000E4520
+// Family template: out-of-line MW constructor of CSonicEffectHomingAttack(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
 // where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_00890CE0; guard/cache in small data, same as
-// w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_008558A0 stores -1
+// w4_two_cached_statics_then_query); the middle class CParticleState stores a at +0x20 and sets flag 8 at +4; CSonicEffectHomingAttack stores -1
 // at +0x28. Field meanings and real names unknown.
-// SYMBOL: __ct__10C_008558A0FPv
+// SYMBOL: __ct__24CSonicEffectHomingAttackFPv
 #include "common.h"
 #ifndef DEF_W13_CTOR_STATIC_ARG_CHAIN3
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
@@ -150,31 +150,31 @@ static inline void* W13GetStatic_00387070() {
     }
     return D_00872CD8;
 }
-struct C_00853060 : CC_000E4520 {
+struct CParticleState : CC_000E4520 {
     void* unk20;
-    C_00853060(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
+    CParticleState(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
     virtual void unk_v0();
 };
-struct C_008558A0 : C_00853060 {
+struct CSonicEffectHomingAttack : CParticleState {
     u32 unk24;
     s32 unk28;
-    C_008558A0(void* a);
+    CSonicEffectHomingAttack(void* a);
     virtual void unk_v0();
 };
-C_008558A0::C_008558A0(void* a) : C_00853060(func_000E5540(W13GetStatic_00387070(), 0x11), a) {
+CSonicEffectHomingAttack::CSonicEffectHomingAttack(void* a) : CParticleState(func_000E5540(W13GetStatic_00387070(), 0x11), a) {
     unk28 = -1;
 }
 #endif
 
 /* SLUS_218.46 0x003874D0 (200 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: out-of-line MW constructor of C_008558F0(a) over a three-level class chain: the base CC_000E4520
+// Family template: out-of-line MW constructor of CSonicEffectGrindSpark(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
 // where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_00890D00; guard/cache in small data, same as
-// w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_008558F0 stores -1
+// w4_two_cached_statics_then_query); the middle class CParticleState stores a at +0x20 and sets flag 8 at +4; CSonicEffectGrindSpark stores -1
 // at +0x28. Field meanings and real names unknown.
-// SYMBOL: __ct__10C_008558F0FPv
+// SYMBOL: __ct__22CSonicEffectGrindSparkFPv
 #include "common.h"
 #ifndef DEF_W13_CTOR_STATIC_ARG_CHAIN3
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
@@ -205,31 +205,31 @@ static inline void* W13GetStatic_003874D0() {
     }
     return D_00872CD8;
 }
-struct C_00853060 : CC_000E4520 {
+struct CParticleState : CC_000E4520 {
     void* unk20;
-    C_00853060(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
+    CParticleState(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
     virtual void unk_v0();
 };
-struct C_008558F0 : C_00853060 {
+struct CSonicEffectGrindSpark : CParticleState {
     u32 unk24;
     s32 unk28;
-    C_008558F0(void* a);
+    CSonicEffectGrindSpark(void* a);
     virtual void unk_v0();
 };
-C_008558F0::C_008558F0(void* a) : C_00853060(func_000E5540(W13GetStatic_003874D0(), 0x11), a) {
+CSonicEffectGrindSpark::CSonicEffectGrindSpark(void* a) : CParticleState(func_000E5540(W13GetStatic_003874D0(), 0x11), a) {
     unk28 = -1;
 }
 #endif
 
 /* SLUS_218.46 0x00393230 (200 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: out-of-line MW constructor of C_00855EB0(a) over a three-level class chain: the base CC_000E4520
+// Family template: out-of-line MW constructor of CSonicEffectSpin(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
 // where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_00890E08; guard/cache in small data, same as
-// w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_00855EB0 stores -1
+// w4_two_cached_statics_then_query); the middle class CParticleState stores a at +0x20 and sets flag 8 at +4; CSonicEffectSpin stores -1
 // at +0x28. Field meanings and real names unknown.
-// SYMBOL: __ct__10C_00855EB0FPv
+// SYMBOL: __ct__16CSonicEffectSpinFPv
 #include "common.h"
 #ifndef DEF_W13_CTOR_STATIC_ARG_CHAIN3
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
@@ -260,31 +260,31 @@ static inline void* W13GetStatic_00393230() {
     }
     return D_00872CD8;
 }
-struct C_00853060 : CC_000E4520 {
+struct CParticleState : CC_000E4520 {
     void* unk20;
-    C_00853060(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
+    CParticleState(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
     virtual void unk_v0();
 };
-struct C_00855EB0 : C_00853060 {
+struct CSonicEffectSpin : CParticleState {
     u32 unk24;
     s32 unk28;
-    C_00855EB0(void* a);
+    CSonicEffectSpin(void* a);
     virtual void unk_v0();
 };
-C_00855EB0::C_00855EB0(void* a) : C_00853060(func_000E5540(W13GetStatic_00393230(), 0x11), a) {
+CSonicEffectSpin::CSonicEffectSpin(void* a) : CParticleState(func_000E5540(W13GetStatic_00393230(), 0x11), a) {
     unk28 = -1;
 }
 #endif
 
 /* SLUS_218.46 0x003CC280 (200 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: out-of-line MW constructor of C_00856BF0(a) over a three-level class chain: the base CC_000E4520
+// Family template: out-of-line MW constructor of CSonicEffectBoostOnWater(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
 // where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_00891190; guard/cache in small data, same as
-// w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_00856BF0 stores -1
+// w4_two_cached_statics_then_query); the middle class CParticleState stores a at +0x20 and sets flag 8 at +4; CSonicEffectBoostOnWater stores -1
 // at +0x28. Field meanings and real names unknown.
-// SYMBOL: __ct__10C_00856BF0FPv
+// SYMBOL: __ct__24CSonicEffectBoostOnWaterFPv
 #include "common.h"
 #ifndef DEF_W13_CTOR_STATIC_ARG_CHAIN3
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
@@ -315,31 +315,31 @@ static inline void* W13GetStatic_003CC280() {
     }
     return D_00872CD8;
 }
-struct C_00853060 : CC_000E4520 {
+struct CParticleState : CC_000E4520 {
     void* unk20;
-    C_00853060(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
+    CParticleState(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
     virtual void unk_v0();
 };
-struct C_00856BF0 : C_00853060 {
+struct CSonicEffectBoostOnWater : CParticleState {
     u32 unk24;
     s32 unk28;
-    C_00856BF0(void* a);
+    CSonicEffectBoostOnWater(void* a);
     virtual void unk_v0();
 };
-C_00856BF0::C_00856BF0(void* a) : C_00853060(func_000E5540(W13GetStatic_003CC280(), 0x11), a) {
+CSonicEffectBoostOnWater::CSonicEffectBoostOnWater(void* a) : CParticleState(func_000E5540(W13GetStatic_003CC280(), 0x11), a) {
     unk28 = -1;
 }
 #endif
 
 /* SLUS_218.46 0x00424760 (200 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: out-of-line MW constructor of C_00858B90(a) over a three-level class chain: the base CC_000E4520
+// Family template: out-of-line MW constructor of CSonicEffectDriftSpark(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
 // where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_008977E0; guard/cache in small data, same as
-// w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_00858B90 stores -1
+// w4_two_cached_statics_then_query); the middle class CParticleState stores a at +0x20 and sets flag 8 at +4; CSonicEffectDriftSpark stores -1
 // at +0x28. Field meanings and real names unknown.
-// SYMBOL: __ct__10C_00858B90FPv
+// SYMBOL: __ct__22CSonicEffectDriftSparkFPv
 #include "common.h"
 #ifndef DEF_W13_CTOR_STATIC_ARG_CHAIN3
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
@@ -370,31 +370,31 @@ static inline void* W13GetStatic_00424760() {
     }
     return D_00872CD8;
 }
-struct C_00853060 : CC_000E4520 {
+struct CParticleState : CC_000E4520 {
     void* unk20;
-    C_00853060(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
+    CParticleState(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
     virtual void unk_v0();
 };
-struct C_00858B90 : C_00853060 {
+struct CSonicEffectDriftSpark : CParticleState {
     u32 unk24;
     s32 unk28;
-    C_00858B90(void* a);
+    CSonicEffectDriftSpark(void* a);
     virtual void unk_v0();
 };
-C_00858B90::C_00858B90(void* a) : C_00853060(func_000E5540(W13GetStatic_00424760(), 0x11), a) {
+CSonicEffectDriftSpark::CSonicEffectDriftSpark(void* a) : CParticleState(func_000E5540(W13GetStatic_00424760(), 0x11), a) {
     unk28 = -1;
 }
 #endif
 
 /* SLUS_218.46 0x00483C90 (200 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: out-of-line MW constructor of C_0085A790(a) over a three-level class chain: the base CC_000E4520
+// Family template: out-of-line MW constructor of CSonicEffectInvincible(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
 // where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_00898090; guard/cache in small data, same as
-// w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_0085A790 stores -1
+// w4_two_cached_statics_then_query); the middle class CParticleState stores a at +0x20 and sets flag 8 at +4; CSonicEffectInvincible stores -1
 // at +0x28. Field meanings and real names unknown.
-// SYMBOL: __ct__10C_0085A790FPv
+// SYMBOL: __ct__22CSonicEffectInvincibleFPv
 #include "common.h"
 #ifndef DEF_W13_CTOR_STATIC_ARG_CHAIN3
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
@@ -425,31 +425,31 @@ static inline void* W13GetStatic_00483C90() {
     }
     return D_00872CD8;
 }
-struct C_00853060 : CC_000E4520 {
+struct CParticleState : CC_000E4520 {
     void* unk20;
-    C_00853060(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
+    CParticleState(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
     virtual void unk_v0();
 };
-struct C_0085A790 : C_00853060 {
+struct CSonicEffectInvincible : CParticleState {
     u32 unk24;
     s32 unk28;
-    C_0085A790(void* a);
+    CSonicEffectInvincible(void* a);
     virtual void unk_v0();
 };
-C_0085A790::C_0085A790(void* a) : C_00853060(func_000E5540(W13GetStatic_00483C90(), 0x11), a) {
+CSonicEffectInvincible::CSonicEffectInvincible(void* a) : CParticleState(func_000E5540(W13GetStatic_00483C90(), 0x11), a) {
     unk28 = -1;
 }
 #endif
 
 /* SLUS_218.46 0x004E2420 (200 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: out-of-line MW constructor of C_0085D090(a) over a three-level class chain: the base CC_000E4520
+// Family template: out-of-line MW constructor of CSonicEffectWaterWalk(a) over a three-level class chain: the base CC_000E4520
 // (vptr at +0x1C, a u16 flag word at +4) is built out of line from a value returned by func_000E5540(obj, 0x11),
 // where obj is the cached function-local static D_00877120 (ctor TMainTask_Construct, dtor TMainTask_Destruct, registered
 // with __register_global_object through the per-translation-unit node D_008988A0; guard/cache in small data, same as
-// w4_two_cached_statics_then_query); the middle class C_00853060 stores a at +0x20 and sets flag 8 at +4; C_0085D090 stores -1
+// w4_two_cached_statics_then_query); the middle class CParticleState stores a at +0x20 and sets flag 8 at +4; CSonicEffectWaterWalk stores -1
 // at +0x28. Field meanings and real names unknown.
-// SYMBOL: __ct__10C_0085D090FPv
+// SYMBOL: __ct__21CSonicEffectWaterWalkFPv
 #include "common.h"
 #ifndef DEF_W13_CTOR_STATIC_ARG_CHAIN3
 #define DEF_W13_CTOR_STATIC_ARG_CHAIN3
@@ -480,18 +480,18 @@ static inline void* W13GetStatic_004E2420() {
     }
     return D_00872CD8;
 }
-struct C_00853060 : CC_000E4520 {
+struct CParticleState : CC_000E4520 {
     void* unk20;
-    C_00853060(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
+    CParticleState(void* x, void* a) : CC_000E4520(x), unk20(a) { unk4 |= 8; }
     virtual void unk_v0();
 };
-struct C_0085D090 : C_00853060 {
+struct CSonicEffectWaterWalk : CParticleState {
     u32 unk24;
     s32 unk28;
-    C_0085D090(void* a);
+    CSonicEffectWaterWalk(void* a);
     virtual void unk_v0();
 };
-C_0085D090::C_0085D090(void* a) : C_00853060(func_000E5540(W13GetStatic_004E2420(), 0x11), a) {
+CSonicEffectWaterWalk::CSonicEffectWaterWalk(void* a) : CParticleState(func_000E5540(W13GetStatic_004E2420(), 0x11), a) {
     unk28 = -1;
 }
 #endif

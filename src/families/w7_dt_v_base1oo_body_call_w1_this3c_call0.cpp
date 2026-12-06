@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x003FB840 (132 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00857900 (vtable 00857900, vptr at +0) : CD_003204A0 (destructor out of line,
+// Family template: MW C++ virtual destructor of MMovie (vtable 00857900, vptr at +0) : CD_003204A0 (destructor out of line,
 // flags 0) with a user body: func_003FABF0(word at +12, 1); func_000D91A0(this, 60); func_000D9400().
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00857900Fv
+// SYMBOL: __dt__6MMovieFv
 #include "common.h"
 extern "C" void func_003FABF0(void* p, s32 n);
 extern "C" void func_000D91A0(void* self, s32 n);
@@ -17,14 +17,14 @@ struct CD_003204A0 {
     virtual ~CD_003204A0();
 };
 #endif
-struct C_00857900 : CD_003204A0 {
-    virtual ~C_00857900();
+struct MMovie : CD_003204A0 {
+    virtual ~MMovie();
 #if 12 - 4 > 0
     u8 pad0[12 - 4];
 #endif
     void* p;
 };
-C_00857900::~C_00857900() {
+MMovie::~MMovie() {
     func_003FABF0(p, 1);
     func_000D91A0(this, 60);
     func_000D9400();

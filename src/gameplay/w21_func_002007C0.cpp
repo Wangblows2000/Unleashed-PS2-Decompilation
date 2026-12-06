@@ -72,34 +72,34 @@ struct CC_002009F0 {
     CC_002009F0(u32 a, u32 b, u32 c, u32 d, u32 e);
 };
 typedef CC_002009F0 UnkObj;
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084F670 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CEventCollision : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084F670(UnkObj* p) : px_(p) {}
-    virtual ~C_0084F670();
+    boost_detail_sp_counted_impl_p_CEventCollision(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CEventCollision();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedPtr2 : UnkSharedPtr {
     UnkSharedPtr2(UnkObj* p) {
         px = p;
         pn.pi_ = 0;
-        pn.pi_ = (UnkSpCountedBase*)new C_0084F670(p);
+        pn.pi_ = (UnkSpCountedBase*)new boost_detail_sp_counted_impl_p_CEventCollision(p);
         if (pn.pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
         func_000E9D30(&pn, p, p);
     }

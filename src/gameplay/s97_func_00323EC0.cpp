@@ -1,34 +1,34 @@
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 { virtual ~C_0084A6A0() {} };
-struct C_0084A6B0 : C_0084A6A0 {};
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+struct std_exception { virtual ~std_exception() {} };
+struct std_bad_alloc : std_exception {};
+extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void HeapStack_Push(int a);
 extern "C" void HeapStack_Pop();
-struct C_0084A630 { int z; int pad[2]; C_0084A630() : z(0) {} virtual ~C_0084A630() {} };
-struct C_0084A600 : C_0084A630 { virtual ~C_0084A600() {} };
-struct C_00854278 : C_0084A600 { int a; int b; int c; C_00854278(int q, int r) : a(0), b(q), c(r) {} virtual ~C_00854278() {} };
-struct C_00854260 : C_0084A720 {
-    C_00854278* px_;
-    C_00854260(C_00854278* p) : px_(p) {}
-    virtual ~C_00854260() {}
+struct CMessage { int z; int pad[2]; CMessage() : z(0) {} virtual ~CMessage() {} };
+struct CMessageTypeGet : CMessage { virtual ~CMessageTypeGet() {} };
+struct Message_MsgGetEventChangeCameraInfo : CMessageTypeGet { int a; int b; int c; Message_MsgGetEventChangeCameraInfo(int q, int r) : a(0), b(q), c(r) {} virtual ~Message_MsgGetEventChangeCameraInfo() {} };
+struct boost_detail_sp_counted_impl_p_Message_MsgGetEventChangeCameraInfo : boost_detail_sp_counted_base {
+    Message_MsgGetEventChangeCameraInfo* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetEventChangeCameraInfo(Message_MsgGetEventChangeCameraInfo* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetEventChangeCameraInfo() {}
 };
-extern "C" void func_000E9D30(void* pn, C_00854278* p, C_00854278* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgGetEventChangeCameraInfo* p, Message_MsgGetEventChangeCameraInfo* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_00854278* p) : pi_(0) {
-        pi_ = new C_00854260(p);
-        if (pi_ == 0) { delete p; func_000D15C0(C_0084A6B0()); }
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgGetEventChangeCameraInfo* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetEventChangeCameraInfo(p);
+        if (pi_ == 0) { delete p; func_000D15C0(std_bad_alloc()); }
     }
 };
 struct UnkSharedPtr {
-    C_00854278* px;
+    Message_MsgGetEventChangeCameraInfo* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00854278* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetEventChangeCameraInfo* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00323EC0(int* q, int r) { HeapStack_Push(2); C_00854278* p = new C_00854278(*q, r); HeapStack_Pop(); return UnkSharedPtr(p); }
+extern "C" UnkSharedPtr func_00323EC0(int* q, int r) { HeapStack_Push(2); Message_MsgGetEventChangeCameraInfo* p = new Message_MsgGetEventChangeCameraInfo(*q, r); HeapStack_Pop(); return UnkSharedPtr(p); }

@@ -1,45 +1,45 @@
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 { virtual ~C_0084A6A0() {} };
-struct C_0084A6B0 : C_0084A6A0 {};
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+struct std_exception { virtual ~std_exception() {} };
+struct std_bad_alloc : std_exception {};
+extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_001F94C0(void*);
 struct CC_00161C20 { virtual void v0(); u8 pad[0x54]; CC_00161C20(); };
-struct C_0084D5F0 : CC_00161C20 { C_0084D5F0() {} virtual ~C_0084D5F0(); };
-struct UnkSub { C_0084D5F0 m; UnkSub() {} };
+struct CStateMachine_CPlayerSpeedStateGoal : CC_00161C20 { CStateMachine_CPlayerSpeedStateGoal() {} virtual ~CStateMachine_CPlayerSpeedStateGoal(); };
+struct UnkSub { CStateMachine_CPlayerSpeedStateGoal m; UnkSub() {} };
 struct UnkObjBase {
     virtual void unk_v0(); virtual void unk_v1(); virtual void unk_v2(); virtual ~UnkObjBase();
 };
 struct CC_00163E30 : UnkObjBase { u8 unk[0x60 - 4]; CC_00163E30(); };
-struct C_0084B4B0 : CC_00163E30 { C_0084B4B0() {} virtual ~C_0084B4B0(); };
-struct C_0084BD20 : C_0084B4B0 { long unk60; C_0084BD20() : unk60(0) {} virtual ~C_0084BD20(); };
-struct C_00853520 : C_0084BD20 {
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 { CStateMachine_CPlayerContext_CState() {} virtual ~CStateMachine_CPlayerContext_CState(); };
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState { long unk60; CPlayerSpeedContext_CStateSpeedBase() : unk60(0) {} virtual ~CPlayerSpeedContext_CStateSpeedBase(); };
+struct CPlayerSpeedStateGoal : CPlayerSpeedContext_CStateSpeedBase {
     s32 a, b;
     UnkSub m;
-    C_00853520() : a(0), b(0) {}
-    virtual ~C_00853520();
+    CPlayerSpeedStateGoal() : a(0), b(0) {}
+    virtual ~CPlayerSpeedStateGoal();
 };
-struct C_0084D5D0 : C_0084A720 {
-    C_00853520* px_;
-    C_0084D5D0(C_00853520* p) : px_(p) {}
-    virtual ~C_0084D5D0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal : boost_detail_sp_counted_base {
+    CPlayerSpeedStateGoal* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal(CPlayerSpeedStateGoal* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal();
 };
-extern "C" void func_000E9D30(void* pn, C_00853520* p, C_00853520* q);
+extern "C" void func_000E9D30(void* pn, CPlayerSpeedStateGoal* p, CPlayerSpeedStateGoal* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_00853520* p) : pi_(0) {
-        pi_ = new C_0084D5D0(p);
-        if (pi_ == 0) { delete p; func_000D15C0(C_0084A6B0()); }
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CPlayerSpeedStateGoal* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal(p);
+        if (pi_ == 0) { delete p; func_000D15C0(std_bad_alloc()); }
     }
 };
 struct UnkSharedPtr {
-    C_00853520* px;
+    CPlayerSpeedStateGoal* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00853520* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CPlayerSpeedStateGoal* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A94F0() { return UnkSharedPtr(new C_00853520()); }
+extern "C" UnkSharedPtr func_001A94F0() { return UnkSharedPtr(new CPlayerSpeedStateGoal()); }

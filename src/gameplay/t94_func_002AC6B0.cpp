@@ -1,11 +1,11 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" char D_00852840[];
 extern "C" char D_0084A2C0[];
 extern "C" char D_007C2DD0[];
 extern "C" void CPyramidBase_Construct(void*);
 extern "C" void func_001F94C0(void*);
-extern "C" C_0084A2C0 func_000DB420(void*, void*);
+extern "C" CVector func_000DB420(void*, void*);
 struct CC_001FE690 { char pad[0x10]; CC_001FE690(); };
 struct CC_001FE960 { char pad[0x10]; CC_001FE960(int); };
 extern "C" int func_001FEE70(const CC_001FE690&, const CC_001FE960&);

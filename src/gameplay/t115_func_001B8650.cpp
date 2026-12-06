@@ -73,9 +73,9 @@ struct CO_000DCC90_000D2760 {
     CO_000DCC90_000D2760(u32 a);
     ~CO_000DCC90_000D2760();
 };
-struct C_0084A2C0 {
+struct CVector {
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 class G { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39(); virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43(); virtual void v44(); virtual void v45(); virtual void v46(); virtual void v47(); virtual void v48(); char pad[0x110]; void* m114; };
 extern "C" u32 D_00870F5C;
@@ -86,10 +86,10 @@ extern "C" f32 func_0017F480(G* g);
 extern "C" s32 func_00167510(void* a, s32* b, f32* c, s32 d);
 extern "C" f32 func_00167660(s32 a);
 extern "C" UnkSharedPtr func_00163F10(void* p, const CO_000DCC90_000D2760& a, f32 f);
-extern "C" C_0084A2C0 func_00183450(G* g);
-extern "C" C_0084A2C0 func_0016DE60(G* g);
-extern "C" C_0084A2C0 func_000ED2F0(const C_0084A2C0& a, const C_0084A2C0& b);
-extern "C" f32 func_001F93A0(const C_0084A2C0& a);
+extern "C" CVector func_00183450(G* g);
+extern "C" CVector func_0016DE60(G* g);
+extern "C" CVector func_000ED2F0(const CVector& a, const CVector& b);
+extern "C" f32 func_001F93A0(const CVector& a);
 static inline void fire(char* self, G* g) {
     func_00163F10(self, CO_000DCC90_000D2760(D_00870F5C), 0.0f);
     g->v48();

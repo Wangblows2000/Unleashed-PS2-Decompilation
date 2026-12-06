@@ -26,13 +26,13 @@ inline S5* getS() {
     return D_00873C08;
 }
 class CD_00101060 { public: char pad0[0xC]; void* f0C; char pad1[8]; virtual ~CD_00101060(); };
-class C_0084A330 : public CD_00101060 {
+class NepsTexture : public CD_00101060 {
 public:
     int f1C;
-    virtual ~C_0084A330();
+    virtual ~NepsTexture();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0084A330::~C_0084A330() {
+NepsTexture::~NepsTexture() {
     void* p = f0C;
     if (p) {
         if (p) {

@@ -5,9 +5,9 @@ extern "C" void func_001FA490(void* a, void* b);
 extern "C" void func_001FA500(void* d, void* a, void* b);
 extern "C" void func_0023B040(void* o, s32 i, void* m);
 extern char D_007C2DE0[];
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void* a);
-extern "C" void func_001F9D70(void* d, const C_0084A2C0& a);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void* a);
+extern "C" void func_001F9D70(void* d, const CVector& a);
 struct S1 { char pad1[0x1E0]; char m1e0[0x40]; char m220[0x40]; s32 i260; };
 struct L { char pad[0x10]; S1** arr; u32 n; };
 extern "C" void func_00490450(L* self, void* a1) {

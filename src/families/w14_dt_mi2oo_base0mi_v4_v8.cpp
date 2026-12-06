@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x00161230 (136 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084B370 (vtable 0084B370) with two bases whose destructors are out of
+// Family template: MW C++ virtual destructor of CSonicMotionExtend (vtable 0084B370) with two bases whose destructors are out of
 // line (flags 0): CD_0039BD80 at +0 (itself with two polymorphic bases: UnkP at +0 with vptr +0 and UnkQ at +228;
 // size 336) and CD_00160870 at +336 (vptr at +352 absolute). Primary sub-table 0x18 bytes (destructor + 3
 // virtual functions), UnkQ sub-table 0x28 bytes (destructor + 7). No body. Class names are placeholders.
-// SYMBOL: __dt__10C_0084B370Fv
+// SYMBOL: __dt__18CSonicMotionExtendFv
 #include "common.h"
 struct UnkP_00161230 {
     virtual ~UnkP_00161230();
@@ -42,8 +42,8 @@ struct CD_00160870 {
     virtual ~CD_00160870();
 };
 #endif
-struct C_0084B370 : CD_0039BD80, CD_00160870 {
-    virtual ~C_0084B370();
+struct CSonicMotionExtend : CD_0039BD80, CD_00160870 {
+    virtual ~CSonicMotionExtend();
 };
-C_0084B370::~C_0084B370() {}
+CSonicMotionExtend::~CSonicMotionExtend() {}
 #endif

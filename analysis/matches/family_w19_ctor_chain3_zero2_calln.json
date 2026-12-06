@@ -2,7 +2,7 @@
  "template": "src/templates/w19_ctor_chain3_zero2_calln.cpp",
  "template_sha256": "db0ba98a22bcfbd581c552f7c72cb6b87ef64ab307c94515df00f537f4e160ed",
  "generated_source": "src/families/w19_ctor_chain3_zero2_calln.cpp",
- "generated_source_sha256": "39eabd135b525e0cfca7311fadf790bebbe1f755862ac4edd927e81a1bd32197",
+ "generated_source_sha256": "61606696c4c5c09c819821e378bbcc4c263181024ea503a7f3d38b778e16cd75",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,83 +16,88 @@
    "module": "SLUS_218.46",
    "function": "0x001B4420",
    "size": 92,
-   "symbol": "__ct__10C_0084DEB0Fv",
+   "symbol": "__ct__30CSonicContext_CStateStumbleAirFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084DEB0": "0x0084DEB0",
+    "__vt__30CSonicContext_CStateStumbleAir": "0x0084DEB0",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
     "func_00176C80": "0x00176C80"
    },
    "original_bytes_sha256": "15504c794aa0f473d21f536af37c9fa475f74f107bdda809b7076a66fc4c2433",
    "compiled_function_sha256": "589825fd21215eaef23437e6da5807f20a48ac224e09c67344a6aa790820ffef",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__10C_0084DEB0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x001B4880",
    "size": 92,
-   "symbol": "__ct__10C_0084DEE0Fv",
+   "symbol": "__ct__33CSonicContext_CStateStumbleGroundFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084DEE0": "0x0084DEE0",
+    "__vt__33CSonicContext_CStateStumbleGround": "0x0084DEE0",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
     "func_00176C80": "0x00176C80"
    },
    "original_bytes_sha256": "7f95ab1b74b7b92e663673ccce9bad92e1b8e05d6dbb3a0825b98d5d6de5e269",
    "compiled_function_sha256": "589825fd21215eaef23437e6da5807f20a48ac224e09c67344a6aa790820ffef",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__10C_0084DEE0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x0020E660",
    "size": 92,
-   "symbol": "__ct__10C_00850150Fv",
+   "symbol": "__ct__29CSonicStateLandGrindJumpShortFv",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_00850150": "0x00850150",
+    "__vt__29CSonicStateLandGrindJumpShort": "0x00850150",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
     "func_00176C80": "0x00176C80"
    },
    "original_bytes_sha256": "6481ec3e123889c72541a2042a123c8a040459ccac0a59ca693b5fad3735e10d",
    "compiled_function_sha256": "1d378924b26a9543481e20b7462915773109baaedd85a91cd28e6c282097b328",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__10C_00850150Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x0046F7D0",
    "size": 92,
-   "symbol": "__ct__10C_0085A010Fv",
+   "symbol": "__ct__31CSonicStateForwardAutoRunDamageFv",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0085A010": "0x0085A010",
+    "__vt__31CSonicStateForwardAutoRunDamage": "0x0085A010",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
     "func_00176C80": "0x00176C80"
    },
    "original_bytes_sha256": "9e7f8fad47a1c7fff9dcda717d62231c23fa722a36651aa0d20d87948e9847c5",
    "compiled_function_sha256": "88b83cc4733807c141f238ff8255fbccbcd4a0531b6679a37a27ae00cb963151",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__10C_0085A010Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -2,7 +2,7 @@
   "function": "0x003DCBB0",
   "module": "SLUS_218.46",
   "size": 96,
-  "symbol": "__ct__10C_008573A0Fv",
+  "symbol": "__ct__28CSonicStateJumpRainbowCircleFv",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -11,10 +11,10 @@
   "reasons": [],
   "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_00854DF0": "0x00854DF0",
-    "__vt__10C_008573A0": "0x008573A0"
+    "__vt__28CSonicStateJumpRainbowCircle": "0x008573A0",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
+    "__vt__40CPlayerSpeedContext_CStateJumpSpringBase": "0x00854DF0"
   },
   "relocations": [
     {
@@ -25,42 +25,42 @@
     {
       "offset": "0x14",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084B4B0"
+      "symbol": "__vt__35CStateMachine_CPlayerContext_CState"
     },
     {
       "offset": "0x1c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084B4B0"
+      "symbol": "__vt__35CStateMachine_CPlayerContext_CState"
     },
     {
       "offset": "0x18",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084BD20"
+      "symbol": "__vt__35CPlayerSpeedContext_CStateSpeedBase"
     },
     {
       "offset": "0x28",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084BD20"
+      "symbol": "__vt__35CPlayerSpeedContext_CStateSpeedBase"
     },
     {
       "offset": "0x20",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00854DF0"
+      "symbol": "__vt__40CPlayerSpeedContext_CStateJumpSpringBase"
     },
     {
       "offset": "0x34",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00854DF0"
+      "symbol": "__vt__40CPlayerSpeedContext_CStateJumpSpringBase"
     },
     {
       "offset": "0x30",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008573A0"
+      "symbol": "__vt__28CSonicStateJumpRainbowCircle"
     },
     {
       "offset": "0x40",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008573A0"
+      "symbol": "__vt__28CSonicStateJumpRainbowCircle"
     }
   ],
   "word_diffs": [
@@ -115,13 +115,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "17e385b4424430318088663b6cfec818af24fad172991dd40e92d43548127592",
     "source": "src/unsorted/w3_func_003DCBB0.cpp",
-    "source_sha256": "240fe2cc8e46bd51cb712eabc687b38e0e669b7d8e659aa0dd2fbb15944a4357",
+    "source_sha256": "9627438d058612aed0f3d8412dc323660a9e744d57f92f5d205252723fa242d1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "5c14e14332655271c291ae4986e9f228677b07b13cc7688d0f84f9ce82ade4d3",
+    "object_sha256": "eb6843e8ed552e3b89cdc7250e184119b9d0770ba769ed4d2edc77e67f1395f8",
     "compiled_function_sha256": "69791421c3d342b25fd4d0ea296c80e522a2db6646dad186a7b207c4da7b0a75"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

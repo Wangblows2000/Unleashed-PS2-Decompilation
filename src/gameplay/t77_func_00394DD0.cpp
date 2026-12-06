@@ -1,15 +1,15 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
 struct Mt { char b[0x40]; };
-class C_0084A630 { public: s32 a; char pad[8]; C_0084A630() : a(0) {} virtual ~C_0084A630() {} };
-struct C_00855F50 : public C_0084A630 { Mt* p; C_00855F50(Mt* q) : p(q) {} virtual ~C_00855F50() {} };
-struct C_00850998 : public C_0084A630 { C_0084A2C0* p; C_00850998(C_0084A2C0* q) : p(q) {} virtual ~C_00850998() {} };
+class CMessage { public: s32 a; char pad[8]; CMessage() : a(0) {} virtual ~CMessage() {} };
+struct Message_MsgGetMatrixReflectOneTimeRotation : public CMessage { Mt* p; Message_MsgGetMatrixReflectOneTimeRotation(Mt* q) : p(q) {} virtual ~Message_MsgGetMatrixReflectOneTimeRotation() {} };
+struct Message_MsgGetVelocity : public CMessage { CVector* p; Message_MsgGetVelocity(CVector* q) : p(q) {} virtual ~Message_MsgGetVelocity() {} };
 class UnkVirt_00394DD0 {
 public:
     char pad[0x1C];
@@ -57,7 +57,7 @@ public:
     virtual void v41();
     virtual void v42();
     virtual void v43();
-    virtual void v44(const struct C_00850998&);
+    virtual void v44(const struct Message_MsgGetVelocity&);
     virtual void v45();
     virtual void v46();
     virtual void v47();
@@ -82,18 +82,18 @@ public:
     virtual void v66();
     virtual void v67();
     virtual void v68();
-    virtual void v69(const struct C_00855F50&);
+    virtual void v69(const struct Message_MsgGetMatrixReflectOneTimeRotation&);
 };
 extern "C" void* D_00872F48;
 extern "C" UnkVirt_00394DD0* func_001ED790(void*, s32, s32);
 extern "C" void func_001FA490(void*, void*);
-extern "C" C_0084A2C0 func_000DB420(void*, const C_0084A2C0&);
+extern "C" CVector func_000DB420(void*, const CVector&);
 extern "C" void func_00394DD0(char* self) {
     UnkVirt_00394DD0* o = func_001ED790(D_00872F48, 0, 0);
     Mt m;
-    C_0084A2C0 v;
-    o->v69(C_00855F50(&m));
-    o->v44(C_00850998(&v));
+    CVector v;
+    o->v69(Message_MsgGetMatrixReflectOneTimeRotation(&m));
+    o->v44(Message_MsgGetVelocity(&v));
     func_001FA490(self + 0xC0, &m);
     func_000DB420(self + 0x200, v);
 }

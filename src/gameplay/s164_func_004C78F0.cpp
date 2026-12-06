@@ -1,14 +1,14 @@
 #include "common.h"
 struct M { char b[0x40]; } __attribute__((aligned(16)));
 struct Q4 { f32 x, y, z, w; };
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* v);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F94C0(CVector* v);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 struct Self { char pad[0x1B8]; s32 n1B8; };
 extern "C" void* D_00873234;
@@ -18,12 +18,12 @@ extern "C" char D_00898600[];
 extern "C" void func_002AF3C0(void* p);
 extern "C" void func_002AF400();
 extern "C" void func_00539F80(void* p, void (*f)(), void* o);
-extern "C" Q4 func_001F8BE0(const C_0084A2C0& a, const C_0084A2C0* b);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0* v, f32 f);
-extern "C" C_0084A2C0 func_000ED300(void* a, const C_0084A2C0& b);
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0& a, const C_0084A2C0& b);
+extern "C" Q4 func_001F8BE0(const CVector& a, const CVector* b);
+extern "C" CVector func_0016F6D0(const CVector* v, f32 f);
+extern "C" CVector func_000ED300(void* a, const CVector& b);
+extern "C" CVector func_000DB420(CVector& a, const CVector& b);
 extern "C" void func_001FA0A0(M* m);
-extern "C" void func_001FA0B0(M* m, C_0084A2C0* v);
+extern "C" void func_001FA0B0(M* m, CVector* v);
 extern "C" void func_001F9E80(M* m, Q4* q);
 extern "C" void func_002AFA30(void* p, s32 a, M* m);
 extern "C" void func_002AFAE0(void* p, s32 a, s32 b);
@@ -38,13 +38,13 @@ inline void* inst() {
     }
     return D_00873234;
 }
-extern "C" void func_004C78F0(Self* self, s32 f, void* a, const C_0084A2C0* b) {
+extern "C" void func_004C78F0(Self* self, s32 f, void* a, const CVector* b) {
     M m;
     s32 id = self->n1B8;
-    C_0084A2C0 v;
+    CVector v;
     if (f) {
         Q4 q;
-        q = func_001F8BE0(C_0084A2C0(0.0f, 1.0f, 0.0f), b);
+        q = func_001F8BE0(CVector(0.0f, 1.0f, 0.0f), b);
         func_000DB420(v, func_000ED300(a, func_0016F6D0(b, 0.05f)));
         func_001FA0A0(&m);
         func_001FA0B0(&m, &v);

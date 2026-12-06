@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct M_004D8150 { char b[0x40]; M_004D8150(const M_004D8150& o); M_004D8150& operator=(const M_004D8150& o); };
 extern "C" void func_001FA490(void*, const void*);
 inline M_004D8150& M_004D8150::operator=(const M_004D8150& o) { func_001FA490(this, &o); return *this; }
@@ -22,8 +22,8 @@ extern "C" void func_004D84C0(S_004D8150* s, void* q);
 extern "C" void func_004D85E0(S_004D8150* s, void* q);
 extern "C" void func_004D8730(S_004D8150* s);
 extern "C" void func_001F7BD0(S_004D8150* s, int a, int b);
-extern "C" C_0084A2C0 func_001F9D00(void* m);
-extern "C" void func_001F80F0(S_004D8150* s, const C_0084A2C0& v);
+extern "C" CVector func_001F9D00(void* m);
+extern "C" void func_001F80F0(S_004D8150* s, const CVector& v);
 extern "C" R_004D8150* func_001F8060(S_004D8150* s);
 extern "C" void* func_000F01E0(void* p, int a);
 extern "C" M_004D8150 func_005182E0(void* p);

@@ -1,11 +1,11 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" char D_007F6E20[];
 extern "C" void func_003D7DF0(void* a, void* b, void* c, void* d);
 extern "C" int func_001090D0(void* s, int a);
 extern "C" void func_002152F0(int a, void* b);
-extern "C" C_0084A2C0 func_00409620(int i);
-extern "C" void func_001FA0B0(void* a, const C_0084A2C0& b);
+extern "C" CVector func_00409620(int i);
+extern "C" void func_001FA0B0(void* a, const CVector& b);
 extern "C" int func_00109540(void* s, int a);
 extern "C" void func_001FE260(int a, void* b);
 extern "C" void func_00409E40(char* self) {

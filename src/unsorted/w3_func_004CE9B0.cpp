@@ -1,7 +1,7 @@
 /*
  * func_004CE9B0 -- SLUS_218.46, 0x004CE9B0, 1720 bytes. Generated from the w3_register_new_vec3_obj pattern (14 items):
  * per item, func_0010C250(list, key, new C_<vt>(D_<vec>)); key built from an address through a one-word key object
- * (sign-extended to long); C_<vt> derives from C_0084A930 (inline empty constructor), takes a 3-float vector by
+ * (sign-extended to long); C_<vt> derives from CMessageProcess_MessageCallBase (inline empty constructor), takes a 3-float vector by
  * value into x/y/z and clears the byte at +0x10. First argument unused. Names unknown (address-based).
  */
 #include "common.h"
@@ -10,108 +10,108 @@ struct UnkKeyFromAddr {
     s32 v;
     UnkKeyFromAddr(const void* p) : v((s32)p) {}
 };
-struct C_0084A930 {
-    C_0084A930() {}
-    virtual ~C_0084A930();
+struct CMessageProcess_MessageCallBase {
+    CMessageProcess_MessageCallBase() {}
+    virtual ~CMessageProcess_MessageCallBase();
 };
-extern "C" void func_0010C250(void* list, long key, C_0084A930* obj);
-struct C_0085C820 : C_0084A930 {
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase* obj);
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDead : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0085C820(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0085C820();
+    CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDead(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDead();
 };
-struct C_0085C810 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDamage : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0085C810(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0085C810();
+    CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDamage(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDamage();
 };
-struct C_0085C800 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgCanCatching : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0085C800(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0085C800();
+    CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgCanCatching(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgCanCatching();
 };
-struct C_0085C7F0 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetCenterPosition : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0085C7F0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0085C7F0();
+    CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetCenterPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetCenterPosition();
 };
-struct C_0085C7E0 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetPosition : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0085C7E0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0085C7E0();
+    CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetPosition();
 };
-struct C_0085C7D0 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetPosition : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0085C7D0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0085C7D0();
+    CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetPosition();
 };
-struct C_0085C7C0 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetRotation : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0085C7C0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0085C7C0();
+    CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetRotation(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetRotation();
 };
-struct C_0085C7B0 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetRotation : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0085C7B0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0085C7B0();
+    CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetRotation(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetRotation();
 };
-struct C_0085C7A0 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreCatched : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0085C7A0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0085C7A0();
+    CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreCatched(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreCatched();
 };
-struct C_0085C790 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetCatchingInfo : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0085C790(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0085C790();
+    CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetCatchingInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetCatchingInfo();
 };
-struct C_0085C780 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreReleased : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0085C780(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0085C780();
+    CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreReleased(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreReleased();
 };
-struct C_0085C770 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsGround : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0085C770(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0085C770();
+    CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsGround(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsGround();
 };
-struct C_0085C760 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgRideOnUpdate : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0085C760(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0085C760();
+    CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgRideOnUpdate(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgRideOnUpdate();
 };
-struct C_0085C750 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsBrokenForecast : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_0085C750(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_0085C750();
+    CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsBrokenForecast(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsBrokenForecast();
 };
 extern "C" {
 extern UnkVec3Arr D_007674A0;
@@ -146,58 +146,58 @@ extern u8 D_007F8AA8[];
 extern "C" void func_004CE9B0(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007A9CD8);
-        func_0010C250(list, k.v, new C_0085C820(D_007674A0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDead(D_007674A0));
     }
     {
         UnkKeyFromAddr k(D_007B8438);
-        func_0010C250(list, k.v, new C_0085C810(D_007674B0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgDamage(D_007674B0));
     }
     {
         UnkKeyFromAddr k(D_007CAAE8);
-        func_0010C250(list, k.v, new C_0085C800(D_007674C0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgCanCatching(D_007674C0));
     }
     {
         UnkKeyFromAddr k(D_007B8098);
-        func_0010C250(list, k.v, new C_0085C7F0(D_007674D0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetCenterPosition(D_007674D0));
     }
     {
         UnkKeyFromAddr k(D_007AD858);
-        func_0010C250(list, k.v, new C_0085C7E0(D_007674E0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetPosition(D_007674E0));
     }
     {
         UnkKeyFromAddr k(D_007A7458);
-        func_0010C250(list, k.v, new C_0085C7D0(D_007674F0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetPosition(D_007674F0));
     }
     {
         UnkKeyFromAddr k(D_007AD898);
-        func_0010C250(list, k.v, new C_0085C7C0(D_00767500));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgGetRotation(D_00767500));
     }
     {
         UnkKeyFromAddr k(D_007A7418);
-        func_0010C250(list, k.v, new C_0085C7B0(D_00767510));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetRotation(D_00767510));
     }
     {
         UnkKeyFromAddr k(D_007D3A08);
-        func_0010C250(list, k.v, new C_0085C7A0(D_00767520));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreCatched(D_00767520));
     }
     {
         UnkKeyFromAddr k(D_007D38C8);
-        func_0010C250(list, k.v, new C_0085C790(D_00767530));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetCatchingInfo(D_00767530));
     }
     {
         UnkKeyFromAddr k(D_007D3828);
-        func_0010C250(list, k.v, new C_0085C780(D_00767540));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgSetYouAreReleased(D_00767540));
     }
     {
         UnkKeyFromAddr k(D_007AF5C8);
-        func_0010C250(list, k.v, new C_0085C770(D_00767550));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsGround(D_00767550));
     }
     {
         UnkKeyFromAddr k(D_007F8AA8);
-        func_0010C250(list, k.v, new C_0085C760(D_00767560));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgRideOnUpdate(D_00767560));
     }
     {
         UnkKeyFromAddr k(D_007C5168);
-        func_0010C250(list, k.v, new C_0085C750(D_00767570));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilBox_Message_MsgIsBrokenForecast(D_00767570));
     }
 }

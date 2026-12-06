@@ -2,7 +2,7 @@
  "template": "src/templates/w19_sp_new_chain4_member_call.cpp",
  "template_sha256": "30093f7b4cdda409ac8066e1a5f9987e30d94b65785b509a7aacbc46ff9f38f6",
  "generated_source": "src/families/w19_sp_new_chain4_member_call.cpp",
- "generated_source_sha256": "e58d3af85dcecbd6f09393df1c31667217b6bb01cd65e2d5b267d82ba6cf1ce5",
+ "generated_source_sha256": "bc4f432d65b3b70316ee638743d668ed3412d62f112afc2f13d09ace525ad4e4",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -25,23 +25,25 @@
     "D_0084A2C0": "0x0084A2C0",
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084D150": "0x0084D150",
-    "__vt__10C_0084E1D0": "0x0084E1D0",
-    "__vt__10C_00862030": "0x00862030",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__19CSonicStateAirBoost": "0x0084E1D0",
+    "__vt__28CSonicStateBobsleighAirBoost": "0x00862030",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
+    "__vt__59boost_detail_sp_counted_impl_p_CSonicStateBobsleighAirBoost": "0x0084D150",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30",
     "func_001F94C0": "0x001F94C0"
    },
    "original_bytes_sha256": "23ecfdb44e84b4ae3c81a95e016eda03a175638b32a0beeeda2ee108f8e627c0",
    "compiled_function_sha256": "62e068ef4eee92aa03e47544548d859cc7acd61a22d9ba5962b3ebb6099cb84d",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001ADBD0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

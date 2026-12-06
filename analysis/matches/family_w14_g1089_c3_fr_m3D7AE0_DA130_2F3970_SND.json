@@ -2,7 +2,7 @@
  "template": "src/templates/w14_g1089_c3_fr_m3D7AE0_DA130_2F3970_SND.cpp",
  "template_sha256": "def4d76b292a4fa11bccf8860a610c07034b97cdac4bc0fc3e053fd1d5cc278e",
  "generated_source": "src/families/w14_g1089_c3_fr_m3D7AE0_DA130_2F3970_SND.cpp",
- "generated_source_sha256": "bbd773a96541fa9b789d59c5a5279a18911aef6021c0fcd96da98936f1929127",
+ "generated_source_sha256": "046678f9f763c16fa1d210cd53ffc755eec9e632df9c9d340e53996ae4238215",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x003584B0",
    "size": 476,
-   "symbol": "__dt__10C_00854B30Fv",
+   "symbol": "__dt__15GimEvilPendulumFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -35,7 +35,7 @@
     "__dt__11CD_002F3970Fv": "0x002F3970",
     "__dt__11CD_003D7AE0Fv": "0x003D7AE0",
     "__register_global_object": "0x00539F80",
-    "__vt__10C_00854B30": "0x00854B30",
+    "__vt__15GimEvilPendulum": "0x00854B30",
     "func_000FAF80": "0x000FAF80",
     "func_002C2510": "0x002C2510",
     "func_002C2570": "0x002C2570",
@@ -46,9 +46,11 @@
    },
    "original_bytes_sha256": "4ebdc1552550e9d212d61d093dd31c4fce47e6d3b9347e48285f56bd0776beff",
    "compiled_function_sha256": "85ceef68479fff24c608184e71e22c0063f1d882b87270c6c9b774a54de17d4d",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00854B30Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

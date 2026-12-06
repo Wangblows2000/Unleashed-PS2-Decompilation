@@ -7,7 +7,7 @@
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_0084E040Fv
+// SYMBOL: __dt__19CSonicStateJumpBallFv
 #include "common.h"
 extern "C" void CSonicStateJumpBall_vfunc02(void* self);
 #ifndef DEF_CD_00176100
@@ -19,13 +19,13 @@ struct CD_00176100 {
     virtual ~CD_00176100();
 };
 #endif
-struct C_0084BF10 : CD_00176100 {
-    virtual ~C_0084BF10() {}
+struct CPlayerSpeedContext_CStateJumpBall : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateJumpBall() {}
 };
-struct C_0084E040 : C_0084BF10 {
-    virtual ~C_0084E040();
+struct CSonicStateJumpBall : CPlayerSpeedContext_CStateJumpBall {
+    virtual ~CSonicStateJumpBall();
 };
-C_0084E040::~C_0084E040() {
+CSonicStateJumpBall::~CSonicStateJumpBall() {
     CSonicStateJumpBall_vfunc02(this);
 }
 #endif
@@ -36,7 +36,7 @@ C_0084E040::~C_0084E040() {
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_0084E250Fv
+// SYMBOL: __dt__23CSonicStateHomingAttackFv
 #include "common.h"
 extern "C" void CSonicStateHomingAttack_vfunc02(void* self);
 #ifndef DEF_CD_00169AF0
@@ -48,13 +48,13 @@ struct CD_00169AF0 {
     virtual ~CD_00169AF0();
 };
 #endif
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
-struct C_0084E250 : C_0084BD20 {
-    virtual ~C_0084E250();
+struct CSonicStateHomingAttack : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateHomingAttack();
 };
-C_0084E250::~C_0084E250() {
+CSonicStateHomingAttack::~CSonicStateHomingAttack() {
     CSonicStateHomingAttack_vfunc02(this);
 }
 #endif

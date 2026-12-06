@@ -3,13 +3,13 @@
 
 /* SLUS_218.46 0x003CEBB0 (124 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00856E30 (vtable 00856E30) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimExplosion (vtable 00856E30) deriving from CD_001089E0 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
 // Body: 2 call(s) func_X(this); no destructible members.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_00856E30Fv
+// SYMBOL: __dt__12GimExplosionFv
 #include "common.h"
 extern "C" void func_003CEEF0(void* self);
 extern "C" void func_003CED20(void* self);
@@ -40,10 +40,10 @@ struct CD_001089E0 : UnkP_003CEBB0, UnkQ_003CEBB0 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00856E30 : CD_001089E0 {
-    virtual ~C_00856E30();
+struct GimExplosion : CD_001089E0 {
+    virtual ~GimExplosion();
 };
-C_00856E30::~C_00856E30() {
+GimExplosion::~GimExplosion() {
     func_003CEEF0(this);
     func_003CED20(this);
 }
@@ -51,13 +51,13 @@ C_00856E30::~C_00856E30() {
 
 /* SLUS_218.46 0x004C6510 (124 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_0085C050 (vtable 0085C050) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimEntrWarpGate (vtable 0085C050) deriving from CD_001089E0 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
 // Body: 2 call(s) func_X(this); no destructible members.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_0085C050Fv
+// SYMBOL: __dt__15GimEntrWarpGateFv
 #include "common.h"
 extern "C" void func_001F8110(void* self);
 extern "C" void func_004C6AC0(void* self);
@@ -88,10 +88,10 @@ struct CD_001089E0 : UnkP_004C6510, UnkQ_004C6510 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_0085C050 : CD_001089E0 {
-    virtual ~C_0085C050();
+struct GimEntrWarpGate : CD_001089E0 {
+    virtual ~GimEntrWarpGate();
 };
-C_0085C050::~C_0085C050() {
+GimEntrWarpGate::~GimEntrWarpGate() {
     func_001F8110(this);
     func_004C6AC0(this);
 }

@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 class CO_000DCC90_000D2760 {
 public:
     char pad[0x10];
@@ -48,10 +48,10 @@ public:
 struct S { char pad[0x18]; f32 f18; };
 extern "C" u8 D_007CFF68[];
 extern "C" UnkVirt_002E1640* func_00168CE0(S* s);
-extern "C" C_0084A2C0 func_00189010(UnkVirt_002E1640* o);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0& v, f32 f);
-extern "C" void func_00189070(UnkVirt_002E1640* o, const C_0084A2C0& v);
-extern "C" C_0084A2C0 func_00183250(UnkVirt_002E1640* o);
+extern "C" CVector func_00189010(UnkVirt_002E1640* o);
+extern "C" CVector func_0016F6D0(const CVector& v, f32 f);
+extern "C" void func_00189070(UnkVirt_002E1640* o, const CVector& v);
+extern "C" CVector func_00183250(UnkVirt_002E1640* o);
 extern "C" void func_001856E0(UnkVirt_002E1640* o, s32 n);
 extern "C" void CPlayerSpeedPosturePluginOnWater_vfunc01(S* s) {
     UnkVirt_002E1640* o = func_00168CE0(s);

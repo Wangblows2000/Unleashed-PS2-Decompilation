@@ -12,9 +12,9 @@ extern "C" void func_001F94C0(void* p);
 struct W10SpMemData_00382370 {
     u32 unk0[3];
 };
-struct C_0084A2C0 : W10SpMemData_00382370 {
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0();
+struct CVector : W10SpMemData_00382370 {
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector();
 };
 struct CC_00163E30 {
     CC_00163E30();
@@ -23,57 +23,57 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00855540 : CC_00163E30 {
-    C_00855540() {}
-    virtual ~C_00855540();
+struct CStateMachine_EnmBraveHeart_CState : CC_00163E30 {
+    CStateMachine_EnmBraveHeart_CState() {}
+    virtual ~CStateMachine_EnmBraveHeart_CState();
 };
-struct C_00855810 : C_00855540 {
+struct EnmBraveHeart_CStateSpawn : CStateMachine_EnmBraveHeart_CState {
     u8 pad70[0x6C];
-    C_0084A2C0 m70;
-    C_0084A2C0 m80;
+    CVector m70;
+    CVector m80;
 #if 160 - 0x90 > 0
     u8 tail[160 - 0x90];
 #endif
-    C_00855810() {}
-    virtual ~C_00855810();
+    EnmBraveHeart_CStateSpawn() {}
+    virtual ~EnmBraveHeart_CStateSpawn();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_00855420 : C_0084A720 {
-    C_00855810* px_;
-    C_00855420(C_00855810* p) : px_(p) {}
-    virtual ~C_00855420();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSpawn : boost_detail_sp_counted_base {
+    EnmBraveHeart_CStateSpawn* px_;
+    boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSpawn(EnmBraveHeart_CStateSpawn* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSpawn();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
-void func_000E9D30(void* pn, C_00855810* p, C_00855810* q);
+void func_000D15C0(const std_exception& e);
+void func_000E9D30(void* pn, EnmBraveHeart_CStateSpawn* p, EnmBraveHeart_CStateSpawn* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_00855810* p) : pi_(0) {
-        pi_ = new C_00855420(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(EnmBraveHeart_CStateSpawn* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSpawn(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_00855810* px;
+    EnmBraveHeart_CStateSpawn* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00855810* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(EnmBraveHeart_CStateSpawn* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00382370() {
-    return UnkSharedPtr(new C_00855810());
+    return UnkSharedPtr(new EnmBraveHeart_CStateSpawn());
 }
 #endif
 

@@ -2,7 +2,7 @@
  "template": "src/templates/w1_dtor_vptr0_base2oo_memvc.cpp",
  "template_sha256": "b43d38b549d36a17085097a8f90d7c88169d22132e55f60a8e1f91de76955812",
  "generated_source": "src/families/w1_dtor_vptr0_base2oo_memvc.cpp",
- "generated_source_sha256": "b49d37ea3e32a34a4c1918321b8817dfc92b3d4978349eda7401aa513ba42e01",
+ "generated_source_sha256": "3a0ff0866c39a1e2ca798bec1d8353f0949f0b8b8d865676b0ca1b21256ce566",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x0019A4B0",
    "size": 140,
-   "symbol": "__dt__10C_00854C70Fv",
+   "symbol": "__dt__30CSonicPostureGrindJumpConstantFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,19 +24,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00173340Fv": "0x00173340",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084BA90": "0x0084BA90",
-    "__vt__10C_00854C70": "0x00854C70"
+    "__vt__27CPlayerSpeedPosture3DCommon": "0x0084BA90",
+    "__vt__30CSonicPostureGrindJumpConstant": "0x00854C70",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "e39022a511f548c7957c6c17f971da3c3757147e9ff9370f0fa4043bc4270239",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00854C70Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x001A25D0",
    "size": 140,
-   "symbol": "__dt__10C_0084DF70Fv",
+   "symbol": "__dt__30CSonicContext_CStateJumpHurdleFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -44,19 +45,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00169AF0Fv": "0x00169AF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084DF70": "0x0084DF70"
+    "__vt__30CSonicContext_CStateJumpHurdle": "0x0084DF70",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "435a5adf8fc09f019e2443a200af282fb8ec8c3b426d9376c7535c1e653cfa16",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084DF70Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x001A67B0",
    "size": 140,
-   "symbol": "__dt__10C_0084E2B0Fv",
+   "symbol": "__dt__28CSonicStateHomingAttackAfterFv",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -64,19 +66,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F9720Fv": "0x000F9720",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084E2B0": "0x0084E2B0"
+    "__vt__28CSonicStateHomingAttackAfter": "0x0084E2B0",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "6d863b436c700fb9fa191d72dccb9af400abe419ed36905df77a4a38ba398442",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084E2B0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x001A7190",
    "size": 140,
-   "symbol": "__dt__10C_0084E1D0Fv",
+   "symbol": "__dt__19CSonicStateAirBoostFv",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -84,19 +87,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00169AF0Fv": "0x00169AF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084E1D0": "0x0084E1D0"
+    "__vt__19CSonicStateAirBoost": "0x0084E1D0",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "2795bf2f379d43f272d88118ac0b55b6574d2349dbfb14cf5bc5cee96db69e57",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084E1D0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x001A75B0",
    "size": 140,
-   "symbol": "__dt__10C_0084FB60Fv",
+   "symbol": "__dt__29CPlayerSpeedStateReactionLandFv",
    "instance": 4,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -104,19 +108,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00169AF0Fv": "0x00169AF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084FB60": "0x0084FB60"
+    "__vt__29CPlayerSpeedStateReactionLand": "0x0084FB60",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "3f907697989a7d7bafe4ee417f1740fe28652fca18a09336fbd2b0e331ec27a2",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084FB60Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002632A0",
    "size": 140,
-   "symbol": "__dt__10C_00851860Fv",
+   "symbol": "__dt__45CPlayerSpeedPosture2DCommon_CStateReversePathFv",
    "instance": 5,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -124,19 +129,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F9720Fv": "0x000F9720",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_00851860": "0x00851860",
-    "__vt__10C_00851950": "0x00851950"
+    "__vt__45CPlayerSpeedPosture2DCommon_CStateReversePath": "0x00851860",
+    "__vt__48CStateMachine_CPlayerSpeedPosture2DCommon_CState": "0x00851950",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "1d2f5442b1fccc9f08f6974dffa89a3446dbc84c1f9dadf6a856235646c63572",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851860Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002ABBB0",
    "size": 140,
-   "symbol": "__dt__10C_00852800Fv",
+   "symbol": "__dt__14CEvilFixCameraFv",
    "instance": 6,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -144,19 +150,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F78D0Fv": "0x000F78D0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084AC70": "0x0084AC70",
-    "__vt__10C_00852800": "0x00852800"
+    "__vt__14CEvilFixCamera": "0x00852800",
+    "__vt__17CCameraController": "0x0084AC70",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "0d9bade6d853e9207fcbc581d331fabf836bb43fd70605e4c9cb3d5b124abbe5",
    "compiled_function_sha256": "cb93b2863d0d469f00919fa4071d1da0ec5694994951b98ec13bd99c2198c3a0",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00852800Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00381380",
    "size": 140,
-   "symbol": "__dt__10C_008555D0Fv",
+   "symbol": "__dt__34EnmBraveHeart_CStateFindMoveLinearFv",
    "instance": 7,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -164,19 +171,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F9720Fv": "0x000F9720",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_00855540": "0x00855540",
-    "__vt__10C_008555D0": "0x008555D0"
+    "__vt__34CStateMachine_EnmBraveHeart_CState": "0x00855540",
+    "__vt__34EnmBraveHeart_CStateFindMoveLinear": "0x008555D0",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "a4b25f75a251179c337872cc1acb700c6a292f0296dc591b93861de662e450b9",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008555D0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00381C40",
    "size": 140,
-   "symbol": "__dt__10C_008557B0Fv",
+   "symbol": "__dt__24EnmBraveHeart_CStateWalkFv",
    "instance": 8,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -184,19 +192,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F9720Fv": "0x000F9720",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_00855540": "0x00855540",
-    "__vt__10C_008557B0": "0x008557B0"
+    "__vt__24EnmBraveHeart_CStateWalk": "0x008557B0",
+    "__vt__34CStateMachine_EnmBraveHeart_CState": "0x00855540",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "5cd115b91e8c3277046b37841f88efea9be931e94c7c7fb117326d636335de5d",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008557B0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00382060",
    "size": 140,
-   "symbol": "__dt__10C_008556F0Fv",
+   "symbol": "__dt__26EnmBraveHeart_CStateDamageFv",
    "instance": 9,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -204,19 +213,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F9720Fv": "0x000F9720",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_00855540": "0x00855540",
-    "__vt__10C_008556F0": "0x008556F0"
+    "__vt__26EnmBraveHeart_CStateDamage": "0x008556F0",
+    "__vt__34CStateMachine_EnmBraveHeart_CState": "0x00855540",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "7e066a70f71846a191893cc5e0d008652cb1fe3443a048b3c2ec8dfe0cad6018",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008556F0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00497150",
    "size": 140,
-   "symbol": "__dt__10C_0085AFD0Fv",
+   "symbol": "__dt__25CSSonicPosture3DFlyAttackFv",
    "instance": 10,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -224,19 +234,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00173340Fv": "0x00173340",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084BA90": "0x0084BA90",
-    "__vt__10C_0085AFD0": "0x0085AFD0"
+    "__vt__25CSSonicPosture3DFlyAttack": "0x0085AFD0",
+    "__vt__27CPlayerSpeedPosture3DCommon": "0x0084BA90",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "34bf535232acf3f5f69a81c0e6269858c89a876f06b9f1414c565a93352d921a",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085AFD0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00499250",
    "size": 140,
-   "symbol": "__dt__10C_0085C130Fv",
+   "symbol": "__dt__27CSSonicPosture3DFlyAtkStartFv",
    "instance": 11,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -244,19 +255,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00173340Fv": "0x00173340",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084BA90": "0x0084BA90",
-    "__vt__10C_0085C130": "0x0085C130"
+    "__vt__27CPlayerSpeedPosture3DCommon": "0x0084BA90",
+    "__vt__27CSSonicPosture3DFlyAtkStart": "0x0085C130",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "ac509b87d9d00190c38d6a62467eaf70248b80cc23f9e53e25dd8e0c577df0f3",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085C130Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x004DC320",
    "size": 140,
-   "symbol": "__dt__10C_0085CCC0Fv",
+   "symbol": "__dt__38CSonicStateAirBoostLinear_CStateABoostFv",
    "instance": 12,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -264,13 +276,14 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F9720Fv": "0x000F9720",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0085CCC0": "0x0085CCC0",
-    "__vt__10C_0085CD70": "0x0085CD70"
+    "__vt__38CSonicStateAirBoostLinear_CStateABoost": "0x0085CCC0",
+    "__vt__46CStateMachine_CSonicStateAirBoostLinear_CState": "0x0085CD70",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "279ffd64ec6a7cc9e9265eec935ca4103949b89988c6600477351db9cba64b8a",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085CCC0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -290,7 +303,8 @@
    },
    "original_bytes_sha256": "0d18b10d138014a252f938626aebff8b5016b70acce7f875c89905984b9252aa",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00863990Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -310,7 +324,8 @@
    },
    "original_bytes_sha256": "56e020df6dd932656c57dac87ea043119aa89ceea8cb9e5f25bae35ec78969f7",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008639C0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -330,7 +345,8 @@
    },
    "original_bytes_sha256": "8218719875355f7308f06eec92abceec357c741ac5fa5490c6dd74dac36f7de1",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00863A20Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -350,7 +366,8 @@
    },
    "original_bytes_sha256": "f6d2659bda8a97d7ca0fa30e204bf0a54b546c49190b23c9445daff34990560b",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00863FA0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -370,7 +387,8 @@
    },
    "original_bytes_sha256": "dc85472bcca35f24dd23aab9e3108fbbd0ec0bc461208d9db320ba591dc90303",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00863FD0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -390,7 +408,8 @@
    },
    "original_bytes_sha256": "6d01d79c754a250c26f95fc7a73fd5fd3ae24951d19a8d91b51f7c9853b978db",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00864060Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -410,7 +429,8 @@
    },
    "original_bytes_sha256": "c3134f3c671cace06d5c9c5924859f4ec05c550f2de5c687e814e2a1b84b2785",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00864610Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -430,7 +450,8 @@
    },
    "original_bytes_sha256": "ec36dd846ca429f60b737c72759d6587bdc5948e5b6d29fa1c7bb472912efe4b",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00864AF0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -450,7 +471,8 @@
    },
    "original_bytes_sha256": "5cfaadcb682f3c7a245849656087279cb65e29e201b16047785d733b62da59ae",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00864B20Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -470,7 +492,8 @@
    },
    "original_bytes_sha256": "0c4079a995f54b7274026ffb3ba47570c837fc5533c57dae4eb404459e923233",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00864BB0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -490,7 +513,8 @@
    },
    "original_bytes_sha256": "55d57ee2c271e284bc553aebffd52e10f6d044d251ea024b18eac38bace9ef80",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00865E90Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -510,7 +534,8 @@
    },
    "original_bytes_sha256": "21e4a2b50bffdfe3a31dd4496c7af726d82576f41bb4ab35b54ff2c09f697ab3",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00866B80Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -530,7 +555,8 @@
    },
    "original_bytes_sha256": "54fa518ee2ce829d6cf183ca67519a72d42826401a42393f35bdf5c558ede70b",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00866BE0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -550,7 +576,8 @@
    },
    "original_bytes_sha256": "2b6cebe061484aea1117f2ac3f3215c6614bf1090637527cb04759e3a22f0b3f",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00866C10Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -570,7 +597,8 @@
    },
    "original_bytes_sha256": "1582e5d05346c1e2b4b84425be16b94a720e21b421ab12e22b91725095989583",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00867180Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -590,7 +618,8 @@
    },
    "original_bytes_sha256": "b4a73d6cd1ec676dbabc7ffc9b6a22e6cecd31ac43af869703ccc812da825201",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008670F0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -610,7 +639,8 @@
    },
    "original_bytes_sha256": "6fe11dd2b36966daa7733477b2ad79ff421874284031254cc275b3428002ed45",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008671B0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -630,7 +660,8 @@
    },
    "original_bytes_sha256": "5ec1ef055483a07fbd5807f247b282137b8722daa60afcd7bc1b43875cb9c42f",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00867150Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -650,7 +681,8 @@
    },
    "original_bytes_sha256": "c33eb577ec90f9461de6ea92c686acb6c3e01a182d9b6b42d701368cd5ecbe79",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008677F0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -670,7 +702,8 @@
    },
    "original_bytes_sha256": "be9a8cb5f59e36c0cdd3c13af1a0ea22f512514f8acf78c3c61db14e2e2e004e",
    "compiled_function_sha256": "4f06b49dc7edb858a9006d2c85b148dbda5060dfac640be8146bddc104525f02",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00867700Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -690,7 +723,8 @@
    },
    "original_bytes_sha256": "135470e9fe2de576bd0ffc7121f67b28f03abbfd9cea97548ad5c6d8cffe5eef",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008676D0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -710,7 +744,8 @@
    },
    "original_bytes_sha256": "8c8a12050d572a9fad2482e06f6ea8e277a00a4b9aa1da9c0329e4cd3a963035",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00867CA0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -730,7 +765,8 @@
    },
    "original_bytes_sha256": "dea1aa62137260fb9f1488d6875fe47da57a06697af93be14aa452e955511175",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00867C10Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -750,7 +786,8 @@
    },
    "original_bytes_sha256": "355ba0bd2b48d878fe463100c133e010024e1afd944e929f2772555982b875f2",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00867CD0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -770,7 +807,8 @@
    },
    "original_bytes_sha256": "5c46c6091009ccf124aadbde4d66d14785f383215d4a523ec0b5eb8c0fa1080d",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00867C70Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -790,7 +828,8 @@
    },
    "original_bytes_sha256": "bef7a963363db10278adf2653605ce23eef06dd3f51d2836a13fb9e773005960",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00868910Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -810,7 +849,8 @@
    },
    "original_bytes_sha256": "7dcc5b6c2b74a075a1b0beed383092756aa9a6a47c7f7c5c96e53aec30ae64cc",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008688B0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -830,7 +870,8 @@
    },
    "original_bytes_sha256": "327d4a5cd4e3dfe8bc52ce831714ffad951bcd315e17a81d85c68fe33f816417",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086A600Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -850,7 +891,8 @@
    },
    "original_bytes_sha256": "600e84e05fade6c9f2df7b78da9dee2cda0b8347719ec6ef6301a919738c5c65",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086A510Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -870,7 +912,8 @@
    },
    "original_bytes_sha256": "5910b1181fee97748e61e9b5ae82dc0093c99014835fe936231aee5c3fdde63d",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086AB70Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -890,7 +933,8 @@
    },
    "original_bytes_sha256": "eb40ffa40ce7856fc825270cdad6043ad0a7eb80a753ac54490be966b2cc6cfc",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086AAB0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -910,7 +954,8 @@
    },
    "original_bytes_sha256": "d648b9fd65e1aaddb1108e686e9fcf0c0cc025cc8569f82bb8f079c668681d13",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086A8D0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -930,7 +975,8 @@
    },
    "original_bytes_sha256": "6a9f136b9da65d9ad307f770e79ae7cc0c111f2f4cedccf81ce42f8fa5acef09",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086A7E0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -950,7 +996,8 @@
    },
    "original_bytes_sha256": "1c5137a9b98ebf63d24e5466092f8d381e1ff0f1018703ce39b0d790dcf66af8",
    "compiled_function_sha256": "59fe8bab82e5ccf2c552bcc3d723060190f7865b0de203d3dceae1d99ff7e553",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086AE10Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -970,7 +1017,8 @@
    },
    "original_bytes_sha256": "53454ae7456d394bb2f0d01a721f0c46ad21e41ed6ec781bf12a836b7f9cd0db",
    "compiled_function_sha256": "4f06b49dc7edb858a9006d2c85b148dbda5060dfac640be8146bddc104525f02",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086AD20Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -990,7 +1038,8 @@
    },
    "original_bytes_sha256": "67975070fb1e9dd83655f001625d17e1e30fa013da6df4e8d812cd7f4e83f81a",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086B3B0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -1010,7 +1059,8 @@
    },
    "original_bytes_sha256": "cc093f2fb4227daf40523a020a6c1f24dbf21145be62808f75b763440195c8b6",
    "compiled_function_sha256": "4f06b49dc7edb858a9006d2c85b148dbda5060dfac640be8146bddc104525f02",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086B320Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -1030,7 +1080,8 @@
    },
    "original_bytes_sha256": "83940b9f2a1cadabb8dde29bf74af4994909f5f0940d05d6e03fd256b8f8cf1b",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086B2F0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -1050,9 +1101,11 @@
    },
    "original_bytes_sha256": "8a6aeadc0fe29053a34ff6bf0cb7c53cdfecf7c4660d0e5ecb138bae0d0e244a",
    "compiled_function_sha256": "614cee131101dbf5ba26761c9a9771493a03235727f1781b59faa2fc37c6e528",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0086B770Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_base1oo_opdel_vs4.cpp",
  "template_sha256": "c0dac3db46f6292c879520f021e01deab171949a97ab5f762f2a1a4ff9990550",
  "generated_source": "src/families/w7_dt_base1oo_opdel_vs4.cpp",
- "generated_source_sha256": "28cd2c3fc94ec2c755bac08de434e966dcb4139f484d2870338410b3138ff7c5",
+ "generated_source_sha256": "5c6ae7d90b066356f588ac46e1aed34cec236847c954aea4e23f1cf1520a52d9",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,183 +16,194 @@
    "module": "SLUS_218.46",
    "function": "0x000D18D0",
    "size": 116,
-   "symbol": "__dt__10C_0084A130Fv",
+   "symbol": "__dt__26CSDLIB_RCPtr_unsigned_charFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_0084A130": "0x0084A130",
+    "__vt__26CSDLIB_RCPtr_unsigned_char": "0x0084A130",
     "func_0028DEE0": "0x0028DEE0"
    },
    "original_bytes_sha256": "58948934303373de4046a24f0a7026f1850179a581b64e7782cb6e5078d56089",
    "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084A130Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x000D2360",
    "size": 116,
-   "symbol": "__dt__10C_0084A120Fv",
+   "symbol": "__dt__28CSDLIB_RCPtr_CSDLIB_CTexListFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_0084A120": "0x0084A120",
+    "__vt__28CSDLIB_RCPtr_CSDLIB_CTexList": "0x0084A120",
     "func_0028DEE0": "0x0028DEE0"
    },
    "original_bytes_sha256": "264fdfe7a94ad98549a567094c484ec7225f8f4b6257e1bb57b4347c45784019",
    "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084A120Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00216F50",
    "size": 116,
-   "symbol": "__dt__10C_008503A0Fv",
+   "symbol": "__dt__30CSDLIB_RCPtr_CSDLIB_CSceneListFv",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_008503A0": "0x008503A0",
+    "__vt__30CSDLIB_RCPtr_CSDLIB_CSceneList": "0x008503A0",
     "func_0028DEE0": "0x0028DEE0"
    },
    "original_bytes_sha256": "a1a87c131ec0d96c5f646c9106153a7e68164a08bace17ea4d61fb13ad1285b5",
    "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008503A0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002170C0",
    "size": 116,
-   "symbol": "__dt__10C_00850390Fv",
+   "symbol": "__dt__26CSDLIB_RCPtr_CSDLIB_CSceneFv",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_00850390": "0x00850390",
+    "__vt__26CSDLIB_RCPtr_CSDLIB_CScene": "0x00850390",
     "func_0028DEE0": "0x0028DEE0"
    },
    "original_bytes_sha256": "4ccb27225d43b847a5a7076be65d167f78395fba741a3f31503293108f76dd70",
    "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00850390Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00217830",
    "size": 116,
-   "symbol": "__dt__10C_00850380Fv",
+   "symbol": "__dt__25CSDLIB_RCPtr_CSDLIB_CNodeFv",
    "instance": 4,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_00850380": "0x00850380",
+    "__vt__25CSDLIB_RCPtr_CSDLIB_CNode": "0x00850380",
     "func_0028DEE0": "0x0028DEE0"
    },
    "original_bytes_sha256": "436f27c9379f5967b737a8731b4202d8a25fc607a870ccc0dd51c81c02ce6896",
    "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00850380Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00219AC0",
    "size": 116,
-   "symbol": "__dt__10C_00850370Fv",
+   "symbol": "__dt__17CSDLIB_RCPtr_charFv",
    "instance": 5,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_00850370": "0x00850370",
+    "__vt__17CSDLIB_RCPtr_char": "0x00850370",
     "func_0028DEE0": "0x0028DEE0"
    },
    "original_bytes_sha256": "022deef391b0607e394e15e069b6886371145bb548a09adbcfc0d82e6e31b97b",
    "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00850370Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00219B40",
    "size": 116,
-   "symbol": "__dt__10C_00851FE0Fv",
+   "symbol": "__dt__25CSDLIB_CSceneMotionRepeatFv",
    "instance": 6,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dt__11CD_00288C80Fv": "0x00288C80",
-    "__vt__10C_00851FE0": "0x00851FE0",
+    "__vt__25CSDLIB_CSceneMotionRepeat": "0x00851FE0",
     "func_0028DEE0": "0x0028DEE0"
    },
    "original_bytes_sha256": "f0a8d6359ebf8c400afc08dfc6c31ba242d45cc2a590b2e779003d25b9f98f15",
    "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851FE0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00222370",
    "size": 116,
-   "symbol": "__dt__10C_00850400Fv",
+   "symbol": "__dt__39CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBaseFv",
    "instance": 7,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_00850400": "0x00850400",
+    "__vt__39CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase": "0x00850400",
     "func_0028DEE0": "0x0028DEE0"
    },
    "original_bytes_sha256": "cef76196e521c8c2578d74ebad0b8dd68de8dd0c6cbc1c1cc71fa399d94091ea",
    "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00850400Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00280820",
    "size": 116,
-   "symbol": "__dt__10C_00851EA0Fv",
+   "symbol": "__dt__27CSDLIB_RCPtr_CSDLIB_MATRIX1Fv",
    "instance": 8,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_00851EA0": "0x00851EA0",
+    "__vt__27CSDLIB_RCPtr_CSDLIB_MATRIX1": "0x00851EA0",
     "func_0028DEE0": "0x0028DEE0"
    },
    "original_bytes_sha256": "8b940fa3024da033c4adb342d7560c39b726db72f0e6cd772f3bf5c9687c282b",
    "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851EA0Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00283920",
    "size": 116,
-   "symbol": "__dt__10C_00851F70Fv",
+   "symbol": "__dt__38CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBaseFv",
    "instance": 9,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_00851F70": "0x00851F70",
+    "__vt__38CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase": "0x00851F70",
     "func_0028DEE0": "0x0028DEE0"
    },
    "original_bytes_sha256": "2d058db5562b5285e14cb699d39b7418e8bc81d2c3dc65b47f5275d10388a96c",
    "compiled_function_sha256": "a53af8a9a2a7c77307e6f1b20a28f41aebf8bf75a7f99e8640db60d05759d76b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851F70Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

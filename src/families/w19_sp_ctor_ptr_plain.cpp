@@ -11,33 +11,33 @@
 struct UnkObj {
     u32 unk0;
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084C4C0 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CRayCastCollision : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084C4C0(UnkObj* p) : px_(p) {}
-    virtual ~C_0084C4C0();
+    boost_detail_sp_counted_impl_p_CRayCastCollision(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CRayCastCollision();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_0084C4C0(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CRayCastCollision(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -61,33 +61,33 @@ CC_0017F940::CC_0017F940(UnkObj* p) : px(p), pn(p) {
 struct UnkObj {
     u32 unk0;
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_00853E30 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CFontConverseStringStyle : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_00853E30(UnkObj* p) : px_(p) {}
-    virtual ~C_00853E30();
+    boost_detail_sp_counted_impl_p_CFontConverseStringStyle(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CFontConverseStringStyle();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_00853E30(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CFontConverseStringStyle(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -111,33 +111,33 @@ CC_002FD540::CC_002FD540(UnkObj* p) : px(p), pn(p) {
 struct UnkObj {
     u32 unk0;
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_00853E90 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CFontChar : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_00853E90(UnkObj* p) : px_(p) {}
-    virtual ~C_00853E90();
+    boost_detail_sp_counted_impl_p_CFontChar(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CFontChar();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_00853E90(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CFontChar(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -161,33 +161,33 @@ CC_002FF680::CC_002FF680(UnkObj* p) : px(p), pn(p) {
 struct UnkObj {
     u32 unk0;
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_00853E70 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CFontTexture : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_00853E70(UnkObj* p) : px_(p) {}
-    virtual ~C_00853E70();
+    boost_detail_sp_counted_impl_p_CFontTexture(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CFontTexture();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_00853E70(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CFontTexture(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };

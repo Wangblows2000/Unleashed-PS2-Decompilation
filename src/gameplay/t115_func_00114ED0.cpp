@@ -12,7 +12,7 @@ extern u8 D_0087FBC0[];
 extern "C" char* D_00872F48;
 extern "C" s32 func_002C5000(s32, s32, s32, s32);
 extern "C" s32 func_002C5D30(void*, void*, int, int, f32);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); } virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } CVector(const CVector& o) { func_001F9760(this, &o); } virtual ~CVector() {} };
 struct E { s16 h0; s16 h2; void* m4; s32 m8; u32 mC; f32 m10; f32 m14; char pad18[8]; f32 m20, m24, m28; char pad2C[0x14]; };
 static inline M* getM() {
     if (!D_00873264) {
@@ -26,8 +26,8 @@ static inline M* getM() {
     return D_00873264;
 }
 extern "C" void func_00114ED0(void* unused, int n, E* e, f32 dt) {
-    C_0084A2C0 pos(*(C_0084A2C0*)(D_00872F48 + 0xF0));
-    C_0084A2C0 d;
+    CVector pos(*(CVector*)(D_00872F48 + 0xF0));
+    CVector d;
     for (int i = 0; i < n; i++, e++) {
         if (e->h2 == -1) continue;
         if (e->m4 == 0) continue;

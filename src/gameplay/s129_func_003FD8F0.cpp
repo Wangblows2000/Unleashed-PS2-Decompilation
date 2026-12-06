@@ -24,8 +24,8 @@ extern "C" u8 D_008579B0[];
 struct CD_003D7EA0 { char pad[0x18]; ~CD_003D7EA0(); };
 struct CD_000DA130 { char pad[0x18]; ~CD_000DA130(); };
 struct CD_003D7AE0 { char pad[0x20]; ~CD_003D7AE0(); };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-class C_00857980 : public CD_001089E0 {
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+class GimSonicSpring : public CD_001089E0 {
 public:
     char pad2[0x170 - 0x20];
     u8 f170;
@@ -34,12 +34,12 @@ public:
     CD_000DA130 m1E4;
     CD_003D7EA0 m1FC;
     char pad4[0x230 - 0x214];
-    C_0084A2C0 m230;
-    C_0084A2C0 m240;
-    virtual ~C_00857980();
+    CVector m230;
+    CVector m240;
+    virtual ~GimSonicSpring();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_00857980::~C_00857980() {
+GimSonicSpring::~GimSonicSpring() {
     *(void**)((char*)this + 0x48) = D_008579B0;
     v26();
     func_003FDCE0(this);

@@ -32,18 +32,18 @@ struct L2B {
 };
 struct L2M : L2B { ~L2M() {} };
 struct List2 : L2M { ~List2() {} };
-class C_00850220;
-extern "C" void func_002144D0(void* p, C_00850220* t);
-class C_00850220 {
+class CMatrixNode;
+extern "C" void func_002144D0(void* p, CMatrixNode* t);
+class CMatrixNode {
 public:
-    virtual ~C_00850220();
+    virtual ~CMatrixNode();
     void* x4;
     char pad[8];
     List1 l1;
     List2 l2;
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_00850220::~C_00850220() {
+CMatrixNode::~CMatrixNode() {
     if (x4) func_002144D0(x4, this);
     It e = l1.end();
     for (It it = l1.begin(); it != e; ++it) (*it)->owner = 0;

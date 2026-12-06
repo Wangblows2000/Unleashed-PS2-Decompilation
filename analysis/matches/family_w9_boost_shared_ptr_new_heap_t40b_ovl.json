@@ -2,7 +2,7 @@
  "template": "src/templates/w9_boost_shared_ptr_new_heap_t40b_ovl.cpp",
  "template_sha256": "20f403296fd9f12055587b41a6086484b365b03ae7fa54a17d008ac08dbd074e",
  "generated_source": "src/families/w9_boost_shared_ptr_new_heap_t40b_ovl.cpp",
- "generated_source_sha256": "5acacecbf57205a12e61c564030805a7f227e9c87f2d56f59c9ceae082699443",
+ "generated_source_sha256": "8b5750204873364359e0798aee9c0b24a3ccc2936a267f6d315ef4000fdcce7c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -25,21 +25,22 @@
     "HeapStack_Pop": "0x000D64A0",
     "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A640": "0x0084A640",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084CFA0": "0x0084CFA0",
-    "__vt__10C_0084CFB8": "0x0084CFB8",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__15CMessageTypeSet": "0x0084A640",
+    "__vt__22Message_MsgShakeCamera": "0x0084CFB8",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__53boost_detail_sp_counted_impl_p_Message_MsgShakeCamera": "0x0084CFA0",
+    "__vt__7CVector": "0x0084A2C0",
+    "__vt__8CMessage": "0x0084A630",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30",
     "func_001F9760": "0x001F9760"
    },
    "original_bytes_sha256": "dd061ea55ae0157a78eb6c56b4d7211e7d0eabd7aeb9e75a913a5580ec028e86",
    "compiled_function_sha256": "69d837578b1136b497819d0f2a571660537b831d1b010887f192710f2d874088",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00256DB0"
   },
   {
    "module": "SLUS_218.46",
@@ -54,21 +55,22 @@
     "HeapStack_Pop": "0x000D64A0",
     "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A640": "0x0084A640",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084CFA0": "0x0084CFA0",
-    "__vt__10C_0084CFB8": "0x0084CFB8",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__15CMessageTypeSet": "0x0084A640",
+    "__vt__22Message_MsgShakeCamera": "0x0084CFB8",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__53boost_detail_sp_counted_impl_p_Message_MsgShakeCamera": "0x0084CFA0",
+    "__vt__7CVector": "0x0084A2C0",
+    "__vt__8CMessage": "0x0084A630",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30",
     "func_001F9760": "0x001F9760"
    },
    "original_bytes_sha256": "dd061ea55ae0157a78eb6c56b4d7211e7d0eabd7aeb9e75a913a5580ec028e86",
    "compiled_function_sha256": "69d837578b1136b497819d0f2a571660537b831d1b010887f192710f2d874088",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_002756D0"
   },
   {
    "module": "SLUS_218.46",
@@ -83,21 +85,22 @@
     "HeapStack_Pop": "0x000D64A0",
     "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A640": "0x0084A640",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084CFA0": "0x0084CFA0",
-    "__vt__10C_0084CFB8": "0x0084CFB8",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__15CMessageTypeSet": "0x0084A640",
+    "__vt__22Message_MsgShakeCamera": "0x0084CFB8",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__53boost_detail_sp_counted_impl_p_Message_MsgShakeCamera": "0x0084CFA0",
+    "__vt__7CVector": "0x0084A2C0",
+    "__vt__8CMessage": "0x0084A630",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30",
     "func_001F9760": "0x001F9760"
    },
    "original_bytes_sha256": "dd061ea55ae0157a78eb6c56b4d7211e7d0eabd7aeb9e75a913a5580ec028e86",
    "compiled_function_sha256": "69d837578b1136b497819d0f2a571660537b831d1b010887f192710f2d874088",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_004A7670"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -126,7 +129,8 @@
    },
    "original_bytes_sha256": "a57487eb31fdbaacf1b48cf43910983992e3d89cd673a93e63edfd6eefe47d60",
    "compiled_function_sha256": "69d837578b1136b497819d0f2a571660537b831d1b010887f192710f2d874088",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0090AE30"
   },
   {
    "module": "PS2ROOT/BIN/KEEPER.BIN",
@@ -155,7 +159,8 @@
    },
    "original_bytes_sha256": "29b2233fd094d4f654a6d61abdd6a80de2d6718e0cb5c4a3946b5d343cac9ebd",
    "compiled_function_sha256": "69d837578b1136b497819d0f2a571660537b831d1b010887f192710f2d874088",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_009924D0"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
@@ -184,7 +189,8 @@
    },
    "original_bytes_sha256": "da60a4412e57dca3971ca9e0cb7e17099788f80c0bb833092ea02080f971c836",
    "compiled_function_sha256": "69d837578b1136b497819d0f2a571660537b831d1b010887f192710f2d874088",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00994AA0"
   },
   {
    "module": "PS2ROOT/BIN/PHOENIX.BIN",
@@ -213,7 +219,8 @@
    },
    "original_bytes_sha256": "26de4f1ba9450ae38922d771ccebe6a9afb4668e26f777706e5abb7d15094fda",
    "compiled_function_sha256": "69d837578b1136b497819d0f2a571660537b831d1b010887f192710f2d874088",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00994E40"
   }
  ],
  "date": "2026-11-25",

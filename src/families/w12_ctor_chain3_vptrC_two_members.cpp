@@ -5,10 +5,10 @@
 #if FAMILY_INSTANCE == 0
 // Family template: constructor of a three-level class chain whose vptr is at +0xC (data declared before the
 // first virtual) (inline base constructors
-// store vtables C_0084A630, C_0084A640, C_0084F1A8 in turn; the root clears the word at +0), followed by two members at
+// store vtables CMessage, CMessageTypeSet, Message_MsgLeaveRigidBody in turn; the root clears the word at +0), followed by two members at
 // +0x10 and +0x1C built by the out-of-line constructor CC_000F98C0 from the two arguments; returns this.
 // Classes are placeholders; real names unknown.
-// SYMBOL: __ct__10C_0084F1A8FPvPv
+// SYMBOL: __ct__25Message_MsgLeaveRigidBodyFPvPv
 #include "common.h"
 #ifndef DEF_W12_CHAIN3C_0084F1A8
 #define DEF_W12_CHAIN3C_0084F1A8
@@ -22,42 +22,42 @@ public:
 #endif
 #ifndef DEF_W12_C_0084A630
 #define DEF_W12_C_0084A630
-class C_0084A630 {
+class CMessage {
 public:
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() : unk0(0) {}
+    CMessage() : unk0(0) {}
     virtual void unk_key0();
 };
 #endif
 #ifndef DEF_W12_C_0084A640
 #define DEF_W12_C_0084A640
-class C_0084A640 : public C_0084A630 {
+class CMessageTypeSet : public CMessage {
 public:
-    C_0084A640() {}
+    CMessageTypeSet() {}
     virtual void unk_key1();
 };
 #endif
-class C_0084F1A8 : public C_0084A640 {
+class Message_MsgLeaveRigidBody : public CMessageTypeSet {
 public:
-    C_0084F1A8(void* a, void* b);
+    Message_MsgLeaveRigidBody(void* a, void* b);
     virtual void unk_key2();
     CC_000F98C0 m10;
     CC_000F98C0 m1C;
 };
 #endif
-C_0084F1A8::C_0084F1A8(void* a, void* b) : m10(a), m1C(b) {}
+Message_MsgLeaveRigidBody::Message_MsgLeaveRigidBody(void* a, void* b) : m10(a), m1C(b) {}
 #endif
 
 /* SLUS_218.46 0x001FCC30 (108 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: constructor of a three-level class chain whose vptr is at +0xC (data declared before the
 // first virtual) (inline base constructors
-// store vtables C_0084A630, C_0084A640, C_0084F5C8 in turn; the root clears the word at +0), followed by two members at
+// store vtables CMessage, CMessageTypeSet, Message_MsgHitEventCollision in turn; the root clears the word at +0), followed by two members at
 // +0x10 and +0x1C built by the out-of-line constructor CC_000F98C0 from the two arguments; returns this.
 // Classes are placeholders; real names unknown.
-// SYMBOL: __ct__10C_0084F5C8FPvPv
+// SYMBOL: __ct__28Message_MsgHitEventCollisionFPvPv
 #include "common.h"
 #ifndef DEF_W12_CHAIN3C_0084F5C8
 #define DEF_W12_CHAIN3C_0084F5C8
@@ -71,42 +71,42 @@ public:
 #endif
 #ifndef DEF_W12_C_0084A630
 #define DEF_W12_C_0084A630
-class C_0084A630 {
+class CMessage {
 public:
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() : unk0(0) {}
+    CMessage() : unk0(0) {}
     virtual void unk_key0();
 };
 #endif
 #ifndef DEF_W12_C_0084A640
 #define DEF_W12_C_0084A640
-class C_0084A640 : public C_0084A630 {
+class CMessageTypeSet : public CMessage {
 public:
-    C_0084A640() {}
+    CMessageTypeSet() {}
     virtual void unk_key1();
 };
 #endif
-class C_0084F5C8 : public C_0084A640 {
+class Message_MsgHitEventCollision : public CMessageTypeSet {
 public:
-    C_0084F5C8(void* a, void* b);
+    Message_MsgHitEventCollision(void* a, void* b);
     virtual void unk_key2();
     CC_000F98C0 m10;
     CC_000F98C0 m1C;
 };
 #endif
-C_0084F5C8::C_0084F5C8(void* a, void* b) : m10(a), m1C(b) {}
+Message_MsgHitEventCollision::Message_MsgHitEventCollision(void* a, void* b) : m10(a), m1C(b) {}
 #endif
 
 /* SLUS_218.46 0x001FCEF0 (108 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: constructor of a three-level class chain whose vptr is at +0xC (data declared before the
 // first virtual) (inline base constructors
-// store vtables C_0084A630, C_0084A640, C_0084F598 in turn; the root clears the word at +0), followed by two members at
+// store vtables CMessage, CMessageTypeSet, Message_MsgLeaveEventCollision in turn; the root clears the word at +0), followed by two members at
 // +0x10 and +0x1C built by the out-of-line constructor CC_000F98C0 from the two arguments; returns this.
 // Classes are placeholders; real names unknown.
-// SYMBOL: __ct__10C_0084F598FPvPv
+// SYMBOL: __ct__30Message_MsgLeaveEventCollisionFPvPv
 #include "common.h"
 #ifndef DEF_W12_CHAIN3C_0084F598
 #define DEF_W12_CHAIN3C_0084F598
@@ -120,30 +120,30 @@ public:
 #endif
 #ifndef DEF_W12_C_0084A630
 #define DEF_W12_C_0084A630
-class C_0084A630 {
+class CMessage {
 public:
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() : unk0(0) {}
+    CMessage() : unk0(0) {}
     virtual void unk_key0();
 };
 #endif
 #ifndef DEF_W12_C_0084A640
 #define DEF_W12_C_0084A640
-class C_0084A640 : public C_0084A630 {
+class CMessageTypeSet : public CMessage {
 public:
-    C_0084A640() {}
+    CMessageTypeSet() {}
     virtual void unk_key1();
 };
 #endif
-class C_0084F598 : public C_0084A640 {
+class Message_MsgLeaveEventCollision : public CMessageTypeSet {
 public:
-    C_0084F598(void* a, void* b);
+    Message_MsgLeaveEventCollision(void* a, void* b);
     virtual void unk_key2();
     CC_000F98C0 m10;
     CC_000F98C0 m1C;
 };
 #endif
-C_0084F598::C_0084F598(void* a, void* b) : m10(a), m1C(b) {}
+Message_MsgLeaveEventCollision::Message_MsgLeaveEventCollision(void* a, void* b) : m10(a), m1C(b) {}
 #endif

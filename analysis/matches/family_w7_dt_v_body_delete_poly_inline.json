@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_body_delete_poly_inline.cpp",
  "template_sha256": "7e07325cf23b12217e5c81ac82e90e18f4835a62af55994b1db5cafa60afd80a",
  "generated_source": "src/families/w7_dt_v_body_delete_poly_inline.cpp",
- "generated_source_sha256": "efc409f76713e7dc3d573eedec6a8c05029cd4ffc288704d0cb52bcc501b2df9",
+ "generated_source_sha256": "6274c877717218ecec4c12869f294c81b624cf3be845d7f5c55d610c40d12393",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,21 +16,23 @@
    "module": "SLUS_218.46",
    "function": "0x003171F0",
    "size": 128,
-   "symbol": "__dt__10C_00853F48Fv",
+   "symbol": "__dt__9CVectorSqFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_00853F48": "0x00853F48"
+    "__vt__7CVector": "0x0084A2C0",
+    "__vt__9CVectorSq": "0x00853F48"
    },
    "original_bytes_sha256": "8df0d0ac636e37591ec8fec1f4fe0a9e539ad64c653e8fd5339c2b8e40ddf989",
    "compiled_function_sha256": "2db374f2b4d884971717f82d5f5561ea0d933ddf1e5c5aa490ac861790c41c70",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00853F48Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

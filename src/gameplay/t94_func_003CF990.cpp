@@ -1,6 +1,6 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
-struct V43 { f32 x, y, z; int w; V43(const C_0084A2C0& c) : x(c.x), y(c.y), z(c.z), w(0) {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
+struct V43 { f32 x, y, z; int w; V43(const CVector& c) : x(c.x), y(c.y), z(c.z), w(0) {} };
 class UnkVirt_003CF990 { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(int); };
 struct R3C { char pad[0x14]; int f14; int f18; };
 struct CC_001FE690 { char pad[0x10]; CC_001FE690(); };
@@ -17,7 +17,7 @@ extern "C" void* D_00872F58;
 extern "C" f32 D_008711E0;
 extern "C" int D_00872FA0;
 extern "C" void* func_001F7D20(int);
-extern "C" C_0084A2C0 func_003CF420();
+extern "C" CVector func_003CF420();
 extern "C" R3C* func_000FDA10(void*, int);
 extern "C" void func_00108D70(void*, int, int);
 extern "C" UnkVirt_003CF990* func_001090D0(void*, int);
@@ -27,7 +27,7 @@ extern "C" int func_001FEE70(const CC_001FE690&, const CC_001FE960&);
 extern "C" void func_003CFB80(void*, void*);
 extern "C" void func_003CF990(char* s) {
     void* r = func_001F7D20(D_007F2FB0[0]);
-    C_0084A2C0 v = func_003CF420();
+    CVector v = func_003CF420();
     *(CC_00594890**)(s + 0x1E0) = new (D_00872F58, 0x26) CC_00594890(V43(v), D_008711E0);
     int b = func_000FDA10(func_000FDA10(r, 3), 0)->f18;
     func_00108D70(s, func_000FDA10(func_000FDA10(r, 3), 0)->f14, b);

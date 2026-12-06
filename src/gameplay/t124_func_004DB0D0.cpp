@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector() {} };
 class Cnt { public: s64 use; s64 weak; virtual void v0(); virtual void dispose(); virtual void destroy();
     void release() { if (--use == 0) { dispose(); if (--weak == 0) destroy(); } } };
 struct Count {
@@ -19,7 +19,7 @@ struct G { char pad[0xC4]; s32 fC4; char padC8[0x120 - 0xC8]; char m120[0x40]; }
 struct O { char pad[0x8C]; f32 f8C; f32 f90; s32 f94; f32 f98; };
 extern "C" {
 void* func_00164070(O*);
-SP func_004A7670(f32*, f32*, s32*, const C_0084A2C0*, f32*);
+SP func_004A7670(f32*, f32*, s32*, const CVector*, f32*);
 void func_0016E8B0(void*, char*, s32, s32, SP);
 void func_001FA490(M*, void*);
 void func_001FA090(M*, f32, f32, f32);
@@ -27,7 +27,7 @@ void func_002AF3C0(void*);
 void func_002AF400();
 void func_00539F80(void*, void (*)(), void*);
 s32 func_002AF780(void*, int, void*, int, int);
-C_0084A2C0 func_0016DE60(void*);
+CVector func_0016DE60(void*);
 void func_002C5D30(s32, V3*, s32, s32, f32);
 void func_002C5C30(s32, s32, s32, s32);
 void func_0016E760(void*, const Str&);
@@ -58,7 +58,7 @@ extern "C" s32 func_004DB0D0(O* self) {
     f32 d = self->f98;
     V3 pos;
     M m;
-    const C_0084A2C0& up = C_0084A2C0(0.0f, 1.0f, 0.0f);
+    const CVector& up = CVector(0.0f, 1.0f, 0.0f);
     {
         SP r = func_004A7670(&a, &b, &c, &up, &d);
         func_0016E8B0(e, D_008055D0, 0xDC, D_00872F48->fC4, r);
@@ -67,7 +67,7 @@ extern "C" s32 func_004DB0D0(O* self) {
     func_001FA090(&m, 5.0f, 5.0f, 5.0f);
     func_002AF780(getS(), 0xD9, &m, 0, 0);
     {
-        C_0084A2C0 t = func_0016DE60(e);
+        CVector t = func_0016DE60(e);
         pos.x = t.x; pos.y = t.y; pos.z = t.z;
     }
     func_002C5D30(0xC25AE, &pos, 0, 0, 0.0f);

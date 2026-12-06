@@ -1,11 +1,11 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct Str16 { char b[16]; };
 extern "C" void* func_00164070();
 extern "C" void func_0020A3C0(void* self);
 extern "C" int func_0016E260(void* h);
 extern "C" void func_0016E2C0(void* h, int id);
-extern "C" C_0084A2C0 func_00183250(void* h);
+extern "C" CVector func_00183250(void* h);
 extern "C" f32 func_0017F480(void* h);
 extern "C" void func_001F9840(void* v, void* s, f32 a, f32 b);
 extern "C" void func_001832D0(void* h, void* v);
@@ -28,13 +28,13 @@ extern "C" void func_00377DE0(S117W* self) {
         return;
     }
     {
-        C_0084A2C0 a = func_00183250(h);
+        CVector a = func_00183250(h);
         func_001F9840(&a, D_007C2DD0, 16.5f, func_0017F480(h));
         func_001832D0(h, &a);
     }
     bool c;
     {
-        C_0084A2C0 b = func_00183250(h);
+        CVector b = func_00183250(h);
         c = func_001F93A0(&b) < D_008701CC;
     }
     if (c) {

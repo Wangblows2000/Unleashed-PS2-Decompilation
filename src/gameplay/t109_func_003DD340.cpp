@@ -1,6 +1,6 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector { public: f32 x, y, z; CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector() {} };
+typedef CVector V;
 extern "C" void func_001FA490(void* d, const void* s);
 class M40 { public: f32 m[16]; M40(const M40& o); M40& operator=(const M40& o) { func_001FA490(this, &o); return *this; } };
 class Q10 { public: f32 q[4]; Q10(const Q10& o); };

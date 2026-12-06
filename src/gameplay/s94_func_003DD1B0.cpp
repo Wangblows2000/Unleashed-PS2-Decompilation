@@ -23,19 +23,19 @@ static inline void* w94() {
     return func_000E5540(D_00872CD8, 0x11);
 }
 class CC_000E4520 { public: char pad[4]; u16 flags; char pad2[0x16]; virtual void v0() {} CC_000E4520(void* a); };
-class C_00853060 : public CC_000E4520 {
+class CParticleState : public CC_000E4520 {
 public:
     s32 f20;
-    C_00853060(void* v, s32 a) : CC_000E4520(v) { f20 = a; flags |= 8; }
+    CParticleState(void* v, s32 a) : CC_000E4520(v) { f20 = a; flags |= 8; }
     virtual void v0() {}
 };
-class C_00857420 : public C_00853060 {
+class CSonicEffectWalk : public CParticleState {
 public:
     char padx[4]; u8 f28; u8 f29;
-    C_00857420(s32 a);
+    CSonicEffectWalk(s32 a);
     virtual void v0() {}
 };
-C_00857420::C_00857420(s32 a) : C_00853060(w94(), a) {
+CSonicEffectWalk::CSonicEffectWalk(s32 a) : CParticleState(w94(), a) {
     f28 = 0;
     f29 = 0;
 }

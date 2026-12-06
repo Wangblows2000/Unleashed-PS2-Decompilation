@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
+typedef CVector V;
 struct S { char p0[4]; f32 f4; char p8[8]; V v10; V v20; V v30; f32 f40; };
 extern "C" int func_00680488();
 extern "C" V func_001FA620(void* p, const V& v);

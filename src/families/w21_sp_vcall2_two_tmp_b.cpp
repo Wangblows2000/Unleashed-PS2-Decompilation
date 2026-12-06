@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00229E50 (236 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: sp = func_002297F0(self->word4); return (u8)sp->v2(f, t1, a, t2) with two C_0084A2C0 temporaries (vptr at +0xC) initialised by func_001F94C0; sp released afterwards. Roles UNKNOWN (TENTATIVE).
+// Family template: sp = func_002297F0(self->word4); return (u8)sp->v2(f, t1, a, t2) with two CVector temporaries (vptr at +0xC) initialised by func_001F94C0; sp released afterwards. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_00229E50
 #include "common.h"
 #ifndef DEF_W8_SP
@@ -75,27 +75,27 @@ struct UnkSharedPtr {
 #endif
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct W21Obj {
     virtual void v0();
     virtual void v1();
-    virtual u8 v2(f32 f, const C_0084A2C0& b, s32 a, const C_0084A2C0& c);
+    virtual u8 v2(f32 f, const CVector& b, s32 a, const CVector& c);
 };
 struct W21SpObj {
     W21Obj* px;
     UnkSharedCount pn;
     W21Obj* operator->() const { return px; }
 };
-extern "C" void func_001F94C0(C_0084A2C0* p);
+extern "C" void func_001F94C0(CVector* p);
 extern "C" W21SpObj func_002297F0(u32 a);
 extern "C" u8 func_00229E50(u8* self, s32 a, f32 f) {
-    C_0084A2C0 t1;
+    CVector t1;
     func_001F94C0(&t1);
-    C_0084A2C0 t2;
+    CVector t2;
     func_001F94C0(&t2);
     return func_002297F0(*(u32*)(self + 4))->v2(f, t1, a, t2);
 }

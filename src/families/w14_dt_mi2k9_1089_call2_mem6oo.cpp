@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x004C5510 (196 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0085BFE0 (vtable 0085BFE0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimCommonIFPlayEmblem (vtable 0085BFE0) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_004C5930(this);
 // func_004C58C0(this). Members (out of line, flags -1): CD_003D7AE0, CD_000DA130, CD_003D7EA0 at +440/472/496,
 // then CD_003D7AE0, CD_000DA130, CD_003D8580 at +536/568/592. Class names are placeholders.
-// SYMBOL: __dt__10C_0085BFE0Fv
+// SYMBOL: __dt__21GimCommonIFPlayEmblemFv
 #include "common.h"
 #define W14PAD(n) (((n) > 0) ? (n) : 1)
 extern "C" void func_004C5930(void* self);
@@ -63,7 +63,7 @@ struct CD_001089E0 : UnkP_004C5510, UnkQ_004C5510 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_0085BFE0 : CD_001089E0 {
+struct GimCommonIFPlayEmblem : CD_001089E0 {
     u8 pad0[440 - 0x4C];
     CD_003D7AE0 m0;
     CD_000DA130 m1;
@@ -72,9 +72,9 @@ struct C_0085BFE0 : CD_001089E0 {
     CD_003D7AE0 m3;
     CD_000DA130 m4;
     CD_003D8580 m5;
-    virtual ~C_0085BFE0();
+    virtual ~GimCommonIFPlayEmblem();
 };
-C_0085BFE0::~C_0085BFE0() {
+GimCommonIFPlayEmblem::~GimCommonIFPlayEmblem() {
     func_004C5930(this);
     func_004C58C0(this);
 }

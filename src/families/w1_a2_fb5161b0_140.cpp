@@ -8,24 +8,24 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00854C10Fv
+// SYMBOL: __dt__14MovePathSystemFv
 #include "common.h"
 #ifndef DEF_C_00854C50
 #define DEF_C_00854C50
-struct C_00854C50 {
+struct MoveSystem {
 #if (0) - (0) > 0
     u8 pad1[(0) - (0)];
 #endif
-    virtual ~C_00854C50() {}
+    virtual ~MoveSystem() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (124) - (112) > 0
     u8 pad1[(124) - (112)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_CD_003221C0
@@ -37,8 +37,8 @@ struct CD_003221C0 {
 #endif
 #ifndef DEF_C_00854C10
 #define DEF_C_00854C10
-struct C_00854C10 : C_00854C50 {
-    virtual ~C_00854C10();
+struct MovePathSystem : MoveSystem {
+    virtual ~MovePathSystem();
 #if (32) - (0 + 4) > 0
     u8 pad2[(32) - (0 + 4)];
 #endif
@@ -46,8 +46,8 @@ struct C_00854C10 : C_00854C50 {
 #if (112) - (32 + 4) > 0
     u8 pad3[(112) - (32 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_00854C10::~C_00854C10() {}
+MovePathSystem::~MovePathSystem() {}
 #endif

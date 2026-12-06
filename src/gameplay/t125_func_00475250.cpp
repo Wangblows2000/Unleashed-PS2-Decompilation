@@ -1,15 +1,15 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
 extern "C" void func_001F94C0(void* d);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 Vec;
+typedef CVector Vec;
 struct Quat {
     f32 x, y, z, w;
     Quat() {}
@@ -17,13 +17,13 @@ struct Quat {
     Quat& operator=(const Quat& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; }
 };
 class CC_001FA490 { public: f32 m[16]; CC_001FA490(const CC_001FA490& o); };
-class C_0084A630 { public: s32 a; s32 b, c; C_0084A630() : a(0) {} virtual ~C_0084A630() {} };
-class C_008520A8 : public C_0084A630 { public: u8 f; C_008520A8(u8 v) : f(v) {} virtual ~C_008520A8() {} };
-class C_0084A788 : public C_0084A630 { public: u8 f; C_0084A788(u8 v) : f(v) {} virtual ~C_0084A788() {} };
-class C_0084A650 : public C_0084A630 { public: Vec v; C_0084A650(const Vec& o) : v(o) {} virtual ~C_0084A650() {} };
-class C_0084A620 : public C_0084A630 { public: Quat q; C_0084A620(const Quat& o) : q(o) {} virtual ~C_0084A620() {} };
-class C_0084E2F8 : public C_0084A630 { public: s32 d; char pad[0xC]; Vec v; Quat q; C_0084E2F8(const Vec& a, const Quat& b) : d(0), v(a), q(b) {} virtual ~C_0084E2F8() {} };
-class C_00851CC8 : public C_0084A630 { public: s32 d; C_00851CC8(s32 v) : d(v) {} virtual ~C_00851CC8() {} };
+class CMessage { public: s32 a; s32 b, c; CMessage() : a(0) {} virtual ~CMessage() {} };
+class Message_MsgEnablePlayerPad : public CMessage { public: u8 f; Message_MsgEnablePlayerPad(u8 v) : f(v) {} virtual ~Message_MsgEnablePlayerPad() {} };
+class Message_MsgResetForRestartStage : public CMessage { public: u8 f; Message_MsgResetForRestartStage(u8 v) : f(v) {} virtual ~Message_MsgResetForRestartStage() {} };
+class Message_MsgSetPosition : public CMessage { public: Vec v; Message_MsgSetPosition(const Vec& o) : v(o) {} virtual ~Message_MsgSetPosition() {} };
+class Message_MsgSetRotation : public CMessage { public: Quat q; Message_MsgSetRotation(const Quat& o) : q(o) {} virtual ~Message_MsgSetRotation() {} };
+class Message_MsgSetRestartInfo : public CMessage { public: s32 d; char pad[0xC]; Vec v; Quat q; Message_MsgSetRestartInfo(const Vec& a, const Quat& b) : d(0), v(a), q(b) {} virtual ~Message_MsgSetRestartInfo() {} };
+class Message_MsgSetOutOfControl : public CMessage { public: s32 d; Message_MsgSetOutOfControl(s32 v) : d(v) {} virtual ~Message_MsgSetOutOfControl() {} };
 class UnkVirt_00475250 {
 public:
     char pad[0x1C];
@@ -193,10 +193,10 @@ extern "C" void func_001F9E80(CC_001FA490* m, Quat* q);
 extern "C" void func_001EDF80(s32 a, CC_001FA490* m);
 extern "C" void func_00475250(void* self, u8 on) {
     UnkVirt_00475250* o = func_001ED790(D_00872F48, 0, 0);
-    C_008520A8 m170(on);
+    Message_MsgEnablePlayerPad m170(on);
     o->v105(&m170);
     if (on) {
-        C_0084A788 m150(1);
+        Message_MsgResetForRestartStage m150(1);
         o->v72(&m150);
         o->v36();
         Vec v140;
@@ -204,18 +204,18 @@ extern "C" void func_00475250(void* self, u8 on) {
         Quat q120;
         func_000EFA30(D_00872CE8, 1);
         func_002F62A0(D_00872D98, &v140, &q120, 1, 0);
-        C_0084A650 m100(v140);
+        Message_MsgSetPosition m100(v140);
         o->v64(&m100);
         q120 = func_001F8AC0(v130, 0x8000);
-        C_0084A620 mE0(q120);
+        Message_MsgSetRotation mE0(q120);
         o->v67(&mE0);
-        C_0084E2F8 mA0(v140, q120);
+        Message_MsgSetRestartInfo mA0(v140, q120);
         o->v74(&mA0);
         CC_001FA490 m60(D_007C2DE0);
         func_001FA0B0(&m60, &v140);
         func_001F9E80(&m60, &q120);
         func_001EDF80(D_00872F48, &m60);
-        C_00851CC8 m40(D_007FDA50[0]);
+        Message_MsgSetOutOfControl m40(D_007FDA50[0]);
         o->v150(&m40);
     } else {
         o->v35();

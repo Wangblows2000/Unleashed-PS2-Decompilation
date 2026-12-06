@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x00286430 (132 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00851FA0 (vtable 00851FA0, vptr at +0, no base) with a user body: if the
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtrAbs (vtable 00851FA0, vptr at +0, no base) with a user body: if the
 // pointer at +4 is set, func_002862A0(p) and clear it. The class has an operator delete that frees through an
 // allocator object returned by func_0028DEE0() (virtual call, slot 4, with the pointer). Placeholder class names.
-// SYMBOL: __dt__10C_00851FA0Fv
+// SYMBOL: __dt__15CSDLIB_RCPtrAbsFv
 #include "common.h"
 struct W7AllocVs4 {
     virtual void v0();
@@ -17,15 +17,15 @@ struct W7AllocVs4 {
 };
 extern "C" W7AllocVs4* func_0028DEE0();
 extern "C" void func_002862A0(void* p);
-struct C_00851FA0 {
-    virtual ~C_00851FA0();
+struct CSDLIB_RCPtrAbs {
+    virtual ~CSDLIB_RCPtrAbs();
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
     void* p;
 };
-C_00851FA0::~C_00851FA0() {
+CSDLIB_RCPtrAbs::~CSDLIB_RCPtrAbs() {
     if (p) {
         func_002862A0(p);
         p = 0;

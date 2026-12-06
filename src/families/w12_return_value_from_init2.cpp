@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x001F9310 (132 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `C_0084A2C0 f(a, b) { C_0084A2C0 tmp; func_00517DF0(&tmp, a, b); return tmp; }` for a small polymorphic
+// Family template: `CVector f(a, b) { CVector tmp; func_00517DF0(&tmp, a, b); return tmp; }` for a small polymorphic
 // value class (default constructor body func_001F94C0(this), vptr at +0xC, inline destructor that only restores the vptr) whose inline
 // copy constructor stores the vptr and calls func_001F9760(this, &src). Returned through the hidden pointer.
 // Names unknown (func_00517DF0 e.g. identity/reset, func_001F9760 the out-of-line copy body).
@@ -11,23 +11,23 @@
 #include "common.h"
 #ifndef DEF_W12_RVAL2_0084A2C0_001F94C0
 #define DEF_W12_RVAL2_0084A2C0_001F94C0
-class C_0084A2C0;
-extern "C" void func_001F9760(C_0084A2C0* dst, const C_0084A2C0* src);
-extern "C" void func_001F94C0(C_0084A2C0* self);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F9760(CVector* dst, const CVector* src);
+extern "C" void func_001F94C0(CVector* self);
+class CVector {
 public:
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
     virtual void unk_key();
 };
 #endif
-extern "C" void func_00517DF0(C_0084A2C0* m, void* a, void* b);
-extern "C" C_0084A2C0 func_001F9310(void* a, void* b) {
-    C_0084A2C0 tmp;
+extern "C" void func_00517DF0(CVector* m, void* a, void* b);
+extern "C" CVector func_001F9310(void* a, void* b) {
+    CVector tmp;
     func_00517DF0(&tmp, a, b);
     return tmp;
 }
@@ -35,7 +35,7 @@ extern "C" C_0084A2C0 func_001F9310(void* a, void* b) {
 
 /* SLUS_218.46 0x001FA590 (132 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: `C_0084A2C0 f(a, b) { C_0084A2C0 tmp; func_00518040(&tmp, a, b); return tmp; }` for a small polymorphic
+// Family template: `CVector f(a, b) { CVector tmp; func_00518040(&tmp, a, b); return tmp; }` for a small polymorphic
 // value class (default constructor body func_001F94C0(this), vptr at +0xC, inline destructor that only restores the vptr) whose inline
 // copy constructor stores the vptr and calls func_001F9760(this, &src). Returned through the hidden pointer.
 // Names unknown (func_00518040 e.g. identity/reset, func_001F9760 the out-of-line copy body).
@@ -43,23 +43,23 @@ extern "C" C_0084A2C0 func_001F9310(void* a, void* b) {
 #include "common.h"
 #ifndef DEF_W12_RVAL2_0084A2C0_001F94C0
 #define DEF_W12_RVAL2_0084A2C0_001F94C0
-class C_0084A2C0;
-extern "C" void func_001F9760(C_0084A2C0* dst, const C_0084A2C0* src);
-extern "C" void func_001F94C0(C_0084A2C0* self);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F9760(CVector* dst, const CVector* src);
+extern "C" void func_001F94C0(CVector* self);
+class CVector {
 public:
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
     virtual void unk_key();
 };
 #endif
-extern "C" void func_00518040(C_0084A2C0* m, void* a, void* b);
-extern "C" C_0084A2C0 func_001FA590(void* a, void* b) {
-    C_0084A2C0 tmp;
+extern "C" void func_00518040(CVector* m, void* a, void* b);
+extern "C" CVector func_001FA590(void* a, void* b) {
+    CVector tmp;
     func_00518040(&tmp, a, b);
     return tmp;
 }
@@ -67,7 +67,7 @@ extern "C" C_0084A2C0 func_001FA590(void* a, void* b) {
 
 /* SLUS_218.46 0x001FA620 (132 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: `C_0084A2C0 f(a, b) { C_0084A2C0 tmp; func_005180C0(&tmp, a, b); return tmp; }` for a small polymorphic
+// Family template: `CVector f(a, b) { CVector tmp; func_005180C0(&tmp, a, b); return tmp; }` for a small polymorphic
 // value class (default constructor body func_001F94C0(this), vptr at +0xC, inline destructor that only restores the vptr) whose inline
 // copy constructor stores the vptr and calls func_001F9760(this, &src). Returned through the hidden pointer.
 // Names unknown (func_005180C0 e.g. identity/reset, func_001F9760 the out-of-line copy body).
@@ -75,23 +75,23 @@ extern "C" C_0084A2C0 func_001FA590(void* a, void* b) {
 #include "common.h"
 #ifndef DEF_W12_RVAL2_0084A2C0_001F94C0
 #define DEF_W12_RVAL2_0084A2C0_001F94C0
-class C_0084A2C0;
-extern "C" void func_001F9760(C_0084A2C0* dst, const C_0084A2C0* src);
-extern "C" void func_001F94C0(C_0084A2C0* self);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F9760(CVector* dst, const CVector* src);
+extern "C" void func_001F94C0(CVector* self);
+class CVector {
 public:
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
     virtual void unk_key();
 };
 #endif
-extern "C" void func_005180C0(C_0084A2C0* m, void* a, void* b);
-extern "C" C_0084A2C0 func_001FA620(void* a, void* b) {
-    C_0084A2C0 tmp;
+extern "C" void func_005180C0(CVector* m, void* a, void* b);
+extern "C" CVector func_001FA620(void* a, void* b) {
+    CVector tmp;
     func_005180C0(&tmp, a, b);
     return tmp;
 }

@@ -18,13 +18,13 @@ extern "C" UnkVirt_004719A0* func_00164070(void);
 extern "C" void func_00475500(void* o, s32 a, s32 b);
 extern "C" void* func_001ED970(void* a);
 extern "C" void func_003A2060(void* a, void* b);
-class C_0084A630 { public: s32 x; char pad[8]; virtual ~C_0084A630() {} };
-class C_00851578 : public C_0084A630 { public: void* p1; void* p2; C_00851578() { x = 0; p1 = D_007FD330; p2 = D_007FD340; } virtual void v0(); };
+class CMessage { public: s32 x; char pad[8]; virtual ~CMessage() {} };
+class Message_MsgPlayCSD : public CMessage { public: void* p1; void* p2; Message_MsgPlayCSD() { x = 0; p1 = D_007FD330; p2 = D_007FD340; } virtual void v0(); };
 extern "C" void func_004719A0(void) {
     UnkVirt_004719A0* o = func_00164070();
     o->v26(D_007FD250[o->b568], 1.0f, 0, 0);
     o->f364 = D_0087073C;
     func_00475500(o, 8, 0);
-    C_00851578 loc;
+    Message_MsgPlayCSD loc;
     func_003A2060(func_001ED970(D_00872F48), &loc);
 }

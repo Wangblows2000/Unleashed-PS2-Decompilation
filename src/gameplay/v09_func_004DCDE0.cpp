@@ -2,21 +2,21 @@
 extern "C" void* func_000D6BD0(unsigned int n);
 extern "C" void func_000D6BF0(void* p);
 struct V4 { f32 x, y, z, w; };
-class C_0084ACF0 {
+class boost_any_placeholder {
 public:
-    C_0084ACF0() {}
-    virtual ~C_0084ACF0() {}
+    boost_any_placeholder() {}
+    virtual ~boost_any_placeholder() {}
     static void* operator new(unsigned int n) { return func_000D6BD0(n); }
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-class C_0085CC50 : public C_0084ACF0 { public: V4 held; C_0085CC50(const V4& v) : held(v) {} virtual ~C_0085CC50() {} };
-class C_0084C4A0 : public C_0084ACF0 { public: f32 held; C_0084C4A0(const f32& v) : held(v) {} virtual ~C_0084C4A0() {} };
+class boost_any_holder_CNutsDarkGaiaEye_stcDGShakeCam : public boost_any_placeholder { public: V4 held; boost_any_holder_CNutsDarkGaiaEye_stcDGShakeCam(const V4& v) : held(v) {} virtual ~boost_any_holder_CNutsDarkGaiaEye_stcDGShakeCam() {} };
+class boost_any_holder_float : public boost_any_placeholder { public: f32 held; boost_any_holder_float(const f32& v) : held(v) {} virtual ~boost_any_holder_float() {} };
 struct Any {
-    C_0084ACF0* content;
-    Any(const V4& v) : content(new C_0085CC50(v)) {}
-    Any(const f32& v) : content(new C_0084C4A0(v)) {}
+    boost_any_placeholder* content;
+    Any(const V4& v) : content(new boost_any_holder_CNutsDarkGaiaEye_stcDGShakeCam(v)) {}
+    Any(const f32& v) : content(new boost_any_holder_float(v)) {}
     ~Any() { delete content; }
-    void swap(Any& o) { C_0084ACF0* t = content; content = o.content; o.content = t; }
+    void swap(Any& o) { boost_any_placeholder* t = content; content = o.content; o.content = t; }
     Any& operator=(const V4& v) { Any(v).swap(*this); return *this; }
     Any& operator=(const f32& v) { Any(v).swap(*this); return *this; }
 };

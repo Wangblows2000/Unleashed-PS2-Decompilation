@@ -1,6 +1,6 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
-struct V30 { char pad[0x20]; C_0084A2C0 v; char pad2[0x20]; };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
+struct V30 { char pad[0x20]; CVector v; char pad2[0x20]; };
 struct Z {};
 extern "C" int func_00119AD0(void* L);
 extern "C" int func_0030A6E0(int* out, void* L, int i);

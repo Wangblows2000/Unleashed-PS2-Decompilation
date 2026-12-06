@@ -4,22 +4,22 @@
 /* SLUS_218.46 0x0043C690 (112 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (compiled at -O0): MW C++ non-virtual destructor of CD_0043C690 with a member at +16 of
-// polymorphic class C_0084A2C0 (vtable 0084A2C0, vptr at +28 absolute, inline empty destructor). Deleting path calls
+// polymorphic class CVector (vtable 0084A2C0, vptr at +28 absolute, inline empty destructor). Deleting path calls
 // operator delete. At -O0 MW null-checks the member address before the inline member destructor.
 // Class names are placeholders.
 // SYMBOL: __dt__11CD_0043C690Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[28 - 16];
     virtual void unk_v0();
-    ~C_0084A2C0() {}
+    ~CVector() {}
 };
 #endif
 struct CD_0043C690 {
     u8 unk0[16];
-    C_0084A2C0 m;
+    CVector m;
     ~CD_0043C690();
 };
 CD_0043C690::~CD_0043C690() {}

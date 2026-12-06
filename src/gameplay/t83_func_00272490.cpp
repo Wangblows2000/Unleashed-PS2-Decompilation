@@ -1,12 +1,12 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 struct Mtx { f32 m[16]; Mtx(const Mtx& o); };
-extern "C" C_0084A2C0 D_00880F30;
+extern "C" CVector D_00880F30;
 struct O272490 {
     char pad0[0x37E];
     u8 b37E;
@@ -27,19 +27,19 @@ struct S272490 {
     char pad14C[0x1C0 - 0x14C];
     char p1C0[4];
 };
-extern "C" void func_00248520(O272490* o, const C_0084A2C0& v, f32 s);
+extern "C" void func_00248520(O272490* o, const CVector& v, f32 s);
 extern "C" Mtx func_001FA2C0(s32 ang);
-extern "C" C_0084A2C0 func_001DA790(const Mtx& m, const C_0084A2C0& v);
+extern "C" CVector func_001DA790(const Mtx& m, const CVector& v);
 extern "C" void func_0024BF30(O272490* o, s32 a, s32 b);
 extern "C" s32 func_001EF220(O272490* o);
 extern "C" void func_00274AF0(void* p, s32 v);
 extern "C" void func_00274B00(void* p, s32 v);
 extern "C" void func_00274CE0(void* p, O272490* o, s32 v);
 extern "C" void func_00272490(S272490* self, O272490* o) {
-    func_00248520(o, C_0084A2C0(self->f80, 0.0f, self->f84), 0.3f);
+    func_00248520(o, CVector(self->f80, 0.0f, self->f84), 0.3f);
     f32 sp = o->f12AC;
     Mtx m = func_001FA2C0(o->ang);
-    C_0084A2C0 d = func_001DA790(m, D_00880F30);
+    CVector d = func_001DA790(m, D_00880F30);
     self->f140 = d.x * sp;
     self->f148 = d.z * sp;
     o->b37E = 0;

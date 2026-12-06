@@ -3,21 +3,21 @@
 
 /* SLUS_218.46 0x001F4700 (108 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084F410 (vtable 0084F410, vptr at +0, no base) with a user body: if the
+// Family template: MW C++ virtual destructor of SquirrelObject (vtable 0084F410, vptr at +0, no base) with a user body: if the
 // global D_00872F70 is set, func_00116BB0(D_00872F70, this + 4). Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders.
-// SYMBOL: __dt__10C_0084F410Fv
+// SYMBOL: __dt__14SquirrelObjectFv
 #include "common.h"
 extern void* D_00872F70;
 extern "C" void func_00116BB0(void* mgr, void* sub);
-struct C_0084F410 {
-    virtual ~C_0084F410();
+struct SquirrelObject {
+    virtual ~SquirrelObject();
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
     s32 sub;
 };
-C_0084F410::~C_0084F410() {
+SquirrelObject::~SquirrelObject() {
     if (D_00872F70) func_00116BB0(D_00872F70, &sub);
 }
 #endif

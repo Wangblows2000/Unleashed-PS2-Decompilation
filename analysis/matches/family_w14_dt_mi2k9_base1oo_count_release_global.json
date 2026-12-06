@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_base1oo_count_release_global.cpp",
  "template_sha256": "33e8229007a7f26ad8a941ba63fc8874317d092038dfc8598426d13c9500c92d",
  "generated_source": "src/families/w14_dt_mi2k9_base1oo_count_release_global.cpp",
- "generated_source_sha256": "3fb0bbc257c2e6bb151cffbaf1bbb7f41ed2081d4a3bed3436d1ac5a4b7b84c4",
+ "generated_source_sha256": "934443717c2b41a406800a63a90a91ebc01164e3564fbf4795411a15aeca10c6",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x003D7350",
    "size": 156,
-   "symbol": "__dt__10C_00857220Fv",
+   "symbol": "__dt__17GimSonicDashPanelFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -26,13 +26,15 @@
     "D_00873550": "0x00873550",
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_001089E0Fv": "0x001089E0",
-    "__vt__10C_00857220": "0x00857220"
+    "__vt__17GimSonicDashPanel": "0x00857220"
    },
    "original_bytes_sha256": "f04c44d8e5cb5b64f2b39455246133b56549e993be6afd622f7632dbf945cfa1",
    "compiled_function_sha256": "36b6d2b0a8e6b5e90d35afd778b998b238623999e76c4de813cbe7efbebee117",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00857220Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

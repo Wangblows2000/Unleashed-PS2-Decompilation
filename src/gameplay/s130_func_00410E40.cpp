@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct V19 { char pad[0x1C]; virtual void a0(); virtual void a1(); virtual void a2(); virtual void a3(); virtual void a4(); virtual void a5(); virtual void a6(); virtual void a7(); virtual void a8(); virtual void a9(); virtual void a10(); virtual void a11(); virtual void a12(); virtual void a13(); virtual void a14(); virtual void a15(); virtual void a16(); virtual void a17(); virtual void a18(); virtual void a19(int, int); };
 struct W19B { u32 d[4]; };
 struct S509 { u32 d[8]; };
@@ -24,8 +24,8 @@ extern "C" void CVector_Destruct();
 extern "C" void func_00411350(void*);
 extern "C" void func_00411450(void*);
 extern "C" void func_004115D0(void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" void func_001F80F0(void*, C_0084A2C0&);
+extern "C" CVector func_001F9D00(void*);
+extern "C" void func_001F80F0(void*, CVector&);
 extern "C" void* GimEvilCrank_Construct(char* t, char* s) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
@@ -53,7 +53,7 @@ extern "C" void* GimEvilCrank_Construct(char* t, char* s) {
     func_00411450(t);
     func_004115D0(t);
     {
-        C_0084A2C0 tmp = func_001F9D00(t + 0xC0);
+        CVector tmp = func_001F9D00(t + 0xC0);
         func_001F80F0(t, tmp);
     }
     ((V19*)t)->a19(2, 0x7D0);

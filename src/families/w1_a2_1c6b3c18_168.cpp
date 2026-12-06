@@ -8,33 +8,33 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008505E8Fv
+// SYMBOL: __dt__24PathAnimation_ControllerFv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (76) - (64) > 0
     u8 pad1[(76) - (64)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (60) - (48) > 0
     u8 pad1[(60) - (48)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_CD_0022A330
@@ -46,11 +46,11 @@ struct CD_0022A330 {
 #endif
 #ifndef DEF_C_008505E8
 #define DEF_C_008505E8
-struct C_008505E8 {
+struct PathAnimation_Controller {
 #if (0) - (0) > 0
     u8 pad1[(0) - (0)];
 #endif
-    virtual ~C_008505E8();
+    virtual ~PathAnimation_Controller();
 #if (8) - (0 + 4) > 0
     u8 pad2[(8) - (0 + 4)];
 #endif
@@ -58,16 +58,16 @@ struct C_008505E8 {
 #if (32) - (8 + 4) > 0
     u8 pad3[(32) - (8 + 4)];
 #endif
-    C_0084A2C0 m3;
+    CVector m3;
 #if (48) - (44 + 4) > 0
     u8 pad4[(48) - (44 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if (64) - (60 + 4) > 0
     u8 pad5[(64) - (60 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_008505E8::~C_008505E8() {}
+PathAnimation_Controller::~PathAnimation_Controller() {}
 #endif

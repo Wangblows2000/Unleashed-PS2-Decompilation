@@ -1,33 +1,33 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
 struct M { f32 m[16]; };
 struct Out { f32 a; f32 b; f32 px, py, pz; f32 qx, qy, qz; f32 rx, ry, rz; };
 extern "C" {
-C_0084A2C0 func_000ED300(const C_0084A2C0& a, const C_0084A2C0& b);
-C_0084A2C0 func_000ED2F0(const C_0084A2C0& a, const C_0084A2C0& b);
-C_0084A2C0 func_0016F6D0(const C_0084A2C0& v, f32 f);
-C_0084A2C0 func_001DA790(const M& m, const C_0084A2C0& v);
-C_0084A2C0 func_000DB420(C_0084A2C0& a, const C_0084A2C0& b);
-C_0084A2C0 func_001FA620(const M& m, const C_0084A2C0& v);
-C_0084A2C0 func_001DA7A0(const C_0084A2C0& a, const C_0084A2C0& b);
-f32 func_001F93A0(C_0084A2C0* v);
-f32 Vec3_Normalize(C_0084A2C0* v);
+CVector func_000ED300(const CVector& a, const CVector& b);
+CVector func_000ED2F0(const CVector& a, const CVector& b);
+CVector func_0016F6D0(const CVector& v, f32 f);
+CVector func_001DA790(const M& m, const CVector& v);
+CVector func_000DB420(CVector& a, const CVector& b);
+CVector func_001FA620(const M& m, const CVector& v);
+CVector func_001DA7A0(const CVector& a, const CVector& b);
+f32 func_001F93A0(CVector* v);
+f32 Vec3_Normalize(CVector* v);
 }
-extern "C" void func_00226AB0(Out* out, const C_0084A2C0* p1, const C_0084A2C0* p2, const C_0084A2C0* p3,
-                              C_0084A2C0* up, const M* m, f32* acc, s32 flat, f32 b, C_0084A2C0* dir) {
+extern "C" void func_00226AB0(Out* out, const CVector* p1, const CVector* p2, const CVector* p3,
+                              CVector* up, const M* m, f32* acc, s32 flat, f32 b, CVector* dir) {
     func_000DB420(*up, func_001DA790(*m, func_0016F6D0(func_000ED300(*p2, *p3), 0.5f)));
-    C_0084A2C0 v140(*p1);
+    CVector v140(*p1);
     if (flat) {
         up->y = 0.0f;
         v140.y = 0.0f;
     }
-    C_0084A2C0 v130 = func_000ED2F0(*up, v140);
+    CVector v130 = func_000ED2F0(*up, v140);
     f32 len = 0.0f;
     if (flat) {
         v130.y = 0.0f;
@@ -40,8 +40,8 @@ extern "C" void func_00226AB0(Out* out, const C_0084A2C0* p1, const C_0084A2C0* 
     } else {
         len = Vec3_Normalize(&v130);
     }
-    C_0084A2C0 v120 = func_001FA620(*m, func_000ED2F0(*p2, *p3));
-    C_0084A2C0 v110 = func_001DA7A0(v120, v130);
+    CVector v120 = func_001FA620(*m, func_000ED2F0(*p2, *p3));
+    CVector v110 = func_001DA7A0(v120, v130);
     Vec3_Normalize(&v110);
     out->a = *acc;
     out->b = b;

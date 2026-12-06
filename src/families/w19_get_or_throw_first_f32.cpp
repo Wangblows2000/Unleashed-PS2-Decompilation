@@ -3,42 +3,42 @@
 
 /* SLUS_218.46 0x00167660 (80 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `p = func_00167E70(); if (!p) throw_exception(C_0084B430()); return p->unk0 (f32);` (exception class C_0084B430 derived
-// from the fixed base C_0084A6A0, temporary on the stack; throw_exception func_000D15C0). Names unknown.
+// Family template: `p = func_00167E70(); if (!p) throw_exception(boost_bad_any_cast()); return p->unk0 (f32);` (exception class boost_bad_any_cast derived
+// from the fixed base std_exception, temporary on the stack; throw_exception func_000D15C0). Names unknown.
 // SYMBOL: func_00167660
 #include "common.h"
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084B430 : C_0084A6A0 {
+struct boost_bad_any_cast : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct W19P_00167660 { f32 unk0; };
 extern "C" W19P_00167660* func_00167E70(void);
 extern "C" f32 func_00167660(void) {
     W19P_00167660* p = func_00167E70();
-    if (p == 0) func_000D15C0(C_0084B430());
+    if (p == 0) func_000D15C0(boost_bad_any_cast());
     return p->unk0;
 }
 #endif
 
 /* SLUS_218.46 0x001B4CA0 (80 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: `p = func_00167E80(); if (!p) throw_exception(C_0084B430()); return p->unk0 (f32);` (exception class C_0084B430 derived
-// from the fixed base C_0084A6A0, temporary on the stack; throw_exception func_000D15C0). Names unknown.
+// Family template: `p = func_00167E80(); if (!p) throw_exception(boost_bad_any_cast()); return p->unk0 (f32);` (exception class boost_bad_any_cast derived
+// from the fixed base std_exception, temporary on the stack; throw_exception func_000D15C0). Names unknown.
 // SYMBOL: func_001B4CA0
 #include "common.h"
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084B430 : C_0084A6A0 {
+struct boost_bad_any_cast : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct W19P_001B4CA0 { f32 unk0; };
 extern "C" W19P_001B4CA0* func_00167E80(void);
 extern "C" f32 func_001B4CA0(void) {
     W19P_001B4CA0* p = func_00167E80();
-    if (p == 0) func_000D15C0(C_0084B430());
+    if (p == 0) func_000D15C0(boost_bad_any_cast());
     return p->unk0;
 }
 #endif

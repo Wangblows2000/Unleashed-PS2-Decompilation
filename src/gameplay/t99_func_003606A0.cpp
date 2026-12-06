@@ -1,10 +1,10 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 V;
+typedef CVector V;
 struct P { char pad[0x114]; void* f114; };
 extern "C" s32 func_00167510(void*, s32*, f32*, s32);
 extern "C" f32 func_00167660(s32);

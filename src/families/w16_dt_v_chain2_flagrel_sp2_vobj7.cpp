@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x002D70C0 (552 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00853120 (vtable 00853120, vptr 0) : C_0084AC70 (inline empty virtual
+// Family template: MW C++ virtual destructor of CPlayer3DForwardCamera (vtable 00853120, vptr 0) : CCameraController (inline empty virtual
 // destructor) : CD_000F78D0 (out of line, flags 0). Body: shared-flag release (u8 flag +0x5C; count D_0087328C;
-// func_000FAF80(D_00885B50) at zero; u8 D_00873288 cleared; flag cleared). Members: boost::shared_ptr +0x60 and +0x68; C_0084A2C0
+// func_000FAF80(D_00885B50) at zero; u8 D_00873288 cleared; flag cleared). Members: boost::shared_ptr +0x60 and +0x68; CVector
 // (16 bytes, vptr +0xC, inline empty virtual destructor) at +0x80, +0x90, +0xA0, +0xB0, +0xD0, +0xE0, +0x110.
 // Layout read from the code; roles TENTATIVE.
-// SYMBOL: __dt__10C_00853120Fv
+// SYMBOL: __dt__22CPlayer3DForwardCameraFv
 #include "common.h"
 #ifndef DEF_W16_SP
 #define DEF_W16_SP
@@ -55,37 +55,37 @@ struct CD_000F78D0 {
 #endif
 #ifndef DEF_C_0084AC70
 #define DEF_C_0084AC70
-struct C_0084AC70 : CD_000F78D0 {
-    virtual ~C_0084AC70() {}
+struct CCameraController : CD_000F78D0 {
+    virtual ~CCameraController() {}
 };
 #endif
 #ifndef DEF_W16_C_0084A2C0
 #define DEF_W16_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-struct C_00853120 : C_0084AC70 {
+struct CPlayer3DForwardCamera : CCameraController {
     u8 flag;
     u8 pad5d[3];
     W16SharedPtr sp0;
     W16SharedPtr sp1;
     u8 pad70[0x10];
-    C_0084A2C0 v0;
-    C_0084A2C0 v1;
-    C_0084A2C0 v2;
-    C_0084A2C0 v3;
+    CVector v0;
+    CVector v1;
+    CVector v2;
+    CVector v3;
     u8 padc0[0x10];
-    C_0084A2C0 v4;
-    C_0084A2C0 v5;
+    CVector v4;
+    CVector v5;
     u8 padf0[0x20];
-    C_0084A2C0 v6;
-    virtual ~C_00853120();
+    CVector v6;
+    virtual ~CPlayer3DForwardCamera();
 };
-C_00853120::~C_00853120() {
+CPlayer3DForwardCamera::~CPlayer3DForwardCamera() {
     if (flag) {
         if (D_0087328C > 0) {
             if (--D_0087328C == 0) {

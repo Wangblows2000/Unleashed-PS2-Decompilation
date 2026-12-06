@@ -1,26 +1,26 @@
 #include "common.h"
 class CD_00286430 { public: virtual ~CD_00286430(); char pad[4]; };
-class C_0084A120 : public CD_00286430 { public: virtual ~C_0084A120() {} };
-class C_00850390 : public CD_00286430 { public: virtual ~C_00850390() {} };
+class CSDLIB_RCPtr_CSDLIB_CTexList : public CD_00286430 { public: virtual ~CSDLIB_RCPtr_CSDLIB_CTexList() {} };
+class CSDLIB_RCPtr_CSDLIB_CScene : public CD_00286430 { public: virtual ~CSDLIB_RCPtr_CSDLIB_CScene() {} };
 class UnkVirt_0050A760 { public:
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(C_0084A120*); };
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(CSDLIB_RCPtr_CSDLIB_CTexList*); };
 struct Res { char pad[0xC]; s32 wC; };
 struct Self {
     char p0[0x94]; u8 b94; char p95[0xAC - 0x95]; void* aAC[4]; void* pBC; void* pC0; void* pC4; void* pC8; void* pCC;
     char pD0[0x6B0 - 0xD0]; Res* h6B0; char p6B4[0x6C8 - 0x6B4]; void* p6C8;
 };
 extern "C" int func_00216E60(Res**);
-extern "C" C_0084A120 func_002851E0(Res*);
-extern "C" int func_00286520(C_0084A120*);
+extern "C" CSDLIB_RCPtr_CSDLIB_CTexList func_002851E0(Res*);
+extern "C" int func_00286520(CSDLIB_RCPtr_CSDLIB_CTexList*);
 extern "C" f32 func_0027FED0();
 extern "C" f32 func_0067B168();
 extern "C" void func_0027FEC0(f32);
 extern "C" void* func_0028C810();
 extern "C" void func_0028CC20(void*);
 extern "C" void func_0028CC60(void*);
-extern "C" C_00850390 func_00218A10(Res**, void*);
-extern "C" UnkVirt_0050A760* func_002864C0(C_00850390*);
+extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_00218A10(Res**, void*);
+extern "C" UnkVirt_0050A760* func_002864C0(CSDLIB_RCPtr_CSDLIB_CScene*);
 extern "C" void func_00514E70(Self*);
 extern "C" void func_00513E80(Self*);
 extern "C" void func_00514070(Self*);
@@ -39,7 +39,7 @@ extern "C" void func_0050A760(Self* self, f32 v) {
     if (!func_00286520(&func_002851E0(self->h6B0))) return;
     f32 old = func_0027FED0();
     if (v != func_0067B168()) func_0027FEC0(v);
-    C_0084A120 h = func_002851E0(self->h6B0);
+    CSDLIB_RCPtr_CSDLIB_CTexList h = func_002851E0(self->h6B0);
     func_0028CC20(func_0028C810());
     u32 i;
     for (i = 0; i < 10; i++) func_002864C0(&func_00218A10(&self->h6B0, D_00816300[i]))->v7(&h);

@@ -32,10 +32,10 @@ struct UnkSharedPtr {
     UnkSharedPtr() : px(0), pn() {}
     UnkSharedPtr(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {}
 };
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 class CO_000DCC90_000D2760 {
 public:
@@ -57,9 +57,9 @@ s32 func_001DD0D0(O*, S*);
 UnkSharedPtr func_00163F10(S*, const CO_000DCC90_000D2760&, f32);
 s32 func_0016E010(O*, s32);
 void func_001843F0(O*);
-C_0084A2C0 func_00183250(O*);
-C_0084A2C0 func_001835D0(O*);
-f32 func_001F9300(const C_0084A2C0&, const C_0084A2C0&);
+CVector func_00183250(O*);
+CVector func_001835D0(O*);
+f32 func_001F9300(const CVector&, const CVector&);
 s32 func_00167510(void*, s32*, f32*, s32);
 f32 func_00167660(s32);
 void func_0016E2C0(O*, s32);

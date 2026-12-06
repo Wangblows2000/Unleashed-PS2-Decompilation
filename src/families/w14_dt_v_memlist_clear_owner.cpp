@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x00228E10 (140 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_008504F8 (vtable 008504F8, vptr +0, no base) with a member list head
+// Family template: MW C++ virtual destructor of KeyframedPathManager (vtable 008504F8, vptr +0, no base) with a member list head
 // CD_002293A0 at +4 (node {prev, next}; destructor out of line). User body: for each element of the list (elements are
 // nodes with an owner pointer at +8), clear the owner's word at +4. Class names are placeholders.
-// SYMBOL: __dt__10C_008504F8Fv
+// SYMBOL: __dt__20KeyframedPathManagerFv
 #include "common.h"
 struct UnkOwner_00228E10 {
     u32 unk0;
@@ -25,11 +25,11 @@ struct CD_002293A0 : UnkNode_00228E10 {
     ~CD_002293A0();
 };
 #endif
-struct C_008504F8 {
-    virtual ~C_008504F8();
+struct KeyframedPathManager {
+    virtual ~KeyframedPathManager();
     CD_002293A0 list;
 };
-C_008504F8::~C_008504F8() {
+KeyframedPathManager::~KeyframedPathManager() {
     UnkNode_00228E10* n = list.next;
     UnkNode_00228E10* end = &list;
     while (n != end) {

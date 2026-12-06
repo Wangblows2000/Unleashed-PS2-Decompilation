@@ -12,7 +12,7 @@ extern "C" void* D_00873C08;
 extern "C" s8 D_00872C60;
 struct CD_003F8CC0 { char pad[0x40]; ~CD_003F8CC0(); };
 struct CD_000DB3D0 { char pad[0x10]; ~CD_000DB3D0(); };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 class CD_003F8DA0 {
 public:
     char pad0[0x14];
@@ -22,9 +22,9 @@ public:
     void* p2C;
     char pad30[0x40 - 0x30];
     CD_003F8CC0 a40[0x40];
-    C_0084A2C0 m1040;
-    C_0084A2C0 m1050;
-    C_0084A2C0 m1060;
+    CVector m1040;
+    CVector m1050;
+    CVector m1060;
     CD_000DB3D0 a1070[2];
     ~CD_003F8DA0();
     void operator delete(void* p) { func_000D6BF0(p); }

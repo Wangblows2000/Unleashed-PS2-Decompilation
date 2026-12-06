@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x00277AB0 (428 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00851C20 (vtable 00851C20) : CD_001F7A30 (out of line, flags 0; bases UnkP
+// Family template: MW C++ virtual destructor of Enemy (vtable 00851C20) : CD_001F7A30 (out of line, flags 0; bases UnkP
 // vptr 0x1C / UnkQ vptr 0x48 as in w14_dt_mi2k9_base1oo_flagrel_meminl_memoo). Body: func_00278190(this);
 // func_000DA190(&m4b0); word +0xE8 = 0. Members: boost::shared_ptr +0xD0 and +0xD8; three CD_000DAD50 (0x140 bytes, out of
-// line) at +0xF0, +0x230, +0x370; CD_000DA130 +0x4B0 (out of line); two C_0084A2C0 (16 bytes, vptr +0xC, inline empty
+// line) at +0xF0, +0x230, +0x370; CD_000DA130 +0x4B0 (out of line); two CVector (16 bytes, vptr +0xC, inline empty
 // virtual destructor) at +0x510 and +0x520. Roles TENTATIVE.
-// SYMBOL: __dt__10C_00851C20Fv
+// SYMBOL: __dt__5EnemyFv
 #include "common.h"
 #ifndef DEF_W16_SP
 #define DEF_W16_SP
@@ -77,14 +77,14 @@ struct CD_000DA130 {
 extern "C" void func_000DA190(CD_000DA130* p);
 #ifndef DEF_W16_C_0084A2C0
 #define DEF_W16_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-struct C_00851C20 : CD_001F7A30 {
+struct Enemy : CD_001F7A30 {
     u8 pad0[0xD0 - 0x4C];
     W16SharedPtr sp0;
     W16SharedPtr sp1;
@@ -96,11 +96,11 @@ struct C_00851C20 : CD_001F7A30 {
     CD_000DAD50 b;
     CD_000DAD50 c;
     CD_000DA130 d;
-    C_0084A2C0 v0;
-    C_0084A2C0 v1;
-    virtual ~C_00851C20();
+    CVector v0;
+    CVector v1;
+    virtual ~Enemy();
 };
-C_00851C20::~C_00851C20() {
+Enemy::~Enemy() {
     func_00278190(this);
     func_000DA190(&d);
     unkE8 = 0;

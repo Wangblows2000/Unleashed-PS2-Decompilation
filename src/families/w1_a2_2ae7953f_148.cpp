@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084BBA0Fv
+// SYMBOL: __dt__29CPlayerSpeedPosture3DStandardFv
 #include "common.h"
 #ifndef DEF_CD_00173340
 #define DEF_CD_00173340
@@ -21,11 +21,11 @@ struct CD_00173340 {
 #endif
 #ifndef DEF_C_0084BA90
 #define DEF_C_0084BA90
-struct C_0084BA90 : CD_00173340 {
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BA90() {}
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
 #endif
 #ifndef DEF_CD_000F4F80
@@ -39,22 +39,22 @@ struct CD_000F4F80 {
 #endif
 #ifndef DEF_C_0084BBE0
 #define DEF_C_0084BBE0
-struct C_0084BBE0 : CD_000F4F80 {
+struct CStateMachine_CPlayerSpeedPosture3DStandard : CD_000F4F80 {
 #if (92) - (92 + 4) > 0
     u8 pad1[(92) - (92 + 4)];
 #endif
-    virtual ~C_0084BBE0() {}
+    virtual ~CStateMachine_CPlayerSpeedPosture3DStandard() {}
 };
 #endif
 #ifndef DEF_C_0084BBA0
 #define DEF_C_0084BBA0
-struct C_0084BBA0 : C_0084BA90 {
-    virtual ~C_0084BBA0();
+struct CPlayerSpeedPosture3DStandard : CPlayerSpeedPosture3DCommon {
+    virtual ~CPlayerSpeedPosture3DStandard();
 #if (92) - (0 + 4) > 0
     u8 pad2[(92) - (0 + 4)];
 #endif
-    C_0084BBE0 m1;
+    CStateMachine_CPlayerSpeedPosture3DStandard m1;
 };
 #endif
-C_0084BBA0::~C_0084BBA0() {}
+CPlayerSpeedPosture3DStandard::~CPlayerSpeedPosture3DStandard() {}
 #endif

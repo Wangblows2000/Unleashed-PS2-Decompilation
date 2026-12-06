@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_auto_v_c1_e_c0_e_ob_124.cpp",
  "template_sha256": "3d3ab937fe0fed56790aafc66bab5c36d7ce7d7aa31068e84651696e0addf395",
  "generated_source": "src/families/w1_auto_v_c1_e_c0_e_ob_124.cpp",
- "generated_source_sha256": "8b7359a750f280b6f0e92241a7c993b112c5335c695a0653bd28bcc9d5f001f5",
+ "generated_source_sha256": "4211fc19c88bdb961213e82060c6200f5acb74f0624677196948ab904a4068c4",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -443,7 +443,7 @@
    "module": "SLUS_218.46",
    "function": "0x001A23E0",
    "size": 124,
-   "symbol": "__dt__10C_0084E040Fv",
+   "symbol": "__dt__19CSonicStateJumpBallFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -452,18 +452,19 @@
     "CSonicStateJumpBall_vfunc02": "0x001B6940",
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00176100Fv": "0x00176100",
-    "__vt__10C_0084BF10": "0x0084BF10",
-    "__vt__10C_0084E040": "0x0084E040"
+    "__vt__19CSonicStateJumpBall": "0x0084E040",
+    "__vt__34CPlayerSpeedContext_CStateJumpBall": "0x0084BF10"
    },
    "original_bytes_sha256": "a826294f709717c0a3ae8eebf7a1c8b795ca112a13fdc55ae789c4bc339f0320",
    "compiled_function_sha256": "b9fc227ef0b49f1b52c70e2c1e36f652ee3b4e168a5514c42fe54389c7a2daa1",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084E040Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x001A65C0",
    "size": 124,
-   "symbol": "__dt__10C_0084E250Fv",
+   "symbol": "__dt__23CSonicStateHomingAttackFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -472,12 +473,13 @@
     "CSonicStateHomingAttack_vfunc02": "0x001BB1C0",
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00169AF0Fv": "0x00169AF0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084E250": "0x0084E250"
+    "__vt__23CSonicStateHomingAttack": "0x0084E250",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20"
    },
    "original_bytes_sha256": "36f22a1fad20e16a3690c9ef6674767b889b8447dd606a0cc5bbd872da836767",
    "compiled_function_sha256": "b9fc227ef0b49f1b52c70e2c1e36f652ee3b4e168a5514c42fe54389c7a2daa1",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084E250Fv"
   }
  ],
  "date": "2026-11-25",

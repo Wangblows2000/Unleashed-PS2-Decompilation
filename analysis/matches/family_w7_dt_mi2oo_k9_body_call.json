@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_mi2oo_k9_body_call.cpp",
  "template_sha256": "96f09e6bf40d78386d02372f31a57cac991fdcdf811ff450eb692c1ca10fb1e7",
  "generated_source": "src/families/w7_dt_mi2oo_k9_body_call.cpp",
- "generated_source_sha256": "ccbdffaff19958e918b44e77a38b94312c45629d15087745c9bc1fce418fcceb",
+ "generated_source_sha256": "04a52634cdaee394dbdd742a75adb6a4b8d109ed26607c720ca4def8514275d4",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x0023AC20",
    "size": 128,
-   "symbol": "__dt__10C_00850DE0Fv",
+   "symbol": "__dt__13CGameObject3DFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -25,14 +25,16 @@
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000E45D0Fv": "0x000E45D0",
     "__dt__11CD_0010BA90Fv": "0x0010BA90",
-    "__vt__10C_00850DE0": "0x00850DE0",
+    "__vt__13CGameObject3D": "0x00850DE0",
     "func_0023ACA0": "0x0023ACA0"
    },
    "original_bytes_sha256": "979b4d95a6fcf30fa4b2d95bff4e179e1bd71f0dd9ede4292c4d1ef4115fab7c",
    "compiled_function_sha256": "4f17581d70b5c47e819ae32842d47d839b7ba92f03d52d70a4aad0c09584169b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00850DE0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

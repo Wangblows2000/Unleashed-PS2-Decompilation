@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void* D_00872F58;
 extern "C" void* func_00552A30(void* pool, u32 n, int tag);
-class C_0084AE90 {
+class hkBaseObject {
 public:
-    C_0084AE90() {}
-    virtual ~C_0084AE90();
+    hkBaseObject() {}
+    virtual ~hkBaseObject();
     u16 size; s16 ref;
     static void* operator new(unsigned int n, int tag) {
         void* p = func_00552A30(D_00872F58, n, tag);
@@ -12,21 +12,21 @@ public:
         return p;
     }
 };
-class C_0085DB50 : public C_0084AE90 { public: C_0085DB50() { ref = 1; } virtual ~C_0085DB50(); };
-class C_0085FE10 : public C_0085DB50 { public: C_0085FE10(int t) { m8 = 0; mC = t; } virtual ~C_0085FE10(); int m8; int mC; };
-class C_0085FDA0 : public C_0085FE10 { public: C_0085FDA0(int t) : C_0085FE10(t) {} virtual ~C_0085FDA0(); };
-class C_0084F560 : public C_0085FDA0 { public: C_0084F560(void* s) : C_0085FDA0(0x1D) { m10 = s; } virtual ~C_0084F560(); void* m10; };
-class CC_005A53C0 : public C_0084AE90 { public: char pad[0x14]; CC_005A53C0(void* a, C_0084AE90* b); };
+class hkReferencedObject : public hkBaseObject { public: hkReferencedObject() { ref = 1; } virtual ~hkReferencedObject(); };
+class hkpShape : public hkReferencedObject { public: hkpShape(int t) { m8 = 0; mC = t; } virtual ~hkpShape(); int m8; int mC; };
+class hkpPhantomCallbackShape : public hkpShape { public: hkpPhantomCallbackShape(int t) : hkpShape(t) {} virtual ~hkpPhantomCallbackShape(); };
+class C_0084F560 : public hkpPhantomCallbackShape { public: C_0084F560(void* s) : hkpPhantomCallbackShape(0x1D) { m10 = s; } virtual ~C_0084F560(); void* m10; };
+class CC_005A53C0 : public hkBaseObject { public: char pad[0x14]; CC_005A53C0(void* a, hkBaseObject* b); };
 class CC_005D16F0 { public: char pad04[4]; CC_005A53C0* m4; char pad08[0xA8]; u8 mB0; char padB1[0xF]; CC_005D16F0(); };
-class CC_005D07D0 : public C_0084AE90 { public: char pad[0x1F8]; CC_005D07D0(CC_005D16F0* x); };
+class CC_005D07D0 : public hkBaseObject { public: char pad[0x1F8]; CC_005D07D0(CC_005D16F0* x); };
 class UnkVirt_001FB590 {
 public:
     virtual void v0(void*); virtual void v1(void*); virtual void v2(void*); virtual void v3(void*);
-    char pad[0x30]; C_0084AE90* m34; void* m38;
+    char pad[0x30]; hkBaseObject* m34; void* m38;
 };
 extern "C" void func_001FBBA0(UnkVirt_001FB590* s, CC_005D07D0* p);
 extern "C" void func_005F4340(CC_005D07D0* p);
-static inline void rel(C_0084AE90* p) {
+static inline void rel(hkBaseObject* p) {
     if (p->size) {
         if (--p->ref == 0) delete p;
     }

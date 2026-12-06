@@ -1,16 +1,16 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector() {} };
 extern "C" void* func_00364F90();
 extern "C" int func_0036CE50(void*);
 extern "C" int func_0010D330(void*);
 extern "C" int func_003770A0(void*);
 extern "C" int func_00367F00(void*, int);
-extern "C" int func_001F8300(C_0084A2C0*, void*);
+extern "C" int func_001F8300(CVector*, void*);
 extern "C" void* func_0042D1F0();
 extern "C" void func_0042D560(void*, int);
 extern "C" void* D_0087F7B0[];
 extern "C" void func_004A9160(char* s) {
-    C_0084A2C0 v(*(f32*)(s + 0x19C), *(f32*)(s + 0x1A0), *(f32*)(s + 0x1A4));
+    CVector v(*(f32*)(s + 0x19C), *(f32*)(s + 0x1A0), *(f32*)(s + 0x1A4));
     if (*(u8*)(s + 0x1B0)) return;
     int m = *(int*)(s + 0x1AC);
     if (m == 1) {

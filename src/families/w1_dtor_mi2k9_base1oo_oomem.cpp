@@ -3,13 +3,13 @@
 
 /* SLUS_218.46 0x00428930 (124 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00858E30 (vtable 00858E30) deriving from CD_00426D10 (destructor out of
+// Family template: MW C++ virtual destructor of GimCommonFloor3 (vtable 00858E30) deriving from CD_00426D10 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
 // Body: 0 call(s) func_X(this); one member with an out-of-line destructor at 560.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_00858E30Fv
+// SYMBOL: __dt__15GimCommonFloor3Fv
 #include "common.h"
 struct UnkP_00428930 {
 #if 28 > 0
@@ -45,25 +45,25 @@ struct CD_0035C230 {
     ~CD_0035C230();
 };
 #endif
-struct C_00858E30 : CD_00426D10 {
+struct GimCommonFloor3 : CD_00426D10 {
 #if (560) - (72 + 4) > 0
     u8 pad[(560) - (72 + 4)];
 #endif
     CD_0035C230 m0;
-    virtual ~C_00858E30();
+    virtual ~GimCommonFloor3();
 };
-C_00858E30::~C_00858E30() {}
+GimCommonFloor3::~GimCommonFloor3() {}
 #endif
 
 /* SLUS_218.46 0x00428F90 (124 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_00858EE0 (vtable 00858EE0) deriving from CD_00425480 (destructor out of
+// Family template: MW C++ virtual destructor of GimCommonFloor4 (vtable 00858EE0) deriving from CD_00425480 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
 // Body: 0 call(s) func_X(this); one member with an out-of-line destructor at 528.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_00858EE0Fv
+// SYMBOL: __dt__15GimCommonFloor4Fv
 #include "common.h"
 struct UnkP_00428F90 {
 #if 28 > 0
@@ -99,25 +99,25 @@ struct CD_0035C6B0 {
     ~CD_0035C6B0();
 };
 #endif
-struct C_00858EE0 : CD_00425480 {
+struct GimCommonFloor4 : CD_00425480 {
 #if (528) - (72 + 4) > 0
     u8 pad[(528) - (72 + 4)];
 #endif
     CD_0035C6B0 m0;
-    virtual ~C_00858EE0();
+    virtual ~GimCommonFloor4();
 };
-C_00858EE0::~C_00858EE0() {}
+GimCommonFloor4::~GimCommonFloor4() {}
 #endif
 
 /* SLUS_218.46 0x00429FC0 (124 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_00858F80 (vtable 00858F80) deriving from CD_00425480 (destructor out of
+// Family template: MW C++ virtual destructor of GimCommonFloor5 (vtable 00858F80) deriving from CD_00425480 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
 // Body: 0 call(s) func_X(this); one member with an out-of-line destructor at 528.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_00858F80Fv
+// SYMBOL: __dt__15GimCommonFloor5Fv
 #include "common.h"
 struct UnkP_00429FC0 {
 #if 28 > 0
@@ -153,25 +153,25 @@ struct CD_003D7EA0 {
     ~CD_003D7EA0();
 };
 #endif
-struct C_00858F80 : CD_00425480 {
+struct GimCommonFloor5 : CD_00425480 {
 #if (528) - (72 + 4) > 0
     u8 pad[(528) - (72 + 4)];
 #endif
     CD_003D7EA0 m0;
-    virtual ~C_00858F80();
+    virtual ~GimCommonFloor5();
 };
-C_00858F80::~C_00858F80() {}
+GimCommonFloor5::~GimCommonFloor5() {}
 #endif
 
 /* SLUS_218.46 0x00485430 (124 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of C_0085A910 (vtable 0085A910) deriving from CD_00461830 (destructor out of
+// Family template: MW C++ virtual destructor of GimSonicDamagable2 (vtable 0085A910) deriving from CD_00461830 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
 // Body: 0 call(s) func_X(this); one member with an out-of-line destructor at 496.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_0085A910Fv
+// SYMBOL: __dt__18GimSonicDamagable2Fv
 #include "common.h"
 struct UnkP_00485430 {
 #if 28 > 0
@@ -207,25 +207,25 @@ struct CD_003D7EA0 {
     ~CD_003D7EA0();
 };
 #endif
-struct C_0085A910 : CD_00461830 {
+struct GimSonicDamagable2 : CD_00461830 {
 #if (496) - (72 + 4) > 0
     u8 pad[(496) - (72 + 4)];
 #endif
     CD_003D7EA0 m0;
-    virtual ~C_0085A910();
+    virtual ~GimSonicDamagable2();
 };
-C_0085A910::~C_0085A910() {}
+GimSonicDamagable2::~GimSonicDamagable2() {}
 #endif
 
 /* SLUS_218.46 0x004CDAB0 (124 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ virtual destructor of C_0085C5D0 (vtable 0085C5D0) deriving from CD_00461830 (destructor out of
+// Family template: MW C++ virtual destructor of GimSonicDamagable3 (vtable 0085C5D0) deriving from CD_00461830 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (28 bytes of data, vptr at 28, 9 virtual functions
 // after the destructor, so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). The destructor stores the
 // primary vtable at 28 and the secondary sub-table (same vtable object, +0x30) at 72.
 // Body: 0 call(s) func_X(this); one member with an out-of-line destructor at 496.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_0085C5D0Fv
+// SYMBOL: __dt__18GimSonicDamagable3Fv
 #include "common.h"
 struct UnkP_004CDAB0 {
 #if 28 > 0
@@ -261,12 +261,12 @@ struct CD_0035C230 {
     ~CD_0035C230();
 };
 #endif
-struct C_0085C5D0 : CD_00461830 {
+struct GimSonicDamagable3 : CD_00461830 {
 #if (496) - (72 + 4) > 0
     u8 pad[(496) - (72 + 4)];
 #endif
     CD_0035C230 m0;
-    virtual ~C_0085C5D0();
+    virtual ~GimSonicDamagable3();
 };
-C_0085C5D0::~C_0085C5D0() {}
+GimSonicDamagable3::~GimSonicDamagable3() {}
 #endif

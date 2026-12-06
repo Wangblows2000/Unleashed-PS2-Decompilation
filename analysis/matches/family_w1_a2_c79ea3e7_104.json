@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_c79ea3e7_104.cpp",
  "template_sha256": "277cbe13ae813757c6ebaea3277a7d4722747118f490df1643ba04c1623fbd01",
  "generated_source": "src/families/w1_a2_c79ea3e7_104.cpp",
- "generated_source_sha256": "d4d6bc04f7a1c04e6d77d146e2368bd9776199c10ca8764d469f5ea075d45c37",
+ "generated_source_sha256": "e47cf4fa3e987651b0383ef044519257d73b50581aed99aaab26a5eaf2cb6ed9",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -54,11 +54,12 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0"
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "505cfa21f9e9052d4ecdf9cb6e72c1440771eaf8799d60f9a65a874f838d0dc9",
    "compiled_function_sha256": "573ede72453d87d58c4c2d1f3ad21e9d3c1e2c636b438d41a359751a5a952345",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__11CD_001D0110Fv"
   },
   {
    "module": "SLUS_218.46",
@@ -71,11 +72,12 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0"
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "6044e6f1eeaf7a96c3872b9edf2d34bf19aaaa23c7a1ce192da5a8e1807ddc06",
    "compiled_function_sha256": "67ce4b1c1b497ec9f73c4f4f57ec6de609dc5b6312edceac793bd06dc21e94ca",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__11CD_001DE910Fv"
   },
   {
    "module": "SLUS_218.46",
@@ -88,13 +90,15 @@
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0"
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "6044e6f1eeaf7a96c3872b9edf2d34bf19aaaa23c7a1ce192da5a8e1807ddc06",
    "compiled_function_sha256": "67ce4b1c1b497ec9f73c4f4f57ec6de609dc5b6312edceac793bd06dc21e94ca",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__11CD_001DE980Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

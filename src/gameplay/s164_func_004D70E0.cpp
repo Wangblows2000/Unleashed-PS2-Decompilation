@@ -1,10 +1,10 @@
 #include "common.h"
 struct M { char b[0x40]; } __attribute__((aligned(16)));
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 struct P { char pad[0x4B8]; u8 b4B8; };
 struct O {
@@ -39,7 +39,7 @@ extern "C" void* func_000D6BD0(u32 n);
 extern "C" P* clConsoleModel_Construct(void* p, Self* s);
 extern "C" void func_004D60A0(P* p, void* a);
 extern "C" void func_004D65B0(P* p, s32 a, s32 b, s32 c, f32 f);
-extern "C" void func_003F4660(P* p, const C_0084A2C0& v);
+extern "C" void func_003F4660(P* p, const CVector& v);
 extern "C" void func_001FA490(M* m, const char* s);
 extern "C" s32 func_002AF780(void* p, s32 a, M* m, s32 b, s32 c);
 extern "C" E* func_002AFD00(void* p, s32 a);
@@ -63,7 +63,7 @@ extern "C" void func_004D70E0(Self* self, void* a) {
     func_004D60A0(self->p50, a);
     self->p50->b4B8 = 0;
     func_004D65B0(self->p50, 0, 1, 0, 0.2f);
-    func_003F4660(self->p50, C_0084A2C0(0.0f, D_00872780, 0.0f));
+    func_003F4660(self->p50, CVector(0.0f, D_00872780, 0.0f));
     M m;
     func_001FA490(&m, D_007C2DE0);
     self->n58 = func_002AF780(inst(), 0x159, &m, 0, 1);

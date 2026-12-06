@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0085CDA0Fv
+// SYMBOL: __dt__25CSonicStateAirBoostLinearFv
 #include "common.h"
 #ifndef DEF_CD_00169AF0
 #define DEF_CD_00169AF0
@@ -21,11 +21,11 @@ struct CD_00169AF0 {
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : CD_00169AF0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BD20() {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 #endif
 #ifndef DEF_CD_002A34F0
@@ -39,20 +39,20 @@ struct CD_002A34F0 {
 #endif
 #ifndef DEF_C_0085CFE8
 #define DEF_C_0085CFE8
-struct C_0085CFE8 : CD_002A34F0 {
+struct CNutsDarkGaiaEye : CD_002A34F0 {
 #if (216) - (216 + 4) > 0
     u8 pad1[(216) - (216 + 4)];
 #endif
-    virtual ~C_0085CFE8() {}
+    virtual ~CNutsDarkGaiaEye() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (204) - (192) > 0
     u8 pad1[(204) - (192)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_CD_000F4F80
@@ -66,30 +66,30 @@ struct CD_000F4F80 {
 #endif
 #ifndef DEF_C_0084D070
 #define DEF_C_0084D070
-struct C_0084D070 : CD_000F4F80 {
+struct CStateMachine_CSonicStateAirBoostLinear : CD_000F4F80 {
 #if (104) - (104 + 4) > 0
     u8 pad1[(104) - (104 + 4)];
 #endif
-    virtual ~C_0084D070() {}
+    virtual ~CStateMachine_CSonicStateAirBoostLinear() {}
 };
 #endif
 #ifndef DEF_C_0085CDA0
 #define DEF_C_0085CDA0
-struct C_0085CDA0 : C_0084BD20 {
-    virtual ~C_0085CDA0();
+struct CSonicStateAirBoostLinear : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateAirBoostLinear();
 #if (104) - (0 + 4) > 0
     u8 pad2[(104) - (0 + 4)];
 #endif
-    C_0084D070 m3;
+    CStateMachine_CSonicStateAirBoostLinear m3;
 #if (192) - (104 + 4) > 0
     u8 pad3[(192) - (104 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if (208) - (204 + 4) > 0
     u8 pad4[(208) - (204 + 4)];
 #endif
-    C_0085CFE8 m1;
+    CNutsDarkGaiaEye m1;
 };
 #endif
-C_0085CDA0::~C_0085CDA0() {}
+CSonicStateAirBoostLinear::~CSonicStateAirBoostLinear() {}
 #endif

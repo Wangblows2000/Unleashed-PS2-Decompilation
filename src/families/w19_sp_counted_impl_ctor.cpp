@@ -4,8 +4,8 @@
 /* SLUS_218.46 0x000E9EC0 (68 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: boost::detail::sp_counted_impl_p<T>::sp_counted_impl_p(T* p) : px_(p) {} with the
-// sp_counted_base constructor out of line (CC_000E9F10, vptr at +0x10); returns this. Class C_0084A680 is named after its vtable.
-// SYMBOL: __ct__10C_0084A680FP6UnkObj
+// sp_counted_base constructor out of line (CC_000E9F10, vptr at +0x10); returns this. Class boost_detail_sp_counted_impl_p_Anim2dDataMan is named after its vtable.
+// SYMBOL: __ct__44boost_detail_sp_counted_impl_p_Anim2dDataManFP6UnkObj
 #include "common.h"
 struct UnkObj;
 struct CC_000E9F10 {
@@ -14,12 +14,12 @@ struct CC_000E9F10 {
     CC_000E9F10();
     virtual ~CC_000E9F10();
 };
-struct C_0084A680 : CC_000E9F10 {
+struct boost_detail_sp_counted_impl_p_Anim2dDataMan : CC_000E9F10 {
     UnkObj* px_;
-    C_0084A680(UnkObj* p);
-    virtual ~C_0084A680();
+    boost_detail_sp_counted_impl_p_Anim2dDataMan(UnkObj* p);
+    virtual ~boost_detail_sp_counted_impl_p_Anim2dDataMan();
 };
-C_0084A680::C_0084A680(UnkObj* p) : px_(p) {}
+boost_detail_sp_counted_impl_p_Anim2dDataMan::boost_detail_sp_counted_impl_p_Anim2dDataMan(UnkObj* p) : px_(p) {}
 #endif
 
 /* SLUS_218.46 0x000EA120 (68 bytes) */
@@ -46,8 +46,8 @@ C_0084A660::C_0084A660(UnkObj* p) : px_(p) {}
 /* SLUS_218.46 0x000F14E0 (68 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: boost::detail::sp_counted_impl_p<T>::sp_counted_impl_p(T* p) : px_(p) {} with the
-// sp_counted_base constructor out of line (CC_000E9F10, vptr at +0x10); returns this. Class C_0084A7A0 is named after its vtable.
-// SYMBOL: __ct__10C_0084A7A0FP6UnkObj
+// sp_counted_base constructor out of line (CC_000E9F10, vptr at +0x10); returns this. Class boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet is named after its vtable.
+// SYMBOL: __ct__71boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSetFP6UnkObj
 #include "common.h"
 struct UnkObj;
 struct CC_000E9F10 {
@@ -56,19 +56,19 @@ struct CC_000E9F10 {
     CC_000E9F10();
     virtual ~CC_000E9F10();
 };
-struct C_0084A7A0 : CC_000E9F10 {
+struct boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet : CC_000E9F10 {
     UnkObj* px_;
-    C_0084A7A0(UnkObj* p);
-    virtual ~C_0084A7A0();
+    boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet(UnkObj* p);
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet();
 };
-C_0084A7A0::C_0084A7A0(UnkObj* p) : px_(p) {}
+boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet::boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet(UnkObj* p) : px_(p) {}
 #endif
 
 /* SLUS_218.46 0x000F1750 (68 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: boost::detail::sp_counted_impl_p<T>::sp_counted_impl_p(T* p) : px_(p) {} with the
-// sp_counted_base constructor out of line (CC_000E9F10, vptr at +0x10); returns this. Class C_0084A770 is named after its vtable.
-// SYMBOL: __ct__10C_0084A770FP6UnkObj
+// sp_counted_base constructor out of line (CC_000E9F10, vptr at +0x10); returns this. Class boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage is named after its vtable.
+// SYMBOL: __ct__62boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageFP6UnkObj
 #include "common.h"
 struct UnkObj;
 struct CC_000E9F10 {
@@ -77,19 +77,19 @@ struct CC_000E9F10 {
     CC_000E9F10();
     virtual ~CC_000E9F10();
 };
-struct C_0084A770 : CC_000E9F10 {
+struct boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage : CC_000E9F10 {
     UnkObj* px_;
-    C_0084A770(UnkObj* p);
-    virtual ~C_0084A770();
+    boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage(UnkObj* p);
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage();
 };
-C_0084A770::C_0084A770(UnkObj* p) : px_(p) {}
+boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage::boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage(UnkObj* p) : px_(p) {}
 #endif
 
 /* SLUS_218.46 0x000F19E0 (68 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: boost::detail::sp_counted_impl_p<T>::sp_counted_impl_p(T* p) : px_(p) {} with the
-// sp_counted_base constructor out of line (CC_000E9F10, vptr at +0x10); returns this. Class C_0084A740 is named after its vtable.
-// SYMBOL: __ct__10C_0084A740FP6UnkObj
+// sp_counted_base constructor out of line (CC_000E9F10, vptr at +0x10); returns this. Class boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform is named after its vtable.
+// SYMBOL: __ct__59boost_detail_sp_counted_impl_p_Message_MsgSetStartTransformFP6UnkObj
 #include "common.h"
 struct UnkObj;
 struct CC_000E9F10 {
@@ -98,10 +98,10 @@ struct CC_000E9F10 {
     CC_000E9F10();
     virtual ~CC_000E9F10();
 };
-struct C_0084A740 : CC_000E9F10 {
+struct boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform : CC_000E9F10 {
     UnkObj* px_;
-    C_0084A740(UnkObj* p);
-    virtual ~C_0084A740();
+    boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform(UnkObj* p);
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform();
 };
-C_0084A740::C_0084A740(UnkObj* p) : px_(p) {}
+boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform::boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform(UnkObj* p) : px_(p) {}
 #endif

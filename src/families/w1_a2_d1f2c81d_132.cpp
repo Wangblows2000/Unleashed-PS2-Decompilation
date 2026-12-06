@@ -8,38 +8,38 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00850F40Fv
+// SYMBOL: __dt__14CEvilSmokeChipFv
 #include "common.h"
 extern "C" void func_002749B0(void* self);
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (28) - (16) > 0
     u8 pad1[(28) - (16)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_00850F30
 #define DEF_C_00850F30
-struct C_00850F30 {
+struct CParticleChip {
 #if (16) - (0) > 0
     u8 pad1[(16) - (0)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 #if (48) - (28 + 4) > 0
     u8 pad2[(48) - (28 + 4)];
 #endif
-    virtual ~C_00850F30() {
+    virtual ~CParticleChip() {
         func_002749B0(this);
     }
 };
 #endif
 #ifndef DEF_C_00850F40
 #define DEF_C_00850F40
-struct C_00850F40 : C_00850F30 {
-    virtual ~C_00850F40();
+struct CEvilSmokeChip : CParticleChip {
+    virtual ~CEvilSmokeChip();
 };
 #endif
-C_00850F40::~C_00850F40() {}
+CEvilSmokeChip::~CEvilSmokeChip() {}
 #endif

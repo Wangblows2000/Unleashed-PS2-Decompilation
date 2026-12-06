@@ -19,17 +19,17 @@ struct SP {
         }
     }
 };
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* v);
-extern "C" void func_001F9760(C_0084A2C0* v, const C_0084A2C0* o);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F94C0(CVector* v);
+extern "C" void func_001F9760(CVector* v, const CVector* o);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 V;
+typedef CVector V;
 struct O { char pad[0x114]; void* p114; };
 struct S { char pad[0x60]; V v60; f32 f70; f32 f74; };
 struct P { char pad[0xC]; f32 fc; };

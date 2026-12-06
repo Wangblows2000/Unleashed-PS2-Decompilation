@@ -5,42 +5,42 @@ extern "C" void func_002292E0(M8* m, void* const& o);
 extern "C" u8 D_00850528[];
 struct TR { void* vt; s32 x4; M8 m8; s32 x14, x18, x1C, x20; };
 static inline void* id(TR* p) { return p; }
-class C_00850528 {
+class KeyframedPathScene {
 public:
-    virtual ~C_00850528();
+    virtual ~KeyframedPathScene();
     s32 x4;
     M8 m8;
     s32 x14, x18, x1C, x20;
 };
-typedef C_00850528 T;
-class C_0084A720 {
+typedef KeyframedPathScene T;
+class boost_detail_sp_counted_base {
 public:
     s64 use_count_;
     s64 weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720();
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base();
     virtual void dispose() = 0;
     virtual void destroy();
 };
-class C_008504C0 : public C_0084A720 {
+class boost_detail_sp_counted_impl_p_KeyframedPathScene : public boost_detail_sp_counted_base {
 public:
     T* px_;
-    C_008504C0(T* p) : px_(p) {}
+    boost_detail_sp_counted_impl_p_KeyframedPathScene(T* p) : px_(p) {}
     virtual void dispose();
     static void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
-class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
-class C_0084A6B0 : public C_0084A6A0 { public: virtual ~C_0084A6B0() {} };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+class std_exception { public: virtual ~std_exception() {} };
+class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() {} };
+extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, T* a, T* b);
 struct Cnt {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     Cnt() : pi_(0) {}
     Cnt(T* p) : pi_(0) {
-        pi_ = new C_008504C0(p);
+        pi_ = new boost_detail_sp_counted_impl_p_KeyframedPathScene(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };

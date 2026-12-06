@@ -1,9 +1,9 @@
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
     virtual void dispose() = 0;
     virtual void destroy();
     void add_ref_copy() { ++use_count_; }
@@ -17,12 +17,12 @@ struct C_0084A720 {
         if (--weak_count_ == 0) destroy();
     }
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 class CC_00163E30 {
 public:
     CC_00163E30();
@@ -32,30 +32,30 @@ public:
     virtual ~CC_00163E30();
     char pad[0x58];
 };
-class C_00852660 : public CC_00163E30 {
+class CStateMachine_CBoostCameraPlugin_CState : public CC_00163E30 {
 public:
-    C_00852660() {}
-    virtual ~C_00852660();
+    CStateMachine_CBoostCameraPlugin_CState() {}
+    virtual ~CStateMachine_CBoostCameraPlugin_CState();
 };
-class C_008525D0 : public C_00852660 {
+class CBoostCameraPlugin_CStateBoostBegin : public CStateMachine_CBoostCameraPlugin_CState {
 public:
-    C_008525D0() {}
-    virtual ~C_008525D0();
+    CBoostCameraPlugin_CStateBoostBegin() {}
+    virtual ~CBoostCameraPlugin_CStateBoostBegin();
 };
-struct C_00852620 : C_0084A720 {
-    C_008525D0* px_;
-    C_00852620(C_008525D0* p) : px_(p) {}
-    virtual ~C_00852620();
+struct boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostBegin : boost_detail_sp_counted_base {
+    CBoostCameraPlugin_CStateBoostBegin* px_;
+    boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostBegin(CBoostCameraPlugin_CStateBoostBegin* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostBegin();
     virtual void dispose();
 };
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_008525D0* p) : pi_(0) {
-        pi_ = new C_00852620(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CBoostCameraPlugin_CStateBoostBegin* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostBegin(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
     UnkSharedCount(const UnkSharedCount& r) : pi_(r.pi_) {
@@ -68,11 +68,11 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     void* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008525D0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CBoostCameraPlugin_CStateBoostBegin* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
     UnkSharedPtr(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {}
 };
 extern "C" UnkSharedPtr func_00162200(void* p, UnkSharedPtr a, f32 f);
 extern "C" void func_002A9BE0(char* self) {
-    UnkSharedPtr sp(new C_008525D0);
+    UnkSharedPtr sp(new CBoostCameraPlugin_CStateBoostBegin);
     func_00162200(self + 0x3C, sp, 0.0f);
 }

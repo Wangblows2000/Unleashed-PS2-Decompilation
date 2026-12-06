@@ -24,7 +24,7 @@ static inline void* g3() {
     return D_00873234;
 }
 struct R { char pad[4]; u16 h4; };
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 class D { public: char pad[0x10]; virtual ~D(); };
 struct CD_00222E30 { char pad[4]; ~CD_00222E30(); };
 struct CD_002E4B50 { char pad[4]; ~CD_002E4B50(); };
@@ -43,8 +43,8 @@ struct It {
 struct Arr { int cap; int n; R** p; ~Arr() { if (p) func_000D6BF0(p); } It begin() { return It(p); } It end() { return It(p + n); } };
 struct Mid { Arr a; ~Mid() {} };
 struct Out { Mid m; ~Out() {} };
-struct S3B0 { char pad[0x10]; C_0084A2C0 v; };
-struct S4C0 { char pad[0x10]; C_0084A2C0 a, b, c; };
+struct S3B0 { char pad[0x10]; CVector v; };
+struct S4C0 { char pad[0x10]; CVector a, b, c; };
 static inline void rel(R*& p) {
     if (p) { func_0029F270(p, 0); p->h4 |= 1; p = 0; }
 }
@@ -61,7 +61,7 @@ public:
     CD_004E6D20 a30[8];
     S3B0 m3B0; char p2[0x3E0 - 0x3D0];
     CD_004E6C80 a3E0[3]; char p3[0x4A0 - 0x470];
-    C_0084A2C0 m4A0; char p4[0x10];
+    CVector m4A0; char p4[0x10];
     S4C0 m4C0; char p5[0x530 - 0x500];
     void* p530; char p6[0x694 - 0x534];
     CD_00222E30* p694;

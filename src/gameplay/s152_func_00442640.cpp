@@ -18,11 +18,11 @@ void* func_0047D8A0();
 s8 func_0047DAA0(void*);
 }
 struct Bs { Bs(void* s, void* a) { func_002194A0(this, s, a, D_007FA8C0, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* a) : Bs(s, a) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a) : Bs(s, a) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_00442640(char* t) {
     func_003432D0(*(void**)(t + 0x264));
     if (D_008736D8) {
-        C_00850390 a(t + 0x80C, D_007FA878);
+        CSDLIB_RCPtr_CSDLIB_CScene a(t + 0x80C, D_007FA878);
         CSDLIB_RCPtrAbs_Construct2(&a, 0);
         func_002178B0(t + 0x80C, D_007FA878);
     }

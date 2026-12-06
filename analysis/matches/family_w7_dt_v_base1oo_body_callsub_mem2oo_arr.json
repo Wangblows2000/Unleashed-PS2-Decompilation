@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_base1oo_body_callsub_mem2oo_arr.cpp",
  "template_sha256": "62fdad168ed82d2862bee2484965deb395ee02cbd9dbba4226176f97ee77022d",
  "generated_source": "src/families/w7_dt_v_base1oo_body_callsub_mem2oo_arr.cpp",
- "generated_source_sha256": "e851b343d26467ca8ad1f6da33f772156caa9e8ea21ff0dcbcdfdfa3fddea83d",
+ "generated_source_sha256": "28840844ff6623f58a37bf68b12bbeb7dc2be29260134c580caabc9b233ff64b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x004E3E10",
    "size": 156,
-   "symbol": "__dt__10C_0085D110Fv",
+   "symbol": "__dt__20ClassLifeGaugeManageFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -28,14 +28,16 @@
     "__dt__11CD_000DA130Fv": "0x000DA130",
     "__dt__11CD_000E45D0Fv": "0x000E45D0",
     "__dt__11CD_004E3D70Fv": "0x004E3D70",
-    "__vt__10C_0085D110": "0x0085D110",
+    "__vt__20ClassLifeGaugeManage": "0x0085D110",
     "func_000DA210": "0x000DA210"
    },
    "original_bytes_sha256": "dc5839a845e8cb68eb4d02a86f6d6e67d3bb3e235e7bd01e78d89f0acddf4b11",
    "compiled_function_sha256": "ae054e9826e9c37e62e4de9ae4c2e207bd527096affe5f9de0f52b76623093ce",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085D110Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

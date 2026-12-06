@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x001FDBB0 (184 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0085F0D0 (vtable 0085F0D0, vptr +0) : C_0084F600 (polymorphic, 16 bytes,
+// Family template: MW C++ virtual destructor of hkpAllCdPointCollector (vtable 0085F0D0, vptr +0) : hkpCdPointCollector (polymorphic, 16 bytes,
 // inline empty destructor), with a member at +16 whose class has an inline empty destructor and the base CD_001FDC70
 // (non-polymorphic, destructor out of line, flags 0). Class operator delete (inline): if the pointer is set, push it on the allocator's free list 12
 // (D_00872F58; head +132, count +136, limit +0x20) or else free it with func_00552630(allocator, 12, p).
 // Interpretation TENTATIVE. Class names are placeholders.
-// SYMBOL: __dt__10C_0085F0D0Fv
+// SYMBOL: __dt__22hkpAllCdPointCollectorFv
 #include "common.h"
 #ifndef DEF_W14_HKALLOC2
 #define DEF_W14_HKALLOC2
@@ -43,8 +43,8 @@ extern "C" void func_00552630(void* mem, s32 kind, void* p);
     }
 #ifndef DEF_C_0084F600
 #define DEF_C_0084F600
-struct C_0084F600 {
-    virtual ~C_0084F600() {}
+struct hkpCdPointCollector {
+    virtual ~hkpCdPointCollector() {}
     u8 unk4[16 - 4];
     W14_FL_OPDEL_001FDBB0
 };
@@ -59,9 +59,9 @@ struct CD_001FDC70 {
 struct UnkM_001FDBB0 : CD_001FDC70 {
     ~UnkM_001FDBB0() {}
 };
-struct C_0085F0D0 : C_0084F600 {
+struct hkpAllCdPointCollector : hkpCdPointCollector {
     UnkM_001FDBB0 m;
-    virtual ~C_0085F0D0();
+    virtual ~hkpAllCdPointCollector();
 };
-C_0085F0D0::~C_0085F0D0() {}
+hkpAllCdPointCollector::~hkpAllCdPointCollector() {}
 #endif

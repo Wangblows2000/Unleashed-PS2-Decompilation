@@ -1,12 +1,12 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-extern "C" C_0084A2C0 func_0016F6E0(f32 s, const C_0084A2C0& v);
-extern "C" C_0084A2C0 func_000ED300(const C_0084A2C0& a, const C_0084A2C0& b);
-extern "C" C_0084A2C0 func_002358D0(f32 t, const C_0084A2C0& p0, const C_0084A2C0& p1, const C_0084A2C0& p2, const C_0084A2C0& p3) {
+extern "C" CVector func_0016F6E0(f32 s, const CVector& v);
+extern "C" CVector func_000ED300(const CVector& a, const CVector& b);
+extern "C" CVector func_002358D0(f32 t, const CVector& p0, const CVector& p1, const CVector& p2, const CVector& p3) {
     f32 u = 1.0f - t;
     return func_000ED300(func_000ED300(func_000ED300(func_0016F6E0(u * u * u, p0), func_0016F6E0(3.0f * t * u * u, p1)),
                                        func_0016F6E0(3.0f * t * t * u, p2)),

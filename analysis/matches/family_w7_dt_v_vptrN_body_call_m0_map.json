@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_vptrN_body_call_m0_map.cpp",
  "template_sha256": "6161e58315308cd8eb09cb83832f38be6f192c9a43a7ba2177feac5c512bb232",
  "generated_source": "src/families/w7_dt_v_vptrN_body_call_m0_map.cpp",
- "generated_source_sha256": "b9a76de25d1698182c720440d2ae145bc8b869c87eb693d8a80978eca396ddba",
+ "generated_source_sha256": "fde8e4ed4fc3909fd2d4633875b7e0c222856f02d4b7f9ae3e22fc1c75019380",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,22 +16,24 @@
    "module": "SLUS_218.46",
    "function": "0x00160870",
    "size": 128,
-   "symbol": "__dt__10C_0084B360Fv",
+   "symbol": "__dt__19CSonicAnimationInfoFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084B360": "0x0084B360",
+    "__vt__19CSonicAnimationInfo": "0x0084B360",
     "func_001608F0": "0x001608F0",
     "func_00160BE0": "0x00160BE0"
    },
    "original_bytes_sha256": "15226a9967bb9a4cee726424f20ee84458fcfc78398b840ee240c527a5349c2b",
    "compiled_function_sha256": "3cc7965fc8fb4fe0ffe6d9442f7907b7fbefb90168023ac01135cfddafbf987a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084B360Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

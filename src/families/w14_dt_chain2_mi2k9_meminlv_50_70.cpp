@@ -3,17 +3,17 @@
 
 /* SLUS_218.46 0x00241210 (184 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00850E40 (vtable 00850E40) : C_0084B520 (inline empty destructor) : CD_0023AC20
+// Family template: MW C++ virtual destructor of CPathObject (vtable 00850E40) : CTransformObject (inline empty destructor) : CD_0023AC20
 // (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)), no body. Members at +0x50
-// and +0x70 of class C_0084A2C0 (16 bytes, vptr +0xC, inline empty destructor). Class names are placeholders.
-// SYMBOL: __dt__10C_00850E40Fv
+// and +0x70 of class CVector (16 bytes, vptr +0xC, inline empty destructor). Class names are placeholders.
+// SYMBOL: __dt__11CPathObjectFv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct UnkP_00241210 {
@@ -41,16 +41,16 @@ struct CD_0023AC20 : UnkP_00241210, UnkQ_00241210 {
 #endif
 #ifndef DEF_C_0084B520
 #define DEF_C_0084B520
-struct C_0084B520 : CD_0023AC20 {
+struct CTransformObject : CD_0023AC20 {
     u8 pad0[0x50 - 0x4C];
-    C_0084A2C0 m0;
+    CVector m0;
     u8 pad1[0x70 - 0x60];
-    C_0084A2C0 m1;
-    virtual ~C_0084B520() {}
+    CVector m1;
+    virtual ~CTransformObject() {}
 };
 #endif
-struct C_00850E40 : C_0084B520 {
-    virtual ~C_00850E40();
+struct CPathObject : CTransformObject {
+    virtual ~CPathObject();
 };
-C_00850E40::~C_00850E40() {}
+CPathObject::~CPathObject() {}
 #endif

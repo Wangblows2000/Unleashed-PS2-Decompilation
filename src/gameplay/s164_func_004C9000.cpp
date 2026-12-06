@@ -1,28 +1,28 @@
 #include "common.h"
 struct X178 { char b[0x10]; };
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* v);
-extern "C" void func_00517E30(C_0084A2C0* v, const X178* s);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F94C0(CVector* v);
+extern "C" void func_00517E30(CVector* v, const X178* s);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(const X178& s) { func_00517E30(this, &s); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(const X178& s) { func_00517E30(this, &s); }
+    virtual ~CVector() {}
 };
-class C_0084A630 {
+class CMessage {
 public:
     s32 n0;
     char pad4[8];
-    C_0084A630() : n0(0) {}
-    virtual ~C_0084A630() {}
+    CMessage() : n0(0) {}
+    virtual ~CMessage() {}
 };
-class C_0084EF38 : public C_0084A630 {
+class Message_MsgGetPosition : public CMessage {
 public:
-    C_0084A2C0* p;
+    CVector* p;
     char pad14[0xC];
-    C_0084EF38(C_0084A2C0* v) : p(v) {}
-    virtual ~C_0084EF38() {}
+    Message_MsgGetPosition(CVector* v) : p(v) {}
+    virtual ~Message_MsgGetPosition() {}
 };
 class UnkVirt_004C9000 {
 public:
@@ -90,29 +90,29 @@ public:
     virtual void v60();
     virtual void v61();
     virtual void v62();
-    virtual void v63(C_0084A630* o);
+    virtual void v63(CMessage* o);
 };
 struct Self { char pad[0x178]; X178 x178; };
 extern "C" void* D_00872F48;
 extern "C" s32 D_00872740;
 extern "C" f32 D_00872750;
 extern "C" const f32 D_007C3380[];
-extern "C" C_0084A2C0 D_00898630;
+extern "C" CVector D_00898630;
 extern "C" UnkVirt_004C9000* func_001ED790(void* g, s32 a, s32 b);
 extern "C" void* func_0016B850(void* p);
 extern "C" s32 func_00100740(void* p, s32 a);
-extern "C" C_0084A2C0 func_000ED2F0(const C_0084A2C0& a, const C_0084A2C0& b);
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0& a, const C_0084A2C0& b);
+extern "C" CVector func_000ED2F0(const CVector& a, const CVector& b);
+extern "C" CVector func_000DB420(CVector& a, const CVector& b);
 extern "C" f32 func_0067B4B8(f32 a, f32 b);
 extern "C" s32 func_004C9000(Self* self) {
     s32 id = *(volatile s32*)&D_00872740;
     if (func_00100740(func_0016B850(func_001ED790(D_00872F48, 0, 0)), id)) return 0;
-    C_0084A2C0 v;
-    C_0084EF38 o(&v);
+    CVector v;
+    Message_MsgGetPosition o(&v);
     func_001ED790(D_00872F48, 0, 0)->v63(&o);
-    C_0084A2C0 a = func_000ED2F0(v, D_00898630);
+    CVector a = func_000ED2F0(v, D_00898630);
     f32 r0 = func_0067B4B8(a.x, a.z);
-    func_000DB420(a, func_000ED2F0(C_0084A2C0(self->x178), D_00898630));
+    func_000DB420(a, func_000ED2F0(CVector(self->x178), D_00898630));
     f32 d = func_0067B4B8(a.x, a.z) - r0;
     if (d > D_007C3380[0]) {
         d = d - 2.0f * D_007C3380[0];

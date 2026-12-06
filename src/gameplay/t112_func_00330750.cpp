@@ -51,13 +51,13 @@ class CD_000D85F0 {
 public:
     virtual ~CD_000D85F0();
 };
-class C_00854750 : public CD_000D85F0 {
+class MLastResult : public CD_000D85F0 {
 public:
     void* p4;
-    virtual ~C_00854750();
+    virtual ~MLastResult();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_00854750::~C_00854750() {
+MLastResult::~MLastResult() {
     inst()->v3(1.0f);
     func_000E5460(inst());
     func_000E53B0(inst());

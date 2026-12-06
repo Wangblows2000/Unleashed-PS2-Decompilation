@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x0025B060 (160 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00851710 (vtable 00851710) : CD_0016A6E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of SimpleViewerObject (vtable 00851710) : CD_0016A6E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: if the pointer
 // at +660 is set, free it with func_000D6700(p) and clear it. Members (out of line, flags -1): CD_0025AEB0 at +272 and
 // CD_000DA130 at +624. Class names are placeholders.
-// SYMBOL: __dt__10C_00851710Fv
+// SYMBOL: __dt__18SimpleViewerObjectFv
 #include "common.h"
 extern "C" void func_000D6700(void* p);
 #ifndef DEF_CD_0025AEB0
@@ -41,15 +41,15 @@ struct CD_0016A6E0 : UnkP_0025B060, UnkQ_0025B060 {
     virtual ~CD_0016A6E0();
 };
 #endif
-struct C_00851710 : CD_0016A6E0 {
+struct SimpleViewerObject : CD_0016A6E0 {
     u8 pad0[272 - 0x4C];
     CD_0025AEB0 m0;
     CD_000DA130 m1;
     u8 pad1[660 - 624 - 4];
     void* p;
-    virtual ~C_00851710();
+    virtual ~SimpleViewerObject();
 };
-C_00851710::~C_00851710() {
+SimpleViewerObject::~SimpleViewerObject() {
     if (p) {
         func_000D6700(p);
         p = 0;

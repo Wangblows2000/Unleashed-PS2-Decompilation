@@ -1,14 +1,14 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 extern "C" void func_001FA490(void*, const void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 C;
+typedef CVector C;
 struct Q { f32 x, y, z, w; };
 struct M { f32 m[16]; M() {} M& operator=(const M& o) { func_001FA490(this, &o); return *this; } };
 struct O { s32 a; };

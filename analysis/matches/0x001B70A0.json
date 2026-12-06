@@ -2,7 +2,7 @@
   "function": "0x001B70A0",
   "module": "SLUS_218.46",
   "size": 236,
-  "symbol": "__dt__10C_0084E080Fv",
+  "symbol": "__dt__23CSonicStateJumpSelectorFv",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -13,9 +13,9 @@
     "D_00872ED8": "0x00872ED8",
     "D_00872EDC": "0x00872EDC",
     "D_00880230": "0x00880230",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084E080": "0x0084E080",
+    "__vt__23CSonicStateJumpSelector": "0x0084E080",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__7CVector": "0x0084A2C0",
     "func_000D6BF0": "0x000D6BF0",
     "func_000FAF80": "0x000FAF80",
     "func_00169AF0": "0x00169AF0"
@@ -24,12 +24,12 @@
     {
       "offset": "0x1c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084E080"
+      "symbol": "__vt__23CSonicStateJumpSelector"
     },
     {
       "offset": "0x20",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084E080"
+      "symbol": "__vt__23CSonicStateJumpSelector"
     },
     {
       "offset": "0x34",
@@ -64,32 +64,32 @@
     {
       "offset": "0x78",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x7c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x90",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x94",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0xa4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084BD20"
+      "symbol": "__vt__35CPlayerSpeedContext_CStateSpeedBase"
     },
     {
       "offset": "0xac",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084BD20"
+      "symbol": "__vt__35CPlayerSpeedContext_CStateSpeedBase"
     },
     {
       "offset": "0xb4",
@@ -189,13 +189,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "51e9530908d43d24d028a13d7381637ffc99f67c7f04d6356bb31ce2b2a48ceb",
     "source": "src/gameplay/t76_func_001B70A0.cpp",
-    "source_sha256": "e86c4345224d7cfcb016b630d85661e73c9d55ac83be5a610c7eb3341026ea8e",
+    "source_sha256": "b9a2a1034f4435fdf792cac31d8ddc165729bc658acb02a0f5332fa1900971bf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "3126e3cbedc002867a45016bf06204e535382c3bcfb73194eff999f46787edc1",
+    "object_sha256": "02d44bdbd6f0e644a13e19aca5b49a3f6fe9bcf1fffe12d862fe08ba6ce7af68",
     "compiled_function_sha256": "8206e1831440f6c8ab6802a61cb8ca1526fb0dfe404c376c6870c6d534a5d598"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

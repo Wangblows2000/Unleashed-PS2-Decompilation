@@ -1,14 +1,14 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 struct S {
     char pad0[0x114];
     void* w114;
     char pad118[0x190 - 0x118];
-    C_0084A2C0 v190;
+    CVector v190;
     char pad1a0[0x37C - 0x1A0];
     void* w37C;
     char pad380[0x3CC - 0x380];
@@ -23,13 +23,13 @@ s32 func_001788D0(void*, s32);
 s32 func_00167510(void*, s32*, f32*, s32);
 f32 func_00167660(s32);
 f32 func_0018B3B0(S*, f32);
-f32 func_001F93B0(const C_0084A2C0*);
-f32 func_001F93A0(const C_0084A2C0*);
-C_0084A2C0 func_00183720(S*);
-C_0084A2C0 func_0016E680(S*);
-f32 func_001F9300(const C_0084A2C0&, const C_0084A2C0&);
-C_0084A2C0 func_0016F6E0(const C_0084A2C0&, f32);
-C_0084A2C0 func_000ED2F0(const C_0084A2C0&, const C_0084A2C0&);
+f32 func_001F93B0(const CVector*);
+f32 func_001F93A0(const CVector*);
+CVector func_00183720(S*);
+CVector func_0016E680(S*);
+f32 func_001F9300(const CVector&, const CVector&);
+CVector func_0016F6E0(const CVector&, f32);
+CVector func_000ED2F0(const CVector&, const CVector&);
 void func_00183F10(S*);
 }
 inline f32 prm(S* self, s32 id) {
@@ -37,8 +37,8 @@ inline f32 prm(S* self, s32 id) {
     f32 b;
     return func_00167510(self->w114, &a, &b, id) ? b * func_00167660(a) : D_00872E4C;
 }
-inline f32 len(const C_0084A2C0& v) { return func_001F93A0(&v); }
-extern "C" void func_0018AC00(S* self, C_0084A2C0* v, f32 sp) {
+inline f32 len(const CVector& v) { return func_001F93A0(&v); }
+extern "C" void func_0018AC00(S* self, CVector* v, f32 sp) {
     f32 l;
     f32 m;
     f32 s;

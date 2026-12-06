@@ -1,15 +1,15 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
 extern "C" void func_001FA490(void*, void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
-extern "C" C_0084A2C0 func_000DB420(const C_0084A2C0& a, const C_0084A2C0& b);
-extern "C" C_0084A2C0 D_007C2DD0;
+extern "C" CVector func_000DB420(const CVector& a, const CVector& b);
+extern "C" CVector D_007C2DD0;
 extern "C" char D_007C2DE0[];
 extern "C" s32 D_00815CA0[4];
 class CC_00406110 {
@@ -19,8 +19,8 @@ public:
     s32 f20;
     u8 f24;
     char pad25[0x30 - 0x25];
-    C_0084A2C0 m30;
-    C_0084A2C0 m40;
+    CVector m30;
+    CVector m40;
     char m50[0x40];
     f32 f90;
     u8 f94;
@@ -34,7 +34,7 @@ CC_00406110::CC_00406110() {
     f20 = D_00815CA0[0];
     f24 = 0;
     func_000DB420(m30, D_007C2DD0);
-    func_000DB420(m40, C_0084A2C0(1.0f, 1.0f, 1.0f));
+    func_000DB420(m40, CVector(1.0f, 1.0f, 1.0f));
     func_001FA490(m50, D_007C2DE0);
     f90 = 1.0f;
     f94 = 1;

@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x003994B0 (204 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_008561B0 (vtable 008561B0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicRocketWall (vtable 008561B0) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_00399840(this); func_003996D0(this);
 // then the shared-flag release (u8 flag at +368; global count D_00873440; func_000FAF80(&D_00890F00) at zero; global u8
 // D_0087343C cleared; flag cleared). Members (out of line, flags -1): CD_003D7AE0 at +420, CD_000DA130 at +452.
 // Class names are placeholders.
-// SYMBOL: __dt__10C_008561B0Fv
+// SYMBOL: __dt__18GimSonicRocketWallFv
 #include "common.h"
 extern "C" void func_00399840(void* self);
 extern "C" void func_003996D0(void* self);
@@ -53,15 +53,15 @@ struct CD_001089E0 : UnkP_003994B0, UnkQ_003994B0 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_008561B0 : CD_001089E0 {
+struct GimSonicRocketWall : CD_001089E0 {
     u8 pad0[368 - 0x4C];
     u8 flag;
     u8 pad1[420 - 368 - 1];
     CD_003D7AE0 m0;
     CD_000DA130 m1;
-    virtual ~C_008561B0();
+    virtual ~GimSonicRocketWall();
 };
-C_008561B0::~C_008561B0() {
+GimSonicRocketWall::~GimSonicRocketWall() {
     func_00399840(this);
     func_003996D0(this);
     if (flag) {

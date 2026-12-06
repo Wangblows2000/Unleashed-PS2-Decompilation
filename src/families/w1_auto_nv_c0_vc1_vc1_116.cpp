@@ -11,20 +11,20 @@
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if 28 - 16 > 0
     u8 unk0[28 - 16];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if 44 - 32 > 0
     u8 unk0[44 - 32];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct CD_0017E580 {
@@ -32,11 +32,11 @@ struct CD_0017E580 {
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 #if 32 - (28 + 4) > 0
     u8 pad1[32 - (28 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 };
 CD_0017E580::~CD_0017E580() {}
 #endif
@@ -51,20 +51,20 @@ CD_0017E580::~CD_0017E580() {}
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if 28 - 16 > 0
     u8 unk0[28 - 16];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if 44 - 32 > 0
     u8 unk0[44 - 32];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct CD_00246570 {
@@ -72,11 +72,11 @@ struct CD_00246570 {
 #if 16 - (0) > 0
     u8 pad0[16 - (0)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 #if 32 - (28 + 4) > 0
     u8 pad1[32 - (28 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 };
 CD_00246570::~CD_00246570() {}
 #endif

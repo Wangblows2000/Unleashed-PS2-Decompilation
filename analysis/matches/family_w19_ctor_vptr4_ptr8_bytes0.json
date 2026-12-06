@@ -2,7 +2,7 @@
  "template": "src/templates/w19_ctor_vptr4_ptr8_bytes0.cpp",
  "template_sha256": "1b4719bf23c066e06d168bf1f817bc9ae87d22310eb43b5a3d01ee080ab1c686",
  "generated_source": "src/families/w19_ctor_vptr4_ptr8_bytes0.cpp",
- "generated_source_sha256": "e7d95af44a53ee0357d21d23bc47f20857898f6d0ed39af622bb621433dd7628",
+ "generated_source_sha256": "5d3d47ba9b826b196931f043479cedbfe5b85bccea805241fa2b79840cc706b4",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,20 +16,22 @@
    "module": "SLUS_218.46",
    "function": "0x000E34A0",
    "size": 40,
-   "symbol": "__ct__10C_0084A4B0Fv",
+   "symbol": "__ct__8SKELETONFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "D_0087C320": "0x0087C320",
-    "__vt__10C_0084A4B0": "0x0084A4B0"
+    "__vt__8SKELETON": "0x0084A4B0"
    },
    "original_bytes_sha256": "11a93ca60ba783b73cc0a93d378cfb425a90eb5e2dc3a23d37633f53d53c8bcc",
    "compiled_function_sha256": "5b7ec8fe800119180f0e669078d411a5db0d307b1b66ba6185ce875c128b47e0",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__10C_0084A4B0Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

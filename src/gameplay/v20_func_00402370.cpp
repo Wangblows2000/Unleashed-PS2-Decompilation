@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct Cnt {
     long use_count_;
     long weak_count_;
@@ -25,21 +25,21 @@ struct Obj { char pad0[0x20]; char m20[0xA0]; char mC0[0xE0]; s32 n1A0; char m1A
 extern "C" char D_007F6390[];
 extern "C" void* D_00872F48;
 extern "C" void* func_001ED750(void*, s32, s32);
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" C_0084A2C0 func_001F9CF0(void*);
-extern "C" C_0084A2C0 func_001F93C0(const C_0084A2C0&);
+extern "C" CVector func_001F9D00(void*);
+extern "C" CVector func_001F9CF0(void*);
+extern "C" CVector func_001F93C0(const CVector&);
 extern "C" s32 func_004022D0(Obj*, u8);
 extern "C" SP func_00402AD0(void*, void*);
 extern "C" void func_0010BEE0(void*, const char*, s32, s32, SP*);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0&, f32);
-extern "C" C_0084A2C0 func_000ED300(const C_0084A2C0&, const C_0084A2C0&);
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0*, const C_0084A2C0&);
-extern "C" SP2 func_00402C80(s32*, C_0084A2C0*, C_0084A2C0*, s32*);
+extern "C" CVector func_0016F6D0(const CVector&, f32);
+extern "C" CVector func_000ED300(const CVector&, const CVector&);
+extern "C" CVector func_000DB420(CVector*, const CVector&);
+extern "C" SP2 func_00402C80(s32*, CVector*, CVector*, s32*);
 extern "C" void func_0010BD30(void*, const char*, s32, void*, SP2*, f32);
 extern "C" void func_00402370(Obj* s) {
     void* h = func_001ED750(D_00872F48, 0, 0);
-    C_0084A2C0 pos = func_001F9D00(s->mC0);
-    C_0084A2C0 dir = func_001F93C0(func_001F9CF0(s->mC0));
+    CVector pos = func_001F9D00(s->mC0);
+    CVector dir = func_001F93C0(func_001F9CF0(s->mC0));
     s32 k = func_004022D0(s, s->b220);
     SP sp = func_00402AD0(s->m1A4, s->m1AC);
     { SP c = sp; func_0010BEE0(s->m20, D_007F6390, 0x1B2, 5, &c); }

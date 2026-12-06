@@ -5,23 +5,23 @@
 #if FAMILY_INSTANCE == 0
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 120, at least 0x68) = out-of-line base
 // constructor CC_00163E30 (size 0x60), then inline constructors of three intermediate classes (vtables 0084B4B0, 0084BD20, 00854DF0) and the
-// final class C_0084BCE0 (the third intermediate class zeroes the word at +116; object size 120); C_0084BD20 zeroes the 64-bit value at +0x60. Heap-allocated shared_count (impl vtable 0084DBF0; fixed base
+// final class CPlayerSpeedContext_CStateJumpSpring (the third intermediate class zeroes the word at +116; object size 120); CPlayerSpeedContext_CStateSpeedBase zeroes the 64-bit value at +0x60. Heap-allocated shared_count (impl vtable 0084DBF0; fixed base
 // vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in
 // boost_shared_ptr_new. Names and fields UNKNOWN.
 // SYMBOL: func_001A3650
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -32,51 +32,51 @@ struct CC_00163E30 : UnkObjBase {
     u8 unk[0x60 - 4];
     CC_00163E30();
 };
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     long unk60;
-    C_0084BD20() : unk60(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk60(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
-struct C_00854DF0 : C_0084BD20 {
+struct CPlayerSpeedContext_CStateJumpSpringBase : CPlayerSpeedContext_CStateSpeedBase {
     u8 unkt[116 - 0x68];
     s32 unklast;
 #if 120 - 116 - 4 > 0
     u8 unktail[120 - 116 - 4];
 #endif
-    C_00854DF0() : unklast(0) {}
-    virtual ~C_00854DF0();
+    CPlayerSpeedContext_CStateJumpSpringBase() : unklast(0) {}
+    virtual ~CPlayerSpeedContext_CStateJumpSpringBase();
 };
-struct C_0084BCE0 : C_00854DF0 {
-    C_0084BCE0() {}
-    virtual ~C_0084BCE0();
+struct CPlayerSpeedContext_CStateJumpSpring : CPlayerSpeedContext_CStateJumpSpringBase {
+    CPlayerSpeedContext_CStateJumpSpring() {}
+    virtual ~CPlayerSpeedContext_CStateJumpSpring();
 };
-struct C_0084DBF0 : C_0084A720 {
-    C_0084BCE0* px_;
-    C_0084DBF0(C_0084BCE0* p) : px_(p) {}
-    virtual ~C_0084DBF0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateJumpSpring : boost_detail_sp_counted_base {
+    CPlayerSpeedContext_CStateJumpSpring* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateJumpSpring(CPlayerSpeedContext_CStateJumpSpring* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateJumpSpring();
 };
-extern "C" void func_000E9D30(void* pn, C_0084BCE0* p, C_0084BCE0* q);
+extern "C" void func_000E9D30(void* pn, CPlayerSpeedContext_CStateJumpSpring* p, CPlayerSpeedContext_CStateJumpSpring* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084BCE0* p) : pi_(0) {
-        pi_ = new C_0084DBF0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CPlayerSpeedContext_CStateJumpSpring* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateJumpSpring(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084BCE0* px;
+    CPlayerSpeedContext_CStateJumpSpring* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084BCE0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CPlayerSpeedContext_CStateJumpSpring* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001A3650() {
-    return UnkSharedPtr(new C_0084BCE0());
+    return UnkSharedPtr(new CPlayerSpeedContext_CStateJumpSpring());
 }
 #endif
 
@@ -84,23 +84,23 @@ extern "C" UnkSharedPtr func_001A3650() {
 #if FAMILY_INSTANCE == 1
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 120, at least 0x68) = out-of-line base
 // constructor CC_00163E30 (size 0x60), then inline constructors of three intermediate classes (vtables 0084B4B0, 0084BD20, 00854DF0) and the
-// final class C_00857000 (the third intermediate class zeroes the word at +116; object size 120); C_0084BD20 zeroes the 64-bit value at +0x60. Heap-allocated shared_count (impl vtable 0084D170; fixed base
+// final class CSonicStateBobsleighSpring (the third intermediate class zeroes the word at +116; object size 120); CPlayerSpeedContext_CStateSpeedBase zeroes the 64-bit value at +0x60. Heap-allocated shared_count (impl vtable 0084D170; fixed base
 // vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in
 // boost_shared_ptr_new. Names and fields UNKNOWN.
 // SYMBOL: func_001AD9C0
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -111,50 +111,50 @@ struct CC_00163E30 : UnkObjBase {
     u8 unk[0x60 - 4];
     CC_00163E30();
 };
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     long unk60;
-    C_0084BD20() : unk60(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk60(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
-struct C_00854DF0 : C_0084BD20 {
+struct CPlayerSpeedContext_CStateJumpSpringBase : CPlayerSpeedContext_CStateSpeedBase {
     u8 unkt[116 - 0x68];
     s32 unklast;
 #if 120 - 116 - 4 > 0
     u8 unktail[120 - 116 - 4];
 #endif
-    C_00854DF0() : unklast(0) {}
-    virtual ~C_00854DF0();
+    CPlayerSpeedContext_CStateJumpSpringBase() : unklast(0) {}
+    virtual ~CPlayerSpeedContext_CStateJumpSpringBase();
 };
-struct C_00857000 : C_00854DF0 {
-    C_00857000() {}
-    virtual ~C_00857000();
+struct CSonicStateBobsleighSpring : CPlayerSpeedContext_CStateJumpSpringBase {
+    CSonicStateBobsleighSpring() {}
+    virtual ~CSonicStateBobsleighSpring();
 };
-struct C_0084D170 : C_0084A720 {
-    C_00857000* px_;
-    C_0084D170(C_00857000* p) : px_(p) {}
-    virtual ~C_0084D170();
+struct boost_detail_sp_counted_impl_p_CSonicStateBobsleighSpring : boost_detail_sp_counted_base {
+    CSonicStateBobsleighSpring* px_;
+    boost_detail_sp_counted_impl_p_CSonicStateBobsleighSpring(CSonicStateBobsleighSpring* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateBobsleighSpring();
 };
-extern "C" void func_000E9D30(void* pn, C_00857000* p, C_00857000* q);
+extern "C" void func_000E9D30(void* pn, CSonicStateBobsleighSpring* p, CSonicStateBobsleighSpring* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_00857000* p) : pi_(0) {
-        pi_ = new C_0084D170(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CSonicStateBobsleighSpring* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CSonicStateBobsleighSpring(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_00857000* px;
+    CSonicStateBobsleighSpring* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00857000* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CSonicStateBobsleighSpring* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001AD9C0() {
-    return UnkSharedPtr(new C_00857000());
+    return UnkSharedPtr(new CSonicStateBobsleighSpring());
 }
 #endif

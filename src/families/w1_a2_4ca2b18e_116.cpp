@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00853060Fv
+// SYMBOL: __dt__14CParticleStateFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
@@ -33,14 +33,14 @@ struct CD_000E45D0 {
 #endif
 #ifndef DEF_C_00853060
 #define DEF_C_00853060
-struct C_00853060 : CD_000E45D0 {
+struct CParticleState : CD_000E45D0 {
 #if (28) - (28 + 4) > 0
     u8 pad1[(28) - (28 + 4)];
 #endif
-    virtual ~C_00853060();
+    virtual ~CParticleState();
 };
 #endif
-C_00853060::~C_00853060() {
+CParticleState::~CParticleState() {
         unk_v12();
 }
 #endif

@@ -4,34 +4,34 @@
 /* SLUS_218.46 0x00110170 (112 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ non-virtual destructor of CD_00110170 with two members of polymorphic classes (inline
-// empty destructors: only the vptr stores remain): C_0084A2C0 at +0 and C_0084A2C0 at +16, vptrs at +12 and +28 (absolute).
+// empty destructors: only the vptr stores remain): CVector at +0 and CVector at +16, vptrs at +12 and +28 (absolute).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11CD_00110170Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if 12 > 0
     u8 unk0[12];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if 28 - 16 > 0
     u8 unk0[28 - 16];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct CD_00110170 {
-    C_0084A2C0 m0;
+    CVector m0;
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
     ~CD_00110170();
 };
 CD_00110170::~CD_00110170() {}
@@ -40,34 +40,34 @@ CD_00110170::~CD_00110170() {}
 /* SLUS_218.46 0x00433E00 (112 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: MW C++ non-virtual destructor of CD_00433E00 with two members of polymorphic classes (inline
-// empty destructors: only the vptr stores remain): C_0084A2C0 at +0 and C_0084A2C0 at +16, vptrs at +12 and +28 (absolute).
+// empty destructors: only the vptr stores remain): CVector at +0 and CVector at +16, vptrs at +12 and +28 (absolute).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11CD_00433E00Fv
 #include "common.h"
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if 12 > 0
     u8 unk0[12];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if 28 - 16 > 0
     u8 unk0[28 - 16];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct CD_00433E00 {
-    C_0084A2C0 m0;
+    CVector m0;
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
     ~CD_00433E00();
 };
 CD_00433E00::~CD_00433E00() {}

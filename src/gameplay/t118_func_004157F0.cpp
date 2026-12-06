@@ -24,9 +24,9 @@ static inline void* get1() {
     }
     return D_00872CD8;
 }
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void* p);
-extern "C" void func_001F80F0(void* p, const C_0084A2C0& v);
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void* p);
+extern "C" void func_001F80F0(void* p, const CVector& v);
 class CC_0059DE20 {
 public:
     char pad[0x20];
@@ -38,13 +38,13 @@ public:
     }
 };
 class CC_000E4520 { public: char pad0[4]; u16 f4; char pad[0x16]; virtual void v0(); CC_000E4520(void* r); };
-class C_008581A0 : public CC_000E4520 {
+class StaticGimSonicReel : public CC_000E4520 {
 public:
     CC_0059DE20* f20;
     virtual void v0();
-    C_008581A0() : CC_000E4520(func_000E5540(get1(), 3)), f20(0) { f20 = new CC_0059DE20(0.5f); }
+    StaticGimSonicReel() : CC_000E4520(func_000E5540(get1(), 3)), f20(0) { f20 = new CC_0059DE20(0.5f); }
 };
-extern C_008581A0* D_00873610;
+extern StaticGimSonicReel* D_00873610;
 extern s32 D_00873614;
 struct S60 { s32 w[12]; f32 f30; f32 f34; s32 w38; };
 class B1 { public: char pad[0x1C]; virtual void u0(); virtual void k1(); virtual void k2(); virtual void k3(); virtual void k4(); virtual void k5(); virtual void k6(); virtual void k7(); virtual void k8(); virtual void k9(); };
@@ -55,7 +55,7 @@ extern "C" void NNModel_Construct();
 extern "C" void NNModel_Destruct();
 extern "C" void NNTexList_Construct();
 extern "C" void NNTexList_Destruct();
-class C_008580D0 : public CC_00108940 {
+class GimSonicReel : public CC_00108940 {
 public:
     u8 f170;
     S60 m174;
@@ -69,15 +69,15 @@ public:
     s32 f230;
     s32 f234;
     virtual void u0();
-    C_008580D0(const S60* p);
+    GimSonicReel(const S60* p);
 };
-C_008580D0::C_008580D0(const S60* p) : CC_00108940(p, func_000E5540(get1(), 8)), f170(0), m174(*p) {
+GimSonicReel::GimSonicReel(const S60* p) : CC_00108940(p, func_000E5540(get1(), 8)), f170(0), m174(*p) {
     __construct_array(m1B0, (void*)NNModel_Construct, (void*)NNModel_Destruct, 0x20, 2);
     __construct_array(m1F0, (void*)NNTexList_Construct, (void*)NNTexList_Destruct, 0x18, 2);
     f220 = 0; f221 = 0; f224 = 0.0f; f22C = 0; f230 = -1; f234 = -1;
     if (m174.f30 <= 0.0f) m174.f30 = 50.0f;
     if (m174.f34 <= 0.0f) m174.f34 = 5.0f;
-    if (!D_00873610) D_00873610 = new C_008581A0;
+    if (!D_00873610) D_00873610 = new StaticGimSonicReel;
     D_00873614++;
 }
 /* GimSonicReel_Construct was func_004157F0 (address 0x004157F0); evidence: analysis/naming/names.csv */

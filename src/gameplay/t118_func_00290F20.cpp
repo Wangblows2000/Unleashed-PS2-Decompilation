@@ -5,8 +5,8 @@ void func_00539630(void* p, void* d);
 void func_000E5E20();
 void func_000D6BF0(void* p);
 }
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-struct N2 { char pad[0x10]; C_0084A2C0 v; ~N2() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+struct N2 { char pad[0x10]; CVector v; ~N2() {} };
 struct N1 { char pad[0x10]; N2 n; ~N1() {} };
 class CD_000E45D0 { public: char pad[0x1C]; virtual ~CD_000E45D0(); };
 struct CD_00351840 { char pad[0x130]; ~CD_00351840(); };
@@ -14,7 +14,7 @@ struct CD_00387F70 { char pad[0xA0]; ~CD_00387F70(); };
 struct CD_003BA230 { char pad[0x50]; ~CD_003BA230(); };
 struct CD_0041F5F0 { char pad[0x10]; ~CD_0041F5F0(); };
 struct E { void* a; void* b; int c; };
-class C_00852060 : public CD_000E45D0 {
+class CCameraChanger : public CD_000E45D0 {
 public:
     char f20[0x20];
     N1 m40;
@@ -37,10 +37,10 @@ public:
     char f578[0xA8];
     CD_003BA230 m620;
     CD_0041F5F0 m670;
-    virtual ~C_00852060();
+    virtual ~CCameraChanger();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_00852060::~C_00852060() {
+CCameraChanger::~CCameraChanger() {
     for (int i = 0; i < 16; i++) {
         if (arr[i].a) { func_000D6C10(arr[i].a); arr[i].a = 0; }
         if (arr[i].b) { func_00539630(arr[i].b, (void*)func_000E5E20); arr[i].b = 0; }

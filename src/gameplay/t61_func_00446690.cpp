@@ -5,15 +5,15 @@ extern "C" f32 func_00447330(void* s);
 extern "C" s32 func_004473B0(void* s);
 extern "C" UnkVirt_00446690* func_001ED790(void* a, s32 b, s32 c);
 extern "C" void func_00446720(void* s);
-class C_0084A630 { public: s32 a; char pad[8]; C_0084A630() : a(0) {} virtual ~C_0084A630() {} };
-class C_0084EF38 : public C_0084A630 { public: void* p; C_0084EF38(void* q) : p(q) {} virtual ~C_0084EF38() {} };
+class CMessage { public: s32 a; char pad[8]; CMessage() : a(0) {} virtual ~CMessage() {} };
+class Message_MsgGetPosition : public CMessage { public: void* p; Message_MsgGetPosition(void* q) : p(q) {} virtual ~Message_MsgGetPosition() {} };
 struct S { char pad[0x70]; f32 f70; char pad74[8]; s32 v7C; char pad80[0x10]; char o90[4]; };
 extern "C" void func_00446690(S* s) {
     s->f70 = func_00447330(s);
     s->v7C = func_004473B0(s);
     UnkVirt_00446690* p = func_001ED790(D_00872F48, 0, 0);
     if (p) {
-        C_0084EF38 l(s->o90);
+        Message_MsgGetPosition l(s->o90);
         p->v63(&l);
     }
     func_00446720(s);

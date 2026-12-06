@@ -3,13 +3,13 @@
 
 /* SLUS_218.46 0x000D85D0 (24 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: constructor of C_0084A260 (vptr first): stores this into the small-data word D_00872C00; returns this.
-// SYMBOL: __ct__10C_0084A260Fv
+// Family template: constructor of MObject (vptr first): stores this into the small-data word D_00872C00; returns this.
+// SYMBOL: __ct__7MObjectFv
 #include "common.h"
 extern void* D_00872C00;
-struct C_0084A260 {
-    C_0084A260();
+struct MObject {
+    MObject();
     virtual void unk_v0();
 };
-C_0084A260::C_0084A260() { D_00872C00 = this; }
+MObject::MObject() { D_00872C00 = this; }
 #endif

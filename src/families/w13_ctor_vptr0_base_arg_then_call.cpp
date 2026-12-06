@@ -3,126 +3,126 @@
 
 /* SLUS_218.46 0x0020D990 (68 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW constructor of C_00850090 (vptr at 0): base CC_00176CF0 built out of line with the integer 1,
+// Family template: MW constructor of CSonicStateGrind (vptr at 0): base CC_00176CF0 built out of line with the integer 1,
 // vtable stored, then func_00176C80(this, 2) in the body; returns this. Class names are placeholders.
-// SYMBOL: __ct__10C_00850090Fv
+// SYMBOL: __ct__16CSonicStateGrindFv
 #include "common.h"
 struct CC_00176CF0 {
     CC_00176CF0(s32 n);
     virtual ~CC_00176CF0();
 };
-struct C_00850090;
-extern "C" void func_00176C80(C_00850090* self, s32 n);
-struct C_00850090 : CC_00176CF0 {
-    C_00850090();
-    virtual ~C_00850090();
+struct CSonicStateGrind;
+extern "C" void func_00176C80(CSonicStateGrind* self, s32 n);
+struct CSonicStateGrind : CC_00176CF0 {
+    CSonicStateGrind();
+    virtual ~CSonicStateGrind();
 };
-C_00850090::C_00850090() : CC_00176CF0(1) {
+CSonicStateGrind::CSonicStateGrind() : CC_00176CF0(1) {
     func_00176C80(this, 2);
 }
 #endif
 
 /* SLUS_218.46 0x0020E390 (68 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW constructor of C_00850120 (vptr at 0): base CC_00176CF0 built out of line with the integer 1,
+// Family template: MW constructor of CSonicStateGrindSquat (vptr at 0): base CC_00176CF0 built out of line with the integer 1,
 // vtable stored, then func_00176C80(this, 2) in the body; returns this. Class names are placeholders.
-// SYMBOL: __ct__10C_00850120Fv
+// SYMBOL: __ct__21CSonicStateGrindSquatFv
 #include "common.h"
 struct CC_00176CF0 {
     CC_00176CF0(s32 n);
     virtual ~CC_00176CF0();
 };
-struct C_00850120;
-extern "C" void func_00176C80(C_00850120* self, s32 n);
-struct C_00850120 : CC_00176CF0 {
-    C_00850120();
-    virtual ~C_00850120();
+struct CSonicStateGrindSquat;
+extern "C" void func_00176C80(CSonicStateGrindSquat* self, s32 n);
+struct CSonicStateGrindSquat : CC_00176CF0 {
+    CSonicStateGrindSquat();
+    virtual ~CSonicStateGrindSquat();
 };
-C_00850120::C_00850120() : CC_00176CF0(1) {
+CSonicStateGrindSquat::CSonicStateGrindSquat() : CC_00176CF0(1) {
     func_00176C80(this, 2);
 }
 #endif
 
 /* SLUS_218.46 0x002A90D0 (68 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW constructor of C_008524B0 (vptr at 0): base CC_00176CF0 built out of line with the integer 1,
+// Family template: MW constructor of CSonicStateRunDamageMiddle (vptr at 0): base CC_00176CF0 built out of line with the integer 1,
 // vtable stored, then func_00176C80(this, 5) in the body; returns this. Class names are placeholders.
-// SYMBOL: __ct__10C_008524B0Fv
+// SYMBOL: __ct__26CSonicStateRunDamageMiddleFv
 #include "common.h"
 struct CC_00176CF0 {
     CC_00176CF0(s32 n);
     virtual ~CC_00176CF0();
 };
-struct C_008524B0;
-extern "C" void func_00176C80(C_008524B0* self, s32 n);
-struct C_008524B0 : CC_00176CF0 {
-    C_008524B0();
-    virtual ~C_008524B0();
+struct CSonicStateRunDamageMiddle;
+extern "C" void func_00176C80(CSonicStateRunDamageMiddle* self, s32 n);
+struct CSonicStateRunDamageMiddle : CC_00176CF0 {
+    CSonicStateRunDamageMiddle();
+    virtual ~CSonicStateRunDamageMiddle();
 };
-C_008524B0::C_008524B0() : CC_00176CF0(1) {
+CSonicStateRunDamageMiddle::CSonicStateRunDamageMiddle() : CC_00176CF0(1) {
     func_00176C80(this, 5);
 }
 #endif
 
 /* SLUS_218.46 0x002DF920 (68 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW constructor of C_008535B0 (vptr at 0): base CC_00176CF0 built out of line with the integer 65535,
+// Family template: MW constructor of CPlayerSpeedStateShoesSliding (vptr at 0): base CC_00176CF0 built out of line with the integer 65535,
 // vtable stored, then func_00176C80(this, 9) in the body; returns this. Class names are placeholders.
-// SYMBOL: __ct__10C_008535B0Fv
+// SYMBOL: __ct__29CPlayerSpeedStateShoesSlidingFv
 #include "common.h"
 struct CC_00176CF0 {
     CC_00176CF0(s32 n);
     virtual ~CC_00176CF0();
 };
-struct C_008535B0;
-extern "C" void func_00176C80(C_008535B0* self, s32 n);
-struct C_008535B0 : CC_00176CF0 {
-    C_008535B0();
-    virtual ~C_008535B0();
+struct CPlayerSpeedStateShoesSliding;
+extern "C" void func_00176C80(CPlayerSpeedStateShoesSliding* self, s32 n);
+struct CPlayerSpeedStateShoesSliding : CC_00176CF0 {
+    CPlayerSpeedStateShoesSliding();
+    virtual ~CPlayerSpeedStateShoesSliding();
 };
-C_008535B0::C_008535B0() : CC_00176CF0(65535) {
+CPlayerSpeedStateShoesSliding::CPlayerSpeedStateShoesSliding() : CC_00176CF0(65535) {
     func_00176C80(this, 9);
 }
 #endif
 
 /* SLUS_218.46 0x0034DAB0 (68 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW constructor of C_00854940 (vptr at 0): base CC_00176CF0 built out of line with the integer 5,
+// Family template: MW constructor of CSonicStateDriftEnd (vptr at 0): base CC_00176CF0 built out of line with the integer 5,
 // vtable stored, then func_00176C80(this, 7) in the body; returns this. Class names are placeholders.
-// SYMBOL: __ct__10C_00854940Fv
+// SYMBOL: __ct__19CSonicStateDriftEndFv
 #include "common.h"
 struct CC_00176CF0 {
     CC_00176CF0(s32 n);
     virtual ~CC_00176CF0();
 };
-struct C_00854940;
-extern "C" void func_00176C80(C_00854940* self, s32 n);
-struct C_00854940 : CC_00176CF0 {
-    C_00854940();
-    virtual ~C_00854940();
+struct CSonicStateDriftEnd;
+extern "C" void func_00176C80(CSonicStateDriftEnd* self, s32 n);
+struct CSonicStateDriftEnd : CC_00176CF0 {
+    CSonicStateDriftEnd();
+    virtual ~CSonicStateDriftEnd();
 };
-C_00854940::C_00854940() : CC_00176CF0(5) {
+CSonicStateDriftEnd::CSonicStateDriftEnd() : CC_00176CF0(5) {
     func_00176C80(this, 7);
 }
 #endif
 
 /* SLUS_218.46 0x00377F20 (68 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW constructor of C_00855020 (vptr at 0): base CC_00176CF0 built out of line with the integer 65535,
+// Family template: MW constructor of CPlayerSpeedStateRubWall (vptr at 0): base CC_00176CF0 built out of line with the integer 65535,
 // vtable stored, then func_00176C80(this, 10) in the body; returns this. Class names are placeholders.
-// SYMBOL: __ct__10C_00855020Fv
+// SYMBOL: __ct__24CPlayerSpeedStateRubWallFv
 #include "common.h"
 struct CC_00176CF0 {
     CC_00176CF0(s32 n);
     virtual ~CC_00176CF0();
 };
-struct C_00855020;
-extern "C" void func_00176C80(C_00855020* self, s32 n);
-struct C_00855020 : CC_00176CF0 {
-    C_00855020();
-    virtual ~C_00855020();
+struct CPlayerSpeedStateRubWall;
+extern "C" void func_00176C80(CPlayerSpeedStateRubWall* self, s32 n);
+struct CPlayerSpeedStateRubWall : CC_00176CF0 {
+    CPlayerSpeedStateRubWall();
+    virtual ~CPlayerSpeedStateRubWall();
 };
-C_00855020::C_00855020() : CC_00176CF0(65535) {
+CPlayerSpeedStateRubWall::CPlayerSpeedStateRubWall() : CC_00176CF0(65535) {
     func_00176C80(this, 10);
 }
 #endif

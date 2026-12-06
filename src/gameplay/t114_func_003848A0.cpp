@@ -1,14 +1,14 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 struct Q { f32 m[16]; };
 struct O {
     char pad0[0xA4C];
     s32 wA4C;
-    C_0084A2C0 vA50;
+    CVector vA50;
     char pada60[0xA80 - 0xA60];
     f32 fA80;
     char pada84[4];
@@ -22,7 +22,7 @@ struct S {
     f32 f5C;
     f32 f60;
     char pad64[0xC];
-    C_0084A2C0 v70;
+    CVector v70;
     s32 w80;
 };
 extern "C" {
@@ -40,8 +40,8 @@ s32 func_0037E670(O*, void*, f32);
 void func_0037E600(O*, s32);
 s32 func_00680488();
 Q func_001FA2C0(s32);
-C_0084A2C0 func_001DA790(const Q&, const C_0084A2C0&);
-C_0084A2C0 func_000DB420(C_0084A2C0&, const C_0084A2C0&);
+CVector func_001DA790(const Q&, const CVector&);
+CVector func_000DB420(CVector&, const CVector&);
 }
 extern "C" void func_003848A0(S* self) {
     O* o = func_00164070(self);

@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x00170040 (76 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ default constructor of C_0084BA50 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084B470 <- C_0084BA50 (middle constructors inline and empty); stores the three vtables
+// Family template: MW C++ default constructor of CPlayerSpeedPostureCommon (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- IPosture <- CPlayerSpeedPostureCommon (middle constructors inline and empty); stores the three vtables
 // in order and returns this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_0084BA50Fv
+// SYMBOL: __ct__25CPlayerSpeedPostureCommonFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -17,31 +17,31 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084B470
 #define DEF_C_0084B470
-struct C_0084B470 : C_0084B4B0 {
-    C_0084B470() {}
-    virtual ~C_0084B470();
+struct IPosture : CStateMachine_CPlayerContext_CState {
+    IPosture() {}
+    virtual ~IPosture();
 };
 #endif
-struct C_0084BA50 : C_0084B470 {
-    C_0084BA50();
-    virtual ~C_0084BA50();
+struct CPlayerSpeedPostureCommon : IPosture {
+    CPlayerSpeedPostureCommon();
+    virtual ~CPlayerSpeedPostureCommon();
 };
-C_0084BA50::C_0084BA50() {}
+CPlayerSpeedPostureCommon::CPlayerSpeedPostureCommon() {}
 #endif
 
 /* SLUS_218.46 0x00242990 (76 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ default constructor of C_00850EC0 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084B990 <- C_00850EC0 (middle constructors inline and empty); stores the three vtables
+// Family template: MW C++ default constructor of CPlayerSpeedPostureInput2DStandard (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- IPostureInput <- CPlayerSpeedPostureInput2DStandard (middle constructors inline and empty); stores the three vtables
 // in order and returns this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00850EC0Fv
+// SYMBOL: __ct__34CPlayerSpeedPostureInput2DStandardFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -52,31 +52,31 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084B990
 #define DEF_C_0084B990
-struct C_0084B990 : C_0084B4B0 {
-    C_0084B990() {}
-    virtual ~C_0084B990();
+struct IPostureInput : CStateMachine_CPlayerContext_CState {
+    IPostureInput() {}
+    virtual ~IPostureInput();
 };
 #endif
-struct C_00850EC0 : C_0084B990 {
-    C_00850EC0();
-    virtual ~C_00850EC0();
+struct CPlayerSpeedPostureInput2DStandard : IPostureInput {
+    CPlayerSpeedPostureInput2DStandard();
+    virtual ~CPlayerSpeedPostureInput2DStandard();
 };
-C_00850EC0::C_00850EC0() {}
+CPlayerSpeedPostureInput2DStandard::CPlayerSpeedPostureInput2DStandard() {}
 #endif
 
 /* SLUS_218.46 0x00266E90 (76 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ default constructor of C_00851A50 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084AC40 <- C_0084AC70 <- C_00851A50 (middle constructors inline and empty); stores the three vtables
+// Family template: MW C++ default constructor of CSonicTestCamera (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_TObjCamera_CState <- CCameraController <- CSonicTestCamera (middle constructors inline and empty); stores the three vtables
 // in order and returns this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00851A50Fv
+// SYMBOL: __ct__16CSonicTestCameraFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -87,31 +87,31 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084AC40
 #define DEF_C_0084AC40
-struct C_0084AC40 : CC_00163E30 {
-    C_0084AC40() {}
-    virtual ~C_0084AC40();
+struct CStateMachine_TObjCamera_CState : CC_00163E30 {
+    CStateMachine_TObjCamera_CState() {}
+    virtual ~CStateMachine_TObjCamera_CState();
 };
 #endif
 #ifndef DEF_C_0084AC70
 #define DEF_C_0084AC70
-struct C_0084AC70 : C_0084AC40 {
-    C_0084AC70() {}
-    virtual ~C_0084AC70();
+struct CCameraController : CStateMachine_TObjCamera_CState {
+    CCameraController() {}
+    virtual ~CCameraController();
 };
 #endif
-struct C_00851A50 : C_0084AC70 {
-    C_00851A50();
-    virtual ~C_00851A50();
+struct CSonicTestCamera : CCameraController {
+    CSonicTestCamera();
+    virtual ~CSonicTestCamera();
 };
-C_00851A50::C_00851A50() {}
+CSonicTestCamera::CSonicTestCamera() {}
 #endif
 
 /* SLUS_218.46 0x00266F70 (76 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ default constructor of C_00851A90 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084AC40 <- C_0084AC70 <- C_00851A90 (middle constructors inline and empty); stores the three vtables
+// Family template: MW C++ default constructor of CTestCamera (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_TObjCamera_CState <- CCameraController <- CTestCamera (middle constructors inline and empty); stores the three vtables
 // in order and returns this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00851A90Fv
+// SYMBOL: __ct__11CTestCameraFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -122,31 +122,31 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084AC40
 #define DEF_C_0084AC40
-struct C_0084AC40 : CC_00163E30 {
-    C_0084AC40() {}
-    virtual ~C_0084AC40();
+struct CStateMachine_TObjCamera_CState : CC_00163E30 {
+    CStateMachine_TObjCamera_CState() {}
+    virtual ~CStateMachine_TObjCamera_CState();
 };
 #endif
 #ifndef DEF_C_0084AC70
 #define DEF_C_0084AC70
-struct C_0084AC70 : C_0084AC40 {
-    C_0084AC70() {}
-    virtual ~C_0084AC70();
+struct CCameraController : CStateMachine_TObjCamera_CState {
+    CCameraController() {}
+    virtual ~CCameraController();
 };
 #endif
-struct C_00851A90 : C_0084AC70 {
-    C_00851A90();
-    virtual ~C_00851A90();
+struct CTestCamera : CCameraController {
+    CTestCamera();
+    virtual ~CTestCamera();
 };
-C_00851A90::C_00851A90() {}
+CTestCamera::CTestCamera() {}
 #endif
 
 /* SLUS_218.46 0x002A82C0 (76 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ default constructor of C_00852420 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084B990 <- C_00852420 (middle constructors inline and empty); stores the three vtables
+// Family template: MW C++ default constructor of CSonicPostureInput3DKeepRunning (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- IPostureInput <- CSonicPostureInput3DKeepRunning (middle constructors inline and empty); stores the three vtables
 // in order and returns this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00852420Fv
+// SYMBOL: __ct__31CSonicPostureInput3DKeepRunningFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -157,31 +157,31 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084B990
 #define DEF_C_0084B990
-struct C_0084B990 : C_0084B4B0 {
-    C_0084B990() {}
-    virtual ~C_0084B990();
+struct IPostureInput : CStateMachine_CPlayerContext_CState {
+    IPostureInput() {}
+    virtual ~IPostureInput();
 };
 #endif
-struct C_00852420 : C_0084B990 {
-    C_00852420();
-    virtual ~C_00852420();
+struct CSonicPostureInput3DKeepRunning : IPostureInput {
+    CSonicPostureInput3DKeepRunning();
+    virtual ~CSonicPostureInput3DKeepRunning();
 };
-C_00852420::C_00852420() {}
+CSonicPostureInput3DKeepRunning::CSonicPostureInput3DKeepRunning() {}
 #endif
 
 /* SLUS_218.46 0x002A8580 (76 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ default constructor of C_00852450 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084B990 <- C_00852450 (middle constructors inline and empty); stores the three vtables
+// Family template: MW C++ default constructor of CSonicPostureInput2DKeepRunning (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- IPostureInput <- CSonicPostureInput2DKeepRunning (middle constructors inline and empty); stores the three vtables
 // in order and returns this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00852450Fv
+// SYMBOL: __ct__31CSonicPostureInput2DKeepRunningFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -192,31 +192,31 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084B990
 #define DEF_C_0084B990
-struct C_0084B990 : C_0084B4B0 {
-    C_0084B990() {}
-    virtual ~C_0084B990();
+struct IPostureInput : CStateMachine_CPlayerContext_CState {
+    IPostureInput() {}
+    virtual ~IPostureInput();
 };
 #endif
-struct C_00852450 : C_0084B990 {
-    C_00852450();
-    virtual ~C_00852450();
+struct CSonicPostureInput2DKeepRunning : IPostureInput {
+    CSonicPostureInput2DKeepRunning();
+    virtual ~CSonicPostureInput2DKeepRunning();
 };
-C_00852450::C_00852450() {}
+CSonicPostureInput2DKeepRunning::CSonicPostureInput2DKeepRunning() {}
 #endif
 
 /* SLUS_218.46 0x002F6D70 (76 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: MW C++ default constructor of C_00853CD0 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084B990 <- C_00853CD0 (middle constructors inline and empty); stores the three vtables
+// Family template: MW C++ default constructor of CSonicPostureInputPathKeepRun (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- IPostureInput <- CSonicPostureInputPathKeepRun (middle constructors inline and empty); stores the three vtables
 // in order and returns this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00853CD0Fv
+// SYMBOL: __ct__29CSonicPostureInputPathKeepRunFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -227,31 +227,31 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084B990
 #define DEF_C_0084B990
-struct C_0084B990 : C_0084B4B0 {
-    C_0084B990() {}
-    virtual ~C_0084B990();
+struct IPostureInput : CStateMachine_CPlayerContext_CState {
+    IPostureInput() {}
+    virtual ~IPostureInput();
 };
 #endif
-struct C_00853CD0 : C_0084B990 {
-    C_00853CD0();
-    virtual ~C_00853CD0();
+struct CSonicPostureInputPathKeepRun : IPostureInput {
+    CSonicPostureInputPathKeepRun();
+    virtual ~CSonicPostureInputPathKeepRun();
 };
-C_00853CD0::C_00853CD0() {}
+CSonicPostureInputPathKeepRun::CSonicPostureInputPathKeepRun() {}
 #endif
 
 /* SLUS_218.46 0x00322060 (76 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ default constructor of C_008541B0 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084B990 <- C_008541B0 (middle constructors inline and empty); stores the three vtables
+// Family template: MW C++ default constructor of CSonicPostureInputWallJumpReady (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- IPostureInput <- CSonicPostureInputWallJumpReady (middle constructors inline and empty); stores the three vtables
 // in order and returns this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_008541B0Fv
+// SYMBOL: __ct__31CSonicPostureInputWallJumpReadyFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -262,31 +262,31 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084B990
 #define DEF_C_0084B990
-struct C_0084B990 : C_0084B4B0 {
-    C_0084B990() {}
-    virtual ~C_0084B990();
+struct IPostureInput : CStateMachine_CPlayerContext_CState {
+    IPostureInput() {}
+    virtual ~IPostureInput();
 };
 #endif
-struct C_008541B0 : C_0084B990 {
-    C_008541B0();
-    virtual ~C_008541B0();
+struct CSonicPostureInputWallJumpReady : IPostureInput {
+    CSonicPostureInputWallJumpReady();
+    virtual ~CSonicPostureInputWallJumpReady();
 };
-C_008541B0::C_008541B0() {}
+CSonicPostureInputWallJumpReady::CSonicPostureInputWallJumpReady() {}
 #endif
 
 /* SLUS_218.46 0x00386F60 (76 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ default constructor of C_00855880 (vptr at 0) in a chain CC_00168BD0 (out-of-line default
-// constructor) <- C_0084C900 <- C_0084C8E0 <- C_00855880 (middle constructors inline and empty); stores the three vtables
+// Family template: MW C++ default constructor of CPlayerSpeedPosturePluginRubWall (vptr at 0) in a chain CC_00168BD0 (out-of-line default
+// constructor) <- TPluginController_CPlayerContext_TPlugin <- IPosturePlugin <- CPlayerSpeedPosturePluginRubWall (middle constructors inline and empty); stores the three vtables
 // in order and returns this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00855880Fv
+// SYMBOL: __ct__32CPlayerSpeedPosturePluginRubWallFv
 #include "common.h"
 #ifndef DEF_CC_00168BD0
 #define DEF_CC_00168BD0
@@ -297,31 +297,31 @@ struct CC_00168BD0 {
 #endif
 #ifndef DEF_C_0084C900
 #define DEF_C_0084C900
-struct C_0084C900 : CC_00168BD0 {
-    C_0084C900() {}
-    virtual ~C_0084C900();
+struct TPluginController_CPlayerContext_TPlugin : CC_00168BD0 {
+    TPluginController_CPlayerContext_TPlugin() {}
+    virtual ~TPluginController_CPlayerContext_TPlugin();
 };
 #endif
 #ifndef DEF_C_0084C8E0
 #define DEF_C_0084C8E0
-struct C_0084C8E0 : C_0084C900 {
-    C_0084C8E0() {}
-    virtual ~C_0084C8E0();
+struct IPosturePlugin : TPluginController_CPlayerContext_TPlugin {
+    IPosturePlugin() {}
+    virtual ~IPosturePlugin();
 };
 #endif
-struct C_00855880 : C_0084C8E0 {
-    C_00855880();
-    virtual ~C_00855880();
+struct CPlayerSpeedPosturePluginRubWall : IPosturePlugin {
+    CPlayerSpeedPosturePluginRubWall();
+    virtual ~CPlayerSpeedPosturePluginRubWall();
 };
-C_00855880::C_00855880() {}
+CPlayerSpeedPosturePluginRubWall::CPlayerSpeedPosturePluginRubWall() {}
 #endif
 
 /* SLUS_218.46 0x003CC6A0 (76 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: MW C++ default constructor of C_00856C40 (vptr at 0) in a chain CC_00168BD0 (out-of-line default
-// constructor) <- C_008526F0 <- C_008526D0 <- C_00856C40 (middle constructors inline and empty); stores the three vtables
+// Family template: MW C++ default constructor of CSonicFovAnimPlugin (vptr at 0) in a chain CC_00168BD0 (out-of-line default
+// constructor) <- TPluginController_TObjCamera_TPlugin <- ICameraPlugin <- CSonicFovAnimPlugin (middle constructors inline and empty); stores the three vtables
 // in order and returns this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00856C40Fv
+// SYMBOL: __ct__19CSonicFovAnimPluginFv
 #include "common.h"
 #ifndef DEF_CC_00168BD0
 #define DEF_CC_00168BD0
@@ -332,31 +332,31 @@ struct CC_00168BD0 {
 #endif
 #ifndef DEF_C_008526F0
 #define DEF_C_008526F0
-struct C_008526F0 : CC_00168BD0 {
-    C_008526F0() {}
-    virtual ~C_008526F0();
+struct TPluginController_TObjCamera_TPlugin : CC_00168BD0 {
+    TPluginController_TObjCamera_TPlugin() {}
+    virtual ~TPluginController_TObjCamera_TPlugin();
 };
 #endif
 #ifndef DEF_C_008526D0
 #define DEF_C_008526D0
-struct C_008526D0 : C_008526F0 {
-    C_008526D0() {}
-    virtual ~C_008526D0();
+struct ICameraPlugin : TPluginController_TObjCamera_TPlugin {
+    ICameraPlugin() {}
+    virtual ~ICameraPlugin();
 };
 #endif
-struct C_00856C40 : C_008526D0 {
-    C_00856C40();
-    virtual ~C_00856C40();
+struct CSonicFovAnimPlugin : ICameraPlugin {
+    CSonicFovAnimPlugin();
+    virtual ~CSonicFovAnimPlugin();
 };
-C_00856C40::C_00856C40() {}
+CSonicFovAnimPlugin::CSonicFovAnimPlugin() {}
 #endif
 
 /* SLUS_218.46 0x0042FDA0 (76 bytes) */
 #if FAMILY_INSTANCE == 10
-// Family template: MW C++ default constructor of C_00859160 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084B990 <- C_00859160 (middle constructors inline and empty); stores the three vtables
+// Family template: MW C++ default constructor of CSonicPostureInputForwardAutoRun (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- IPostureInput <- CSonicPostureInputForwardAutoRun (middle constructors inline and empty); stores the three vtables
 // in order and returns this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00859160Fv
+// SYMBOL: __ct__32CSonicPostureInputForwardAutoRunFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -367,31 +367,31 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084B990
 #define DEF_C_0084B990
-struct C_0084B990 : C_0084B4B0 {
-    C_0084B990() {}
-    virtual ~C_0084B990();
+struct IPostureInput : CStateMachine_CPlayerContext_CState {
+    IPostureInput() {}
+    virtual ~IPostureInput();
 };
 #endif
-struct C_00859160 : C_0084B990 {
-    C_00859160();
-    virtual ~C_00859160();
+struct CSonicPostureInputForwardAutoRun : IPostureInput {
+    CSonicPostureInputForwardAutoRun();
+    virtual ~CSonicPostureInputForwardAutoRun();
 };
-C_00859160::C_00859160() {}
+CSonicPostureInputForwardAutoRun::CSonicPostureInputForwardAutoRun() {}
 #endif
 
 /* SLUS_218.46 0x00490C50 (76 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: MW C++ default constructor of C_0085ACA0 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084B990 <- C_0085ACA0 (middle constructors inline and empty); stores the three vtables
+// Family template: MW C++ default constructor of CSSonicPostureInput3DFlyAttack (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- IPostureInput <- CSSonicPostureInput3DFlyAttack (middle constructors inline and empty); stores the three vtables
 // in order and returns this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_0085ACA0Fv
+// SYMBOL: __ct__30CSSonicPostureInput3DFlyAttackFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -402,31 +402,31 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084B990
 #define DEF_C_0084B990
-struct C_0084B990 : C_0084B4B0 {
-    C_0084B990() {}
-    virtual ~C_0084B990();
+struct IPostureInput : CStateMachine_CPlayerContext_CState {
+    IPostureInput() {}
+    virtual ~IPostureInput();
 };
 #endif
-struct C_0085ACA0 : C_0084B990 {
-    C_0085ACA0();
-    virtual ~C_0085ACA0();
+struct CSSonicPostureInput3DFlyAttack : IPostureInput {
+    CSSonicPostureInput3DFlyAttack();
+    virtual ~CSSonicPostureInput3DFlyAttack();
 };
-C_0085ACA0::C_0085ACA0() {}
+CSSonicPostureInput3DFlyAttack::CSSonicPostureInput3DFlyAttack() {}
 #endif
 
 /* SLUS_218.46 0x00490DB0 (76 bytes) */
 #if FAMILY_INSTANCE == 12
-// Family template: MW C++ default constructor of C_0085ACD0 (vptr at 0) in a chain CC_00163E30 (out-of-line default
-// constructor) <- C_0084B4B0 <- C_0084B990 <- C_0085ACD0 (middle constructors inline and empty); stores the three vtables
+// Family template: MW C++ default constructor of CSSonicPostureInput3DFly (vptr at 0) in a chain CC_00163E30 (out-of-line default
+// constructor) <- CStateMachine_CPlayerContext_CState <- IPostureInput <- CSSonicPostureInput3DFly (middle constructors inline and empty); stores the three vtables
 // in order and returns this. Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_0085ACD0Fv
+// SYMBOL: __ct__24CSSonicPostureInput3DFlyFv
 #include "common.h"
 #ifndef DEF_CC_00163E30
 #define DEF_CC_00163E30
@@ -437,21 +437,21 @@ struct CC_00163E30 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
 #endif
 #ifndef DEF_C_0084B990
 #define DEF_C_0084B990
-struct C_0084B990 : C_0084B4B0 {
-    C_0084B990() {}
-    virtual ~C_0084B990();
+struct IPostureInput : CStateMachine_CPlayerContext_CState {
+    IPostureInput() {}
+    virtual ~IPostureInput();
 };
 #endif
-struct C_0085ACD0 : C_0084B990 {
-    C_0085ACD0();
-    virtual ~C_0085ACD0();
+struct CSSonicPostureInput3DFly : IPostureInput {
+    CSSonicPostureInput3DFly();
+    virtual ~CSSonicPostureInput3DFly();
 };
-C_0085ACD0::C_0085ACD0() {}
+CSSonicPostureInput3DFly::CSSonicPostureInput3DFly() {}
 #endif

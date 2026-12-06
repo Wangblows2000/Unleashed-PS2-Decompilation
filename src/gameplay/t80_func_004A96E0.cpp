@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct P004A96E0 { s32 w[16]; };
 extern "C" u8 D_0085BBB0[];
 extern "C" u8 D_0085BBE0[];
@@ -13,8 +13,8 @@ void TMainTask_Destruct(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void* func_000E5540(void*, s32);
 void Gimmick_Construct2(u8*, P004A96E0*, void*);
-C_0084A2C0 func_001F9D00(const void*);
-void func_001F80F0(u8*, const C_0084A2C0&);
+CVector func_001F9D00(const void*);
+void func_001F80F0(u8*, const CVector&);
 }
 inline void* GetMgr() {
     if (!D_00872CD8) {

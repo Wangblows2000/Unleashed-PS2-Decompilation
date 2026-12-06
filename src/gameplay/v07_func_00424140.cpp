@@ -22,7 +22,7 @@ extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_002C4FC0(s32, s32, int, int, int, int);
 extern "C" void func_002C5C30(s32, int, int, int);
 struct Bs { Bs(void* a, const char* b, const char* c) { func_002194A0(this, a, b, c, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* a, const char* b, const char* c) : Bs(a, b, c) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* a, const char* b, const char* c) : Bs(a, b, c) {} virtual void v0(); char pad[0x4]; };
 static inline char* instA() {
     if (!D_00872CC0) {
         if (!D_00872C34) {
@@ -41,7 +41,7 @@ static inline void sel(S* self, const char* s) {
     for (int m = 0; (a = u[m]) != 0; m++) {
         if (func_00217440(*(void**)(self->x18 + 0x68), s, a)) return;
     }
-    C_00850390 o(*(void**)(self->x18 + 0x68), s, u[0]);
+    CSDLIB_RCPtr_CSDLIB_CScene o(*(void**)(self->x18 + 0x68), s, u[0]);
     CSDLIB_RCPtrAbs_Construct2(&o, 0);
 }
 extern "C" void func_00424140(S* self)
@@ -59,7 +59,7 @@ extern "C" void func_00424140(S* self)
         if (k == n) {
             sel(self, s);
         } else {
-            C_00850390 o(*(void**)(self->x18 + 0x68), s, D_007F8700);
+            CSDLIB_RCPtr_CSDLIB_CScene o(*(void**)(self->x18 + 0x68), s, D_007F8700);
             CSDLIB_RCPtrAbs_Construct2(&o, 0);
         }
     }

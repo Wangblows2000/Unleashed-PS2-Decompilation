@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct Cnt {
     long use_count_;
     long weak_count_;
@@ -26,13 +26,13 @@ struct SP {
 extern "C" {
 SP func_001847F0(void* s);
 SP func_00184820(void* s);
-C_0084A2C0 func_0016DE60(void* s);
-f32 func_00238B10(void* p, const C_0084A2C0& v, f32 k);
+CVector func_0016DE60(void* s);
+f32 func_00238B10(void* p, const CVector& v, f32 k);
 void func_002384D0(void* p, f32 f);
 s32 func_00238B30(void* p);
-f32 func_00238B40(void* p, s32 a, const C_0084A2C0& v);
+f32 func_00238B40(void* p, s32 a, const CVector& v);
 }
-static inline f32 W(void* cp, void* dp, const C_0084A2C0& w) { return func_00238B40(cp, func_00238B30(dp), w); }
+static inline f32 W(void* cp, void* dp, const CVector& w) { return func_00238B40(cp, func_00238B30(dp), w); }
 extern "C" void func_00184930(void* self) {
     f32 f;
     {

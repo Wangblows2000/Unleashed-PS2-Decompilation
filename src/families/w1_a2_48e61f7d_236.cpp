@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0085CBE0Fv
+// SYMBOL: __dt__30CSonicStateHomingAttackAfterDGFv
 #include "common.h"
 #ifndef DEF_CD_000F9720
 #define DEF_CD_000F9720
@@ -21,83 +21,83 @@ struct CD_000F9720 {
 #endif
 #ifndef DEF_C_0084B4B0
 #define DEF_C_0084B4B0
-struct C_0084B4B0 : CD_000F9720 {
+struct CStateMachine_CPlayerContext_CState : CD_000F9720 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084B4B0() {}
+    virtual ~CStateMachine_CPlayerContext_CState() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (204) - (192) > 0
     u8 pad1[(204) - (192)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (172) - (160) > 0
     u8 pad1[(172) - (160)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (156) - (144) > 0
     u8 pad1[(156) - (144)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (140) - (128) > 0
     u8 pad1[(140) - (128)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (108) - (96) > 0
     u8 pad1[(108) - (96)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0085CBE0
 #define DEF_C_0085CBE0
-struct C_0085CBE0 : C_0084B4B0 {
-    virtual ~C_0085CBE0();
+struct CSonicStateHomingAttackAfterDG : CStateMachine_CPlayerContext_CState {
+    virtual ~CSonicStateHomingAttackAfterDG();
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
-    C_0084A2C0 m5;
+    CVector m5;
 #if (128) - (108 + 4) > 0
     u8 pad3[(128) - (108 + 4)];
 #endif
-    C_0084A2C0 m4;
+    CVector m4;
 #if (144) - (140 + 4) > 0
     u8 pad4[(144) - (140 + 4)];
 #endif
-    C_0084A2C0 m3;
+    CVector m3;
 #if (160) - (156 + 4) > 0
     u8 pad5[(160) - (156 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if (192) - (172 + 4) > 0
     u8 pad6[(192) - (172 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_0085CBE0::~C_0085CBE0() {}
+CSonicStateHomingAttackAfterDG::~CSonicStateHomingAttackAfterDG() {}
 #endif

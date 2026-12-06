@@ -23,12 +23,12 @@ public:
     virtual ~C_0084B1E0() { if (m8) { m8->mC = 0x1000001; m8->m10 = 0; } }
     u32 m4; Info* m8;
 };
-class C_0084B0A0 : public C_0084B1E0 {
+class SQCollectable : public C_0084B1E0 {
 public:
-    virtual ~C_0084B0A0() {}
+    virtual ~SQCollectable() {}
     char padC[8]; char* m14;
 };
-class C_0084B150 : public C_0084B0A0 {
+class C_0084B150 : public SQCollectable {
 public:
     Val v18; Val v20; Vec v28;
     virtual ~C_0084B150();

@@ -4,15 +4,15 @@
 /* SLUS_218.46 0x001EF9C0 (132 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ virtual destructor of C_0084F100 (vtable 0084F100) with two polymorphic bases whose destructors
-// are inline and empty: C_0084F0C0 at +0 (vptr +0; destructor plus 4 more virtual functions, so the primary sub-table
-// of C_0084F100 is 0x1C bytes) and C_0084F0E0 at +4 (vptr +4). No data members. Deleting path calls operator delete.
+// are inline and empty: hkpCollisionListener at +0 (vptr +0; destructor plus 4 more virtual functions, so the primary sub-table
+// of C_0084F100 is 0x1C bytes) and hkpEntityListener at +4 (vptr +4). No data members. Deleting path calls operator delete.
 // Class names are placeholders (C_<vtable address>); virtual function names unknown.
 // SYMBOL: __dt__10C_0084F100Fv
 #include "common.h"
 #ifndef DEF_C_0084F0C0
 #define DEF_C_0084F0C0
-struct C_0084F0C0 {
-    virtual ~C_0084F0C0() {}
+struct hkpCollisionListener {
+    virtual ~hkpCollisionListener() {}
     virtual void unk_v1();
     virtual void unk_v2();
     virtual void unk_v3();
@@ -21,11 +21,11 @@ struct C_0084F0C0 {
 #endif
 #ifndef DEF_C_0084F0E0
 #define DEF_C_0084F0E0
-struct C_0084F0E0 {
-    virtual ~C_0084F0E0() {}
+struct hkpEntityListener {
+    virtual ~hkpEntityListener() {}
 };
 #endif
-struct C_0084F100 : C_0084F0C0, C_0084F0E0 {
+struct C_0084F100 : hkpCollisionListener, hkpEntityListener {
     virtual ~C_0084F100();
 };
 C_0084F100::~C_0084F100() {}

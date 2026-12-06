@@ -2,7 +2,7 @@
  "template": "src/templates/w19_sp_new_chain3_zero2.cpp",
  "template_sha256": "526b26e473da55b90ab9887f264743735b2f5387385261a6449b1d8cb0c3f513",
  "generated_source": "src/families/w19_sp_new_chain3_zero2.cpp",
- "generated_source_sha256": "3e7952223b8224c312580a00db2e25fd0ff38c9f44fd1376b04aeb98bc8fc093",
+ "generated_source_sha256": "b19eb2993ac16bd4aa4d7c943d83260944f8c4de6fe5936b4f3a4fcbd640c7be",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,19 +24,20 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084D710": "0x0084D710",
-    "__vt__10C_0084FB00": "0x0084FB00",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__26CPlayerSpeedStatePressDead": "0x0084FB00",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
+    "__vt__57boost_detail_sp_counted_impl_p_CPlayerSpeedStatePressDead": "0x0084D710",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "135839d02798129d278702d9d6add7e6b56dbd37db4f06f791cf247ecc993fb4",
    "compiled_function_sha256": "231c171f615ed92ee9f60bda379c0db9c556a1cc16aee378695e2b29292a07ec",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001A81F0"
   },
   {
    "module": "SLUS_218.46",
@@ -50,19 +51,20 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084D6B0": "0x0084D6B0",
-    "__vt__10C_0084E110": "0x0084E110",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__25CSonicStateLightSpeedDash": "0x0084E110",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
+    "__vt__56boost_detail_sp_counted_impl_p_CSonicStateLightSpeedDash": "0x0084D6B0",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "0f0ee80c2bbddea5197396f108cdad8c654a647cf6433bfbac72be992b245e32",
    "compiled_function_sha256": "231c171f615ed92ee9f60bda379c0db9c556a1cc16aee378695e2b29292a07ec",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001A88F0"
   },
   {
    "module": "SLUS_218.46",
@@ -76,21 +78,23 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084D1B0": "0x0084D1B0",
-    "__vt__10C_008565E0": "0x008565E0",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__20CSonicStateBobsleigh": "0x008565E0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
+    "__vt__51boost_detail_sp_counted_impl_p_CSonicStateBobsleigh": "0x0084D1B0",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "366f625c48d60c5fb879cbdb48234fdb873e27d54b3003ed3ea675aba8babf8c",
    "compiled_function_sha256": "231c171f615ed92ee9f60bda379c0db9c556a1cc16aee378695e2b29292a07ec",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001AD5C0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

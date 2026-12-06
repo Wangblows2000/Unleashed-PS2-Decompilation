@@ -23,13 +23,13 @@ extern s8 D_00872C54;
 extern char D_008983C0[], D_008983F0[];
 extern int D_0087C32C[4], D_0087C334[4];
 class CD_000D85F0 { public: virtual ~CD_000D85F0(); int f4; };
-class C_0085BC20 : public CD_000D85F0 {
+class MClearResult : public CD_000D85F0 {
 public:
-    virtual ~C_0085BC20();
+    virtual ~MClearResult();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
 #define INITA() if (!D_00872CD8) { if (!D_00872C48) { TMainTask_Construct(&D_00877120); func_00539F80(&D_00877120, TMainTask_Destruct, D_008983C0); D_00872C48 = 1; } D_00872CD8 = (UnkS*)&D_00877120; }
-C_0085BC20::~C_0085BC20() {
+MClearResult::~MClearResult() {
     INITA()
     D_00872CD8->v3(1.0f);
     INITA()

@@ -16,54 +16,54 @@ extern "C" u8 func_0046DA20(char* self);
 extern "C" void* func_00364F90();
 extern "C" int func_00367270(void* p, int n);
 struct Bs { Bs(void* s, char* a) { func_002194A0(this, s, a, D_007FCBC0, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, char* a) : Bs(s, a) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, char* a) : Bs(s, a) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_0046B630(char* self) {
     func_0046BD50(self);
     int b = func_0046DA20(self);
     if (func_00367270(func_00364F90(), 2) == 3) {
-        C_00850390 t(self + 0x24C, D_007FCBE8);
+        CSDLIB_RCPtr_CSDLIB_CScene t(self + 0x24C, D_007FCBE8);
         CSDLIB_RCPtrAbs_Construct2(&t, 0);
     }
     if (!(u8)b) {
         if (func_00367270(func_00364F90(), 2)) {
-            C_00850390 t(self + 0x24C, D_007FCBF0);
+            CSDLIB_RCPtr_CSDLIB_CScene t(self + 0x24C, D_007FCBF0);
             CSDLIB_RCPtrAbs_Construct2(&t, 0);
         }
     } else {
         if (func_00367270(func_00364F90(), 2)) {
-            C_00850390 t(self + 0x24C, D_007FCC00);
+            CSDLIB_RCPtr_CSDLIB_CScene t(self + 0x24C, D_007FCC00);
             CSDLIB_RCPtrAbs_Construct2(&t, 0);
         }
     }
     if (func_00367270(func_00364F90(), 10) == 3) {
-        C_00850390 t(self + 0x24C, D_007FCC38);
+        CSDLIB_RCPtr_CSDLIB_CScene t(self + 0x24C, D_007FCC38);
         CSDLIB_RCPtrAbs_Construct2(&t, 0);
     }
     b = func_0046DA20(self);
     if (!(u8)b) {
         if (func_00367270(func_00364F90(), 10)) {
-            C_00850390 t(self + 0x24C, D_007FCC48);
+            CSDLIB_RCPtr_CSDLIB_CScene t(self + 0x24C, D_007FCC48);
             CSDLIB_RCPtrAbs_Construct2(&t, 0);
         }
     } else {
         if (func_00367270(func_00364F90(), 10)) {
-            C_00850390 t(self + 0x24C, D_007FCC58);
+            CSDLIB_RCPtr_CSDLIB_CScene t(self + 0x24C, D_007FCC58);
             CSDLIB_RCPtrAbs_Construct2(&t, 0);
         }
     }
     if (func_00367270(func_00364F90(), 9) == 3) {
-        C_00850390 t(self + 0x24C, D_007FCC10);
+        CSDLIB_RCPtr_CSDLIB_CScene t(self + 0x24C, D_007FCC10);
         CSDLIB_RCPtrAbs_Construct2(&t, 0);
     }
     b = func_0046DA20(self);
     if (!(u8)b) {
         if (func_00367270(func_00364F90(), 9)) {
-            C_00850390 t(self + 0x24C, D_007FCC18);
+            CSDLIB_RCPtr_CSDLIB_CScene t(self + 0x24C, D_007FCC18);
             CSDLIB_RCPtrAbs_Construct2(&t, 0);
         }
     } else {
         if (func_00367270(func_00364F90(), 9)) {
-            C_00850390 t(self + 0x24C, D_007FCC28);
+            CSDLIB_RCPtr_CSDLIB_CScene t(self + 0x24C, D_007FCC28);
             CSDLIB_RCPtrAbs_Construct2(&t, 0);
         }
     }

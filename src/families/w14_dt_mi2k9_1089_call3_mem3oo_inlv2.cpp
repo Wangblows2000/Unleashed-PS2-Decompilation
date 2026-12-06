@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x0032DC10 (216 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00854540 (vtable 00854540) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicJumpStand (vtable 00854540) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_0032E1E0(this); func_0032E100(this); func_0032DEC0(this).
 // Members (out of line, flags -1): CD_003D7AE0 at +0x1B4, CD_000DA130 at +0x1D4, CD_003D8580 at +0x1EC; and
-// C_0084A2C0 at +0x200 and +0x210 (vptr +0xC, inline empty destructor). Offsets fixed. Class names are
+// CVector at +0x200 and +0x210 (vptr +0xC, inline empty destructor). Offsets fixed. Class names are
 // placeholders.
-// SYMBOL: __dt__10C_00854540Fv
+// SYMBOL: __dt__17GimSonicJumpStandFv
 #include "common.h"
 extern "C" void func_0032E1E0(void* self);
 extern "C" void func_0032E100(void* self);
@@ -29,9 +29,9 @@ struct CD_000DA130 {
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_CD_003D8580
@@ -64,17 +64,17 @@ struct CD_001089E0 : UnkP_0032DC10, UnkQ_0032DC10 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00854540 : CD_001089E0 {
+struct GimSonicJumpStand : CD_001089E0 {
     u8 pad0[0x1B4 - 0x4C];
     CD_003D7AE0 m0;
     CD_000DA130 m1;
     CD_003D8580 m2;
     u8 pad1[0x200 - 0x1F0];
-    C_0084A2C0 m3;
-    C_0084A2C0 m4;
-    virtual ~C_00854540();
+    CVector m3;
+    CVector m4;
+    virtual ~GimSonicJumpStand();
 };
-C_00854540::~C_00854540() {
+GimSonicJumpStand::~GimSonicJumpStand() {
     func_0032E1E0(this);
     func_0032E100(this);
     func_0032DEC0(this);

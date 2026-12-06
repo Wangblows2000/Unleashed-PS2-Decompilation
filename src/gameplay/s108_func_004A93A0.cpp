@@ -1,12 +1,12 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" void TMainTask_Construct(void*);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" int func_000E5540(void*, int);
 extern "C" void Gimmick_Construct2(void*, void*, int);
 extern "C" void TMainTask_Destruct();
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" void func_001F80F0(void*, C_0084A2C0*);
+extern "C" CVector func_001F9D00(void*);
+extern "C" void func_001F80F0(void*, CVector*);
 extern "C" void* D_00872CD8;
 extern "C" s8 D_00872C48;
 extern "C" u8 D_00877120[];
@@ -30,7 +30,7 @@ extern "C" O* GimEntrExit_Construct(O* self, int* src) {
     do { *d = *src; src++; d++; n--; } while (n > 0);
     *((u8*)self + 428) = 0;
     {
-        C_0084A2C0 t = func_001F9D00((char*)self + 0xC0);
+        CVector t = func_001F9D00((char*)self + 0xC0);
         func_001F80F0(self, &t);
     }
     return self;

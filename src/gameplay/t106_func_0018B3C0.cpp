@@ -1,17 +1,17 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
-extern "C" void func_0016E880(void*, C_0084A2C0*);
-extern "C" C_0084A2C0 func_0016E680(void*);
-extern "C" C_0084A2C0 func_00184270(void*);
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0*, const C_0084A2C0&);
-extern "C" C_0084A2C0 func_001F93C0(const C_0084A2C0*);
-extern "C" f32 func_001F9300(const C_0084A2C0*, const C_0084A2C0&);
+extern "C" void func_0016E880(void*, CVector*);
+extern "C" CVector func_0016E680(void*);
+extern "C" CVector func_00184270(void*);
+extern "C" CVector func_000DB420(CVector*, const CVector&);
+extern "C" CVector func_001F93C0(const CVector*);
+extern "C" f32 func_001F9300(const CVector*, const CVector&);
 extern "C" s32 func_00167510(void*, s32*, f32*, s32);
 extern "C" f32 func_00167660(s32);
 extern "C" f32 func_0067AFC8(f32);
@@ -42,9 +42,9 @@ static inline f32 limit(T18B3C0* s) {
     return func_0067AFC8(D_008700EC * getparam(s, 0xC));
 }
 extern "C" s32 func_0018B3C0(T18B3C0* s) {
-    C_0084A2C0 a;
+    CVector a;
     func_0016E880(s, &a);
-    C_0084A2C0 b;
+    CVector b;
     if (s->b3CC) {
         func_000DB420(&b, func_0016E680(s));
     } else {

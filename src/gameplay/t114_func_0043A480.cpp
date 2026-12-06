@@ -1,8 +1,8 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 struct Chain { u32 d[4]; };
 struct E { char pad[0x50]; };
@@ -41,7 +41,7 @@ public:
     void* w4;
     s32 w8;
     s32 wC;
-    C_0084A2C0 m10;
+    CVector m10;
     ~UnkDtor_0043A480();
 };
 UnkDtor_0043A480::~UnkDtor_0043A480() {

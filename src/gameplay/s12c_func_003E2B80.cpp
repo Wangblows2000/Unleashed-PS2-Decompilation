@@ -36,7 +36,7 @@ void func_00348BB0(int, int, int, f32);
 void func_00343AC0(int, f32);
 }
 struct Bs { Bs(void* s, char* n) { func_002194A0(this, s, n, D_007F4980, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, char* n) : Bs(s, n) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, char* n) : Bs(s, n) {} virtual void v0(); char pad[0x4]; };
 
 static inline int FindIdx(int v) {
     int tbl[27] = { 0xa, 0xc, 0x80, 0x6f, 0x82, 0x12, 0x11, 0xd, 0xf, 0x81, 0x10, 0xe, 0xb, 0x0, 0x3, 0x2,
@@ -56,15 +56,15 @@ struct S12c3E2B80 {
 };
 
 extern "C" void func_003E2B80(S12c3E2B80* self) {
-    C_00850390 a(self->ui, D_007F4C28);
+    CSDLIB_RCPtr_CSDLIB_CScene a(self->ui, D_007F4C28);
     CSDLIB_RCPtrAbs_Construct2(&a, 0);
-    C_00850390 b(self->ui, D_007F4C38);
+    CSDLIB_RCPtr_CSDLIB_CScene b(self->ui, D_007F4C38);
     CSDLIB_RCPtrAbs_Construct2(&b, 0);
-    C_00850390 c(self->ui, D_007F4C48);
+    CSDLIB_RCPtr_CSDLIB_CScene c(self->ui, D_007F4C48);
     CSDLIB_RCPtrAbs_Construct2(&c, 0);
-    C_00850390 d(self->ui, D_007F4C58);
+    CSDLIB_RCPtr_CSDLIB_CScene d(self->ui, D_007F4C58);
     CSDLIB_RCPtrAbs_Construct2(&d, 0);
-    C_00850390 e(self->ui, D_007F4C68);
+    CSDLIB_RCPtr_CSDLIB_CScene e(self->ui, D_007F4C68);
     CSDLIB_RCPtrAbs_Construct2(&e, 0);
     self->f924 = 0x14;
     self->f920 = 1;

@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x000FCB60 (152 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084AD10 (vtable 0084AD10, no base; vptr at +212 after its data) with a
+// Family template: MW C++ virtual destructor of ActionDispScheduler (vtable 0084AD10, no base; vptr at +212 after its data) with a
 // user body: if the owning pointer at +0 is set, delete it (polymorphic class, vptr at +0x1C, virtual destructor)
 // and clear it. Members: CD_000E0C60 (out of line, flags -1) at +16 and +112. Class names are placeholders.
-// SYMBOL: __dt__10C_0084AD10Fv
+// SYMBOL: __dt__19ActionDispSchedulerFv
 #include "common.h"
 struct UnkD_000FCB60 {
     u8 unk0[0x1C];
@@ -19,7 +19,7 @@ struct CD_000E0C60 {
     ~CD_000E0C60();
 };
 #endif
-struct C_0084AD10 {
+struct ActionDispScheduler {
     UnkD_000FCB60* p;
     u8 pad0[16 - 4];
     CD_000E0C60 m0;
@@ -27,9 +27,9 @@ struct C_0084AD10 {
 #if 212 - 112 - (112 - 16) > 0
     u8 pad1[212 - 112 - (112 - 16)];
 #endif
-    virtual ~C_0084AD10();
+    virtual ~ActionDispScheduler();
 };
-C_0084AD10::~C_0084AD10() {
+ActionDispScheduler::~ActionDispScheduler() {
     if (p) {
         delete p;
         p = 0;

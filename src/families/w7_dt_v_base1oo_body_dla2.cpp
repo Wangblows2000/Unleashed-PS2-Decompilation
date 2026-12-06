@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x004F26E0 (156 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0085D1A0 (vtable 0085D1A0, vptr at +8) : CD_002A34F0 (destructor out of
+// Family template: MW C++ virtual destructor of CNutsWorld (vtable 0085D1A0, vptr at +8) : CD_002A34F0 (destructor out of
 // line, flags 0) with a user body: if the buffer at +344 is set, delete[] it (__dla__FPv) and clear it; if the
 // array at +352 is set, free it through an inline helper with its own null check (operator delete[] on p - 16,
 // the array cookie) and clear it. Deleting path calls operator delete (__dl__FPv). Placeholder class names.
-// SYMBOL: __dt__10C_0085D1A0Fv
+// SYMBOL: __dt__10CNutsWorldFv
 #include "common.h"
 void operator delete[](void* p);
 static inline void W7FreeCookie(void* q) {
@@ -22,8 +22,8 @@ struct CD_002A34F0 {
     virtual ~CD_002A34F0();
 };
 #endif
-struct C_0085D1A0 : CD_002A34F0 {
-    virtual ~C_0085D1A0();
+struct CNutsWorld : CD_002A34F0 {
+    virtual ~CNutsWorld();
 #if 344 - 8 - 4 > 0
     u8 pad0[344 - 8 - 4];
 #endif
@@ -33,7 +33,7 @@ struct C_0085D1A0 : CD_002A34F0 {
 #endif
     void* arr;
 };
-C_0085D1A0::~C_0085D1A0() {
+CNutsWorld::~CNutsWorld() {
     if (buf) {
         delete[] buf;
         buf = 0;

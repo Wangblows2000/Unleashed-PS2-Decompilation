@@ -1,33 +1,33 @@
 #include "common.h"
 struct UnkObj { virtual void v0(); };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_00852F50 : C_0084A720 {
+struct C_00852F50 : boost_detail_sp_counted_base {
     UnkObj* px_;
     u8 d_;
     C_00852F50(UnkObj* p, u8 d) : px_(p), d_(d) {}
     virtual ~C_00852F50();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     void init(UnkObj* p, u8 d) {
         pi_ = 0;
         pi_ = new C_00852F50(p, d);
         if (pi_ == 0) {
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };

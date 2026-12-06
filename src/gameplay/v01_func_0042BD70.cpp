@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 class SpCounted {
 public:
     long use; long weak;
@@ -26,11 +26,11 @@ extern void* D_00872F48;
 extern "C" char D_007F8E60[];
 extern "C" void* func_001ED750(void*, s32, s32);
 extern "C" void func_001FA1B0(M44*, void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" C_0084A2C0 func_001F9CF0(void*);
-extern "C" C_0084A2C0 func_001F93C0(const C_0084A2C0&);
-extern "C" C_0084A2C0 func_0016F6D0(f32, const C_0084A2C0&);
-extern "C" SpD func_003FE820(const C_0084A2C0&, const C_0084A2C0&, const f32&, const f32&, const bool&, const bool&, const bool&);
+extern "C" CVector func_001F9D00(void*);
+extern "C" CVector func_001F9CF0(void*);
+extern "C" CVector func_001F93C0(const CVector&);
+extern "C" CVector func_0016F6D0(f32, const CVector&);
+extern "C" SpD func_003FE820(const CVector&, const CVector&, const f32&, const f32&, const bool&, const bool&, const bool&);
 extern "C" SpE func_0032F340(s32*, s32*, const s32&);
 extern "C" void func_0010BD30(void*, char*, s32, void*, Sp, f32);
 extern "C" void InvokeTargetByIdWithFileLine(void*, char*, s32, void*, Sp);
@@ -38,8 +38,8 @@ extern "C" void func_0042BD70(Self* self) {
     M44 mtx;
     func_001FA1B0(&mtx, self->x260);
     void* h = func_001ED750(D_00872F48, 0, 0);
-    C_0084A2C0 a = func_001F9D00(self->xC0);
-    C_0084A2C0 e = func_0016F6D0(self->x1A4, func_001F93C0(func_001F9CF0(&mtx)));
+    CVector a = func_001F9D00(self->xC0);
+    CVector e = func_0016F6D0(self->x1A4, func_001F93C0(func_001F9CF0(&mtx)));
     f32 f = self->x1A8;
     f32 g = self->x1AC / self->x1A4;
     bool b1 = self->x1B0 != 0;

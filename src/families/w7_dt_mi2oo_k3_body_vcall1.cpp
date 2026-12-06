@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x000DAD50 (140 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084A2D0 (vtable 0084A2D0) with two polymorphic bases whose destructors
+// Family template: MW C++ virtual destructor of NNMotionObject (vtable 0084A2D0) with two polymorphic bases whose destructors
 // are out of line (flags 0): CD_000DBD90 at +0 (vptr at +0, destructor plus 3 more virtual functions, so the primary
 // sub-table is 0x18 bytes) and CD_0028FA40 at +32 (vptr at +228 absolute). User body: virtual slot 1 on this.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_0084A2D0Fv
+// SYMBOL: __dt__14NNMotionObjectFv
 #include "common.h"
 #ifndef DEF_CD_000DBD90
 #define DEF_CD_000DBD90
@@ -28,10 +28,10 @@ struct CD_0028FA40 {
     virtual ~CD_0028FA40();
 };
 #endif
-struct C_0084A2D0 : CD_000DBD90, CD_0028FA40 {
-    virtual ~C_0084A2D0();
+struct NNMotionObject : CD_000DBD90, CD_0028FA40 {
+    virtual ~NNMotionObject();
 };
-C_0084A2D0::~C_0084A2D0() {
+NNMotionObject::~NNMotionObject() {
     unk_v1();
 }
 #endif

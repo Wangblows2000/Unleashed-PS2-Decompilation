@@ -30,7 +30,7 @@ extern "C" void func_003AEA30(void*, f32);
 extern "C" void func_0039F6C0(void*); extern "C" void func_003A59E0(void*);
 extern "C" void func_003B65B0(void*); extern "C" void func_003B6A00(void*);
 struct Bs { Bs(void* s, const char* a, const char* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, const char* a, const char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, const char* a, const char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 struct CO_000DCC90_000D2760 {
     u32 unk0;
     u32 unk4;
@@ -60,7 +60,7 @@ struct S3B0F00 {
 static inline void step(S3B0F00* s, const char* n) {
     if (func_002173B0(s->p870, n)) {
         if (func_00217440(s->p870, n, D_007EFED8)) {
-            C_00850390 a(s->p870, n, D_007EFED0);
+            CSDLIB_RCPtr_CSDLIB_CScene a(s->p870, n, D_007EFED0);
             CSDLIB_RCPtrAbs_Construct2(&a, 0);
         } else if (func_00217440(s->p870, n, D_007EFED0)) {
             func_002178B0(s->p870, n);
@@ -68,7 +68,7 @@ static inline void step(S3B0F00* s, const char* n) {
     }
 }
 static inline void fire(void* p, const char* n, const char* m) {
-    C_00850390 a(p, n, m);
+    CSDLIB_RCPtr_CSDLIB_CScene a(p, n, m);
     CSDLIB_RCPtrAbs_Construct2(&a, 0);
 }
 static inline void text(S3B0F00* s) {

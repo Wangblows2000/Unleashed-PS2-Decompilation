@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x000F7860 (112 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00851A50 (vtable 00851A50) : C_0084AC70 (vtable 0084AC70, inline empty
+// Family template: MW C++ virtual destructor of CSonicTestCamera (vtable 00851A50) : CCameraController (vtable 0084AC70, inline empty
 // destructor) : CD_000F78D0 (destructor out of line at 000F78D0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00851A50Fv
+// SYMBOL: __dt__16CSonicTestCameraFv
 #include "common.h"
 
 
@@ -16,22 +16,22 @@ struct CD_000F78D0 {
 
 
 
-struct C_0084AC70 : CD_000F78D0 {
-    virtual ~C_0084AC70() {}
+struct CCameraController : CD_000F78D0 {
+    virtual ~CCameraController() {}
 };
 
-struct C_00851A50 : C_0084AC70 {
-    virtual ~C_00851A50();
+struct CSonicTestCamera : CCameraController {
+    virtual ~CSonicTestCamera();
 };
-C_00851A50::~C_00851A50() {}
+CSonicTestCamera::~CSonicTestCamera() {}
 #endif
 
 /* SLUS_218.46 0x000F9540 (112 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_00851A90 (vtable 00851A90) : C_0084AC70 (vtable 0084AC70, inline empty
+// Family template: MW C++ virtual destructor of CTestCamera (vtable 00851A90) : CCameraController (vtable 0084AC70, inline empty
 // destructor) : CD_000F78D0 (destructor out of line at 000F78D0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00851A90Fv
+// SYMBOL: __dt__11CTestCameraFv
 #include "common.h"
 
 
@@ -41,22 +41,22 @@ struct CD_000F78D0 {
 
 
 
-struct C_0084AC70 : CD_000F78D0 {
-    virtual ~C_0084AC70() {}
+struct CCameraController : CD_000F78D0 {
+    virtual ~CCameraController() {}
 };
 
-struct C_00851A90 : C_0084AC70 {
-    virtual ~C_00851A90();
+struct CTestCamera : CCameraController {
+    virtual ~CTestCamera();
 };
-C_00851A90::~C_00851A90() {}
+CTestCamera::~CTestCamera() {}
 #endif
 
 /* SLUS_218.46 0x000FB7C0 (112 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_0084AC70 (vtable 0084AC70) : C_0084AC40 (vtable 0084AC40, inline empty
+// Family template: MW C++ virtual destructor of CCameraController (vtable 0084AC70) : CStateMachine_TObjCamera_CState (vtable 0084AC40, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084AC70Fv
+// SYMBOL: __dt__17CCameraControllerFv
 #include "common.h"
 
 
@@ -66,22 +66,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0084AC40 : CD_000F9720 {
-    virtual ~C_0084AC40() {}
+struct CStateMachine_TObjCamera_CState : CD_000F9720 {
+    virtual ~CStateMachine_TObjCamera_CState() {}
 };
 
-struct C_0084AC70 : C_0084AC40 {
-    virtual ~C_0084AC70();
+struct CCameraController : CStateMachine_TObjCamera_CState {
+    virtual ~CCameraController();
 };
-C_0084AC70::~C_0084AC70() {}
+CCameraController::~CCameraController() {}
 #endif
 
 /* SLUS_218.46 0x00116FA0 (112 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of C_0084B1B0 (vtable 0084B1B0) : C_0084B0A0 (vtable 0084B0A0, inline empty
+// Family template: MW C++ virtual destructor of SQDelegable (vtable 0084B1B0) : SQCollectable (vtable 0084B0A0, inline empty
 // destructor) : CD_0013ED80 (destructor out of line at 0013ED80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084B1B0Fv
+// SYMBOL: __dt__11SQDelegableFv
 #include "common.h"
 
 
@@ -91,22 +91,22 @@ struct CD_0013ED80 {
 
 
 
-struct C_0084B0A0 : CD_0013ED80 {
-    virtual ~C_0084B0A0() {}
+struct SQCollectable : CD_0013ED80 {
+    virtual ~SQCollectable() {}
 };
 
-struct C_0084B1B0 : C_0084B0A0 {
-    virtual ~C_0084B1B0();
+struct SQDelegable : SQCollectable {
+    virtual ~SQDelegable();
 };
-C_0084B1B0::~C_0084B1B0() {}
+SQDelegable::~SQDelegable() {}
 #endif
 
 /* SLUS_218.46 0x00169A80 (112 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ virtual destructor of C_0084B470 (vtable 0084B470) : C_0084B4B0 (vtable 0084B4B0, inline empty
+// Family template: MW C++ virtual destructor of IPosture (vtable 0084B470) : CStateMachine_CPlayerContext_CState (vtable 0084B4B0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084B470Fv
+// SYMBOL: __dt__8IPostureFv
 #include "common.h"
 
 
@@ -116,22 +116,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0084B4B0 : CD_000F9720 {
-    virtual ~C_0084B4B0() {}
+struct CStateMachine_CPlayerContext_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerContext_CState() {}
 };
 
-struct C_0084B470 : C_0084B4B0 {
-    virtual ~C_0084B470();
+struct IPosture : CStateMachine_CPlayerContext_CState {
+    virtual ~IPosture();
 };
-C_0084B470::~C_0084B470() {}
+IPosture::~IPosture() {}
 #endif
 
 /* SLUS_218.46 0x0016F1B0 (112 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ virtual destructor of C_0084B960 (vtable 0084B960) : C_0084B990 (vtable 0084B990, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedPostureInputOutOfControl (vtable 0084B960) : IPostureInput (vtable 0084B990, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084B960Fv
+// SYMBOL: __dt__36CPlayerSpeedPostureInputOutOfControlFv
 #include "common.h"
 
 
@@ -141,22 +141,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084B990 : CD_00169AF0 {
-    virtual ~C_0084B990() {}
+struct IPostureInput : CD_00169AF0 {
+    virtual ~IPostureInput() {}
 };
 
-struct C_0084B960 : C_0084B990 {
-    virtual ~C_0084B960();
+struct CPlayerSpeedPostureInputOutOfControl : IPostureInput {
+    virtual ~CPlayerSpeedPostureInputOutOfControl();
 };
-C_0084B960::~C_0084B960() {}
+CPlayerSpeedPostureInputOutOfControl::~CPlayerSpeedPostureInputOutOfControl() {}
 #endif
 
 /* SLUS_218.46 0x0016F2A0 (112 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: MW C++ virtual destructor of C_0084B990 (vtable 0084B990) : C_0084B4B0 (vtable 0084B4B0, inline empty
+// Family template: MW C++ virtual destructor of IPostureInput (vtable 0084B990) : CStateMachine_CPlayerContext_CState (vtable 0084B4B0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084B990Fv
+// SYMBOL: __dt__13IPostureInputFv
 #include "common.h"
 
 
@@ -166,22 +166,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0084B4B0 : CD_000F9720 {
-    virtual ~C_0084B4B0() {}
+struct CStateMachine_CPlayerContext_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerContext_CState() {}
 };
 
-struct C_0084B990 : C_0084B4B0 {
-    virtual ~C_0084B990();
+struct IPostureInput : CStateMachine_CPlayerContext_CState {
+    virtual ~IPostureInput();
 };
-C_0084B990::~C_0084B990() {}
+IPostureInput::~IPostureInput() {}
 #endif
 
 /* SLUS_218.46 0x00173340 (112 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ virtual destructor of C_0084BA50 (vtable 0084BA50) : C_0084B470 (vtable 0084B470, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedPostureCommon (vtable 0084BA50) : IPosture (vtable 0084B470, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BA50Fv
+// SYMBOL: __dt__25CPlayerSpeedPostureCommonFv
 #include "common.h"
 
 
@@ -191,22 +191,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084B470 : CD_00169AF0 {
-    virtual ~C_0084B470() {}
+struct IPosture : CD_00169AF0 {
+    virtual ~IPosture() {}
 };
 
-struct C_0084BA50 : C_0084B470 {
-    virtual ~C_0084BA50();
+struct CPlayerSpeedPostureCommon : IPosture {
+    virtual ~CPlayerSpeedPostureCommon();
 };
-C_0084BA50::~C_0084BA50() {}
+CPlayerSpeedPostureCommon::~CPlayerSpeedPostureCommon() {}
 #endif
 
 /* SLUS_218.46 0x00173AE0 (112 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ virtual destructor of C_0084BA90 (vtable 0084BA90) : C_0084BA50 (vtable 0084BA50, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedPosture3DCommon (vtable 0084BA90) : CPlayerSpeedPostureCommon (vtable 0084BA50, inline empty
 // destructor) : CD_00169A80 (destructor out of line at 00169A80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BA90Fv
+// SYMBOL: __dt__27CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 
 
@@ -216,22 +216,22 @@ struct CD_00169A80 {
 
 
 
-struct C_0084BA50 : CD_00169A80 {
-    virtual ~C_0084BA50() {}
+struct CPlayerSpeedPostureCommon : CD_00169A80 {
+    virtual ~CPlayerSpeedPostureCommon() {}
 };
 
-struct C_0084BA90 : C_0084BA50 {
-    virtual ~C_0084BA90();
+struct CPlayerSpeedPosture3DCommon : CPlayerSpeedPostureCommon {
+    virtual ~CPlayerSpeedPosture3DCommon();
 };
-C_0084BA90::~C_0084BA90() {}
+CPlayerSpeedPosture3DCommon::~CPlayerSpeedPosture3DCommon() {}
 #endif
 
 /* SLUS_218.46 0x001744A0 (112 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: MW C++ virtual destructor of C_0084BB00 (vtable 0084BB00) : C_0084BB70 (vtable 0084BB70, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedPosture3DStandard_CStateLowSpeed (vtable 0084BB00) : CStateMachine_CPlayerSpeedPosture3DStandard_CState (vtable 0084BB70, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BB00Fv
+// SYMBOL: __dt__44CPlayerSpeedPosture3DStandard_CStateLowSpeedFv
 #include "common.h"
 
 
@@ -241,22 +241,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0084BB70 : CD_000F9720 {
-    virtual ~C_0084BB70() {}
+struct CStateMachine_CPlayerSpeedPosture3DStandard_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerSpeedPosture3DStandard_CState() {}
 };
 
-struct C_0084BB00 : C_0084BB70 {
-    virtual ~C_0084BB00();
+struct CPlayerSpeedPosture3DStandard_CStateLowSpeed : CStateMachine_CPlayerSpeedPosture3DStandard_CState {
+    virtual ~CPlayerSpeedPosture3DStandard_CStateLowSpeed();
 };
-C_0084BB00::~C_0084BB00() {}
+CPlayerSpeedPosture3DStandard_CStateLowSpeed::~CPlayerSpeedPosture3DStandard_CStateLowSpeed() {}
 #endif
 
 /* SLUS_218.46 0x00174510 (112 bytes) */
 #if FAMILY_INSTANCE == 10
-// Family template: MW C++ virtual destructor of C_0084BAD0 (vtable 0084BAD0) : C_0084BB70 (vtable 0084BB70, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedPosture3DStandard_CStateHighSpeed (vtable 0084BAD0) : CStateMachine_CPlayerSpeedPosture3DStandard_CState (vtable 0084BB70, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BAD0Fv
+// SYMBOL: __dt__45CPlayerSpeedPosture3DStandard_CStateHighSpeedFv
 #include "common.h"
 
 
@@ -266,22 +266,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0084BB70 : CD_000F9720 {
-    virtual ~C_0084BB70() {}
+struct CStateMachine_CPlayerSpeedPosture3DStandard_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerSpeedPosture3DStandard_CState() {}
 };
 
-struct C_0084BAD0 : C_0084BB70 {
-    virtual ~C_0084BAD0();
+struct CPlayerSpeedPosture3DStandard_CStateHighSpeed : CStateMachine_CPlayerSpeedPosture3DStandard_CState {
+    virtual ~CPlayerSpeedPosture3DStandard_CStateHighSpeed();
 };
-C_0084BAD0::~C_0084BAD0() {}
+CPlayerSpeedPosture3DStandard_CStateHighSpeed::~CPlayerSpeedPosture3DStandard_CStateHighSpeed() {}
 #endif
 
 /* SLUS_218.46 0x00176090 (112 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: MW C++ virtual destructor of C_0084BCE0 (vtable 0084BCE0) : C_00854DF0 (vtable 00854DF0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedContext_CStateJumpSpring (vtable 0084BCE0) : CPlayerSpeedContext_CStateJumpSpringBase (vtable 00854DF0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BCE0Fv
+// SYMBOL: __dt__36CPlayerSpeedContext_CStateJumpSpringFv
 #include "common.h"
 
 
@@ -291,22 +291,22 @@ struct CD_00176100 {
 
 
 
-struct C_00854DF0 : CD_00176100 {
-    virtual ~C_00854DF0() {}
+struct CPlayerSpeedContext_CStateJumpSpringBase : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateJumpSpringBase() {}
 };
 
-struct C_0084BCE0 : C_00854DF0 {
-    virtual ~C_0084BCE0();
+struct CPlayerSpeedContext_CStateJumpSpring : CPlayerSpeedContext_CStateJumpSpringBase {
+    virtual ~CPlayerSpeedContext_CStateJumpSpring();
 };
-C_0084BCE0::~C_0084BCE0() {}
+CPlayerSpeedContext_CStateJumpSpring::~CPlayerSpeedContext_CStateJumpSpring() {}
 #endif
 
 /* SLUS_218.46 0x00176100 (112 bytes) */
 #if FAMILY_INSTANCE == 12
-// Family template: MW C++ virtual destructor of C_0084BD20 (vtable 0084BD20) : C_0084B4B0 (vtable 0084B4B0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20) : CStateMachine_CPlayerContext_CState (vtable 0084B4B0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BD20Fv
+// SYMBOL: __dt__35CPlayerSpeedContext_CStateSpeedBaseFv
 #include "common.h"
 
 
@@ -316,22 +316,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0084B4B0 : CD_000F9720 {
-    virtual ~C_0084B4B0() {}
+struct CStateMachine_CPlayerContext_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerContext_CState() {}
 };
 
-struct C_0084BD20 : C_0084B4B0 {
-    virtual ~C_0084BD20();
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
-C_0084BD20::~C_0084BD20() {}
+CPlayerSpeedContext_CStateSpeedBase::~CPlayerSpeedContext_CStateSpeedBase() {}
 #endif
 
 /* SLUS_218.46 0x001767D0 (112 bytes) */
 #if FAMILY_INSTANCE == 13
-// Family template: MW C++ virtual destructor of C_0084BD50 (vtable 0084BD50) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedContext_CStateLandJumpShort (vtable 0084BD50) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BD50Fv
+// SYMBOL: __dt__39CPlayerSpeedContext_CStateLandJumpShortFv
 #include "common.h"
 
 
@@ -341,22 +341,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_0084BD50 : C_0084BDB0 {
-    virtual ~C_0084BD50();
+struct CPlayerSpeedContext_CStateLandJumpShort : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CPlayerSpeedContext_CStateLandJumpShort();
 };
-C_0084BD50::~C_0084BD50() {}
+CPlayerSpeedContext_CStateLandJumpShort::~CPlayerSpeedContext_CStateLandJumpShort() {}
 #endif
 
 /* SLUS_218.46 0x00176880 (112 bytes) */
 #if FAMILY_INSTANCE == 14
-// Family template: MW C++ virtual destructor of C_0084BDB0 (vtable 0084BDB0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BDB0Fv
+// SYMBOL: __dt__38CPlayerSpeedContext_CStateBaseOnGroundFv
 #include "common.h"
 
 
@@ -366,22 +366,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084BDB0 : C_0084BD20 {
-    virtual ~C_0084BDB0();
+struct CPlayerSpeedContext_CStateBaseOnGround : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround();
 };
-C_0084BDB0::~C_0084BDB0() {}
+CPlayerSpeedContext_CStateBaseOnGround::~CPlayerSpeedContext_CStateBaseOnGround() {}
 #endif
 
 /* SLUS_218.46 0x00176A10 (112 bytes) */
 #if FAMILY_INSTANCE == 15
-// Family template: MW C++ virtual destructor of C_0084BD80 (vtable 0084BD80) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedContext_CStateWalk (vtable 0084BD80) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BD80Fv
+// SYMBOL: __dt__30CPlayerSpeedContext_CStateWalkFv
 #include "common.h"
 
 
@@ -391,22 +391,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_0084BD80 : C_0084BDB0 {
-    virtual ~C_0084BD80();
+struct CPlayerSpeedContext_CStateWalk : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CPlayerSpeedContext_CStateWalk();
 };
-C_0084BD80::~C_0084BD80() {}
+CPlayerSpeedContext_CStateWalk::~CPlayerSpeedContext_CStateWalk() {}
 #endif
 
 /* SLUS_218.46 0x001772E0 (112 bytes) */
 #if FAMILY_INSTANCE == 16
-// Family template: MW C++ virtual destructor of C_0084BDE0 (vtable 0084BDE0) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedContext_CStateBrake (vtable 0084BDE0) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BDE0Fv
+// SYMBOL: __dt__31CPlayerSpeedContext_CStateBrakeFv
 #include "common.h"
 
 
@@ -416,22 +416,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_0084BDE0 : C_0084BDB0 {
-    virtual ~C_0084BDE0();
+struct CPlayerSpeedContext_CStateBrake : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CPlayerSpeedContext_CStateBrake();
 };
-C_0084BDE0::~C_0084BDE0() {}
+CPlayerSpeedContext_CStateBrake::~CPlayerSpeedContext_CStateBrake() {}
 #endif
 
 /* SLUS_218.46 0x001775E0 (112 bytes) */
 #if FAMILY_INSTANCE == 17
-// Family template: MW C++ virtual destructor of C_0084BE10 (vtable 0084BE10) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedContext_CStateBrakeEnd (vtable 0084BE10) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BE10Fv
+// SYMBOL: __dt__34CPlayerSpeedContext_CStateBrakeEndFv
 #include "common.h"
 
 
@@ -441,22 +441,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_0084BE10 : C_0084BDB0 {
-    virtual ~C_0084BE10();
+struct CPlayerSpeedContext_CStateBrakeEnd : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CPlayerSpeedContext_CStateBrakeEnd();
 };
-C_0084BE10::~C_0084BE10() {}
+CPlayerSpeedContext_CStateBrakeEnd::~CPlayerSpeedContext_CStateBrakeEnd() {}
 #endif
 
 /* SLUS_218.46 0x00177660 (112 bytes) */
 #if FAMILY_INSTANCE == 18
-// Family template: MW C++ virtual destructor of C_0084BE40 (vtable 0084BE40) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedContext_CStateDebug (vtable 0084BE40) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BE40Fv
+// SYMBOL: __dt__31CPlayerSpeedContext_CStateDebugFv
 #include "common.h"
 
 
@@ -466,22 +466,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084BE40 : C_0084BD20 {
-    virtual ~C_0084BE40();
+struct CPlayerSpeedContext_CStateDebug : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedContext_CStateDebug();
 };
-C_0084BE40::~C_0084BE40() {}
+CPlayerSpeedContext_CStateDebug::~CPlayerSpeedContext_CStateDebug() {}
 #endif
 
 /* SLUS_218.46 0x001777C0 (112 bytes) */
 #if FAMILY_INSTANCE == 19
-// Family template: MW C++ virtual destructor of C_0084BE70 (vtable 0084BE70) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedContext_CStateFall (vtable 0084BE70) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BE70Fv
+// SYMBOL: __dt__30CPlayerSpeedContext_CStateFallFv
 #include "common.h"
 
 
@@ -491,22 +491,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084BE70 : C_0084BD20 {
-    virtual ~C_0084BE70();
+struct CPlayerSpeedContext_CStateFall : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedContext_CStateFall();
 };
-C_0084BE70::~C_0084BE70() {}
+CPlayerSpeedContext_CStateFall::~CPlayerSpeedContext_CStateFall() {}
 #endif
 
 /* SLUS_218.46 0x00177B00 (112 bytes) */
 #if FAMILY_INSTANCE == 20
-// Family template: MW C++ virtual destructor of C_0084BEA0 (vtable 0084BEA0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedContext_CStateJumpShort (vtable 0084BEA0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BEA0Fv
+// SYMBOL: __dt__35CPlayerSpeedContext_CStateJumpShortFv
 #include "common.h"
 
 
@@ -516,22 +516,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084BEA0 : C_0084BD20 {
-    virtual ~C_0084BEA0();
+struct CPlayerSpeedContext_CStateJumpShort : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedContext_CStateJumpShort();
 };
-C_0084BEA0::~C_0084BEA0() {}
+CPlayerSpeedContext_CStateJumpShort::~CPlayerSpeedContext_CStateJumpShort() {}
 #endif
 
 /* SLUS_218.46 0x00177F80 (112 bytes) */
 #if FAMILY_INSTANCE == 21
-// Family template: MW C++ virtual destructor of C_0084BED0 (vtable 0084BED0) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedContext_CStateLand (vtable 0084BED0) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BED0Fv
+// SYMBOL: __dt__30CPlayerSpeedContext_CStateLandFv
 #include "common.h"
 
 
@@ -541,22 +541,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_0084BED0 : C_0084BDB0 {
-    virtual ~C_0084BED0();
+struct CPlayerSpeedContext_CStateLand : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CPlayerSpeedContext_CStateLand();
 };
-C_0084BED0::~C_0084BED0() {}
+CPlayerSpeedContext_CStateLand::~CPlayerSpeedContext_CStateLand() {}
 #endif
 
 /* SLUS_218.46 0x00178550 (112 bytes) */
 #if FAMILY_INSTANCE == 22
-// Family template: MW C++ virtual destructor of C_0084BF10 (vtable 0084BF10) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedContext_CStateJumpBall (vtable 0084BF10) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BF10Fv
+// SYMBOL: __dt__34CPlayerSpeedContext_CStateJumpBallFv
 #include "common.h"
 
 
@@ -566,22 +566,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084BF10 : C_0084BD20 {
-    virtual ~C_0084BF10();
+struct CPlayerSpeedContext_CStateJumpBall : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedContext_CStateJumpBall();
 };
-C_0084BF10::~C_0084BF10() {}
+CPlayerSpeedContext_CStateJumpBall::~CPlayerSpeedContext_CStateJumpBall() {}
 #endif
 
 /* SLUS_218.46 0x001958A0 (112 bytes) */
 #if FAMILY_INSTANCE == 23
-// Family template: MW C++ virtual destructor of C_00854AE0 (vtable 00854AE0) : C_0084B990 (vtable 0084B990, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedPostureInputOutOfStick (vtable 00854AE0) : IPostureInput (vtable 0084B990, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854AE0Fv
+// SYMBOL: __dt__34CPlayerSpeedPostureInputOutOfStickFv
 #include "common.h"
 
 
@@ -591,22 +591,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084B990 : CD_00169AF0 {
-    virtual ~C_0084B990() {}
+struct IPostureInput : CD_00169AF0 {
+    virtual ~IPostureInput() {}
 };
 
-struct C_00854AE0 : C_0084B990 {
-    virtual ~C_00854AE0();
+struct CPlayerSpeedPostureInputOutOfStick : IPostureInput {
+    virtual ~CPlayerSpeedPostureInputOutOfStick();
 };
-C_00854AE0::~C_00854AE0() {}
+CPlayerSpeedPostureInputOutOfStick::~CPlayerSpeedPostureInputOutOfStick() {}
 #endif
 
 /* SLUS_218.46 0x00195A80 (112 bytes) */
 #if FAMILY_INSTANCE == 24
-// Family template: MW C++ virtual destructor of C_00852420 (vtable 00852420) : C_0084B990 (vtable 0084B990, inline empty
+// Family template: MW C++ virtual destructor of CSonicPostureInput3DKeepRunning (vtable 00852420) : IPostureInput (vtable 0084B990, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00852420Fv
+// SYMBOL: __dt__31CSonicPostureInput3DKeepRunningFv
 #include "common.h"
 
 
@@ -616,22 +616,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084B990 : CD_00169AF0 {
-    virtual ~C_0084B990() {}
+struct IPostureInput : CD_00169AF0 {
+    virtual ~IPostureInput() {}
 };
 
-struct C_00852420 : C_0084B990 {
-    virtual ~C_00852420();
+struct CSonicPostureInput3DKeepRunning : IPostureInput {
+    virtual ~CSonicPostureInput3DKeepRunning();
 };
-C_00852420::~C_00852420() {}
+CSonicPostureInput3DKeepRunning::~CSonicPostureInput3DKeepRunning() {}
 #endif
 
 /* SLUS_218.46 0x00195C60 (112 bytes) */
 #if FAMILY_INSTANCE == 25
-// Family template: MW C++ virtual destructor of C_00853CD0 (vtable 00853CD0) : C_0084B990 (vtable 0084B990, inline empty
+// Family template: MW C++ virtual destructor of CSonicPostureInputPathKeepRun (vtable 00853CD0) : IPostureInput (vtable 0084B990, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00853CD0Fv
+// SYMBOL: __dt__29CSonicPostureInputPathKeepRunFv
 #include "common.h"
 
 
@@ -641,22 +641,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084B990 : CD_00169AF0 {
-    virtual ~C_0084B990() {}
+struct IPostureInput : CD_00169AF0 {
+    virtual ~IPostureInput() {}
 };
 
-struct C_00853CD0 : C_0084B990 {
-    virtual ~C_00853CD0();
+struct CSonicPostureInputPathKeepRun : IPostureInput {
+    virtual ~CSonicPostureInputPathKeepRun();
 };
-C_00853CD0::~C_00853CD0() {}
+CSonicPostureInputPathKeepRun::~CSonicPostureInputPathKeepRun() {}
 #endif
 
 /* SLUS_218.46 0x00195E40 (112 bytes) */
 #if FAMILY_INSTANCE == 26
-// Family template: MW C++ virtual destructor of C_008541B0 (vtable 008541B0) : C_0084B990 (vtable 0084B990, inline empty
+// Family template: MW C++ virtual destructor of CSonicPostureInputWallJumpReady (vtable 008541B0) : IPostureInput (vtable 0084B990, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008541B0Fv
+// SYMBOL: __dt__31CSonicPostureInputWallJumpReadyFv
 #include "common.h"
 
 
@@ -666,22 +666,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084B990 : CD_00169AF0 {
-    virtual ~C_0084B990() {}
+struct IPostureInput : CD_00169AF0 {
+    virtual ~IPostureInput() {}
 };
 
-struct C_008541B0 : C_0084B990 {
-    virtual ~C_008541B0();
+struct CSonicPostureInputWallJumpReady : IPostureInput {
+    virtual ~CSonicPostureInputWallJumpReady();
 };
-C_008541B0::~C_008541B0() {}
+CSonicPostureInputWallJumpReady::~CSonicPostureInputWallJumpReady() {}
 #endif
 
 /* SLUS_218.46 0x00196020 (112 bytes) */
 #if FAMILY_INSTANCE == 27
-// Family template: MW C++ virtual destructor of C_00859160 (vtable 00859160) : C_0084B990 (vtable 0084B990, inline empty
+// Family template: MW C++ virtual destructor of CSonicPostureInputForwardAutoRun (vtable 00859160) : IPostureInput (vtable 0084B990, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00859160Fv
+// SYMBOL: __dt__32CSonicPostureInputForwardAutoRunFv
 #include "common.h"
 
 
@@ -691,22 +691,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084B990 : CD_00169AF0 {
-    virtual ~C_0084B990() {}
+struct IPostureInput : CD_00169AF0 {
+    virtual ~IPostureInput() {}
 };
 
-struct C_00859160 : C_0084B990 {
-    virtual ~C_00859160();
+struct CSonicPostureInputForwardAutoRun : IPostureInput {
+    virtual ~CSonicPostureInputForwardAutoRun();
 };
-C_00859160::~C_00859160() {}
+CSonicPostureInputForwardAutoRun::~CSonicPostureInputForwardAutoRun() {}
 #endif
 
 /* SLUS_218.46 0x00198B40 (112 bytes) */
 #if FAMILY_INSTANCE == 28
-// Family template: MW C++ virtual destructor of C_00853610 (vtable 00853610) : C_0084BA90 (vtable 0084BA90, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedPosture3DAir (vtable 00853610) : CPlayerSpeedPosture3DCommon (vtable 0084BA90, inline empty
 // destructor) : CD_00173340 (destructor out of line at 00173340, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00853610Fv
+// SYMBOL: __dt__24CPlayerSpeedPosture3DAirFv
 #include "common.h"
 
 
@@ -716,22 +716,22 @@ struct CD_00173340 {
 
 
 
-struct C_0084BA90 : CD_00173340 {
-    virtual ~C_0084BA90() {}
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
 
-struct C_00853610 : C_0084BA90 {
-    virtual ~C_00853610();
+struct CPlayerSpeedPosture3DAir : CPlayerSpeedPosture3DCommon {
+    virtual ~CPlayerSpeedPosture3DAir();
 };
-C_00853610::~C_00853610() {}
+CPlayerSpeedPosture3DAir::~CPlayerSpeedPosture3DAir() {}
 #endif
 
 /* SLUS_218.46 0x00198D20 (112 bytes) */
 #if FAMILY_INSTANCE == 29
-// Family template: MW C++ virtual destructor of C_00854FB0 (vtable 00854FB0) : C_0084BA90 (vtable 0084BA90, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedPosture3DVerticalAir (vtable 00854FB0) : CPlayerSpeedPosture3DCommon (vtable 0084BA90, inline empty
 // destructor) : CD_00173340 (destructor out of line at 00173340, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854FB0Fv
+// SYMBOL: __dt__32CPlayerSpeedPosture3DVerticalAirFv
 #include "common.h"
 
 
@@ -741,22 +741,22 @@ struct CD_00173340 {
 
 
 
-struct C_0084BA90 : CD_00173340 {
-    virtual ~C_0084BA90() {}
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
 
-struct C_00854FB0 : C_0084BA90 {
-    virtual ~C_00854FB0();
+struct CPlayerSpeedPosture3DVerticalAir : CPlayerSpeedPosture3DCommon {
+    virtual ~CPlayerSpeedPosture3DVerticalAir();
 };
-C_00854FB0::~C_00854FB0() {}
+CPlayerSpeedPosture3DVerticalAir::~CPlayerSpeedPosture3DVerticalAir() {}
 #endif
 
 /* SLUS_218.46 0x00198F40 (112 bytes) */
 #if FAMILY_INSTANCE == 30
-// Family template: MW C++ virtual destructor of C_0084CD60 (vtable 0084CD60) : C_0084BC40 (vtable 0084BC40, inline empty
+// Family template: MW C++ virtual destructor of TPostureBrake_CPlayerSpeedPosture3DCommon (vtable 0084CD60) : CPlayerSpeedPostureBrake (vtable 0084BC40, inline empty
 // destructor) : CD_00175280 (destructor out of line at 00175280, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084CD60Fv
+// SYMBOL: __dt__41TPostureBrake_CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 
 
@@ -766,22 +766,22 @@ struct CD_00175280 {
 
 
 
-struct C_0084BC40 : CD_00175280 {
-    virtual ~C_0084BC40() {}
+struct CPlayerSpeedPostureBrake : CD_00175280 {
+    virtual ~CPlayerSpeedPostureBrake() {}
 };
 
-struct C_0084CD60 : C_0084BC40 {
-    virtual ~C_0084CD60();
+struct TPostureBrake_CPlayerSpeedPosture3DCommon : CPlayerSpeedPostureBrake {
+    virtual ~TPostureBrake_CPlayerSpeedPosture3DCommon();
 };
-C_0084CD60::~C_0084CD60() {}
+TPostureBrake_CPlayerSpeedPosture3DCommon::~TPostureBrake_CPlayerSpeedPosture3DCommon() {}
 #endif
 
 /* SLUS_218.46 0x00199160 (112 bytes) */
 #if FAMILY_INSTANCE == 31
-// Family template: MW C++ virtual destructor of C_0084CD00 (vtable 0084CD00) : C_0084BC00 (vtable 0084BC00, inline empty
+// Family template: MW C++ virtual destructor of TPostureStop_CPlayerSpeedPosture3DCommon (vtable 0084CD00) : CPlayerSpeedPostureStop (vtable 0084BC00, inline empty
 // destructor) : CD_00175280 (destructor out of line at 00175280, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084CD00Fv
+// SYMBOL: __dt__40TPostureStop_CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 
 
@@ -791,22 +791,22 @@ struct CD_00175280 {
 
 
 
-struct C_0084BC00 : CD_00175280 {
-    virtual ~C_0084BC00() {}
+struct CPlayerSpeedPostureStop : CD_00175280 {
+    virtual ~CPlayerSpeedPostureStop() {}
 };
 
-struct C_0084CD00 : C_0084BC00 {
-    virtual ~C_0084CD00();
+struct TPostureStop_CPlayerSpeedPosture3DCommon : CPlayerSpeedPostureStop {
+    virtual ~TPostureStop_CPlayerSpeedPosture3DCommon();
 };
-C_0084CD00::~C_0084CD00() {}
+TPostureStop_CPlayerSpeedPosture3DCommon::~TPostureStop_CPlayerSpeedPosture3DCommon() {}
 #endif
 
 /* SLUS_218.46 0x00199340 (112 bytes) */
 #if FAMILY_INSTANCE == 32
-// Family template: MW C++ virtual destructor of C_0084CE00 (vtable 0084CE00) : C_0084BA90 (vtable 0084BA90, inline empty
+// Family template: MW C++ virtual destructor of CSonicPosture3DSliding (vtable 0084CE00) : CPlayerSpeedPosture3DCommon (vtable 0084BA90, inline empty
 // destructor) : CD_00173340 (destructor out of line at 00173340, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084CE00Fv
+// SYMBOL: __dt__22CSonicPosture3DSlidingFv
 #include "common.h"
 
 
@@ -816,22 +816,22 @@ struct CD_00173340 {
 
 
 
-struct C_0084BA90 : CD_00173340 {
-    virtual ~C_0084BA90() {}
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
 
-struct C_0084CE00 : C_0084BA90 {
-    virtual ~C_0084CE00();
+struct CSonicPosture3DSliding : CPlayerSpeedPosture3DCommon {
+    virtual ~CSonicPosture3DSliding();
 };
-C_0084CE00::~C_0084CE00() {}
+CSonicPosture3DSliding::~CSonicPosture3DSliding() {}
 #endif
 
 /* SLUS_218.46 0x00199520 (112 bytes) */
 #if FAMILY_INSTANCE == 33
-// Family template: MW C++ virtual destructor of C_00850020 (vtable 00850020) : C_0084BA50 (vtable 0084BA50, inline empty
+// Family template: MW C++ virtual destructor of CSonicPostureGrind (vtable 00850020) : CPlayerSpeedPostureCommon (vtable 0084BA50, inline empty
 // destructor) : CD_00169A80 (destructor out of line at 00169A80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00850020Fv
+// SYMBOL: __dt__18CSonicPostureGrindFv
 #include "common.h"
 
 
@@ -841,22 +841,22 @@ struct CD_00169A80 {
 
 
 
-struct C_0084BA50 : CD_00169A80 {
-    virtual ~C_0084BA50() {}
+struct CPlayerSpeedPostureCommon : CD_00169A80 {
+    virtual ~CPlayerSpeedPostureCommon() {}
 };
 
-struct C_00850020 : C_0084BA50 {
-    virtual ~C_00850020();
+struct CSonicPostureGrind : CPlayerSpeedPostureCommon {
+    virtual ~CSonicPostureGrind();
 };
-C_00850020::~C_00850020() {}
+CSonicPostureGrind::~CSonicPostureGrind() {}
 #endif
 
 /* SLUS_218.46 0x00199700 (112 bytes) */
 #if FAMILY_INSTANCE == 34
-// Family template: MW C++ virtual destructor of C_0084FFE0 (vtable 0084FFE0) : C_0084BA90 (vtable 0084BA90, inline empty
+// Family template: MW C++ virtual destructor of CSonicPostureDrift (vtable 0084FFE0) : CPlayerSpeedPosture3DCommon (vtable 0084BA90, inline empty
 // destructor) : CD_00173340 (destructor out of line at 00173340, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FFE0Fv
+// SYMBOL: __dt__18CSonicPostureDriftFv
 #include "common.h"
 
 
@@ -866,22 +866,22 @@ struct CD_00173340 {
 
 
 
-struct C_0084BA90 : CD_00173340 {
-    virtual ~C_0084BA90() {}
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
 
-struct C_0084FFE0 : C_0084BA90 {
-    virtual ~C_0084FFE0();
+struct CSonicPostureDrift : CPlayerSpeedPosture3DCommon {
+    virtual ~CSonicPostureDrift();
 };
-C_0084FFE0::~C_0084FFE0() {}
+CSonicPostureDrift::~CSonicPostureDrift() {}
 #endif
 
 /* SLUS_218.46 0x001998E0 (112 bytes) */
 #if FAMILY_INSTANCE == 35
-// Family template: MW C++ virtual destructor of C_0084FA80 (vtable 0084FA80) : C_0084BA50 (vtable 0084BA50, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedPostureReference (vtable 0084FA80) : CPlayerSpeedPostureCommon (vtable 0084BA50, inline empty
 // destructor) : CD_00169A80 (destructor out of line at 00169A80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FA80Fv
+// SYMBOL: __dt__28CPlayerSpeedPostureReferenceFv
 #include "common.h"
 
 
@@ -891,22 +891,22 @@ struct CD_00169A80 {
 
 
 
-struct C_0084BA50 : CD_00169A80 {
-    virtual ~C_0084BA50() {}
+struct CPlayerSpeedPostureCommon : CD_00169A80 {
+    virtual ~CPlayerSpeedPostureCommon() {}
 };
 
-struct C_0084FA80 : C_0084BA50 {
-    virtual ~C_0084FA80();
+struct CPlayerSpeedPostureReference : CPlayerSpeedPostureCommon {
+    virtual ~CPlayerSpeedPostureReference();
 };
-C_0084FA80::~C_0084FA80() {}
+CPlayerSpeedPostureReference::~CPlayerSpeedPostureReference() {}
 #endif
 
 /* SLUS_218.46 0x00199AC0 (112 bytes) */
 #if FAMILY_INSTANCE == 36
-// Family template: MW C++ virtual destructor of C_0084FAC0 (vtable 0084FAC0) : C_0084BA50 (vtable 0084BA50, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedPostureStopAndIgnoreTerrain (vtable 0084FAC0) : CPlayerSpeedPostureCommon (vtable 0084BA50, inline empty
 // destructor) : CD_00169A80 (destructor out of line at 00169A80, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FAC0Fv
+// SYMBOL: __dt__39CPlayerSpeedPostureStopAndIgnoreTerrainFv
 #include "common.h"
 
 
@@ -916,22 +916,22 @@ struct CD_00169A80 {
 
 
 
-struct C_0084BA50 : CD_00169A80 {
-    virtual ~C_0084BA50() {}
+struct CPlayerSpeedPostureCommon : CD_00169A80 {
+    virtual ~CPlayerSpeedPostureCommon() {}
 };
 
-struct C_0084FAC0 : C_0084BA50 {
-    virtual ~C_0084FAC0();
+struct CPlayerSpeedPostureStopAndIgnoreTerrain : CPlayerSpeedPostureCommon {
+    virtual ~CPlayerSpeedPostureStopAndIgnoreTerrain();
 };
-C_0084FAC0::~C_0084FAC0() {}
+CPlayerSpeedPostureStopAndIgnoreTerrain::~CPlayerSpeedPostureStopAndIgnoreTerrain() {}
 #endif
 
 /* SLUS_218.46 0x0019A2D0 (112 bytes) */
 #if FAMILY_INSTANCE == 37
-// Family template: MW C++ virtual destructor of C_00854CB0 (vtable 00854CB0) : C_0084BA90 (vtable 0084BA90, inline empty
+// Family template: MW C++ virtual destructor of CSonicPostureGrindJump (vtable 00854CB0) : CPlayerSpeedPosture3DCommon (vtable 0084BA90, inline empty
 // destructor) : CD_00173340 (destructor out of line at 00173340, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854CB0Fv
+// SYMBOL: __dt__22CSonicPostureGrindJumpFv
 #include "common.h"
 
 
@@ -941,22 +941,22 @@ struct CD_00173340 {
 
 
 
-struct C_0084BA90 : CD_00173340 {
-    virtual ~C_0084BA90() {}
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
 
-struct C_00854CB0 : C_0084BA90 {
-    virtual ~C_00854CB0();
+struct CSonicPostureGrindJump : CPlayerSpeedPosture3DCommon {
+    virtual ~CSonicPostureGrindJump();
 };
-C_00854CB0::~C_00854CB0() {}
+CSonicPostureGrindJump::~CSonicPostureGrindJump() {}
 #endif
 
 /* SLUS_218.46 0x0019A9C0 (112 bytes) */
 #if FAMILY_INSTANCE == 38
-// Family template: MW C++ virtual destructor of C_0084CB20 (vtable 0084CB20) : C_00853650 (vtable 00853650, inline empty
+// Family template: MW C++ virtual destructor of TPostureShoesSliding_CPlayerSpeedPosture3DCommon (vtable 0084CB20) : CPlayerSpeedPostureShoesSliding (vtable 00853650, inline empty
 // destructor) : CD_00175280 (destructor out of line at 00175280, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084CB20Fv
+// SYMBOL: __dt__48TPostureShoesSliding_CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 
 
@@ -966,22 +966,22 @@ struct CD_00175280 {
 
 
 
-struct C_00853650 : CD_00175280 {
-    virtual ~C_00853650() {}
+struct CPlayerSpeedPostureShoesSliding : CD_00175280 {
+    virtual ~CPlayerSpeedPostureShoesSliding() {}
 };
 
-struct C_0084CB20 : C_00853650 {
-    virtual ~C_0084CB20();
+struct TPostureShoesSliding_CPlayerSpeedPosture3DCommon : CPlayerSpeedPostureShoesSliding {
+    virtual ~TPostureShoesSliding_CPlayerSpeedPosture3DCommon();
 };
-C_0084CB20::~C_0084CB20() {}
+TPostureShoesSliding_CPlayerSpeedPosture3DCommon::~TPostureShoesSliding_CPlayerSpeedPosture3DCommon() {}
 #endif
 
 /* SLUS_218.46 0x0019AC60 (112 bytes) */
 #if FAMILY_INSTANCE == 39
-// Family template: MW C++ virtual destructor of C_0084CAC0 (vtable 0084CAC0) : C_00854170 (vtable 00854170, inline empty
+// Family template: MW C++ virtual destructor of TPostureWallJumpReady_CPlayerSpeedPosture3DCommon (vtable 0084CAC0) : CSonicPostureWallJumpReady (vtable 00854170, inline empty
 // destructor) : CD_00175280 (destructor out of line at 00175280, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084CAC0Fv
+// SYMBOL: __dt__49TPostureWallJumpReady_CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 
 
@@ -991,22 +991,22 @@ struct CD_00175280 {
 
 
 
-struct C_00854170 : CD_00175280 {
-    virtual ~C_00854170() {}
+struct CSonicPostureWallJumpReady : CD_00175280 {
+    virtual ~CSonicPostureWallJumpReady() {}
 };
 
-struct C_0084CAC0 : C_00854170 {
-    virtual ~C_0084CAC0();
+struct TPostureWallJumpReady_CPlayerSpeedPosture3DCommon : CSonicPostureWallJumpReady {
+    virtual ~TPostureWallJumpReady_CPlayerSpeedPosture3DCommon();
 };
-C_0084CAC0::~C_0084CAC0() {}
+TPostureWallJumpReady_CPlayerSpeedPosture3DCommon::~TPostureWallJumpReady_CPlayerSpeedPosture3DCommon() {}
 #endif
 
 /* SLUS_218.46 0x0019AF00 (112 bytes) */
 #if FAMILY_INSTANCE == 40
-// Family template: MW C++ virtual destructor of C_0084CA60 (vtable 0084CA60) : C_00854830 (vtable 00854830, inline empty
+// Family template: MW C++ virtual destructor of TPostureWallWalkReady_CPlayerSpeedPosture3DCommon (vtable 0084CA60) : CSonicPostureWallWalkReady (vtable 00854830, inline empty
 // destructor) : CD_00175280 (destructor out of line at 00175280, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084CA60Fv
+// SYMBOL: __dt__49TPostureWallWalkReady_CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 
 
@@ -1016,22 +1016,22 @@ struct CD_00175280 {
 
 
 
-struct C_00854830 : CD_00175280 {
-    virtual ~C_00854830() {}
+struct CSonicPostureWallWalkReady : CD_00175280 {
+    virtual ~CSonicPostureWallWalkReady() {}
 };
 
-struct C_0084CA60 : C_00854830 {
-    virtual ~C_0084CA60();
+struct TPostureWallWalkReady_CPlayerSpeedPosture3DCommon : CSonicPostureWallWalkReady {
+    virtual ~TPostureWallWalkReady_CPlayerSpeedPosture3DCommon();
 };
-C_0084CA60::~C_0084CA60() {}
+TPostureWallWalkReady_CPlayerSpeedPosture3DCommon::~TPostureWallWalkReady_CPlayerSpeedPosture3DCommon() {}
 #endif
 
 /* SLUS_218.46 0x0019B3B0 (112 bytes) */
 #if FAMILY_INSTANCE == 41
-// Family template: MW C++ virtual destructor of C_00856580 (vtable 00856580) : C_0084BA90 (vtable 0084BA90, inline empty
+// Family template: MW C++ virtual destructor of CSonicPosture3DBobsleigh (vtable 00856580) : CPlayerSpeedPosture3DCommon (vtable 0084BA90, inline empty
 // destructor) : CD_00173340 (destructor out of line at 00173340, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00856580Fv
+// SYMBOL: __dt__24CSonicPosture3DBobsleighFv
 #include "common.h"
 
 
@@ -1041,22 +1041,22 @@ struct CD_00173340 {
 
 
 
-struct C_0084BA90 : CD_00173340 {
-    virtual ~C_0084BA90() {}
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
 
-struct C_00856580 : C_0084BA90 {
-    virtual ~C_00856580();
+struct CSonicPosture3DBobsleigh : CPlayerSpeedPosture3DCommon {
+    virtual ~CSonicPosture3DBobsleigh();
 };
-C_00856580::~C_00856580() {}
+CSonicPosture3DBobsleigh::~CSonicPosture3DBobsleigh() {}
 #endif
 
 /* SLUS_218.46 0x0019BAE0 (112 bytes) */
 #if FAMILY_INSTANCE == 42
-// Family template: MW C++ virtual destructor of C_0085C400 (vtable 0085C400) : C_0084BA90 (vtable 0084BA90, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedPostureStop3D (vtable 0085C400) : CPlayerSpeedPosture3DCommon (vtable 0084BA90, inline empty
 // destructor) : CD_00173340 (destructor out of line at 00173340, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085C400Fv
+// SYMBOL: __dt__25CPlayerSpeedPostureStop3DFv
 #include "common.h"
 
 
@@ -1066,22 +1066,22 @@ struct CD_00173340 {
 
 
 
-struct C_0084BA90 : CD_00173340 {
-    virtual ~C_0084BA90() {}
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
 
-struct C_0085C400 : C_0084BA90 {
-    virtual ~C_0085C400();
+struct CPlayerSpeedPostureStop3D : CPlayerSpeedPosture3DCommon {
+    virtual ~CPlayerSpeedPostureStop3D();
 };
-C_0085C400::~C_0085C400() {}
+CPlayerSpeedPostureStop3D::~CPlayerSpeedPostureStop3D() {}
 #endif
 
 /* SLUS_218.46 0x0019BC20 (112 bytes) */
 #if FAMILY_INSTANCE == 43
-// Family template: MW C++ virtual destructor of C_0084C960 (vtable 0084C960) : C_0084BA90 (vtable 0084BA90, inline empty
+// Family template: MW C++ virtual destructor of CSonicPostureForwardAutoRunCommon (vtable 0084C960) : CPlayerSpeedPosture3DCommon (vtable 0084BA90, inline empty
 // destructor) : CD_00173340 (destructor out of line at 00173340, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084C960Fv
+// SYMBOL: __dt__33CSonicPostureForwardAutoRunCommonFv
 #include "common.h"
 
 
@@ -1091,22 +1091,22 @@ struct CD_00173340 {
 
 
 
-struct C_0084BA90 : CD_00173340 {
-    virtual ~C_0084BA90() {}
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
 
-struct C_0084C960 : C_0084BA90 {
-    virtual ~C_0084C960();
+struct CSonicPostureForwardAutoRunCommon : CPlayerSpeedPosture3DCommon {
+    virtual ~CSonicPostureForwardAutoRunCommon();
 };
-C_0084C960::~C_0084C960() {}
+CSonicPostureForwardAutoRunCommon::~CSonicPostureForwardAutoRunCommon() {}
 #endif
 
 /* SLUS_218.46 0x001A2010 (112 bytes) */
 #if FAMILY_INSTANCE == 44
-// Family template: MW C++ virtual destructor of C_0084DFD0 (vtable 0084DFD0) : C_0084BD80 (vtable 0084BD80, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateWalk (vtable 0084DFD0) : CPlayerSpeedContext_CStateWalk (vtable 0084BD80, inline empty
 // destructor) : CD_00176880 (destructor out of line at 00176880, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084DFD0Fv
+// SYMBOL: __dt__24CSonicContext_CStateWalkFv
 #include "common.h"
 
 
@@ -1116,22 +1116,22 @@ struct CD_00176880 {
 
 
 
-struct C_0084BD80 : CD_00176880 {
-    virtual ~C_0084BD80() {}
+struct CPlayerSpeedContext_CStateWalk : CD_00176880 {
+    virtual ~CPlayerSpeedContext_CStateWalk() {}
 };
 
-struct C_0084DFD0 : C_0084BD80 {
-    virtual ~C_0084DFD0();
+struct CSonicContext_CStateWalk : CPlayerSpeedContext_CStateWalk {
+    virtual ~CSonicContext_CStateWalk();
 };
-C_0084DFD0::~C_0084DFD0() {}
+CSonicContext_CStateWalk::~CSonicContext_CStateWalk() {}
 #endif
 
 /* SLUS_218.46 0x001A2200 (112 bytes) */
 #if FAMILY_INSTANCE == 45
-// Family template: MW C++ virtual destructor of C_0084DFA0 (vtable 0084DFA0) : C_0084BEA0 (vtable 0084BEA0, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateJumpShort (vtable 0084DFA0) : CPlayerSpeedContext_CStateJumpShort (vtable 0084BEA0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084DFA0Fv
+// SYMBOL: __dt__29CSonicContext_CStateJumpShortFv
 #include "common.h"
 
 
@@ -1141,22 +1141,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BEA0 : CD_00176100 {
-    virtual ~C_0084BEA0() {}
+struct CPlayerSpeedContext_CStateJumpShort : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateJumpShort() {}
 };
 
-struct C_0084DFA0 : C_0084BEA0 {
-    virtual ~C_0084DFA0();
+struct CSonicContext_CStateJumpShort : CPlayerSpeedContext_CStateJumpShort {
+    virtual ~CSonicContext_CStateJumpShort();
 };
-C_0084DFA0::~C_0084DFA0() {}
+CSonicContext_CStateJumpShort::~CSonicContext_CStateJumpShort() {}
 #endif
 
 /* SLUS_218.46 0x001A27E0 (112 bytes) */
 #if FAMILY_INSTANCE == 46
-// Family template: MW C++ virtual destructor of C_0084DF10 (vtable 0084DF10) : C_0084BDE0 (vtable 0084BDE0, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateBrake (vtable 0084DF10) : CPlayerSpeedContext_CStateBrake (vtable 0084BDE0, inline empty
 // destructor) : CD_00176880 (destructor out of line at 00176880, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084DF10Fv
+// SYMBOL: __dt__25CSonicContext_CStateBrakeFv
 #include "common.h"
 
 
@@ -1166,22 +1166,22 @@ struct CD_00176880 {
 
 
 
-struct C_0084BDE0 : CD_00176880 {
-    virtual ~C_0084BDE0() {}
+struct CPlayerSpeedContext_CStateBrake : CD_00176880 {
+    virtual ~CPlayerSpeedContext_CStateBrake() {}
 };
 
-struct C_0084DF10 : C_0084BDE0 {
-    virtual ~C_0084DF10();
+struct CSonicContext_CStateBrake : CPlayerSpeedContext_CStateBrake {
+    virtual ~CSonicContext_CStateBrake();
 };
-C_0084DF10::~C_0084DF10() {}
+CSonicContext_CStateBrake::~CSonicContext_CStateBrake() {}
 #endif
 
 /* SLUS_218.46 0x001A29D0 (112 bytes) */
 #if FAMILY_INSTANCE == 47
-// Family template: MW C++ virtual destructor of C_0084DF40 (vtable 0084DF40) : C_0084BE10 (vtable 0084BE10, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateBrakeEnd (vtable 0084DF40) : CPlayerSpeedContext_CStateBrakeEnd (vtable 0084BE10, inline empty
 // destructor) : CD_00176880 (destructor out of line at 00176880, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084DF40Fv
+// SYMBOL: __dt__28CSonicContext_CStateBrakeEndFv
 #include "common.h"
 
 
@@ -1191,22 +1191,22 @@ struct CD_00176880 {
 
 
 
-struct C_0084BE10 : CD_00176880 {
-    virtual ~C_0084BE10() {}
+struct CPlayerSpeedContext_CStateBrakeEnd : CD_00176880 {
+    virtual ~CPlayerSpeedContext_CStateBrakeEnd() {}
 };
 
-struct C_0084DF40 : C_0084BE10 {
-    virtual ~C_0084DF40();
+struct CSonicContext_CStateBrakeEnd : CPlayerSpeedContext_CStateBrakeEnd {
+    virtual ~CSonicContext_CStateBrakeEnd();
 };
-C_0084DF40::~C_0084DF40() {}
+CSonicContext_CStateBrakeEnd::~CSonicContext_CStateBrakeEnd() {}
 #endif
 
 /* SLUS_218.46 0x001A2BE0 (112 bytes) */
 #if FAMILY_INSTANCE == 48
-// Family template: MW C++ virtual destructor of C_0084E000 (vtable 0084E000) : C_0084BE70 (vtable 0084BE70, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateFall (vtable 0084E000) : CPlayerSpeedContext_CStateFall (vtable 0084BE70, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084E000Fv
+// SYMBOL: __dt__15CSonicStateFallFv
 #include "common.h"
 
 
@@ -1216,22 +1216,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BE70 : CD_00176100 {
-    virtual ~C_0084BE70() {}
+struct CPlayerSpeedContext_CStateFall : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateFall() {}
 };
 
-struct C_0084E000 : C_0084BE70 {
-    virtual ~C_0084E000();
+struct CSonicStateFall : CPlayerSpeedContext_CStateFall {
+    virtual ~CSonicStateFall();
 };
-C_0084E000::~C_0084E000() {}
+CSonicStateFall::~CSonicStateFall() {}
 #endif
 
 /* SLUS_218.46 0x001A2DE0 (112 bytes) */
 #if FAMILY_INSTANCE == 49
-// Family template: MW C++ virtual destructor of C_008532B0 (vtable 008532B0) : C_0084BED0 (vtable 0084BED0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateLand (vtable 008532B0) : CPlayerSpeedContext_CStateLand (vtable 0084BED0, inline empty
 // destructor) : CD_00176880 (destructor out of line at 00176880, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008532B0Fv
+// SYMBOL: __dt__15CSonicStateLandFv
 #include "common.h"
 
 
@@ -1241,22 +1241,22 @@ struct CD_00176880 {
 
 
 
-struct C_0084BED0 : CD_00176880 {
-    virtual ~C_0084BED0() {}
+struct CPlayerSpeedContext_CStateLand : CD_00176880 {
+    virtual ~CPlayerSpeedContext_CStateLand() {}
 };
 
-struct C_008532B0 : C_0084BED0 {
-    virtual ~C_008532B0();
+struct CSonicStateLand : CPlayerSpeedContext_CStateLand {
+    virtual ~CSonicStateLand();
 };
-C_008532B0::~C_008532B0() {}
+CSonicStateLand::~CSonicStateLand() {}
 #endif
 
 /* SLUS_218.46 0x001A3160 (112 bytes) */
 #if FAMILY_INSTANCE == 50
-// Family template: MW C++ virtual destructor of C_0084DE80 (vtable 0084DE80) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateSquat (vtable 0084DE80) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084DE80Fv
+// SYMBOL: __dt__25CSonicContext_CStateSquatFv
 #include "common.h"
 
 
@@ -1266,22 +1266,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_0084DE80 : C_0084BDB0 {
-    virtual ~C_0084DE80();
+struct CSonicContext_CStateSquat : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicContext_CStateSquat();
 };
-C_0084DE80::~C_0084DE80() {}
+CSonicContext_CStateSquat::~CSonicContext_CStateSquat() {}
 #endif
 
 /* SLUS_218.46 0x001A3360 (112 bytes) */
 #if FAMILY_INSTANCE == 51
-// Family template: MW C++ virtual destructor of C_0084DE20 (vtable 0084DE20) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateSliding (vtable 0084DE20) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084DE20Fv
+// SYMBOL: __dt__27CSonicContext_CStateSlidingFv
 #include "common.h"
 
 
@@ -1291,22 +1291,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_0084DE20 : C_0084BDB0 {
-    virtual ~C_0084DE20();
+struct CSonicContext_CStateSliding : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicContext_CStateSliding();
 };
-C_0084DE20::~C_0084DE20() {}
+CSonicContext_CStateSliding::~CSonicContext_CStateSliding() {}
 #endif
 
 /* SLUS_218.46 0x001A3550 (112 bytes) */
 #if FAMILY_INSTANCE == 52
-// Family template: MW C++ virtual destructor of C_0084DE50 (vtable 0084DE50) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateSlidingEnd (vtable 0084DE50) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084DE50Fv
+// SYMBOL: __dt__30CSonicContext_CStateSlidingEndFv
 #include "common.h"
 
 
@@ -1316,22 +1316,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_0084DE50 : C_0084BDB0 {
-    virtual ~C_0084DE50();
+struct CSonicContext_CStateSlidingEnd : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicContext_CStateSlidingEnd();
 };
-C_0084DE50::~C_0084DE50() {}
+CSonicContext_CStateSlidingEnd::~CSonicContext_CStateSlidingEnd() {}
 #endif
 
 /* SLUS_218.46 0x001A3760 (112 bytes) */
 #if FAMILY_INSTANCE == 53
-// Family template: MW C++ virtual destructor of C_00854DF0 (vtable 00854DF0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedContext_CStateJumpSpringBase (vtable 00854DF0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854DF0Fv
+// SYMBOL: __dt__40CPlayerSpeedContext_CStateJumpSpringBaseFv
 #include "common.h"
 
 
@@ -1341,22 +1341,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_00854DF0 : C_0084BD20 {
-    virtual ~C_00854DF0();
+struct CPlayerSpeedContext_CStateJumpSpringBase : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedContext_CStateJumpSpringBase();
 };
-C_00854DF0::~C_00854DF0() {}
+CPlayerSpeedContext_CStateJumpSpringBase::~CPlayerSpeedContext_CStateJumpSpringBase() {}
 #endif
 
 /* SLUS_218.46 0x001A3E50 (112 bytes) */
 #if FAMILY_INSTANCE == 54
-// Family template: MW C++ virtual destructor of C_0084FF10 (vtable 0084FF10) : C_0084FE50 (vtable 0084FE50, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateDamageMiddle (vtable 0084FF10) : CPlayerSpeedStateDamageBase (vtable 0084FE50, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FF10Fv
+// SYMBOL: __dt__29CPlayerSpeedStateDamageMiddleFv
 #include "common.h"
 
 
@@ -1366,22 +1366,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084FE50 : CD_00176100 {
-    virtual ~C_0084FE50() {}
+struct CPlayerSpeedStateDamageBase : CD_00176100 {
+    virtual ~CPlayerSpeedStateDamageBase() {}
 };
 
-struct C_0084FF10 : C_0084FE50 {
-    virtual ~C_0084FF10();
+struct CPlayerSpeedStateDamageMiddle : CPlayerSpeedStateDamageBase {
+    virtual ~CPlayerSpeedStateDamageMiddle();
 };
-C_0084FF10::~C_0084FF10() {}
+CPlayerSpeedStateDamageMiddle::~CPlayerSpeedStateDamageMiddle() {}
 #endif
 
 /* SLUS_218.46 0x001A4040 (112 bytes) */
 #if FAMILY_INSTANCE == 55
-// Family template: MW C++ virtual destructor of C_0084FEE0 (vtable 0084FEE0) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateDamageDownBase (vtable 0084FEE0) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FEE0Fv
+// SYMBOL: __dt__31CPlayerSpeedStateDamageDownBaseFv
 #include "common.h"
 
 
@@ -1391,22 +1391,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_0084FEE0 : C_0084BDB0 {
-    virtual ~C_0084FEE0();
+struct CPlayerSpeedStateDamageDownBase : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CPlayerSpeedStateDamageDownBase();
 };
-C_0084FEE0::~C_0084FEE0() {}
+CPlayerSpeedStateDamageDownBase::~CPlayerSpeedStateDamageDownBase() {}
 #endif
 
 /* SLUS_218.46 0x001A40B0 (112 bytes) */
 #if FAMILY_INSTANCE == 56
-// Family template: MW C++ virtual destructor of C_0084FF40 (vtable 0084FF40) : C_0084FEE0 (vtable 0084FEE0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateDamageMiddleDown (vtable 0084FF40) : CPlayerSpeedStateDamageDownBase (vtable 0084FEE0, inline empty
 // destructor) : CD_00176880 (destructor out of line at 00176880, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FF40Fv
+// SYMBOL: __dt__33CPlayerSpeedStateDamageMiddleDownFv
 #include "common.h"
 
 
@@ -1416,22 +1416,22 @@ struct CD_00176880 {
 
 
 
-struct C_0084FEE0 : CD_00176880 {
-    virtual ~C_0084FEE0() {}
+struct CPlayerSpeedStateDamageDownBase : CD_00176880 {
+    virtual ~CPlayerSpeedStateDamageDownBase() {}
 };
 
-struct C_0084FF40 : C_0084FEE0 {
-    virtual ~C_0084FF40();
+struct CPlayerSpeedStateDamageMiddleDown : CPlayerSpeedStateDamageDownBase {
+    virtual ~CPlayerSpeedStateDamageMiddleDown();
 };
-C_0084FF40::~C_0084FF40() {}
+CPlayerSpeedStateDamageMiddleDown::~CPlayerSpeedStateDamageMiddleDown() {}
 #endif
 
 /* SLUS_218.46 0x001A42A0 (112 bytes) */
 #if FAMILY_INSTANCE == 57
-// Family template: MW C++ virtual destructor of C_0084FE50 (vtable 0084FE50) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateDamageBase (vtable 0084FE50) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FE50Fv
+// SYMBOL: __dt__27CPlayerSpeedStateDamageBaseFv
 #include "common.h"
 
 
@@ -1441,22 +1441,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084FE50 : C_0084BD20 {
-    virtual ~C_0084FE50();
+struct CPlayerSpeedStateDamageBase : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedStateDamageBase();
 };
-C_0084FE50::~C_0084FE50() {}
+CPlayerSpeedStateDamageBase::~CPlayerSpeedStateDamageBase() {}
 #endif
 
 /* SLUS_218.46 0x001A4310 (112 bytes) */
 #if FAMILY_INSTANCE == 58
-// Family template: MW C++ virtual destructor of C_0084FDC0 (vtable 0084FDC0) : C_0084FE50 (vtable 0084FE50, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateCrashWall (vtable 0084FDC0) : CPlayerSpeedStateDamageBase (vtable 0084FE50, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FDC0Fv
+// SYMBOL: __dt__26CPlayerSpeedStateCrashWallFv
 #include "common.h"
 
 
@@ -1466,22 +1466,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084FE50 : CD_00176100 {
-    virtual ~C_0084FE50() {}
+struct CPlayerSpeedStateDamageBase : CD_00176100 {
+    virtual ~CPlayerSpeedStateDamageBase() {}
 };
 
-struct C_0084FDC0 : C_0084FE50 {
-    virtual ~C_0084FDC0();
+struct CPlayerSpeedStateCrashWall : CPlayerSpeedStateDamageBase {
+    virtual ~CPlayerSpeedStateCrashWall();
 };
-C_0084FDC0::~C_0084FDC0() {}
+CPlayerSpeedStateCrashWall::~CPlayerSpeedStateCrashWall() {}
 #endif
 
 /* SLUS_218.46 0x001A4500 (112 bytes) */
 #if FAMILY_INSTANCE == 59
-// Family template: MW C++ virtual destructor of C_0084FE20 (vtable 0084FE20) : C_0084FEE0 (vtable 0084FEE0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateCrashWallDown (vtable 0084FE20) : CPlayerSpeedStateDamageDownBase (vtable 0084FEE0, inline empty
 // destructor) : CD_00176880 (destructor out of line at 00176880, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FE20Fv
+// SYMBOL: __dt__30CPlayerSpeedStateCrashWallDownFv
 #include "common.h"
 
 
@@ -1491,22 +1491,22 @@ struct CD_00176880 {
 
 
 
-struct C_0084FEE0 : CD_00176880 {
-    virtual ~C_0084FEE0() {}
+struct CPlayerSpeedStateDamageDownBase : CD_00176880 {
+    virtual ~CPlayerSpeedStateDamageDownBase() {}
 };
 
-struct C_0084FE20 : C_0084FEE0 {
-    virtual ~C_0084FE20();
+struct CPlayerSpeedStateCrashWallDown : CPlayerSpeedStateDamageDownBase {
+    virtual ~CPlayerSpeedStateCrashWallDown();
 };
-C_0084FE20::~C_0084FE20() {}
+CPlayerSpeedStateCrashWallDown::~CPlayerSpeedStateCrashWallDown() {}
 #endif
 
 /* SLUS_218.46 0x001A46F0 (112 bytes) */
 #if FAMILY_INSTANCE == 60
-// Family template: MW C++ virtual destructor of C_00854FF0 (vtable 00854FF0) : C_0084FE50 (vtable 0084FE50, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateCrashWallSlight (vtable 00854FF0) : CPlayerSpeedStateDamageBase (vtable 0084FE50, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854FF0Fv
+// SYMBOL: __dt__32CPlayerSpeedStateCrashWallSlightFv
 #include "common.h"
 
 
@@ -1516,22 +1516,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084FE50 : CD_00176100 {
-    virtual ~C_0084FE50() {}
+struct CPlayerSpeedStateDamageBase : CD_00176100 {
+    virtual ~CPlayerSpeedStateDamageBase() {}
 };
 
-struct C_00854FF0 : C_0084FE50 {
-    virtual ~C_00854FF0();
+struct CPlayerSpeedStateCrashWallSlight : CPlayerSpeedStateDamageBase {
+    virtual ~CPlayerSpeedStateCrashWallSlight();
 };
-C_00854FF0::~C_00854FF0() {}
+CPlayerSpeedStateCrashWallSlight::~CPlayerSpeedStateCrashWallSlight() {}
 #endif
 
 /* SLUS_218.46 0x001A48D0 (112 bytes) */
 #if FAMILY_INSTANCE == 61
-// Family template: MW C++ virtual destructor of C_0084DEB0 (vtable 0084DEB0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateStumbleAir (vtable 0084DEB0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084DEB0Fv
+// SYMBOL: __dt__30CSonicContext_CStateStumbleAirFv
 #include "common.h"
 
 
@@ -1541,22 +1541,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084DEB0 : C_0084BD20 {
-    virtual ~C_0084DEB0();
+struct CSonicContext_CStateStumbleAir : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicContext_CStateStumbleAir();
 };
-C_0084DEB0::~C_0084DEB0() {}
+CSonicContext_CStateStumbleAir::~CSonicContext_CStateStumbleAir() {}
 #endif
 
 /* SLUS_218.46 0x001A4AB0 (112 bytes) */
 #if FAMILY_INSTANCE == 62
-// Family template: MW C++ virtual destructor of C_0084DEE0 (vtable 0084DEE0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateStumbleGround (vtable 0084DEE0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084DEE0Fv
+// SYMBOL: __dt__33CSonicContext_CStateStumbleGroundFv
 #include "common.h"
 
 
@@ -1566,22 +1566,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084DEE0 : C_0084BD20 {
-    virtual ~C_0084DEE0();
+struct CSonicContext_CStateStumbleGround : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicContext_CStateStumbleGround();
 };
-C_0084DEE0::~C_0084DEE0() {}
+CSonicContext_CStateStumbleGround::~CSonicContext_CStateStumbleGround() {}
 #endif
 
 /* SLUS_218.46 0x001A4C90 (112 bytes) */
 #if FAMILY_INSTANCE == 63
-// Family template: MW C++ virtual destructor of C_00850090 (vtable 00850090) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateGrind (vtable 00850090) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00850090Fv
+// SYMBOL: __dt__16CSonicStateGrindFv
 #include "common.h"
 
 
@@ -1591,22 +1591,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_00850090 : C_0084BDB0 {
-    virtual ~C_00850090();
+struct CSonicStateGrind : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicStateGrind();
 };
-C_00850090::~C_00850090() {}
+CSonicStateGrind::~CSonicStateGrind() {}
 #endif
 
 /* SLUS_218.46 0x001A4E70 (112 bytes) */
 #if FAMILY_INSTANCE == 64
-// Family template: MW C++ virtual destructor of C_00850120 (vtable 00850120) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateGrindSquat (vtable 00850120) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00850120Fv
+// SYMBOL: __dt__21CSonicStateGrindSquatFv
 #include "common.h"
 
 
@@ -1616,22 +1616,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_00850120 : C_0084BDB0 {
-    virtual ~C_00850120();
+struct CSonicStateGrindSquat : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicStateGrindSquat();
 };
-C_00850120::~C_00850120() {}
+CSonicStateGrindSquat::~CSonicStateGrindSquat() {}
 #endif
 
 /* SLUS_218.46 0x001A5050 (112 bytes) */
 #if FAMILY_INSTANCE == 65
-// Family template: MW C++ virtual destructor of C_008500F0 (vtable 008500F0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateGrindJumpShort (vtable 008500F0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008500F0Fv
+// SYMBOL: __dt__25CSonicStateGrindJumpShortFv
 #include "common.h"
 
 
@@ -1641,22 +1641,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_008500F0 : C_0084BD20 {
-    virtual ~C_008500F0();
+struct CSonicStateGrindJumpShort : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateGrindJumpShort();
 };
-C_008500F0::~C_008500F0() {}
+CSonicStateGrindJumpShort::~CSonicStateGrindJumpShort() {}
 #endif
 
 /* SLUS_218.46 0x001A5230 (112 bytes) */
 #if FAMILY_INSTANCE == 66
-// Family template: MW C++ virtual destructor of C_00854CF0 (vtable 00854CF0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateGrindJumpBall (vtable 00854CF0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854CF0Fv
+// SYMBOL: __dt__24CSonicStateGrindJumpBallFv
 #include "common.h"
 
 
@@ -1666,22 +1666,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_00854CF0 : C_0084BD20 {
-    virtual ~C_00854CF0();
+struct CSonicStateGrindJumpBall : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateGrindJumpBall();
 };
-C_00854CF0::~C_00854CF0() {}
+CSonicStateGrindJumpBall::~CSonicStateGrindJumpBall() {}
 #endif
 
 /* SLUS_218.46 0x001A5410 (112 bytes) */
 #if FAMILY_INSTANCE == 67
-// Family template: MW C++ virtual destructor of C_00850150 (vtable 00850150) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateLandGrindJumpShort (vtable 00850150) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00850150Fv
+// SYMBOL: __dt__29CSonicStateLandGrindJumpShortFv
 #include "common.h"
 
 
@@ -1691,22 +1691,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_00850150 : C_0084BD20 {
-    virtual ~C_00850150();
+struct CSonicStateLandGrindJumpShort : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateLandGrindJumpShort();
 };
-C_00850150::~C_00850150() {}
+CSonicStateLandGrindJumpShort::~CSonicStateLandGrindJumpShort() {}
 #endif
 
 /* SLUS_218.46 0x001A5C60 (112 bytes) */
 #if FAMILY_INSTANCE == 68
-// Family template: MW C++ virtual destructor of C_00854DB0 (vtable 00854DB0) : C_00854DF0 (vtable 00854DF0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateJumpSelectorUp (vtable 00854DB0) : CPlayerSpeedContext_CStateJumpSpringBase (vtable 00854DF0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854DB0Fv
+// SYMBOL: __dt__25CSonicStateJumpSelectorUpFv
 #include "common.h"
 
 
@@ -1716,22 +1716,22 @@ struct CD_00176100 {
 
 
 
-struct C_00854DF0 : CD_00176100 {
-    virtual ~C_00854DF0() {}
+struct CPlayerSpeedContext_CStateJumpSpringBase : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateJumpSpringBase() {}
 };
 
-struct C_00854DB0 : C_00854DF0 {
-    virtual ~C_00854DB0();
+struct CSonicStateJumpSelectorUp : CPlayerSpeedContext_CStateJumpSpringBase {
+    virtual ~CSonicStateJumpSelectorUp();
 };
-C_00854DB0::~C_00854DB0() {}
+CSonicStateJumpSelectorUp::~CSonicStateJumpSelectorUp() {}
 #endif
 
 /* SLUS_218.46 0x001A5E40 (112 bytes) */
 #if FAMILY_INSTANCE == 69
-// Family template: MW C++ virtual destructor of C_00854D30 (vtable 00854D30) : C_00854DF0 (vtable 00854DF0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateJumpSelectorFront (vtable 00854D30) : CPlayerSpeedContext_CStateJumpSpringBase (vtable 00854DF0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854D30Fv
+// SYMBOL: __dt__28CSonicStateJumpSelectorFrontFv
 #include "common.h"
 
 
@@ -1741,22 +1741,22 @@ struct CD_00176100 {
 
 
 
-struct C_00854DF0 : CD_00176100 {
-    virtual ~C_00854DF0() {}
+struct CPlayerSpeedContext_CStateJumpSpringBase : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateJumpSpringBase() {}
 };
 
-struct C_00854D30 : C_00854DF0 {
-    virtual ~C_00854D30();
+struct CSonicStateJumpSelectorFront : CPlayerSpeedContext_CStateJumpSpringBase {
+    virtual ~CSonicStateJumpSelectorFront();
 };
-C_00854D30::~C_00854D30() {}
+CSonicStateJumpSelectorFront::~CSonicStateJumpSelectorFront() {}
 #endif
 
 /* SLUS_218.46 0x001A6020 (112 bytes) */
 #if FAMILY_INSTANCE == 70
-// Family template: MW C++ virtual destructor of C_00854D70 (vtable 00854D70) : C_00854DF0 (vtable 00854DF0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateJumpSelectorMiss (vtable 00854D70) : CPlayerSpeedContext_CStateJumpSpringBase (vtable 00854DF0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854D70Fv
+// SYMBOL: __dt__27CSonicStateJumpSelectorMissFv
 #include "common.h"
 
 
@@ -1766,22 +1766,22 @@ struct CD_00176100 {
 
 
 
-struct C_00854DF0 : CD_00176100 {
-    virtual ~C_00854DF0() {}
+struct CPlayerSpeedContext_CStateJumpSpringBase : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateJumpSpringBase() {}
 };
 
-struct C_00854D70 : C_00854DF0 {
-    virtual ~C_00854D70();
+struct CSonicStateJumpSelectorMiss : CPlayerSpeedContext_CStateJumpSpringBase {
+    virtual ~CSonicStateJumpSelectorMiss();
 };
-C_00854D70::~C_00854D70() {}
+CSonicStateJumpSelectorMiss::~CSonicStateJumpSelectorMiss() {}
 #endif
 
 /* SLUS_218.46 0x001A6200 (112 bytes) */
 #if FAMILY_INSTANCE == 71
-// Family template: MW C++ virtual destructor of C_00856070 (vtable 00856070) : C_00854DF0 (vtable 00854DF0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateJumpPoleJump (vtable 00856070) : CPlayerSpeedContext_CStateJumpSpringBase (vtable 00854DF0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00856070Fv
+// SYMBOL: __dt__23CSonicStateJumpPoleJumpFv
 #include "common.h"
 
 
@@ -1791,22 +1791,22 @@ struct CD_00176100 {
 
 
 
-struct C_00854DF0 : CD_00176100 {
-    virtual ~C_00854DF0() {}
+struct CPlayerSpeedContext_CStateJumpSpringBase : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateJumpSpringBase() {}
 };
 
-struct C_00856070 : C_00854DF0 {
-    virtual ~C_00856070();
+struct CSonicStateJumpPoleJump : CPlayerSpeedContext_CStateJumpSpringBase {
+    virtual ~CSonicStateJumpPoleJump();
 };
-C_00856070::~C_00856070() {}
+CSonicStateJumpPoleJump::~CSonicStateJumpPoleJump() {}
 #endif
 
 /* SLUS_218.46 0x001A63E0 (112 bytes) */
 #if FAMILY_INSTANCE == 72
-// Family template: MW C++ virtual destructor of C_008573A0 (vtable 008573A0) : C_00854DF0 (vtable 00854DF0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateJumpRainbowCircle (vtable 008573A0) : CPlayerSpeedContext_CStateJumpSpringBase (vtable 00854DF0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008573A0Fv
+// SYMBOL: __dt__28CSonicStateJumpRainbowCircleFv
 #include "common.h"
 
 
@@ -1816,22 +1816,22 @@ struct CD_00176100 {
 
 
 
-struct C_00854DF0 : CD_00176100 {
-    virtual ~C_00854DF0() {}
+struct CPlayerSpeedContext_CStateJumpSpringBase : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateJumpSpringBase() {}
 };
 
-struct C_008573A0 : C_00854DF0 {
-    virtual ~C_008573A0();
+struct CSonicStateJumpRainbowCircle : CPlayerSpeedContext_CStateJumpSpringBase {
+    virtual ~CSonicStateJumpRainbowCircle();
 };
-C_008573A0::~C_008573A0() {}
+CSonicStateJumpRainbowCircle::~CSonicStateJumpRainbowCircle() {}
 #endif
 
 /* SLUS_218.46 0x001A69B0 (112 bytes) */
 #if FAMILY_INSTANCE == 73
-// Family template: MW C++ virtual destructor of C_0084E210 (vtable 0084E210) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateDrift (vtable 0084E210) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084E210Fv
+// SYMBOL: __dt__16CSonicStateDriftFv
 #include "common.h"
 
 
@@ -1841,22 +1841,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_0084E210 : C_0084BDB0 {
-    virtual ~C_0084E210();
+struct CSonicStateDrift : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicStateDrift();
 };
-C_0084E210::~C_0084E210() {}
+CSonicStateDrift::~CSonicStateDrift() {}
 #endif
 
 /* SLUS_218.46 0x001A6B90 (112 bytes) */
 #if FAMILY_INSTANCE == 74
-// Family template: MW C++ virtual destructor of C_00854940 (vtable 00854940) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateDriftEnd (vtable 00854940) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854940Fv
+// SYMBOL: __dt__19CSonicStateDriftEndFv
 #include "common.h"
 
 
@@ -1866,22 +1866,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_00854940 : C_0084BDB0 {
-    virtual ~C_00854940();
+struct CSonicStateDriftEnd : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicStateDriftEnd();
 };
-C_00854940::~C_00854940() {}
+CSonicStateDriftEnd::~CSonicStateDriftEnd() {}
 #endif
 
 /* SLUS_218.46 0x001A6D90 (112 bytes) */
 #if FAMILY_INSTANCE == 75
-// Family template: MW C++ virtual destructor of C_0084E1A0 (vtable 0084E1A0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateStomping (vtable 0084E1A0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084E1A0Fv
+// SYMBOL: __dt__19CSonicStateStompingFv
 #include "common.h"
 
 
@@ -1891,22 +1891,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084E1A0 : C_0084BD20 {
-    virtual ~C_0084E1A0();
+struct CSonicStateStomping : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateStomping();
 };
-C_0084E1A0::~C_0084E1A0() {}
+CSonicStateStomping::~CSonicStateStomping() {}
 #endif
 
 /* SLUS_218.46 0x001A6F70 (112 bytes) */
 #if FAMILY_INSTANCE == 76
-// Family template: MW C++ virtual destructor of C_0085A560 (vtable 0085A560) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateStompingLand (vtable 0085A560) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085A560Fv
+// SYMBOL: __dt__23CSonicStateStompingLandFv
 #include "common.h"
 
 
@@ -1916,22 +1916,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_0085A560 : C_0084BDB0 {
-    virtual ~C_0085A560();
+struct CSonicStateStompingLand : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicStateStompingLand();
 };
-C_0085A560::~C_0085A560() {}
+CSonicStateStompingLand::~CSonicStateStompingLand() {}
 #endif
 
 /* SLUS_218.46 0x001A7D10 (112 bytes) */
 #if FAMILY_INSTANCE == 77
-// Family template: MW C++ virtual destructor of C_0084FE80 (vtable 0084FE80) : C_0084FE50 (vtable 0084FE50, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateDamageDead (vtable 0084FE80) : CPlayerSpeedStateDamageBase (vtable 0084FE50, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FE80Fv
+// SYMBOL: __dt__27CPlayerSpeedStateDamageDeadFv
 #include "common.h"
 
 
@@ -1941,22 +1941,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084FE50 : CD_00176100 {
-    virtual ~C_0084FE50() {}
+struct CPlayerSpeedStateDamageBase : CD_00176100 {
+    virtual ~CPlayerSpeedStateDamageBase() {}
 };
 
-struct C_0084FE80 : C_0084FE50 {
-    virtual ~C_0084FE80();
+struct CPlayerSpeedStateDamageDead : CPlayerSpeedStateDamageBase {
+    virtual ~CPlayerSpeedStateDamageDead();
 };
-C_0084FE80::~C_0084FE80() {}
+CPlayerSpeedStateDamageDead::~CPlayerSpeedStateDamageDead() {}
 #endif
 
 /* SLUS_218.46 0x001A7EF0 (112 bytes) */
 #if FAMILY_INSTANCE == 78
-// Family template: MW C++ virtual destructor of C_0084FEB0 (vtable 0084FEB0) : C_0084FEE0 (vtable 0084FEE0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateDamageDeadDown (vtable 0084FEB0) : CPlayerSpeedStateDamageDownBase (vtable 0084FEE0, inline empty
 // destructor) : CD_00176880 (destructor out of line at 00176880, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FEB0Fv
+// SYMBOL: __dt__31CPlayerSpeedStateDamageDeadDownFv
 #include "common.h"
 
 
@@ -1966,22 +1966,22 @@ struct CD_00176880 {
 
 
 
-struct C_0084FEE0 : CD_00176880 {
-    virtual ~C_0084FEE0() {}
+struct CPlayerSpeedStateDamageDownBase : CD_00176880 {
+    virtual ~CPlayerSpeedStateDamageDownBase() {}
 };
 
-struct C_0084FEB0 : C_0084FEE0 {
-    virtual ~C_0084FEB0();
+struct CPlayerSpeedStateDamageDeadDown : CPlayerSpeedStateDamageDownBase {
+    virtual ~CPlayerSpeedStateDamageDeadDown();
 };
-C_0084FEB0::~C_0084FEB0() {}
+CPlayerSpeedStateDamageDeadDown::~CPlayerSpeedStateDamageDeadDown() {}
 #endif
 
 /* SLUS_218.46 0x001A80F0 (112 bytes) */
 #if FAMILY_INSTANCE == 79
-// Family template: MW C++ virtual destructor of C_0084FF70 (vtable 0084FF70) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateFallDead (vtable 0084FF70) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FF70Fv
+// SYMBOL: __dt__25CPlayerSpeedStateFallDeadFv
 #include "common.h"
 
 
@@ -1991,22 +1991,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084FF70 : C_0084BD20 {
-    virtual ~C_0084FF70();
+struct CPlayerSpeedStateFallDead : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedStateFallDead();
 };
-C_0084FF70::~C_0084FF70() {}
+CPlayerSpeedStateFallDead::~CPlayerSpeedStateFallDead() {}
 #endif
 
 /* SLUS_218.46 0x001A82F0 (112 bytes) */
 #if FAMILY_INSTANCE == 80
-// Family template: MW C++ virtual destructor of C_0084FB00 (vtable 0084FB00) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStatePressDead (vtable 0084FB00) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FB00Fv
+// SYMBOL: __dt__26CPlayerSpeedStatePressDeadFv
 #include "common.h"
 
 
@@ -2016,22 +2016,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084FB00 : C_0084BD20 {
-    virtual ~C_0084FB00();
+struct CPlayerSpeedStatePressDead : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedStatePressDead();
 };
-C_0084FB00::~C_0084FB00() {}
+CPlayerSpeedStatePressDead::~CPlayerSpeedStatePressDead() {}
 #endif
 
 /* SLUS_218.46 0x001A8500 (112 bytes) */
 #if FAMILY_INSTANCE == 81
-// Family template: MW C++ virtual destructor of C_0084FD60 (vtable 0084FD60) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateWallJumpReady (vtable 0084FD60) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FD60Fv
+// SYMBOL: __dt__30CPlayerSpeedStateWallJumpReadyFv
 #include "common.h"
 
 
@@ -2041,22 +2041,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084FD60 : C_0084BD20 {
-    virtual ~C_0084FD60();
+struct CPlayerSpeedStateWallJumpReady : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedStateWallJumpReady();
 };
-C_0084FD60::~C_0084FD60() {}
+CPlayerSpeedStateWallJumpReady::~CPlayerSpeedStateWallJumpReady() {}
 #endif
 
 /* SLUS_218.46 0x001A8570 (112 bytes) */
 #if FAMILY_INSTANCE == 82
-// Family template: MW C++ virtual destructor of C_00854140 (vtable 00854140) : C_0084FD60 (vtable 0084FD60, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateWallJumpReady (vtable 00854140) : CPlayerSpeedStateWallJumpReady (vtable 0084FD60, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854140Fv
+// SYMBOL: __dt__24CSonicStateWallJumpReadyFv
 #include "common.h"
 
 
@@ -2066,22 +2066,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084FD60 : CD_00176100 {
-    virtual ~C_0084FD60() {}
+struct CPlayerSpeedStateWallJumpReady : CD_00176100 {
+    virtual ~CPlayerSpeedStateWallJumpReady() {}
 };
 
-struct C_00854140 : C_0084FD60 {
-    virtual ~C_00854140();
+struct CSonicStateWallJumpReady : CPlayerSpeedStateWallJumpReady {
+    virtual ~CSonicStateWallJumpReady();
 };
-C_00854140::~C_00854140() {}
+CSonicStateWallJumpReady::~CSonicStateWallJumpReady() {}
 #endif
 
 /* SLUS_218.46 0x001A8780 (112 bytes) */
 #if FAMILY_INSTANCE == 83
-// Family template: MW C++ virtual destructor of C_0084FD30 (vtable 0084FD30) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateWallJump (vtable 0084FD30) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FD30Fv
+// SYMBOL: __dt__25CPlayerSpeedStateWallJumpFv
 #include "common.h"
 
 
@@ -2091,22 +2091,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084FD30 : C_0084BD20 {
-    virtual ~C_0084FD30();
+struct CPlayerSpeedStateWallJump : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedStateWallJump();
 };
-C_0084FD30::~C_0084FD30() {}
+CPlayerSpeedStateWallJump::~CPlayerSpeedStateWallJump() {}
 #endif
 
 /* SLUS_218.46 0x001A87F0 (112 bytes) */
 #if FAMILY_INSTANCE == 84
-// Family template: MW C++ virtual destructor of C_00850060 (vtable 00850060) : C_0084FD30 (vtable 0084FD30, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateWallJump (vtable 00850060) : CPlayerSpeedStateWallJump (vtable 0084FD30, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00850060Fv
+// SYMBOL: __dt__19CSonicStateWallJumpFv
 #include "common.h"
 
 
@@ -2116,22 +2116,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084FD30 : CD_00176100 {
-    virtual ~C_0084FD30() {}
+struct CPlayerSpeedStateWallJump : CD_00176100 {
+    virtual ~CPlayerSpeedStateWallJump() {}
 };
 
-struct C_00850060 : C_0084FD30 {
-    virtual ~C_00850060();
+struct CSonicStateWallJump : CPlayerSpeedStateWallJump {
+    virtual ~CSonicStateWallJump();
 };
-C_00850060::~C_00850060() {}
+CSonicStateWallJump::~CSonicStateWallJump() {}
 #endif
 
 /* SLUS_218.46 0x001A89F0 (112 bytes) */
 #if FAMILY_INSTANCE == 85
-// Family template: MW C++ virtual destructor of C_0084E110 (vtable 0084E110) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateLightSpeedDash (vtable 0084E110) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084E110Fv
+// SYMBOL: __dt__25CSonicStateLightSpeedDashFv
 #include "common.h"
 
 
@@ -2141,22 +2141,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084E110 : C_0084BD20 {
-    virtual ~C_0084E110();
+struct CSonicStateLightSpeedDash : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateLightSpeedDash();
 };
-C_0084E110::~C_0084E110() {}
+CSonicStateLightSpeedDash::~CSonicStateLightSpeedDash() {}
 #endif
 
 /* SLUS_218.46 0x001A8BD0 (112 bytes) */
 #if FAMILY_INSTANCE == 86
-// Family template: MW C++ virtual destructor of C_008500C0 (vtable 008500C0) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateGrindDamageMiddle (vtable 008500C0) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008500C0Fv
+// SYMBOL: __dt__28CSonicStateGrindDamageMiddleFv
 #include "common.h"
 
 
@@ -2166,22 +2166,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_008500C0 : C_0084BDB0 {
-    virtual ~C_008500C0();
+struct CSonicStateGrindDamageMiddle : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicStateGrindDamageMiddle();
 };
-C_008500C0::~C_008500C0() {}
+CSonicStateGrindDamageMiddle::~CSonicStateGrindDamageMiddle() {}
 #endif
 
 /* SLUS_218.46 0x001A8DB0 (112 bytes) */
 #if FAMILY_INSTANCE == 87
-// Family template: MW C++ virtual destructor of C_0084FD90 (vtable 0084FD90) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateBattery (vtable 0084FD90) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FD90Fv
+// SYMBOL: __dt__24CPlayerSpeedStateBatteryFv
 #include "common.h"
 
 
@@ -2191,22 +2191,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0084FD90 : C_0084BD20 {
-    virtual ~C_0084FD90();
+struct CPlayerSpeedStateBattery : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedStateBattery();
 };
-C_0084FD90::~C_0084FD90() {}
+CPlayerSpeedStateBattery::~CPlayerSpeedStateBattery() {}
 #endif
 
 /* SLUS_218.46 0x001A8F90 (112 bytes) */
 #if FAMILY_INSTANCE == 88
-// Family template: MW C++ virtual destructor of C_008524B0 (vtable 008524B0) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateRunDamageMiddle (vtable 008524B0) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008524B0Fv
+// SYMBOL: __dt__26CSonicStateRunDamageMiddleFv
 #include "common.h"
 
 
@@ -2216,22 +2216,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_008524B0 : C_0084BDB0 {
-    virtual ~C_008524B0();
+struct CSonicStateRunDamageMiddle : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicStateRunDamageMiddle();
 };
-C_008524B0::~C_008524B0() {}
+CSonicStateRunDamageMiddle::~CSonicStateRunDamageMiddle() {}
 #endif
 
 /* SLUS_218.46 0x001A9180 (112 bytes) */
 #if FAMILY_INSTANCE == 89
-// Family template: MW C++ virtual destructor of C_008535B0 (vtable 008535B0) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateShoesSliding (vtable 008535B0) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008535B0Fv
+// SYMBOL: __dt__29CPlayerSpeedStateShoesSlidingFv
 #include "common.h"
 
 
@@ -2241,22 +2241,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_008535B0 : C_0084BDB0 {
-    virtual ~C_008535B0();
+struct CPlayerSpeedStateShoesSliding : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CPlayerSpeedStateShoesSliding();
 };
-C_008535B0::~C_008535B0() {}
+CPlayerSpeedStateShoesSliding::~CPlayerSpeedStateShoesSliding() {}
 #endif
 
 /* SLUS_218.46 0x001A91F0 (112 bytes) */
 #if FAMILY_INSTANCE == 90
-// Family template: MW C++ virtual destructor of C_008532F0 (vtable 008532F0) : C_008535B0 (vtable 008535B0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateShoesSliding (vtable 008532F0) : CPlayerSpeedStateShoesSliding (vtable 008535B0, inline empty
 // destructor) : CD_00176880 (destructor out of line at 00176880, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008532F0Fv
+// SYMBOL: __dt__23CSonicStateShoesSlidingFv
 #include "common.h"
 
 
@@ -2266,22 +2266,22 @@ struct CD_00176880 {
 
 
 
-struct C_008535B0 : CD_00176880 {
-    virtual ~C_008535B0() {}
+struct CPlayerSpeedStateShoesSliding : CD_00176880 {
+    virtual ~CPlayerSpeedStateShoesSliding() {}
 };
 
-struct C_008532F0 : C_008535B0 {
-    virtual ~C_008532F0();
+struct CSonicStateShoesSliding : CPlayerSpeedStateShoesSliding {
+    virtual ~CSonicStateShoesSliding();
 };
-C_008532F0::~C_008532F0() {}
+CSonicStateShoesSliding::~CSonicStateShoesSliding() {}
 #endif
 
 /* SLUS_218.46 0x001A93F0 (112 bytes) */
 #if FAMILY_INSTANCE == 91
-// Family template: MW C++ virtual destructor of C_00853580 (vtable 00853580) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateGoalAir (vtable 00853580) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00853580Fv
+// SYMBOL: __dt__24CPlayerSpeedStateGoalAirFv
 #include "common.h"
 
 
@@ -2291,22 +2291,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_00853580 : C_0084BD20 {
-    virtual ~C_00853580();
+struct CPlayerSpeedStateGoalAir : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedStateGoalAir();
 };
-C_00853580::~C_00853580() {}
+CPlayerSpeedStateGoalAir::~CPlayerSpeedStateGoalAir() {}
 #endif
 
 /* SLUS_218.46 0x001A9940 (112 bytes) */
 #if FAMILY_INSTANCE == 92
-// Family template: MW C++ virtual destructor of C_00853350 (vtable 00853350) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateExternalControl (vtable 00853350) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00853350Fv
+// SYMBOL: __dt__32CPlayerSpeedStateExternalControlFv
 #include "common.h"
 
 
@@ -2316,22 +2316,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_00853350 : C_0084BD20 {
-    virtual ~C_00853350();
+struct CPlayerSpeedStateExternalControl : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedStateExternalControl();
 };
-C_00853350::~C_00853350() {}
+CPlayerSpeedStateExternalControl::~CPlayerSpeedStateExternalControl() {}
 #endif
 
 /* SLUS_218.46 0x001A9B20 (112 bytes) */
 #if FAMILY_INSTANCE == 93
-// Family template: MW C++ virtual destructor of C_008535E0 (vtable 008535E0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateTrickJumpSuccess (vtable 008535E0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008535E0Fv
+// SYMBOL: __dt__33CPlayerSpeedStateTrickJumpSuccessFv
 #include "common.h"
 
 
@@ -2341,22 +2341,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_008535E0 : C_0084BD20 {
-    virtual ~C_008535E0();
+struct CPlayerSpeedStateTrickJumpSuccess : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedStateTrickJumpSuccess();
 };
-C_008535E0::~C_008535E0() {}
+CPlayerSpeedStateTrickJumpSuccess::~CPlayerSpeedStateTrickJumpSuccess() {}
 #endif
 
 /* SLUS_218.46 0x001A9D20 (112 bytes) */
 #if FAMILY_INSTANCE == 94
-// Family template: MW C++ virtual destructor of C_00852220 (vtable 00852220) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateStandToSquat (vtable 00852220) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00852220Fv
+// SYMBOL: __dt__32CSonicContext_CStateStandToSquatFv
 #include "common.h"
 
 
@@ -2366,22 +2366,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_00852220 : C_0084BDB0 {
-    virtual ~C_00852220();
+struct CSonicContext_CStateStandToSquat : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicContext_CStateStandToSquat();
 };
-C_00852220::~C_00852220() {}
+CSonicContext_CStateStandToSquat::~CSonicContext_CStateStandToSquat() {}
 #endif
 
 /* SLUS_218.46 0x001A9F10 (112 bytes) */
 #if FAMILY_INSTANCE == 95
-// Family template: MW C++ virtual destructor of C_008521C0 (vtable 008521C0) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateSquatToStand (vtable 008521C0) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008521C0Fv
+// SYMBOL: __dt__32CSonicContext_CStateSquatToStandFv
 #include "common.h"
 
 
@@ -2391,22 +2391,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_008521C0 : C_0084BDB0 {
-    virtual ~C_008521C0();
+struct CSonicContext_CStateSquatToStand : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicContext_CStateSquatToStand();
 };
-C_008521C0::~C_008521C0() {}
+CSonicContext_CStateSquatToStand::~CSonicContext_CStateSquatToStand() {}
 #endif
 
 /* SLUS_218.46 0x001AA110 (112 bytes) */
 #if FAMILY_INSTANCE == 96
-// Family template: MW C++ virtual destructor of C_00852250 (vtable 00852250) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateSlidingToSquat (vtable 00852250) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00852250Fv
+// SYMBOL: __dt__34CSonicContext_CStateSlidingToSquatFv
 #include "common.h"
 
 
@@ -2416,22 +2416,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_00852250 : C_0084BDB0 {
-    virtual ~C_00852250();
+struct CSonicContext_CStateSlidingToSquat : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicContext_CStateSlidingToSquat();
 };
-C_00852250::~C_00852250() {}
+CSonicContext_CStateSlidingToSquat::~CSonicContext_CStateSlidingToSquat() {}
 #endif
 
 /* SLUS_218.46 0x001AA310 (112 bytes) */
 #if FAMILY_INSTANCE == 97
-// Family template: MW C++ virtual destructor of C_008521F0 (vtable 008521F0) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateSquatWalk (vtable 008521F0) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008521F0Fv
+// SYMBOL: __dt__29CSonicContext_CStateSquatWalkFv
 #include "common.h"
 
 
@@ -2441,22 +2441,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_008521F0 : C_0084BDB0 {
-    virtual ~C_008521F0();
+struct CSonicContext_CStateSquatWalk : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicContext_CStateSquatWalk();
 };
-C_008521F0::~C_008521F0() {}
+CSonicContext_CStateSquatWalk::~CSonicContext_CStateSquatWalk() {}
 #endif
 
 /* SLUS_218.46 0x001AA500 (112 bytes) */
 #if FAMILY_INSTANCE == 98
-// Family template: MW C++ virtual destructor of C_00852280 (vtable 00852280) : C_0084FEE0 (vtable 0084FEE0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateCrashWallRecover (vtable 00852280) : CPlayerSpeedStateDamageDownBase (vtable 0084FEE0, inline empty
 // destructor) : CD_00176880 (destructor out of line at 00176880, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00852280Fv
+// SYMBOL: __dt__33CPlayerSpeedStateCrashWallRecoverFv
 #include "common.h"
 
 
@@ -2466,22 +2466,22 @@ struct CD_00176880 {
 
 
 
-struct C_0084FEE0 : CD_00176880 {
-    virtual ~C_0084FEE0() {}
+struct CPlayerSpeedStateDamageDownBase : CD_00176880 {
+    virtual ~CPlayerSpeedStateDamageDownBase() {}
 };
 
-struct C_00852280 : C_0084FEE0 {
-    virtual ~C_00852280();
+struct CPlayerSpeedStateCrashWallRecover : CPlayerSpeedStateDamageDownBase {
+    virtual ~CPlayerSpeedStateCrashWallRecover();
 };
-C_00852280::~C_00852280() {}
+CPlayerSpeedStateCrashWallRecover::~CPlayerSpeedStateCrashWallRecover() {}
 #endif
 
 /* SLUS_218.46 0x001AA700 (112 bytes) */
 #if FAMILY_INSTANCE == 99
-// Family template: MW C++ virtual destructor of C_00852380 (vtable 00852380) : C_0084BEA0 (vtable 0084BEA0, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateJumpShortBase (vtable 00852380) : CPlayerSpeedContext_CStateJumpShort (vtable 0084BEA0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00852380Fv
+// SYMBOL: __dt__33CSonicContext_CStateJumpShortBaseFv
 #include "common.h"
 
 
@@ -2491,22 +2491,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BEA0 : CD_00176100 {
-    virtual ~C_0084BEA0() {}
+struct CPlayerSpeedContext_CStateJumpShort : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateJumpShort() {}
 };
 
-struct C_00852380 : C_0084BEA0 {
-    virtual ~C_00852380();
+struct CSonicContext_CStateJumpShortBase : CPlayerSpeedContext_CStateJumpShort {
+    virtual ~CSonicContext_CStateJumpShortBase();
 };
-C_00852380::~C_00852380() {}
+CSonicContext_CStateJumpShortBase::~CSonicContext_CStateJumpShortBase() {}
 #endif
 
 /* SLUS_218.46 0x001AA770 (112 bytes) */
 #if FAMILY_INSTANCE == 100
-// Family template: MW C++ virtual destructor of C_00852350 (vtable 00852350) : C_00852380 (vtable 00852380, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateStandJumpShort (vtable 00852350) : CSonicContext_CStateJumpShortBase (vtable 00852380, inline empty
 // destructor) : CD_00177B00 (destructor out of line at 00177B00, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00852350Fv
+// SYMBOL: __dt__34CSonicContext_CStateStandJumpShortFv
 #include "common.h"
 
 
@@ -2516,22 +2516,22 @@ struct CD_00177B00 {
 
 
 
-struct C_00852380 : CD_00177B00 {
-    virtual ~C_00852380() {}
+struct CSonicContext_CStateJumpShortBase : CD_00177B00 {
+    virtual ~CSonicContext_CStateJumpShortBase() {}
 };
 
-struct C_00852350 : C_00852380 {
-    virtual ~C_00852350();
+struct CSonicContext_CStateStandJumpShort : CSonicContext_CStateJumpShortBase {
+    virtual ~CSonicContext_CStateStandJumpShort();
 };
-C_00852350::~C_00852350() {}
+CSonicContext_CStateStandJumpShort::~CSonicContext_CStateStandJumpShort() {}
 #endif
 
 /* SLUS_218.46 0x001AA970 (112 bytes) */
 #if FAMILY_INSTANCE == 101
-// Family template: MW C++ virtual destructor of C_008523B0 (vtable 008523B0) : C_00852380 (vtable 00852380, inline empty
+// Family template: MW C++ virtual destructor of CSonicContext_CStateSquatJumpShort (vtable 008523B0) : CSonicContext_CStateJumpShortBase (vtable 00852380, inline empty
 // destructor) : CD_00177B00 (destructor out of line at 00177B00, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008523B0Fv
+// SYMBOL: __dt__34CSonicContext_CStateSquatJumpShortFv
 #include "common.h"
 
 
@@ -2541,22 +2541,22 @@ struct CD_00177B00 {
 
 
 
-struct C_00852380 : CD_00177B00 {
-    virtual ~C_00852380() {}
+struct CSonicContext_CStateJumpShortBase : CD_00177B00 {
+    virtual ~CSonicContext_CStateJumpShortBase() {}
 };
 
-struct C_008523B0 : C_00852380 {
-    virtual ~C_008523B0();
+struct CSonicContext_CStateSquatJumpShort : CSonicContext_CStateJumpShortBase {
+    virtual ~CSonicContext_CStateSquatJumpShort();
 };
-C_008523B0::~C_008523B0() {}
+CSonicContext_CStateSquatJumpShort::~CSonicContext_CStateSquatJumpShort() {}
 #endif
 
 /* SLUS_218.46 0x001AAB50 (112 bytes) */
 #if FAMILY_INSTANCE == 102
-// Family template: MW C++ virtual destructor of C_00854670 (vtable 00854670) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateWallWalkReady (vtable 00854670) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854670Fv
+// SYMBOL: __dt__24CSonicStateWallWalkReadyFv
 #include "common.h"
 
 
@@ -2566,22 +2566,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_00854670 : C_0084BDB0 {
-    virtual ~C_00854670();
+struct CSonicStateWallWalkReady : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicStateWallWalkReady();
 };
-C_00854670::~C_00854670() {}
+CSonicStateWallWalkReady::~CSonicStateWallWalkReady() {}
 #endif
 
 /* SLUS_218.46 0x001AAD30 (112 bytes) */
 #if FAMILY_INSTANCE == 103
-// Family template: MW C++ virtual destructor of C_008546A0 (vtable 008546A0) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateWallWalk (vtable 008546A0) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008546A0Fv
+// SYMBOL: __dt__19CSonicStateWallWalkFv
 #include "common.h"
 
 
@@ -2591,22 +2591,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_008546A0 : C_0084BDB0 {
-    virtual ~C_008546A0();
+struct CSonicStateWallWalk : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicStateWallWalk();
 };
-C_008546A0::~C_008546A0() {}
+CSonicStateWallWalk::~CSonicStateWallWalk() {}
 #endif
 
 /* SLUS_218.46 0x001AAF10 (112 bytes) */
 #if FAMILY_INSTANCE == 104
-// Family template: MW C++ virtual destructor of C_00854F80 (vtable 00854F80) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateBoostBlunder (vtable 00854F80) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854F80Fv
+// SYMBOL: __dt__23CSonicStateBoostBlunderFv
 #include "common.h"
 
 
@@ -2616,22 +2616,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_00854F80 : C_0084BDB0 {
-    virtual ~C_00854F80();
+struct CSonicStateBoostBlunder : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicStateBoostBlunder();
 };
-C_00854F80::~C_00854F80() {}
+CSonicStateBoostBlunder::~CSonicStateBoostBlunder() {}
 #endif
 
 /* SLUS_218.46 0x001AB0F0 (112 bytes) */
 #if FAMILY_INSTANCE == 105
-// Family template: MW C++ virtual destructor of C_00855020 (vtable 00855020) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateRubWall (vtable 00855020) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855020Fv
+// SYMBOL: __dt__24CPlayerSpeedStateRubWallFv
 #include "common.h"
 
 
@@ -2641,22 +2641,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_00855020 : C_0084BDB0 {
-    virtual ~C_00855020();
+struct CPlayerSpeedStateRubWall : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CPlayerSpeedStateRubWall();
 };
-C_00855020::~C_00855020() {}
+CPlayerSpeedStateRubWall::~CPlayerSpeedStateRubWall() {}
 #endif
 
 /* SLUS_218.46 0x001AB2D0 (112 bytes) */
 #if FAMILY_INSTANCE == 106
-// Family template: MW C++ virtual destructor of C_00856A80 (vtable 00856A80) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateSpinDashGround (vtable 00856A80) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00856A80Fv
+// SYMBOL: __dt__25CSonicStateSpinDashGroundFv
 #include "common.h"
 
 
@@ -2666,22 +2666,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_00856A80 : C_0084BDB0 {
-    virtual ~C_00856A80();
+struct CSonicStateSpinDashGround : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicStateSpinDashGround();
 };
-C_00856A80::~C_00856A80() {}
+CSonicStateSpinDashGround::~CSonicStateSpinDashGround() {}
 #endif
 
 /* SLUS_218.46 0x001AB4B0 (112 bytes) */
 #if FAMILY_INSTANCE == 107
-// Family template: MW C++ virtual destructor of C_00856A50 (vtable 00856A50) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateSpinJumpGround (vtable 00856A50) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00856A50Fv
+// SYMBOL: __dt__25CSonicStateSpinJumpGroundFv
 #include "common.h"
 
 
@@ -2691,22 +2691,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_00856A50 : C_0084BD20 {
-    virtual ~C_00856A50();
+struct CSonicStateSpinJumpGround : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateSpinJumpGround();
 };
-C_00856A50::~C_00856A50() {}
+CSonicStateSpinJumpGround::~CSonicStateSpinJumpGround() {}
 #endif
 
 /* SLUS_218.46 0x001AB690 (112 bytes) */
 #if FAMILY_INSTANCE == 108
-// Family template: MW C++ virtual destructor of C_00855F20 (vtable 00855F20) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateSpinStartingDemo (vtable 00855F20) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855F20Fv
+// SYMBOL: __dt__27CSonicStateSpinStartingDemoFv
 #include "common.h"
 
 
@@ -2716,22 +2716,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_00855F20 : C_0084BDB0 {
-    virtual ~C_00855F20();
+struct CSonicStateSpinStartingDemo : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicStateSpinStartingDemo();
 };
-C_00855F20::~C_00855F20() {}
+CSonicStateSpinStartingDemo::~CSonicStateSpinStartingDemo() {}
 #endif
 
 /* SLUS_218.46 0x001AB870 (112 bytes) */
 #if FAMILY_INSTANCE == 109
-// Family template: MW C++ virtual destructor of C_00855E80 (vtable 00855E80) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateSpinStartingDash (vtable 00855E80) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855E80Fv
+// SYMBOL: __dt__27CSonicStateSpinStartingDashFv
 #include "common.h"
 
 
@@ -2741,22 +2741,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_00855E80 : C_0084BDB0 {
-    virtual ~C_00855E80();
+struct CSonicStateSpinStartingDash : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicStateSpinStartingDash();
 };
-C_00855E80::~C_00855E80() {}
+CSonicStateSpinStartingDash::~CSonicStateSpinStartingDash() {}
 #endif
 
 /* SLUS_218.46 0x001ABA50 (112 bytes) */
 #if FAMILY_INSTANCE == 110
-// Family template: MW C++ virtual destructor of C_00855E50 (vtable 00855E50) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateSpinStartingStumble (vtable 00855E50) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855E50Fv
+// SYMBOL: __dt__30CSonicStateSpinStartingStumbleFv
 #include "common.h"
 
 
@@ -2766,22 +2766,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_00855E50 : C_0084BD20 {
-    virtual ~C_00855E50();
+struct CSonicStateSpinStartingStumble : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateSpinStartingStumble();
 };
-C_00855E50::~C_00855E50() {}
+CSonicStateSpinStartingStumble::~CSonicStateSpinStartingStumble() {}
 #endif
 
 /* SLUS_218.46 0x001ABC30 (112 bytes) */
 #if FAMILY_INSTANCE == 111
-// Family template: MW C++ virtual destructor of C_00855CD0 (vtable 00855CD0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateScenarioStageStart (vtable 00855CD0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855CD0Fv
+// SYMBOL: __dt__29CSonicStateScenarioStageStartFv
 #include "common.h"
 
 
@@ -2791,22 +2791,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_00855CD0 : C_0084BD20 {
-    virtual ~C_00855CD0();
+struct CSonicStateScenarioStageStart : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateScenarioStageStart();
 };
-C_00855CD0::~C_00855CD0() {}
+CSonicStateScenarioStageStart::~CSonicStateScenarioStageStart() {}
 #endif
 
 /* SLUS_218.46 0x001ABE10 (112 bytes) */
 #if FAMILY_INSTANCE == 112
-// Family template: MW C++ virtual destructor of C_00855D30 (vtable 00855D30) : C_00855D00 (vtable 00855D00, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateScenarioStageFinishGoal (vtable 00855D30) : CSonicStateScenarioStageFinishBase (vtable 00855D00, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855D30Fv
+// SYMBOL: __dt__34CSonicStateScenarioStageFinishGoalFv
 #include "common.h"
 
 
@@ -2816,22 +2816,22 @@ struct CD_00176100 {
 
 
 
-struct C_00855D00 : CD_00176100 {
-    virtual ~C_00855D00() {}
+struct CSonicStateScenarioStageFinishBase : CD_00176100 {
+    virtual ~CSonicStateScenarioStageFinishBase() {}
 };
 
-struct C_00855D30 : C_00855D00 {
-    virtual ~C_00855D30();
+struct CSonicStateScenarioStageFinishGoal : CSonicStateScenarioStageFinishBase {
+    virtual ~CSonicStateScenarioStageFinishGoal();
 };
-C_00855D30::~C_00855D30() {}
+CSonicStateScenarioStageFinishGoal::~CSonicStateScenarioStageFinishGoal() {}
 #endif
 
 /* SLUS_218.46 0x001ABFF0 (112 bytes) */
 #if FAMILY_INSTANCE == 113
-// Family template: MW C++ virtual destructor of C_00855D60 (vtable 00855D60) : C_00855D00 (vtable 00855D00, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateScenarioStageFinishLookat (vtable 00855D60) : CSonicStateScenarioStageFinishBase (vtable 00855D00, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855D60Fv
+// SYMBOL: __dt__36CSonicStateScenarioStageFinishLookatFv
 #include "common.h"
 
 
@@ -2841,22 +2841,22 @@ struct CD_00176100 {
 
 
 
-struct C_00855D00 : CD_00176100 {
-    virtual ~C_00855D00() {}
+struct CSonicStateScenarioStageFinishBase : CD_00176100 {
+    virtual ~CSonicStateScenarioStageFinishBase() {}
 };
 
-struct C_00855D60 : C_00855D00 {
-    virtual ~C_00855D60();
+struct CSonicStateScenarioStageFinishLookat : CSonicStateScenarioStageFinishBase {
+    virtual ~CSonicStateScenarioStageFinishLookat();
 };
-C_00855D60::~C_00855D60() {}
+CSonicStateScenarioStageFinishLookat::~CSonicStateScenarioStageFinishLookat() {}
 #endif
 
 /* SLUS_218.46 0x001AC1D0 (112 bytes) */
 #if FAMILY_INSTANCE == 114
-// Family template: MW C++ virtual destructor of C_00855D90 (vtable 00855D90) : C_00855D00 (vtable 00855D00, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateScenarioStageFinishReaction (vtable 00855D90) : CSonicStateScenarioStageFinishBase (vtable 00855D00, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855D90Fv
+// SYMBOL: __dt__38CSonicStateScenarioStageFinishReactionFv
 #include "common.h"
 
 
@@ -2866,22 +2866,22 @@ struct CD_00176100 {
 
 
 
-struct C_00855D00 : CD_00176100 {
-    virtual ~C_00855D00() {}
+struct CSonicStateScenarioStageFinishBase : CD_00176100 {
+    virtual ~CSonicStateScenarioStageFinishBase() {}
 };
 
-struct C_00855D90 : C_00855D00 {
-    virtual ~C_00855D90();
+struct CSonicStateScenarioStageFinishReaction : CSonicStateScenarioStageFinishBase {
+    virtual ~CSonicStateScenarioStageFinishReaction();
 };
-C_00855D90::~C_00855D90() {}
+CSonicStateScenarioStageFinishReaction::~CSonicStateScenarioStageFinishReaction() {}
 #endif
 
 /* SLUS_218.46 0x001AC3B0 (112 bytes) */
 #if FAMILY_INSTANCE == 115
-// Family template: MW C++ virtual destructor of C_00855C40 (vtable 00855C40) : C_00855C10 (vtable 00855C10, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateHangOnPulley (vtable 00855C40) : CPlayerSpeedStateHangOnBase (vtable 00855C10, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855C40Fv
+// SYMBOL: __dt__23CSonicStateHangOnPulleyFv
 #include "common.h"
 
 
@@ -2891,22 +2891,22 @@ struct CD_00176100 {
 
 
 
-struct C_00855C10 : CD_00176100 {
-    virtual ~C_00855C10() {}
+struct CPlayerSpeedStateHangOnBase : CD_00176100 {
+    virtual ~CPlayerSpeedStateHangOnBase() {}
 };
 
-struct C_00855C40 : C_00855C10 {
-    virtual ~C_00855C40();
+struct CSonicStateHangOnPulley : CPlayerSpeedStateHangOnBase {
+    virtual ~CSonicStateHangOnPulley();
 };
-C_00855C40::~C_00855C40() {}
+CSonicStateHangOnPulley::~CSonicStateHangOnPulley() {}
 #endif
 
 /* SLUS_218.46 0x001AC590 (112 bytes) */
 #if FAMILY_INSTANCE == 116
-// Family template: MW C++ virtual destructor of C_00855C70 (vtable 00855C70) : C_00855C10 (vtable 00855C10, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateHangOnString (vtable 00855C70) : CPlayerSpeedStateHangOnBase (vtable 00855C10, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855C70Fv
+// SYMBOL: __dt__23CSonicStateHangOnStringFv
 #include "common.h"
 
 
@@ -2916,22 +2916,22 @@ struct CD_00176100 {
 
 
 
-struct C_00855C10 : CD_00176100 {
-    virtual ~C_00855C10() {}
+struct CPlayerSpeedStateHangOnBase : CD_00176100 {
+    virtual ~CPlayerSpeedStateHangOnBase() {}
 };
 
-struct C_00855C70 : C_00855C10 {
-    virtual ~C_00855C70();
+struct CSonicStateHangOnString : CPlayerSpeedStateHangOnBase {
+    virtual ~CSonicStateHangOnString();
 };
-C_00855C70::~C_00855C70() {}
+CSonicStateHangOnString::~CSonicStateHangOnString() {}
 #endif
 
 /* SLUS_218.46 0x001AC770 (112 bytes) */
 #if FAMILY_INSTANCE == 117
-// Family template: MW C++ virtual destructor of C_00855CA0 (vtable 00855CA0) : C_00855C10 (vtable 00855C10, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateHangOnPoleJump (vtable 00855CA0) : CPlayerSpeedStateHangOnBase (vtable 00855C10, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855CA0Fv
+// SYMBOL: __dt__25CSonicStateHangOnPoleJumpFv
 #include "common.h"
 
 
@@ -2941,22 +2941,22 @@ struct CD_00176100 {
 
 
 
-struct C_00855C10 : CD_00176100 {
-    virtual ~C_00855C10() {}
+struct CPlayerSpeedStateHangOnBase : CD_00176100 {
+    virtual ~CPlayerSpeedStateHangOnBase() {}
 };
 
-struct C_00855CA0 : C_00855C10 {
-    virtual ~C_00855CA0();
+struct CSonicStateHangOnPoleJump : CPlayerSpeedStateHangOnBase {
+    virtual ~CSonicStateHangOnPoleJump();
 };
-C_00855CA0::~C_00855CA0() {}
+CSonicStateHangOnPoleJump::~CSonicStateHangOnPoleJump() {}
 #endif
 
 /* SLUS_218.46 0x001AC950 (112 bytes) */
 #if FAMILY_INSTANCE == 118
-// Family template: MW C++ virtual destructor of C_00856280 (vtable 00856280) : C_00855C10 (vtable 00855C10, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateHangOnRocket (vtable 00856280) : CPlayerSpeedStateHangOnBase (vtable 00855C10, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00856280Fv
+// SYMBOL: __dt__23CSonicStateHangOnRocketFv
 #include "common.h"
 
 
@@ -2966,22 +2966,22 @@ struct CD_00176100 {
 
 
 
-struct C_00855C10 : CD_00176100 {
-    virtual ~C_00855C10() {}
+struct CPlayerSpeedStateHangOnBase : CD_00176100 {
+    virtual ~CPlayerSpeedStateHangOnBase() {}
 };
 
-struct C_00856280 : C_00855C10 {
-    virtual ~C_00856280();
+struct CSonicStateHangOnRocket : CPlayerSpeedStateHangOnBase {
+    virtual ~CSonicStateHangOnRocket();
 };
-C_00856280::~C_00856280() {}
+CSonicStateHangOnRocket::~CSonicStateHangOnRocket() {}
 #endif
 
 /* SLUS_218.46 0x001ACEC0 (112 bytes) */
 #if FAMILY_INSTANCE == 119
-// Family template: MW C++ virtual destructor of C_0085A070 (vtable 0085A070) : C_00855C10 (vtable 00855C10, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateHangOnCannon (vtable 0085A070) : CPlayerSpeedStateHangOnBase (vtable 00855C10, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085A070Fv
+// SYMBOL: __dt__23CSonicStateHangOnCannonFv
 #include "common.h"
 
 
@@ -2991,22 +2991,22 @@ struct CD_00176100 {
 
 
 
-struct C_00855C10 : CD_00176100 {
-    virtual ~C_00855C10() {}
+struct CPlayerSpeedStateHangOnBase : CD_00176100 {
+    virtual ~CPlayerSpeedStateHangOnBase() {}
 };
 
-struct C_0085A070 : C_00855C10 {
-    virtual ~C_0085A070();
+struct CSonicStateHangOnCannon : CPlayerSpeedStateHangOnBase {
+    virtual ~CSonicStateHangOnCannon();
 };
-C_0085A070::~C_0085A070() {}
+CSonicStateHangOnCannon::~CSonicStateHangOnCannon() {}
 #endif
 
 /* SLUS_218.46 0x001AD0A0 (112 bytes) */
 #if FAMILY_INSTANCE == 120
-// Family template: MW C++ virtual destructor of C_0085A040 (vtable 0085A040) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateHangOnCannonFire (vtable 0085A040) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085A040Fv
+// SYMBOL: __dt__27CSonicStateHangOnCannonFireFv
 #include "common.h"
 
 
@@ -3016,22 +3016,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0085A040 : C_0084BD20 {
-    virtual ~C_0085A040();
+struct CSonicStateHangOnCannonFire : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateHangOnCannonFire();
 };
-C_0085A040::~C_0085A040() {}
+CSonicStateHangOnCannonFire::~CSonicStateHangOnCannonFire() {}
 #endif
 
 /* SLUS_218.46 0x001AD4C0 (112 bytes) */
 #if FAMILY_INSTANCE == 121
-// Family template: MW C++ virtual destructor of C_00857040 (vtable 00857040) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateBobsleighRideOn (vtable 00857040) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00857040Fv
+// SYMBOL: __dt__26CSonicStateBobsleighRideOnFv
 #include "common.h"
 
 
@@ -3041,22 +3041,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_00857040 : C_0084BD20 {
-    virtual ~C_00857040();
+struct CSonicStateBobsleighRideOn : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateBobsleighRideOn();
 };
-C_00857040::~C_00857040() {}
+CSonicStateBobsleighRideOn::~CSonicStateBobsleighRideOn() {}
 #endif
 
 /* SLUS_218.46 0x001AD6C0 (112 bytes) */
 #if FAMILY_INSTANCE == 122
-// Family template: MW C++ virtual destructor of C_008565E0 (vtable 008565E0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateBobsleigh (vtable 008565E0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008565E0Fv
+// SYMBOL: __dt__20CSonicStateBobsleighFv
 #include "common.h"
 
 
@@ -3066,22 +3066,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_008565E0 : C_0084BD20 {
-    virtual ~C_008565E0();
+struct CSonicStateBobsleigh : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateBobsleigh();
 };
-C_008565E0::~C_008565E0() {}
+CSonicStateBobsleigh::~CSonicStateBobsleigh() {}
 #endif
 
 /* SLUS_218.46 0x001AD8C0 (112 bytes) */
 #if FAMILY_INSTANCE == 123
-// Family template: MW C++ virtual destructor of C_00856610 (vtable 00856610) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateBobsleighJump (vtable 00856610) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00856610Fv
+// SYMBOL: __dt__24CSonicStateBobsleighJumpFv
 #include "common.h"
 
 
@@ -3091,22 +3091,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_00856610 : C_0084BD20 {
-    virtual ~C_00856610();
+struct CSonicStateBobsleighJump : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateBobsleighJump();
 };
-C_00856610::~C_00856610() {}
+CSonicStateBobsleighJump::~CSonicStateBobsleighJump() {}
 #endif
 
 /* SLUS_218.46 0x001ADAD0 (112 bytes) */
 #if FAMILY_INSTANCE == 124
-// Family template: MW C++ virtual destructor of C_00857000 (vtable 00857000) : C_00854DF0 (vtable 00854DF0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateBobsleighSpring (vtable 00857000) : CPlayerSpeedContext_CStateJumpSpringBase (vtable 00854DF0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00857000Fv
+// SYMBOL: __dt__26CSonicStateBobsleighSpringFv
 #include "common.h"
 
 
@@ -3116,22 +3116,22 @@ struct CD_00176100 {
 
 
 
-struct C_00854DF0 : CD_00176100 {
-    virtual ~C_00854DF0() {}
+struct CPlayerSpeedContext_CStateJumpSpringBase : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateJumpSpringBase() {}
 };
 
-struct C_00857000 : C_00854DF0 {
-    virtual ~C_00857000();
+struct CSonicStateBobsleighSpring : CPlayerSpeedContext_CStateJumpSpringBase {
+    virtual ~CSonicStateBobsleighSpring();
 };
-C_00857000::~C_00857000() {}
+CSonicStateBobsleighSpring::~CSonicStateBobsleighSpring() {}
 #endif
 
 /* SLUS_218.46 0x001ADEE0 (112 bytes) */
 #if FAMILY_INSTANCE == 125
-// Family template: MW C++ virtual destructor of C_0085C2A0 (vtable 0085C2A0) : C_0084BDB0 (vtable 0084BDB0, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateOnWaterWalk (vtable 0085C2A0) : CPlayerSpeedContext_CStateBaseOnGround (vtable 0084BDB0, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085C2A0Fv
+// SYMBOL: __dt__22CSonicStateOnWaterWalkFv
 #include "common.h"
 
 
@@ -3141,22 +3141,22 @@ struct CD_00176100 {
 
 
 
-struct C_0084BDB0 : CD_00176100 {
-    virtual ~C_0084BDB0() {}
+struct CPlayerSpeedContext_CStateBaseOnGround : CD_00176100 {
+    virtual ~CPlayerSpeedContext_CStateBaseOnGround() {}
 };
 
-struct C_0085C2A0 : C_0084BDB0 {
-    virtual ~C_0085C2A0();
+struct CSonicStateOnWaterWalk : CPlayerSpeedContext_CStateBaseOnGround {
+    virtual ~CSonicStateOnWaterWalk();
 };
-C_0085C2A0::~C_0085C2A0() {}
+CSonicStateOnWaterWalk::~CSonicStateOnWaterWalk() {}
 #endif
 
 /* SLUS_218.46 0x001AE0C0 (112 bytes) */
 #if FAMILY_INSTANCE == 126
-// Family template: MW C++ virtual destructor of C_0085C3D0 (vtable 0085C3D0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateStop (vtable 0085C3D0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085C3D0Fv
+// SYMBOL: __dt__21CPlayerSpeedStateStopFv
 #include "common.h"
 
 
@@ -3166,22 +3166,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0085C3D0 : C_0084BD20 {
-    virtual ~C_0085C3D0();
+struct CPlayerSpeedStateStop : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedStateStop();
 };
-C_0085C3D0::~C_0085C3D0() {}
+CPlayerSpeedStateStop::~CPlayerSpeedStateStop() {}
 #endif
 
 /* SLUS_218.46 0x001AE2A0 (112 bytes) */
 #if FAMILY_INSTANCE == 127
-// Family template: MW C++ virtual destructor of C_0085A010 (vtable 0085A010) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateForwardAutoRunDamage (vtable 0085A010) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085A010Fv
+// SYMBOL: __dt__31CSonicStateForwardAutoRunDamageFv
 #include "common.h"
 
 
@@ -3191,22 +3191,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0085A010 : C_0084BD20 {
-    virtual ~C_0085A010();
+struct CSonicStateForwardAutoRunDamage : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateForwardAutoRunDamage();
 };
-C_0085A010::~C_0085A010() {}
+CSonicStateForwardAutoRunDamage::~CSonicStateForwardAutoRunDamage() {}
 #endif
 
 /* SLUS_218.46 0x001AEC90 (112 bytes) */
 #if FAMILY_INSTANCE == 128
-// Family template: MW C++ virtual destructor of C_0085D170 (vtable 0085D170) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateDamageFreeze (vtable 0085D170) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085D170Fv
+// SYMBOL: __dt__23CSonicStateDamageFreezeFv
 #include "common.h"
 
 
@@ -3216,22 +3216,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0085D170 : C_0084BD20 {
-    virtual ~C_0085D170();
+struct CSonicStateDamageFreeze : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateDamageFreeze();
 };
-C_0085D170::~C_0085D170() {}
+CSonicStateDamageFreeze::~CSonicStateDamageFreeze() {}
 #endif
 
 /* SLUS_218.46 0x00203360 (112 bytes) */
 #if FAMILY_INSTANCE == 129
-// Family template: MW C++ virtual destructor of C_00850EC0 (vtable 00850EC0) : C_0084B990 (vtable 0084B990, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedPostureInput2DStandard (vtable 00850EC0) : IPostureInput (vtable 0084B990, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00850EC0Fv
+// SYMBOL: __dt__34CPlayerSpeedPostureInput2DStandardFv
 #include "common.h"
 
 
@@ -3241,22 +3241,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084B990 : CD_00169AF0 {
-    virtual ~C_0084B990() {}
+struct IPostureInput : CD_00169AF0 {
+    virtual ~IPostureInput() {}
 };
 
-struct C_00850EC0 : C_0084B990 {
-    virtual ~C_00850EC0();
+struct CPlayerSpeedPostureInput2DStandard : IPostureInput {
+    virtual ~CPlayerSpeedPostureInput2DStandard();
 };
-C_00850EC0::~C_00850EC0() {}
+CPlayerSpeedPostureInput2DStandard::~CPlayerSpeedPostureInput2DStandard() {}
 #endif
 
 /* SLUS_218.46 0x00203540 (112 bytes) */
 #if FAMILY_INSTANCE == 130
-// Family template: MW C++ virtual destructor of C_00852450 (vtable 00852450) : C_0084B990 (vtable 0084B990, inline empty
+// Family template: MW C++ virtual destructor of CSonicPostureInput2DKeepRunning (vtable 00852450) : IPostureInput (vtable 0084B990, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00852450Fv
+// SYMBOL: __dt__31CSonicPostureInput2DKeepRunningFv
 #include "common.h"
 
 
@@ -3266,22 +3266,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084B990 : CD_00169AF0 {
-    virtual ~C_0084B990() {}
+struct IPostureInput : CD_00169AF0 {
+    virtual ~IPostureInput() {}
 };
 
-struct C_00852450 : C_0084B990 {
-    virtual ~C_00852450();
+struct CSonicPostureInput2DKeepRunning : IPostureInput {
+    virtual ~CSonicPostureInput2DKeepRunning();
 };
-C_00852450::~C_00852450() {}
+CSonicPostureInput2DKeepRunning::~CSonicPostureInput2DKeepRunning() {}
 #endif
 
 /* SLUS_218.46 0x00204B50 (112 bytes) */
 #if FAMILY_INSTANCE == 131
-// Family template: MW C++ virtual destructor of C_0084F9E0 (vtable 0084F9E0) : C_0084BC40 (vtable 0084BC40, inline empty
+// Family template: MW C++ virtual destructor of TPostureBrake_CPlayerSpeedPosture2DCommon (vtable 0084F9E0) : CPlayerSpeedPostureBrake (vtable 0084BC40, inline empty
 // destructor) : CD_00175280 (destructor out of line at 00175280, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084F9E0Fv
+// SYMBOL: __dt__41TPostureBrake_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 
 
@@ -3291,22 +3291,22 @@ struct CD_00175280 {
 
 
 
-struct C_0084BC40 : CD_00175280 {
-    virtual ~C_0084BC40() {}
+struct CPlayerSpeedPostureBrake : CD_00175280 {
+    virtual ~CPlayerSpeedPostureBrake() {}
 };
 
-struct C_0084F9E0 : C_0084BC40 {
-    virtual ~C_0084F9E0();
+struct TPostureBrake_CPlayerSpeedPosture2DCommon : CPlayerSpeedPostureBrake {
+    virtual ~TPostureBrake_CPlayerSpeedPosture2DCommon();
 };
-C_0084F9E0::~C_0084F9E0() {}
+TPostureBrake_CPlayerSpeedPosture2DCommon::~TPostureBrake_CPlayerSpeedPosture2DCommon() {}
 #endif
 
 /* SLUS_218.46 0x00204D70 (112 bytes) */
 #if FAMILY_INSTANCE == 132
-// Family template: MW C++ virtual destructor of C_0084F980 (vtable 0084F980) : C_0084BC00 (vtable 0084BC00, inline empty
+// Family template: MW C++ virtual destructor of TPostureStop_CPlayerSpeedPosture2DCommon (vtable 0084F980) : CPlayerSpeedPostureStop (vtable 0084BC00, inline empty
 // destructor) : CD_00175280 (destructor out of line at 00175280, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084F980Fv
+// SYMBOL: __dt__40TPostureStop_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 
 
@@ -3316,22 +3316,22 @@ struct CD_00175280 {
 
 
 
-struct C_0084BC00 : CD_00175280 {
-    virtual ~C_0084BC00() {}
+struct CPlayerSpeedPostureStop : CD_00175280 {
+    virtual ~CPlayerSpeedPostureStop() {}
 };
 
-struct C_0084F980 : C_0084BC00 {
-    virtual ~C_0084F980();
+struct TPostureStop_CPlayerSpeedPosture2DCommon : CPlayerSpeedPostureStop {
+    virtual ~TPostureStop_CPlayerSpeedPosture2DCommon();
 };
-C_0084F980::~C_0084F980() {}
+TPostureStop_CPlayerSpeedPosture2DCommon::~TPostureStop_CPlayerSpeedPosture2DCommon() {}
 #endif
 
 /* SLUS_218.46 0x002053F0 (112 bytes) */
 #if FAMILY_INSTANCE == 133
-// Family template: MW C++ virtual destructor of C_0084F8A0 (vtable 0084F8A0) : C_00853650 (vtable 00853650, inline empty
+// Family template: MW C++ virtual destructor of TPostureShoesSliding_CPlayerSpeedPosture2DCommon (vtable 0084F8A0) : CPlayerSpeedPostureShoesSliding (vtable 00853650, inline empty
 // destructor) : CD_00175280 (destructor out of line at 00175280, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084F8A0Fv
+// SYMBOL: __dt__48TPostureShoesSliding_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 
 
@@ -3341,22 +3341,22 @@ struct CD_00175280 {
 
 
 
-struct C_00853650 : CD_00175280 {
-    virtual ~C_00853650() {}
+struct CPlayerSpeedPostureShoesSliding : CD_00175280 {
+    virtual ~CPlayerSpeedPostureShoesSliding() {}
 };
 
-struct C_0084F8A0 : C_00853650 {
-    virtual ~C_0084F8A0();
+struct TPostureShoesSliding_CPlayerSpeedPosture2DCommon : CPlayerSpeedPostureShoesSliding {
+    virtual ~TPostureShoesSliding_CPlayerSpeedPosture2DCommon();
 };
-C_0084F8A0::~C_0084F8A0() {}
+TPostureShoesSliding_CPlayerSpeedPosture2DCommon::~TPostureShoesSliding_CPlayerSpeedPosture2DCommon() {}
 #endif
 
 /* SLUS_218.46 0x00205610 (112 bytes) */
 #if FAMILY_INSTANCE == 134
-// Family template: MW C++ virtual destructor of C_0084F840 (vtable 0084F840) : C_00854170 (vtable 00854170, inline empty
+// Family template: MW C++ virtual destructor of TPostureWallJumpReady_CPlayerSpeedPosture2DCommon (vtable 0084F840) : CSonicPostureWallJumpReady (vtable 00854170, inline empty
 // destructor) : CD_00175280 (destructor out of line at 00175280, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084F840Fv
+// SYMBOL: __dt__49TPostureWallJumpReady_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 
 
@@ -3366,22 +3366,22 @@ struct CD_00175280 {
 
 
 
-struct C_00854170 : CD_00175280 {
-    virtual ~C_00854170() {}
+struct CSonicPostureWallJumpReady : CD_00175280 {
+    virtual ~CSonicPostureWallJumpReady() {}
 };
 
-struct C_0084F840 : C_00854170 {
-    virtual ~C_0084F840();
+struct TPostureWallJumpReady_CPlayerSpeedPosture2DCommon : CSonicPostureWallJumpReady {
+    virtual ~TPostureWallJumpReady_CPlayerSpeedPosture2DCommon();
 };
-C_0084F840::~C_0084F840() {}
+TPostureWallJumpReady_CPlayerSpeedPosture2DCommon::~TPostureWallJumpReady_CPlayerSpeedPosture2DCommon() {}
 #endif
 
 /* SLUS_218.46 0x00205830 (112 bytes) */
 #if FAMILY_INSTANCE == 135
-// Family template: MW C++ virtual destructor of C_0084F7E0 (vtable 0084F7E0) : C_00854830 (vtable 00854830, inline empty
+// Family template: MW C++ virtual destructor of TPostureWallWalkReady_CPlayerSpeedPosture2DCommon (vtable 0084F7E0) : CSonicPostureWallWalkReady (vtable 00854830, inline empty
 // destructor) : CD_00175280 (destructor out of line at 00175280, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084F7E0Fv
+// SYMBOL: __dt__49TPostureWallWalkReady_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 
 
@@ -3391,22 +3391,22 @@ struct CD_00175280 {
 
 
 
-struct C_00854830 : CD_00175280 {
-    virtual ~C_00854830() {}
+struct CSonicPostureWallWalkReady : CD_00175280 {
+    virtual ~CSonicPostureWallWalkReady() {}
 };
 
-struct C_0084F7E0 : C_00854830 {
-    virtual ~C_0084F7E0();
+struct TPostureWallWalkReady_CPlayerSpeedPosture2DCommon : CSonicPostureWallWalkReady {
+    virtual ~TPostureWallWalkReady_CPlayerSpeedPosture2DCommon();
 };
-C_0084F7E0::~C_0084F7E0() {}
+TPostureWallWalkReady_CPlayerSpeedPosture2DCommon::~TPostureWallWalkReady_CPlayerSpeedPosture2DCommon() {}
 #endif
 
 /* SLUS_218.46 0x00207D60 (112 bytes) */
 #if FAMILY_INSTANCE == 136
-// Family template: MW C++ virtual destructor of C_0084FC80 (vtable 0084FC80) : C_0084FCB0 (vtable 0084FCB0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateTrickJump_CStateBegin (vtable 0084FC80) : CStateMachine_CPlayerSpeedStateTrickJump_CState (vtable 0084FCB0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FC80Fv
+// SYMBOL: __dt__38CPlayerSpeedStateTrickJump_CStateBeginFv
 #include "common.h"
 
 
@@ -3416,22 +3416,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0084FCB0 : CD_000F9720 {
-    virtual ~C_0084FCB0() {}
+struct CStateMachine_CPlayerSpeedStateTrickJump_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerSpeedStateTrickJump_CState() {}
 };
 
-struct C_0084FC80 : C_0084FCB0 {
-    virtual ~C_0084FC80();
+struct CPlayerSpeedStateTrickJump_CStateBegin : CStateMachine_CPlayerSpeedStateTrickJump_CState {
+    virtual ~CPlayerSpeedStateTrickJump_CStateBegin();
 };
-C_0084FC80::~C_0084FC80() {}
+CPlayerSpeedStateTrickJump_CStateBegin::~CPlayerSpeedStateTrickJump_CStateBegin() {}
 #endif
 
 /* SLUS_218.46 0x00208100 (112 bytes) */
 #if FAMILY_INSTANCE == 137
-// Family template: MW C++ virtual destructor of C_0084FC30 (vtable 0084FC30) : C_0084FCB0 (vtable 0084FCB0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateTrickJump_CStateBeginSlow (vtable 0084FC30) : CStateMachine_CPlayerSpeedStateTrickJump_CState (vtable 0084FCB0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FC30Fv
+// SYMBOL: __dt__42CPlayerSpeedStateTrickJump_CStateBeginSlowFv
 #include "common.h"
 
 
@@ -3441,22 +3441,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0084FCB0 : CD_000F9720 {
-    virtual ~C_0084FCB0() {}
+struct CStateMachine_CPlayerSpeedStateTrickJump_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerSpeedStateTrickJump_CState() {}
 };
 
-struct C_0084FC30 : C_0084FCB0 {
-    virtual ~C_0084FC30();
+struct CPlayerSpeedStateTrickJump_CStateBeginSlow : CStateMachine_CPlayerSpeedStateTrickJump_CState {
+    virtual ~CPlayerSpeedStateTrickJump_CStateBeginSlow();
 };
-C_0084FC30::~C_0084FC30() {}
+CPlayerSpeedStateTrickJump_CStateBeginSlow::~CPlayerSpeedStateTrickJump_CStateBeginSlow() {}
 #endif
 
 /* SLUS_218.46 0x00208440 (112 bytes) */
 #if FAMILY_INSTANCE == 138
-// Family template: MW C++ virtual destructor of C_0084FBE0 (vtable 0084FBE0) : C_0084FCB0 (vtable 0084FCB0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateTrickJump_CStateQTE (vtable 0084FBE0) : CStateMachine_CPlayerSpeedStateTrickJump_CState (vtable 0084FCB0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FBE0Fv
+// SYMBOL: __dt__36CPlayerSpeedStateTrickJump_CStateQTEFv
 #include "common.h"
 
 
@@ -3466,22 +3466,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0084FCB0 : CD_000F9720 {
-    virtual ~C_0084FCB0() {}
+struct CStateMachine_CPlayerSpeedStateTrickJump_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerSpeedStateTrickJump_CState() {}
 };
 
-struct C_0084FBE0 : C_0084FCB0 {
-    virtual ~C_0084FBE0();
+struct CPlayerSpeedStateTrickJump_CStateQTE : CStateMachine_CPlayerSpeedStateTrickJump_CState {
+    virtual ~CPlayerSpeedStateTrickJump_CStateQTE();
 };
-C_0084FBE0::~C_0084FBE0() {}
+CPlayerSpeedStateTrickJump_CStateQTE::~CPlayerSpeedStateTrickJump_CStateQTE() {}
 #endif
 
 /* SLUS_218.46 0x00208A60 (112 bytes) */
 #if FAMILY_INSTANCE == 139
-// Family template: MW C++ virtual destructor of C_0084FB90 (vtable 0084FB90) : C_0084FCB0 (vtable 0084FCB0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateTrickJump_CStateEndSlow (vtable 0084FB90) : CStateMachine_CPlayerSpeedStateTrickJump_CState (vtable 0084FCB0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084FB90Fv
+// SYMBOL: __dt__40CPlayerSpeedStateTrickJump_CStateEndSlowFv
 #include "common.h"
 
 
@@ -3491,22 +3491,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0084FCB0 : CD_000F9720 {
-    virtual ~C_0084FCB0() {}
+struct CStateMachine_CPlayerSpeedStateTrickJump_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerSpeedStateTrickJump_CState() {}
 };
 
-struct C_0084FB90 : C_0084FCB0 {
-    virtual ~C_0084FB90();
+struct CPlayerSpeedStateTrickJump_CStateEndSlow : CStateMachine_CPlayerSpeedStateTrickJump_CState {
+    virtual ~CPlayerSpeedStateTrickJump_CStateEndSlow();
 };
-C_0084FB90::~C_0084FB90() {}
+CPlayerSpeedStateTrickJump_CStateEndSlow::~CPlayerSpeedStateTrickJump_CStateEndSlow() {}
 #endif
 
 /* SLUS_218.46 0x002610F0 (112 bytes) */
 #if FAMILY_INSTANCE == 140
-// Family template: MW C++ virtual destructor of C_008518E0 (vtable 008518E0) : C_00851950 (vtable 00851950, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedPosture2DCommon_CStateNormal (vtable 008518E0) : CStateMachine_CPlayerSpeedPosture2DCommon_CState (vtable 00851950, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008518E0Fv
+// SYMBOL: __dt__40CPlayerSpeedPosture2DCommon_CStateNormalFv
 #include "common.h"
 
 
@@ -3516,22 +3516,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00851950 : CD_000F9720 {
-    virtual ~C_00851950() {}
+struct CStateMachine_CPlayerSpeedPosture2DCommon_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerSpeedPosture2DCommon_CState() {}
 };
 
-struct C_008518E0 : C_00851950 {
-    virtual ~C_008518E0();
+struct CPlayerSpeedPosture2DCommon_CStateNormal : CStateMachine_CPlayerSpeedPosture2DCommon_CState {
+    virtual ~CPlayerSpeedPosture2DCommon_CStateNormal();
 };
-C_008518E0::~C_008518E0() {}
+CPlayerSpeedPosture2DCommon_CStateNormal::~CPlayerSpeedPosture2DCommon_CStateNormal() {}
 #endif
 
 /* SLUS_218.46 0x002637F0 (112 bytes) */
 #if FAMILY_INSTANCE == 141
-// Family template: MW C++ virtual destructor of C_00851890 (vtable 00851890) : C_00851950 (vtable 00851950, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedPosture2DCommon_CStateToBottomPath (vtable 00851890) : CStateMachine_CPlayerSpeedPosture2DCommon_CState (vtable 00851950, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00851890Fv
+// SYMBOL: __dt__46CPlayerSpeedPosture2DCommon_CStateToBottomPathFv
 #include "common.h"
 
 
@@ -3541,22 +3541,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00851950 : CD_000F9720 {
-    virtual ~C_00851950() {}
+struct CStateMachine_CPlayerSpeedPosture2DCommon_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerSpeedPosture2DCommon_CState() {}
 };
 
-struct C_00851890 : C_00851950 {
-    virtual ~C_00851890();
+struct CPlayerSpeedPosture2DCommon_CStateToBottomPath : CStateMachine_CPlayerSpeedPosture2DCommon_CState {
+    virtual ~CPlayerSpeedPosture2DCommon_CStateToBottomPath();
 };
-C_00851890::~C_00851890() {}
+CPlayerSpeedPosture2DCommon_CStateToBottomPath::~CPlayerSpeedPosture2DCommon_CStateToBottomPath() {}
 #endif
 
 /* SLUS_218.46 0x002A9AF0 (112 bytes) */
 #if FAMILY_INSTANCE == 142
-// Family template: MW C++ virtual destructor of C_00852520 (vtable 00852520) : C_00852660 (vtable 00852660, inline empty
+// Family template: MW C++ virtual destructor of CBoostCameraPlugin_CStateNoBoost (vtable 00852520) : CStateMachine_CBoostCameraPlugin_CState (vtable 00852660, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00852520Fv
+// SYMBOL: __dt__32CBoostCameraPlugin_CStateNoBoostFv
 #include "common.h"
 
 
@@ -3566,22 +3566,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00852660 : CD_000F9720 {
-    virtual ~C_00852660() {}
+struct CStateMachine_CBoostCameraPlugin_CState : CD_000F9720 {
+    virtual ~CStateMachine_CBoostCameraPlugin_CState() {}
 };
 
-struct C_00852520 : C_00852660 {
-    virtual ~C_00852520();
+struct CBoostCameraPlugin_CStateNoBoost : CStateMachine_CBoostCameraPlugin_CState {
+    virtual ~CBoostCameraPlugin_CStateNoBoost();
 };
-C_00852520::~C_00852520() {}
+CBoostCameraPlugin_CStateNoBoost::~CBoostCameraPlugin_CStateNoBoost() {}
 #endif
 
 /* SLUS_218.46 0x002A9E00 (112 bytes) */
 #if FAMILY_INSTANCE == 143
-// Family template: MW C++ virtual destructor of C_008525D0 (vtable 008525D0) : C_00852660 (vtable 00852660, inline empty
+// Family template: MW C++ virtual destructor of CBoostCameraPlugin_CStateBoostBegin (vtable 008525D0) : CStateMachine_CBoostCameraPlugin_CState (vtable 00852660, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008525D0Fv
+// SYMBOL: __dt__35CBoostCameraPlugin_CStateBoostBeginFv
 #include "common.h"
 
 
@@ -3591,22 +3591,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00852660 : CD_000F9720 {
-    virtual ~C_00852660() {}
+struct CStateMachine_CBoostCameraPlugin_CState : CD_000F9720 {
+    virtual ~CStateMachine_CBoostCameraPlugin_CState() {}
 };
 
-struct C_008525D0 : C_00852660 {
-    virtual ~C_008525D0();
+struct CBoostCameraPlugin_CStateBoostBegin : CStateMachine_CBoostCameraPlugin_CState {
+    virtual ~CBoostCameraPlugin_CStateBoostBegin();
 };
-C_008525D0::~C_008525D0() {}
+CBoostCameraPlugin_CStateBoostBegin::~CBoostCameraPlugin_CStateBoostBegin() {}
 #endif
 
 /* SLUS_218.46 0x002AA090 (112 bytes) */
 #if FAMILY_INSTANCE == 144
-// Family template: MW C++ virtual destructor of C_00852550 (vtable 00852550) : C_00852660 (vtable 00852660, inline empty
+// Family template: MW C++ virtual destructor of CBoostCameraPlugin_CStateBoostEnd (vtable 00852550) : CStateMachine_CBoostCameraPlugin_CState (vtable 00852660, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00852550Fv
+// SYMBOL: __dt__33CBoostCameraPlugin_CStateBoostEndFv
 #include "common.h"
 
 
@@ -3616,22 +3616,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00852660 : CD_000F9720 {
-    virtual ~C_00852660() {}
+struct CStateMachine_CBoostCameraPlugin_CState : CD_000F9720 {
+    virtual ~CStateMachine_CBoostCameraPlugin_CState() {}
 };
 
-struct C_00852550 : C_00852660 {
-    virtual ~C_00852550();
+struct CBoostCameraPlugin_CStateBoostEnd : CStateMachine_CBoostCameraPlugin_CState {
+    virtual ~CBoostCameraPlugin_CStateBoostEnd();
 };
-C_00852550::~C_00852550() {}
+CBoostCameraPlugin_CStateBoostEnd::~CBoostCameraPlugin_CStateBoostEnd() {}
 #endif
 
 /* SLUS_218.46 0x002AA670 (112 bytes) */
 #if FAMILY_INSTANCE == 145
-// Family template: MW C++ virtual destructor of C_00852580 (vtable 00852580) : C_00852660 (vtable 00852660, inline empty
+// Family template: MW C++ virtual destructor of CBoostCameraPlugin_CStateBoosting (vtable 00852580) : CStateMachine_CBoostCameraPlugin_CState (vtable 00852660, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00852580Fv
+// SYMBOL: __dt__33CBoostCameraPlugin_CStateBoostingFv
 #include "common.h"
 
 
@@ -3641,22 +3641,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00852660 : CD_000F9720 {
-    virtual ~C_00852660() {}
+struct CStateMachine_CBoostCameraPlugin_CState : CD_000F9720 {
+    virtual ~CStateMachine_CBoostCameraPlugin_CState() {}
 };
 
-struct C_00852580 : C_00852660 {
-    virtual ~C_00852580();
+struct CBoostCameraPlugin_CStateBoosting : CStateMachine_CBoostCameraPlugin_CState {
+    virtual ~CBoostCameraPlugin_CStateBoosting();
 };
-C_00852580::~C_00852580() {}
+CBoostCameraPlugin_CStateBoosting::~CBoostCameraPlugin_CStateBoosting() {}
 #endif
 
 /* SLUS_218.46 0x002AB2C0 (112 bytes) */
 #if FAMILY_INSTANCE == 146
-// Family template: MW C++ virtual destructor of C_00852760 (vtable 00852760) : C_008527B0 (vtable 008527B0, inline empty
+// Family template: MW C++ virtual destructor of CShakeCameraPlugin_CStateShakeFirst (vtable 00852760) : CStateMachine_CShakeCameraPlugin_CState (vtable 008527B0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00852760Fv
+// SYMBOL: __dt__35CShakeCameraPlugin_CStateShakeFirstFv
 #include "common.h"
 
 
@@ -3666,22 +3666,22 @@ struct CD_000F9720 {
 
 
 
-struct C_008527B0 : CD_000F9720 {
-    virtual ~C_008527B0() {}
+struct CStateMachine_CShakeCameraPlugin_CState : CD_000F9720 {
+    virtual ~CStateMachine_CShakeCameraPlugin_CState() {}
 };
 
-struct C_00852760 : C_008527B0 {
-    virtual ~C_00852760();
+struct CShakeCameraPlugin_CStateShakeFirst : CStateMachine_CShakeCameraPlugin_CState {
+    virtual ~CShakeCameraPlugin_CStateShakeFirst();
 };
-C_00852760::~C_00852760() {}
+CShakeCameraPlugin_CStateShakeFirst::~CShakeCameraPlugin_CStateShakeFirst() {}
 #endif
 
 /* SLUS_218.46 0x002AB670 (112 bytes) */
 #if FAMILY_INSTANCE == 147
-// Family template: MW C++ virtual destructor of C_00852710 (vtable 00852710) : C_008527B0 (vtable 008527B0, inline empty
+// Family template: MW C++ virtual destructor of CShakeCameraPlugin_CStateShakeSecond (vtable 00852710) : CStateMachine_CShakeCameraPlugin_CState (vtable 008527B0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00852710Fv
+// SYMBOL: __dt__36CShakeCameraPlugin_CStateShakeSecondFv
 #include "common.h"
 
 
@@ -3691,22 +3691,22 @@ struct CD_000F9720 {
 
 
 
-struct C_008527B0 : CD_000F9720 {
-    virtual ~C_008527B0() {}
+struct CStateMachine_CShakeCameraPlugin_CState : CD_000F9720 {
+    virtual ~CStateMachine_CShakeCameraPlugin_CState() {}
 };
 
-struct C_00852710 : C_008527B0 {
-    virtual ~C_00852710();
+struct CShakeCameraPlugin_CStateShakeSecond : CStateMachine_CShakeCameraPlugin_CState {
+    virtual ~CShakeCameraPlugin_CStateShakeSecond();
 };
-C_00852710::~C_00852710() {}
+CShakeCameraPlugin_CStateShakeSecond::~CShakeCameraPlugin_CStateShakeSecond() {}
 #endif
 
 /* SLUS_218.46 0x002DE680 (112 bytes) */
 #if FAMILY_INSTANCE == 148
-// Family template: MW C++ virtual destructor of C_008534A0 (vtable 008534A0) : C_008534F0 (vtable 008534F0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateGoal_CStateToStop (vtable 008534A0) : CStateMachine_CPlayerSpeedStateGoal_CState (vtable 008534F0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008534A0Fv
+// SYMBOL: __dt__34CPlayerSpeedStateGoal_CStateToStopFv
 #include "common.h"
 
 
@@ -3716,22 +3716,22 @@ struct CD_000F9720 {
 
 
 
-struct C_008534F0 : CD_000F9720 {
-    virtual ~C_008534F0() {}
+struct CStateMachine_CPlayerSpeedStateGoal_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerSpeedStateGoal_CState() {}
 };
 
-struct C_008534A0 : C_008534F0 {
-    virtual ~C_008534A0();
+struct CPlayerSpeedStateGoal_CStateToStop : CStateMachine_CPlayerSpeedStateGoal_CState {
+    virtual ~CPlayerSpeedStateGoal_CStateToStop();
 };
-C_008534A0::~C_008534A0() {}
+CPlayerSpeedStateGoal_CStateToStop::~CPlayerSpeedStateGoal_CStateToStop() {}
 #endif
 
 /* SLUS_218.46 0x002DE9D0 (112 bytes) */
 #if FAMILY_INSTANCE == 149
-// Family template: MW C++ virtual destructor of C_00853450 (vtable 00853450) : C_008534F0 (vtable 008534F0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateGoal_CStateStandWaiting (vtable 00853450) : CStateMachine_CPlayerSpeedStateGoal_CState (vtable 008534F0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00853450Fv
+// SYMBOL: __dt__40CPlayerSpeedStateGoal_CStateStandWaitingFv
 #include "common.h"
 
 
@@ -3741,22 +3741,22 @@ struct CD_000F9720 {
 
 
 
-struct C_008534F0 : CD_000F9720 {
-    virtual ~C_008534F0() {}
+struct CStateMachine_CPlayerSpeedStateGoal_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerSpeedStateGoal_CState() {}
 };
 
-struct C_00853450 : C_008534F0 {
-    virtual ~C_00853450();
+struct CPlayerSpeedStateGoal_CStateStandWaiting : CStateMachine_CPlayerSpeedStateGoal_CState {
+    virtual ~CPlayerSpeedStateGoal_CStateStandWaiting();
 };
-C_00853450::~C_00853450() {}
+CPlayerSpeedStateGoal_CStateStandWaiting::~CPlayerSpeedStateGoal_CStateStandWaiting() {}
 #endif
 
 /* SLUS_218.46 0x002DEDB0 (112 bytes) */
 #if FAMILY_INSTANCE == 150
-// Family template: MW C++ virtual destructor of C_00853400 (vtable 00853400) : C_008534F0 (vtable 008534F0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateGoal_CStateRepresentation (vtable 00853400) : CStateMachine_CPlayerSpeedStateGoal_CState (vtable 008534F0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00853400Fv
+// SYMBOL: __dt__42CPlayerSpeedStateGoal_CStateRepresentationFv
 #include "common.h"
 
 
@@ -3766,22 +3766,22 @@ struct CD_000F9720 {
 
 
 
-struct C_008534F0 : CD_000F9720 {
-    virtual ~C_008534F0() {}
+struct CStateMachine_CPlayerSpeedStateGoal_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerSpeedStateGoal_CState() {}
 };
 
-struct C_00853400 : C_008534F0 {
-    virtual ~C_00853400();
+struct CPlayerSpeedStateGoal_CStateRepresentation : CStateMachine_CPlayerSpeedStateGoal_CState {
+    virtual ~CPlayerSpeedStateGoal_CStateRepresentation();
 };
-C_00853400::~C_00853400() {}
+CPlayerSpeedStateGoal_CStateRepresentation::~CPlayerSpeedStateGoal_CStateRepresentation() {}
 #endif
 
 /* SLUS_218.46 0x002DF090 (112 bytes) */
 #if FAMILY_INSTANCE == 151
-// Family template: MW C++ virtual destructor of C_008533B0 (vtable 008533B0) : C_008534F0 (vtable 008534F0, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateGoal_CStateStageRepresentation (vtable 008533B0) : CStateMachine_CPlayerSpeedStateGoal_CState (vtable 008534F0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008533B0Fv
+// SYMBOL: __dt__47CPlayerSpeedStateGoal_CStateStageRepresentationFv
 #include "common.h"
 
 
@@ -3791,22 +3791,22 @@ struct CD_000F9720 {
 
 
 
-struct C_008534F0 : CD_000F9720 {
-    virtual ~C_008534F0() {}
+struct CStateMachine_CPlayerSpeedStateGoal_CState : CD_000F9720 {
+    virtual ~CStateMachine_CPlayerSpeedStateGoal_CState() {}
 };
 
-struct C_008533B0 : C_008534F0 {
-    virtual ~C_008533B0();
+struct CPlayerSpeedStateGoal_CStateStageRepresentation : CStateMachine_CPlayerSpeedStateGoal_CState {
+    virtual ~CPlayerSpeedStateGoal_CStateStageRepresentation();
 };
-C_008533B0::~C_008533B0() {}
+CPlayerSpeedStateGoal_CStateStageRepresentation::~CPlayerSpeedStateGoal_CStateStageRepresentation() {}
 #endif
 
 /* SLUS_218.46 0x003229E0 (112 bytes) */
 #if FAMILY_INSTANCE == 152
-// Family template: MW C++ virtual destructor of C_008541E0 (vtable 008541E0) : C_0084AC70 (vtable 0084AC70, inline empty
+// Family template: MW C++ virtual destructor of CSonicFixCamera (vtable 008541E0) : CCameraController (vtable 0084AC70, inline empty
 // destructor) : CD_000F78D0 (destructor out of line at 000F78D0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008541E0Fv
+// SYMBOL: __dt__15CSonicFixCameraFv
 #include "common.h"
 
 
@@ -3816,22 +3816,22 @@ struct CD_000F78D0 {
 
 
 
-struct C_0084AC70 : CD_000F78D0 {
-    virtual ~C_0084AC70() {}
+struct CCameraController : CD_000F78D0 {
+    virtual ~CCameraController() {}
 };
 
-struct C_008541E0 : C_0084AC70 {
-    virtual ~C_008541E0();
+struct CSonicFixCamera : CCameraController {
+    virtual ~CSonicFixCamera();
 };
-C_008541E0::~C_008541E0() {}
+CSonicFixCamera::~CSonicFixCamera() {}
 #endif
 
 /* SLUS_218.46 0x00324180 (112 bytes) */
 #if FAMILY_INSTANCE == 153
-// Family template: MW C++ virtual destructor of C_00854290 (vtable 00854290) : C_0084AC70 (vtable 0084AC70, inline empty
+// Family template: MW C++ virtual destructor of CSonicVerticalCamera (vtable 00854290) : CCameraController (vtable 0084AC70, inline empty
 // destructor) : CD_000F78D0 (destructor out of line at 000F78D0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854290Fv
+// SYMBOL: __dt__20CSonicVerticalCameraFv
 #include "common.h"
 
 
@@ -3841,22 +3841,22 @@ struct CD_000F78D0 {
 
 
 
-struct C_0084AC70 : CD_000F78D0 {
-    virtual ~C_0084AC70() {}
+struct CCameraController : CD_000F78D0 {
+    virtual ~CCameraController() {}
 };
 
-struct C_00854290 : C_0084AC70 {
-    virtual ~C_00854290();
+struct CSonicVerticalCamera : CCameraController {
+    virtual ~CSonicVerticalCamera();
 };
-C_00854290::~C_00854290() {}
+CSonicVerticalCamera::~CSonicVerticalCamera() {}
 #endif
 
 /* SLUS_218.46 0x003643C0 (112 bytes) */
 #if FAMILY_INSTANCE == 154
-// Family template: MW C++ virtual destructor of C_00854F30 (vtable 00854F30) : C_0084AC70 (vtable 0084AC70, inline empty
+// Family template: MW C++ virtual destructor of CSonicRestartCamera (vtable 00854F30) : CCameraController (vtable 0084AC70, inline empty
 // destructor) : CD_000F78D0 (destructor out of line at 000F78D0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854F30Fv
+// SYMBOL: __dt__19CSonicRestartCameraFv
 #include "common.h"
 
 
@@ -3866,22 +3866,22 @@ struct CD_000F78D0 {
 
 
 
-struct C_0084AC70 : CD_000F78D0 {
-    virtual ~C_0084AC70() {}
+struct CCameraController : CD_000F78D0 {
+    virtual ~CCameraController() {}
 };
 
-struct C_00854F30 : C_0084AC70 {
-    virtual ~C_00854F30();
+struct CSonicRestartCamera : CCameraController {
+    virtual ~CSonicRestartCamera();
 };
-C_00854F30::~C_00854F30() {}
+CSonicRestartCamera::~CSonicRestartCamera() {}
 #endif
 
 /* SLUS_218.46 0x00381840 (112 bytes) */
 #if FAMILY_INSTANCE == 155
-// Family template: MW C++ virtual destructor of C_00855840 (vtable 00855840) : C_00855540 (vtable 00855540, inline empty
+// Family template: MW C++ virtual destructor of EnmBraveHeart_CStateSleep (vtable 00855840) : CStateMachine_EnmBraveHeart_CState (vtable 00855540, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855840Fv
+// SYMBOL: __dt__25EnmBraveHeart_CStateSleepFv
 #include "common.h"
 
 
@@ -3891,22 +3891,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00855540 : CD_000F9720 {
-    virtual ~C_00855540() {}
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
 
-struct C_00855840 : C_00855540 {
-    virtual ~C_00855840();
+struct EnmBraveHeart_CStateSleep : CStateMachine_EnmBraveHeart_CState {
+    virtual ~EnmBraveHeart_CStateSleep();
 };
-C_00855840::~C_00855840() {}
+EnmBraveHeart_CStateSleep::~EnmBraveHeart_CStateSleep() {}
 #endif
 
 /* SLUS_218.46 0x00381A30 (112 bytes) */
 #if FAMILY_INSTANCE == 156
-// Family template: MW C++ virtual destructor of C_008557E0 (vtable 008557E0) : C_00855540 (vtable 00855540, inline empty
+// Family template: MW C++ virtual destructor of EnmBraveHeart_CStateIdle (vtable 008557E0) : CStateMachine_EnmBraveHeart_CState (vtable 00855540, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008557E0Fv
+// SYMBOL: __dt__24EnmBraveHeart_CStateIdleFv
 #include "common.h"
 
 
@@ -3916,22 +3916,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00855540 : CD_000F9720 {
-    virtual ~C_00855540() {}
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
 
-struct C_008557E0 : C_00855540 {
-    virtual ~C_008557E0();
+struct EnmBraveHeart_CStateIdle : CStateMachine_EnmBraveHeart_CState {
+    virtual ~EnmBraveHeart_CStateIdle();
 };
-C_008557E0::~C_008557E0() {}
+EnmBraveHeart_CStateIdle::~EnmBraveHeart_CStateIdle() {}
 #endif
 
 /* SLUS_218.46 0x00381E50 (112 bytes) */
 #if FAMILY_INSTANCE == 157
-// Family template: MW C++ virtual destructor of C_00855780 (vtable 00855780) : C_00855540 (vtable 00855540, inline empty
+// Family template: MW C++ virtual destructor of EnmBraveHeart_CStateReturn (vtable 00855780) : CStateMachine_EnmBraveHeart_CState (vtable 00855540, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855780Fv
+// SYMBOL: __dt__26EnmBraveHeart_CStateReturnFv
 #include "common.h"
 
 
@@ -3941,22 +3941,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00855540 : CD_000F9720 {
-    virtual ~C_00855540() {}
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
 
-struct C_00855780 : C_00855540 {
-    virtual ~C_00855780();
+struct EnmBraveHeart_CStateReturn : CStateMachine_EnmBraveHeart_CState {
+    virtual ~EnmBraveHeart_CStateReturn();
 };
-C_00855780::~C_00855780() {}
+EnmBraveHeart_CStateReturn::~EnmBraveHeart_CStateReturn() {}
 #endif
 
 /* SLUS_218.46 0x00382270 (112 bytes) */
 #if FAMILY_INSTANCE == 158
-// Family template: MW C++ virtual destructor of C_00855750 (vtable 00855750) : C_00855540 (vtable 00855540, inline empty
+// Family template: MW C++ virtual destructor of EnmBraveHeart_CStateChase (vtable 00855750) : CStateMachine_EnmBraveHeart_CState (vtable 00855540, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855750Fv
+// SYMBOL: __dt__25EnmBraveHeart_CStateChaseFv
 #include "common.h"
 
 
@@ -3966,22 +3966,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00855540 : CD_000F9720 {
-    virtual ~C_00855540() {}
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
 
-struct C_00855750 : C_00855540 {
-    virtual ~C_00855750();
+struct EnmBraveHeart_CStateChase : CStateMachine_EnmBraveHeart_CState {
+    virtual ~EnmBraveHeart_CStateChase();
 };
-C_00855750::~C_00855750() {}
+EnmBraveHeart_CStateChase::~EnmBraveHeart_CStateChase() {}
 #endif
 
 /* SLUS_218.46 0x003826C0 (112 bytes) */
 #if FAMILY_INSTANCE == 159
-// Family template: MW C++ virtual destructor of C_008556C0 (vtable 008556C0) : C_00855540 (vtable 00855540, inline empty
+// Family template: MW C++ virtual destructor of EnmBraveHeart_CStateDeath (vtable 008556C0) : CStateMachine_EnmBraveHeart_CState (vtable 00855540, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008556C0Fv
+// SYMBOL: __dt__25EnmBraveHeart_CStateDeathFv
 #include "common.h"
 
 
@@ -3991,22 +3991,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00855540 : CD_000F9720 {
-    virtual ~C_00855540() {}
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
 
-struct C_008556C0 : C_00855540 {
-    virtual ~C_008556C0();
+struct EnmBraveHeart_CStateDeath : CStateMachine_EnmBraveHeart_CState {
+    virtual ~EnmBraveHeart_CStateDeath();
 };
-C_008556C0::~C_008556C0() {}
+EnmBraveHeart_CStateDeath::~EnmBraveHeart_CStateDeath() {}
 #endif
 
 /* SLUS_218.46 0x003828B0 (112 bytes) */
 #if FAMILY_INSTANCE == 160
-// Family template: MW C++ virtual destructor of C_00855690 (vtable 00855690) : C_00855540 (vtable 00855540, inline empty
+// Family template: MW C++ virtual destructor of EnmBraveHeart_CStateExplode (vtable 00855690) : CStateMachine_EnmBraveHeart_CState (vtable 00855540, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855690Fv
+// SYMBOL: __dt__27EnmBraveHeart_CStateExplodeFv
 #include "common.h"
 
 
@@ -4016,22 +4016,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00855540 : CD_000F9720 {
-    virtual ~C_00855540() {}
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
 
-struct C_00855690 : C_00855540 {
-    virtual ~C_00855690();
+struct EnmBraveHeart_CStateExplode : CStateMachine_EnmBraveHeart_CState {
+    virtual ~EnmBraveHeart_CStateExplode();
 };
-C_00855690::~C_00855690() {}
+EnmBraveHeart_CStateExplode::~EnmBraveHeart_CStateExplode() {}
 #endif
 
 /* SLUS_218.46 0x00382AA0 (112 bytes) */
 #if FAMILY_INSTANCE == 161
-// Family template: MW C++ virtual destructor of C_00855720 (vtable 00855720) : C_00855540 (vtable 00855540, inline empty
+// Family template: MW C++ virtual destructor of EnmBraveHeart_CStateFormation (vtable 00855720) : CStateMachine_EnmBraveHeart_CState (vtable 00855540, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855720Fv
+// SYMBOL: __dt__29EnmBraveHeart_CStateFormationFv
 #include "common.h"
 
 
@@ -4041,22 +4041,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00855540 : CD_000F9720 {
-    virtual ~C_00855540() {}
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
 
-struct C_00855720 : C_00855540 {
-    virtual ~C_00855720();
+struct EnmBraveHeart_CStateFormation : CStateMachine_EnmBraveHeart_CState {
+    virtual ~EnmBraveHeart_CStateFormation();
 };
-C_00855720::~C_00855720() {}
+EnmBraveHeart_CStateFormation::~EnmBraveHeart_CStateFormation() {}
 #endif
 
 /* SLUS_218.46 0x00382C90 (112 bytes) */
 #if FAMILY_INSTANCE == 162
-// Family template: MW C++ virtual destructor of C_00855660 (vtable 00855660) : C_00855540 (vtable 00855540, inline empty
+// Family template: MW C++ virtual destructor of EnmBraveHeart_CStateCatched (vtable 00855660) : CStateMachine_EnmBraveHeart_CState (vtable 00855540, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855660Fv
+// SYMBOL: __dt__27EnmBraveHeart_CStateCatchedFv
 #include "common.h"
 
 
@@ -4066,22 +4066,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00855540 : CD_000F9720 {
-    virtual ~C_00855540() {}
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
 
-struct C_00855660 : C_00855540 {
-    virtual ~C_00855660();
+struct EnmBraveHeart_CStateCatched : CStateMachine_EnmBraveHeart_CState {
+    virtual ~EnmBraveHeart_CStateCatched();
 };
-C_00855660::~C_00855660() {}
+EnmBraveHeart_CStateCatched::~EnmBraveHeart_CStateCatched() {}
 #endif
 
 /* SLUS_218.46 0x00382E80 (112 bytes) */
 #if FAMILY_INSTANCE == 163
-// Family template: MW C++ virtual destructor of C_00855630 (vtable 00855630) : C_00855540 (vtable 00855540, inline empty
+// Family template: MW C++ virtual destructor of EnmBraveHeart_CStateReleased (vtable 00855630) : CStateMachine_EnmBraveHeart_CState (vtable 00855540, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855630Fv
+// SYMBOL: __dt__28EnmBraveHeart_CStateReleasedFv
 #include "common.h"
 
 
@@ -4091,22 +4091,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00855540 : CD_000F9720 {
-    virtual ~C_00855540() {}
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
 
-struct C_00855630 : C_00855540 {
-    virtual ~C_00855630();
+struct EnmBraveHeart_CStateReleased : CStateMachine_EnmBraveHeart_CState {
+    virtual ~EnmBraveHeart_CStateReleased();
 };
-C_00855630::~C_00855630() {}
+EnmBraveHeart_CStateReleased::~EnmBraveHeart_CStateReleased() {}
 #endif
 
 /* SLUS_218.46 0x00383070 (112 bytes) */
 #if FAMILY_INSTANCE == 164
-// Family template: MW C++ virtual destructor of C_00855600 (vtable 00855600) : C_00855540 (vtable 00855540, inline empty
+// Family template: MW C++ virtual destructor of EnmBraveHeart_CStateOrder (vtable 00855600) : CStateMachine_EnmBraveHeart_CState (vtable 00855540, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855600Fv
+// SYMBOL: __dt__25EnmBraveHeart_CStateOrderFv
 #include "common.h"
 
 
@@ -4116,22 +4116,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00855540 : CD_000F9720 {
-    virtual ~C_00855540() {}
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
 
-struct C_00855600 : C_00855540 {
-    virtual ~C_00855600();
+struct EnmBraveHeart_CStateOrder : CStateMachine_EnmBraveHeart_CState {
+    virtual ~EnmBraveHeart_CStateOrder();
 };
-C_00855600::~C_00855600() {}
+EnmBraveHeart_CStateOrder::~EnmBraveHeart_CStateOrder() {}
 #endif
 
 /* SLUS_218.46 0x00383260 (112 bytes) */
 #if FAMILY_INSTANCE == 165
-// Family template: MW C++ virtual destructor of C_00855570 (vtable 00855570) : C_00855540 (vtable 00855540, inline empty
+// Family template: MW C++ virtual destructor of EnmBraveHeart_CStateEvilDie (vtable 00855570) : CStateMachine_EnmBraveHeart_CState (vtable 00855540, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855570Fv
+// SYMBOL: __dt__27EnmBraveHeart_CStateEvilDieFv
 #include "common.h"
 
 
@@ -4141,22 +4141,22 @@ struct CD_000F9720 {
 
 
 
-struct C_00855540 : CD_000F9720 {
-    virtual ~C_00855540() {}
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
 
-struct C_00855570 : C_00855540 {
-    virtual ~C_00855570();
+struct EnmBraveHeart_CStateEvilDie : CStateMachine_EnmBraveHeart_CState {
+    virtual ~EnmBraveHeart_CStateEvilDie();
 };
-C_00855570::~C_00855570() {}
+EnmBraveHeart_CStateEvilDie::~EnmBraveHeart_CStateEvilDie() {}
 #endif
 
 /* SLUS_218.46 0x003912C0 (112 bytes) */
 #if FAMILY_INSTANCE == 166
-// Family template: MW C++ virtual destructor of C_00855C10 (vtable 00855C10) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CPlayerSpeedStateHangOnBase (vtable 00855C10) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855C10Fv
+// SYMBOL: __dt__27CPlayerSpeedStateHangOnBaseFv
 #include "common.h"
 
 
@@ -4166,22 +4166,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_00855C10 : C_0084BD20 {
-    virtual ~C_00855C10();
+struct CPlayerSpeedStateHangOnBase : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedStateHangOnBase();
 };
-C_00855C10::~C_00855C10() {}
+CPlayerSpeedStateHangOnBase::~CPlayerSpeedStateHangOnBase() {}
 #endif
 
 /* SLUS_218.46 0x00391AA0 (112 bytes) */
 #if FAMILY_INSTANCE == 167
-// Family template: MW C++ virtual destructor of C_00855D00 (vtable 00855D00) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateScenarioStageFinishBase (vtable 00855D00) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00855D00Fv
+// SYMBOL: __dt__34CSonicStateScenarioStageFinishBaseFv
 #include "common.h"
 
 
@@ -4191,22 +4191,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_00855D00 : C_0084BD20 {
-    virtual ~C_00855D00();
+struct CSonicStateScenarioStageFinishBase : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateScenarioStageFinishBase();
 };
-C_00855D00::~C_00855D00() {}
+CSonicStateScenarioStageFinishBase::~CSonicStateScenarioStageFinishBase() {}
 #endif
 
 /* SLUS_218.46 0x00471C50 (112 bytes) */
 #if FAMILY_INSTANCE == 168
-// Family template: MW C++ virtual destructor of C_0085A0D0 (vtable 0085A0D0) : C_0085A100 (vtable 0085A100, inline empty
+// Family template: MW C++ virtual destructor of GimSonicShrineRobo_CStateDead (vtable 0085A0D0) : CStateMachine_GimSonicShrineRobo_CState (vtable 0085A100, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085A0D0Fv
+// SYMBOL: __dt__29GimSonicShrineRobo_CStateDeadFv
 #include "common.h"
 
 
@@ -4216,22 +4216,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0085A100 : CD_000F9720 {
-    virtual ~C_0085A100() {}
+struct CStateMachine_GimSonicShrineRobo_CState : CD_000F9720 {
+    virtual ~CStateMachine_GimSonicShrineRobo_CState() {}
 };
 
-struct C_0085A0D0 : C_0085A100 {
-    virtual ~C_0085A0D0();
+struct GimSonicShrineRobo_CStateDead : CStateMachine_GimSonicShrineRobo_CState {
+    virtual ~GimSonicShrineRobo_CStateDead();
 };
-C_0085A0D0::~C_0085A0D0() {}
+GimSonicShrineRobo_CStateDead::~GimSonicShrineRobo_CStateDead() {}
 #endif
 
 /* SLUS_218.46 0x00471D70 (112 bytes) */
 #if FAMILY_INSTANCE == 169
-// Family template: MW C++ virtual destructor of C_0085A130 (vtable 0085A130) : C_0085A100 (vtable 0085A100, inline empty
+// Family template: MW C++ virtual destructor of GimSonicShrineRobo_CStateDounced (vtable 0085A130) : CStateMachine_GimSonicShrineRobo_CState (vtable 0085A100, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085A130Fv
+// SYMBOL: __dt__32GimSonicShrineRobo_CStateDouncedFv
 #include "common.h"
 
 
@@ -4241,22 +4241,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0085A100 : CD_000F9720 {
-    virtual ~C_0085A100() {}
+struct CStateMachine_GimSonicShrineRobo_CState : CD_000F9720 {
+    virtual ~CStateMachine_GimSonicShrineRobo_CState() {}
 };
 
-struct C_0085A130 : C_0085A100 {
-    virtual ~C_0085A130();
+struct GimSonicShrineRobo_CStateDounced : CStateMachine_GimSonicShrineRobo_CState {
+    virtual ~GimSonicShrineRobo_CStateDounced();
 };
-C_0085A130::~C_0085A130() {}
+GimSonicShrineRobo_CStateDounced::~GimSonicShrineRobo_CStateDounced() {}
 #endif
 
 /* SLUS_218.46 0x00471DE0 (112 bytes) */
 #if FAMILY_INSTANCE == 170
-// Family template: MW C++ virtual destructor of C_0085A160 (vtable 0085A160) : C_0085A100 (vtable 0085A100, inline empty
+// Family template: MW C++ virtual destructor of GimSonicShrineRobo_CStateDamage (vtable 0085A160) : CStateMachine_GimSonicShrineRobo_CState (vtable 0085A100, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085A160Fv
+// SYMBOL: __dt__31GimSonicShrineRobo_CStateDamageFv
 #include "common.h"
 
 
@@ -4266,22 +4266,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0085A100 : CD_000F9720 {
-    virtual ~C_0085A100() {}
+struct CStateMachine_GimSonicShrineRobo_CState : CD_000F9720 {
+    virtual ~CStateMachine_GimSonicShrineRobo_CState() {}
 };
 
-struct C_0085A160 : C_0085A100 {
-    virtual ~C_0085A160();
+struct GimSonicShrineRobo_CStateDamage : CStateMachine_GimSonicShrineRobo_CState {
+    virtual ~GimSonicShrineRobo_CStateDamage();
 };
-C_0085A160::~C_0085A160() {}
+GimSonicShrineRobo_CStateDamage::~GimSonicShrineRobo_CStateDamage() {}
 #endif
 
 /* SLUS_218.46 0x00471E50 (112 bytes) */
 #if FAMILY_INSTANCE == 171
-// Family template: MW C++ virtual destructor of C_0085A190 (vtable 0085A190) : C_0085A100 (vtable 0085A100, inline empty
+// Family template: MW C++ virtual destructor of GimSonicShrineRobo_CStateGrapple (vtable 0085A190) : CStateMachine_GimSonicShrineRobo_CState (vtable 0085A100, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085A190Fv
+// SYMBOL: __dt__32GimSonicShrineRobo_CStateGrappleFv
 #include "common.h"
 
 
@@ -4291,22 +4291,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0085A100 : CD_000F9720 {
-    virtual ~C_0085A100() {}
+struct CStateMachine_GimSonicShrineRobo_CState : CD_000F9720 {
+    virtual ~CStateMachine_GimSonicShrineRobo_CState() {}
 };
 
-struct C_0085A190 : C_0085A100 {
-    virtual ~C_0085A190();
+struct GimSonicShrineRobo_CStateGrapple : CStateMachine_GimSonicShrineRobo_CState {
+    virtual ~GimSonicShrineRobo_CStateGrapple();
 };
-C_0085A190::~C_0085A190() {}
+GimSonicShrineRobo_CStateGrapple::~GimSonicShrineRobo_CStateGrapple() {}
 #endif
 
 /* SLUS_218.46 0x00471EC0 (112 bytes) */
 #if FAMILY_INSTANCE == 172
-// Family template: MW C++ virtual destructor of C_0085A1C0 (vtable 0085A1C0) : C_0085A100 (vtable 0085A100, inline empty
+// Family template: MW C++ virtual destructor of GimSonicShrineRobo_CStateAttack (vtable 0085A1C0) : CStateMachine_GimSonicShrineRobo_CState (vtable 0085A100, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085A1C0Fv
+// SYMBOL: __dt__31GimSonicShrineRobo_CStateAttackFv
 #include "common.h"
 
 
@@ -4316,22 +4316,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0085A100 : CD_000F9720 {
-    virtual ~C_0085A100() {}
+struct CStateMachine_GimSonicShrineRobo_CState : CD_000F9720 {
+    virtual ~CStateMachine_GimSonicShrineRobo_CState() {}
 };
 
-struct C_0085A1C0 : C_0085A100 {
-    virtual ~C_0085A1C0();
+struct GimSonicShrineRobo_CStateAttack : CStateMachine_GimSonicShrineRobo_CState {
+    virtual ~GimSonicShrineRobo_CStateAttack();
 };
-C_0085A1C0::~C_0085A1C0() {}
+GimSonicShrineRobo_CStateAttack::~GimSonicShrineRobo_CStateAttack() {}
 #endif
 
 /* SLUS_218.46 0x00471F30 (112 bytes) */
 #if FAMILY_INSTANCE == 173
-// Family template: MW C++ virtual destructor of C_0085A1F0 (vtable 0085A1F0) : C_0085A100 (vtable 0085A100, inline empty
+// Family template: MW C++ virtual destructor of GimSonicShrineRobo_CStateAvoid (vtable 0085A1F0) : CStateMachine_GimSonicShrineRobo_CState (vtable 0085A100, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085A1F0Fv
+// SYMBOL: __dt__30GimSonicShrineRobo_CStateAvoidFv
 #include "common.h"
 
 
@@ -4341,22 +4341,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0085A100 : CD_000F9720 {
-    virtual ~C_0085A100() {}
+struct CStateMachine_GimSonicShrineRobo_CState : CD_000F9720 {
+    virtual ~CStateMachine_GimSonicShrineRobo_CState() {}
 };
 
-struct C_0085A1F0 : C_0085A100 {
-    virtual ~C_0085A1F0();
+struct GimSonicShrineRobo_CStateAvoid : CStateMachine_GimSonicShrineRobo_CState {
+    virtual ~GimSonicShrineRobo_CStateAvoid();
 };
-C_0085A1F0::~C_0085A1F0() {}
+GimSonicShrineRobo_CStateAvoid::~GimSonicShrineRobo_CStateAvoid() {}
 #endif
 
 /* SLUS_218.46 0x00471FA0 (112 bytes) */
 #if FAMILY_INSTANCE == 174
-// Family template: MW C++ virtual destructor of C_0085A220 (vtable 0085A220) : C_0085A100 (vtable 0085A100, inline empty
+// Family template: MW C++ virtual destructor of GimSonicShrineRobo_CStateIdle (vtable 0085A220) : CStateMachine_GimSonicShrineRobo_CState (vtable 0085A100, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085A220Fv
+// SYMBOL: __dt__29GimSonicShrineRobo_CStateIdleFv
 #include "common.h"
 
 
@@ -4366,22 +4366,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0085A100 : CD_000F9720 {
-    virtual ~C_0085A100() {}
+struct CStateMachine_GimSonicShrineRobo_CState : CD_000F9720 {
+    virtual ~CStateMachine_GimSonicShrineRobo_CState() {}
 };
 
-struct C_0085A220 : C_0085A100 {
-    virtual ~C_0085A220();
+struct GimSonicShrineRobo_CStateIdle : CStateMachine_GimSonicShrineRobo_CState {
+    virtual ~GimSonicShrineRobo_CStateIdle();
 };
-C_0085A220::~C_0085A220() {}
+GimSonicShrineRobo_CStateIdle::~GimSonicShrineRobo_CStateIdle() {}
 #endif
 
 /* SLUS_218.46 0x00490D40 (112 bytes) */
 #if FAMILY_INSTANCE == 175
-// Family template: MW C++ virtual destructor of C_0085ACA0 (vtable 0085ACA0) : C_0084B990 (vtable 0084B990, inline empty
+// Family template: MW C++ virtual destructor of CSSonicPostureInput3DFlyAttack (vtable 0085ACA0) : IPostureInput (vtable 0084B990, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085ACA0Fv
+// SYMBOL: __dt__30CSSonicPostureInput3DFlyAttackFv
 #include "common.h"
 
 
@@ -4391,22 +4391,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084B990 : CD_00169AF0 {
-    virtual ~C_0084B990() {}
+struct IPostureInput : CD_00169AF0 {
+    virtual ~IPostureInput() {}
 };
 
-struct C_0085ACA0 : C_0084B990 {
-    virtual ~C_0085ACA0();
+struct CSSonicPostureInput3DFlyAttack : IPostureInput {
+    virtual ~CSSonicPostureInput3DFlyAttack();
 };
-C_0085ACA0::~C_0085ACA0() {}
+CSSonicPostureInput3DFlyAttack::~CSSonicPostureInput3DFlyAttack() {}
 #endif
 
 /* SLUS_218.46 0x00490ED0 (112 bytes) */
 #if FAMILY_INSTANCE == 176
-// Family template: MW C++ virtual destructor of C_0085ACD0 (vtable 0085ACD0) : C_0084B990 (vtable 0084B990, inline empty
+// Family template: MW C++ virtual destructor of CSSonicPostureInput3DFly (vtable 0085ACD0) : IPostureInput (vtable 0084B990, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085ACD0Fv
+// SYMBOL: __dt__24CSSonicPostureInput3DFlyFv
 #include "common.h"
 
 
@@ -4416,22 +4416,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084B990 : CD_00169AF0 {
-    virtual ~C_0084B990() {}
+struct IPostureInput : CD_00169AF0 {
+    virtual ~IPostureInput() {}
 };
 
-struct C_0085ACD0 : C_0084B990 {
-    virtual ~C_0085ACD0();
+struct CSSonicPostureInput3DFly : IPostureInput {
+    virtual ~CSSonicPostureInput3DFly();
 };
-C_0085ACD0::~C_0085ACD0() {}
+CSSonicPostureInput3DFly::~CSSonicPostureInput3DFly() {}
 #endif
 
 /* SLUS_218.46 0x00491F50 (112 bytes) */
 #if FAMILY_INSTANCE == 177
-// Family template: MW C++ virtual destructor of C_0085AD90 (vtable 0085AD90) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSSonicStateScenarioStageStart (vtable 0085AD90) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085AD90Fv
+// SYMBOL: __dt__30CSSonicStateScenarioStageStartFv
 #include "common.h"
 
 
@@ -4441,22 +4441,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0085AD90 : C_0084BD20 {
-    virtual ~C_0085AD90();
+struct CSSonicStateScenarioStageStart : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSSonicStateScenarioStageStart();
 };
-C_0085AD90::~C_0085AD90() {}
+CSSonicStateScenarioStageStart::~CSSonicStateScenarioStageStart() {}
 #endif
 
 /* SLUS_218.46 0x00492010 (112 bytes) */
 #if FAMILY_INSTANCE == 178
-// Family template: MW C++ virtual destructor of C_0085ADC0 (vtable 0085ADC0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSSonicContext_CStateFly (vtable 0085ADC0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085ADC0Fv
+// SYMBOL: __dt__24CSSonicContext_CStateFlyFv
 #include "common.h"
 
 
@@ -4466,22 +4466,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0085ADC0 : C_0084BD20 {
-    virtual ~C_0085ADC0();
+struct CSSonicContext_CStateFly : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSSonicContext_CStateFly();
 };
-C_0085ADC0::~C_0085ADC0() {}
+CSSonicContext_CStateFly::~CSSonicContext_CStateFly() {}
 #endif
 
 /* SLUS_218.46 0x004923A0 (112 bytes) */
 #if FAMILY_INSTANCE == 179
-// Family template: MW C++ virtual destructor of C_0085ADF0 (vtable 0085ADF0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSSonicContext_CStateFlyAttack (vtable 0085ADF0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085ADF0Fv
+// SYMBOL: __dt__30CSSonicContext_CStateFlyAttackFv
 #include "common.h"
 
 
@@ -4491,22 +4491,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0085ADF0 : C_0084BD20 {
-    virtual ~C_0085ADF0();
+struct CSSonicContext_CStateFlyAttack : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSSonicContext_CStateFlyAttack();
 };
-C_0085ADF0::~C_0085ADF0() {}
+CSSonicContext_CStateFlyAttack::~CSSonicContext_CStateFlyAttack() {}
 #endif
 
 /* SLUS_218.46 0x00495240 (112 bytes) */
 #if FAMILY_INSTANCE == 180
-// Family template: MW C++ virtual destructor of C_0085C480 (vtable 0085C480) : C_0084FF10 (vtable 0084FF10, inline empty
+// Family template: MW C++ virtual destructor of CSSonicStateDamageMiddle (vtable 0085C480) : CPlayerSpeedStateDamageMiddle (vtable 0084FF10, inline empty
 // destructor) : CD_001A42A0 (destructor out of line at 001A42A0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085C480Fv
+// SYMBOL: __dt__24CSSonicStateDamageMiddleFv
 #include "common.h"
 
 
@@ -4516,22 +4516,22 @@ struct CD_001A42A0 {
 
 
 
-struct C_0084FF10 : CD_001A42A0 {
-    virtual ~C_0084FF10() {}
+struct CPlayerSpeedStateDamageMiddle : CD_001A42A0 {
+    virtual ~CPlayerSpeedStateDamageMiddle() {}
 };
 
-struct C_0085C480 : C_0084FF10 {
-    virtual ~C_0085C480();
+struct CSSonicStateDamageMiddle : CPlayerSpeedStateDamageMiddle {
+    virtual ~CSSonicStateDamageMiddle();
 };
-C_0085C480::~C_0085C480() {}
+CSSonicStateDamageMiddle::~CSSonicStateDamageMiddle() {}
 #endif
 
 /* SLUS_218.46 0x00495420 (112 bytes) */
 #if FAMILY_INSTANCE == 181
-// Family template: MW C++ virtual destructor of C_0085C4B0 (vtable 0085C4B0) : C_0084FE80 (vtable 0084FE80, inline empty
+// Family template: MW C++ virtual destructor of CSSonicStateDamageDead (vtable 0085C4B0) : CPlayerSpeedStateDamageDead (vtable 0084FE80, inline empty
 // destructor) : CD_001A42A0 (destructor out of line at 001A42A0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085C4B0Fv
+// SYMBOL: __dt__22CSSonicStateDamageDeadFv
 #include "common.h"
 
 
@@ -4541,22 +4541,22 @@ struct CD_001A42A0 {
 
 
 
-struct C_0084FE80 : CD_001A42A0 {
-    virtual ~C_0084FE80() {}
+struct CPlayerSpeedStateDamageDead : CD_001A42A0 {
+    virtual ~CPlayerSpeedStateDamageDead() {}
 };
 
-struct C_0085C4B0 : C_0084FE80 {
-    virtual ~C_0085C4B0();
+struct CSSonicStateDamageDead : CPlayerSpeedStateDamageDead {
+    virtual ~CSSonicStateDamageDead();
 };
-C_0085C4B0::~C_0085C4B0() {}
+CSSonicStateDamageDead::~CSSonicStateDamageDead() {}
 #endif
 
 /* SLUS_218.46 0x00495770 (112 bytes) */
 #if FAMILY_INSTANCE == 182
-// Family template: MW C++ virtual destructor of C_0085C340 (vtable 0085C340) : C_00855D00 (vtable 00855D00, inline empty
+// Family template: MW C++ virtual destructor of CSSonicStateScenarioStageFinishGoal (vtable 0085C340) : CSonicStateScenarioStageFinishBase (vtable 00855D00, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085C340Fv
+// SYMBOL: __dt__35CSSonicStateScenarioStageFinishGoalFv
 #include "common.h"
 
 
@@ -4566,22 +4566,22 @@ struct CD_00176100 {
 
 
 
-struct C_00855D00 : CD_00176100 {
-    virtual ~C_00855D00() {}
+struct CSonicStateScenarioStageFinishBase : CD_00176100 {
+    virtual ~CSonicStateScenarioStageFinishBase() {}
 };
 
-struct C_0085C340 : C_00855D00 {
-    virtual ~C_0085C340();
+struct CSSonicStateScenarioStageFinishGoal : CSonicStateScenarioStageFinishBase {
+    virtual ~CSSonicStateScenarioStageFinishGoal();
 };
-C_0085C340::~C_0085C340() {}
+CSSonicStateScenarioStageFinishGoal::~CSSonicStateScenarioStageFinishGoal() {}
 #endif
 
 /* SLUS_218.46 0x00495950 (112 bytes) */
 #if FAMILY_INSTANCE == 183
-// Family template: MW C++ virtual destructor of C_0085C370 (vtable 0085C370) : C_00855D00 (vtable 00855D00, inline empty
+// Family template: MW C++ virtual destructor of CSSonicStateScenarioStageFinishLookat (vtable 0085C370) : CSonicStateScenarioStageFinishBase (vtable 00855D00, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085C370Fv
+// SYMBOL: __dt__37CSSonicStateScenarioStageFinishLookatFv
 #include "common.h"
 
 
@@ -4591,22 +4591,22 @@ struct CD_00176100 {
 
 
 
-struct C_00855D00 : CD_00176100 {
-    virtual ~C_00855D00() {}
+struct CSonicStateScenarioStageFinishBase : CD_00176100 {
+    virtual ~CSonicStateScenarioStageFinishBase() {}
 };
 
-struct C_0085C370 : C_00855D00 {
-    virtual ~C_0085C370();
+struct CSSonicStateScenarioStageFinishLookat : CSonicStateScenarioStageFinishBase {
+    virtual ~CSSonicStateScenarioStageFinishLookat();
 };
-C_0085C370::~C_0085C370() {}
+CSSonicStateScenarioStageFinishLookat::~CSSonicStateScenarioStageFinishLookat() {}
 #endif
 
 /* SLUS_218.46 0x00495B30 (112 bytes) */
 #if FAMILY_INSTANCE == 184
-// Family template: MW C++ virtual destructor of C_0085C3A0 (vtable 0085C3A0) : C_00855D00 (vtable 00855D00, inline empty
+// Family template: MW C++ virtual destructor of CSSonicStateScenarioStageFinishReaction (vtable 0085C3A0) : CSonicStateScenarioStageFinishBase (vtable 00855D00, inline empty
 // destructor) : CD_00176100 (destructor out of line at 00176100, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085C3A0Fv
+// SYMBOL: __dt__39CSSonicStateScenarioStageFinishReactionFv
 #include "common.h"
 
 
@@ -4616,22 +4616,22 @@ struct CD_00176100 {
 
 
 
-struct C_00855D00 : CD_00176100 {
-    virtual ~C_00855D00() {}
+struct CSonicStateScenarioStageFinishBase : CD_00176100 {
+    virtual ~CSonicStateScenarioStageFinishBase() {}
 };
 
-struct C_0085C3A0 : C_00855D00 {
-    virtual ~C_0085C3A0();
+struct CSSonicStateScenarioStageFinishReaction : CSonicStateScenarioStageFinishBase {
+    virtual ~CSSonicStateScenarioStageFinishReaction();
 };
-C_0085C3A0::~C_0085C3A0() {}
+CSSonicStateScenarioStageFinishReaction::~CSSonicStateScenarioStageFinishReaction() {}
 #endif
 
 /* SLUS_218.46 0x004962D0 (112 bytes) */
 #if FAMILY_INSTANCE == 185
-// Family template: MW C++ virtual destructor of C_0085C4E0 (vtable 0085C4E0) : C_0084FE80 (vtable 0084FE80, inline empty
+// Family template: MW C++ virtual destructor of CSSonicStateDead (vtable 0085C4E0) : CPlayerSpeedStateDamageDead (vtable 0084FE80, inline empty
 // destructor) : CD_001A42A0 (destructor out of line at 001A42A0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085C4E0Fv
+// SYMBOL: __dt__16CSSonicStateDeadFv
 #include "common.h"
 
 
@@ -4641,22 +4641,22 @@ struct CD_001A42A0 {
 
 
 
-struct C_0084FE80 : CD_001A42A0 {
-    virtual ~C_0084FE80() {}
+struct CPlayerSpeedStateDamageDead : CD_001A42A0 {
+    virtual ~CPlayerSpeedStateDamageDead() {}
 };
 
-struct C_0085C4E0 : C_0084FE80 {
-    virtual ~C_0085C4E0();
+struct CSSonicStateDead : CPlayerSpeedStateDamageDead {
+    virtual ~CSSonicStateDead();
 };
-C_0085C4E0::~C_0085C4E0() {}
+CSSonicStateDead::~CSSonicStateDead() {}
 #endif
 
 /* SLUS_218.46 0x00497A00 (112 bytes) */
 #if FAMILY_INSTANCE == 186
-// Family template: MW C++ virtual destructor of C_0085B010 (vtable 0085B010) : C_0084BA90 (vtable 0084BA90, inline empty
+// Family template: MW C++ virtual destructor of CSSonicPosture3DFly (vtable 0085B010) : CPlayerSpeedPosture3DCommon (vtable 0084BA90, inline empty
 // destructor) : CD_00173340 (destructor out of line at 00173340, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085B010Fv
+// SYMBOL: __dt__19CSSonicPosture3DFlyFv
 #include "common.h"
 
 
@@ -4666,22 +4666,22 @@ struct CD_00173340 {
 
 
 
-struct C_0084BA90 : CD_00173340 {
-    virtual ~C_0084BA90() {}
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
 
-struct C_0085B010 : C_0084BA90 {
-    virtual ~C_0085B010();
+struct CSSonicPosture3DFly : CPlayerSpeedPosture3DCommon {
+    virtual ~CSSonicPosture3DFly();
 };
-C_0085B010::~C_0085B010() {}
+CSSonicPosture3DFly::~CSSonicPosture3DFly() {}
 #endif
 
 /* SLUS_218.46 0x00499450 (112 bytes) */
 #if FAMILY_INSTANCE == 187
-// Family template: MW C++ virtual destructor of C_0085C510 (vtable 0085C510) : C_0084BA90 (vtable 0084BA90, inline empty
+// Family template: MW C++ virtual destructor of CSSonicPosture3DFlyDead (vtable 0085C510) : CPlayerSpeedPosture3DCommon (vtable 0084BA90, inline empty
 // destructor) : CD_00173340 (destructor out of line at 00173340, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085C510Fv
+// SYMBOL: __dt__23CSSonicPosture3DFlyDeadFv
 #include "common.h"
 
 
@@ -4691,22 +4691,22 @@ struct CD_00173340 {
 
 
 
-struct C_0084BA90 : CD_00173340 {
-    virtual ~C_0084BA90() {}
+struct CPlayerSpeedPosture3DCommon : CD_00173340 {
+    virtual ~CPlayerSpeedPosture3DCommon() {}
 };
 
-struct C_0085C510 : C_0084BA90 {
-    virtual ~C_0085C510();
+struct CSSonicPosture3DFlyDead : CPlayerSpeedPosture3DCommon {
+    virtual ~CSSonicPosture3DFlyDead();
 };
-C_0085C510::~C_0085C510() {}
+CSSonicPosture3DFlyDead::~CSSonicPosture3DFlyDead() {}
 #endif
 
 /* SLUS_218.46 0x004A7340 (112 bytes) */
 #if FAMILY_INSTANCE == 188
-// Family template: MW C++ virtual destructor of C_0085B770 (vtable 0085B770) : C_0085B7A0 (vtable 0085B7A0, inline empty
+// Family template: MW C++ virtual destructor of EnmDarkGaiaFlyingHand_CStateExplosion (vtable 0085B770) : CStateMachine_EnmDarkGaiaFlyingHand_CState (vtable 0085B7A0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085B770Fv
+// SYMBOL: __dt__37EnmDarkGaiaFlyingHand_CStateExplosionFv
 #include "common.h"
 
 
@@ -4716,22 +4716,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0085B7A0 : CD_000F9720 {
-    virtual ~C_0085B7A0() {}
+struct CStateMachine_EnmDarkGaiaFlyingHand_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmDarkGaiaFlyingHand_CState() {}
 };
 
-struct C_0085B770 : C_0085B7A0 {
-    virtual ~C_0085B770();
+struct EnmDarkGaiaFlyingHand_CStateExplosion : CStateMachine_EnmDarkGaiaFlyingHand_CState {
+    virtual ~EnmDarkGaiaFlyingHand_CStateExplosion();
 };
-C_0085B770::~C_0085B770() {}
+EnmDarkGaiaFlyingHand_CStateExplosion::~EnmDarkGaiaFlyingHand_CStateExplosion() {}
 #endif
 
 /* SLUS_218.46 0x004A7460 (112 bytes) */
 #if FAMILY_INSTANCE == 189
-// Family template: MW C++ virtual destructor of C_0085B7D0 (vtable 0085B7D0) : C_0085B7A0 (vtable 0085B7A0, inline empty
+// Family template: MW C++ virtual destructor of EnmDarkGaiaFlyingHand_CStateFalling (vtable 0085B7D0) : CStateMachine_EnmDarkGaiaFlyingHand_CState (vtable 0085B7A0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085B7D0Fv
+// SYMBOL: __dt__35EnmDarkGaiaFlyingHand_CStateFallingFv
 #include "common.h"
 
 
@@ -4741,22 +4741,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0085B7A0 : CD_000F9720 {
-    virtual ~C_0085B7A0() {}
+struct CStateMachine_EnmDarkGaiaFlyingHand_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmDarkGaiaFlyingHand_CState() {}
 };
 
-struct C_0085B7D0 : C_0085B7A0 {
-    virtual ~C_0085B7D0();
+struct EnmDarkGaiaFlyingHand_CStateFalling : CStateMachine_EnmDarkGaiaFlyingHand_CState {
+    virtual ~EnmDarkGaiaFlyingHand_CStateFalling();
 };
-C_0085B7D0::~C_0085B7D0() {}
+EnmDarkGaiaFlyingHand_CStateFalling::~EnmDarkGaiaFlyingHand_CStateFalling() {}
 #endif
 
 /* SLUS_218.46 0x004A74D0 (112 bytes) */
 #if FAMILY_INSTANCE == 190
-// Family template: MW C++ virtual destructor of C_0085B800 (vtable 0085B800) : C_0085B7A0 (vtable 0085B7A0, inline empty
+// Family template: MW C++ virtual destructor of EnmDarkGaiaFlyingHand_CStateFallStart (vtable 0085B800) : CStateMachine_EnmDarkGaiaFlyingHand_CState (vtable 0085B7A0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085B800Fv
+// SYMBOL: __dt__37EnmDarkGaiaFlyingHand_CStateFallStartFv
 #include "common.h"
 
 
@@ -4766,22 +4766,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0085B7A0 : CD_000F9720 {
-    virtual ~C_0085B7A0() {}
+struct CStateMachine_EnmDarkGaiaFlyingHand_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmDarkGaiaFlyingHand_CState() {}
 };
 
-struct C_0085B800 : C_0085B7A0 {
-    virtual ~C_0085B800();
+struct EnmDarkGaiaFlyingHand_CStateFallStart : CStateMachine_EnmDarkGaiaFlyingHand_CState {
+    virtual ~EnmDarkGaiaFlyingHand_CStateFallStart();
 };
-C_0085B800::~C_0085B800() {}
+EnmDarkGaiaFlyingHand_CStateFallStart::~EnmDarkGaiaFlyingHand_CStateFallStart() {}
 #endif
 
 /* SLUS_218.46 0x004A7540 (112 bytes) */
 #if FAMILY_INSTANCE == 191
-// Family template: MW C++ virtual destructor of C_0085B830 (vtable 0085B830) : C_0085B7A0 (vtable 0085B7A0, inline empty
+// Family template: MW C++ virtual destructor of EnmDarkGaiaFlyingHand_CStateStandby (vtable 0085B830) : CStateMachine_EnmDarkGaiaFlyingHand_CState (vtable 0085B7A0, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085B830Fv
+// SYMBOL: __dt__35EnmDarkGaiaFlyingHand_CStateStandbyFv
 #include "common.h"
 
 
@@ -4791,22 +4791,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0085B7A0 : CD_000F9720 {
-    virtual ~C_0085B7A0() {}
+struct CStateMachine_EnmDarkGaiaFlyingHand_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmDarkGaiaFlyingHand_CState() {}
 };
 
-struct C_0085B830 : C_0085B7A0 {
-    virtual ~C_0085B830();
+struct EnmDarkGaiaFlyingHand_CStateStandby : CStateMachine_EnmDarkGaiaFlyingHand_CState {
+    virtual ~EnmDarkGaiaFlyingHand_CStateStandby();
 };
-C_0085B830::~C_0085B830() {}
+EnmDarkGaiaFlyingHand_CStateStandby::~EnmDarkGaiaFlyingHand_CStateStandby() {}
 #endif
 
 /* SLUS_218.46 0x004D4920 (112 bytes) */
 #if FAMILY_INSTANCE == 192
-// Family template: MW C++ virtual destructor of C_0085C940 (vtable 0085C940) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSSonicContext_CStateFlyReflect (vtable 0085C940) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085C940Fv
+// SYMBOL: __dt__31CSSonicContext_CStateFlyReflectFv
 #include "common.h"
 
 
@@ -4816,22 +4816,22 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0085C940 : C_0084BD20 {
-    virtual ~C_0085C940();
+struct CSSonicContext_CStateFlyReflect : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSSonicContext_CStateFlyReflect();
 };
-C_0085C940::~C_0085C940() {}
+CSSonicContext_CStateFlyReflect::~CSSonicContext_CStateFlyReflect() {}
 #endif
 
 /* SLUS_218.46 0x004D8AD0 (112 bytes) */
 #if FAMILY_INSTANCE == 193
-// Family template: MW C++ virtual destructor of C_0085CA40 (vtable 0085CA40) : C_0085CA70 (vtable 0085CA70, inline empty
+// Family template: MW C++ virtual destructor of EnmDarkGaiaEye_CStateStandby (vtable 0085CA40) : CStateMachine_EnmDarkGaiaEye_CState (vtable 0085CA70, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085CA40Fv
+// SYMBOL: __dt__28EnmDarkGaiaEye_CStateStandbyFv
 #include "common.h"
 
 
@@ -4841,22 +4841,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0085CA70 : CD_000F9720 {
-    virtual ~C_0085CA70() {}
+struct CStateMachine_EnmDarkGaiaEye_CState : CD_000F9720 {
+    virtual ~CStateMachine_EnmDarkGaiaEye_CState() {}
 };
 
-struct C_0085CA40 : C_0085CA70 {
-    virtual ~C_0085CA40();
+struct EnmDarkGaiaEye_CStateStandby : CStateMachine_EnmDarkGaiaEye_CState {
+    virtual ~EnmDarkGaiaEye_CStateStandby();
 };
-C_0085CA40::~C_0085CA40() {}
+EnmDarkGaiaEye_CStateStandby::~EnmDarkGaiaEye_CStateStandby() {}
 #endif
 
 /* SLUS_218.46 0x004DBA30 (112 bytes) */
 #if FAMILY_INSTANCE == 194
-// Family template: MW C++ virtual destructor of C_0085CD20 (vtable 0085CD20) : C_0085CD70 (vtable 0085CD70, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateAirBoostLinear_CStateBegin (vtable 0085CD20) : CStateMachine_CSonicStateAirBoostLinear_CState (vtable 0085CD70, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085CD20Fv
+// SYMBOL: __dt__37CSonicStateAirBoostLinear_CStateBeginFv
 #include "common.h"
 
 
@@ -4866,22 +4866,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0085CD70 : CD_000F9720 {
-    virtual ~C_0085CD70() {}
+struct CStateMachine_CSonicStateAirBoostLinear_CState : CD_000F9720 {
+    virtual ~CStateMachine_CSonicStateAirBoostLinear_CState() {}
 };
 
-struct C_0085CD20 : C_0085CD70 {
-    virtual ~C_0085CD20();
+struct CSonicStateAirBoostLinear_CStateBegin : CStateMachine_CSonicStateAirBoostLinear_CState {
+    virtual ~CSonicStateAirBoostLinear_CStateBegin();
 };
-C_0085CD20::~C_0085CD20() {}
+CSonicStateAirBoostLinear_CStateBegin::~CSonicStateAirBoostLinear_CStateBegin() {}
 #endif
 
 /* SLUS_218.46 0x004DCCC0 (112 bytes) */
 #if FAMILY_INSTANCE == 195
-// Family template: MW C++ virtual destructor of C_0085CC70 (vtable 0085CC70) : C_0085CD70 (vtable 0085CD70, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateAirBoostLinear_CStateFinish (vtable 0085CC70) : CStateMachine_CSonicStateAirBoostLinear_CState (vtable 0085CD70, inline empty
 // destructor) : CD_000F9720 (destructor out of line at 000F9720, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085CC70Fv
+// SYMBOL: __dt__38CSonicStateAirBoostLinear_CStateFinishFv
 #include "common.h"
 
 
@@ -4891,22 +4891,22 @@ struct CD_000F9720 {
 
 
 
-struct C_0085CD70 : CD_000F9720 {
-    virtual ~C_0085CD70() {}
+struct CStateMachine_CSonicStateAirBoostLinear_CState : CD_000F9720 {
+    virtual ~CStateMachine_CSonicStateAirBoostLinear_CState() {}
 };
 
-struct C_0085CC70 : C_0085CD70 {
-    virtual ~C_0085CC70();
+struct CSonicStateAirBoostLinear_CStateFinish : CStateMachine_CSonicStateAirBoostLinear_CState {
+    virtual ~CSonicStateAirBoostLinear_CStateFinish();
 };
-C_0085CC70::~C_0085CC70() {}
+CSonicStateAirBoostLinear_CStateFinish::~CSonicStateAirBoostLinear_CStateFinish() {}
 #endif
 
 /* SLUS_218.46 0x004E2940 (112 bytes) */
 #if FAMILY_INSTANCE == 196
-// Family template: MW C++ virtual destructor of C_0085D0E0 (vtable 0085D0E0) : C_0084BD20 (vtable 0084BD20, inline empty
+// Family template: MW C++ virtual destructor of CSonicStateScenarioPlayMotion (vtable 0085D0E0) : CPlayerSpeedContext_CStateSpeedBase (vtable 0084BD20, inline empty
 // destructor) : CD_00169AF0 (destructor out of line at 00169AF0, called non-deleting). vptr at offset 0.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085D0E0Fv
+// SYMBOL: __dt__29CSonicStateScenarioPlayMotionFv
 #include "common.h"
 
 
@@ -4916,14 +4916,14 @@ struct CD_00169AF0 {
 
 
 
-struct C_0084BD20 : CD_00169AF0 {
-    virtual ~C_0084BD20() {}
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 
-struct C_0085D0E0 : C_0084BD20 {
-    virtual ~C_0085D0E0();
+struct CSonicStateScenarioPlayMotion : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CSonicStateScenarioPlayMotion();
 };
-C_0085D0E0::~C_0085D0E0() {}
+CSonicStateScenarioPlayMotion::~CSonicStateScenarioPlayMotion() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098C680 (112 bytes) */

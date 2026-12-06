@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_564f7163_260.cpp",
  "template_sha256": "2029860f9b40133fdec3422aed9bd637b4f07c78b66bf044bfc727d497e56fb3",
  "generated_source": "src/families/w1_a2_564f7163_260.cpp",
- "generated_source_sha256": "8a030456e4d2a81743c28c6fe9106fe098ecee4ed562abccef43f921efb1bead",
+ "generated_source_sha256": "3169f0c3506b4f5a8ea9cd077b98e0cdc36ff9cb5f3029082d0d225c684af671",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -95,21 +95,23 @@
    "module": "SLUS_218.46",
    "function": "0x0022D340",
    "size": 260,
-   "symbol": "__dt__10C_00850760Fv",
+   "symbol": "__dt__34CForwardPathControllerSingleOffsetFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_00850760": "0x00850760",
-    "__vt__10C_008507B0": "0x008507B0"
+    "__vt__22CForwardPathController": "0x008507B0",
+    "__vt__34CForwardPathControllerSingleOffset": "0x00850760"
    },
    "original_bytes_sha256": "69120ec92cd955fabb8cfc07d4437f39e1e9d4243611cfdee0c90273088f71a9",
    "compiled_function_sha256": "89fb625cb273a8c84f89c9f0ae85de303ac542a8a71d2669b0df37a2606dda64",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00850760Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

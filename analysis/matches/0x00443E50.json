@@ -23,7 +23,7 @@
     "D_00872174": "0x00872174",
     "D_0087F7B0": "0x0087F7B0",
     "D_0087F7C4": "0x0087F7C4",
-    "__vt__10C_00850390": "0x00850390",
+    "__vt__26CSDLIB_RCPtr_CSDLIB_CScene": "0x00850390",
     "func_0010D340": "0x0010D340",
     "func_00216E70": "0x00216E70",
     "func_002173B0": "0x002173B0",
@@ -163,12 +163,12 @@
     {
       "offset": "0xb4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0xbc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0xc4",
@@ -193,12 +193,12 @@
     {
       "offset": "0xf0",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0xf8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x100",
@@ -233,12 +233,12 @@
     {
       "offset": "0x128",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x130",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x138",
@@ -878,11 +878,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "54fc0fd2a20c312c04e1f5343f44bf40acc80ded4990629121ffcb2932fa11b8",
     "source": "src/gameplay/s12c_func_00443E50.cpp",
-    "source_sha256": "dd62e08090d63d824d7ae27322273f247738443da204e8aa66de2d3a7ed80288",
+    "source_sha256": "97bb7e98bd646d8182d514af793e004fd82f37f2862e2acddd76c9eae2e42da7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b43279ead7a13ba1d19c1213abba7a7a7af6ac3448f6548672b1778bce4888c3",
+    "object_sha256": "b6e83130e6eb54bf8273fed8e0e6558480525630f304eaf0716161bb9b9fbdb7",
     "compiled_function_sha256": "a901ecf977dd290cc3f118604438c3a9510873c07986744f38358d80cad84030"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

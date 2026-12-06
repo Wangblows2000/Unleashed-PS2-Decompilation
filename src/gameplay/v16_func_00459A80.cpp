@@ -44,9 +44,9 @@ static inline void* Mgr() {
     return D_00872CC0;
 }
 struct Bs { Bs(void* s, const char* a, const char* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs {
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs {
 public:
-    C_00850390(void* s, const char* a, const char* b) : Bs(s, a, b) {}
+    CSDLIB_RCPtr_CSDLIB_CScene(void* s, const char* a, const char* b) : Bs(s, a, b) {}
     virtual void v0();
     char pad[0x4];
 };
@@ -63,11 +63,11 @@ extern "C" void func_00459A80(S* s) {
         }
     } else {
         if (!func_00217440(s->u108->uF0, D_007FBC48, D_007FBBE0)) {
-            C_00850390 a(s->u108->uF0, D_007FBC48, D_007FBBE0);
+            CSDLIB_RCPtr_CSDLIB_CScene a(s->u108->uF0, D_007FBC48, D_007FBBE0);
             CSDLIB_RCPtrAbs_Construct2(&a, 0);
         }
         if (!func_00217440(s->u108->uF0, D_007FBC50, D_007FBBE0)) {
-            C_00850390 a(s->u108->uF0, D_007FBC50, D_007FBBE0);
+            CSDLIB_RCPtr_CSDLIB_CScene a(s->u108->uF0, D_007FBC50, D_007FBBE0);
             CSDLIB_RCPtrAbs_Construct2(&a, 0);
         }
     }

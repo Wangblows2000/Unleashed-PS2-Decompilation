@@ -20,11 +20,11 @@ static inline void* getp() {
     return func_000E5540(D_00872CD8, 3);
 }
 class CC_000E4520 { public: char pad[0x1C]; virtual void v0() {} CC_000E4520(void* p); };
-class C_0085C830 : public CC_000E4520 {
+class StaticGimEvilBox : public CC_000E4520 {
 public:
   virtual void v0() {}
-  C_0085C830();
+  StaticGimEvilBox();
 };
-C_0085C830::C_0085C830() : CC_000E4520(getp()) {
+StaticGimEvilBox::StaticGimEvilBox() : CC_000E4520(getp()) {
     func_004CE220(this);
 }

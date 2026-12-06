@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x002CCBA0 (352 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: copy constructor of CC_002CCBA0 = {three C_0084A2C0 (vptr +0xC; data = CC_001F9760 with an
+// Family template: copy constructor of CC_002CCBA0 = {three CVector (vptr +0xC; data = CC_001F9760 with an
 // out-of-line copy constructor) at 0, +0x10, +0x20; two MSL strings at +0x30, +0x3C (inline copy constructor:
 // short form copied as 12 raw bytes, long form reserved through func_000DD1C0 and filled through the w16 replace
 // func_000DCE20)}. Roles TENTATIVE.
@@ -58,15 +58,15 @@ struct CC_001F9760 {
 };
 #ifndef DEF_W16_C_0084A2C0
 #define DEF_W16_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     CC_001F9760 v;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct CC_002CCBA0 {
-    C_0084A2C0 a;
-    C_0084A2C0 b;
-    C_0084A2C0 c;
+    CVector a;
+    CVector b;
+    CVector c;
     W16CStrM s1;
     W16CStrM s2;
     CC_002CCBA0(const CC_002CCBA0& o);

@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084CC00Fv
+// SYMBOL: __dt__50TPostureLightSpeedDash_CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 #ifndef DEF_CD_00175280
 #define DEF_CD_00175280
@@ -49,11 +49,11 @@ struct CD_000DB3D0 {
 #endif
 #ifndef DEF_C_0084FFA0
 #define DEF_C_0084FFA0
-struct C_0084FFA0 : CD_00175280 {
+struct CSonicPostureLightSpeedDash : CD_00175280 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084FFA0() {}
+    virtual ~CSonicPostureLightSpeedDash() {}
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
@@ -74,11 +74,11 @@ struct C_0084FFA0 : CD_00175280 {
 #endif
 #ifndef DEF_C_0084CC00
 #define DEF_C_0084CC00
-struct C_0084CC00 : C_0084FFA0 {
-    virtual ~C_0084CC00();
+struct TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon : CSonicPostureLightSpeedDash {
+    virtual ~TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon();
 };
 #endif
-C_0084CC00::~C_0084CC00() {}
+TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon::~TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon() {}
 #endif
 
 /* SLUS_218.46 0x00205190 (164 bytes) */
@@ -88,7 +88,7 @@ C_0084CC00::~C_0084CC00() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084F900Fv
+// SYMBOL: __dt__50TPostureLightSpeedDash_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 #ifndef DEF_CD_00175280
 #define DEF_CD_00175280
@@ -129,11 +129,11 @@ struct CD_000DB3D0 {
 #endif
 #ifndef DEF_C_0084FFA0
 #define DEF_C_0084FFA0
-struct C_0084FFA0 : CD_00175280 {
+struct CSonicPostureLightSpeedDash : CD_00175280 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084FFA0() {}
+    virtual ~CSonicPostureLightSpeedDash() {}
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
@@ -154,9 +154,9 @@ struct C_0084FFA0 : CD_00175280 {
 #endif
 #ifndef DEF_C_0084F900
 #define DEF_C_0084F900
-struct C_0084F900 : C_0084FFA0 {
-    virtual ~C_0084F900();
+struct TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon : CSonicPostureLightSpeedDash {
+    virtual ~TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon();
 };
 #endif
-C_0084F900::~C_0084F900() {}
+TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon::~TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon() {}
 #endif

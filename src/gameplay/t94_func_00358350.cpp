@@ -1,6 +1,6 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
-class C_00854B30 {
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
+class GimEvilPendulum {
 public:
     char pad[0x1C];
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -27,8 +27,8 @@ extern "C" void func_002F3960(void*);
 extern "C" void func_00358730(void*);
 extern "C" void func_00358800(void*);
 extern "C" void func_00358F60(void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" void func_001F80F0(void*, const C_0084A2C0&);
+extern "C" CVector func_001F9D00(void*);
+extern "C" void func_001F80F0(void*, const CVector&);
 inline char* inst() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
@@ -57,7 +57,7 @@ extern "C" char* GimEvilPendulum_Construct(char* s, P48* p) {
     func_00358800(s);
     func_00358F60(s);
     func_001F80F0(s, func_001F9D00(s + 0xC0));
-    ((C_00854B30*)s)->v19(2, 2000);
+    ((GimEvilPendulum*)s)->v19(2, 2000);
     return s;
 }
 /* GimEvilPendulum_Construct was func_00358350 (address 0x00358350); evidence: analysis/naming/names.csv */

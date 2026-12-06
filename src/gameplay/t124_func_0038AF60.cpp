@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 struct M { f32 m[16]; } __attribute__((aligned(16)));
 struct Q { f32 q[4]; } __attribute__((aligned(16)));
@@ -26,8 +26,8 @@ s32 func_00681DD8(P*, char*, s32);
 void func_001FA490(M*, void*);
 void func_001FA0A0(M*);
 void func_001FA2C0(M*, s32);
-void func_001F9D70(M*, C_0084A2C0*);
-void func_000ED0C0(H*, C_0084A2C0*, Q*);
+void func_001F9D70(M*, CVector*);
+void func_000ED0C0(H*, CVector*, Q*);
 void func_001FA1B0(M*, Q*);
 s32 func_00298870(void*, s32);
 void func_00299690(void*, s32, s32);
@@ -67,7 +67,7 @@ extern "C" s32 func_0038AF60(O* self, P* p) {
         } else if (!D_00872D94) {
             return 0;
         } else {
-            C_0084A2C0 v;
+            CVector v;
             Q q;
             func_000ED0C0(D_00872CE8, &v, &q);
             M m2;
@@ -86,7 +86,7 @@ extern "C" s32 func_0038AF60(O* self, P* p) {
         func_001FA0A0(&m);
         M m3;
         func_001FA2C0(&m3, p->f40);
-        C_0084A2C0 t(p->f30, p->f34, p->f38);
+        CVector t(p->f30, p->f34, p->f38);
         func_001F9D70(&m, &t);
         break;
     }

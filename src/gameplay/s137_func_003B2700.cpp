@@ -11,8 +11,8 @@ extern "C" void func_00365370(void*, int);
 extern "C" void func_00365470(void*, int);
 extern "C" void func_000E1FE0(int);
 struct CD_00286430 { virtual ~CD_00286430(); unsigned unk4; };
-struct C_00850390 : CD_00286430 { ~C_00850390() {} };
-extern "C" C_00850390 func_002194A0(void* s, void* a, void* b, int n);
+struct CSDLIB_RCPtr_CSDLIB_CScene : CD_00286430 { ~CSDLIB_RCPtr_CSDLIB_CScene() {} };
+extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_002194A0(void* s, void* a, void* b, int n);
 struct Fl { char pad[0xA34]; u8 b0 : 1; u8 b1 : 1; u8 b2 : 1; u8 b3 : 1; };
 extern "C" void func_003B2700(char* self) {
     Fl* fl = (Fl*)self;

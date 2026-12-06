@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x002657D0 (160 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ non-virtual destructor of CD_002657D0, an array holder {u32 unk0; u32 count at +4; element
-// array at +8} of 32-byte elements (inline empty destructor) with a member at +0 of class C_0084A2C0 (vptr +0xC, inline empty destructor). User body: destroy the
+// array at +8} of 32-byte elements (inline empty destructor) with a member at +0 of class CVector (vptr +0xC, inline empty destructor). User body: destroy the
 // elements from the back with explicit qualified destructor calls, clear the count, free the array with operator delete if
 // set. Deleting path calls operator delete. Class names are placeholders.
 // SYMBOL: __dt__11CD_002657D0Fv
@@ -12,13 +12,13 @@
 void operator delete(void* p);
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct UnkE_002657D0 {
-    C_0084A2C0 m;
+    CVector m;
     u8 unk10[0x10];
     ~UnkE_002657D0() {}
 };

@@ -20,22 +20,22 @@ extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_00217920(void* s, void* a);
 extern "C" void func_002178B0(void* s, void* a);
 struct Bs { Bs(void* s, char* a, char* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, char* a, char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, char* a, char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_003ABBB0(char* self) {
     if (D_0087F7B0[0] == 0x58) {
-        C_00850390 a(*(void**)(self + 0x87C), D_007F0580, D_007EFED8);
+        CSDLIB_RCPtr_CSDLIB_CScene a(*(void**)(self + 0x87C), D_007F0580, D_007EFED8);
         CSDLIB_RCPtrAbs_Construct2(&a, 0);
-        C_00850390 b(*(void**)(self + 0x87C), D_007F05A0, D_007EFED8);
+        CSDLIB_RCPtr_CSDLIB_CScene b(*(void**)(self + 0x87C), D_007F05A0, D_007EFED8);
         CSDLIB_RCPtrAbs_Construct2(&b, 0);
-        C_00850390 c(*(void**)(self + 0x87C), D_007F09A8, D_007EFED8);
+        CSDLIB_RCPtr_CSDLIB_CScene c(*(void**)(self + 0x87C), D_007F09A8, D_007EFED8);
         CSDLIB_RCPtrAbs_Construct2(&c, 0);
-        C_00850390 d(*(void**)(self + 0x87C), D_007F09B8, D_007EFED8);
+        CSDLIB_RCPtr_CSDLIB_CScene d(*(void**)(self + 0x87C), D_007F09B8, D_007EFED8);
         CSDLIB_RCPtrAbs_Construct2(&d, 0);
-        C_00850390 e(*(void**)(self + 0x87C), D_007F09C8, D_007EFED8);
+        CSDLIB_RCPtr_CSDLIB_CScene e(*(void**)(self + 0x87C), D_007F09C8, D_007EFED8);
         CSDLIB_RCPtrAbs_Construct2(&e, 0);
-        C_00850390 f(*(void**)(self + 0x87C), D_007F09D8, D_007EFED8);
+        CSDLIB_RCPtr_CSDLIB_CScene f(*(void**)(self + 0x87C), D_007F09D8, D_007EFED8);
         CSDLIB_RCPtrAbs_Construct2(&f, 0);
-        C_00850390 g(*(void**)(self + 0x87C), D_007F09E8, D_007EFED8);
+        CSDLIB_RCPtr_CSDLIB_CScene g(*(void**)(self + 0x87C), D_007F09E8, D_007EFED8);
         CSDLIB_RCPtrAbs_Construct2(&g, 0);
         func_00217920(*(void**)(self + 0x87C), D_007F0580);
         func_00217920(*(void**)(self + 0x87C), D_007F05A0);
@@ -44,7 +44,7 @@ extern "C" void func_003ABBB0(char* self) {
         func_00217920(*(void**)(self + 0x87C), D_007F09C8);
         func_00217920(*(void**)(self + 0x87C), D_007F09D8);
         func_00217920(*(void**)(self + 0x87C), D_007F09E8);
-        C_00850390 h(*(void**)(self + 0x87C), D_007EFF78, D_007EFED0);
+        CSDLIB_RCPtr_CSDLIB_CScene h(*(void**)(self + 0x87C), D_007EFF78, D_007EFED0);
         CSDLIB_RCPtrAbs_Construct2(&h, 0);
         func_002178B0(*(void**)(self + 0x87C), D_007EFF78);
         func_002178B0(*(void**)(self + 0x86C), D_007F04C0);
@@ -52,7 +52,7 @@ extern "C" void func_003ABBB0(char* self) {
         func_002178B0(*(void**)(self + 0x86C), D_007F0638);
         func_002178B0(*(void**)(self + 0x86C), D_007F0658);
     } else if (D_0087F7B0[0] == 0x2E) {
-        C_00850390 i(*(void**)(self + 0x87C), D_007F03D8, D_007EFED8);
+        CSDLIB_RCPtr_CSDLIB_CScene i(*(void**)(self + 0x87C), D_007F03D8, D_007EFED8);
         CSDLIB_RCPtrAbs_Construct2(&i, 0);
         func_00217920(*(void**)(self + 0x87C), D_007F03D8);
         func_002178B0(*(void**)(self + 0x86C), D_007F04C0);

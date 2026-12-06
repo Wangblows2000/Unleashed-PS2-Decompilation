@@ -3,87 +3,87 @@
 
 /* SLUS_218.46 0x00183250 (84 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `C_0084A2C0 f(Owner* o) { if (o->dirty byte at +N0) func_00184370(o); return o->value at +N1; }`
-// where C_0084A2C0 is the small polymorphic value class of w12_return_value_from_init (inline copy constructor:
+// Family template: `CVector f(Owner* o) { if (o->dirty byte at +N0) func_00184370(o); return o->value at +N1; }`
+// where CVector is the small polymorphic value class of w12_return_value_from_init (inline copy constructor:
 // vptr store + func_001F9760(this, &src)). Returned through the hidden pointer. Names unknown.
 // SYMBOL: func_00183250
 #include "common.h"
 #ifndef DEF_W12_RVAL_0084A2C0
 #define DEF_W12_RVAL_0084A2C0
-class C_0084A2C0;
-extern "C" void func_001F9760(C_0084A2C0* dst, const C_0084A2C0* src);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F9760(CVector* dst, const CVector* src);
+class CVector {
 public:
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A2C0() { unk0 = unk4 = unk8 = 0; }
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector() { unk0 = unk4 = unk8 = 0; }
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
     virtual void unk_key();
 };
 #endif
 extern "C" void func_00184370(u8* o);
-extern "C" C_0084A2C0 func_00183250(u8* o) {
+extern "C" CVector func_00183250(u8* o) {
     if (o[1125]) func_00184370(o);
-    return *(C_0084A2C0*)(o + 304);
+    return *(CVector*)(o + 304);
 }
 #endif
 
 /* SLUS_218.46 0x00183720 (84 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: `C_0084A2C0 f(Owner* o) { if (o->dirty byte at +N0) func_00183F10(o); return o->value at +N1; }`
-// where C_0084A2C0 is the small polymorphic value class of w12_return_value_from_init (inline copy constructor:
+// Family template: `CVector f(Owner* o) { if (o->dirty byte at +N0) func_00183F10(o); return o->value at +N1; }`
+// where CVector is the small polymorphic value class of w12_return_value_from_init (inline copy constructor:
 // vptr store + func_001F9760(this, &src)). Returned through the hidden pointer. Names unknown.
 // SYMBOL: func_00183720
 #include "common.h"
 #ifndef DEF_W12_RVAL_0084A2C0
 #define DEF_W12_RVAL_0084A2C0
-class C_0084A2C0;
-extern "C" void func_001F9760(C_0084A2C0* dst, const C_0084A2C0* src);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F9760(CVector* dst, const CVector* src);
+class CVector {
 public:
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A2C0() { unk0 = unk4 = unk8 = 0; }
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector() { unk0 = unk4 = unk8 = 0; }
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
     virtual void unk_key();
 };
 #endif
 extern "C" void func_00183F10(u8* o);
-extern "C" C_0084A2C0 func_00183720(u8* o) {
+extern "C" CVector func_00183720(u8* o) {
     if (o[1124]) func_00183F10(o);
-    return *(C_0084A2C0*)(o + 400);
+    return *(CVector*)(o + 400);
 }
 #endif
 
 /* SLUS_218.46 0x001842C0 (84 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: `C_0084A2C0 f(Owner* o) { if (o->dirty byte at +N0) func_00183F10(o); return o->value at +N1; }`
-// where C_0084A2C0 is the small polymorphic value class of w12_return_value_from_init (inline copy constructor:
+// Family template: `CVector f(Owner* o) { if (o->dirty byte at +N0) func_00183F10(o); return o->value at +N1; }`
+// where CVector is the small polymorphic value class of w12_return_value_from_init (inline copy constructor:
 // vptr store + func_001F9760(this, &src)). Returned through the hidden pointer. Names unknown.
 // SYMBOL: func_001842C0
 #include "common.h"
 #ifndef DEF_W12_RVAL_0084A2C0
 #define DEF_W12_RVAL_0084A2C0
-class C_0084A2C0;
-extern "C" void func_001F9760(C_0084A2C0* dst, const C_0084A2C0* src);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F9760(CVector* dst, const CVector* src);
+class CVector {
 public:
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A2C0() { unk0 = unk4 = unk8 = 0; }
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector() { unk0 = unk4 = unk8 = 0; }
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
     virtual void unk_key();
 };
 #endif
 extern "C" void func_00183F10(u8* o);
-extern "C" C_0084A2C0 func_001842C0(u8* o) {
+extern "C" CVector func_001842C0(u8* o) {
     if (o[1124]) func_00183F10(o);
-    return *(C_0084A2C0*)(o + 416);
+    return *(CVector*)(o + 416);
 }
 #endif

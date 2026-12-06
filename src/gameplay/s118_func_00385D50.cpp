@@ -18,7 +18,7 @@ inline void* getS() {
     }
     return D_00873234;
 }
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct R16 { char b[0x40]; };
 class Sg {
 public:
@@ -32,11 +32,11 @@ public:
 extern "C" Sg* func_00164070();
 extern "C" void func_0037E600(void*, int);
 extern "C" void func_001FA490(R16*, int);
-extern "C" C_0084A2C0 func_001F9D00(const R16&);
-extern "C" C_0084A2C0 func_001F9CF0(const R16&);
-extern "C" C_0084A2C0 func_0016F6D0(f32, const C_0084A2C0&);
-extern "C" C_0084A2C0 func_000ED300(const C_0084A2C0&, const C_0084A2C0&);
-extern "C" void func_001F9D70(R16*, const C_0084A2C0&);
+extern "C" CVector func_001F9D00(const R16&);
+extern "C" CVector func_001F9CF0(const R16&);
+extern "C" CVector func_0016F6D0(f32, const CVector&);
+extern "C" CVector func_000ED300(const CVector&, const CVector&);
+extern "C" void func_001F9D70(R16*, const CVector&);
 extern "C" void func_002F37D0(void*);
 extern "C" void func_00380570(void*, int, int);
 extern "C" void func_00385D50(char* t) {

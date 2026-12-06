@@ -3,15 +3,15 @@
 
 /* SLUS_218.46 0x002FBD60 (132 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00853DC0 : C_00853DD0 (inline empty base destructor, vptr at +0) with a
+// Family template: MW C++ virtual destructor of CFontConverseData : CFontDataBase (inline empty base destructor, vptr at +0) with a
 // member at +12 that has two nested inline destructor levels whose inner class derives from CD_002FC570 (out of line,
 // flags 0). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00853DC0Fv
+// SYMBOL: __dt__17CFontConverseDataFv
 #include "common.h"
 #ifndef DEF_C_00853DD0
 #define DEF_C_00853DD0
-struct C_00853DD0 {
-    virtual ~C_00853DD0() {}
+struct CFontDataBase {
+    virtual ~CFontDataBase() {}
 };
 #endif
 #ifndef DEF_CD_002FC570
@@ -25,12 +25,12 @@ struct W7Outer_002FC570 {
     W7Inner_002FC570 i;
     ~W7Outer_002FC570() {}
 };
-struct C_00853DC0 : C_00853DD0 {
-    virtual ~C_00853DC0();
+struct CFontConverseData : CFontDataBase {
+    virtual ~CFontConverseData();
 #if 12 - 4 > 0
     u8 pad0[12 - 4];
 #endif
     W7Outer_002FC570 m;
 };
-C_00853DC0::~C_00853DC0() {}
+CFontConverseData::~CFontConverseData() {}
 #endif

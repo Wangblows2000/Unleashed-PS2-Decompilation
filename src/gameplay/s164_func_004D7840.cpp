@@ -2,13 +2,13 @@
 struct S54 { u32 w[21]; };
 struct F3 { f32 x, y, z; };
 struct Q4 { f32 x, y, z, w; };
-class C_0084A2C0;
-extern "C" void func_00517E30(C_0084A2C0* v, const F3* s);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_00517E30(CVector* v, const F3* s);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(const F3& s) { func_00517E30(this, &s); }
-    virtual ~C_0084A2C0() {}
+    CVector(const F3& s) { func_00517E30(this, &s); }
+    virtual ~CVector() {}
 };
 extern "C" u8 D_0085CAA0[];
 extern "C" u8 D_0085CAD0[];
@@ -28,9 +28,9 @@ extern "C" void NNMotionObject_Construct(void* p);
 extern "C" void NNTexList_Construct(void* p);
 extern "C" void func_00109F00(void* p, s32 a, void* b);
 extern "C" Q4 func_00516E40(const void* p);
-extern "C" void func_001FA0B0(void* m, const C_0084A2C0* v);
+extern "C" void func_001FA0B0(void* m, const CVector* v);
 extern "C" void func_001F9E80(void* m, const Q4* q);
-extern "C" void func_00278B40(char* s, const C_0084A2C0* v);
+extern "C" void func_00278B40(char* s, const CVector* v);
 extern "C" void func_00278BB0(char* s, const Q4* q);
 extern "C" void func_001FA490(void* m, const char* s);
 extern "C" void func_001FA090(void* m, f32 a, f32 b, f32 c);
@@ -64,7 +64,7 @@ extern "C" char* EnmDarkGaiaEye_Construct(char* self, S54* a) {
         D_00872D88 = D_0087C7C0;
     }
     func_00109F00(D_00872D88, 7, b);
-    C_0084A2C0 v(*(F3*)(self + 0x59C));
+    CVector v(*(F3*)(self + 0x59C));
     const Q4& q = func_00516E40(self + 0x5A8);
     func_001FA0B0(self + 0x4D0, &v);
     func_001F9E80(self + 0x4D0, &q);
@@ -74,7 +74,7 @@ extern "C" char* EnmDarkGaiaEye_Construct(char* self, S54* a) {
     func_001FA0B0(self + 0x650, &v);
     func_001F9E80(self + 0x650, &q);
     func_001FA490(self + 0x690, D_007C2DE0);
-    func_001FA0B0(self + 0x690, &C_0084A2C0(*(F3*)(self + 0x5C8)));
+    func_001FA0B0(self + 0x690, &CVector(*(F3*)(self + 0x5C8)));
     func_001F9E80(self + 0x690, &func_00516E40(self + 0x5D4));
     f32 s = *(f32*)(self + 0x5E4);
     func_001FA090(self + 0x690, s, s, s);

@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00851980Fv
+// SYMBOL: __dt__27CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 #ifndef DEF_CD_00169A80
 #define DEF_CD_00169A80
@@ -21,20 +21,20 @@ struct CD_00169A80 {
 #endif
 #ifndef DEF_C_0084BA50
 #define DEF_C_0084BA50
-struct C_0084BA50 : CD_00169A80 {
+struct CPlayerSpeedPostureCommon : CD_00169A80 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BA50() {}
+    virtual ~CPlayerSpeedPostureCommon() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (204) - (192) > 0
     u8 pad1[(204) - (192)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_CD_000F4F80
@@ -48,26 +48,26 @@ struct CD_000F4F80 {
 #endif
 #ifndef DEF_C_0084FA40
 #define DEF_C_0084FA40
-struct C_0084FA40 : CD_000F4F80 {
+struct CStateMachine_CPlayerSpeedPosture2DCommon : CD_000F4F80 {
 #if (96) - (96 + 4) > 0
     u8 pad1[(96) - (96 + 4)];
 #endif
-    virtual ~C_0084FA40() {}
+    virtual ~CStateMachine_CPlayerSpeedPosture2DCommon() {}
 };
 #endif
 #ifndef DEF_C_00851980
 #define DEF_C_00851980
-struct C_00851980 : C_0084BA50 {
-    virtual ~C_00851980();
+struct CPlayerSpeedPosture2DCommon : CPlayerSpeedPostureCommon {
+    virtual ~CPlayerSpeedPosture2DCommon();
 #if (96) - (0 + 4) > 0
     u8 pad2[(96) - (0 + 4)];
 #endif
-    C_0084FA40 m2;
+    CStateMachine_CPlayerSpeedPosture2DCommon m2;
 #if (192) - (96 + 4) > 0
     u8 pad3[(192) - (96 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_00851980::~C_00851980() {}
+CPlayerSpeedPosture2DCommon::~CPlayerSpeedPosture2DCommon() {}
 #endif

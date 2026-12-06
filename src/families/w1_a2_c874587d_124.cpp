@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084A230Fv
+// SYMBOL: __dt__17FileIoSyncManagerFv
 #include "common.h"
 extern "C" void func_000D6700(void* p);
 #ifndef DEF_CD_000E45D0
@@ -22,18 +22,18 @@ struct CD_000E45D0 {
 #endif
 #ifndef DEF_C_0084A230
 #define DEF_C_0084A230
-struct C_0084A230 : CD_000E45D0 {
+struct FileIoSyncManager : CD_000E45D0 {
 #if (28) - (28 + 4) > 0
     u8 pad1[(28) - (28 + 4)];
 #endif
-    virtual ~C_0084A230();
+    virtual ~FileIoSyncManager();
 #if (40) - (28 + 4) > 0
     u8 pad2[(40) - (28 + 4)];
 #endif
     void* f1;
 };
 #endif
-C_0084A230::~C_0084A230() {
+FileIoSyncManager::~FileIoSyncManager() {
         if (f1 != 0) {
         func_000D6700(f1); f1 = 0;
     }

@@ -16,33 +16,33 @@ struct UnkObj {
     u8 unk0[0];
     virtual ~UnkObj();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084AF20 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CMessageProcess_MessageCallBase : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084AF20(UnkObj* p) : px_(p) {}
-    virtual ~C_0084AF20();
+    boost_detail_sp_counted_impl_p_CMessageProcess_MessageCallBase(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CMessageProcess_MessageCallBase();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_0084AF20(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CMessageProcess_MessageCallBase(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -71,33 +71,33 @@ struct UnkObj {
     u8 unk0[0];
     virtual ~UnkObj();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084E2E0 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CSonicContext : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084E2E0(UnkObj* p) : px_(p) {}
-    virtual ~C_0084E2E0();
+    boost_detail_sp_counted_impl_p_CSonicContext(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_0084E2E0(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CSonicContext(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -126,33 +126,33 @@ struct UnkObj {
     u8 unk0[0];
     virtual ~UnkObj();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084ED60 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CSonicProxyListener : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084ED60(UnkObj* p) : px_(p) {}
-    virtual ~C_0084ED60();
+    boost_detail_sp_counted_impl_p_CSonicProxyListener(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CSonicProxyListener();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_0084ED60(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CSonicProxyListener(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -181,33 +181,33 @@ struct UnkObj {
     u8 unk0[0];
     virtual ~UnkObj();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084ED10 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CCharacterProxy : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084ED10(UnkObj* p) : px_(p) {}
-    virtual ~C_0084ED10();
+    boost_detail_sp_counted_impl_p_CCharacterProxy(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CCharacterProxy();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_0084ED10(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CCharacterProxy(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -236,33 +236,33 @@ struct UnkObj {
     u8 unk0[0];
     virtual ~UnkObj();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084F6C0 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CShapeCollision : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084F6C0(UnkObj* p) : px_(p) {}
-    virtual ~C_0084F6C0();
+    boost_detail_sp_counted_impl_p_CShapeCollision(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CShapeCollision();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_0084F6C0(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CShapeCollision(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -291,33 +291,33 @@ struct UnkObj {
     u8 unk0[0];
     virtual ~UnkObj();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084ED10 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CCharacterProxy : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084ED10(UnkObj* p) : px_(p) {}
-    virtual ~C_0084ED10();
+    boost_detail_sp_counted_impl_p_CCharacterProxy(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CCharacterProxy();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_0084ED10(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CCharacterProxy(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -346,33 +346,33 @@ struct UnkObj {
     u8 unk0[0];
     virtual ~UnkObj();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_00851C00 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_EnmSearchEye : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_00851C00(UnkObj* p) : px_(p) {}
-    virtual ~C_00851C00();
+    boost_detail_sp_counted_impl_p_EnmSearchEye(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmSearchEye();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_00851C00(p);
+        pi_ = new boost_detail_sp_counted_impl_p_EnmSearchEye(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -401,33 +401,33 @@ struct UnkObj {
     u8 unk0[0];
     virtual ~UnkObj();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084ED10 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CCharacterProxy : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084ED10(UnkObj* p) : px_(p) {}
-    virtual ~C_0084ED10();
+    boost_detail_sp_counted_impl_p_CCharacterProxy(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CCharacterProxy();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_0084ED10(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CCharacterProxy(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -456,33 +456,33 @@ struct UnkObj {
     u8 unk0[0];
     virtual ~UnkObj();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084ED10 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CCharacterProxy : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084ED10(UnkObj* p) : px_(p) {}
-    virtual ~C_0084ED10();
+    boost_detail_sp_counted_impl_p_CCharacterProxy(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CCharacterProxy();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_0084ED10(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CCharacterProxy(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -511,33 +511,33 @@ struct UnkObj {
     u8 unk0[0];
     virtual ~UnkObj();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_00852EB0 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_00852EB0(UnkObj* p) : px_(p) {}
-    virtual ~C_00852EB0();
+    boost_detail_sp_counted_impl_p_boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_00852EB0(p);
+        pi_ = new boost_detail_sp_counted_impl_p_boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -566,33 +566,33 @@ struct UnkObj {
     u8 unk0[0];
     virtual ~UnkObj();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084ED10 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CCharacterProxy : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084ED10(UnkObj* p) : px_(p) {}
-    virtual ~C_0084ED10();
+    boost_detail_sp_counted_impl_p_CCharacterProxy(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CCharacterProxy();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_0084ED10(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CCharacterProxy(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -621,33 +621,33 @@ struct UnkObj {
     u8 unk0[0];
     virtual ~UnkObj();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084ED10 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CCharacterProxy : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084ED10(UnkObj* p) : px_(p) {}
-    virtual ~C_0084ED10();
+    boost_detail_sp_counted_impl_p_CCharacterProxy(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CCharacterProxy();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_0084ED10(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CCharacterProxy(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -676,33 +676,33 @@ struct UnkObj {
     u8 unk0[0];
     virtual ~UnkObj();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084ED10 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CCharacterProxy : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084ED10(UnkObj* p) : px_(p) {}
-    virtual ~C_0084ED10();
+    boost_detail_sp_counted_impl_p_CCharacterProxy(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CCharacterProxy();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_0084ED10(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CCharacterProxy(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
@@ -731,33 +731,33 @@ struct UnkObj {
     u8 unk0[0];
     virtual ~UnkObj();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0085B130 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CSSonicContext : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0085B130(UnkObj* p) : px_(p) {}
-    virtual ~C_0085B130();
+    boost_detail_sp_counted_impl_p_CSSonicContext(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicContext();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(UnkObj* p) : pi_(0) {
-        pi_ = new C_0085B130(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CSSonicContext(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };

@@ -1,8 +1,8 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" int func_004022D0(void*, int);
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" C_0084A2C0 func_000DB420(void*, const C_0084A2C0&);
+extern "C" CVector func_001F9D00(void*);
+extern "C" CVector func_000DB420(void*, const CVector&);
 extern "C" int func_001EDFD0(int);
 extern "C" int D_00872F48;
 extern "C" int func_004027D0(char* s, char* o) {

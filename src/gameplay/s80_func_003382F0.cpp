@@ -7,11 +7,11 @@ extern "C" void func_00331570(void* a);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s) { func_002194A0(this, s, D_007D5218, D_007D4FB0, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s) : Bs(s) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s) : Bs(s) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_003382F0(char* self) {
     if (*(u32*)(self + 0x5C) >= 3) {
         {
-            C_00850390 a(self + 0x1BC);
+            CSDLIB_RCPtr_CSDLIB_CScene a(self + 0x1BC);
             CSDLIB_RCPtrAbs_Construct2(&a, 0);
         }
         func_00217920(self + 0x1BC, D_007D5218);

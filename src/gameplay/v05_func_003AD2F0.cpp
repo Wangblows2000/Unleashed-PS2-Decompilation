@@ -2,7 +2,7 @@
 extern "C" void func_002194A0(void* d, void* s, const char* a, const char* b, int n);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 struct Bs { Bs(void* s, const char* a, const char* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, const char* a, const char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, const char* a, const char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 extern "C" char D_007F0A58[], D_007F0A68[], D_007F0A78[], D_007F0A88[], D_007F0A98[], D_007F0AA8[];
 extern "C" char D_007EFEE8[], D_007EFED8[], D_007F0A90[], D_007F0AB8[], D_007F0AC0[];
 extern "C" int func_00217440(void* a, const char* n, const char* m);
@@ -28,7 +28,7 @@ static inline St* Get() {
     return D_00873264;
 }
 struct S { char pad[0x5E4]; char m5E4[0x44]; char m628[0xA2C - 0x628]; s32 xA2C; char pad2[4]; bool fA34 : 1; };
-static inline void Play(void* a, const char* n, const char* m) { C_00850390 t(a, n, m); CSDLIB_RCPtrAbs_Construct2(&t, 0); }
+static inline void Play(void* a, const char* n, const char* m) { CSDLIB_RCPtr_CSDLIB_CScene t(a, n, m); CSDLIB_RCPtrAbs_Construct2(&t, 0); }
 extern "C" void func_003AD2F0(S* s) {
     const char* a[] = { D_007F0A58, D_007F0A68, D_007F0A78, D_007F0A88, 0 };
     for (int i = 0; a[i]; i++) {

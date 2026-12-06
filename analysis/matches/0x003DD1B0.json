@@ -2,7 +2,7 @@
   "function": "0x003DD1B0",
   "module": "SLUS_218.46",
   "size": 200,
-  "symbol": "__ct__10C_00857420Fi",
+  "symbol": "__ct__16CSonicEffectWalkFi",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -17,8 +17,8 @@
     "TMainTask_Construct": "0x000E4C90",
     "TMainTask_Destruct": "0x000E4CE0",
     "__ct__11CC_000E4520FPv": "0x000E4520",
-    "__vt__10C_00853060": "0x00853060",
-    "__vt__10C_00857420": "0x00857420",
+    "__vt__14CParticleState": "0x00853060",
+    "__vt__16CSonicEffectWalk": "0x00857420",
     "func_000E5540": "0x000E5540",
     "func_00539F80": "0x00539F80"
   },
@@ -121,22 +121,22 @@
     {
       "offset": "0x80",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00853060"
+      "symbol": "__vt__14CParticleState"
     },
     {
       "offset": "0x88",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00853060"
+      "symbol": "__vt__14CParticleState"
     },
     {
       "offset": "0x84",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00857420"
+      "symbol": "__vt__16CSonicEffectWalk"
     },
     {
       "offset": "0x8c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00857420"
+      "symbol": "__vt__16CSonicEffectWalk"
     }
   ],
   "word_diffs": [
@@ -261,11 +261,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "58bd09e73fb7113d9decf83ed6a90909e785d42de2b17633d0af88205bb67484",
     "source": "src/gameplay/s94_func_003DD1B0.cpp",
-    "source_sha256": "604ab5ba381eaed57396636252369d56e92b20c87dbb90d40f34d93e6c118668",
+    "source_sha256": "94acb267d2cb13bcdf17dd68564bb7d0fce3dae20cbbb2a845eb5a226b18647f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "6673c8cdab74ba6db6d9b5d091ab034acbe75367649be32c9ea8b4a80bbbc20a",
+    "object_sha256": "5957986238e19e0d064db822a34c12b6c24cea599b8ee3b53982363061f7eb33",
     "compiled_function_sha256": "cc43ca1d5bda59d323e8968d3563de524f2f8259ed0d67f7adda27bb377fc9a8"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

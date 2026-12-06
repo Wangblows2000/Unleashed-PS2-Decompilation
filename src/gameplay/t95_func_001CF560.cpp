@@ -10,31 +10,31 @@ void* operator new(unsigned int n) { return func_000D6BD0(n); }
 struct MA { char b[0x10]; MA(void* s) { CVector_Construct(this, s); } };
 struct MB { char b[0x10]; MB(void* s) { func_000F98C0(this, s); } };
 class CC_001CF7C0 { public: char pad[0xC]; virtual ~CC_001CF7C0(); CC_001CF7C0(); };
-class C_0084EC38 : public CC_001CF7C0 {
+class Message_MsgDamage : public CC_001CF7C0 {
 public:
     s32 a;
     s32 b;
     char pad1[8];
     MA m20, m30, m40;
     MB m50;
-    C_0084EC38(s32 x, s32 y, void* p, void* q, void* r) : a(x), b(y), m20(p), m30(q), m40(p), m50(r) {}
-    virtual ~C_0084EC38() {}
+    Message_MsgDamage(s32 x, s32 y, void* p, void* q, void* r) : a(x), b(y), m20(p), m30(q), m40(p), m50(r) {}
+    virtual ~Message_MsgDamage() {}
 };
-class C_0084A720 { public: s64 use, weak; virtual ~C_0084A720() {} C_0084A720() : use(1), weak(1) {} };
-class C_0084EC20 : public C_0084A720 { public: C_0084EC38* p; C_0084EC20(C_0084EC38* q) : p(q) {} virtual ~C_0084EC20() {} };
-class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
-class C_0084A6B0 : public C_0084A6A0 { public: virtual ~C_0084A6B0() {} };
-struct SP { C_0084EC38* px; C_0084EC20* pn; };
+class boost_detail_sp_counted_base { public: s64 use, weak; virtual ~boost_detail_sp_counted_base() {} boost_detail_sp_counted_base() : use(1), weak(1) {} };
+class boost_detail_sp_counted_impl_p_Message_MsgDamage : public boost_detail_sp_counted_base { public: Message_MsgDamage* p; boost_detail_sp_counted_impl_p_Message_MsgDamage(Message_MsgDamage* q) : p(q) {} virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage() {} };
+class std_exception { public: virtual ~std_exception() {} };
+class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() {} };
+struct SP { Message_MsgDamage* px; boost_detail_sp_counted_impl_p_Message_MsgDamage* pn; };
 extern "C" void func_001CF560(SP* out, s32* a, s32* b, void* p, void* q, void* r) {
     HeapStack_Push(2);
-    C_0084EC38* o = new C_0084EC38(*a, *b, p, q, r);
+    Message_MsgDamage* o = new Message_MsgDamage(*a, *b, p, q, r);
     HeapStack_Pop();
     out->px = o;
     out->pn = 0;
-    out->pn = new C_0084EC20(o);
+    out->pn = new boost_detail_sp_counted_impl_p_Message_MsgDamage(o);
     if (!out->pn) {
         delete o;
-        C_0084A6B0 e;
+        std_bad_alloc e;
         func_000D15C0(&e);
     }
     func_000E9D30(&out->pn, o, o);

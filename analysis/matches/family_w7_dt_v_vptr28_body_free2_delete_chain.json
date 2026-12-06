@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_vptr28_body_free2_delete_chain.cpp",
  "template_sha256": "1852207046c42feccf8f5d95916bb403eb178eaf7a0f6d6e6e2758e563106ac8",
  "generated_source": "src/families/w7_dt_v_vptr28_body_free2_delete_chain.cpp",
- "generated_source_sha256": "d45b1830fd79a2b6692009b45398d7df03f7d43eac8b4917156dcf97bae2178c",
+ "generated_source_sha256": "44b9a87e2dc69aa4fadfda57af93b59ea8e0da03d631ecd0a4884219a801d7c4",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x00107970",
    "size": 192,
-   "symbol": "__dt__10C_0084AE48Fv",
+   "symbol": "__dt__22NeParticle_CPlayEffectFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,13 +24,15 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dla__FPv": "0x000D6C10",
-    "__vt__10C_0084AE48": "0x0084AE48"
+    "__vt__22NeParticle_CPlayEffect": "0x0084AE48"
    },
    "original_bytes_sha256": "fb8f4a93e7eb5e3306d68e788be4a5ffac1cc307b16b8fa6bb134c07c4a12aa3",
    "compiled_function_sha256": "a2c55dd56ca8ae468bb4c533564c0792998dad4d46c4fe6a6b7a171a9e29c33a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084AE48Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

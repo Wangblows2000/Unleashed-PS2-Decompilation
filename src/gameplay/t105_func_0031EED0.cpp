@@ -63,7 +63,7 @@ struct UnkSharedPtr {
     }
     void reset() { UnkSharedPtr().swap(*this); }
 };
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct M { char b[0x40]; } __attribute__((aligned(16)));
 struct W19B { u32 d[4]; };
 struct S509 { u32 d[8]; };
@@ -81,8 +81,8 @@ extern "C" char D_007D3730[];
 extern "C" UnkSharedPtr func_0031F5D0(const char* a, const char* b);
 extern "C" void* func_0010BB70(void* p);
 extern "C" void InvokeTargetByIdWithFileLine(void* a, const char* f, s32 line, void* b, UnkSharedPtr sp);
-extern "C" C_0084A2C0 func_001F9D00(void* p);
-extern "C" void func_001FA410(M* m, const C_0084A2C0& v);
+extern "C" CVector func_001F9D00(void* p);
+extern "C" void func_001FA410(M* m, const CVector& v);
 struct Self { char p0[0x150]; void* x150; s32 x154; char p158[0x170 - 0x158]; char x170[0x10]; };
 static inline S509* inst() {
     if (!D_00873234) {

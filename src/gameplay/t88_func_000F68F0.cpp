@@ -1,10 +1,10 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() {}
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 struct M { f32 m[16]; };
 struct V3 { f32 x, y, z; };
@@ -16,11 +16,11 @@ extern "C" void func_000F2810(V3* d, s32* a, s32* b);
 extern "C" void func_001FA490(M* d, const M* s);
 extern "C" void func_001F9EC0(M* m, s32 a);
 extern "C" void func_001F9F50(M* m, s32 a);
-extern "C" C_0084A2C0 func_001FA620(const M& m, const C_0084A2C0& v);
-extern "C" C_0084A2C0 func_000DB420(void*, const C_0084A2C0&);
-extern "C" void func_00517E30(C_0084A2C0* d, V3* s);
-extern "C" void Vec3_Normalize(C_0084A2C0* v);
-extern "C" s32 func_000D76A0(C_0084A2C0* a, C_0084A2C0* b, V3* c);
+extern "C" CVector func_001FA620(const M& m, const CVector& v);
+extern "C" CVector func_000DB420(void*, const CVector&);
+extern "C" void func_00517E30(CVector* d, V3* s);
+extern "C" void Vec3_Normalize(CVector* v);
+extern "C" s32 func_000D76A0(CVector* a, CVector* b, V3* c);
 extern "C" f32 func_00516E00(f32 x);
 extern "C" void func_000F68F0(char* self, P* p) {
     if (!p) p = (P*)(self + 0x14C);
@@ -33,9 +33,9 @@ extern "C" void func_000F68F0(char* self, P* p) {
     func_001FA490(&m, &D_007C2DE0);
     func_001F9EC0(&m, p->ang1);
     func_001F9F50(&m, p->ang2);
-    C_0084A2C0 up(0.0f, 1.0f, 0.0f);
+    CVector up(0.0f, 1.0f, 0.0f);
     func_000DB420(&up, func_001FA620(m, up));
-    C_0084A2C0 c;
+    CVector c;
     func_00517E30(&c, &p->c);
     Vec3_Normalize(&c);
     p->r3C = func_000D76A0(&c, &up, &p->d);

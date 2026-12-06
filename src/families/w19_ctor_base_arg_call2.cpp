@@ -3,9 +3,9 @@
 
 /* SLUS_218.46 0x00177350 (80 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: constructor of C_0084BE10 : CC_00176CF0 (out-of-line base constructor taking 65531): body calls
+// Family template: constructor of CPlayerSpeedContext_CStateBrakeEnd : CC_00176CF0 (out-of-line base constructor taking 65531): body calls
 // func_00176C80(this, 8) then func_00176C80(this, 9); returns this. Names unknown.
-// SYMBOL: __ct__10C_0084BE10Fv
+// SYMBOL: __ct__34CPlayerSpeedContext_CStateBrakeEndFv
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -17,13 +17,13 @@ struct CC_00176CF0 : UnkObjBase {
     u8 unk[0x60 - 4];
     CC_00176CF0(s32 a);
 };
-struct C_0084BE10;
-extern "C" void func_00176C80(C_0084BE10* self, s32 v);
-struct C_0084BE10 : CC_00176CF0 {
-    C_0084BE10();
-    virtual ~C_0084BE10();
+struct CPlayerSpeedContext_CStateBrakeEnd;
+extern "C" void func_00176C80(CPlayerSpeedContext_CStateBrakeEnd* self, s32 v);
+struct CPlayerSpeedContext_CStateBrakeEnd : CC_00176CF0 {
+    CPlayerSpeedContext_CStateBrakeEnd();
+    virtual ~CPlayerSpeedContext_CStateBrakeEnd();
 };
-C_0084BE10::C_0084BE10() : CC_00176CF0(65531) {
+CPlayerSpeedContext_CStateBrakeEnd::CPlayerSpeedContext_CStateBrakeEnd() : CC_00176CF0(65531) {
     func_00176C80(this, 8);
     func_00176C80(this, 9);
 }
@@ -31,9 +31,9 @@ C_0084BE10::C_0084BE10() : CC_00176CF0(65531) {
 
 /* SLUS_218.46 0x0020AAB0 (80 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: constructor of C_0084FEE0 : CC_00176CF0 (out-of-line base constructor taking 1): body calls
+// Family template: constructor of CPlayerSpeedStateDamageDownBase : CC_00176CF0 (out-of-line base constructor taking 1): body calls
 // func_00176C80(this, 5) then func_00176C80(this, 6); returns this. Names unknown.
-// SYMBOL: __ct__10C_0084FEE0Fv
+// SYMBOL: __ct__31CPlayerSpeedStateDamageDownBaseFv
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -45,13 +45,13 @@ struct CC_00176CF0 : UnkObjBase {
     u8 unk[0x60 - 4];
     CC_00176CF0(s32 a);
 };
-struct C_0084FEE0;
-extern "C" void func_00176C80(C_0084FEE0* self, s32 v);
-struct C_0084FEE0 : CC_00176CF0 {
-    C_0084FEE0();
-    virtual ~C_0084FEE0();
+struct CPlayerSpeedStateDamageDownBase;
+extern "C" void func_00176C80(CPlayerSpeedStateDamageDownBase* self, s32 v);
+struct CPlayerSpeedStateDamageDownBase : CC_00176CF0 {
+    CPlayerSpeedStateDamageDownBase();
+    virtual ~CPlayerSpeedStateDamageDownBase();
 };
-C_0084FEE0::C_0084FEE0() : CC_00176CF0(1) {
+CPlayerSpeedStateDamageDownBase::CPlayerSpeedStateDamageDownBase() : CC_00176CF0(1) {
     func_00176C80(this, 5);
     func_00176C80(this, 6);
 }
@@ -59,9 +59,9 @@ C_0084FEE0::C_0084FEE0() : CC_00176CF0(1) {
 
 /* SLUS_218.46 0x0020DC30 (80 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: constructor of C_008500C0 : CC_00176CF0 (out-of-line base constructor taking 1): body calls
+// Family template: constructor of CSonicStateGrindDamageMiddle : CC_00176CF0 (out-of-line base constructor taking 1): body calls
 // func_00176C80(this, 2) then func_00176C80(this, 5); returns this. Names unknown.
-// SYMBOL: __ct__10C_008500C0Fv
+// SYMBOL: __ct__28CSonicStateGrindDamageMiddleFv
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -73,13 +73,13 @@ struct CC_00176CF0 : UnkObjBase {
     u8 unk[0x60 - 4];
     CC_00176CF0(s32 a);
 };
-struct C_008500C0;
-extern "C" void func_00176C80(C_008500C0* self, s32 v);
-struct C_008500C0 : CC_00176CF0 {
-    C_008500C0();
-    virtual ~C_008500C0();
+struct CSonicStateGrindDamageMiddle;
+extern "C" void func_00176C80(CSonicStateGrindDamageMiddle* self, s32 v);
+struct CSonicStateGrindDamageMiddle : CC_00176CF0 {
+    CSonicStateGrindDamageMiddle();
+    virtual ~CSonicStateGrindDamageMiddle();
 };
-C_008500C0::C_008500C0() : CC_00176CF0(1) {
+CSonicStateGrindDamageMiddle::CSonicStateGrindDamageMiddle() : CC_00176CF0(1) {
     func_00176C80(this, 2);
     func_00176C80(this, 5);
 }

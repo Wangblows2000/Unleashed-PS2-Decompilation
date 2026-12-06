@@ -2,17 +2,17 @@
 extern "C" void* func_000D6BD0(unsigned int n);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 struct Val { s32 a, b; };
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0();
-    virtual ~C_0084A2C0() {}
+    CVector();
+    virtual ~CVector() {}
 };
-extern "C" void func_001F94C0(C_0084A2C0* v);
-inline C_0084A2C0::C_0084A2C0() { func_001F94C0(this); }
+extern "C" void func_001F94C0(CVector* v);
+inline CVector::CVector() { func_001F94C0(this); }
 extern "C" u8 D_00853F48[];
 extern "C" u8 D_0084A2C0[];
-struct Holder { void* vt; C_0084A2C0* p; };
+struct Holder { void* vt; CVector* p; };
 struct Arg { s32 a, b; Arg(const Val& x) { b = x.b; a = x.a; } };
 struct CO_001F47C0_001F4700;
 extern "C" void func_001F5B10(CO_001F47C0_001F4700* o);
@@ -70,8 +70,8 @@ extern "C" s32 func_00317900(void* L) {
     Holder* h;
     if ((h = (Holder*)func_000D6BD0(8)) != 0) {
         h->vt = D_00853F48;
-        C_0084A2C0* q;
-        if ((q = (C_0084A2C0*)func_000D6BD0(0x10)) != 0) {
+        CVector* q;
+        if ((q = (CVector*)func_000D6BD0(0x10)) != 0) {
             *(void**)((char*)q + 0xC) = D_0084A2C0;
             func_001F94C0(q);
         }

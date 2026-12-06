@@ -1,14 +1,14 @@
 #include "common.h"
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* v);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F94C0(CVector* v);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 V;
-class CC_001F93C0 : public C_0084A2C0 { public: CC_001F93C0(const C_0084A2C0& o); };
+typedef CVector V;
+class CC_001F93C0 : public CVector { public: CC_001F93C0(const CVector& o); };
 inline const V& cr(const V& x) { return x; }
 struct E { char pad[0x10]; char f10[0x18]; void* f28; char pad2C[4]; };
 struct Arr { E* data; s32 n; };

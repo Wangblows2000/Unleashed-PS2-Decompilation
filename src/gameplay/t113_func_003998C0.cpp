@@ -66,8 +66,8 @@ struct UnkSharedPtr {
     void reset() { UnkSharedPtr().swap(*this); }
 };
 #endif
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
+typedef CVector V;
 extern "C" void* func_000D6BD0(unsigned int n);
 struct CC_00448FB0 {
     u8 pad[0x1A0];

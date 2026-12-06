@@ -1,8 +1,8 @@
 #include "common.h"
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0*);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector;
+extern "C" void func_001F94C0(CVector*);
+class CVector { public: f32 x, y, z; CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} CVector() { func_001F94C0(this); } virtual ~CVector() {} };
+typedef CVector V;
 struct H { int v; };
 struct R { char b[16]; R() {} };
 class T { public: char pad[0x1C]; virtual void v0(); virtual f32 v1(); };

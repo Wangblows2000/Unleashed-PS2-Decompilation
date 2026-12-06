@@ -1,34 +1,34 @@
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 { virtual ~C_0084A6A0() {} };
-struct C_0084A6B0 : C_0084A6A0 {};
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+struct std_exception { virtual ~std_exception() {} };
+struct std_bad_alloc : std_exception {};
+extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void HeapStack_Push(int a);
 extern "C" void HeapStack_Pop();
-struct C_0084A630 { int z; int pad[2]; C_0084A630() : z(0) {} virtual ~C_0084A630() {} };
-struct C_0084A600 : C_0084A630 { virtual ~C_0084A600() {} };
-struct C_00854628 : C_0084A600 { int b; int c; C_00854628(int q, int r) : b(q), c(r) {} virtual ~C_00854628() {} };
-struct C_00854610 : C_0084A720 {
-    C_00854628* px_;
-    C_00854610(C_00854628* p) : px_(p) {}
-    virtual ~C_00854610() {}
+struct CMessage { int z; int pad[2]; CMessage() : z(0) {} virtual ~CMessage() {} };
+struct CMessageTypeGet : CMessage { virtual ~CMessageTypeGet() {} };
+struct Message_MsgGetSonicGearMinVelicity : CMessageTypeGet { int b; int c; Message_MsgGetSonicGearMinVelicity(int q, int r) : b(q), c(r) {} virtual ~Message_MsgGetSonicGearMinVelicity() {} };
+struct boost_detail_sp_counted_impl_p_Message_MsgGetSonicGearMinVelicity : boost_detail_sp_counted_base {
+    Message_MsgGetSonicGearMinVelicity* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetSonicGearMinVelicity(Message_MsgGetSonicGearMinVelicity* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetSonicGearMinVelicity() {}
 };
-extern "C" void func_000E9D30(void* pn, C_00854628* p, C_00854628* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgGetSonicGearMinVelicity* p, Message_MsgGetSonicGearMinVelicity* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_00854628* p) : pi_(0) {
-        pi_ = new C_00854610(p);
-        if (pi_ == 0) { delete p; func_000D15C0(C_0084A6B0()); }
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgGetSonicGearMinVelicity* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGetSonicGearMinVelicity(p);
+        if (pi_ == 0) { delete p; func_000D15C0(std_bad_alloc()); }
     }
 };
 struct UnkSharedPtr {
-    C_00854628* px;
+    Message_MsgGetSonicGearMinVelicity* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00854628* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGetSonicGearMinVelicity* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0032F1A0(int* q, int r) { HeapStack_Push(2); C_00854628* p = new C_00854628(*q, r); HeapStack_Pop(); return UnkSharedPtr(p); }
+extern "C" UnkSharedPtr func_0032F1A0(int* q, int r) { HeapStack_Push(2); Message_MsgGetSonicGearMinVelicity* p = new Message_MsgGetSonicGearMinVelicity(*q, r); HeapStack_Pop(); return UnkSharedPtr(p); }

@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_v_memlist_clear_owner.cpp",
  "template_sha256": "dfeae5f1c280a1f847eac57c0a602cdeb16428ae241424ffad8fcfb7d36a0df5",
  "generated_source": "src/families/w14_dt_v_memlist_clear_owner.cpp",
- "generated_source_sha256": "db14f358bae71996717bc6acd66495e7e51ad6266466e7e6a6daf7504d6fc79d",
+ "generated_source_sha256": "b88117fcef8f6a364bf0a4f798cec062315fc8ee17b4b33099a5c6c4a99e581e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x00228E10",
    "size": 140,
-   "symbol": "__dt__10C_008504F8Fv",
+   "symbol": "__dt__20KeyframedPathManagerFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,13 +24,15 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_002293A0Fv": "0x002293A0",
-    "__vt__10C_008504F8": "0x008504F8"
+    "__vt__20KeyframedPathManager": "0x008504F8"
    },
    "original_bytes_sha256": "ff65f70371f53412abc8a3b7370ed59d6c132bab4385a14536ec3fe19490d3d8",
    "compiled_function_sha256": "82323eb918f6b4adafa3c59e7b48b19626a4d07cdd0c27a38c270ffcec221360",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008504F8Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

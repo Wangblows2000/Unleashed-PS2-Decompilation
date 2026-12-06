@@ -6,18 +6,18 @@
 // Family template: boost::shared_ptr<T>(new T) by value, T (size 120) = out-of-line base ctor CC_00177830() (size 112), then two inline ctors (vtables 00852380, 00852350; the first clears a byte at +112), total size 120. Variant of w19_sp_new_ctor_arg_call. Names unknown.
 // SYMBOL: func_001AA600
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -28,39 +28,39 @@ struct CC_00177830 : UnkObjBase {
     u8 unk[112 - 4];
     CC_00177830();
 };
-struct C_00852380 : CC_00177830 {
+struct CSonicContext_CStateJumpShortBase : CC_00177830 {
     u8 unk70;
     u8 padz[120 - 112 - 1];
-    C_00852380() { unk70 = 0; }
-    virtual ~C_00852380();
+    CSonicContext_CStateJumpShortBase() { unk70 = 0; }
+    virtual ~CSonicContext_CStateJumpShortBase();
 };
-struct C_00852350 : C_00852380 {
-    C_00852350() { }
-    virtual ~C_00852350();
+struct CSonicContext_CStateStandJumpShort : CSonicContext_CStateJumpShortBase {
+    CSonicContext_CStateStandJumpShort() { }
+    virtual ~CSonicContext_CStateStandJumpShort();
 };
-struct C_0084D4D0 : C_0084A720 {
-    C_00852350* px_;
-    C_0084D4D0(C_00852350* p) : px_(p) {}
-    virtual ~C_0084D4D0();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateStandJumpShort : boost_detail_sp_counted_base {
+    CSonicContext_CStateStandJumpShort* px_;
+    boost_detail_sp_counted_impl_p_CSonicContext_CStateStandJumpShort(CSonicContext_CStateStandJumpShort* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateStandJumpShort();
 };
-extern "C" void func_000E9D30(void* pn, C_00852350* p, C_00852350* q);
+extern "C" void func_000E9D30(void* pn, CSonicContext_CStateStandJumpShort* p, CSonicContext_CStateStandJumpShort* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_00852350* p) : pi_(0) {
-        pi_ = new C_0084D4D0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CSonicContext_CStateStandJumpShort* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CSonicContext_CStateStandJumpShort(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_00852350* px;
+    CSonicContext_CStateStandJumpShort* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00852350* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CSonicContext_CStateStandJumpShort* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001AA600() {
-    return UnkSharedPtr(new C_00852350());
+    return UnkSharedPtr(new CSonicContext_CStateStandJumpShort());
 }
 #endif
 
@@ -69,18 +69,18 @@ extern "C" UnkSharedPtr func_001AA600() {
 // Family template: boost::shared_ptr<T>(new T) by value, T (size 120) = out-of-line base ctor CC_00177830() (size 112), then two inline ctors (vtables 00852380, 008523B0; the first clears a byte at +112), total size 120. Variant of w19_sp_new_ctor_arg_call. Names unknown.
 // SYMBOL: func_001AA870
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -91,38 +91,38 @@ struct CC_00177830 : UnkObjBase {
     u8 unk[112 - 4];
     CC_00177830();
 };
-struct C_00852380 : CC_00177830 {
+struct CSonicContext_CStateJumpShortBase : CC_00177830 {
     u8 unk70;
     u8 padz[120 - 112 - 1];
-    C_00852380() { unk70 = 0; }
-    virtual ~C_00852380();
+    CSonicContext_CStateJumpShortBase() { unk70 = 0; }
+    virtual ~CSonicContext_CStateJumpShortBase();
 };
-struct C_008523B0 : C_00852380 {
-    C_008523B0() { }
-    virtual ~C_008523B0();
+struct CSonicContext_CStateSquatJumpShort : CSonicContext_CStateJumpShortBase {
+    CSonicContext_CStateSquatJumpShort() { }
+    virtual ~CSonicContext_CStateSquatJumpShort();
 };
-struct C_0084D4B0 : C_0084A720 {
-    C_008523B0* px_;
-    C_0084D4B0(C_008523B0* p) : px_(p) {}
-    virtual ~C_0084D4B0();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatJumpShort : boost_detail_sp_counted_base {
+    CSonicContext_CStateSquatJumpShort* px_;
+    boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatJumpShort(CSonicContext_CStateSquatJumpShort* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatJumpShort();
 };
-extern "C" void func_000E9D30(void* pn, C_008523B0* p, C_008523B0* q);
+extern "C" void func_000E9D30(void* pn, CSonicContext_CStateSquatJumpShort* p, CSonicContext_CStateSquatJumpShort* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_008523B0* p) : pi_(0) {
-        pi_ = new C_0084D4B0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CSonicContext_CStateSquatJumpShort* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatJumpShort(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_008523B0* px;
+    CSonicContext_CStateSquatJumpShort* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008523B0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CSonicContext_CStateSquatJumpShort* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001AA870() {
-    return UnkSharedPtr(new C_008523B0());
+    return UnkSharedPtr(new CSonicContext_CStateSquatJumpShort());
 }
 #endif

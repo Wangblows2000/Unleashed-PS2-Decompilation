@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
 class CO_000DCC90_000D2760 { public: char pad[0xC]; CO_000DCC90_000D2760(const char* s); ~CO_000DCC90_000D2760(); };
 typedef CO_000DCC90_000D2760 Str;
 class Cnt { public: s64 use; s64 weak; virtual void v0(); virtual void dispose(); virtual void destroy();
@@ -13,18 +13,18 @@ public:
     virtual void v36(s32 a);
     virtual void v37(s32 a, f32 b);
 };
-struct Hit { C_0084A2C0 pos; C_0084A2C0 nrm; f32 t; char pad[0xC]; };
+struct Hit { CVector pos; CVector nrm; f32 t; char pad[0xC]; };
 struct O { char pad[0x70]; u8 b70; u8 b71; };
 extern "C" {
 E* func_00164070(O*);
 s32 func_0018FD90(E*);
 SP func_00163F10(O*, const Str&, f32);
-C_0084A2C0 func_0016DE60(E*);
-C_0084A2C0 func_00189010(E*);
-C_0084A2C0 func_0016F6D0(C_0084A2C0*, f32);
-C_0084A2C0 func_000ED2F0(C_0084A2C0*, C_0084A2C0*);
-C_0084A2C0 func_000ED300(C_0084A2C0*, C_0084A2C0*);
-s32 func_00182E80(E*, Hit*, C_0084A2C0*, C_0084A2C0*, void*);
+CVector func_0016DE60(E*);
+CVector func_00189010(E*);
+CVector func_0016F6D0(CVector*, f32);
+CVector func_000ED2F0(CVector*, CVector*);
+CVector func_000ED300(CVector*, CVector*);
+s32 func_00182E80(E*, Hit*, CVector*, CVector*, void*);
 void func_0016E2C0(E*, s32);
 s32 func_0016E230(E*);
 s32 func_004C9DD0(O*);
@@ -41,8 +41,8 @@ extern "C" void func_004C9A50(O* self) {
         return;
     }
     {
-        C_0084A2C0 a = func_000ED2F0(&func_0016DE60(e), &func_0016F6D0(&func_00189010(e), 0.5f));
-        C_0084A2C0 b = func_000ED300(&a, &func_0016F6D0(&func_00189010(e), 10.0f));
+        CVector a = func_000ED2F0(&func_0016DE60(e), &func_0016F6D0(&func_00189010(e), 0.5f));
+        CVector b = func_000ED300(&a, &func_0016F6D0(&func_00189010(e), 10.0f));
         Hit h;
         if (func_00182E80(e, &h, &a, &b, D_00872FAC)) {
             if (self->b70) {

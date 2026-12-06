@@ -16,7 +16,7 @@ struct SP {
 };
 inline void* operator new(unsigned int, void* p) { return p; }
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
 struct Q { f32 x, y, z, w; Q(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {} };
 extern "C" {
 extern void* D_00872CD8;
@@ -26,7 +26,7 @@ extern u8 D_00881280[];
 extern u8 D_00851C20[];
 extern u8 D_00851C50[];
 extern u8 D_0084A2C0[];
-extern const C_0084A2C0 D_007C2DD0;
+extern const CVector D_007C2DD0;
 extern const Q D_007C2DC0;
 extern const char D_007C2DE0[];
 void TMainTask_Construct(void* p);
@@ -36,7 +36,7 @@ s32 func_000E5540(void*, int);
 void SetObjectCharacter_Construct(void*, s32);
 void NNMotionObject_Construct(void*);
 void NNTexList_Construct(void*);
-C_0084A2C0 func_000DB420(C_0084A2C0*, const C_0084A2C0&);
+CVector func_000DB420(CVector*, const CVector&);
 void func_001FA490(void*, const void*);
 }
 static inline void* Mgr() {
@@ -54,7 +54,7 @@ struct S {
     char p0[0x1C]; void* vt1C; char p20[0x48 - 0x20]; void* vt48; char p4C[0xBC - 0x4C];
     s32 xBC, xC0, xC4, xC8; f32 xCC; SP spD0; SP spD8; s32 xE0, xE4, xE8, xEC;
     char oF0[0x230 - 0xF0]; char o230[0x370 - 0x230]; char o370[0x4B0 - 0x370]; char o4B0[0x4D0 - 0x4B0];
-    char m4D0[0x40]; C_0084A2C0 v510; C_0084A2C0 v520; Q q530; s32 x540, x544, x548;
+    char m4D0[0x40]; CVector v510; CVector v520; Q q530; s32 x540, x544, x548;
 };
 extern "C" S* Enemy_Construct(S* s) {
     SetObjectCharacter_Construct(s, func_000E5540(Mgr(), 7));

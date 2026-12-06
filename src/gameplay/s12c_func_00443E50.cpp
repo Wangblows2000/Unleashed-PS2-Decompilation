@@ -29,7 +29,7 @@ f32 func_00218290(void*, char*);
 void func_00343AC0(void*, f32);
 }
 struct Bs { Bs(void* s, char* a, char* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, char* a, char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, char* a, char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 
 struct Eff { char p0[4]; u16 flags; };
 struct S12c443E50 {
@@ -60,13 +60,13 @@ extern "C" void func_00443E50(S12c443E50* self) {
     if (func_002173B0(self->ui, buf)) {
         if (func_00217440(self->ui, buf, D_007FA8C0)) {
             if (*(int*)D_0087F7C4 == 0) {
-                C_00850390 a(self->ui, D_007FA958, D_007FA978);
+                CSDLIB_RCPtr_CSDLIB_CScene a(self->ui, D_007FA958, D_007FA978);
                 CSDLIB_RCPtrAbs_Construct2(&a, 0);
             } else {
-                C_00850390 b(self->ui, D_007FA868, D_007FA978);
+                CSDLIB_RCPtr_CSDLIB_CScene b(self->ui, D_007FA868, D_007FA978);
                 CSDLIB_RCPtrAbs_Construct2(&b, 0);
             }
-            C_00850390 c(self->ui, D_007FA878, D_007FA8C0);
+            CSDLIB_RCPtr_CSDLIB_CScene c(self->ui, D_007FA878, D_007FA8C0);
             CSDLIB_RCPtrAbs_Construct2(&c, 0);
             self->fA74 = 60.0f * D_008709A8;
         } else if (func_00217440(self->ui, buf, D_007FA978)) {

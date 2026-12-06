@@ -74,9 +74,9 @@ struct CO_000DCC90_000D2760 {
     CO_000DCC90_000D2760(const void* a);
     ~CO_000DCC90_000D2760();
 };
-struct C_0084A2C0 {
+struct CVector {
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 struct W21E {
     virtual void unk_v0();

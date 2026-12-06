@@ -4,215 +4,215 @@
 /* SLUS_218.46 0x00162B20 (48 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: out-of-line constructor of boost::detail::sp_counted_impl_p<T>(T* p) (STRONG HYPOTHESIS):
-// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable C_0084B400 and px_ = p at
+// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator and px_ = p at
 // +0x18; returns this. T unknown.
-// SYMBOL: __ct__10C_0084B400FPv
+// SYMBOL: __ct__62boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolatorFPv
 #include "common.h"
 #ifndef DEF_W13_SP_COUNTED_BASE
 #define DEF_W13_SP_COUNTED_BASE
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720();
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base();
 };
 #endif
-struct C_0084B400 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator : boost_detail_sp_counted_base {
     void* px_;
-    C_0084B400(void* p);
-    virtual ~C_0084B400();
+    boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator(void* p);
+    virtual ~boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator();
 };
-C_0084B400::C_0084B400(void* p) : px_(p) {}
+boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator::boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator(void* p) : px_(p) {}
 #endif
 
 /* SLUS_218.46 0x0017F8E0 (48 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: out-of-line constructor of boost::detail::sp_counted_impl_p<T>(T* p) (STRONG HYPOTHESIS):
-// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable C_0084C4E0 and px_ = p at
+// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable boost_detail_sp_counted_impl_p_CShapeCastCollision and px_ = p at
 // +0x18; returns this. T unknown.
-// SYMBOL: __ct__10C_0084C4E0FPv
+// SYMBOL: __ct__50boost_detail_sp_counted_impl_p_CShapeCastCollisionFPv
 #include "common.h"
 #ifndef DEF_W13_SP_COUNTED_BASE
 #define DEF_W13_SP_COUNTED_BASE
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720();
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base();
 };
 #endif
-struct C_0084C4E0 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CShapeCastCollision : boost_detail_sp_counted_base {
     void* px_;
-    C_0084C4E0(void* p);
-    virtual ~C_0084C4E0();
+    boost_detail_sp_counted_impl_p_CShapeCastCollision(void* p);
+    virtual ~boost_detail_sp_counted_impl_p_CShapeCastCollision();
 };
-C_0084C4E0::C_0084C4E0(void* p) : px_(p) {}
+boost_detail_sp_counted_impl_p_CShapeCastCollision::boost_detail_sp_counted_impl_p_CShapeCastCollision(void* p) : px_(p) {}
 #endif
 
 /* SLUS_218.46 0x00182D80 (48 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: out-of-line constructor of boost::detail::sp_counted_impl_p<T>(T* p) (STRONG HYPOTHESIS):
-// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable C_0084B940 and px_ = p at
+// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable boost_detail_sp_counted_impl_p_CParameter and px_ = p at
 // +0x18; returns this. T unknown.
-// SYMBOL: __ct__10C_0084B940FPv
+// SYMBOL: __ct__41boost_detail_sp_counted_impl_p_CParameterFPv
 #include "common.h"
 #ifndef DEF_W13_SP_COUNTED_BASE
 #define DEF_W13_SP_COUNTED_BASE
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720();
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base();
 };
 #endif
-struct C_0084B940 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CParameter : boost_detail_sp_counted_base {
     void* px_;
-    C_0084B940(void* p);
-    virtual ~C_0084B940();
+    boost_detail_sp_counted_impl_p_CParameter(void* p);
+    virtual ~boost_detail_sp_counted_impl_p_CParameter();
 };
-C_0084B940::C_0084B940(void* p) : px_(p) {}
+boost_detail_sp_counted_impl_p_CParameter::boost_detail_sp_counted_impl_p_CParameter(void* p) : px_(p) {}
 #endif
 
 /* SLUS_218.46 0x0022AF10 (48 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: out-of-line constructor of boost::detail::sp_counted_impl_p<T>(T* p) (STRONG HYPOTHESIS):
-// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable C_00850620 and px_ = p at
+// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short and px_ = p at
 // +0x18; returns this. T unknown.
-// SYMBOL: __ct__10C_00850620FPv
+// SYMBOL: __ct__85boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_shortFPv
 #include "common.h"
 #ifndef DEF_W13_SP_COUNTED_BASE
 #define DEF_W13_SP_COUNTED_BASE
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720();
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base();
 };
 #endif
-struct C_00850620 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short : boost_detail_sp_counted_base {
     void* px_;
-    C_00850620(void* p);
-    virtual ~C_00850620();
+    boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short(void* p);
+    virtual ~boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short();
 };
-C_00850620::C_00850620(void* p) : px_(p) {}
+boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short::boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short(void* p) : px_(p) {}
 #endif
 
 /* SLUS_218.46 0x0022B070 (48 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: out-of-line constructor of boost::detail::sp_counted_impl_p<T>(T* p) (STRONG HYPOTHESIS):
-// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable C_00850600 and px_ = p at
+// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float and px_ = p at
 // +0x18; returns this. T unknown.
-// SYMBOL: __ct__10C_00850600FPv
+// SYMBOL: __ct__67boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_floatFPv
 #include "common.h"
 #ifndef DEF_W13_SP_COUNTED_BASE
 #define DEF_W13_SP_COUNTED_BASE
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720();
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base();
 };
 #endif
-struct C_00850600 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float : boost_detail_sp_counted_base {
     void* px_;
-    C_00850600(void* p);
-    virtual ~C_00850600();
+    boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float(void* p);
+    virtual ~boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float();
 };
-C_00850600::C_00850600(void* p) : px_(p) {}
+boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float::boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float(void* p) : px_(p) {}
 #endif
 
 /* SLUS_218.46 0x00237F40 (48 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: out-of-line constructor of boost::detail::sp_counted_impl_p<T>(T* p) (STRONG HYPOTHESIS):
-// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable C_00850D50 and px_ = p at
+// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable boost_detail_sp_counted_impl_p_SplinePath_SceneBinary and px_ = p at
 // +0x18; returns this. T unknown.
-// SYMBOL: __ct__10C_00850D50FPv
+// SYMBOL: __ct__53boost_detail_sp_counted_impl_p_SplinePath_SceneBinaryFPv
 #include "common.h"
 #ifndef DEF_W13_SP_COUNTED_BASE
 #define DEF_W13_SP_COUNTED_BASE
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720();
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base();
 };
 #endif
-struct C_00850D50 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_SplinePath_SceneBinary : boost_detail_sp_counted_base {
     void* px_;
-    C_00850D50(void* p);
-    virtual ~C_00850D50();
+    boost_detail_sp_counted_impl_p_SplinePath_SceneBinary(void* p);
+    virtual ~boost_detail_sp_counted_impl_p_SplinePath_SceneBinary();
 };
-C_00850D50::C_00850D50(void* p) : px_(p) {}
+boost_detail_sp_counted_impl_p_SplinePath_SceneBinary::boost_detail_sp_counted_impl_p_SplinePath_SceneBinary(void* p) : px_(p) {}
 #endif
 
 /* SLUS_218.46 0x002B3DF0 (48 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: out-of-line constructor of boost::detail::sp_counted_impl_p<T>(T* p) (STRONG HYPOTHESIS):
-// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable C_00852A70 and px_ = p at
+// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable boost_detail_sp_counted_impl_p_CBoostCameraPlugin and px_ = p at
 // +0x18; returns this. T unknown.
-// SYMBOL: __ct__10C_00852A70FPv
+// SYMBOL: __ct__49boost_detail_sp_counted_impl_p_CBoostCameraPluginFPv
 #include "common.h"
 #ifndef DEF_W13_SP_COUNTED_BASE
 #define DEF_W13_SP_COUNTED_BASE
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720();
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base();
 };
 #endif
-struct C_00852A70 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CBoostCameraPlugin : boost_detail_sp_counted_base {
     void* px_;
-    C_00852A70(void* p);
-    virtual ~C_00852A70();
+    boost_detail_sp_counted_impl_p_CBoostCameraPlugin(void* p);
+    virtual ~boost_detail_sp_counted_impl_p_CBoostCameraPlugin();
 };
-C_00852A70::C_00852A70(void* p) : px_(p) {}
+boost_detail_sp_counted_impl_p_CBoostCameraPlugin::boost_detail_sp_counted_impl_p_CBoostCameraPlugin(void* p) : px_(p) {}
 #endif
 
 /* SLUS_218.46 0x002FD430 (48 bytes) */
 #if FAMILY_INSTANCE == 7
 // Family template: out-of-line constructor of boost::detail::sp_counted_impl_p<T>(T* p) (STRONG HYPOTHESIS):
-// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable C_00853E50 and px_ = p at
+// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable boost_detail_sp_counted_impl_p_CFontConverseRuby and px_ = p at
 // +0x18; returns this. T unknown.
-// SYMBOL: __ct__10C_00853E50FPv
+// SYMBOL: __ct__48boost_detail_sp_counted_impl_p_CFontConverseRubyFPv
 #include "common.h"
 #ifndef DEF_W13_SP_COUNTED_BASE
 #define DEF_W13_SP_COUNTED_BASE
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720();
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base();
 };
 #endif
-struct C_00853E50 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CFontConverseRuby : boost_detail_sp_counted_base {
     void* px_;
-    C_00853E50(void* p);
-    virtual ~C_00853E50();
+    boost_detail_sp_counted_impl_p_CFontConverseRuby(void* p);
+    virtual ~boost_detail_sp_counted_impl_p_CFontConverseRuby();
 };
-C_00853E50::C_00853E50(void* p) : px_(p) {}
+boost_detail_sp_counted_impl_p_CFontConverseRuby::boost_detail_sp_counted_impl_p_CFontConverseRuby(void* p) : px_(p) {}
 #endif
 
 /* SLUS_218.46 0x002FD850 (48 bytes) */
 #if FAMILY_INSTANCE == 8
 // Family template: out-of-line constructor of boost::detail::sp_counted_impl_p<T>(T* p) (STRONG HYPOTHESIS):
-// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable C_00853E10 and px_ = p at
+// sp_counted_base (vtable 0x0084A720, long use/weak counts = 1) then the impl vtable boost_detail_sp_counted_impl_p_CFontConverseCellString and px_ = p at
 // +0x18; returns this. T unknown.
-// SYMBOL: __ct__10C_00853E10FPv
+// SYMBOL: __ct__54boost_detail_sp_counted_impl_p_CFontConverseCellStringFPv
 #include "common.h"
 #ifndef DEF_W13_SP_COUNTED_BASE
 #define DEF_W13_SP_COUNTED_BASE
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720();
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base();
 };
 #endif
-struct C_00853E10 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CFontConverseCellString : boost_detail_sp_counted_base {
     void* px_;
-    C_00853E10(void* p);
-    virtual ~C_00853E10();
+    boost_detail_sp_counted_impl_p_CFontConverseCellString(void* p);
+    virtual ~boost_detail_sp_counted_impl_p_CFontConverseCellString();
 };
-C_00853E10::C_00853E10(void* p) : px_(p) {}
+boost_detail_sp_counted_impl_p_CFontConverseCellString::boost_detail_sp_counted_impl_p_CFontConverseCellString(void* p) : px_(p) {}
 #endif

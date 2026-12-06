@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_5ba51f7a_116.cpp",
  "template_sha256": "dedb8e71b105b4a9ff2490059645199774c96edcd6222451379157bf4d2f2dc6",
  "generated_source": "src/families/w1_a2_5ba51f7a_116.cpp",
- "generated_source_sha256": "b1922bac2a84d6a3354ea7677ab99e8c0e3876d8dcc5e2264cd29c499b6b302d",
+ "generated_source_sha256": "e457c5cac9640a1074a2cc29a7fbb86ab6ea1945d5792c46743b9bb30ab16c27",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -233,22 +233,24 @@
    "module": "SLUS_218.46",
    "function": "0x00253DB0",
    "size": 116,
-   "symbol": "__dt__10C_00850F30Fv",
+   "symbol": "__dt__13CParticleChipFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_00850F30": "0x00850F30",
+    "__vt__13CParticleChip": "0x00850F30",
+    "__vt__7CVector": "0x0084A2C0",
     "func_002749B0": "0x002749B0"
    },
    "original_bytes_sha256": "c200fa0bc74e7f62f80379e891b1ad8e7123532df7295629aee63b91a61ddfed",
    "compiled_function_sha256": "f726e82f7fe7b4f63ed7401188c3f430fa732316502106e58bb5bd2c91ea7fb0",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00850F30Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

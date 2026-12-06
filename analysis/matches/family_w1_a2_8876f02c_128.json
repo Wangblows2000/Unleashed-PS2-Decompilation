@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_8876f02c_128.cpp",
  "template_sha256": "fbad07742ae882c6346d46c5664132a788702fa2e9d5203e880eb48f30a9b2a7",
  "generated_source": "src/families/w1_a2_8876f02c_128.cpp",
- "generated_source_sha256": "a51ce9605a56a955ccb2750b5d5d628fe1124894324a7b1e2dd5ac36af0a5602",
+ "generated_source_sha256": "42adc4c7b8d34d6080e0fd39cf1e0aa0ee1be23f48b327abfed6f07f502e7daf",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -269,21 +269,23 @@
    "module": "SLUS_218.46",
    "function": "0x00104D30",
    "size": 128,
-   "symbol": "__dt__10C_0084AE28Fv",
+   "symbol": "__dt__26NeParticle_CEffectPlayDataFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084AE28": "0x0084AE28",
+    "__vt__26NeParticle_CEffectPlayData": "0x0084AE28",
     "func_001084F0": "0x001084F0"
    },
    "original_bytes_sha256": "27daf71c3262e5cea651f712b263e4693bfa58bcfefb00bc30c1bf802739a167",
    "compiled_function_sha256": "be946ef8a4f819e56e6de2415fbae1fcadd98238c399e18b246d0d2c1f47ca8c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084AE28Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

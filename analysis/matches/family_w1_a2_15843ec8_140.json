@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_15843ec8_140.cpp",
  "template_sha256": "e3cd484bad4d1a0f73b0c7cf606c7fe096a87925bb5ee7d6eef097235e91e843",
  "generated_source": "src/families/w1_a2_15843ec8_140.cpp",
- "generated_source_sha256": "122428c63fa07689e93e777ffa1b5184398e47fd6f27e0839aecd935c7015756",
+ "generated_source_sha256": "bae7cd324f4af87d556802a8416c077bf0a92d349b82c8fc9974c50c3c899049",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -299,7 +299,7 @@
    "module": "SLUS_218.46",
    "function": "0x002B7390",
    "size": 140,
-   "symbol": "__dt__10C_00852690Fv",
+   "symbol": "__dt__18CBoostCameraPluginFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -307,15 +307,17 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F4F80Fv": "0x000F4F80",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_00852690": "0x00852690",
-    "__vt__10C_008526B0": "0x008526B0"
+    "__vt__18CBoostCameraPlugin": "0x00852690",
+    "__vt__32CStateMachine_CBoostCameraPlugin": "0x008526B0",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "849af254aaa322c48d1c630b83df84fd752aa6f32c389498e2e0e75b75359cd5",
    "compiled_function_sha256": "ebae8c966047274ebf25198521295febb70b8c5b22c3ea1e48c7dc62de7e3b51",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00852690Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

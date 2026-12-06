@@ -2,7 +2,7 @@
  "template": "src/templates/w19_sp_new_ctor_chain2_byte.cpp",
  "template_sha256": "1f8a7081947920ceef3078f5991c7e043034c3cf44d80261525160e3827fd772",
  "generated_source": "src/families/w19_sp_new_ctor_chain2_byte.cpp",
- "generated_source_sha256": "292c64c54ae6d07fea401a615ad3593bc0be5d9fa1a133830eab0393a7515c41",
+ "generated_source_sha256": "c268006763dd04277fc8fa193b8272f1abcdd6ac25591606ccd7142f91f31620",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,18 +24,19 @@
    "symbols": {
     "__ct__11CC_00177830Fv": "0x00177830",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084D4D0": "0x0084D4D0",
-    "__vt__10C_00852350": "0x00852350",
-    "__vt__10C_00852380": "0x00852380",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__33CSonicContext_CStateJumpShortBase": "0x00852380",
+    "__vt__34CSonicContext_CStateStandJumpShort": "0x00852350",
+    "__vt__65boost_detail_sp_counted_impl_p_CSonicContext_CStateStandJumpShort": "0x0084D4D0",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "a873ae7639b7ec000242dd73a314da84e307c8c12b36ba2d69d5a18013ec2e82",
    "compiled_function_sha256": "8f61843501dd421ac8ec4523e2e2aa81340c7ecd46b27a54912f17a970743aad",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001AA600"
   },
   {
    "module": "SLUS_218.46",
@@ -49,20 +50,22 @@
    "symbols": {
     "__ct__11CC_00177830Fv": "0x00177830",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084D4B0": "0x0084D4B0",
-    "__vt__10C_00852380": "0x00852380",
-    "__vt__10C_008523B0": "0x008523B0",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__33CSonicContext_CStateJumpShortBase": "0x00852380",
+    "__vt__34CSonicContext_CStateSquatJumpShort": "0x008523B0",
+    "__vt__65boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatJumpShort": "0x0084D4B0",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "254d10fb2b0840fdad567c84953426bbab6052fbaff24fa2cb5fd7c2bac68abf",
    "compiled_function_sha256": "8f61843501dd421ac8ec4523e2e2aa81340c7ecd46b27a54912f17a970743aad",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001AA870"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

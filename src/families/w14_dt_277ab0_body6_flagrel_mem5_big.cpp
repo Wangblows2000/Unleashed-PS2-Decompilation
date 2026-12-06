@@ -3,15 +3,15 @@
 
 /* SLUS_218.46 0x004D7B30 (468 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (offsets fixed): MW C++ virtual destructor of C_0085CAA0 (vtable 0085CAA0) : CD_00277AB0 (out of line,
+// Family template (offsets fixed): MW C++ virtual destructor of EnmDarkGaiaEye (vtable 0085CAA0) : CD_00277AB0 (out of line,
 // flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_0023AF60(this, word at +0x644); virtual slot 1 on the object at +0x370; func_0020EF00(&m6d0); func_000DA190(&m830);
 // func_000DA190(+0x4B0); release the intrusive object at +0x648 (inline Release: if counted, decrement, delete at
 // zero; pointer not cleared); shared-flag release (u8 flag at +0x590; global count D_0087396C; func_000FAF80(&D_00898790)
-// at zero; global u8 D_00873968 cleared; flag cleared). Members: C_0085CB40 (vptr +0, inline empty destructor) : CD_000F4F80
+// at zero; global u8 D_00873968 cleared; flag cleared). Members: CStateMachine_EnmDarkGaiaEye (vptr +0, inline empty destructor) : CD_000F4F80
 // (out of line, flags 0) at +0x5E8; CD_0020EE00 at +0x6D0; boost::shared_ptr-like pair at +0x6E0; CD_000DAD50 at
 // +0x6F0; CD_000DA130 at +0x830 (out of line, flags -1). Class names are placeholders.
-// SYMBOL: __dt__10C_0085CAA0Fv
+// SYMBOL: __dt__14EnmDarkGaiaEyeFv
 #include "common.h"
 extern "C" void func_0023AF60(void* self, s32 v);
 extern "C" void func_0020EF00(void* p);
@@ -77,8 +77,8 @@ struct CD_000F4F80 {
 #endif
 #ifndef DEF_C_0085CB40
 #define DEF_C_0085CB40
-struct C_0085CB40 : CD_000F4F80 {
-    virtual ~C_0085CB40() {}
+struct CStateMachine_EnmDarkGaiaEye : CD_000F4F80 {
+    virtual ~CStateMachine_EnmDarkGaiaEye() {}
 };
 #endif
 struct CD_0020EE00 { u8 d[0x10]; ~CD_0020EE00(); };
@@ -108,13 +108,13 @@ struct CD_00277AB0 : UnkP_004D7B30, UnkQ_004D7B30 {
 };
 #endif
 
-struct C_0085CAA0 : CD_00277AB0 {
+struct EnmDarkGaiaEye : CD_00277AB0 {
     u8 pad0[0x370 - 0x4C];
     UnkM_004D7B30 m370;
     u8 pad1[0x590 - 0x374];
     u8 flag;
     u8 pad2[0x5E8 - 0x591];
-    C_0085CB40 mi;
+    CStateMachine_EnmDarkGaiaEye mi;
     u8 pad3[0x644 - 0x5EC];
     s32 w644;
     W14RefObj2_004D7B30* r648;
@@ -124,9 +124,9 @@ struct C_0085CAA0 : CD_00277AB0 {
     u8 pad5[0x6F0 - 0x6E8];
     CD_000DAD50 m6f0;
     CD_000DA130 m830;
-    virtual ~C_0085CAA0();
+    virtual ~EnmDarkGaiaEye();
 };
-C_0085CAA0::~C_0085CAA0() {
+EnmDarkGaiaEye::~EnmDarkGaiaEye() {
     func_0023AF60(this, w644);
     m370.unk_v1();
     func_0020EF00(&m6d0);

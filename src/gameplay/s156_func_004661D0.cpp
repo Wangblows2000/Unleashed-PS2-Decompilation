@@ -17,8 +17,8 @@ extern "C" void CVector_Construct49(void* a);
 extern "C" void func_00466500(void* a);
 extern "C" void func_00466690(void* a);
 extern "C" void func_004667D0(void* a);
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void* a);
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void* a);
 extern "C" void func_001F80F0(void* a, void* b);
 class UnkVirt_004661D0 { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(int a, int b); virtual void v20(); virtual void v21(int a, int b); };
 struct S56 { int w[14]; };
@@ -49,7 +49,7 @@ extern "C" char* GimEvilBreakable2_Construct(char* self, S56* src) {
     func_00466690(self);
     func_004667D0(self);
     {
-        C_0084A2C0 t = func_001F9D00(self + 0xC0);
+        CVector t = func_001F9D00(self + 0xC0);
         func_001F80F0(self, &t);
     }
     if (*(s16*)((char*)D_007FC742 + *(int*)(self + 0x1A0) * 24)) ((UnkVirt_004661D0*)self)->v21(4, 0x7D0);

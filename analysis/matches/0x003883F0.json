@@ -497,11 +497,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9ed5ead0f42fae94ddf1d63f171777ae4cd59d279ce612db41070598b72ccec1",
     "source": "src/gameplay/v02_func_003883F0.cpp",
-    "source_sha256": "5724ba6c8cad6973a38dd741a7cc29a79f34af3f464de3343f305da73c47be28",
+    "source_sha256": "3992906429e5c1efd86124a07991dd751a95ba46349af79e12e0aca7b53d2a25",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "ce74fe32c3ea485179fdd32dc45f7cd596143af6f30bf3dee67a41fcd36cf052",
+    "object_sha256": "b24cf451f1c275a812a65ed9e441a2b49584eff4fe26c252513a96c4f1d7c4cb",
     "compiled_function_sha256": "1b7ca25cdbbe26fb3e040dfc6374c731b86733c796c86f7c89d877ded80258eb"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

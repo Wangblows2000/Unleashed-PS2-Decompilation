@@ -31,27 +31,27 @@ struct UnkSharedPtr {
     UnkSharedPtr(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {}
 };
 extern "C" void func_001F94C0(void* p);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 struct Q { f32 v[4]; Q(const Q&); };
 struct M { f32 m[16]; };
 struct R;
 extern "C" {
 void* func_001ED750(void* p, int a, int b);
-C_0084A2C0 func_001F9D00(void* p);
+CVector func_001F9D00(void* p);
 f32 func_001F93A0(R* p);
-C_0084A2C0 func_001F93C0(R* p);
-C_0084A2C0 func_001DA7A0(const C_0084A2C0& a, const C_0084A2C0& b);
-Q func_001F8B20(const C_0084A2C0& a, f32 f);
+CVector func_001F93C0(R* p);
+CVector func_001DA7A0(const CVector& a, const CVector& b);
+Q func_001F8B20(const CVector& a, f32 f);
 M func_001FA1B0(const Q& q);
-C_0084A2C0 func_001DA790(const M& m, R* r);
-C_0084A2C0 func_000DB420(const C_0084A2C0& a, const C_0084A2C0& b);
-UnkSharedPtr func_00395F70(const C_0084A2C0& a, const C_0084A2C0& b, f32* c, f32* d, char* e, char* f, char* g, char* h);
+CVector func_001DA790(const M& m, R* r);
+CVector func_000DB420(const CVector& a, const CVector& b);
+UnkSharedPtr func_00395F70(const CVector& a, const CVector& b, f32* c, f32* d, char* e, char* f, char* g, char* h);
 void func_0010BD30(void* p, char* s, int n, void* q, f32 f, UnkSharedPtr sp);
 }
 extern void* D_00872F48;
@@ -59,11 +59,11 @@ extern char D_007EF430[]; extern char D_007EF450[]; extern char D_007EF458[]; ex
 extern "C" void func_003957C0(char* self) {
     if (!*(s32*)(self + 0x1A4)) return;
     void* s0 = func_001ED750(D_00872F48, 0, 0);
-    C_0084A2C0 a = func_001F9D00(self + 0xC0);
-    C_0084A2C0 b;
+    CVector a = func_001F9D00(self + 0xC0);
+    CVector b;
     f32 c = *(f32*)(self + 0x1AC);
     f32 d = *(f32*)(self + 0x1B0) / func_001F93A0((R*)(self + 0x200));
-    C_0084A2C0 e = func_001DA7A0(C_0084A2C0(0.0f, 1.0f, 0.0f), func_001F93C0((R*)(self + 0x200)));
+    CVector e = func_001DA7A0(CVector(0.0f, 1.0f, 0.0f), func_001F93C0((R*)(self + 0x200)));
     Q q = func_001F8B20(e, 0.017453292f * -*(f32*)(self + 0x1A8));
     func_000DB420(b, func_001DA790(func_001FA1B0(q), (R*)(self + 0x200)));
     UnkSharedPtr p = func_00395F70(a, b, &c, &d, D_007EF450, D_007EF458, D_007EF460, D_007EF468);

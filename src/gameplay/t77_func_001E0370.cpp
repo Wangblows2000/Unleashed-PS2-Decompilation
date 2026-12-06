@@ -1,14 +1,14 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0*, const C_0084A2C0&);
+extern "C" CVector func_000DB420(CVector*, const CVector&);
 struct Y { s32 a; s32 b; u8 c; };
-struct R { s32 key; char pad[0xC]; C_0084A2C0 vec; Y y; char tail[0x10]; };
+struct R { s32 key; char pad[0xC]; CVector vec; Y y; char tail[0x10]; };
 struct Node { char pad[0x20]; R val; };
 struct It { Node* p; };
 extern "C" It func_001E9950(void*, void*);
@@ -22,7 +22,7 @@ static inline bool get(char* self, R& r) {
     }
     return false;
 }
-extern "C" s32 func_001E0370(char* self, C_0084A2C0* out) {
+extern "C" s32 func_001E0370(char* self, CVector* out) {
     R r;
     if (get(self, r) && r.y.c) {
         func_000DB420(out, r.vec);

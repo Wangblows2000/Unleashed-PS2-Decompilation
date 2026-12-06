@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_base1oo_body_delete_clear_global.cpp",
  "template_sha256": "6dbcc5a5e6de247cdc3ad5d9c288c2705a7bd1e2b7cc02b726e763b88087c0b5",
  "generated_source": "src/families/w7_dt_v_base1oo_body_delete_clear_global.cpp",
- "generated_source_sha256": "3d461a486283775470dfa96ef6b0ffe61697251c7e904e43f15f7f4a3280e886",
+ "generated_source_sha256": "b7b5d0d5ff3f3449009ffde1fe5d801ac9579e07b5113e05d4e0dcf7f990237f",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x004BE090",
    "size": 112,
-   "symbol": "__dt__10C_0085BDB0Fv",
+   "symbol": "__dt__12TTextGalleryFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -25,13 +25,15 @@
     "D_00873908": "0x00873908",
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000E45D0Fv": "0x000E45D0",
-    "__vt__10C_0085BDB0": "0x0085BDB0"
+    "__vt__12TTextGallery": "0x0085BDB0"
    },
    "original_bytes_sha256": "c1694172e8345b792aa8e999e048789608ee97265710f37b0432c476d4a57f18",
    "compiled_function_sha256": "76ad7d010b2b1fb7cb713c7aff3cd11621da686a8697c4ea607994109b220d11",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085BDB0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

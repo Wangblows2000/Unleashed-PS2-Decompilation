@@ -1,7 +1,7 @@
 /*
  * func_00441240 -- SLUS_218.46, 0x00441240, 520 bytes. Generated from the w3_register_new_vec3_obj pattern (4 items):
  * per item, func_0010C250(list, key, new C_<vt>(D_<vec>)); key built from an address through a one-word key object
- * (sign-extended to long); C_<vt> derives from C_0084A930 (inline empty constructor), takes a 3-float vector by
+ * (sign-extended to long); C_<vt> derives from CMessageProcess_MessageCallBase (inline empty constructor), takes a 3-float vector by
  * value into x/y/z and clears the byte at +0x10. First argument unused. Names unknown (address-based).
  */
 #include "common.h"
@@ -10,38 +10,38 @@ struct UnkKeyFromAddr {
     s32 v;
     UnkKeyFromAddr(const void* p) : v((s32)p) {}
 };
-struct C_0084A930 {
-    C_0084A930() {}
-    virtual ~C_0084A930();
+struct CMessageProcess_MessageCallBase {
+    CMessageProcess_MessageCallBase() {}
+    virtual ~CMessageProcess_MessageCallBase();
 };
-extern "C" void func_0010C250(void* list, long key, C_0084A930* obj);
-struct C_00859500 : C_0084A930 {
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase* obj);
+struct CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetExternalTakeOnInfo : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00859500(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_00859500();
+    CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetExternalTakeOnInfo(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetExternalTakeOnInfo();
 };
-struct C_008594F0 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgExternalTakeExit : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_008594F0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_008594F0();
+    CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgExternalTakeExit(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgExternalTakeExit();
 };
-struct C_008594E0 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPriority : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_008594E0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_008594E0();
+    CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPriority(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPriority();
 };
-struct C_008594D0 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPosition : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_008594D0(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
-    virtual ~C_008594D0();
+    CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPosition(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(0) {}
+    virtual ~CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPosition();
 };
 extern "C" {
 extern UnkVec3Arr D_007651C0;
@@ -56,18 +56,18 @@ extern u8 D_007D4A18[];
 extern "C" void func_00441240(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007D4A18);
-        func_0010C250(list, k.v, new C_00859500(D_007651C0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetExternalTakeOnInfo(D_007651C0));
     }
     {
         UnkKeyFromAddr k(D_007B1E28);
-        func_0010C250(list, k.v, new C_008594F0(D_007651D0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgExternalTakeExit(D_007651D0));
     }
     {
         UnkKeyFromAddr k(D_007BDDB8);
-        func_0010C250(list, k.v, new C_008594E0(D_007651E0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPriority(D_007651E0));
     }
     {
         UnkKeyFromAddr k(D_007BDE08);
-        func_0010C250(list, k.v, new C_008594D0(D_007651F0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimSonicFerrisWheel_Message_MsgGetHomingAttackPosition(D_007651F0));
     }
 }

@@ -8,10 +8,10 @@ struct Str {
     CO_00160510_00160490 h;
     Str(const char* m) : h(func_000D6BE0(func_00681AF0(m) + 1)) { func_006819D8(h.p, m); }
 };
-class C_0084A6A0 { public: C_0084A6A0() {} virtual ~C_0084A6A0() {} };
-class C_0084B350 : public C_0084A6A0 { public: Str s; s32 pad; C_0084B350(const char* m) : s(m) {} virtual ~C_0084B350() {} };
-class C_0084B340 : public C_0084B350 { public: C_0084B340() : C_0084B350(D_007AD450) {} virtual ~C_0084B340() {} };
-extern "C" void func_000D15C0(const C_0084A6A0&);
+class std_exception { public: std_exception() {} virtual ~std_exception() {} };
+class std_runtime_error : public std_exception { public: Str s; s32 pad; std_runtime_error(const char* m) : s(m) {} virtual ~std_runtime_error() {} };
+class boost_bad_function_call : public std_runtime_error { public: boost_bad_function_call() : std_runtime_error(D_007AD450) {} virtual ~boost_bad_function_call() {} };
+extern "C" void func_000D15C0(const std_exception&);
 struct VT { void* a; void (*invoke)(void*, f32); };
 struct Fn {
     VT* vt; char data[4];
@@ -19,7 +19,7 @@ struct Fn {
 };
 extern "C" void func_002C00C0(Fn* f, f32 x) {
     if (f->empty()) {
-        func_000D15C0(C_0084B340());
+        func_000D15C0(boost_bad_function_call());
     }
     f->vt->invoke(f->data, x);
 }

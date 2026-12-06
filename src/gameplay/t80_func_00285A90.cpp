@@ -2,8 +2,8 @@
 extern "C" void CSDLIB_RCPtrAbs_Construct(void* p);
 extern "C" void CsdmRCPtr_Assign(void* d, const void* s);
 struct Bs { Bs() { CSDLIB_RCPtrAbs_Construct(this); } };
-class C_00850390 : public Bs { public: C_00850390(const C_00850390& o) { CsdmRCPtr_Assign(this, &o); } virtual void v0(); char pad[0x4]; };
-typedef C_00850390 V;
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(const CSDLIB_RCPtr_CSDLIB_CScene& o) { CsdmRCPtr_Assign(this, &o); } virtual void v0(); char pad[0x4]; };
+typedef CSDLIB_RCPtr_CSDLIB_CScene V;
 struct Node { Node* prev; Node* next; V val; };
 struct It { Node* p; };
 struct List { s32 count; };

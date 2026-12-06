@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} void func_001F9840(f32, f32, char*); f32 func_001F93A0(); };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} void func_001F9840(f32, f32, char*); f32 func_001F93A0(); };
 class CO_000DCC90_000D2760 { public: char pad[0xC]; CO_000DCC90_000D2760(const char* s); ~CO_000DCC90_000D2760(); };
 class SpCB { public: long use; long weak; virtual void v0(); virtual void dispose(); virtual void destroy();
     void weak_release() { if (--weak == 0) destroy(); }
@@ -19,15 +19,15 @@ extern "C" int func_00167510(int, int*, f32*, int);
 extern "C" f32 func_00167660(int);
 extern "C" SP func_00163F10(f32, char*, const CO_000DCC90_000D2760&);
 extern "C" f32* func_0016EF40(char*);
-extern "C" C_0084A2C0 func_00190210(char*);
-extern "C" C_0084A2C0 func_001F93C0(const C_0084A2C0&);
-extern "C" C_0084A2C0 func_0016FF70(const C_0084A2C0&);
-extern "C" C_0084A2C0 func_0016F6D0(f32, const C_0084A2C0&);
-extern "C" void func_001832D0(char*, const C_0084A2C0&);
+extern "C" CVector func_00190210(char*);
+extern "C" CVector func_001F93C0(const CVector&);
+extern "C" CVector func_0016FF70(const CVector&);
+extern "C" CVector func_0016F6D0(f32, const CVector&);
+extern "C" void func_001832D0(char*, const CVector&);
 extern "C" void func_0016E2C0(char*, int);
 extern "C" void func_00191E00(char*);
 extern "C" void func_002D62C0(char*, int);
-extern "C" C_0084A2C0 func_00183250(char*);
+extern "C" CVector func_00183250(char*);
 extern "C" f32 func_0017F480(char*);
 extern "C" void func_0018FDB0(f32, char*);
 extern "C" void func_0016E760(char*, const CO_000DCC90_000D2760&);
@@ -64,7 +64,7 @@ extern "C" void func_004E6480(char* self) {
         func_002D62C0(p + 0x3FC, 0x14);
     } else {
         {
-            C_0084A2C0 t = func_00183250(p);
+            CVector t = func_00183250(p);
             t.func_001F9840(16.5f, func_0017F480(p), D_007C2DD0);
             func_001832D0(p, t);
         }

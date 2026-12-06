@@ -13,7 +13,7 @@
     "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
     "D_007F4D40": "0x007F4D40",
     "D_007F4D60": "0x007F4D60",
-    "__vt__10C_00850390": "0x00850390",
+    "__vt__26CSDLIB_RCPtr_CSDLIB_CScene": "0x00850390",
     "func_00217920": "0x00217920",
     "func_002194A0": "0x002194A0"
   },
@@ -66,12 +66,12 @@
     {
       "offset": "0x54",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x5c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x64",
@@ -96,12 +96,12 @@
     {
       "offset": "0x88",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x90",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x98",
@@ -206,11 +206,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4525957bceef3ee4941890c62ae9d4f235f68ce46bae8a745684b121a862f166",
     "source": "src/gameplay/s95_func_003E4880.cpp",
-    "source_sha256": "a9e3b0c3d0aadef644fbc933f41aef8605b64a32c9797d8e731152f3901a8d8e",
+    "source_sha256": "85d3088efca9c9a8a82bd35468efb58060ae89d6c4475a312ff8480c0ebbe2e2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f79ba608d0f49918684c91a39281b2c1803184c64bf89716dbfd15bece912238",
+    "object_sha256": "d1788e4d63d95862e6ea9532d9274e567c97533320bb75c0660093053dcbdb76",
     "compiled_function_sha256": "3e36fd8dc3821c465f136419894d7862fe60aae0d53c54afefbd1eee30addf2f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

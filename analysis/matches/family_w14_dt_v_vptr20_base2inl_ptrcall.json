@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_v_vptr20_base2inl_ptrcall.cpp",
  "template_sha256": "68ab2b630395713ce03fb018dfc5f37d26d2b99c9e443ae51a673c21fff9c296",
  "generated_source": "src/families/w14_dt_v_vptr20_base2inl_ptrcall.cpp",
- "generated_source_sha256": "0d3597a45c0bc8a004cfb8500d588fb1c7b5245cf143778975ae79250e322ba2",
+ "generated_source_sha256": "54d1b3f58adc1131d259d24de797f912d04d9accec9c020bcb33d868d113c1d8",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,22 +16,24 @@
    "module": "SLUS_218.46",
    "function": "0x00109D60",
    "size": 160,
-   "symbol": "__dt__10C_0084AF10Fv",
+   "symbol": "__dt__15CMessageManagerFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084AF10": "0x0084AF10",
+    "__vt__15CMessageManager": "0x0084AF10",
     "func_0010A760": "0x0010A760",
     "func_0010AAF0": "0x0010AAF0"
    },
    "original_bytes_sha256": "c4ee0ac0d117adffb97427265a1e533c9394978cda263b85921694a138ea09f6",
    "compiled_function_sha256": "27daa1fb676855f99f0fb48be53e72d2c0c9d856133ff24b1ea3728e95105736",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084AF10Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

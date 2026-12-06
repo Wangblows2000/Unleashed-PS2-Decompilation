@@ -3,8 +3,8 @@
 
 /* SLUS_218.46 0x001FC340 (156 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (w14, from w7_dt_chain4_hkopdel): MW C++ virtual destructor of C_0084F560 : C_0085FDA0 : C_0085FE10 : C_0085DB50 :
-// C_0084AE90 (inline empty base destructors, vptr at +0). The
+// Family template (w14, from w7_dt_chain4_hkopdel): MW C++ virtual destructor of C_0084F560 : hkpPhantomCallbackShape : hkpShape : hkReferencedObject :
+// hkBaseObject (inline empty base destructors, vptr at +0). The
 // base has a u16 size at +4 and a class operator delete that frees through func_00552AF0(D_00872F58, p, size, 38)
 // (Havok-style referenced object). Interpretation TENTATIVE. Class names are placeholders.
 // SYMBOL: __dt__10C_0084F560Fv
@@ -13,33 +13,33 @@ extern void* D_00872F58;
 extern "C" void func_00552AF0(void* mem, void* p, s32 size, s32 cls);
 #ifndef DEF_C_0084AE90
 #define DEF_C_0084AE90
-struct C_0084AE90 {
-    virtual ~C_0084AE90() {}
+struct hkBaseObject {
+    virtual ~hkBaseObject() {}
     u16 memSize;
     static void operator delete(void* p) {
-        func_00552AF0(D_00872F58, p, ((C_0084AE90*)p)->memSize, 38);
+        func_00552AF0(D_00872F58, p, ((hkBaseObject*)p)->memSize, 38);
     }
 };
 #endif
 #ifndef DEF_C_0085DB50
 #define DEF_C_0085DB50
-struct C_0085DB50 : C_0084AE90 {
-    virtual ~C_0085DB50() {}
+struct hkReferencedObject : hkBaseObject {
+    virtual ~hkReferencedObject() {}
 };
 #endif
 #ifndef DEF_C_0085FE10
 #define DEF_C_0085FE10
-struct C_0085FE10 : C_0085DB50 {
-    virtual ~C_0085FE10() {}
+struct hkpShape : hkReferencedObject {
+    virtual ~hkpShape() {}
 };
 #endif
 #ifndef DEF_C_0085FDA0
 #define DEF_C_0085FDA0
-struct C_0085FDA0 : C_0085FE10 {
-    virtual ~C_0085FDA0() {}
+struct hkpPhantomCallbackShape : hkpShape {
+    virtual ~hkpPhantomCallbackShape() {}
 };
 #endif
-struct C_0084F560 : C_0085FDA0 {
+struct C_0084F560 : hkpPhantomCallbackShape {
     virtual ~C_0084F560();
 };
 C_0084F560::~C_0084F560() {}

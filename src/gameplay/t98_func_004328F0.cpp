@@ -21,10 +21,10 @@ extern "C" u8 D_0084A2C0[];
 extern "C" void func_00432BF0(void*);
 extern "C" void func_00432D00(void*);
 extern "C" void func_00432F30(void*);
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" void func_001F80F0(void*, const C_0084A2C0&);
-class C_00859290 {
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void*);
+extern "C" void func_001F80F0(void*, const CVector&);
+class GimSonicTrickStand {
 public:
     char pad[0x1C];
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -56,7 +56,7 @@ extern "C" void* GimSonicTrickStand_Construct(char* t, char* s) {
     func_00432D00(t);
     func_00432F30(t);
     func_001F80F0(t, func_001F9D00(t + 0xC0));
-    ((C_00859290*)t)->v19(2, 2000);
+    ((GimSonicTrickStand*)t)->v19(2, 2000);
     return t;
 }
 /* GimSonicTrickStand_Construct was func_004328F0 (address 0x004328F0); evidence: analysis/naming/names.csv */

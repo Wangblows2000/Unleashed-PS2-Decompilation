@@ -37,13 +37,13 @@ struct Inner {
     CD_002E1CD0 m134;
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-class C_00852DE0 : public CD_000E45D0 {
+class WorldMap : public CD_000E45D0 {
 public:
     Inner* p20;
-    virtual ~C_00852DE0();
+    virtual ~WorldMap();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_00852DE0::~C_00852DE0() {
+WorldMap::~WorldMap() {
     delete p20;
     func_001ECED0(D_00872F48);
     func_002A6A30();

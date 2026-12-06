@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
 struct T;
 extern "C" s32 func_0031F090(void*);
@@ -12,11 +12,11 @@ extern "C" void func_00251570(T*, s32, void*, s32);
 extern "C" void func_0024B580(T*);
 extern "C" void func_0024B570(T*, f32, f32, f32);
 extern "C" void func_0024E890(T*, u8);
-extern "C" void func_0024A130(void*, C_0084A2C0);
+extern "C" void func_0024A130(void*, CVector);
 struct T {
     char p0[0x438]; u16 f438; char p43A[0x1B6];
     s32 f5F0; char p5F4[4]; s32 f5F8; s32 f5FC; char p600[5]; u8 f605; char p606[0x44A];
-    char fA50[0x140]; C_0084A2C0 fB90; char pBA0[0x290]; char fE30[0x130]; char fF60[0x24]; s32 fF84;
+    char fA50[0x140]; CVector fB90; char pBA0[0x290]; char fE30[0x130]; char fF60[0x24]; s32 fF84;
     char pF88[0x16BC]; s32 f2644; char p2648[0x14]; u8 f265C, f265D, f265E, f265F;
 };
 extern "C" void func_0024AFB0(T* t, u32 id, s32 v) {
@@ -50,7 +50,7 @@ extern "C" void func_0024AFB0(T* t, u32 id, s32 v) {
     case 7:
         t->f265D = v;
         if (v > 0) {
-            C_0084A2C0 p(t->fB90);
+            CVector p(t->fB90);
             if (p.y < 1.0f) {
                 p.y = 1.0f;
                 func_0024A130(t->fA50, p);

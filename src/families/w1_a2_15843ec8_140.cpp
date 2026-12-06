@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00852690Fv
+// SYMBOL: __dt__18CBoostCameraPluginFv
 #include "common.h"
 #ifndef DEF_CD_000F4F80
 #define DEF_CD_000F4F80
@@ -21,38 +21,38 @@ struct CD_000F4F80 {
 #endif
 #ifndef DEF_C_008526B0
 #define DEF_C_008526B0
-struct C_008526B0 : CD_000F4F80 {
+struct CStateMachine_CBoostCameraPlugin : CD_000F4F80 {
 #if (60) - (60 + 4) > 0
     u8 pad1[(60) - (60 + 4)];
 #endif
-    virtual ~C_008526B0() {}
+    virtual ~CStateMachine_CBoostCameraPlugin() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_00852690
 #define DEF_C_00852690
-struct C_00852690 {
+struct CBoostCameraPlugin {
 #if (0) - (0) > 0
     u8 pad1[(0) - (0)];
 #endif
-    virtual ~C_00852690();
+    virtual ~CBoostCameraPlugin();
 #if (32) - (0 + 4) > 0
     u8 pad2[(32) - (0 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if (60) - (44 + 4) > 0
     u8 pad3[(60) - (44 + 4)];
 #endif
-    C_008526B0 m1;
+    CStateMachine_CBoostCameraPlugin m1;
 };
 #endif
-C_00852690::~C_00852690() {}
+CBoostCameraPlugin::~CBoostCameraPlugin() {}
 #endif

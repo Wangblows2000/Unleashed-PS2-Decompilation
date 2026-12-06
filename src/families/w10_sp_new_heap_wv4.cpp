@@ -10,34 +10,34 @@
 // 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Field meanings UNKNOWN.
 // SYMBOL: func_002B25A0
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A600 : C_0084A630 {
-    C_0084A600() {}
-    virtual ~C_0084A600();
+struct CMessageTypeGet : CMessage {
+    CMessageTypeGet() {}
+    virtual ~CMessageTypeGet();
 };
-struct C_008529C8 : C_0084A600 {
+struct Message_MsgGet2DPathPNT : CMessageTypeGet {
     u32 unk10;
     u32 unk14;
     u32 unk18;
@@ -45,33 +45,33 @@ struct C_008529C8 : C_0084A600 {
 #if 32 - 0x20 > 0
     u8 tail[32 - 0x20];
 #endif
-    C_008529C8(u32 a0, u32 a1, u32 a2, u32 a3) : unk10(a0), unk14(a1), unk18(a2), unk1C(a3) {}
-    virtual ~C_008529C8();
+    Message_MsgGet2DPathPNT(u32 a0, u32 a1, u32 a2, u32 a3) : unk10(a0), unk14(a1), unk18(a2), unk1C(a3) {}
+    virtual ~Message_MsgGet2DPathPNT();
 };
-struct C_008529B0 : C_0084A720 {
-    C_008529C8* px_;
-    C_008529B0(C_008529C8* p) : px_(p) {}
-    virtual ~C_008529B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGet2DPathPNT : boost_detail_sp_counted_base {
+    Message_MsgGet2DPathPNT* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGet2DPathPNT(Message_MsgGet2DPathPNT* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGet2DPathPNT();
 };
-extern "C" void func_000E9D30(void* pn, C_008529C8* p, C_008529C8* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgGet2DPathPNT* p, Message_MsgGet2DPathPNT* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_008529C8* p) : pi_(0) {
-        pi_ = new C_008529B0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgGet2DPathPNT* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgGet2DPathPNT(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_008529C8* px;
+    Message_MsgGet2DPathPNT* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008529C8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgGet2DPathPNT* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_002B25A0(u32 a0, u32 a1, u32 a2, u32 a3) {
     HeapStack_Push(2);
-    C_008529C8* p = new C_008529C8(a0, a1, a2, a3);
+    Message_MsgGet2DPathPNT* p = new Message_MsgGet2DPathPNT(a0, a1, a2, a3);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

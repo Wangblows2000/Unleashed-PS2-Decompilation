@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 extern "C" void func_001FA490(void* d, const void* s);
 struct M {
     char b[0x40];
@@ -21,13 +21,13 @@ void* func_00109540(UnkVirt_00425CB0* s, int i);
 void* func_00109970(UnkVirt_00425CB0* s, int i);
 void func_002152F0(void* o, const M* m);
 void func_001FE260(void* o, const M* m);
-C_0084A2C0 func_00425110(s32 a, s32 b);
-C_0084A2C0 func_004251A0(s32 a, s32 b);
-C_0084A2C0 func_00425230(s32 a, s32 b);
-void func_001FA0B0(M* m, const C_0084A2C0& v);
-C_0084A2C0 func_001F9D00(const M& m);
+CVector func_00425110(s32 a, s32 b);
+CVector func_004251A0(s32 a, s32 b);
+CVector func_00425230(s32 a, s32 b);
+void func_001FA0B0(M* m, const CVector& v);
+CVector func_001F9D00(const M& m);
 Q4 func_001F8B90(const M& m);
-void func_00212DD0(void* o, const C_0084A2C0& v);
+void func_00212DD0(void* o, const CVector& v);
 void func_00211690(void* o, const Q4& q);
 void func_002119A0(void* o, const char* s);
 void func_0020F470(void* o, f32 f);

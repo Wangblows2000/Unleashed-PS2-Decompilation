@@ -1,9 +1,9 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 class UnkVirt_0048A690 {
 public:
@@ -46,7 +46,7 @@ extern "C" void func_0023AF90(void*, s32, s32);
 extern "C" void func_001FA0A0(void*);
 extern "C" void func_001FA090(void*, f32, f32, f32);
 extern "C" void func_001F9EC0(void*, s32);
-extern "C" void func_001F9D10(void*, const C_0084A2C0&);
+extern "C" void func_001F9D10(void*, const CVector&);
 extern "C" void func_0048A690(T48A690* s) {
     S48 str;
     M48 mt;
@@ -79,5 +79,5 @@ extern "C" void func_0048A690(T48A690* s) {
         func_001FA090(s->o3E0, f, 1.0f, f);
     }
     func_001F9EC0(s->o3E0, 0x4000);
-    func_001F9D10(s->o3E0, C_0084A2C0(0.0f, s->f454, 0.0f));
+    func_001F9D10(s->o3E0, CVector(0.0f, s->f454, 0.0f));
 }

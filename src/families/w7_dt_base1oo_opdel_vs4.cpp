@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x000D18D0 (116 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084A130 (vtable 0084A130, vptr at +0) : CD_00286430 (destructor out of
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_unsigned_char (vtable 0084A130, vptr at +0) : CD_00286430 (destructor out of
 // line, called with flags 0). The hierarchy has a class operator delete that frees through an allocator
 // object returned by func_0028DEE0() (virtual call, slot 4, with the pointer).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A130Fv
+// SYMBOL: __dt__26CSDLIB_RCPtr_unsigned_charFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -27,19 +27,19 @@ struct CD_00286430 {
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_0084A130 : CD_00286430 {
-    virtual ~C_0084A130();
+struct CSDLIB_RCPtr_unsigned_char : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_unsigned_char();
 };
-C_0084A130::~C_0084A130() {}
+CSDLIB_RCPtr_unsigned_char::~CSDLIB_RCPtr_unsigned_char() {}
 #endif
 
 /* SLUS_218.46 0x000D2360 (116 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_0084A120 (vtable 0084A120, vptr at +0) : CD_00286430 (destructor out of
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_CSDLIB_CTexList (vtable 0084A120, vptr at +0) : CD_00286430 (destructor out of
 // line, called with flags 0). The hierarchy has a class operator delete that frees through an allocator
 // object returned by func_0028DEE0() (virtual call, slot 4, with the pointer).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A120Fv
+// SYMBOL: __dt__28CSDLIB_RCPtr_CSDLIB_CTexListFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -59,19 +59,19 @@ struct CD_00286430 {
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_0084A120 : CD_00286430 {
-    virtual ~C_0084A120();
+struct CSDLIB_RCPtr_CSDLIB_CTexList : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_CSDLIB_CTexList();
 };
-C_0084A120::~C_0084A120() {}
+CSDLIB_RCPtr_CSDLIB_CTexList::~CSDLIB_RCPtr_CSDLIB_CTexList() {}
 #endif
 
 /* SLUS_218.46 0x00216F50 (116 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_008503A0 (vtable 008503A0, vptr at +0) : CD_00286430 (destructor out of
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_CSDLIB_CSceneList (vtable 008503A0, vptr at +0) : CD_00286430 (destructor out of
 // line, called with flags 0). The hierarchy has a class operator delete that frees through an allocator
 // object returned by func_0028DEE0() (virtual call, slot 4, with the pointer).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008503A0Fv
+// SYMBOL: __dt__30CSDLIB_RCPtr_CSDLIB_CSceneListFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -91,19 +91,19 @@ struct CD_00286430 {
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_008503A0 : CD_00286430 {
-    virtual ~C_008503A0();
+struct CSDLIB_RCPtr_CSDLIB_CSceneList : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_CSDLIB_CSceneList();
 };
-C_008503A0::~C_008503A0() {}
+CSDLIB_RCPtr_CSDLIB_CSceneList::~CSDLIB_RCPtr_CSDLIB_CSceneList() {}
 #endif
 
 /* SLUS_218.46 0x002170C0 (116 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of C_00850390 (vtable 00850390, vptr at +0) : CD_00286430 (destructor out of
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_CSDLIB_CScene (vtable 00850390, vptr at +0) : CD_00286430 (destructor out of
 // line, called with flags 0). The hierarchy has a class operator delete that frees through an allocator
 // object returned by func_0028DEE0() (virtual call, slot 4, with the pointer).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00850390Fv
+// SYMBOL: __dt__26CSDLIB_RCPtr_CSDLIB_CSceneFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -123,19 +123,19 @@ struct CD_00286430 {
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_00850390 : CD_00286430 {
-    virtual ~C_00850390();
+struct CSDLIB_RCPtr_CSDLIB_CScene : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_CSDLIB_CScene();
 };
-C_00850390::~C_00850390() {}
+CSDLIB_RCPtr_CSDLIB_CScene::~CSDLIB_RCPtr_CSDLIB_CScene() {}
 #endif
 
 /* SLUS_218.46 0x00217830 (116 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ virtual destructor of C_00850380 (vtable 00850380, vptr at +0) : CD_00286430 (destructor out of
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_CSDLIB_CNode (vtable 00850380, vptr at +0) : CD_00286430 (destructor out of
 // line, called with flags 0). The hierarchy has a class operator delete that frees through an allocator
 // object returned by func_0028DEE0() (virtual call, slot 4, with the pointer).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00850380Fv
+// SYMBOL: __dt__25CSDLIB_RCPtr_CSDLIB_CNodeFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -155,19 +155,19 @@ struct CD_00286430 {
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_00850380 : CD_00286430 {
-    virtual ~C_00850380();
+struct CSDLIB_RCPtr_CSDLIB_CNode : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_CSDLIB_CNode();
 };
-C_00850380::~C_00850380() {}
+CSDLIB_RCPtr_CSDLIB_CNode::~CSDLIB_RCPtr_CSDLIB_CNode() {}
 #endif
 
 /* SLUS_218.46 0x00219AC0 (116 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ virtual destructor of C_00850370 (vtable 00850370, vptr at +0) : CD_00286430 (destructor out of
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_char (vtable 00850370, vptr at +0) : CD_00286430 (destructor out of
 // line, called with flags 0). The hierarchy has a class operator delete that frees through an allocator
 // object returned by func_0028DEE0() (virtual call, slot 4, with the pointer).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00850370Fv
+// SYMBOL: __dt__17CSDLIB_RCPtr_charFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -187,19 +187,19 @@ struct CD_00286430 {
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_00850370 : CD_00286430 {
-    virtual ~C_00850370();
+struct CSDLIB_RCPtr_char : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_char();
 };
-C_00850370::~C_00850370() {}
+CSDLIB_RCPtr_char::~CSDLIB_RCPtr_char() {}
 #endif
 
 /* SLUS_218.46 0x00219B40 (116 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: MW C++ virtual destructor of C_00851FE0 (vtable 00851FE0, vptr at +0) : CD_00288C80 (destructor out of
+// Family template: MW C++ virtual destructor of CSDLIB_CSceneMotionRepeat (vtable 00851FE0, vptr at +0) : CD_00288C80 (destructor out of
 // line, called with flags 0). The hierarchy has a class operator delete that frees through an allocator
 // object returned by func_0028DEE0() (virtual call, slot 4, with the pointer).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00851FE0Fv
+// SYMBOL: __dt__25CSDLIB_CSceneMotionRepeatFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -219,19 +219,19 @@ struct CD_00288C80 {
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_00851FE0 : CD_00288C80 {
-    virtual ~C_00851FE0();
+struct CSDLIB_CSceneMotionRepeat : CD_00288C80 {
+    virtual ~CSDLIB_CSceneMotionRepeat();
 };
-C_00851FE0::~C_00851FE0() {}
+CSDLIB_CSceneMotionRepeat::~CSDLIB_CSceneMotionRepeat() {}
 #endif
 
 /* SLUS_218.46 0x00222370 (116 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ virtual destructor of C_00850400 (vtable 00850400, vptr at +0) : CD_00286430 (destructor out of
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase (vtable 00850400, vptr at +0) : CD_00286430 (destructor out of
 // line, called with flags 0). The hierarchy has a class operator delete that frees through an allocator
 // object returned by func_0028DEE0() (virtual call, slot 4, with the pointer).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00850400Fv
+// SYMBOL: __dt__39CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBaseFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -251,19 +251,19 @@ struct CD_00286430 {
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_00850400 : CD_00286430 {
-    virtual ~C_00850400();
+struct CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase();
 };
-C_00850400::~C_00850400() {}
+CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase::~CSDLIB_RCPtr_CSDLIB_CScene_CFunctorBase() {}
 #endif
 
 /* SLUS_218.46 0x00280820 (116 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ virtual destructor of C_00851EA0 (vtable 00851EA0, vptr at +0) : CD_00286430 (destructor out of
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_CSDLIB_MATRIX1 (vtable 00851EA0, vptr at +0) : CD_00286430 (destructor out of
 // line, called with flags 0). The hierarchy has a class operator delete that frees through an allocator
 // object returned by func_0028DEE0() (virtual call, slot 4, with the pointer).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00851EA0Fv
+// SYMBOL: __dt__27CSDLIB_RCPtr_CSDLIB_MATRIX1Fv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -283,19 +283,19 @@ struct CD_00286430 {
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_00851EA0 : CD_00286430 {
-    virtual ~C_00851EA0();
+struct CSDLIB_RCPtr_CSDLIB_MATRIX1 : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_CSDLIB_MATRIX1();
 };
-C_00851EA0::~C_00851EA0() {}
+CSDLIB_RCPtr_CSDLIB_MATRIX1::~CSDLIB_RCPtr_CSDLIB_MATRIX1() {}
 #endif
 
 /* SLUS_218.46 0x00283920 (116 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: MW C++ virtual destructor of C_00851F70 (vtable 00851F70, vptr at +0) : CD_00286430 (destructor out of
+// Family template: MW C++ virtual destructor of CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase (vtable 00851F70, vptr at +0) : CD_00286430 (destructor out of
 // line, called with flags 0). The hierarchy has a class operator delete that frees through an allocator
 // object returned by func_0028DEE0() (virtual call, slot 4, with the pointer).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00851F70Fv
+// SYMBOL: __dt__38CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBaseFv
 #include "common.h"
 #ifndef DEF_W7_ALLOC_VS4
 #define DEF_W7_ALLOC_VS4
@@ -315,8 +315,8 @@ struct CD_00286430 {
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_00851F70 : CD_00286430 {
-    virtual ~C_00851F70();
+struct CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase();
 };
-C_00851F70::~C_00851F70() {}
+CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase::~CSDLIB_RCPtr_CSDLIB_CNode_CFunctorBase() {}
 #endif

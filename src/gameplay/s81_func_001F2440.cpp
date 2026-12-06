@@ -30,13 +30,13 @@ struct OwnB {
     void* p;
     ~OwnB() { func_0064C8B0(p, 1); }
 };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 class CD_001F2440 {
 public:
     Ref a;
     OwnB b;
     char pad[8];
-    C_0084A2C0 v;
+    CVector v;
     ~CD_001F2440();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };

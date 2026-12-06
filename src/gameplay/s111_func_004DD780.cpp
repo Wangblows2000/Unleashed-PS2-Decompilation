@@ -5,16 +5,16 @@ class UnkVirt_004DD780 { public: virtual ~UnkVirt_004DD780(); };
 struct CD_000FD0C0 { char pad[0x30]; ~CD_000FD0C0(); };
 struct CD_000D2850 { char pad[0x2C]; ~CD_000D2850(); };
 struct CD_000DA130 { char pad[0x20]; ~CD_000DA130(); };
-class C_0085CE10 : public CD_000E45D0 {
+class CScenarioActor : public CD_000E45D0 {
 public:
     char g[0x10];
     CD_000FD0C0 m30;
     UnkVirt_004DD780* p60;
     CD_000D2850 m64;
     CD_000DA130 m90;
-    virtual ~C_0085CE10();
+    virtual ~CScenarioActor();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0085CE10::~C_0085CE10() {
+CScenarioActor::~CScenarioActor() {
     if (p60) { delete p60; p60 = 0; }
 }

@@ -2,7 +2,7 @@
 struct W19B { u32 d[4]; };
 struct S509 { u32 d[8]; };
 struct B76 { u32 d[19]; };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 class UnkVirt_004BF2E0 { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
     virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18();
@@ -25,8 +25,8 @@ extern "C" void func_003D8560(void*);
 extern "C" void func_004BFA80(void*);
 extern "C" void func_004BF610(void*);
 extern "C" void func_004BF860(void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" void func_001F80F0(void*, const C_0084A2C0&);
+extern "C" CVector func_001F9D00(void*);
+extern "C" void func_001F80F0(void*, const CVector&);
 extern "C" void* GimEntrDoor_Construct(char* t, B76* src) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
@@ -56,7 +56,7 @@ extern "C" void* GimEntrDoor_Construct(char* t, B76* src) {
     func_004BF610(t);
     func_004BF860(t);
     {
-        C_0084A2C0 v = func_001F9D00(t + 0xC0);
+        CVector v = func_001F9D00(t + 0xC0);
         func_001F80F0(t, v);
     }
     ((UnkVirt_004BF2E0*)(t))->v19(2, 0x7D0);

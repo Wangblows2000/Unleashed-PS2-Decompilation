@@ -6,41 +6,41 @@ struct T {
     void func_00234A60();
 };
 typedef void (T::*PM)();
-class C_0084A930 {
+class CMessageProcess_MessageCallBase {
 public:
-    virtual ~C_0084A930();
+    virtual ~CMessageProcess_MessageCallBase();
 };
-class C_00850C70 : public C_0084A930 {
+class CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathDistance : public CMessageProcess_MessageCallBase {
 public:
     PM pm;
     u8 b;
     s32 unk14;
-    C_00850C70(PM p) : pm(p), b(1) {}
-    virtual ~C_00850C70();
+    CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathDistance(PM p) : pm(p), b(1) {}
+    virtual ~CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathDistance();
 };
-class C_00850C60 : public C_0084A930 {
+class CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathController : public CMessageProcess_MessageCallBase {
 public:
     PM pm;
     u8 b;
     s32 unk14;
-    C_00850C60(PM p) : pm(p), b(1) {}
-    virtual ~C_00850C60();
+    CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathController(PM p) : pm(p), b(1) {}
+    virtual ~CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathController();
 };
-class C_00850C50 : public C_0084A930 {
+class CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathPosFrom1DPos : public CMessageProcess_MessageCallBase {
 public:
     PM pm;
     u8 b;
     s32 unk14;
-    C_00850C50(PM p) : pm(p), b(1) {}
-    virtual ~C_00850C50();
+    CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathPosFrom1DPos(PM p) : pm(p), b(1) {}
+    virtual ~CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathPosFrom1DPos();
 };
-class C_00850C40 : public C_0084A930 {
+class CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetMaxPathLength : public CMessageProcess_MessageCallBase {
 public:
     PM pm;
     u8 b;
     s32 unk14;
-    C_00850C40(PM p) : pm(p), b(1) {}
-    virtual ~C_00850C40();
+    CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetMaxPathLength(PM p) : pm(p), b(1) {}
+    virtual ~CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetMaxPathLength();
 };
 struct Name {
     const char* s;
@@ -51,11 +51,11 @@ extern char D_007B1CD8[];
 extern char D_007C6BF8[];
 extern char D_007C6DE8[];
 extern char D_007C6E28[];
-void func_0010C250(void*, Name, C_0084A930*);
+void func_0010C250(void*, Name, CMessageProcess_MessageCallBase*);
 }
 extern "C" void func_00233E80(void* self, void* r) {
-    func_0010C250(r, Name(D_007B1CD8), new C_00850C70(&T::func_002347F0));
-    func_0010C250(r, Name(D_007C6BF8), new C_00850C60(&T::func_002349A0));
-    func_0010C250(r, Name(D_007C6DE8), new C_00850C50(&T::func_00234AB0));
-    func_0010C250(r, Name(D_007C6E28), new C_00850C40(&T::func_00234A60));
+    func_0010C250(r, Name(D_007B1CD8), new CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathDistance(&T::func_002347F0));
+    func_0010C250(r, Name(D_007C6BF8), new CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathController(&T::func_002349A0));
+    func_0010C250(r, Name(D_007C6DE8), new CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetPathPosFrom1DPos(&T::func_00234AB0));
+    func_0010C250(r, Name(D_007C6E28), new CMessageProcess_CMessageCallImp_CObjHangPath_Message_MsgGetMaxPathLength(&T::func_00234A60));
 }

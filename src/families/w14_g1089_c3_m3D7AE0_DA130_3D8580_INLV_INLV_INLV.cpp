@@ -3,37 +3,37 @@
 
 /* SLUS_218.46 0x00432A70 (240 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00859290 (vtable 00859290) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicTrickStand (vtable 00859290) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_00433040(this); func_00432F00(this); func_00432CC0(this). Members (out of line, flags -1; classes fixed by
 // address): CD_003D7AE0 at +460, CD_000DA130 at +492, CD_003D8580 at +516, an object of class
-// C_0084A2C0 (vptr after its data, inline empty destructor), an object of class C_0084A2C0 (vptr after
-// its data, inline empty destructor), an object of class C_0084A2C0 (vptr after its data, inline empty
+// CVector (vptr after its data, inline empty destructor), an object of class CVector (vptr after
+// its data, inline empty destructor), an object of class CVector (vptr after its data, inline empty
 // destructor). Class names are placeholders.
-// SYMBOL: __dt__10C_00859290Fv
+// SYMBOL: __dt__18GimSonicTrickStandFv
 #include "common.h"
 extern "C" void func_00433040(void* self);
 extern "C" void func_00432F00(void* self);
 extern "C" void func_00432CC0(void* self);
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[556 - 544];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[572 - 560];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[604 - 592];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_CD_003D7AE0
@@ -71,7 +71,7 @@ struct CD_001089E0 : UnkP_00432A70, UnkQ_00432A70 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00859290 : CD_001089E0 {
+struct GimSonicTrickStand : CD_001089E0 {
 #if 460 - 0x4C > 0
     u8 pad1[460 - 0x4C];
 #endif
@@ -87,18 +87,18 @@ struct C_00859290 : CD_001089E0 {
 #if 544 - (516 + 4) > 0
     u8 pad4[544 - (516 + 4)];
 #endif
-    C_0084A2C0 m3;
+    CVector m3;
 #if 560 - (556 + 4) > 0
     u8 pad5[560 - (556 + 4)];
 #endif
-    C_0084A2C0 m4;
+    CVector m4;
 #if 592 - (572 + 4) > 0
     u8 pad6[592 - (572 + 4)];
 #endif
-    C_0084A2C0 m5;
-    virtual ~C_00859290();
+    CVector m5;
+    virtual ~GimSonicTrickStand();
 };
-C_00859290::~C_00859290() {
+GimSonicTrickStand::~GimSonicTrickStand() {
     func_00433040(this);
     func_00432F00(this);
     func_00432CC0(this);

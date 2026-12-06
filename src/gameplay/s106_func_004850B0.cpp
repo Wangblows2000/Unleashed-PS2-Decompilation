@@ -1,13 +1,13 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct Vv { char b[0x10]; };
 struct Mm { char b[0x40]; };
 extern "C" f32 D_00870060;
 extern "C" int func_001F8060();
 extern "C" void func_001F7510(int, Vv*);
 extern "C" void func_001FA0A0(Mm*);
-extern "C" void func_00517E30(C_0084A2C0*, void*);
-extern "C" void func_001FA0B0(Mm*, const C_0084A2C0&);
+extern "C" void func_00517E30(CVector*, void*);
+extern "C" void func_001FA0B0(Mm*, const CVector&);
 extern "C" void func_001F9E80(Mm*, Vv*);
 extern "C" void func_001F9F90(Mm*, f32);
 extern "C" void func_001F9F00(Mm*, f32);
@@ -23,7 +23,7 @@ extern "C" void func_004850B0(O* self) {
     func_001F7510(func_001F8060(), &a);
     func_001FA0A0(&b);
     {
-        C_0084A2C0 t;
+        CVector t;
         func_00517E30(&t, self->f178);
         func_001FA0B0(&b, t);
     }

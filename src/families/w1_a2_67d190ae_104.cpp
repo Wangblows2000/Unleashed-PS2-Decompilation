@@ -8,19 +8,19 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084A310Fv
+// SYMBOL: __dt__8NNObjectFv
 #include "common.h"
 #ifndef DEF_C_0084A310
 #define DEF_C_0084A310
-struct C_0084A310 {
+struct NNObject {
 #if (0) - (0) > 0
     u8 pad1[(0) - (0)];
 #endif
-    virtual ~C_0084A310();
+    virtual ~NNObject();
     virtual void unk_v1();
 };
 #endif
-C_0084A310::~C_0084A310() {
+NNObject::~NNObject() {
         unk_v1();
 }
 #endif

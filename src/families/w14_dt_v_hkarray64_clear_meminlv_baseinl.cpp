@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x002796B0 (208 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00851CD8 (vtable 00851CD8, vptr +0x30 after its data) : UnkB (+0,
+// Family template: MW C++ virtual destructor of ChkaBoneSpring (vtable 00851CD8, vptr +0x30 after its data) : UnkB (+0,
 // inline destructor calling func_00279780(this); holds a Havok-style array of 64-byte elements at +0). User body:
 // clear-and-deallocate the array (free through func_00552AF0(D_00872F58, data, capacity * 64, 0x16) unless bit 31 is set;
-// data = size = 0; keep bit 30, set bit 31). Member at +0x20 of class C_0084A2C0 (vptr +0xC, inline empty destructor).
+// data = size = 0; keep bit 30, set bit 31). Member at +0x20 of class CVector (vptr +0xC, inline empty destructor).
 // Interpretation TENTATIVE. Class names are placeholders.
-// SYMBOL: __dt__10C_00851CD8Fv
+// SYMBOL: __dt__14ChkaBoneSpringFv
 #include "common.h"
 extern void* D_00872F58;
 extern "C" void func_00552AF0(void* mem, void* p, s32 size, s32 cls);
@@ -40,16 +40,16 @@ struct UnkB_002796B0 {
 };
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-struct C_00851CD8 : UnkB_002796B0 {
-    C_0084A2C0 m;
-    virtual ~C_00851CD8();
+struct ChkaBoneSpring : UnkB_002796B0 {
+    CVector m;
+    virtual ~ChkaBoneSpring();
 };
-C_00851CD8::~C_00851CD8() {
+ChkaBoneSpring::~ChkaBoneSpring() {
     arr.clearAndDeallocate();
 }
 #endif

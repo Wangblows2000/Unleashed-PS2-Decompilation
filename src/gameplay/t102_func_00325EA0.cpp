@@ -3,7 +3,7 @@
 struct W19B { u32 d[4]; };
 struct S509 { u32 d[8]; };
 struct T102Src { u32 d[18]; };
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 extern "C" u8 D_008542D0[];
 extern "C" u8 D_00854300[];
 extern "C" u8 D_0084A2C0[];
@@ -26,8 +26,8 @@ extern "C" void func_00324EB0();
 extern "C" void func_003262D0(void*);
 extern "C" void func_003263A0(void*);
 extern "C" void func_00326700(void*);
-extern "C" C_0084A2C0 func_001F9D00(void* p);
-extern "C" void func_001F80F0(void* p, const C_0084A2C0* v);
+extern "C" CVector func_001F9D00(void* p);
+extern "C" void func_001F80F0(void* p, const CVector* v);
 extern "C" char* GimEvilSpew_Construct(char* t, T102Src* src) {
     if (!D_00872CD8) {
         if (!D_00872C48) {

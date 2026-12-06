@@ -14,13 +14,13 @@ struct T0_5091C0 {
 struct T1_5091C0 : T0_5091C0 { ~T1_5091C0() {} };
 struct T2_5091C0 : T1_5091C0 { ~T2_5091C0() {} };
 class VB_5091C0 { public: virtual void v0(); };
-class C_0085D658 : public VB_5091C0 {
+class CTextureSwap : public VB_5091C0 {
 public:
     char pad[0x10]; T2_5091C0 t;
-    virtual ~C_0085D658();
+    virtual ~CTextureSwap();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0085D658::~C_0085D658() {
+CTextureSwap::~CTextureSwap() {
     t.clear();
     func_00509700(this);
 }

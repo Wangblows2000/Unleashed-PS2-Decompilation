@@ -51,7 +51,7 @@ class UnkVirt_00377AF0 { public:
     virtual void v48();
 };
 extern "C" void func_001F94C0(void* self);
-class C_0084A2C0 { public: char pad[0xC]; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
 struct Str16 { char b[16]; };
 extern "C" UnkVirt_00377AF0* func_00170A40();
 extern "C" f32 func_0017F480(void* h);
@@ -71,7 +71,7 @@ extern "C" void func_00377AF0(void* self) {
     Str16 s, t;
     UnkVirt_00377AF0* h = func_00170A40();
     func_001873A0(h, func_0017F480(h), 0.0f);
-    C_0084A2C0 v;
+    CVector v;
     func_001699C0(self, &v);
     func_00170A50(self, &v, 0, D_00871B6C, 360.0f, 0.0f, func_0017F480(h));
     func_001733F0(self);

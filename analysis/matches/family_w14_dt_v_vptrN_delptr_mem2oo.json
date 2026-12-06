@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_v_vptrN_delptr_mem2oo.cpp",
  "template_sha256": "37ab3cce1063d965ff7357ab6cb2b18a99b836c952b868ddb49605d204d87e6e",
  "generated_source": "src/families/w14_dt_v_vptrN_delptr_mem2oo.cpp",
- "generated_source_sha256": "b9c35ef7eb0db2539151db4169ba1cd074596d1d83d98bec7a8247889831c6c4",
+ "generated_source_sha256": "71a38e8e52a5209fe3536170482c04319b2a2ab1666a19afb4d303a2e795c9d7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x000FCB60",
    "size": 152,
-   "symbol": "__dt__10C_0084AD10Fv",
+   "symbol": "__dt__19ActionDispSchedulerFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,13 +24,15 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000E0C60Fv": "0x000E0C60",
-    "__vt__10C_0084AD10": "0x0084AD10"
+    "__vt__19ActionDispScheduler": "0x0084AD10"
    },
    "original_bytes_sha256": "e140699a966bd98f01b6645be084feb7f5b59949375b74e493a5529509512f40",
    "compiled_function_sha256": "2e3cb01c0d3f814ece02a49df51893dd39d0335dc84818fc8923810f6b3413c4",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084AD10Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

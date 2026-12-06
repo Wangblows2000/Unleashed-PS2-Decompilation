@@ -3,13 +3,13 @@
 
 /* SLUS_218.46 0x003D0DA0 (412 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00856F60 (vtable 00856F60) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicST2Wall (vtable 00856F60) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_003D1300(this); func_003D1110(this). Members (out of line, flags -1; classes fixed by address):
 // CD_003D7AE0 at +432, CD_000DA130 at +464, CD_003D7EA0 at +488, a one-slot sound holder (inline
 // destructor stops the slot handle through the shared sound manager: static D_00874A00, cache
 // D_00873264, guard D_00872C2C, node D_008912C0) at +540. Class names are placeholders.
-// SYMBOL: __dt__10C_00856F60Fv
+// SYMBOL: __dt__15GimSonicST2WallFv
 #include "common.h"
 extern "C" void func_003D1300(void* self);
 extern "C" void func_003D1110(void* self);
@@ -114,7 +114,7 @@ struct CD_001089E0 : UnkP_003D0DA0, UnkQ_003D0DA0 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00856F60 : CD_001089E0 {
+struct GimSonicST2Wall : CD_001089E0 {
 #if 432 - 0x4C > 0
     u8 pad1[432 - 0x4C];
 #endif
@@ -131,9 +131,9 @@ struct C_00856F60 : CD_001089E0 {
     u8 pad4[540 - (488 + 4)];
 #endif
     UnkSndHold_003D0DA0 m3;
-    virtual ~C_00856F60();
+    virtual ~GimSonicST2Wall();
 };
-C_00856F60::~C_00856F60() {
+GimSonicST2Wall::~GimSonicST2Wall() {
     func_003D1300(this);
     func_003D1110(this);
 }

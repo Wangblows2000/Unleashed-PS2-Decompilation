@@ -12,11 +12,11 @@
 extern "C" void func_002530D0(void* self);
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if 44 - 32 > 0
     u8 unk0[44 - 32];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct CD_00252A80 {
@@ -24,7 +24,7 @@ struct CD_00252A80 {
 #if 32 - (0) > 0
     u8 pad0[32 - (0)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 CD_00252A80::~CD_00252A80() {
     func_002530D0(this);

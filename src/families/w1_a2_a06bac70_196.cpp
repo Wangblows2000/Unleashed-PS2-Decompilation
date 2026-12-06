@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0085AB00Fv
+// SYMBOL: __dt__20CNutsSonicShrineRoboFv
 #include "common.h"
 extern "C" void func_000D6700(void* p);
 #ifndef DEF_CD_002A34F0
@@ -22,11 +22,11 @@ struct CD_002A34F0 {
 #endif
 #ifndef DEF_C_0085AB00
 #define DEF_C_0085AB00
-struct C_0085AB00 : CD_002A34F0 {
+struct CNutsSonicShrineRobo : CD_002A34F0 {
 #if (8) - (8 + 4) > 0
     u8 pad1[(8) - (8 + 4)];
 #endif
-    virtual ~C_0085AB00();
+    virtual ~CNutsSonicShrineRobo();
 #if (12) - (8 + 4) > 0
     u8 pad2[(12) - (8 + 4)];
 #endif
@@ -45,7 +45,7 @@ struct C_0085AB00 : CD_002A34F0 {
     void* f1;
 };
 #endif
-C_0085AB00::~C_0085AB00() {
+CNutsSonicShrineRobo::~CNutsSonicShrineRobo() {
         if (f1 != 0) {
         func_000D6700(f1); f1 = 0;
     }

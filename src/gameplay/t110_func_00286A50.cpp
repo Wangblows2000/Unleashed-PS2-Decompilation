@@ -11,37 +11,37 @@ static inline void initSub(Sub& r) {
     func_002865A0(&r, 0);
     func_00286560(&r, 0);
 }
-class C_00851E90 {
+class CSDLIB_CResourceBase_CSDLIB_Motion {
 public:
-    virtual ~C_00851E90();
-    virtual void assign(const C_00851E90* o);
+    virtual ~CSDLIB_CResourceBase_CSDLIB_Motion();
+    virtual void assign(const CSDLIB_CResourceBase_CSDLIB_Motion* o);
     Sub sub;
     s32 wC;
-    C_00851E90() { Sub& r = sub; initSub(r); wC = 0; }
+    CSDLIB_CResourceBase_CSDLIB_Motion() { Sub& r = sub; initSub(r); wC = 0; }
 };
-class C_00851E80 : public C_00851E90 {
+class CSDLIB_CMotion : public CSDLIB_CResourceBase_CSDLIB_Motion {
 public:
-    C_00851E80(const C_00851E90* o) { assign(o); }
+    CSDLIB_CMotion(const CSDLIB_CResourceBase_CSDLIB_Motion* o) { assign(o); }
 };
-class C_00851F40 {
+class CSDLIB_CResourceBase_CSDLIB_FontList {
 public:
-    virtual ~C_00851F40();
-    virtual void assign(const C_00851F40* o);
+    virtual ~CSDLIB_CResourceBase_CSDLIB_FontList();
+    virtual void assign(const CSDLIB_CResourceBase_CSDLIB_FontList* o);
     Sub sub;
     s32 wC;
-    C_00851F40() { Sub& r = sub; initSub(r); wC = 0; }
+    CSDLIB_CResourceBase_CSDLIB_FontList() { Sub& r = sub; initSub(r); wC = 0; }
 };
-class C_00851F30 : public C_00851F40 {
+class CSDLIB_CFontList : public CSDLIB_CResourceBase_CSDLIB_FontList {
 public:
-    C_00851F30(const C_00851F40* o) { assign(o); }
+    CSDLIB_CFontList(const CSDLIB_CResourceBase_CSDLIB_FontList* o) { assign(o); }
 };
 struct S {
     char pad0[4];
     char f4[8];
     s32 wC;
     char pad10[0x84 - 0x10];
-    C_00851E90* p84;
-    C_00851F40* p88;
+    CSDLIB_CResourceBase_CSDLIB_Motion* p84;
+    CSDLIB_CResourceBase_CSDLIB_FontList* p88;
     char pad8C[4];
     f32 f90, f94, f98, f9C, fA0;
     char fA4[0xB0 - 0xA4];
@@ -59,15 +59,15 @@ extern "C" void CSDLIB_CScene_vfunc01(S* d, const S* s) {
     CsdmRCPtr_Assign(d->f4, s->f4);
     d->wC = s->wC;
     if (d->p84) {
-        d->p84->~C_00851E90();
+        d->p84->~CSDLIB_CResourceBase_CSDLIB_Motion();
         d->p84 = 0;
     }
-    if (s->p84) d->p84 = new (d->pF4 + 0x20) C_00851E80(s->p84);
+    if (s->p84) d->p84 = new (d->pF4 + 0x20) CSDLIB_CMotion(s->p84);
     if (d->p88) {
-        d->p88->~C_00851F40();
+        d->p88->~CSDLIB_CResourceBase_CSDLIB_FontList();
         d->p88 = 0;
     }
-    if (s->p88) d->p88 = new (d->pF4) C_00851F30(s->p88);
+    if (s->p88) d->p88 = new (d->pF4) CSDLIB_CFontList(s->p88);
     func_00286FD0(d);
     CsdmRCPtr_Assign(d->fA4, s->fA4);
     d->f90 = s->f90;

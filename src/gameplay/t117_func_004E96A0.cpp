@@ -1,11 +1,11 @@
 #include "common.h"
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0*);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F94C0(CVector*);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
 extern "C" char* D_00814340[];
 extern "C" char* D_00814350[];
@@ -29,8 +29,8 @@ struct E {
 };
 struct S { char pad0[0x34]; E e[8]; char pad3B4[0x68C - 0x3B4]; f32 m68C; };
 extern "C" void func_00218A70(void*, char*, char*, s32);
-extern "C" C_0084A2C0 func_004E9530(S*, s32, s32);
-extern "C" C_0084A2C0 func_000DB420(void*, const C_0084A2C0&);
+extern "C" CVector func_004E9530(S*, s32, s32);
+extern "C" CVector func_000DB420(void*, const CVector&);
 extern "C" f32 func_001F93A0(void*);
 inline void reg(void* o, char** a, char** b, s32 v) {
     func_00218A70(o, *a, D_00814588, v);
@@ -51,8 +51,8 @@ extern "C" void func_004E96A0(S* self) {
         reg(self->e[i].m88, &self->e[i].n1, &self->e[i].n2, v);
         func_000DB420(self->e[i].m40, func_004E9530(self, i, 1));
         func_000DB420(self->e[i].m50, func_004E9530(self, i, 0));
-        func_000DB420(self->e[i].m60, C_0084A2C0());
-        func_000DB420(self->e[i].m70, C_0084A2C0());
+        func_000DB420(self->e[i].m60, CVector());
+        func_000DB420(self->e[i].m70, CVector());
         self->e[i].m80 = 0;
         self->e[i].m81 = 0;
         self->e[i].m82 = 0;

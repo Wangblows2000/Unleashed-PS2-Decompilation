@@ -1,12 +1,12 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 V;
+typedef CVector V;
 struct E { s32 u0; s32 k; u8 p8[8]; V v; };
 struct O { u8 p0[4]; f32 f4; u8 p8[8]; s32 n; u8 p14[0x30 - 0x14]; E e[1]; };
 extern "C" V func_000DB420(const V& a, const V& b);

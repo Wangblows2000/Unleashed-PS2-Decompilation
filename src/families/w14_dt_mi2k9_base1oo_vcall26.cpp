@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x0041AD00 (128 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00858590 (vtable 00858590) : CD_0041B3E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimTriggerSolid (vtable 00858590) : CD_0041B3E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: virtual slot 26
-// at vtable offset 0x70 on this (declared here as unk_v23; C_00858590 adds virtual functions after the base). Class names are placeholders; virtual names unknown.
-// SYMBOL: __dt__10C_00858590Fv
+// at vtable offset 0x70 on this (declared here as unk_v23; GimTriggerSolid adds virtual functions after the base). Class names are placeholders; virtual names unknown.
+// SYMBOL: __dt__15GimTriggerSolidFv
 #include "common.h"
 struct UnkP_0041AD00 {
     u8 unk0[0x1C];
@@ -31,8 +31,8 @@ struct CD_0041B3E0 : UnkP_0041AD00, UnkQ_0041AD00 {
     virtual ~CD_0041B3E0();
 };
 #endif
-struct C_00858590 : CD_0041B3E0 {
-    virtual ~C_00858590();
+struct GimTriggerSolid : CD_0041B3E0 {
+    virtual ~GimTriggerSolid();
     virtual void unk_v10();
     virtual void unk_v11();
     virtual void unk_v12();
@@ -48,7 +48,7 @@ struct C_00858590 : CD_0041B3E0 {
     virtual void unk_v22();
     virtual void unk_v23();
 };
-C_00858590::~C_00858590() {
+GimTriggerSolid::~GimTriggerSolid() {
     unk_v23();
 }
 #endif

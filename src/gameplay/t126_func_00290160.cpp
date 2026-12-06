@@ -1,8 +1,8 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 struct F3 { f32 x, y, z; F3& operator=(const F3& o) { f32 a = o.x, b = o.y, c = o.z; x = a; y = c; z = b; return *this; } };
-class C_0084A2C0 { public: F3 f; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector { public: F3 f; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
+typedef CVector V;
 struct E { F3 p; char pad[0x24]; };
 struct S { char p0[4]; s32 n4; s32 n8; char pC[0xB4]; u8 flag; };
 struct P { u8 init; char p1[0xF]; char q10[0x10]; V v20; V v30; };

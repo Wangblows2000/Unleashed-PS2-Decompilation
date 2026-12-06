@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct Mtx;
 extern "C" void func_001FA490(Mtx* d, const Mtx* s);
 struct Mtx {
@@ -12,8 +12,8 @@ extern "C" char D_007C8418[];
 extern "C" s32 func_00260250(void* t, const char* n);
 extern "C" void func_00260890(void* t, Mtx* out, s32 i);
 extern "C" Mtx func_001FA500(const Mtx* a, const Mtx* b);
-extern "C" C_0084A2C0 func_001F9D00(const Mtx* m);
-extern "C" C_0084A2C0 func_000DB420(s32 k, const C_0084A2C0& v);
+extern "C" CVector func_001F9D00(const Mtx* m);
+extern "C" CVector func_000DB420(s32 k, const CVector& v);
 inline s32 getMtx(S* s, Mtx* out) {
     s32 i = func_00260250(s->tab, D_007C8418);
     if (i < 0) return 0;
@@ -24,7 +24,7 @@ inline s32 getMtx(S* s, Mtx* out) {
 extern "C" s32 func_0024F6C0(S* s, char* p) {
     Mtx m;
     if (getMtx(s, &m) != 0) {
-        C_0084A2C0 v = func_001F9D00(&m);
+        CVector v = func_001F9D00(&m);
         func_000DB420(*(s32*)(p + 0x10), v);
         return 1;
     }

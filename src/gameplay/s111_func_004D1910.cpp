@@ -1,7 +1,7 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" void func_001099B0(void*, s32, s32);
-extern "C" C_0084A2C0 func_000DB420(void*, s32);
+extern "C" CVector func_000DB420(void*, s32);
 extern "C" s32 func_004D1910(char* s, char* p) {
     if (*(s32*)(p + 0x14) != 0) {
         func_001099B0(s, 1, 1);

@@ -15,7 +15,7 @@ extern s32 D_008733D0;
 class CD_000E45D0 { public: char pad[0x1C]; virtual ~CD_000E45D0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };
 class CD_0010BA90 { public: char pad[0x28]; virtual ~CD_0010BA90(); };
 extern "C" void func_00109FD0(void*, CD_0010BA90*);
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 inline void* inst() {
     if (!D_00872D88) {
         if (!D_00872D50) {
@@ -27,15 +27,15 @@ inline void* inst() {
     }
     return D_00872D88;
 }
-class C_00855170 : public CD_000E45D0, public CD_0010BA90 {
+class CEntrance : public CD_000E45D0, public CD_0010BA90 {
 public:
     u8 b4C;
     char pad4D[0x33];
-    C_0084A2C0 m80;
-    virtual ~C_00855170();
+    CVector m80;
+    virtual ~CEntrance();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_00855170::~C_00855170() {
+CEntrance::~CEntrance() {
     func_00109FD0(inst(), this);
     if (b4C) {
         if (D_008733CC > 0) {

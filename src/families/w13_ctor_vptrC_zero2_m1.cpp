@@ -3,16 +3,16 @@
 
 /* SLUS_218.46 0x002BD920 (36 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW constructor of C_00852BA0 (three words before the vptr at +0xC): stores 0, 0, -1; returns this.
+// Family template: MW constructor of CBoxCastBase (three words before the vptr at +0xC): stores 0, 0, -1; returns this.
 // Class name is a placeholder.
-// SYMBOL: __ct__10C_00852BA0Fv
+// SYMBOL: __ct__12CBoxCastBaseFv
 #include "common.h"
-struct C_00852BA0 {
+struct CBoxCastBase {
     u32 unk0;
     u32 unk4;
     s32 unk8;
-    C_00852BA0();
+    CBoxCastBase();
     virtual void unk_v0();
 };
-C_00852BA0::C_00852BA0() : unk0(0), unk4(0), unk8(-1) {}
+CBoxCastBase::CBoxCastBase() : unk0(0), unk4(0), unk8(-1) {}
 #endif

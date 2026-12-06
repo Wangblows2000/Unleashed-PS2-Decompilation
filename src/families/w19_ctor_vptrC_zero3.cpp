@@ -3,32 +3,32 @@
 
 /* SLUS_218.46 0x000FF630 (32 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: constructor of C_0084AD80 (vptr at +0xC after three words): stores the vptr first, then zeroes the
+// Family template: constructor of NeParticle_ModelMan (vptr at +0xC after three words): stores the vptr first, then zeroes the
 // three words; returns this. Names unknown.
-// SYMBOL: __ct__10C_0084AD80Fv
+// SYMBOL: __ct__19NeParticle_ModelManFv
 #include "common.h"
-struct C_0084AD80 {
+struct NeParticle_ModelMan {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084AD80();
+    NeParticle_ModelMan();
     virtual void unk_v0();
 };
-C_0084AD80::C_0084AD80() : unk0(0), unk4(0), unk8(0) {}
+NeParticle_ModelMan::NeParticle_ModelMan() : unk0(0), unk4(0), unk8(0) {}
 #endif
 
 /* SLUS_218.46 0x00100D40 (32 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: constructor of C_0084ADE0 (vptr at +0xC after three words): stores the vptr first, then zeroes the
+// Family template: constructor of NeParticle_TextureMan (vptr at +0xC after three words): stores the vptr first, then zeroes the
 // three words; returns this. Names unknown.
-// SYMBOL: __ct__10C_0084ADE0Fv
+// SYMBOL: __ct__21NeParticle_TextureManFv
 #include "common.h"
-struct C_0084ADE0 {
+struct NeParticle_TextureMan {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084ADE0();
+    NeParticle_TextureMan();
     virtual void unk_v0();
 };
-C_0084ADE0::C_0084ADE0() : unk0(0), unk4(0), unk8(0) {}
+NeParticle_TextureMan::NeParticle_TextureMan() : unk0(0), unk4(0), unk8(0) {}
 #endif

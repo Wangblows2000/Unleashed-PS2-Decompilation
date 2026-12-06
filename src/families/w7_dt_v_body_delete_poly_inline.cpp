@@ -3,32 +3,32 @@
 
 /* SLUS_218.46 0x003171F0 (128 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00853F48 (vtable 00853F48, vptr at +0, no base) with a user body that
-// destroys (explicit inline destructor after a null check: vptr store of C_0084A2C0 at +12) and frees with operator
+// Family template: MW C++ virtual destructor of CVectorSq (vtable 00853F48, vptr at +0, no base) with a user body that
+// destroys (explicit inline destructor after a null check: vptr store of CVector at +12) and frees with operator
 // delete the object at +4. Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00853F48Fv
+// SYMBOL: __dt__9CVectorSqFv
 #include "common.h"
 extern "C" void __dl__FPv(void* p);
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if 12 > 0
     u8 unk0[12];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-struct C_00853F48 {
-    virtual ~C_00853F48();
+struct CVectorSq {
+    virtual ~CVectorSq();
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
-    C_0084A2C0* p;
+    CVector* p;
 };
-C_00853F48::~C_00853F48() {
-    C_0084A2C0* q = p;
+CVectorSq::~CVectorSq() {
+    CVector* q = p;
     if (q) {
-        q->C_0084A2C0::~C_0084A2C0();
+        q->CVector::~CVector();
         __dl__FPv(q);
     }
 }

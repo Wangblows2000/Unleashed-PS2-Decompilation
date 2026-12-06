@@ -9,76 +9,76 @@
 // 0084A2C0 vtable of the embedded member class whose constructor calls func_001F9760(member, s). Field meanings UNKNOWN.
 // SYMBOL: func_003C6660
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A640 : C_0084A630 {
-    C_0084A640() {}
-    virtual ~C_0084A640();
+struct CMessageTypeSet : CMessage {
+    CMessageTypeSet() {}
+    virtual ~CMessageTypeSet();
 };
-struct C_0084A2C0;
-extern "C" void func_001F9760(C_0084A2C0* self, const char* s);
+struct CVector;
+extern "C" void func_001F9760(CVector* self, const char* s);
 extern "C" const char D_007C2DD0[];
-struct C_0084A2C0 {
+struct CVector {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A2C0(const char* s) { func_001F9760(this, s); }
-    virtual ~C_0084A2C0();
+    CVector(const char* s) { func_001F9760(this, s); }
+    virtual ~CVector();
 };
-struct C_00856B38 : C_0084A640 {
-    C_0084A2C0 unk10;
+struct Message_MsgAddExternalForceReserve : CMessageTypeSet {
+    CVector unk10;
     u32 unk20;
     u32 unk24;
     u32 unk28;
     u32 unk2C;
-    C_00856B38(const char* s, const u32& c) : unk10(s), unk20(c) {}
-    virtual ~C_00856B38();
+    Message_MsgAddExternalForceReserve(const char* s, const u32& c) : unk10(s), unk20(c) {}
+    virtual ~Message_MsgAddExternalForceReserve();
 };
-struct C_00856B20 : C_0084A720 {
-    C_00856B38* px_;
-    C_00856B20(C_00856B38* p) : px_(p) {}
-    virtual ~C_00856B20();
+struct boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve : boost_detail_sp_counted_base {
+    Message_MsgAddExternalForceReserve* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve(Message_MsgAddExternalForceReserve* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve();
 };
-extern "C" void func_000E9D30(void* pn, C_00856B38* p, C_00856B38* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgAddExternalForceReserve* p, Message_MsgAddExternalForceReserve* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_00856B38* p) : pi_(0) {
-        pi_ = new C_00856B20(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgAddExternalForceReserve* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_00856B38* px;
+    Message_MsgAddExternalForceReserve* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00856B38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgAddExternalForceReserve* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_003C6660(const char* s, const u32& c) {
     HeapStack_Push(2);
-    C_00856B38* p = new C_00856B38(s, c);
+    Message_MsgAddExternalForceReserve* p = new Message_MsgAddExternalForceReserve(s, c);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

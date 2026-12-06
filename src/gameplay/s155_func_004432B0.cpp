@@ -18,11 +18,11 @@ extern "C" void func_00218A70(void* a, void* b, void* c, int d);
 extern "C" void func_00217920(void* a, void* b);
 extern "C" void func_00445C60(void* a);
 struct Bs { Bs(void* s, void* n) { func_002194A0(this, s, n, D_007FA8C0, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* n) : Bs(s, n) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* n) : Bs(s, n) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_004432B0(char* self) {
-    C_00850390 a(self + 0x80C, D_007FA9B0);
+    CSDLIB_RCPtr_CSDLIB_CScene a(self + 0x80C, D_007FA9B0);
     CSDLIB_RCPtrAbs_Construct2(&a, 0);
-    C_00850390 b(self + 0x80C, D_007FA9A0);
+    CSDLIB_RCPtr_CSDLIB_CScene b(self + 0x80C, D_007FA9A0);
     CSDLIB_RCPtrAbs_Construct2(&b, 0);
     Arr7 t1;
     { int* q = D_007652B0; int* d = t1.v; int n = 7; do { *d++ = *q++; } while (--n > 0); }

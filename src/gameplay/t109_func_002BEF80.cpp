@@ -1,6 +1,6 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector { public: f32 x, y, z; CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector() {} };
+typedef CVector V;
 struct S2B { char pad[0x130]; char m130[0x24]; f32 m154; char p2[8]; f32 m160; f32 m164; f32 m168; };
 extern "C" f32 D_008716C8;
 extern "C" f32 D_008716CC;

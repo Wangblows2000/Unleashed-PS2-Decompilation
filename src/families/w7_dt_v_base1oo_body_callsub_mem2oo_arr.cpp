@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x004E3E10 (156 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ virtual destructor of C_0085D110 (vtable 0085D110, vptr at +0x1C) : CD_000E45D0
+// Family template (single layout): MW C++ virtual destructor of ClassLifeGaugeManage (vtable 0085D110, vptr at +0x1C) : CD_000E45D0
 // (destructor out of line, flags 0) with a user body func_000DA210(this + 0x4C). Members: CD_000D2850 at +0x20 and
 // CD_000DA130 at +0x4C (out-of-line destructors, flags -1), array of 32 x 0x20-byte CD_004E3D70 at +0x70 (__destroy_arr).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0085D110Fv
+// SYMBOL: __dt__20ClassLifeGaugeManageFv
 #include "common.h"
 extern "C" void func_000DA210(void* p);
 #ifndef DEF_CD_000E45D0
@@ -29,15 +29,15 @@ struct CD_000DA130 { s32 unk0; ~CD_000DA130(); };
 #define DEF_CD_004E3D70
 struct CD_004E3D70 { u8 d[0x20]; ~CD_004E3D70(); };
 #endif
-struct C_0085D110 : CD_000E45D0 {
-    virtual ~C_0085D110();
+struct ClassLifeGaugeManage : CD_000E45D0 {
+    virtual ~ClassLifeGaugeManage();
     CD_000D2850 m20;
     u8 pad0[0x28];
     CD_000DA130 m4c;
     u8 pad1[0x20];
     CD_004E3D70 a[32];
 };
-C_0085D110::~C_0085D110() {
+ClassLifeGaugeManage::~ClassLifeGaugeManage() {
     func_000DA210(&m4c);
 }
 #endif

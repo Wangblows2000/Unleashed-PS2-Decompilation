@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 { public: char pad[0xC]; C_0084A2C0() { func_001F94C0(this); } C_0084A2C0(const C_0084A2C0&); virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; CVector() { func_001F94C0(this); } CVector(const CVector&); virtual ~CVector() {} };
 class UnkVirt_0018B8D0 { public:
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
@@ -23,14 +23,14 @@ extern "C" void func_000D2760(V16*, int);
 extern "C" void func_0016E5F0(void*, V16*);
 extern "C" void func_0016E760(void*, V16*);
 extern "C" void func_0016E560(void*, V16*);
-extern "C" C_0084A2C0 func_00189010(void*);
-extern "C" C_0084A2C0 func_0016FF70(const C_0084A2C0&);
-extern "C" C_0084A2C0 func_000DB420(void*, const C_0084A2C0&);
-extern "C" C_0084A2C0 func_0016DE60(void*);
-extern "C" bool func_0018F820(void*, int*, C_0084A2C0*, C_0084A2C0*, const C_0084A2C0&);
+extern "C" CVector func_00189010(void*);
+extern "C" CVector func_0016FF70(const CVector&);
+extern "C" CVector func_000DB420(void*, const CVector&);
+extern "C" CVector func_0016DE60(void*);
+extern "C" bool func_0018F820(void*, int*, CVector*, CVector*, const CVector&);
 extern "C" void func_0018BC10(void*, void*, void*);
 extern "C" void func_0018BAB0(void*, int);
-inline void upd(char* s, const C_0084A2C0& v) { func_000DB420(s + 0x290, v); }
+inline void upd(char* s, const CVector& v) { func_000DB420(s + 0x290, v); }
 extern "C" void func_0018B8D0(UnkVirt_0018B8D0* self, int a, void* b, void* c) {
     if (self->v45() == 0) return;
     char* s = (char*)self;
@@ -44,8 +44,8 @@ extern "C" void func_0018B8D0(UnkVirt_0018B8D0* self, int a, void* b, void* c) {
         func_0018BC10(self, b, c);
     } else {
         int x;
-        C_0084A2C0 p;
-        C_0084A2C0 q;
+        CVector p;
+        CVector q;
         if (func_0018F820(self, &x, &p, &q, func_0016DE60(self))) {
             func_0018BC10(self, &p, &q);
         } else {

@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x002327A0 (364 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00850A90 (vtable 00850A90) : C_00850B60 (vtable 00850B60, inline destructor) :
+// Family template: MW C++ virtual destructor of CObjGrindPath (vtable 00850A90) : CObjPathBase (vtable 00850B60, inline destructor) :
 // CD_00241210 (out of line, flags 0; bases UnkP vptr 0x1C / UnkQ vptr 0x48 as in w14_dt_mi2k9_base1oo_flagrel_meminl_memoo).
-// C_00850A90 body: shared-flag release (u8 flag at +0x140; global count D_0087309C; func_000FAF80(D_00880DA0) at zero; global u8
-// D_00873098 cleared; flag cleared), then func_00232E00(this); member boost::shared_ptr at +0x160. C_00850B60 body:
+// CObjGrindPath body: shared-flag release (u8 flag at +0x140; global count D_0087309C; func_000FAF80(D_00880DA0) at zero; global u8
+// D_00873098 cleared; flag cleared), then func_00232E00(this); member boost::shared_ptr at +0x160. CObjPathBase body:
 // func_00232E00(this); members CD_0017E4D0 +0x114, CD_0017E420 +0x120, CD_002311C0 +0x128 (out of line, flags -1). Roles TENTATIVE.
-// SYMBOL: __dt__10C_00850A90Fv
+// SYMBOL: __dt__13CObjGrindPathFv
 #include "common.h"
 #ifndef DEF_W16_SP
 #define DEF_W16_SP
@@ -82,23 +82,23 @@ struct CD_002311C0 {
     u32 unk[2];
     ~CD_002311C0();
 };
-struct C_00850B60 : CD_00241210 {
+struct CObjPathBase : CD_00241210 {
     u8 pad0[0x114 - 0x4C];
     CD_0017E4D0 m1;
     CD_0017E420 m2;
     CD_002311C0 m3;
-    virtual ~C_00850B60() {
+    virtual ~CObjPathBase() {
         func_00232E00(this);
     }
 };
-struct C_00850A90 : C_00850B60 {
+struct CObjGrindPath : CObjPathBase {
     u8 pad1[0x140 - 0x130];
     u8 flag;
     u8 pad2[0x160 - 0x141];
     W16SharedPtr sp;
-    virtual ~C_00850A90();
+    virtual ~CObjGrindPath();
 };
-C_00850A90::~C_00850A90() {
+CObjGrindPath::~CObjGrindPath() {
     if (flag) {
         if (D_0087309C > 0) {
             if (--D_0087309C == 0) {

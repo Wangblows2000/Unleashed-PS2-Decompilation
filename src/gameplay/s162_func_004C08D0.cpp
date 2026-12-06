@@ -21,13 +21,13 @@ extern SB* D_00872C64;
 extern s8 D_00872C54;
 extern char D_00898500[], D_008984F0[];
 class CD_000D85F0 { public: virtual ~CD_000D85F0(); int f4; };
-class C_0085BE60 : public CD_000D85F0 {
+class MNextStageSelect : public CD_000D85F0 {
 public:
-    virtual ~C_0085BE60();
+    virtual ~MNextStageSelect();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
 #define INITA() if (!D_00872CD8) { if (!D_00872C48) { TMainTask_Construct(&D_00877120); func_00539F80(&D_00877120, TMainTask_Destruct, D_00898500); D_00872C48 = 1; } D_00872CD8 = (UnkS*)&D_00877120; }
-C_0085BE60::~C_0085BE60() {
+MNextStageSelect::~MNextStageSelect() {
     INITA()
     D_00872CD8->v3(1.0f);
     INITA()

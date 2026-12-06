@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x00227D10 (232 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual (deleting) destructor of C_00850560 (vtable 00850560) deriving from C_00850590 (vtable 00850590, inline
-// empty destructor, vptr at 0). Members of C_00850560: an owner at 4 whose destructor calls func_000D6C10(p) (delete[]-like,
+// Family template: MW C++ virtual (deleting) destructor of KeyframedPath (vtable 00850560) deriving from PathAnimation_Animation (vtable 00850590, inline
+// empty destructor, vptr at 0). Members of KeyframedPath: an owner at 4 whose destructor calls func_000D6C10(p) (delete[]-like,
 // 0x000D6C10 null-checks and frees; name unknown) and a boost::shared_ptr at 0x14 (released first, inline chain).
-// SYMBOL: __dt__10C_00850560Fv
+// SYMBOL: __dt__13KeyframedPathFv
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -79,8 +79,8 @@ struct UnkSharedPtr {
 extern "C" void func_000D6C10(void* p);
 #ifndef DEF_C_00850590
 #define DEF_C_00850590
-struct C_00850590 {
-    virtual ~C_00850590() {}
+struct PathAnimation_Animation {
+    virtual ~PathAnimation_Animation() {}
 };
 #endif
 struct W8ArrOwner_00227D10 {
@@ -88,10 +88,10 @@ struct W8ArrOwner_00227D10 {
     u8 unk4[0xC];
     ~W8ArrOwner_00227D10() { func_000D6C10(p); }
 };
-struct C_00850560 : C_00850590 {
+struct KeyframedPath : PathAnimation_Animation {
     W8ArrOwner_00227D10 m4;
     UnkSharedPtr m14;
-    virtual ~C_00850560();
+    virtual ~KeyframedPath();
 };
-C_00850560::~C_00850560() {}
+KeyframedPath::~KeyframedPath() {}
 #endif

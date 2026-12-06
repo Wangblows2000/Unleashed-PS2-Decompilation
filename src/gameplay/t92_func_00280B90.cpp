@@ -15,42 +15,42 @@ public:
     CO_00286410_00286430();
     ~CO_00286410_00286430();
 };
-class C_0084A130 : public CO_00286410_00286430 {
+class CSDLIB_RCPtr_unsigned_char : public CO_00286410_00286430 {
 public:
     void* ptr;
-    C_0084A130(void* p) { func_002865A0(this, p); }
-    virtual ~C_0084A130() {}
+    CSDLIB_RCPtr_unsigned_char(void* p) { func_002865A0(this, p); }
+    virtual ~CSDLIB_RCPtr_unsigned_char() {}
 };
-class C_00851EA0 : public CO_00286410_00286430 {
+class CSDLIB_RCPtr_CSDLIB_MATRIX1 : public CO_00286410_00286430 {
 public:
     void* ptr;
-    C_00851EA0(void* p) { func_002865A0(this, p); }
-    virtual ~C_00851EA0() {}
+    CSDLIB_RCPtr_CSDLIB_MATRIX1(void* p) { func_002865A0(this, p); }
+    virtual ~CSDLIB_RCPtr_CSDLIB_MATRIX1() {}
 };
-class C_00851EB0 {
+class CSDLIB_CResourceBase_CSDLIB_MotionPattern {
 public:
-    virtual ~C_00851EB0();
-    C_0084A130 m4;
+    virtual ~CSDLIB_CResourceBase_CSDLIB_MotionPattern();
+    CSDLIB_RCPtr_unsigned_char m4;
     void* fC;
     void Reset() {
         func_00286560(&m4, 0);
         fC = 0;
     }
-    C_00851EB0() : m4(0) { Reset(); }
+    CSDLIB_CResourceBase_CSDLIB_MotionPattern() : m4(0) { Reset(); }
 };
-class C_00851EF0 : public C_00851EB0 {
+class CSDLIB_CMotionPattern : public CSDLIB_CResourceBase_CSDLIB_MotionPattern {
 public:
     char pad10[4];
     f32 f14;
-    C_00851EA0 m18;
-    C_00851EF0(f32 k);
-    virtual ~C_00851EF0();
+    CSDLIB_RCPtr_CSDLIB_MATRIX1 m18;
+    CSDLIB_CMotionPattern(f32 k);
+    virtual ~CSDLIB_CMotionPattern();
 };
-C_00851EF0::C_00851EF0(f32 k) : f14(k), m18(0) {
+CSDLIB_CMotionPattern::CSDLIB_CMotionPattern(f32 k) : f14(k), m18(0) {
     void* p = func_0028DEF0(0x144, D_007CB2D0, 0x36);
     func_00288FD0(p);
     FP f(func_00280B50);
-    C_0084A130 h(p);
+    CSDLIB_RCPtr_unsigned_char h(p);
     if (h.ptr) func_002863F0(h.ptr, Fn(f));
     Reset();
     CsdmRCPtr_Assign(&m4, &h);

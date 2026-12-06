@@ -1,10 +1,10 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
-    bool operator==(const C_0084A2C0& o) const { return x == o.x && y == o.y && z == o.z; }
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
+    bool operator==(const CVector& o) const { return x == o.x && y == o.y && z == o.z; }
 };
 struct Q { f32 x, y, z, w; Q() {} Q& operator=(const Q& o) { x = o.x; y = o.y; z = o.z; w = o.w; return *this; } };
 struct M40 { char b[0x40]; };
@@ -23,14 +23,14 @@ class Self : public UnkVirt_004291C0 { public: char p1[0xC0 - 0x20]; M40 mC0; ch
 extern "C" {
 void func_001FA490(M40* d, const void* s);
 void* func_0035CAE0(void* p);
-C_0084A2C0 func_001F9D00(const M40* m);
-C_0084A2C0 func_001F9C80(const M40* m);
+CVector func_001F9D00(const M40* m);
+CVector func_001F9C80(const M40* m);
 void func_00426180(Self* s, s32 a);
-void Vec3_Normalize(C_0084A2C0* v);
-Q func_001F8E60(const C_0084A2C0& a, const C_0084A2C0& b, const C_0084A2C0& c);
+void Vec3_Normalize(CVector* v);
+Q func_001F8E60(const CVector& a, const CVector& b, const CVector& c);
 Q func_001F8A70(const Q& a, const Q& b, f32 t);
 M40 func_001FA1B0(const Q* q);
-void func_001F9D70(M40* m, const C_0084A2C0& v);
+void func_001F9D70(M40* m, const CVector& v);
 void func_00429450(Self* s, M40* a, M40* b);
 }
 extern "C" void func_004291C0(Self* self) {
@@ -38,23 +38,23 @@ extern "C" void func_004291C0(Self* self) {
     func_001FA490(&m1, &self->mC0);
     M40 m2;
     func_001FA490(&m2, func_0035CAE0(self->m210));
-    C_0084A2C0 a = func_001F9D00(&m1);
-    C_0084A2C0 b = func_001F9D00(&m2);
+    CVector a = func_001F9D00(&m1);
+    CVector b = func_001F9D00(&m2);
     if (a == b) {
         func_00426180(self, 0);
         return;
     }
     func_00426180(self, 1);
-    C_0084A2C0 c = func_001F9C80(&m1);
-    C_0084A2C0 d = func_001F9C80(&m2);
+    CVector c = func_001F9C80(&m1);
+    CVector d = func_001F9C80(&m2);
     c.y = 0.0f;
     Vec3_Normalize(&c);
     d.y = 0.0f;
     Vec3_Normalize(&d);
     Q q1;
-    q1 = func_001F8E60(C_0084A2C0(0.0f, 0.0f, 1.0f), c, C_0084A2C0(0.0f, 1.0f, 0.0f));
+    q1 = func_001F8E60(CVector(0.0f, 0.0f, 1.0f), c, CVector(0.0f, 1.0f, 0.0f));
     Q q2;
-    q2 = func_001F8E60(C_0084A2C0(0.0f, 0.0f, 1.0f), d, C_0084A2C0(0.0f, 1.0f, 0.0f));
+    q2 = func_001F8E60(CVector(0.0f, 0.0f, 1.0f), d, CVector(0.0f, 1.0f, 0.0f));
     Q q3;
     q3 = func_001F8A70(q1, q2, 0.1f);
     func_001FA490(&m2, &func_001FA1B0(&q3));

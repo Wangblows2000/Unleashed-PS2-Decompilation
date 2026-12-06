@@ -3,20 +3,20 @@
 
 /* SLUS_218.46 0x0016FF70 (52 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: returns by value the negation of a 3-float vector object of class C_0084A2C0 (x, y, z,
+// Family template: returns by value the negation of a 3-float vector object of class CVector (x, y, z,
 // vptr at +0xC, inline virtual destructor, inline constructor). Class name is a placeholder.
 // SYMBOL: func_0016FF70
 #include "common.h"
 #ifndef DEF_C_0084A2C0_VEC
 #define DEF_C_0084A2C0_VEC
-struct C_0084A2C0 {
+struct CVector {
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_0016FF70(const C_0084A2C0& v) {
-    return C_0084A2C0(-v.x, -v.y, -v.z);
+extern "C" CVector func_0016FF70(const CVector& v) {
+    return CVector(-v.x, -v.y, -v.z);
 }
 #endif
 

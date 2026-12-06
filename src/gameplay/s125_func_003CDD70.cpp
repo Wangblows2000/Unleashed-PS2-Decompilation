@@ -7,24 +7,24 @@ void func_000D15C0(void*);
 void func_000E9D30(void*, void*, void*);
 }
 void* operator new(unsigned n) { return func_000D6BD0(n); }
-class C_0084A630 { public: int a; char pad[8]; C_0084A630() { a = 0; } virtual ~C_0084A630() {} };
-class C_0084A600 : public C_0084A630 { public: virtual ~C_0084A600() {} };
-class C_00856CC8 : public C_0084A600 { public: u8 b; C_00856CC8() { b = 0; } virtual ~C_00856CC8() {} };
-class C_0084A720 { public: long use; long weak; C_0084A720() { use = 1; weak = 1; } virtual ~C_0084A720() {} };
-class C_00856CB0 : public C_0084A720 { public: C_00856CC8* p; C_00856CB0(C_00856CC8* q) { p = q; } virtual ~C_00856CB0() {} };
-class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
-class C_0084A6B0 : public C_0084A6A0 { public: virtual ~C_0084A6B0() { func_000D15C0(this); } };
-struct SP { C_00856CC8* p; C_0084A720* c; };
+class CMessage { public: int a; char pad[8]; CMessage() { a = 0; } virtual ~CMessage() {} };
+class CMessageTypeGet : public CMessage { public: virtual ~CMessageTypeGet() {} };
+class Message_MsgIsDrift : public CMessageTypeGet { public: u8 b; Message_MsgIsDrift() { b = 0; } virtual ~Message_MsgIsDrift() {} };
+class boost_detail_sp_counted_base { public: long use; long weak; boost_detail_sp_counted_base() { use = 1; weak = 1; } virtual ~boost_detail_sp_counted_base() {} };
+class boost_detail_sp_counted_impl_p_Message_MsgIsDrift : public boost_detail_sp_counted_base { public: Message_MsgIsDrift* p; boost_detail_sp_counted_impl_p_Message_MsgIsDrift(Message_MsgIsDrift* q) { p = q; } virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsDrift() {} };
+class std_exception { public: virtual ~std_exception() {} };
+class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() { func_000D15C0(this); } };
+struct SP { Message_MsgIsDrift* p; boost_detail_sp_counted_base* c; };
 extern "C" void func_003CDD70(SP* s) {
   HeapStack_Push(2);
-  C_00856CC8* p = new C_00856CC8;
+  Message_MsgIsDrift* p = new Message_MsgIsDrift;
   HeapStack_Pop();
   s->p = p;
   s->c = 0;
-  s->c = new C_00856CB0(p);
+  s->c = new boost_detail_sp_counted_impl_p_Message_MsgIsDrift(p);
   if (!s->c) {
     delete p;
-    C_0084A6B0 e;
+    std_bad_alloc e;
   }
   func_000E9D30(&s->c, p, p);
 }

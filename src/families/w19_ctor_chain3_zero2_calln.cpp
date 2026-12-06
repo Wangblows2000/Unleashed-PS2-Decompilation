@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x001B4420 (92 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: constructor of C_0084DEB0 (class chain as in w19_sp_new_chain3_zero2: out-of-line base constructor
-// CC_00163E30 of size 0x60, inline constructors of C_0084B4B0 and C_0084BD20 (zeroes the 64-bit value at +0x60) and C_0084DEB0),
+// Family template: constructor of CSonicContext_CStateStumbleAir (class chain as in w19_sp_new_chain3_zero2: out-of-line base constructor
+// CC_00163E30 of size 0x60, inline constructors of CStateMachine_CPlayerContext_CState and CPlayerSpeedContext_CStateSpeedBase (zeroes the 64-bit value at +0x60) and CSonicContext_CStateStumbleAir),
 // whose body calls func_00176C80(this, 10); returns this. Names and fields UNKNOWN.
-// SYMBOL: __ct__10C_0084DEB0Fv
+// SYMBOL: __ct__30CSonicContext_CStateStumbleAirFv
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -18,30 +18,30 @@ struct CC_00163E30 : UnkObjBase {
     u8 unk[0x60 - 4];
     CC_00163E30();
 };
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     long unk60;
-    C_0084BD20() : unk60(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk60(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
-struct C_0084DEB0;
-extern "C" void func_00176C80(C_0084DEB0* self, s32 v);
-struct C_0084DEB0 : C_0084BD20 {
-    C_0084DEB0();
-    virtual ~C_0084DEB0();
+struct CSonicContext_CStateStumbleAir;
+extern "C" void func_00176C80(CSonicContext_CStateStumbleAir* self, s32 v);
+struct CSonicContext_CStateStumbleAir : CPlayerSpeedContext_CStateSpeedBase {
+    CSonicContext_CStateStumbleAir();
+    virtual ~CSonicContext_CStateStumbleAir();
 };
-C_0084DEB0::C_0084DEB0() { func_00176C80(this, 10); }
+CSonicContext_CStateStumbleAir::CSonicContext_CStateStumbleAir() { func_00176C80(this, 10); }
 #endif
 
 /* SLUS_218.46 0x001B4880 (92 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: constructor of C_0084DEE0 (class chain as in w19_sp_new_chain3_zero2: out-of-line base constructor
-// CC_00163E30 of size 0x60, inline constructors of C_0084B4B0 and C_0084BD20 (zeroes the 64-bit value at +0x60) and C_0084DEE0),
+// Family template: constructor of CSonicContext_CStateStumbleGround (class chain as in w19_sp_new_chain3_zero2: out-of-line base constructor
+// CC_00163E30 of size 0x60, inline constructors of CStateMachine_CPlayerContext_CState and CPlayerSpeedContext_CStateSpeedBase (zeroes the 64-bit value at +0x60) and CSonicContext_CStateStumbleGround),
 // whose body calls func_00176C80(this, 10); returns this. Names and fields UNKNOWN.
-// SYMBOL: __ct__10C_0084DEE0Fv
+// SYMBOL: __ct__33CSonicContext_CStateStumbleGroundFv
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -53,30 +53,30 @@ struct CC_00163E30 : UnkObjBase {
     u8 unk[0x60 - 4];
     CC_00163E30();
 };
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     long unk60;
-    C_0084BD20() : unk60(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk60(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
-struct C_0084DEE0;
-extern "C" void func_00176C80(C_0084DEE0* self, s32 v);
-struct C_0084DEE0 : C_0084BD20 {
-    C_0084DEE0();
-    virtual ~C_0084DEE0();
+struct CSonicContext_CStateStumbleGround;
+extern "C" void func_00176C80(CSonicContext_CStateStumbleGround* self, s32 v);
+struct CSonicContext_CStateStumbleGround : CPlayerSpeedContext_CStateSpeedBase {
+    CSonicContext_CStateStumbleGround();
+    virtual ~CSonicContext_CStateStumbleGround();
 };
-C_0084DEE0::C_0084DEE0() { func_00176C80(this, 10); }
+CSonicContext_CStateStumbleGround::CSonicContext_CStateStumbleGround() { func_00176C80(this, 10); }
 #endif
 
 /* SLUS_218.46 0x0020E660 (92 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: constructor of C_00850150 (class chain as in w19_sp_new_chain3_zero2: out-of-line base constructor
-// CC_00163E30 of size 0x60, inline constructors of C_0084B4B0 and C_0084BD20 (zeroes the 64-bit value at +0x60) and C_00850150),
+// Family template: constructor of CSonicStateLandGrindJumpShort (class chain as in w19_sp_new_chain3_zero2: out-of-line base constructor
+// CC_00163E30 of size 0x60, inline constructors of CStateMachine_CPlayerContext_CState and CPlayerSpeedContext_CStateSpeedBase (zeroes the 64-bit value at +0x60) and CSonicStateLandGrindJumpShort),
 // whose body calls func_00176C80(this, 2); returns this. Names and fields UNKNOWN.
-// SYMBOL: __ct__10C_00850150Fv
+// SYMBOL: __ct__29CSonicStateLandGrindJumpShortFv
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -88,30 +88,30 @@ struct CC_00163E30 : UnkObjBase {
     u8 unk[0x60 - 4];
     CC_00163E30();
 };
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     long unk60;
-    C_0084BD20() : unk60(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk60(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
-struct C_00850150;
-extern "C" void func_00176C80(C_00850150* self, s32 v);
-struct C_00850150 : C_0084BD20 {
-    C_00850150();
-    virtual ~C_00850150();
+struct CSonicStateLandGrindJumpShort;
+extern "C" void func_00176C80(CSonicStateLandGrindJumpShort* self, s32 v);
+struct CSonicStateLandGrindJumpShort : CPlayerSpeedContext_CStateSpeedBase {
+    CSonicStateLandGrindJumpShort();
+    virtual ~CSonicStateLandGrindJumpShort();
 };
-C_00850150::C_00850150() { func_00176C80(this, 2); }
+CSonicStateLandGrindJumpShort::CSonicStateLandGrindJumpShort() { func_00176C80(this, 2); }
 #endif
 
 /* SLUS_218.46 0x0046F7D0 (92 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: constructor of C_0085A010 (class chain as in w19_sp_new_chain3_zero2: out-of-line base constructor
-// CC_00163E30 of size 0x60, inline constructors of C_0084B4B0 and C_0084BD20 (zeroes the 64-bit value at +0x60) and C_0085A010),
+// Family template: constructor of CSonicStateForwardAutoRunDamage (class chain as in w19_sp_new_chain3_zero2: out-of-line base constructor
+// CC_00163E30 of size 0x60, inline constructors of CStateMachine_CPlayerContext_CState and CPlayerSpeedContext_CStateSpeedBase (zeroes the 64-bit value at +0x60) and CSonicStateForwardAutoRunDamage),
 // whose body calls func_00176C80(this, 5); returns this. Names and fields UNKNOWN.
-// SYMBOL: __ct__10C_0085A010Fv
+// SYMBOL: __ct__31CSonicStateForwardAutoRunDamageFv
 #include "common.h"
 struct UnkObjBase {
     virtual void unk_v0();
@@ -123,20 +123,20 @@ struct CC_00163E30 : UnkObjBase {
     u8 unk[0x60 - 4];
     CC_00163E30();
 };
-struct C_0084B4B0 : CC_00163E30 {
-    C_0084B4B0() {}
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CC_00163E30 {
+    CStateMachine_CPlayerContext_CState() {}
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
-struct C_0084BD20 : C_0084B4B0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CStateMachine_CPlayerContext_CState {
     long unk60;
-    C_0084BD20() : unk60(0) {}
-    virtual ~C_0084BD20();
+    CPlayerSpeedContext_CStateSpeedBase() : unk60(0) {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase();
 };
-struct C_0085A010;
-extern "C" void func_00176C80(C_0085A010* self, s32 v);
-struct C_0085A010 : C_0084BD20 {
-    C_0085A010();
-    virtual ~C_0085A010();
+struct CSonicStateForwardAutoRunDamage;
+extern "C" void func_00176C80(CSonicStateForwardAutoRunDamage* self, s32 v);
+struct CSonicStateForwardAutoRunDamage : CPlayerSpeedContext_CStateSpeedBase {
+    CSonicStateForwardAutoRunDamage();
+    virtual ~CSonicStateForwardAutoRunDamage();
 };
-C_0085A010::C_0085A010() { func_00176C80(this, 5); }
+CSonicStateForwardAutoRunDamage::CSonicStateForwardAutoRunDamage() { func_00176C80(this, 5); }
 #endif

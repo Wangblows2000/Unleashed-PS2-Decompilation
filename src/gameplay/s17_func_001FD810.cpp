@@ -2,9 +2,9 @@
 struct Pool { char p0[0x20]; int cap; char p1[0x2C - 0x24]; void* head; int n; };
 extern Pool* D_00872F58;
 extern "C" void func_00552630(Pool*, int, void*);
-class C_0084F600 {
+class hkpCdPointCollector {
 public:
-    virtual ~C_0084F600();
+    virtual ~hkpCdPointCollector();
     static void operator delete(void* p) {
         if (p) {
             Pool* g = D_00872F58;
@@ -19,4 +19,4 @@ public:
         }
     }
 };
-C_0084F600::~C_0084F600() {}
+hkpCdPointCollector::~hkpCdPointCollector() {}

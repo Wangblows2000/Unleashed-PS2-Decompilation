@@ -2,7 +2,7 @@
  "template": "src/templates/w19_sp_count_ctor_nvdtor.cpp",
  "template_sha256": "ce87bfe7786de3eeac2e169f061347d38080bfcebf4b2235a083ceaf16918add",
  "generated_source": "src/families/w19_sp_count_ctor_nvdtor.cpp",
- "generated_source_sha256": "b5b03f960582f9159ddf7d15f872ae80fa46b7f65c9599098a864a4b6fdf2a35",
+ "generated_source_sha256": "8b000a34ec96123944e3a23dde47a675e3fd37bd0387de37dea5a646a238246b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,15 +24,16 @@
    "symbols": {
     "__dt__11CD_000F4ED0Fv": "0x000F4ED0",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084A860": "0x0084A860",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__49boost_detail_sp_counted_impl_p_CShakeCameraPlugin": "0x0084A860",
     "func_000D15C0": "0x000D15C0"
    },
    "original_bytes_sha256": "d0323f8bbaf56cf0f71b12a347d68764debddb29d5698a144659056a69889191",
    "compiled_function_sha256": "b6f028e306cd8b422b12620a88666666cf2aaddb009fad41d01acd293400a1da",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__11CC_000F4E20FP11CD_000F4ED0"
   },
   {
    "module": "SLUS_218.46",
@@ -46,15 +47,16 @@
    "symbols": {
     "__dt__11CD_0016DB00Fv": "0x0016DB00",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084B940": "0x0084B940",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__41boost_detail_sp_counted_impl_p_CParameter": "0x0084B940",
     "func_000D15C0": "0x000D15C0"
    },
    "original_bytes_sha256": "8bf4fd9cd68e7b358bd2b399fa13acd942ed7c0715458efde2f1874928833cbf",
    "compiled_function_sha256": "b6f028e306cd8b422b12620a88666666cf2aaddb009fad41d01acd293400a1da",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__11CC_0016DA50FP11CD_0016DB00"
   },
   {
    "module": "SLUS_218.46",
@@ -68,17 +70,19 @@
    "symbols": {
     "__dt__11CD_0016DB00Fv": "0x0016DB00",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084B940": "0x0084B940",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__41boost_detail_sp_counted_impl_p_CParameter": "0x0084B940",
     "func_000D15C0": "0x000D15C0"
    },
    "original_bytes_sha256": "8bf4fd9cd68e7b358bd2b399fa13acd942ed7c0715458efde2f1874928833cbf",
    "compiled_function_sha256": "b6f028e306cd8b422b12620a88666666cf2aaddb009fad41d01acd293400a1da",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__11CC_0049C5C0FP11CD_0016DB00"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

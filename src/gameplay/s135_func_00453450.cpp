@@ -15,14 +15,14 @@ extern "C" void func_00454CF0(void*);
 extern "C" void func_00681230(void*, void*, s32);
 extern "C" void func_00453560(void*, void*);
 struct Bs { Bs(void* s) { func_002194A0(this, s, D_007FB8A0, D_007FB998, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s) : Bs(s) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s) : Bs(s) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_00453450(S135Obj* self) {
     if (!self->f16C_0) {
         func_00453060();
         func_00452C90(self);
         if (func_002173B0(self->m, D_007FB8A0)) {
             if (func_00217440(self->m, D_007FB8A0, D_007FB8B0)) {
-                C_00850390 a(self->m);
+                CSDLIB_RCPtr_CSDLIB_CScene a(self->m);
                 CSDLIB_RCPtrAbs_Construct2(&a, 0);
                 func_00454CF0(self);
             }

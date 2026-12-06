@@ -29,11 +29,11 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_0084A120
 #define DEF_C_0084A120
-struct C_0084A120 : CD_00286430 {
+struct CSDLIB_RCPtr_CSDLIB_CTexList : CD_00286430 {
 #if (4) - (4 + 4) > 0
     u8 pad1[(4) - (4 + 4)];
 #endif
-    virtual ~C_0084A120() {}
+    virtual ~CSDLIB_RCPtr_CSDLIB_CTexList() {}
 };
 #endif
 struct CD_00216D00 {
@@ -41,7 +41,7 @@ struct CD_00216D00 {
 #if (4) - (0) > 0
     u8 pad1[(4) - (0)];
 #endif
-    C_0084A120 m2;
+    CSDLIB_RCPtr_CSDLIB_CTexList m2;
 #if (12) - (4 + 4) > 0
     u8 pad2[(12) - (4 + 4)];
 #endif

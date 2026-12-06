@@ -1,14 +1,14 @@
 #include "common.h"
 void* operator new(unsigned int n);
-class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
-class C_0084A6B0 : public C_0084A6A0 { public: C_0084A6B0() {} virtual ~C_0084A6B0() {} };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
-class C_0084A720 {
+class std_exception { public: virtual ~std_exception() {} };
+class std_bad_alloc : public std_exception { public: std_bad_alloc() {} virtual ~std_bad_alloc() {} };
+extern "C" void func_000D15C0(const std_exception& e);
+class boost_detail_sp_counted_base {
 public:
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
     virtual void dispose() = 0;
     virtual void destroy();
     void add_ref_copy() { ++use_count_; }
@@ -23,22 +23,22 @@ public:
     }
 };
 class CC_00163E30 { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual ~CC_00163E30(); char pad[0x58]; CC_00163E30(); };
-class C_008527B0 : public CC_00163E30 { public: C_008527B0() {} virtual void v0(); };
-class C_00852710 : public C_008527B0 { public: C_00852710() {} virtual void v0(); };
-class C_00852740 : public C_0084A720 {
+class CStateMachine_CShakeCameraPlugin_CState : public CC_00163E30 { public: CStateMachine_CShakeCameraPlugin_CState() {} virtual void v0(); };
+class CShakeCameraPlugin_CStateShakeSecond : public CStateMachine_CShakeCameraPlugin_CState { public: CShakeCameraPlugin_CStateShakeSecond() {} virtual void v0(); };
+class boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeSecond : public boost_detail_sp_counted_base {
 public:
-    C_00852710* px_;
-    C_00852740(C_00852710* p) : px_(p) {}
+    CShakeCameraPlugin_CStateShakeSecond* px_;
+    boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeSecond(CShakeCameraPlugin_CStateShakeSecond* p) : px_(p) {}
     virtual void dispose();
 };
-extern "C" void func_000E9D30(void* pn, C_00852710* a, C_00852710* b);
+extern "C" void func_000E9D30(void* pn, CShakeCameraPlugin_CStateShakeSecond* a, CShakeCameraPlugin_CStateShakeSecond* b);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_00852710* p) : pi_(0) {
-        pi_ = new C_00852740(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CShakeCameraPlugin_CStateShakeSecond* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeSecond(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
     UnkSharedCount(const UnkSharedCount& r) : pi_(r.pi_) {
@@ -51,7 +51,7 @@ struct UnkSharedCount {
 struct UnkSharedPtr {
     void* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00852710* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CShakeCameraPlugin_CStateShakeSecond* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
     UnkSharedPtr(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {}
     ~UnkSharedPtr() {}
 };
@@ -64,6 +64,6 @@ UnkSharedPtr func_00163F80(void* self, UnkSharedPtr sp, f32 f);
 extern "C" void func_002AB410(void* self) {
     E* e = func_00164070(self);
     if (func_00164080(self) <= e->f18 / (2.0f * (f32)e->i1C)) return;
-    UnkSharedPtr p(new C_00852710);
+    UnkSharedPtr p(new CShakeCameraPlugin_CStateShakeSecond);
     func_00163F80(self, p, 0.0f);
 }

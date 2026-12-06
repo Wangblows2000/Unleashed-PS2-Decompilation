@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct V12 { int a, b, c; };
 extern "C" f32 D_008734D0;
 extern "C" void* D_00871D50;
@@ -11,9 +11,9 @@ extern "C" int func_00182E50(void*);
 extern "C" void func_0016E760(void*, V12*);
 extern "C" int func_0016E010(void*, int);
 extern "C" void func_001843F0(void*);
-extern "C" C_0084A2C0 func_00183250(void*);
-extern "C" C_0084A2C0 func_001835D0(void*);
-extern "C" f32 func_001F9300(const C_0084A2C0&, const C_0084A2C0&);
+extern "C" CVector func_00183250(void*);
+extern "C" CVector func_001835D0(void*);
+extern "C" f32 func_001F9300(const CVector&, const CVector&);
 extern "C" int func_00167510(void*, int*, f32*, int);
 extern "C" f32 func_00167660(int);
 extern "C" f32 func_00164080(void*);

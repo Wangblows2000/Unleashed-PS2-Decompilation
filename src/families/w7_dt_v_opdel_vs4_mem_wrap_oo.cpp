@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x0027F860 (136 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084A140 (vtable 0084A140, vptr at +0, no base) with a member at +4 of
-// class C_0084A130 (vtable 0084A130, inline destructor) whose base destructor CD_00286430 is out of line (flags 0, after a null
+// Family template: MW C++ virtual destructor of CSDLIB_CTexList (vtable 0084A140, vptr at +0, no base) with a member at +4 of
+// class CSDLIB_RCPtr_unsigned_char (vtable 0084A130, inline destructor) whose base destructor CD_00286430 is out of line (flags 0, after a null
 // check). The class has an operator delete that frees through an allocator object returned by func_0028DEE0()
 // (virtual call, slot 4, with the pointer). Class names are placeholders.
-// SYMBOL: __dt__10C_0084A140Fv
+// SYMBOL: __dt__15CSDLIB_CTexListFv
 #include "common.h"
 struct W7AllocVs4 {
     virtual void v0();
@@ -25,17 +25,17 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_0084A130
 #define DEF_C_0084A130
-struct C_0084A130 : CD_00286430 {
-    virtual ~C_0084A130() {}
+struct CSDLIB_RCPtr_unsigned_char : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_unsigned_char() {}
 };
 #endif
-struct C_0084A140 {
-    virtual ~C_0084A140();
+struct CSDLIB_CTexList {
+    virtual ~CSDLIB_CTexList();
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
-    C_0084A130 m;
+    CSDLIB_RCPtr_unsigned_char m;
 };
-C_0084A140::~C_0084A140() {}
+CSDLIB_CTexList::~CSDLIB_CTexList() {}
 #endif

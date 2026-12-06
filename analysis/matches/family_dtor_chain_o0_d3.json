@@ -2,7 +2,7 @@
  "template": "src/templates/dtor_chain_o0_d3.cpp",
  "template_sha256": "03e5574eb3b0a4d48a453b03f6bffc6cce924cbbb83552098e60a676266cbe42",
  "generated_source": "src/families/dtor_chain_o0_d3.cpp",
- "generated_source_sha256": "e59e2ac4c729dc59b2cb885c1e2bed8373096ec4b269a7ee898425bf943b3b3e",
+ "generated_source_sha256": "6dad1d58a896cee50fc7d3942e9fef0d9d462c1bf6e04f7eba72274a23ef7365",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s",
@@ -16,79 +16,84 @@
    "module": "SLUS_218.46",
    "function": "0x001676B0",
    "size": 112,
-   "symbol": "__dt__10C_0084B430Fv",
+   "symbol": "__dt__18boost_bad_any_castFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084B430": "0x0084B430",
-    "__vt__10C_0084B440": "0x0084B440"
+    "__vt__12std_bad_cast": "0x0084B440",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__18boost_bad_any_cast": "0x0084B430"
    },
    "original_bytes_sha256": "2e6d3adf708b0a5d513fba6ad4559859b82563e67baab835ab4c3b8e7aff6f79",
    "compiled_function_sha256": "0a1f125152a3b94a1742db4de8e535d39c94146a899cae162a774d52219ecdee",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084B430Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002CDD30",
    "size": 112,
-   "symbol": "__dt__10C_00852E90Fv",
+   "symbol": "__dt__21boost_io_too_few_argsFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_00852E90": "0x00852E90",
-    "__vt__10C_00852EA0": "0x00852EA0"
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__21boost_io_format_error": "0x00852EA0",
+    "__vt__21boost_io_too_few_args": "0x00852E90"
    },
    "original_bytes_sha256": "788d347a9b5cf521538293d59cfdaa985764dc4df218905b628721709d59811b",
    "compiled_function_sha256": "0a1f125152a3b94a1742db4de8e535d39c94146a899cae162a774d52219ecdee",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00852E90Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002CECA0",
    "size": 112,
-   "symbol": "__dt__10C_00852F40Fv",
+   "symbol": "__dt__22boost_io_too_many_argsFv",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_00852EA0": "0x00852EA0",
-    "__vt__10C_00852F40": "0x00852F40"
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__21boost_io_format_error": "0x00852EA0",
+    "__vt__22boost_io_too_many_args": "0x00852F40"
    },
    "original_bytes_sha256": "d1c625bdb3900971c78863375a7be37543411207e5be8f510af9db38eb1b838e",
    "compiled_function_sha256": "0a1f125152a3b94a1742db4de8e535d39c94146a899cae162a774d52219ecdee",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00852F40Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002CF9C0",
    "size": 112,
-   "symbol": "__dt__10C_00852F00Fv",
+   "symbol": "__dt__26boost_io_bad_format_stringFv",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_00852EA0": "0x00852EA0",
-    "__vt__10C_00852F00": "0x00852F00"
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__21boost_io_format_error": "0x00852EA0",
+    "__vt__26boost_io_bad_format_string": "0x00852F00"
    },
    "original_bytes_sha256": "ec1c200663d4525e740708e28073ab7b69fd7b8a3052fd9b83cf6cefac66a6b6",
    "compiled_function_sha256": "0a1f125152a3b94a1742db4de8e535d39c94146a899cae162a774d52219ecdee",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00852F00Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

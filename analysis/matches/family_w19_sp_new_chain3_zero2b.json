@@ -2,7 +2,7 @@
  "template": "src/templates/w19_sp_new_chain3_zero2b.cpp",
  "template_sha256": "526b26e473da55b90ab9887f264743735b2f5387385261a6449b1d8cb0c3f513",
  "generated_source": "src/families/w19_sp_new_chain3_zero2b.cpp",
- "generated_source_sha256": "49ddb169f6cb0c88974a585756907e5c595f96e80fbeda4d7ffa5e884740ff90",
+ "generated_source_sha256": "9705076431e8176aa36e5fe4f6e1f3003a5a17085558e37e494e2ef1e7bc01d7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,19 +24,20 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084D890": "0x0084D890",
-    "__vt__10C_0084E1A0": "0x0084E1A0",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__19CSonicStateStomping": "0x0084E1A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
+    "__vt__50boost_detail_sp_counted_impl_p_CSonicStateStomping": "0x0084D890",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "4b79675b037798755951cf68575827aa5ed1377a1f0a9f8c4dfcb676017a31da",
    "compiled_function_sha256": "2db27027ec00e8dc4a30d2f8ff44dc68da67defed45bc501b01c1d0d7574b16c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001A6C90"
   },
   {
    "module": "SLUS_218.46",
@@ -50,19 +51,20 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084D730": "0x0084D730",
-    "__vt__10C_0084FF70": "0x0084FF70",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__25CPlayerSpeedStateFallDead": "0x0084FF70",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
+    "__vt__56boost_detail_sp_counted_impl_p_CPlayerSpeedStateFallDead": "0x0084D730",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "8d484c54a63b34c62e01e61b3e796002da5c50e6bf115e89cba8d6f9ceb7a811",
    "compiled_function_sha256": "2db27027ec00e8dc4a30d2f8ff44dc68da67defed45bc501b01c1d0d7574b16c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001A7FF0"
   },
   {
    "module": "SLUS_218.46",
@@ -76,19 +78,20 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084D610": "0x0084D610",
-    "__vt__10C_00853580": "0x00853580",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__24CPlayerSpeedStateGoalAir": "0x00853580",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
+    "__vt__55boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoalAir": "0x0084D610",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "476e80d16f874ee661eb4d31e218406d12e10b07b38beac13c2d7d9b198d93e1",
    "compiled_function_sha256": "2db27027ec00e8dc4a30d2f8ff44dc68da67defed45bc501b01c1d0d7574b16c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001A92F0"
   },
   {
    "module": "SLUS_218.46",
@@ -102,19 +105,20 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084D1D0": "0x0084D1D0",
-    "__vt__10C_00857040": "0x00857040",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__26CSonicStateBobsleighRideOn": "0x00857040",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
+    "__vt__57boost_detail_sp_counted_impl_p_CSonicStateBobsleighRideOn": "0x0084D1D0",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "62178ed5485fe2f6e019a9a0ac3b90370685aede77bcd9fa07d85e612c557112",
    "compiled_function_sha256": "2db27027ec00e8dc4a30d2f8ff44dc68da67defed45bc501b01c1d0d7574b16c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001AD3C0"
   },
   {
    "module": "SLUS_218.46",
@@ -128,21 +132,23 @@
    "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0084B4B0": "0x0084B4B0",
-    "__vt__10C_0084BD20": "0x0084BD20",
-    "__vt__10C_0084D190": "0x0084D190",
-    "__vt__10C_00856610": "0x00856610",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__24CSonicStateBobsleighJump": "0x00856610",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__35CPlayerSpeedContext_CStateSpeedBase": "0x0084BD20",
+    "__vt__35CStateMachine_CPlayerContext_CState": "0x0084B4B0",
+    "__vt__55boost_detail_sp_counted_impl_p_CSonicStateBobsleighJump": "0x0084D190",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30"
    },
    "original_bytes_sha256": "5efc79b33300389054bd362661d056a11133f732b0841fa6adcc2778d12b0678",
    "compiled_function_sha256": "2db27027ec00e8dc4a30d2f8ff44dc68da67defed45bc501b01c1d0d7574b16c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001AD7C0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

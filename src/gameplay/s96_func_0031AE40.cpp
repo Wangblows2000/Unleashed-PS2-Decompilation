@@ -9,8 +9,8 @@ extern "C" s32 sq_call(void* L, s32 a, s32 b, s32 c);
 extern "C" void sq_getinstanceup(void* L, s32 i, void* out, void* fn);
 extern "C" void func_0021FF90(void);
 extern "C" char D_007C5B68[];
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_000DB420(int, int);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_000DB420(int, int);
 extern "C" void func_0031AE40(void* L, void** p) {
     s32 top = func_00119AD0();
     s32 ok;

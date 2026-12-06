@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" void* func_000D6BD0(unsigned int n);
 extern "C" char* CStageChip_Construct(void* t, int a1, int a2, int a3, int a4, int a5, int a6);
 extern "C" void func_001F94C0(void* v);
@@ -10,7 +10,7 @@ extern "C" char* func_00112DE0(int a0, char* a1, int a2, int a3, int a4, int a5)
     char* o = (char*)func_000D6BD0(0x1A0);
     if (o) o = CStageChip_Construct(o, a0, (int)a1, a2, a3, a4, a5);
     if (o) {
-        C_0084A2C0 v;
+        CVector v;
         f32 out[1];
         func_001F94C0(&v);
         func_00112FF0(o, &v, out);

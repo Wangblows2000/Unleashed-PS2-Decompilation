@@ -27,23 +27,23 @@ struct SP {
     void* px;
     SC pn;
 };
-class C_0084ACF0 {
+class boost_any_placeholder {
 public:
-    virtual ~C_0084ACF0() {}
+    virtual ~boost_any_placeholder() {}
 };
-class C_0084BCC0 : public C_0084ACF0 {
+class boost_any_holder_bool : public boost_any_placeholder {
 public:
     u8 b4;
-    C_0084BCC0(u8 b) : b4(b) {}
-    virtual ~C_0084BCC0();
+    boost_any_holder_bool(u8 b) : b4(b) {}
+    virtual ~boost_any_holder_bool();
 };
 struct UnkOwner {
-    C_0084ACF0* p;
+    boost_any_placeholder* p;
     UnkOwner() {}
-    UnkOwner(C_0084ACF0* q) : p(q) {}
+    UnkOwner(boost_any_placeholder* q) : p(q) {}
     ~UnkOwner() { delete p; }
-    void swap(UnkOwner& o) { C_0084ACF0* t = p; p = o.p; o.p = t; }
-    void reset(C_0084ACF0* q) { UnkOwner(q).swap(*this); }
+    void swap(UnkOwner& o) { boost_any_placeholder* t = p; p = o.p; o.p = t; }
+    void reset(boost_any_placeholder* q) { UnkOwner(q).swap(*this); }
 };
 struct Holder { char pad[0xC]; UnkOwner own; };
 class UnkVirt_003BECF0 {
@@ -110,7 +110,7 @@ extern "C" void func_003BECF0(Self* self) {
         {
             CO_000DCC90_000D2760 n((u32)D_007F1E58);
             UnkOwner& w = func_001761D0(self->m28, n)->own;
-            w.reset(new C_0084BCC0(D_00871D48));
+            w.reset(new boost_any_holder_bool(D_00871D48));
         }
         func_00163F10(self, CO_000DCC90_000D2760(D_00871D44), 0.0f);
         o->v36(0x18);

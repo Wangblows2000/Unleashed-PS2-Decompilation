@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x0049A310 (196 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template Generated (w14 gen2): MW C++ destructor of C_0085B280 with base CD_001BF3B0 (K9 layout)
+// Family template Generated (w14 gen2): MW C++ destructor of CSuperSonic with base CD_001BF3B0 (K9 layout)
 // body: ('vthis', 28); ('fr', 1344, 1027968, 9011792, 8861836, 8861832); ('call', 1819776)
 // members: . Concrete addresses; class names are placeholders.
-// SYMBOL: __dt__10C_0085B280Fv
+// SYMBOL: __dt__11CSuperSonicFv
 #include "common.h"
 extern "C" void func_000FAF80(void* p);
 extern s32 D_0087388C;
@@ -36,10 +36,10 @@ struct CD_001BF3B0 : UnkP_X, UnkQ_X {
     virtual ~CD_001BF3B0();
 };
 #endif
-struct C_0085B280 : CD_001BF3B0 {
+struct CSuperSonic : CD_001BF3B0 {
     u8 pad0[0x4F4];
     u8 flag540;
-    virtual ~C_0085B280();
+    virtual ~CSuperSonic();
     virtual void unk_v10();
     virtual void unk_v11();
     virtual void unk_v12();
@@ -60,7 +60,7 @@ struct C_0085B280 : CD_001BF3B0 {
     virtual void unk_v27();
     virtual void unk_v28();
 };
-C_0085B280::~C_0085B280() {
+CSuperSonic::~CSuperSonic() {
     unk_v28();
     if (flag540) {
         if (D_0087388C > 0) {

@@ -15,13 +15,13 @@ extern "C" void func_000DCC90(void*, int);
 extern "C" void func_0016E580(void*, void*);
 extern "C" void func_000D2760(void*, int);
 extern "C" void func_00261160(void*);
-class C_0084A2C0 { public: char pad[0xC]; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
 extern "C" void func_003DD090(void* t) {
     V16 a;
     V16 b;
     void* s = func_00170A40(t);
     func_001873A0(s, func_0017F480(s), D_00870108);
-    C_0084A2C0 v;
+    CVector v;
     func_001699C0(t, &v);
     f32 w = func_0017F480(s);
     func_00170A50(t, &v, 0, D_00871EC4, 360.0f, 0.0f, w);

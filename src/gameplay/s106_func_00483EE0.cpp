@@ -1,13 +1,13 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_002AF3C0(void* obj);
 extern "C" void func_002AF400(void* obj, s32 flags);
 extern "C" void func_002AFA30(void* mgr, s32 handle, void* m);
 extern "C" u8* func_002D6230(int);
 extern "C" void func_001EF2E0(void*, int);
-extern "C" C_0084A2C0 func_001D7570(void*);
-extern "C" void func_001F9D70(void*, const C_0084A2C0&);
+extern "C" CVector func_001D7570(void*);
+extern "C" void func_001F9D70(void*, const CVector&);
 extern void* D_00873234;
 extern s8 D_00872CEC;
 extern u8 D_0087C600[];

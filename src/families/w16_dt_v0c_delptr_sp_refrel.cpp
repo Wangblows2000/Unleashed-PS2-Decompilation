@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x002BD950 (316 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00852BA0 (vtable 00852BA0, vptr at +0xC after three words; no base).
+// Family template: MW C++ virtual destructor of CBoxCastBase (vtable 00852BA0, vptr at +0xC after three words; no base).
 // Body: `if (p4) { delete p4; p4 = 0; }` (p4 -> a heap holder of one boost::shared_ptr, inline destructors) and
 // `if (p0) { p0->release(); p0 = 0; }` (intrusive count: u16 active at +4, s16 count at +6, virtual delete at
 // zero). Deleting path calls operator delete. Roles TENTATIVE.
-// SYMBOL: __dt__10C_00852BA0Fv
+// SYMBOL: __dt__12CBoxCastBaseFv
 #include "common.h"
 void operator delete(void* p);
 #ifndef DEF_W16_SP
@@ -52,13 +52,13 @@ struct W16Ref2_002BD950 {
         }
     }
 };
-struct C_00852BA0 {
+struct CBoxCastBase {
     W16Ref2_002BD950* p0;
     W16HoldSp* p4;
     u32 unk8;
-    virtual ~C_00852BA0();
+    virtual ~CBoxCastBase();
 };
-C_00852BA0::~C_00852BA0() {
+CBoxCastBase::~CBoxCastBase() {
     if (p4) {
         delete p4;
         p4 = 0;

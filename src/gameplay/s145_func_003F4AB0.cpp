@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, void*);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(void* s) { func_001F9760(this, s); } C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector(void* s) { func_001F9760(this, s); } CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector() {} };
 struct F4 { f32 a, b, c, d; };
 extern "C" char D_007C2DD0[];
 extern "C" F4 D_007C2DC0;
@@ -17,8 +17,8 @@ extern "C" int func_003F5010(void*);
 extern "C" void func_003F51A0(void*);
 extern "C" void func_003F55D0(void*);
 extern "C" void func_003F5820(void*);
-extern "C" void func_003F4620(void*, C_0084A2C0*);
-extern "C" void func_003F4660(void*, C_0084A2C0*);
+extern "C" void func_003F4620(void*, CVector*);
+extern "C" void func_003F4660(void*, CVector*);
 extern "C" void func_003F5880(void*);
 extern "C" void func_003F58A0(void*, char*, int, f32);
 extern "C" void func_004D5650(void*, int);
@@ -58,11 +58,11 @@ t2:
     func_003F55D0(t);
     func_003F5820(t);
     {
-        C_0084A2C0 v90(D_007C2DD0);
+        CVector v90(D_007C2DD0);
         func_003F4620(*(void**)(t + 0x88), &v90);
     }
     {
-        C_0084A2C0 v80(D_00871FBC, 0.0f, 0.0f);
+        CVector v80(D_00871FBC, 0.0f, 0.0f);
         func_003F4660(*(void**)(t + 0x88), &v80);
     }
     {

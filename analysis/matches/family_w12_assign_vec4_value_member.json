@@ -2,7 +2,7 @@
  "template": "src/templates/w12_assign_vec4_value_member.cpp",
  "template_sha256": "0d31d84ee220a1f0aced8df683575bd62775b906d82fdc47013a5ab440dbb67e",
  "generated_source": "src/families/w12_assign_vec4_value_member.cpp",
- "generated_source_sha256": "229f43381209250d803c4a6bdbbbe974f34f0401857f42cf8351a37cc40b2ef5",
+ "generated_source_sha256": "2ee6c89e3d26d032473cd3fcfebff1ee196ca86896b7d7eee40eddb3b8be89e7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,15 +22,17 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0084A2C0": "0x0084A2C0",
+    "__vt__7CVector": "0x0084A2C0",
     "func_000DB420": "0x000DB420",
     "func_001FA490": "0x001FA490"
    },
    "original_bytes_sha256": "700c6d2bec55e316f4e5ee12ea890c29ee2fa6c7884e588044f17a752a64b435",
    "compiled_function_sha256": "7f0fd940270d39c2caded7bb340e6a6c6791ac60eb000edd15e6cc78dc808fe0",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0016EA60"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

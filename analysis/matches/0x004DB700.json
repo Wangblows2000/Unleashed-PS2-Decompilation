@@ -13,13 +13,13 @@
     "D_008731D0": "0x008731D0",
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_0085CD20": "0x0085CD20",
-    "__vt__10C_0085CD50": "0x0085CD50",
-    "__vt__10C_0085CD70": "0x0085CD70",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__37CSonicStateAirBoostLinear_CStateBegin": "0x0085CD20",
+    "__vt__46CStateMachine_CSonicStateAirBoostLinear_CState": "0x0085CD70",
+    "__vt__68boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateBegin": "0x0085CD50",
+    "__vt__7CVector": "0x0084A2C0",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30",
     "func_00162200": "0x00162200",
@@ -55,12 +55,12 @@
     {
       "offset": "0x40",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x48",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x54",
@@ -95,22 +95,22 @@
     {
       "offset": "0x8c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0085CD70"
+      "symbol": "__vt__46CStateMachine_CSonicStateAirBoostLinear_CState"
     },
     {
       "offset": "0x94",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0085CD70"
+      "symbol": "__vt__46CStateMachine_CSonicStateAirBoostLinear_CState"
     },
     {
       "offset": "0x90",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0085CD20"
+      "symbol": "__vt__37CSonicStateAirBoostLinear_CStateBegin"
     },
     {
       "offset": "0x98",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0085CD20"
+      "symbol": "__vt__37CSonicStateAirBoostLinear_CStateBegin"
     },
     {
       "offset": "0xb0",
@@ -120,32 +120,32 @@
     {
       "offset": "0xc0",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A720"
+      "symbol": "__vt__28boost_detail_sp_counted_base"
     },
     {
       "offset": "0xc8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A720"
+      "symbol": "__vt__28boost_detail_sp_counted_base"
     },
     {
       "offset": "0xd0",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0085CD50"
+      "symbol": "__vt__68boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateBegin"
     },
     {
       "offset": "0xd8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0085CD50"
+      "symbol": "__vt__68boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateBegin"
     },
     {
       "offset": "0x110",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A6B0"
+      "symbol": "__vt__13std_bad_alloc"
     },
     {
       "offset": "0x118",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A6B0"
+      "symbol": "__vt__13std_bad_alloc"
     },
     {
       "offset": "0x11c",
@@ -155,12 +155,12 @@
     {
       "offset": "0x124",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A6A0"
+      "symbol": "__vt__13std_exception"
     },
     {
       "offset": "0x128",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A6A0"
+      "symbol": "__vt__13std_exception"
     },
     {
       "offset": "0x138",
@@ -320,13 +320,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "11883dbf0d288092563bf87ff71504c94e01fb05ecf621fb0f4b79594d77db5b",
     "source": "src/gameplay/t121_func_004DB700.cpp",
-    "source_sha256": "686555bb300aab2e89d024eac285523d75f81b30f8890a774928b8bc3a851640",
+    "source_sha256": "bc12a3eb2669c27712b6db0f3d28634b604a896182e1f410d380b80263cdd8f7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "416eab96e4a578b8968cb2a8eb3b1e4ff8d068e63683ed43012ef93716c3be37",
+    "object_sha256": "6ccf869874d5021357c2e4e0d807635d14a896fa9bcd415376338e9a522e2582",
     "compiled_function_sha256": "ed6c4983b6404b1f95194655c6edf652155a26beb0c0fbbf5dc8e8898b8ea2da"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

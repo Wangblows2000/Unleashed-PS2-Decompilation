@@ -23,13 +23,13 @@ static inline void* w94() {
     return func_000E5540(D_00872CD8, 3);
 }
 class CC_000E4520 { public: char pad[0x1C]; virtual void v0() {} CC_000E4520(void* a); };
-class C_00857290 : public CC_000E4520 {
+class StaticGimSonicDashPanel : public CC_000E4520 {
 public:
     char pad2[0x94];
-    C_00857290();
+    StaticGimSonicDashPanel();
     virtual void v0() {}
 };
-C_00857290::C_00857290() : CC_000E4520(w94()) {
+StaticGimSonicDashPanel::StaticGimSonicDashPanel() : CC_000E4520(w94()) {
     __construct_array(pad2, (void*)NNModel_Construct, (void*)NNModel_Destruct, 0x20, 2);
     __construct_array(pad2 + 0x40, (void*)NNTexList_Construct, (void*)NNTexList_Destruct, 0x18, 2);
     __construct_array(pad2 + 0x70, (void*)func_003D8560, (void*)func_003D8580, 0x10, 2);

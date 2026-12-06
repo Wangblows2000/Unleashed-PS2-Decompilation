@@ -1,7 +1,7 @@
 #include "common.h"
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* v);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
+class CVector;
+extern "C" void func_001F94C0(CVector* v);
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
 struct E { s32 a; u8 b; E() : a(1000), b(0) {} };
 struct Z { s32 a, b; Z() : a(0), b(0) {} };
 struct CC_00274B10 { char p[0x50]; CC_00274B10(); };
@@ -17,13 +17,13 @@ struct CC_003EC6C0 { char p[0x30]; CC_003EC6C0(); };
 struct CC_003EC8B0 { char p[0x10]; CC_003EC8B0(); };
 struct CC_003EDDD0 { char p[0x8]; CC_003EDDD0(); };
 struct CC_003EE060 { char p[0x8]; CC_003EE060(); };
-extern "C" C_0084A2C0 func_000DB420(void* v, const char* s);
+extern "C" CVector func_000DB420(void* v, const char* s);
 extern "C" void func_0026A500(void* p);
 extern "C" char D_007C2DD0[];
 class UnkObj_00267100 {
 public:
     char p0[0x140];
-    C_0084A2C0 v0, v1, v2, v3;
+    CVector v0, v1, v2, v3;
     E e[2];
     char p190[0x1C0 - 0x190];
     CC_00274B10 m1C0;

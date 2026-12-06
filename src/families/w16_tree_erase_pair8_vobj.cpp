@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x00221560 (616 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MSL red-black tree subtree destroy for a map<u32, V> whose value_type pair (CD_002217D0,
-// out-of-line destructor) = {8-byte key; V at +8}, V a polymorphic class C_00850380 (vtable 00850380, vptr at 0) whose
+// out-of-line destructor) = {8-byte key; V at +8}, V a polymorphic class CSDLIB_RCPtr_CSDLIB_CNode (vtable 00850380, vptr at 0) whose
 // base CD_00286430 has an out-of-line destructor; level 0 inlines ~V (vptr store + base destructor call, not
 // deleting). Node {left 0, right 4, parent 8, value 0xC}. Same two-level recursion pattern as
 // w8_msl_tree_strfunc_erase, written out explicitly (reconstruction device). STRUCTURE CONFIRMED by byte
@@ -20,14 +20,14 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_W16_C_00850380
 #define DEF_W16_C_00850380
-struct C_00850380 : CD_00286430 {
-    virtual ~C_00850380() {}
+struct CSDLIB_RCPtr_CSDLIB_CNode : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_CSDLIB_CNode() {}
 };
 #endif
 struct CD_002217D0 {
     u32 first;
     u32 first2;
-    C_00850380 second;
+    CSDLIB_RCPtr_CSDLIB_CNode second;
     ~CD_002217D0();
 };
 struct W16Node_00221560 {
@@ -59,7 +59,7 @@ inline void w16_erase1_00221560(W16Tree_00221560* t, W16Node_00221560* n) {
 extern "C" void func_00221560(W16Tree_00221560* t, W16Node_00221560* n) {
     if (n->left) w16_erase1_00221560(t, n->left);
     if (n->right) w16_erase1_00221560(t, n->right);
-    if (&n->value) n->value.second.C_00850380::~C_00850380();
+    if (&n->value) n->value.second.CSDLIB_RCPtr_CSDLIB_CNode::~CSDLIB_RCPtr_CSDLIB_CNode();
     operator delete(n);
 }
 #endif

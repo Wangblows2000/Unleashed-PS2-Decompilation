@@ -46,22 +46,22 @@ public:
         }
     }
 };
-class C_0084B0A0 : public C_0084B1E0 {
+class SQCollectable : public C_0084B1E0 {
 public:
     char fC[8];
     char* f14;
-    virtual ~C_0084B0A0() {}
+    virtual ~SQCollectable() {}
 };
-class C_0084B170 : public C_0084B0A0 {
+class SQGenerator : public SQCollectable {
 public:
     E8 m18;
     Vec8 m20;
     Vec8 m2C;
     char f38[0x34];
     Vec16 m6C;
-    virtual ~C_0084B170();
+    virtual ~SQGenerator();
     static void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0084B170::~C_0084B170() {
+SQGenerator::~SQGenerator() {
     if (!(f4 & 0x80000000)) func_00149EA0(f14 + 0x3C, this);
 }

@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00853520Fv
+// SYMBOL: __dt__21CPlayerSpeedStateGoalFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -42,11 +42,11 @@ struct CD_00169AF0 {
 #endif
 #ifndef DEF_C_0084BD20
 #define DEF_C_0084BD20
-struct C_0084BD20 : CD_00169AF0 {
+struct CPlayerSpeedContext_CStateSpeedBase : CD_00169AF0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084BD20() {}
+    virtual ~CPlayerSpeedContext_CStateSpeedBase() {}
 };
 #endif
 #ifndef DEF_CD_000F4F80
@@ -60,11 +60,11 @@ struct CD_000F4F80 {
 #endif
 #ifndef DEF_C_0084D5F0
 #define DEF_C_0084D5F0
-struct C_0084D5F0 : CD_000F4F80 {
+struct CStateMachine_CPlayerSpeedStateGoal : CD_000F4F80 {
 #if (112) - (112 + 4) > 0
     u8 pad1[(112) - (112 + 4)];
 #endif
-    virtual ~C_0084D5F0() {}
+    virtual ~CStateMachine_CPlayerSpeedStateGoal() {}
 };
 #endif
 struct UnkObj3_001A96D0 {
@@ -87,8 +87,8 @@ struct UnkObj2_001A96D0 {
 };
 #ifndef DEF_C_00853520
 #define DEF_C_00853520
-struct C_00853520 : C_0084BD20 {
-    virtual ~C_00853520();
+struct CPlayerSpeedStateGoal : CPlayerSpeedContext_CStateSpeedBase {
+    virtual ~CPlayerSpeedStateGoal();
 #if (104) - (0 + 4) > 0
     u8 pad2[(104) - (0 + 4)];
 #endif
@@ -96,8 +96,8 @@ struct C_00853520 : C_0084BD20 {
 #if (112) - (108 + 4) > 0
     u8 pad3[(112) - (108 + 4)];
 #endif
-    C_0084D5F0 m1;
+    CStateMachine_CPlayerSpeedStateGoal m1;
 };
 #endif
-C_00853520::~C_00853520() {}
+CPlayerSpeedStateGoal::~CPlayerSpeedStateGoal() {}
 #endif

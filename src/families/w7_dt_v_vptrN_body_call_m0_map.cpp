@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x00160870 (128 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084B360 (vtable 0084B360, vptr at +16 after a map-like member at +0,
+// Family template: MW C++ virtual destructor of CSonicAnimationInfo (vtable 0084B360, vptr at +16 after a map-like member at +0,
 // no base) with a user body that calls func_001608F0(this); the map-like member has two nested inline destructor
 // levels and erases through func_00160BE0(m, root) if root at m+4 is set.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084B360Fv
+// SYMBOL: __dt__19CSonicAnimationInfoFv
 #include "common.h"
 extern "C" void func_001608F0(void* self);
 extern "C" void func_00160BE0(void* self, void* root);
@@ -22,14 +22,14 @@ struct W7Map {
     W7MapImp imp;
     ~W7Map() {}
 };
-struct C_0084B360 {
+struct CSonicAnimationInfo {
     W7Map m0;
 #if 16 - 8 > 0
     u8 pad0[16 - 8];
 #endif
-    virtual ~C_0084B360();
+    virtual ~CSonicAnimationInfo();
 };
-C_0084B360::~C_0084B360() {
+CSonicAnimationInfo::~CSonicAnimationInfo() {
     func_001608F0(this);
 }
 #endif

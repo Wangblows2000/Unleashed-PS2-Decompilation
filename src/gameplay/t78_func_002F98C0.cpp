@@ -1,13 +1,13 @@
 #include "common.h"
-class C_0084A2C0;
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0* d, const C_0084A2C0* s);
-class C_0084A2C0 {
+class CVector;
+extern "C" CVector func_000DB420(CVector* d, const CVector* s);
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 struct E_002F98C0 {
-    int id; int a; f32 b; int c; C_0084A2C0 v;
+    int id; int a; f32 b; int c; CVector v;
     E_002F98C0& operator=(const E_002F98C0& o) { id = o.id; a = o.a; b = o.b; c = o.c; func_000DB420(&v, &o.v); return *this; }
 };
 struct S_002F98C0 { char pad[0x10]; int n; char pad2[0x1C]; E_002F98C0 e[1]; };

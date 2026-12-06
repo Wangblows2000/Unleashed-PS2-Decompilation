@@ -7,24 +7,24 @@ void func_000D15C0(void*);
 void func_000E9D30(void*, void*, void*);
 }
 void* operator new(unsigned n) { return func_000D6BD0(n); }
-class C_0084A630 { public: int a; char pad[8]; C_0084A630() { a = 0; } virtual ~C_0084A630() {} };
-class C_0084A640 : public C_0084A630 { public: virtual ~C_0084A640() {} };
-class C_00858468 : public C_0084A640 { public: f32 b; f32 c; C_00858468(f32 v, f32 w) { b = v; c = w; } virtual ~C_00858468() {} };
-class C_0084A720 { public: long use; long weak; C_0084A720() { use = 1; weak = 1; } virtual ~C_0084A720() {} };
-class C_00858450 : public C_0084A720 { public: C_00858468* p; C_00858450(C_00858468* q) { p = q; } virtual ~C_00858450() {} };
-class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
-class C_0084A6B0 : public C_0084A6A0 { public: virtual ~C_0084A6B0() { func_000D15C0(this); } };
-struct SP { C_00858468* p; C_0084A720* c; };
+class CMessage { public: int a; char pad[8]; CMessage() { a = 0; } virtual ~CMessage() {} };
+class CMessageTypeSet : public CMessage { public: virtual ~CMessageTypeSet() {} };
+class Message_MsgStartPathKeepRun : public CMessageTypeSet { public: f32 b; f32 c; Message_MsgStartPathKeepRun(f32 v, f32 w) { b = v; c = w; } virtual ~Message_MsgStartPathKeepRun() {} };
+class boost_detail_sp_counted_base { public: long use; long weak; boost_detail_sp_counted_base() { use = 1; weak = 1; } virtual ~boost_detail_sp_counted_base() {} };
+class boost_detail_sp_counted_impl_p_Message_MsgStartPathKeepRun : public boost_detail_sp_counted_base { public: Message_MsgStartPathKeepRun* p; boost_detail_sp_counted_impl_p_Message_MsgStartPathKeepRun(Message_MsgStartPathKeepRun* q) { p = q; } virtual ~boost_detail_sp_counted_impl_p_Message_MsgStartPathKeepRun() {} };
+class std_exception { public: virtual ~std_exception() {} };
+class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() { func_000D15C0(this); } };
+struct SP { Message_MsgStartPathKeepRun* p; boost_detail_sp_counted_base* c; };
 extern "C" void func_0041A550(SP* s, f32* f, f32* g) {
   HeapStack_Push(2);
-  C_00858468* p = new C_00858468(*f, *g);
+  Message_MsgStartPathKeepRun* p = new Message_MsgStartPathKeepRun(*f, *g);
   HeapStack_Pop();
   s->p = p;
   s->c = 0;
-  s->c = new C_00858450(p);
+  s->c = new boost_detail_sp_counted_impl_p_Message_MsgStartPathKeepRun(p);
   if (!s->c) {
     delete p;
-    C_0084A6B0 e;
+    std_bad_alloc e;
   }
   func_000E9D30(&s->c, p, p);
 }

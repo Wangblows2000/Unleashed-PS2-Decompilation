@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00850420Fv
+// SYMBOL: __dt__13CProjReadFileFv
 #include "common.h"
 #ifndef DEF_CD_000D2760
 #define DEF_CD_000D2760
@@ -19,11 +19,11 @@ struct CD_000D2760 {
 #endif
 #ifndef DEF_C_00850440
 #define DEF_C_00850440
-struct C_00850440 {
+struct CSDLIB_CReadFile {
 #if (0) - (0) > 0
     u8 pad1[(0) - (0)];
 #endif
-    virtual ~C_00850440() {}
+    virtual ~CSDLIB_CReadFile() {}
 #if (4) - (0 + 4) > 0
     u8 pad2[(4) - (0 + 4)];
 #endif
@@ -32,11 +32,11 @@ struct C_00850440 {
 #endif
 #ifndef DEF_C_00850420
 #define DEF_C_00850420
-struct C_00850420 : C_00850440 {
-    virtual ~C_00850420();
+struct CProjReadFile : CSDLIB_CReadFile {
+    virtual ~CProjReadFile();
 };
 #endif
-C_00850420::~C_00850420() {}
+CProjReadFile::~CProjReadFile() {}
 #endif
 
 /* SLUS_218.46 0x004F6C80 (116 bytes) */
@@ -46,7 +46,7 @@ C_00850420::~C_00850420() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0085D560Fv
+// SYMBOL: __dt__26CSDLIB_CReadFileDefaultPS2Fv
 #include "common.h"
 #ifndef DEF_CD_000D2760
 #define DEF_CD_000D2760
@@ -57,11 +57,11 @@ struct CD_000D2760 {
 #endif
 #ifndef DEF_C_00850440
 #define DEF_C_00850440
-struct C_00850440 {
+struct CSDLIB_CReadFile {
 #if (0) - (0) > 0
     u8 pad1[(0) - (0)];
 #endif
-    virtual ~C_00850440() {}
+    virtual ~CSDLIB_CReadFile() {}
 #if (4) - (0 + 4) > 0
     u8 pad2[(4) - (0 + 4)];
 #endif
@@ -70,9 +70,9 @@ struct C_00850440 {
 #endif
 #ifndef DEF_C_0085D560
 #define DEF_C_0085D560
-struct C_0085D560 : C_00850440 {
-    virtual ~C_0085D560();
+struct CSDLIB_CReadFileDefaultPS2 : CSDLIB_CReadFile {
+    virtual ~CSDLIB_CReadFileDefaultPS2();
 };
 #endif
-C_0085D560::~C_0085D560() {}
+CSDLIB_CReadFileDefaultPS2::~CSDLIB_CReadFileDefaultPS2() {}
 #endif

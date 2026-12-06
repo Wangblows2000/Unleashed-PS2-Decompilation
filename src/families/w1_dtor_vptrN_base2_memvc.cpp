@@ -3,553 +3,553 @@
 
 /* SLUS_218.46 0x00192DB0 (136 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084C668 (vtable 0084C668) : C_0084A600 (vtable 0084A600) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgGetReactionPlateInfo (vtable 0084C668) : CMessageTypeGet (vtable 0084A600) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0084C668 owns a member at 32 of class C_0084A2C0 (44 - 32 bytes of data, then its vptr; inline empty
+// 12. Message_MsgGetReactionPlateInfo owns a member at 32 of class CVector (44 - 32 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084C668Fv
+// SYMBOL: __dt__31Message_MsgGetReactionPlateInfoFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A600 : C_0084A630 {
-    virtual ~C_0084A600() {}
+struct CMessageTypeGet : CMessage {
+    virtual ~CMessageTypeGet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[44 - 32];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_0084C668 : C_0084A600 {
+struct Message_MsgGetReactionPlateInfo : CMessageTypeGet {
 #if 32 - 12 - 4 > 0
     u8 pad[32 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_0084C668();
+    CVector m0;
+    virtual ~Message_MsgGetReactionPlateInfo();
 };
-C_0084C668::~C_0084C668() {}
+Message_MsgGetReactionPlateInfo::~Message_MsgGetReactionPlateInfo() {}
 #endif
 
 /* SLUS_218.46 0x00192F70 (136 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_0084C638 (vtable 0084C638) : C_0084A600 (vtable 0084A600) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgGetPathDistance (vtable 0084C638) : CMessageTypeGet (vtable 0084A600) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0084C638 owns a member at 16 of class C_0084A2C0 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgGetPathDistance owns a member at 16 of class CVector (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084C638Fv
+// SYMBOL: __dt__26Message_MsgGetPathDistanceFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A600 : C_0084A630 {
-    virtual ~C_0084A600() {}
+struct CMessageTypeGet : CMessage {
+    virtual ~CMessageTypeGet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[28 - 16];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_0084C638 : C_0084A600 {
+struct Message_MsgGetPathDistance : CMessageTypeGet {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_0084C638();
+    CVector m0;
+    virtual ~Message_MsgGetPathDistance();
 };
-C_0084C638::~C_0084C638() {}
+Message_MsgGetPathDistance::~Message_MsgGetPathDistance() {}
 #endif
 
 /* SLUS_218.46 0x0019F4A0 (136 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_0084CFB8 (vtable 0084CFB8) : C_0084A640 (vtable 0084A640) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgShakeCamera (vtable 0084CFB8) : CMessageTypeSet (vtable 0084A640) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0084CFB8 owns a member at 32 of class C_0084A2C0 (44 - 32 bytes of data, then its vptr; inline empty
+// 12. Message_MsgShakeCamera owns a member at 32 of class CVector (44 - 32 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084CFB8Fv
+// SYMBOL: __dt__22Message_MsgShakeCameraFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[44 - 32];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_0084CFB8 : C_0084A640 {
+struct Message_MsgShakeCamera : CMessageTypeSet {
 #if 32 - 12 - 4 > 0
     u8 pad[32 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_0084CFB8();
+    CVector m0;
+    virtual ~Message_MsgShakeCamera();
 };
-C_0084CFB8::~C_0084CFB8() {}
+Message_MsgShakeCamera::~Message_MsgShakeCamera() {}
 #endif
 
 /* SLUS_218.46 0x001C96E0 (136 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of C_0084E2F8 (vtable 0084E2F8) : C_0084A640 (vtable 0084A640) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSetRestartInfo (vtable 0084E2F8) : CMessageTypeSet (vtable 0084A640) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0084E2F8 owns a member at 32 of class C_0084A2C0 (44 - 32 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSetRestartInfo owns a member at 32 of class CVector (44 - 32 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084E2F8Fv
+// SYMBOL: __dt__25Message_MsgSetRestartInfoFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[44 - 32];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_0084E2F8 : C_0084A640 {
+struct Message_MsgSetRestartInfo : CMessageTypeSet {
 #if 32 - 12 - 4 > 0
     u8 pad[32 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_0084E2F8();
+    CVector m0;
+    virtual ~Message_MsgSetRestartInfo();
 };
-C_0084E2F8::~C_0084E2F8() {}
+Message_MsgSetRestartInfo::~Message_MsgSetRestartInfo() {}
 #endif
 
 /* SLUS_218.46 0x001CF1B0 (136 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ virtual destructor of C_0084ECC8 (vtable 0084ECC8) : C_0084A640 (vtable 0084A640) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgDamageSuccess (vtable 0084ECC8) : CMessageTypeSet (vtable 0084A640) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0084ECC8 owns a member at 48 of class C_0084A2C0 (60 - 48 bytes of data, then its vptr; inline empty
+// 12. Message_MsgDamageSuccess owns a member at 48 of class CVector (60 - 48 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0084ECC8Fv
+// SYMBOL: __dt__24Message_MsgDamageSuccessFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[60 - 48];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_0084ECC8 : C_0084A640 {
+struct Message_MsgDamageSuccess : CMessageTypeSet {
 #if 48 - 12 - 4 > 0
     u8 pad[48 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_0084ECC8();
+    CVector m0;
+    virtual ~Message_MsgDamageSuccess();
 };
-C_0084ECC8::~C_0084ECC8() {}
+Message_MsgDamageSuccess::~Message_MsgDamageSuccess() {}
 #endif
 
 /* SLUS_218.46 0x0027E740 (136 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ virtual destructor of C_00851D80 (vtable 00851D80) : C_0084A600 (vtable 0084A600) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgGetGroundInfo (vtable 00851D80) : CMessageTypeGet (vtable 0084A600) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_00851D80 owns a member at 16 of class C_0084A2C0 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgGetGroundInfo owns a member at 16 of class CVector (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00851D80Fv
+// SYMBOL: __dt__24Message_MsgGetGroundInfoFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A600 : C_0084A630 {
-    virtual ~C_0084A600() {}
+struct CMessageTypeGet : CMessage {
+    virtual ~CMessageTypeGet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[28 - 16];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_00851D80 : C_0084A600 {
+struct Message_MsgGetGroundInfo : CMessageTypeGet {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_00851D80();
+    CVector m0;
+    virtual ~Message_MsgGetGroundInfo();
 };
-C_00851D80::~C_00851D80() {}
+Message_MsgGetGroundInfo::~Message_MsgGetGroundInfo() {}
 #endif
 
 /* SLUS_218.46 0x002AE210 (136 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: MW C++ virtual destructor of C_008528A8 (vtable 008528A8) : C_0084A600 (vtable 0084A600) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgGetPathPosFrom1DPos (vtable 008528A8) : CMessageTypeGet (vtable 0084A600) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_008528A8 owns a member at 32 of class C_0084A2C0 (44 - 32 bytes of data, then its vptr; inline empty
+// 12. Message_MsgGetPathPosFrom1DPos owns a member at 32 of class CVector (44 - 32 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_008528A8Fv
+// SYMBOL: __dt__30Message_MsgGetPathPosFrom1DPosFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A600 : C_0084A630 {
-    virtual ~C_0084A600() {}
+struct CMessageTypeGet : CMessage {
+    virtual ~CMessageTypeGet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[44 - 32];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_008528A8 : C_0084A600 {
+struct Message_MsgGetPathPosFrom1DPos : CMessageTypeGet {
 #if 32 - 12 - 4 > 0
     u8 pad[32 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_008528A8();
+    CVector m0;
+    virtual ~Message_MsgGetPathPosFrom1DPos();
 };
-C_008528A8::~C_008528A8() {}
+Message_MsgGetPathPosFrom1DPos::~Message_MsgGetPathPosFrom1DPos() {}
 #endif
 
 /* SLUS_218.46 0x002B6700 (136 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ virtual destructor of C_008529F8 (vtable 008529F8) : C_0084A600 (vtable 0084A600) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgGetHomingAttackTargetInfo (vtable 008529F8) : CMessageTypeGet (vtable 0084A600) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_008529F8 owns a member at 32 of class C_0084A2C0 (44 - 32 bytes of data, then its vptr; inline empty
+// 12. Message_MsgGetHomingAttackTargetInfo owns a member at 32 of class CVector (44 - 32 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_008529F8Fv
+// SYMBOL: __dt__36Message_MsgGetHomingAttackTargetInfoFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A600 : C_0084A630 {
-    virtual ~C_0084A600() {}
+struct CMessageTypeGet : CMessage {
+    virtual ~CMessageTypeGet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[44 - 32];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_008529F8 : C_0084A600 {
+struct Message_MsgGetHomingAttackTargetInfo : CMessageTypeGet {
 #if 32 - 12 - 4 > 0
     u8 pad[32 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_008529F8();
+    CVector m0;
+    virtual ~Message_MsgGetHomingAttackTargetInfo();
 };
-C_008529F8::~C_008529F8() {}
+Message_MsgGetHomingAttackTargetInfo::~Message_MsgGetHomingAttackTargetInfo() {}
 #endif
 
 /* SLUS_218.46 0x002B6800 (136 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ virtual destructor of C_00852A18 (vtable 00852A18) : C_0084A600 (vtable 0084A600) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgGetForCamera3DState (vtable 00852A18) : CMessageTypeGet (vtable 0084A600) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_00852A18 owns a member at 32 of class C_0084A2C0 (44 - 32 bytes of data, then its vptr; inline empty
+// 12. Message_MsgGetForCamera3DState owns a member at 32 of class CVector (44 - 32 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00852A18Fv
+// SYMBOL: __dt__30Message_MsgGetForCamera3DStateFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A600 : C_0084A630 {
-    virtual ~C_0084A600() {}
+struct CMessageTypeGet : CMessage {
+    virtual ~CMessageTypeGet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[44 - 32];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_00852A18 : C_0084A600 {
+struct Message_MsgGetForCamera3DState : CMessageTypeGet {
 #if 32 - 12 - 4 > 0
     u8 pad[32 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_00852A18();
+    CVector m0;
+    virtual ~Message_MsgGetForCamera3DState();
 };
-C_00852A18::~C_00852A18() {}
+Message_MsgGetForCamera3DState::~Message_MsgGetForCamera3DState() {}
 #endif
 
 /* SLUS_218.46 0x0037A480 (136 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: MW C++ virtual destructor of C_00855140 (vtable 00855140) : C_0084A640 (vtable 0084A640) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgPlayerAppear (vtable 00855140) : CMessageTypeSet (vtable 0084A640) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_00855140 owns a member at 16 of class C_0084A2C0 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgPlayerAppear owns a member at 16 of class CVector (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00855140Fv
+// SYMBOL: __dt__23Message_MsgPlayerAppearFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[28 - 16];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_00855140 : C_0084A640 {
+struct Message_MsgPlayerAppear : CMessageTypeSet {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_00855140();
+    CVector m0;
+    virtual ~Message_MsgPlayerAppear();
 };
-C_00855140::~C_00855140() {}
+Message_MsgPlayerAppear::~Message_MsgPlayerAppear() {}
 #endif
 
 /* SLUS_218.46 0x00390560 (136 bytes) */
 #if FAMILY_INSTANCE == 10
-// Family template: MW C++ virtual destructor of C_00855B08 (vtable 00855B08) : C_0084A640 (vtable 0084A640) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSetPlayerAutoWalk (vtable 00855B08) : CMessageTypeSet (vtable 0084A640) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_00855B08 owns a member at 16 of class C_0084A2C0 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSetPlayerAutoWalk owns a member at 16 of class CVector (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00855B08Fv
+// SYMBOL: __dt__28Message_MsgSetPlayerAutoWalkFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[28 - 16];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_00855B08 : C_0084A640 {
+struct Message_MsgSetPlayerAutoWalk : CMessageTypeSet {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_00855B08();
+    CVector m0;
+    virtual ~Message_MsgSetPlayerAutoWalk();
 };
-C_00855B08::~C_00855B08() {}
+Message_MsgSetPlayerAutoWalk::~Message_MsgSetPlayerAutoWalk() {}
 #endif
 
 /* SLUS_218.46 0x00398C40 (136 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: MW C++ virtual destructor of C_00856168 (vtable 00856168) : C_0084A640 (vtable 0084A640) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSetExternalTakeOnVelocity (vtable 00856168) : CMessageTypeSet (vtable 0084A640) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_00856168 owns a member at 16 of class C_0084A2C0 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSetExternalTakeOnVelocity owns a member at 16 of class CVector (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00856168Fv
+// SYMBOL: __dt__36Message_MsgSetExternalTakeOnVelocityFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[28 - 16];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_00856168 : C_0084A640 {
+struct Message_MsgSetExternalTakeOnVelocity : CMessageTypeSet {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_00856168();
+    CVector m0;
+    virtual ~Message_MsgSetExternalTakeOnVelocity();
 };
-C_00856168::~C_00856168() {}
+Message_MsgSetExternalTakeOnVelocity::~Message_MsgSetExternalTakeOnVelocity() {}
 #endif
 
 /* SLUS_218.46 0x003C67A0 (136 bytes) */
 #if FAMILY_INSTANCE == 12
-// Family template: MW C++ virtual destructor of C_00856B38 (vtable 00856B38) : C_0084A640 (vtable 0084A640) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgAddExternalForceReserve (vtable 00856B38) : CMessageTypeSet (vtable 0084A640) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_00856B38 owns a member at 16 of class C_0084A2C0 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgAddExternalForceReserve owns a member at 16 of class CVector (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00856B38Fv
+// SYMBOL: __dt__34Message_MsgAddExternalForceReserveFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[28 - 16];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_00856B38 : C_0084A640 {
+struct Message_MsgAddExternalForceReserve : CMessageTypeSet {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_00856B38();
+    CVector m0;
+    virtual ~Message_MsgAddExternalForceReserve();
 };
-C_00856B38::~C_00856B38() {}
+Message_MsgAddExternalForceReserve::~Message_MsgAddExternalForceReserve() {}
 #endif
 
 /* SLUS_218.46 0x003CD750 (136 bytes) */
 #if FAMILY_INSTANCE == 13
-// Family template: MW C++ virtual destructor of C_00856DA8 (vtable 00856DA8) : C_0084A600 (vtable 0084A600) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgGetHorzVelocity (vtable 00856DA8) : CMessageTypeGet (vtable 0084A600) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_00856DA8 owns a member at 16 of class C_0084A2C0 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgGetHorzVelocity owns a member at 16 of class CVector (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00856DA8Fv
+// SYMBOL: __dt__26Message_MsgGetHorzVelocityFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A600 : C_0084A630 {
-    virtual ~C_0084A600() {}
+struct CMessageTypeGet : CMessage {
+    virtual ~CMessageTypeGet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[28 - 16];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_00856DA8 : C_0084A600 {
+struct Message_MsgGetHorzVelocity : CMessageTypeGet {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_00856DA8();
+    CVector m0;
+    virtual ~Message_MsgGetHorzVelocity();
 };
-C_00856DA8::~C_00856DA8() {}
+Message_MsgGetHorzVelocity::~Message_MsgGetHorzVelocity() {}
 #endif
 
 /* SLUS_218.46 0x003EC4B0 (136 bytes) */
 #if FAMILY_INSTANCE == 14
-// Family template: MW C++ virtual destructor of C_00857568 (vtable 00857568) : C_0084A640 (vtable 0084A640) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgHomingAttackTargetInfo (vtable 00857568) : CMessageTypeSet (vtable 0084A640) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_00857568 owns a member at 32 of class C_0084A2C0 (44 - 32 bytes of data, then its vptr; inline empty
+// 12. Message_MsgHomingAttackTargetInfo owns a member at 32 of class CVector (44 - 32 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00857568Fv
+// SYMBOL: __dt__33Message_MsgHomingAttackTargetInfoFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[44 - 32];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_00857568 : C_0084A640 {
+struct Message_MsgHomingAttackTargetInfo : CMessageTypeSet {
 #if 32 - 12 - 4 > 0
     u8 pad[32 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_00857568();
+    CVector m0;
+    virtual ~Message_MsgHomingAttackTargetInfo();
 };
-C_00857568::~C_00857568() {}
+Message_MsgHomingAttackTargetInfo::~Message_MsgHomingAttackTargetInfo() {}
 #endif
 
 /* SLUS_218.46 0x0040C5E0 (136 bytes) */
 #if FAMILY_INSTANCE == 15
-// Family template: MW C++ virtual destructor of C_00857DB0 (vtable 00857DB0) : C_0084A640 (vtable 0084A640) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSetAirLimitationVelocity (vtable 00857DB0) : CMessageTypeSet (vtable 0084A640) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_00857DB0 owns a member at 16 of class C_0084A2C0 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSetAirLimitationVelocity owns a member at 16 of class CVector (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00857DB0Fv
+// SYMBOL: __dt__35Message_MsgSetAirLimitationVelocityFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[28 - 16];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_00857DB0 : C_0084A640 {
+struct Message_MsgSetAirLimitationVelocity : CMessageTypeSet {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_00857DB0();
+    CVector m0;
+    virtual ~Message_MsgSetAirLimitationVelocity();
 };
-C_00857DB0::~C_00857DB0() {}
+Message_MsgSetAirLimitationVelocity::~Message_MsgSetAirLimitationVelocity() {}
 #endif
 
 /* SLUS_218.46 0x00428100 (136 bytes) */
 #if FAMILY_INSTANCE == 16
-// Family template: MW C++ virtual destructor of C_00858DD8 (vtable 00858DD8) : C_0084A640 (vtable 0084A640) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSetPositionPeculiarForSonic (vtable 00858DD8) : CMessageTypeSet (vtable 0084A640) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_00858DD8 owns a member at 16 of class C_0084A2C0 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSetPositionPeculiarForSonic owns a member at 16 of class CVector (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00858DD8Fv
+// SYMBOL: __dt__38Message_MsgSetPositionPeculiarForSonicFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[28 - 16];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_00858DD8 : C_0084A640 {
+struct Message_MsgSetPositionPeculiarForSonic : CMessageTypeSet {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_00858DD8();
+    CVector m0;
+    virtual ~Message_MsgSetPositionPeculiarForSonic();
 };
-C_00858DD8::~C_00858DD8() {}
+Message_MsgSetPositionPeculiarForSonic::~Message_MsgSetPositionPeculiarForSonic() {}
 #endif
 
 /* SLUS_218.46 0x004282C0 (136 bytes) */
 #if FAMILY_INSTANCE == 17
-// Family template: MW C++ virtual destructor of C_00858DA8 (vtable 00858DA8) : C_0084A640 (vtable 0084A640) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgSetPositionOnDodaiForEvil (vtable 00858DA8) : CMessageTypeSet (vtable 0084A640) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_00858DA8 owns a member at 16 of class C_0084A2C0 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgSetPositionOnDodaiForEvil owns a member at 16 of class CVector (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00858DA8Fv
+// SYMBOL: __dt__36Message_MsgSetPositionOnDodaiForEvilFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[28 - 16];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_00858DA8 : C_0084A640 {
+struct Message_MsgSetPositionOnDodaiForEvil : CMessageTypeSet {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_00858DA8();
+    CVector m0;
+    virtual ~Message_MsgSetPositionOnDodaiForEvil();
 };
-C_00858DA8::~C_00858DA8() {}
+Message_MsgSetPositionOnDodaiForEvil::~Message_MsgSetPositionOnDodaiForEvil() {}
 #endif
 
 /* SLUS_218.46 0x00484D90 (136 bytes) */
 #if FAMILY_INSTANCE == 18
-// Family template: MW C++ virtual destructor of C_0085A828 (vtable 0085A828) : C_0084A640 (vtable 0084A640) : C_0084A630 (vtable
+// Family template: MW C++ virtual destructor of Message_MsgExternalTakeAddVelocity (vtable 0085A828) : CMessageTypeSet (vtable 0084A640) : CMessage (vtable
 // 0084A630), all base destructors inline and empty; the bases hold 12 bytes of data before the shared vptr at
-// 12. C_0085A828 owns a member at 16 of class C_0084A2C0 (28 - 16 bytes of data, then its vptr; inline empty
+// 12. Message_MsgExternalTakeAddVelocity owns a member at 16 of class CVector (28 - 16 bytes of data, then its vptr; inline empty
 // virtual destructor). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0085A828Fv
+// SYMBOL: __dt__34Message_MsgExternalTakeAddVelocityFv
 #include "common.h"
-struct C_0084A630 {
+struct CMessage {
     u8 unk0[12];
-    virtual ~C_0084A630() {}
+    virtual ~CMessage() {}
 };
-struct C_0084A640 : C_0084A630 {
-    virtual ~C_0084A640() {}
+struct CMessageTypeSet : CMessage {
+    virtual ~CMessageTypeSet() {}
 };
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[28 - 16];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-struct C_0085A828 : C_0084A640 {
+struct Message_MsgExternalTakeAddVelocity : CMessageTypeSet {
 #if 16 - 12 - 4 > 0
     u8 pad[16 - 12 - 4];
 #endif
-    C_0084A2C0 m0;
-    virtual ~C_0085A828();
+    CVector m0;
+    virtual ~Message_MsgExternalTakeAddVelocity();
 };
-C_0085A828::~C_0085A828() {}
+Message_MsgExternalTakeAddVelocity::~Message_MsgExternalTakeAddVelocity() {}
 #endif
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x0098A190 (136 bytes) */

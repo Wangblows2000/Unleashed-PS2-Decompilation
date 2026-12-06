@@ -1,11 +1,11 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
 extern "C" void func_001FA490(void*, const void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
 struct M40 {
     f32 m[16];
@@ -34,7 +34,7 @@ struct T407930 {
     char pad25C[0x260 - 0x25C];
     f32 f260;
     char pad264[0x270 - 0x264];
-    C_0084A2C0 v270;
+    CVector v270;
     u8 b280;
     u8 b281;
     char pad282[2];
@@ -47,7 +47,7 @@ extern "C" M40 func_001FA450(f32, f32, f32);
 extern "C" void func_001F9E70(M40*, const M40&);
 extern "C" Q40 func_00516E40(const Q40&);
 extern "C" M40 func_001FA1B0(const Q40&);
-extern "C" void func_00406DF0(void*, C_0084A2C0);
+extern "C" void func_00406DF0(void*, CVector);
 extern "C" void func_00406400(void*);
 static inline M40 calc(T407930* s) {
     if (s->i258 < 0) return M40(D_007C2DE0);

@@ -42,7 +42,7 @@ static inline bool IsX(char* self) {
     return false;
 }
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_0046E750(char* self) {
     char buf[0x28];
     u8 b = IsX(self);
@@ -51,14 +51,14 @@ extern "C" void func_0046E750(char* self) {
     if (func_00217A50(self + 0x430, buf)) {
         if (!b) func_002178B0(self + 0x430, D_007FCD70);
         else func_002178B0(self + 0x430, D_007FCD50);
-        { C_00850390 o(self + 0x430, buf, D_007FCD88); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
+        { CSDLIB_RCPtr_CSDLIB_CScene o(self + 0x430, buf, D_007FCD88); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
         func_00217920(self + 0x430, buf);
     }
     char* arr[5] = { D_007FCBC0, D_007FCD80, D_007FCF40, D_007FCE40, 0 };
     if (D_0087239C) {
-        if (func_00217440(self + 0x430, buf, 0)) { C_00850390 o(self + 0x430, buf, D_007FCD88); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
+        if (func_00217440(self + 0x430, buf, 0)) { CSDLIB_RCPtr_CSDLIB_CScene o(self + 0x430, buf, D_007FCD88); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
     }
     for (int i = 0; arr[i] != 0; i++) {
-        if (func_00217440(self + 0x430, buf, arr[i])) { C_00850390 o(self + 0x430, buf, D_007FCD88); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
+        if (func_00217440(self + 0x430, buf, arr[i])) { CSDLIB_RCPtr_CSDLIB_CScene o(self + 0x430, buf, D_007FCD88); CSDLIB_RCPtrAbs_Construct2(&o, 0); }
     }
 }

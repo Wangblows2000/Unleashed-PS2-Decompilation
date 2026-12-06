@@ -1,16 +1,16 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_000DB420(void*, const C_0084A2C0&);
-extern "C" C_0084A2C0 func_000ED300(const C_0084A2C0&, const C_0084A2C0&);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0&, f32);
-struct Sub { char pad[0x30]; C_0084A2C0 v; };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
+extern "C" CVector func_000DB420(void*, const CVector&);
+extern "C" CVector func_000ED300(const CVector&, const CVector&);
+extern "C" CVector func_0016F6D0(const CVector&, f32);
+struct Sub { char pad[0x30]; CVector v; };
 extern "C" void func_00290160(void* s, Sub* p, void* q);
 extern "C" f32 func_001EC4E0(f32 t);
 struct S {
     u8 b0; s32 n4;
     char pad[0x20 - 8];
-    C_0084A2C0 v20;
-    C_0084A2C0 v30;
+    CVector v20;
+    CVector v30;
     Sub a;
     Sub b;
 };

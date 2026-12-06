@@ -20,10 +20,10 @@
     "D_007A9938": "0x007A9938",
     "D_007A9978": "0x007A9978",
     "D_007A99C8": "0x007A99C8",
-    "__vt__10C_0084A930": "0x0084A930",
-    "__vt__10C_0084AF80": "0x0084AF80",
-    "__vt__10C_0084AF90": "0x0084AF90",
-    "__vt__10C_0084AFA0": "0x0084AFA0",
+    "__vt__31CMessageProcess_MessageCallBase": "0x0084A930",
+    "__vt__74CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgHitEventCollision": "0x0084AFA0",
+    "__vt__74CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoIntoSwitchID": "0x0084AF90",
+    "__vt__77CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoOutFromSwitchID": "0x0084AF80",
     "func_000D6BD0": "0x000D6BD0",
     "func_0010C250": "0x0010C250"
   },
@@ -66,22 +66,22 @@
     {
       "offset": "0x40",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0x48",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0x4c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084AFA0"
+      "symbol": "__vt__74CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgHitEventCollision"
     },
     {
       "offset": "0x54",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084AFA0"
+      "symbol": "__vt__74CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgHitEventCollision"
     },
     {
       "offset": "0x84",
@@ -126,22 +126,22 @@
     {
       "offset": "0xb4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0xb8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0xc0",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084AF90"
+      "symbol": "__vt__74CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoIntoSwitchID"
     },
     {
       "offset": "0xc8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084AF90"
+      "symbol": "__vt__74CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoIntoSwitchID"
     },
     {
       "offset": "0x100",
@@ -186,22 +186,22 @@
     {
       "offset": "0x130",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0x134",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0x13c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084AF80"
+      "symbol": "__vt__77CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoOutFromSwitchID"
     },
     {
       "offset": "0x144",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084AF80"
+      "symbol": "__vt__77CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoOutFromSwitchID"
     },
     {
       "offset": "0x17c",
@@ -396,13 +396,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1c879e707e1a627ef04043e4b58f781bb2fdd275691fc16ba2c635abe4836f44",
     "source": "src/gameplay/t100_func_0010E4E0.cpp",
-    "source_sha256": "47eb0a70f867eb969c599f90316f1ab39e746b4af027f284b8d18f706066a49e",
+    "source_sha256": "06b478b0f8de48dbb74f6642915aa979d11b1911ddc1b905ecc548cc6bc5c3e0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "12ed0e412b885a82fdcd1aa89ac04e5aedf58d05523c184537427d3e7637df47",
+    "object_sha256": "773f085130ccc425de23f94a77e4fd146e4031a59b272508ef35c37de3882146",
     "compiled_function_sha256": "250adf1688e4b06b9c911640128a38ba2d79e74b76d96fc30b660de5db72e7da"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

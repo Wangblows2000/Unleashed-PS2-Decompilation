@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_1089_call2_mem7oo.cpp",
  "template_sha256": "79eec5a1c501349cc91e7d7fb7631182c34e10df4260d8e1dccb7ad2990ae869",
  "generated_source": "src/families/w14_dt_mi2k9_1089_call2_mem7oo.cpp",
- "generated_source_sha256": "75fefb77cb0b460580891d2d9fbd1883934cef3749e3802fd938ca9533a19bb1",
+ "generated_source_sha256": "195f1d4d691a1a4d3fb3262f8fc17b09c658178f5317acc5e73c6f02185d5678",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x004C42F0",
    "size": 208,
-   "symbol": "__dt__10C_0085BF70Fv",
+   "symbol": "__dt__19GimCommonIFPlayItemFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -28,15 +28,17 @@
     "__dt__11CD_002F3970Fv": "0x002F3970",
     "__dt__11CD_003D7AE0Fv": "0x003D7AE0",
     "__dt__11CD_003D7EA0Fv": "0x003D7EA0",
-    "__vt__10C_0085BF70": "0x0085BF70",
+    "__vt__19GimCommonIFPlayItem": "0x0085BF70",
     "func_004C4660": "0x004C4660",
     "func_004C46F0": "0x004C46F0"
    },
    "original_bytes_sha256": "e6dcce9ba3cd0032825ce4b06168d13d7859bb179ff168a40e81870098763f34",
    "compiled_function_sha256": "e9a78b7c98c98bb1c7c2f9c36ba3dcce9e5d087c1bc03b990f6ed9aac1e25176",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085BF70Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

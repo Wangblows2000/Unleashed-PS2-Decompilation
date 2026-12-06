@@ -27,17 +27,17 @@ class UnkVirt_0037DEE0 { public:
     virtual void v23();
     virtual int v24();
 };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" s32 D_00873108;
 extern "C" s32 func_00278A00(void* self);
 extern "C" s32 func_00405CD0(void* p);
 extern "C" s32 func_001F7B00(void* self);
-extern "C" C_0084A2C0 func_0037E6F0(void* self);
-extern "C" f32 func_001F94F0(void* a, const C_0084A2C0& b);
+extern "C" CVector func_0037E6F0(void* self);
+extern "C" f32 func_001F94F0(void* a, const CVector& b);
 extern "C" void func_001F7C00(void* self, int a);
 extern "C" void func_0023B0D0(void* self, int a);
 extern "C" void func_0023B010(void* self, int a);
-extern "C" C_0084A2C0 func_0025BDC0(void* a, void* b);
+extern "C" CVector func_0025BDC0(void* a, void* b);
 extern "C" void func_00278B40(void* self, void* p);
 extern "C" s32 func_0037DEE0(UnkVirt_0037DEE0* self) {
     char* c = (char*)self;
@@ -53,7 +53,7 @@ extern "C" s32 func_0037DEE0(UnkVirt_0037DEE0* self) {
     if (func_001F7B00(self) == 0) {
         bool far;
         {
-            C_0084A2C0 t = func_0037E6F0(self);
+            CVector t = func_0037E6F0(self);
             far = func_001F94F0(c + 0x520, t) >= 10.0f;
         }
         if (far) {

@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_00517E30(void*, void*);
-class C_0084A2C0 { public: char pad[0xC]; C_0084A2C0(void* p) { func_00517E30(this, p); } virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; CVector(void* p) { func_00517E30(this, p); } virtual ~CVector() {} };
 class UnkVirt_00429010 { public: virtual void v0(); virtual void v1(f32); };
 struct Q { f32 a, b, c, d; };
 struct M { f32 m[16]; };
@@ -8,7 +8,7 @@ extern "C" f32 D_00870060;
 extern "C" int func_001F8060(void*);
 extern "C" void func_001F7510(int, Q*);
 extern "C" void func_001FA0A0(M*);
-extern "C" void func_001FA0B0(M*, C_0084A2C0*);
+extern "C" void func_001FA0B0(M*, CVector*);
 extern "C" void func_001F9E80(M*, Q*);
 extern "C" void func_001F9F90(M*, f32);
 extern "C" void func_001F9F00(M*, f32);
@@ -21,7 +21,7 @@ extern "C" void func_00429010(char* self) {
     M q30;
     func_001FA0A0(&q30);
     {
-        C_0084A2C0 t(self + 0x178);
+        CVector t(self + 0x178);
         func_001FA0B0(&q30, &t);
     }
     func_001F9E80(&q30, &q70);

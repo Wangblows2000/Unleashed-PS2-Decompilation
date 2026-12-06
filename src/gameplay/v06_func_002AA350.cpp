@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" void* func_000D6BD0(u32 n);
-class C_0084A720 {
+class boost_detail_sp_counted_base {
 public:
     s64 use; s64 weak;
-    C_0084A720() : use(1), weak(1) {}
-    virtual ~C_0084A720();
+    boost_detail_sp_counted_base() : use(1), weak(1) {}
+    virtual ~boost_detail_sp_counted_base();
     virtual void dispose();
     virtual void destroy();
     void release() { if (--use == 0) { dispose(); if (--weak == 0) destroy(); } }
@@ -19,21 +19,21 @@ public:
     static void* operator new(unsigned int, void* p) { return p; }
     static void operator delete(void* p);
 };
-class C_00852660 : public CC_00163E30 { public: C_00852660() {} virtual void v0(); };
-class C_00852580 : public C_00852660 { public: C_00852580() {} virtual void v0(); char pad[0x58]; };
-typedef C_00852580 D;
-class C_008525B0 : public C_0084A720 { public: D* p; C_008525B0(D* q) : p(q) {} virtual void dispose(); };
-class C_0084A6A0 { public: C_0084A6A0() {} virtual ~C_0084A6A0() {} virtual const char* what() const; };
-class C_0084A6B0 : public C_0084A6A0 { public: C_0084A6B0() {} virtual ~C_0084A6B0() {} virtual const char* what() const; };
+class CStateMachine_CBoostCameraPlugin_CState : public CC_00163E30 { public: CStateMachine_CBoostCameraPlugin_CState() {} virtual void v0(); };
+class CBoostCameraPlugin_CStateBoosting : public CStateMachine_CBoostCameraPlugin_CState { public: CBoostCameraPlugin_CStateBoosting() {} virtual void v0(); char pad[0x58]; };
+typedef CBoostCameraPlugin_CStateBoosting D;
+class boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoosting : public boost_detail_sp_counted_base { public: D* p; boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoosting(D* q) : p(q) {} virtual void dispose(); };
+class std_exception { public: std_exception() {} virtual ~std_exception() {} virtual const char* what() const; };
+class std_bad_alloc : public std_exception { public: std_bad_alloc() {} virtual ~std_bad_alloc() {} virtual const char* what() const; };
 extern "C" void CStateMachineBase_CStateBase_Construct(void* p);
 extern "C" u8 D_00852660[];
 extern "C" u8 D_00852580[];
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct SC {
-    C_0084A720* pi;
+    boost_detail_sp_counted_base* pi;
     SC(D* p) : pi(0) {
-        pi = new C_008525B0(p);
-        if (pi == 0) { delete p; func_000D15C0(C_0084A6B0()); }
+        pi = new boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoosting(p);
+        if (pi == 0) { delete p; func_000D15C0(std_bad_alloc()); }
     }
     SC(const SC& r) : pi(r.pi) { if (pi != 0) pi->use++; }
     ~SC() { if (pi != 0) pi->release(); }

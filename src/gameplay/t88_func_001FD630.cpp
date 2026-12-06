@@ -1,23 +1,23 @@
 #include "common.h"
-class C_0085F0E0;
-extern "C" void hkpCdPointCollector_Construct2(C_0085F0E0* p, s32 f);
-class C_0085F0E0 {
+class hkpClosestCdPointCollector;
+extern "C" void hkpCdPointCollector_Construct2(hkpClosestCdPointCollector* p, s32 f);
+class hkpClosestCdPointCollector {
 public:
-    virtual ~C_0085F0E0() { hkpCdPointCollector_Construct2(this, 0); }
+    virtual ~hkpClosestCdPointCollector() { hkpCdPointCollector_Construct2(this, 0); }
     f32 a;
     char pad[0x8];
     char x10[0x1C];
     f32 b;
     s32 c;
     char pad2[0x14];
-    C_0085F0E0() : a(3.40282e38f), b(3.40282e38f), c(0) { a = 3.40282e38f; }
+    hkpClosestCdPointCollector() : a(3.40282e38f), b(3.40282e38f), c(0) { a = 3.40282e38f; }
 };
 class UnkVirt_001FD630 {
 public:
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
     virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13();
-    virtual void v14(C_0085F0E0* l, s32 f);
+    virtual void v14(hkpClosestCdPointCollector* l, s32 f);
     char pad[4];
     char* x8;
 };
@@ -38,7 +38,7 @@ struct G2 {
     ~G2() { char* q = p; if (q) { func_0054A4D0(*(char**)(q + 0x54) + 8); func_0054A4D0(q + 0x98); } }
 };
 extern "C" bool func_001FD630(void* s, void* out) {
-    C_0085F0E0 l;
+    hkpClosestCdPointCollector l;
     {
         G1 g1(func_001FACF0(s)->x8);
         G2 g2(func_001FACF0(s)->x8);

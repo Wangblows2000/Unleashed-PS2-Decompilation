@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
 class SpCB { public: long use; long weak; virtual void v0(); virtual void dispose(); virtual void destroy();
     void add_ref() { ++use; }
     void weak_release() { if (--weak == 0) destroy(); }
@@ -13,18 +13,18 @@ struct SC {
 struct SP { void* px; SC pn; };
 struct M64 { f32 m[16]; };
 extern "C" char D_007F1FD0[];
-extern "C" SP func_001E9100(C_0084A2C0*);
+extern "C" SP func_001E9100(CVector*);
 extern "C" void InvokeTargetByIdWithFileLine(void*, char*, int, int, SP);
 extern "C" M64 func_001F9E20(void*);
-extern "C" C_0084A2C0 func_001DA790(const M64&, const C_0084A2C0&);
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0*, const C_0084A2C0&);
+extern "C" CVector func_001DA790(const M64&, const CVector&);
+extern "C" CVector func_000DB420(CVector*, const CVector&);
 extern "C" void func_001FA0A0(M64*);
 extern "C" void func_001FA0B0(M64*, void*);
 extern "C" void func_001F9E80(M64*, void*);
 extern "C" void func_001FA490(void*, M64*);
 extern "C" int func_003C1F10(char* self, char* o) {
     M64 m;
-    C_0084A2C0 v;
+    CVector v;
     int fl = 0;
     {
         SP s = func_001E9100(&v);

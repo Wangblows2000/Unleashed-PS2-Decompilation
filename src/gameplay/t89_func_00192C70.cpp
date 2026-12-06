@@ -1,55 +1,55 @@
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 { virtual ~C_0084A6A0() {} };
-struct C_0084A6B0 : C_0084A6A0 {};
-struct C_0084A630 {
+struct std_exception { virtual ~std_exception() {} };
+struct std_bad_alloc : std_exception {};
+struct CMessage {
     int a; char pad[8];
-    C_0084A630() : a(0) {}
-    virtual ~C_0084A630();
+    CMessage() : a(0) {}
+    virtual ~CMessage();
 };
-struct C_0084A600 : C_0084A630 {
-    C_0084A600() {}
-    virtual ~C_0084A600();
+struct CMessageTypeGet : CMessage {
+    CMessageTypeGet() {}
+    virtual ~CMessageTypeGet();
 };
 extern "C" void func_001F9760(void*, const void*);
-struct C_0084A2C0 {
+struct CVector {
     f32 x, y, z;
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
-extern C_0084A2C0 D_007C2DD0;
-struct C_0084C668 : C_0084A600 {
+extern CVector D_007C2DD0;
+struct Message_MsgGetReactionPlateInfo : CMessageTypeGet {
     int k; int pad14[3];
-    C_0084A2C0 v;
+    CVector v;
     int f30, f34, f38, f3C;
-    C_0084C668() : k(6), v(D_007C2DD0) { f30 = 0; f34 = 0; f38 = 1; f3C = 0; }
-    virtual ~C_0084C668();
+    Message_MsgGetReactionPlateInfo() : k(6), v(D_007C2DD0) { f30 = 0; f34 = 0; f38 = 1; f3C = 0; }
+    virtual ~Message_MsgGetReactionPlateInfo();
 };
-struct C_0084C650 : C_0084A720 {
-    C_0084C668* px_;
-    C_0084C650(C_0084C668* p) : px_(p) {}
-    virtual ~C_0084C650();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateInfo : boost_detail_sp_counted_base {
+    Message_MsgGetReactionPlateInfo* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateInfo(Message_MsgGetReactionPlateInfo* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateInfo();
 };
 extern "C" void HeapStack_Push(int);
 extern "C" void HeapStack_Pop();
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
-struct R { C_0084C668* px; C_0084A720* pi; };
+struct R { Message_MsgGetReactionPlateInfo* px; boost_detail_sp_counted_base* pi; };
 extern "C" void func_00192C70(R* t) {
     HeapStack_Push(2);
-    C_0084C668* o = new C_0084C668();
+    Message_MsgGetReactionPlateInfo* o = new Message_MsgGetReactionPlateInfo();
     HeapStack_Pop();
     t->px = o;
     t->pi = 0;
-    t->pi = new C_0084C650(o);
+    t->pi = new boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateInfo(o);
     if (t->pi == 0) {
         delete o;
-        func_000D15C0(C_0084A6B0());
+        func_000D15C0(std_bad_alloc());
     }
     func_000E9D30(&t->pi, o, o);
 }

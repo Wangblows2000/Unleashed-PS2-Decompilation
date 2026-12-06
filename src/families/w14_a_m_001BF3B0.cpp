@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x001BF3B0 (196 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template Generated (w14 gen2): MW C++ destructor of C_0084E940 with base CD_00179EE0 (K9 layout)
+// Family template Generated (w14 gen2): MW C++ destructor of CSonic with base CD_00179EE0 (K9 layout)
 // body: ('vthis', 28); ('fr', 912, 1027968, 8913520, 8859392, 8859388); ('call', 1543040)
 // members: . Concrete addresses; class names are placeholders.
-// SYMBOL: __dt__10C_0084E940Fv
+// SYMBOL: __dt__6CSonicFv
 #include "common.h"
 extern "C" void func_000FAF80(void* p);
 extern s32 D_00872F00;
@@ -36,10 +36,10 @@ struct CD_00179EE0 : UnkP_X, UnkQ_X {
     virtual ~CD_00179EE0();
 };
 #endif
-struct C_0084E940 : CD_00179EE0 {
+struct CSonic : CD_00179EE0 {
     u8 pad0[0x344];
     u8 flag390;
-    virtual ~C_0084E940();
+    virtual ~CSonic();
     virtual void unk_v10();
     virtual void unk_v11();
     virtual void unk_v12();
@@ -60,7 +60,7 @@ struct C_0084E940 : CD_00179EE0 {
     virtual void unk_v27();
     virtual void unk_v28();
 };
-C_0084E940::~C_0084E940() {
+CSonic::~CSonic() {
     unk_v28();
     if (flag390) {
         if (D_00872F00 > 0) {

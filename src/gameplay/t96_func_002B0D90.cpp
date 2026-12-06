@@ -1,14 +1,14 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
 extern "C" void func_001F9760(void*, const void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 V;
+typedef CVector V;
 struct P {
     u8 a;
     u8 b;
@@ -23,17 +23,17 @@ public:
     CC_00163E30();
     char pad[0x58];
 };
-class C_0084AC40 : public CC_00163E30 {
+class CStateMachine_TObjCamera_CState : public CC_00163E30 {
 public:
-    C_0084AC40() {}
+    CStateMachine_TObjCamera_CState() {}
     virtual void v0();
 };
-class C_0084AC70 : public C_0084AC40 {
+class CCameraController : public CStateMachine_TObjCamera_CState {
 public:
-    C_0084AC70() {}
+    CCameraController() {}
     virtual void v0();
 };
-class C_00852940 : public C_0084AC70 {
+class CPlayer2DNormalCameraNew : public CCameraController {
 public:
     u8 b5C;
     P m60;
@@ -48,7 +48,7 @@ public:
     V v110;
     s32 f120;
     u8 b124;
-    C_00852940();
+    CPlayer2DNormalCameraNew();
     virtual void v0();
 };
-C_00852940::C_00852940() : b5C(0), m60(D_00885580), f120(0), b124(1) {}
+CPlayer2DNormalCameraNew::CPlayer2DNormalCameraNew() : b5C(0), m60(D_00885580), f120(0), b124(1) {}

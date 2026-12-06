@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x003EEC40 (160 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_008576D0 (vtable 008576D0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimCommonItemBox (vtable 008576D0) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_003EF010(this); func_003EEF10(this).
 // Members (out of line, flags -1): CD_003D7AE0 at +428, CD_000DA130 at +460, CD_002F3970 at +492. Class names are
 // placeholders.
-// SYMBOL: __dt__10C_008576D0Fv
+// SYMBOL: __dt__16GimCommonItemBoxFv
 #include "common.h"
 extern "C" void func_003EF010(void* self);
 extern "C" void func_003EEF10(void* self);
@@ -55,14 +55,14 @@ struct CD_001089E0 : UnkP_003EEC40, UnkQ_003EEC40 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_008576D0 : CD_001089E0 {
+struct GimCommonItemBox : CD_001089E0 {
     u8 pad0[428 - 0x4C];
     CD_003D7AE0 m0;
     CD_000DA130 m1;
     CD_002F3970 m2;
-    virtual ~C_008576D0();
+    virtual ~GimCommonItemBox();
 };
-C_008576D0::~C_008576D0() {
+GimCommonItemBox::~GimCommonItemBox() {
     func_003EF010(this);
     func_003EEF10(this);
 }
@@ -70,11 +70,11 @@ C_008576D0::~C_008576D0() {
 
 /* SLUS_218.46 0x004DE2A0 (160 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_0085CE40 (vtable 0085CE40) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimMissTreasureItem (vtable 0085CE40) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_004DE5B0(this); func_004DE540(this).
 // Members (out of line, flags -1): CD_003D7AE0 at +420, CD_000DA130 at +452, CD_003D7EA0 at +476. Class names are
 // placeholders.
-// SYMBOL: __dt__10C_0085CE40Fv
+// SYMBOL: __dt__19GimMissTreasureItemFv
 #include "common.h"
 extern "C" void func_004DE5B0(void* self);
 extern "C" void func_004DE540(void* self);
@@ -122,14 +122,14 @@ struct CD_001089E0 : UnkP_004DE2A0, UnkQ_004DE2A0 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_0085CE40 : CD_001089E0 {
+struct GimMissTreasureItem : CD_001089E0 {
     u8 pad0[420 - 0x4C];
     CD_003D7AE0 m0;
     CD_000DA130 m1;
     CD_003D7EA0 m2;
-    virtual ~C_0085CE40();
+    virtual ~GimMissTreasureItem();
 };
-C_0085CE40::~C_0085CE40() {
+GimMissTreasureItem::~GimMissTreasureItem() {
     func_004DE5B0(this);
     func_004DE540(this);
 }

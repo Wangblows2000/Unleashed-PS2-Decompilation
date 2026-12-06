@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector() {} };
 struct Q4 { f32 x, y, z, w; };
 extern "C" char D_00859980[];
 extern "C" char D_0084A2C0[];
@@ -9,8 +9,8 @@ extern "C" Q4 D_007C2DB0;
 extern "C" const f32 D_0087218C SD, D_00872190 SD, D_00872194 SD, D_00872198 SD, D_0087219C SD, D_008721A0 SD, D_008721A4 SD;
 extern "C" void CPyramidBase_Construct(void*);
 extern "C" void func_001F94C0(void*);
-extern "C" C_0084A2C0 func_000DB420(void*, void*);
-extern "C" void func_002BD1C0(void*, C_0084A2C0*, f32, f32, f32, f32, f32, f32, f32);
+extern "C" CVector func_000DB420(void*, void*);
+extern "C" void func_002BD1C0(void*, CVector*, f32, f32, f32, f32, f32, f32, f32);
 extern "C" void func_002BD5D0(void*, int);
 struct CC_001FE690 { char pad[0x10]; CC_001FE690(); };
 struct CC_001FE960 { char pad[0x10]; CC_001FE960(int); };
@@ -29,7 +29,7 @@ extern "C" char* CPyramidHandle_Construct(char* s) {
     func_000DB420(s + 0x160, D_007C2DD0);
     *(int*)(s + 0x170) = 0;
     *(int*)(s + 0x174) = 0;
-    C_0084A2C0 v(0.0f, 0.0f, 0.0f);
+    CVector v(0.0f, 0.0f, 0.0f);
     func_002BD1C0(s, &v, D_0087218C, D_00872190, D_00872194, D_00872198, D_0087219C, D_008721A0, D_008721A4);
     func_002BD5D0(s, func_001FEE70(CC_001FE690(), CC_001FE960(0x2D)));
     return s;

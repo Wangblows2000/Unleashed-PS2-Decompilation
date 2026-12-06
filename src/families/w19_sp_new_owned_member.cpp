@@ -4,24 +4,24 @@
 /* SLUS_218.46 0x00198E20 (280 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 104) = out-of-line base
-// constructor CC_00175550 (class of size 0x5C), own vtable C_0084CD60, then an owned member at +0x5C replaced with
+// constructor CC_00175550 (class of size 0x5C), own vtable TPostureBrake_CPlayerSpeedPosture3DCommon, then an owned member at +0x5C replaced with
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084CD40; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: func_00198E20
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -44,59 +44,59 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct C_0084CD60 : CC_00175550 {
+struct TPostureBrake_CPlayerSpeedPosture3DCommon : CC_00175550 {
     UnkOwner unkm;
     u8 unkt[104 - 0x5C - 4];
-    C_0084CD60() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
-    virtual ~C_0084CD60();
+    TPostureBrake_CPlayerSpeedPosture3DCommon() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
+    virtual ~TPostureBrake_CPlayerSpeedPosture3DCommon();
 };
-struct C_0084CD40 : C_0084A720 {
-    C_0084CD60* px_;
-    C_0084CD40(C_0084CD60* p) : px_(p) {}
-    virtual ~C_0084CD40();
+struct boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture3DCommon : boost_detail_sp_counted_base {
+    TPostureBrake_CPlayerSpeedPosture3DCommon* px_;
+    boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture3DCommon(TPostureBrake_CPlayerSpeedPosture3DCommon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture3DCommon();
 };
-extern "C" void func_000E9D30(void* pn, C_0084CD60* p, C_0084CD60* q);
+extern "C" void func_000E9D30(void* pn, TPostureBrake_CPlayerSpeedPosture3DCommon* p, TPostureBrake_CPlayerSpeedPosture3DCommon* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084CD60* p) : pi_(0) {
-        pi_ = new C_0084CD40(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(TPostureBrake_CPlayerSpeedPosture3DCommon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture3DCommon(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084CD60* px;
+    TPostureBrake_CPlayerSpeedPosture3DCommon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084CD60* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(TPostureBrake_CPlayerSpeedPosture3DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00198E20() {
-    return UnkSharedPtr(new C_0084CD60());
+    return UnkSharedPtr(new TPostureBrake_CPlayerSpeedPosture3DCommon());
 }
 #endif
 
 /* SLUS_218.46 0x00199040 (280 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 96) = out-of-line base
-// constructor CC_00175220 (class of size 0x5C), own vtable C_0084CD00, then an owned member at +0x5C replaced with
+// constructor CC_00175220 (class of size 0x5C), own vtable TPostureStop_CPlayerSpeedPosture3DCommon, then an owned member at +0x5C replaced with
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084CCE0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: func_00199040
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -119,59 +119,59 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct C_0084CD00 : CC_00175220 {
+struct TPostureStop_CPlayerSpeedPosture3DCommon : CC_00175220 {
     UnkOwner unkm;
     u8 unkt[96 - 0x5C - 4];
-    C_0084CD00() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
-    virtual ~C_0084CD00();
+    TPostureStop_CPlayerSpeedPosture3DCommon() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
+    virtual ~TPostureStop_CPlayerSpeedPosture3DCommon();
 };
-struct C_0084CCE0 : C_0084A720 {
-    C_0084CD00* px_;
-    C_0084CCE0(C_0084CD00* p) : px_(p) {}
-    virtual ~C_0084CCE0();
+struct boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture3DCommon : boost_detail_sp_counted_base {
+    TPostureStop_CPlayerSpeedPosture3DCommon* px_;
+    boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture3DCommon(TPostureStop_CPlayerSpeedPosture3DCommon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture3DCommon();
 };
-extern "C" void func_000E9D30(void* pn, C_0084CD00* p, C_0084CD00* q);
+extern "C" void func_000E9D30(void* pn, TPostureStop_CPlayerSpeedPosture3DCommon* p, TPostureStop_CPlayerSpeedPosture3DCommon* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084CD00* p) : pi_(0) {
-        pi_ = new C_0084CCE0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(TPostureStop_CPlayerSpeedPosture3DCommon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture3DCommon(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084CD00* px;
+    TPostureStop_CPlayerSpeedPosture3DCommon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084CD00* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(TPostureStop_CPlayerSpeedPosture3DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00199040() {
-    return UnkSharedPtr(new C_0084CD00());
+    return UnkSharedPtr(new TPostureStop_CPlayerSpeedPosture3DCommon());
 }
 #endif
 
 /* SLUS_218.46 0x00199BC0 (280 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 192) = out-of-line base
-// constructor CC_0020B660 (class of size 0x5C), own vtable C_0084CC00, then an owned member at +0x5C replaced with
+// constructor CC_0020B660 (class of size 0x5C), own vtable TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon, then an owned member at +0x5C replaced with
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084CBE0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: func_00199BC0
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -194,59 +194,59 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct C_0084CC00 : CC_0020B660 {
+struct TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon : CC_0020B660 {
     UnkOwner unkm;
     u8 unkt[192 - 0x5C - 4];
-    C_0084CC00() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
-    virtual ~C_0084CC00();
+    TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
+    virtual ~TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon();
 };
-struct C_0084CBE0 : C_0084A720 {
-    C_0084CC00* px_;
-    C_0084CBE0(C_0084CC00* p) : px_(p) {}
-    virtual ~C_0084CBE0();
+struct boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon : boost_detail_sp_counted_base {
+    TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon* px_;
+    boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon(TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon();
 };
-extern "C" void func_000E9D30(void* pn, C_0084CC00* p, C_0084CC00* q);
+extern "C" void func_000E9D30(void* pn, TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon* p, TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084CC00* p) : pi_(0) {
-        pi_ = new C_0084CBE0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084CC00* px;
+    TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084CC00* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00199BC0() {
-    return UnkSharedPtr(new C_0084CC00());
+    return UnkSharedPtr(new TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon());
 }
 #endif
 
 /* SLUS_218.46 0x0019A820 (280 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 96) = out-of-line base
-// constructor CC_002E0540 (class of size 0x5C), own vtable C_0084CB20, then an owned member at +0x5C replaced with
+// constructor CC_002E0540 (class of size 0x5C), own vtable TPostureShoesSliding_CPlayerSpeedPosture3DCommon, then an owned member at +0x5C replaced with
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084CB00; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: func_0019A820
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -269,59 +269,59 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct C_0084CB20 : CC_002E0540 {
+struct TPostureShoesSliding_CPlayerSpeedPosture3DCommon : CC_002E0540 {
     UnkOwner unkm;
     u8 unkt[96 - 0x5C - 4];
-    C_0084CB20() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
-    virtual ~C_0084CB20();
+    TPostureShoesSliding_CPlayerSpeedPosture3DCommon() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
+    virtual ~TPostureShoesSliding_CPlayerSpeedPosture3DCommon();
 };
-struct C_0084CB00 : C_0084A720 {
-    C_0084CB20* px_;
-    C_0084CB00(C_0084CB20* p) : px_(p) {}
-    virtual ~C_0084CB00();
+struct boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture3DCommon : boost_detail_sp_counted_base {
+    TPostureShoesSliding_CPlayerSpeedPosture3DCommon* px_;
+    boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture3DCommon(TPostureShoesSliding_CPlayerSpeedPosture3DCommon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture3DCommon();
 };
-extern "C" void func_000E9D30(void* pn, C_0084CB20* p, C_0084CB20* q);
+extern "C" void func_000E9D30(void* pn, TPostureShoesSliding_CPlayerSpeedPosture3DCommon* p, TPostureShoesSliding_CPlayerSpeedPosture3DCommon* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084CB20* p) : pi_(0) {
-        pi_ = new C_0084CB00(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(TPostureShoesSliding_CPlayerSpeedPosture3DCommon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture3DCommon(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084CB20* px;
+    TPostureShoesSliding_CPlayerSpeedPosture3DCommon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084CB20* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(TPostureShoesSliding_CPlayerSpeedPosture3DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0019A820() {
-    return UnkSharedPtr(new C_0084CB20());
+    return UnkSharedPtr(new TPostureShoesSliding_CPlayerSpeedPosture3DCommon());
 }
 #endif
 
 /* SLUS_218.46 0x0019AAC0 (280 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 96) = out-of-line base
-// constructor CC_00321A80 (class of size 0x5C), own vtable C_0084CAC0, then an owned member at +0x5C replaced with
+// constructor CC_00321A80 (class of size 0x5C), own vtable TPostureWallJumpReady_CPlayerSpeedPosture3DCommon, then an owned member at +0x5C replaced with
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084CAA0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: func_0019AAC0
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -344,59 +344,59 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct C_0084CAC0 : CC_00321A80 {
+struct TPostureWallJumpReady_CPlayerSpeedPosture3DCommon : CC_00321A80 {
     UnkOwner unkm;
     u8 unkt[96 - 0x5C - 4];
-    C_0084CAC0() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
-    virtual ~C_0084CAC0();
+    TPostureWallJumpReady_CPlayerSpeedPosture3DCommon() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
+    virtual ~TPostureWallJumpReady_CPlayerSpeedPosture3DCommon();
 };
-struct C_0084CAA0 : C_0084A720 {
-    C_0084CAC0* px_;
-    C_0084CAA0(C_0084CAC0* p) : px_(p) {}
-    virtual ~C_0084CAA0();
+struct boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture3DCommon : boost_detail_sp_counted_base {
+    TPostureWallJumpReady_CPlayerSpeedPosture3DCommon* px_;
+    boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture3DCommon(TPostureWallJumpReady_CPlayerSpeedPosture3DCommon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture3DCommon();
 };
-extern "C" void func_000E9D30(void* pn, C_0084CAC0* p, C_0084CAC0* q);
+extern "C" void func_000E9D30(void* pn, TPostureWallJumpReady_CPlayerSpeedPosture3DCommon* p, TPostureWallJumpReady_CPlayerSpeedPosture3DCommon* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084CAC0* p) : pi_(0) {
-        pi_ = new C_0084CAA0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(TPostureWallJumpReady_CPlayerSpeedPosture3DCommon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture3DCommon(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084CAC0* px;
+    TPostureWallJumpReady_CPlayerSpeedPosture3DCommon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084CAC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(TPostureWallJumpReady_CPlayerSpeedPosture3DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0019AAC0() {
-    return UnkSharedPtr(new C_0084CAC0());
+    return UnkSharedPtr(new TPostureWallJumpReady_CPlayerSpeedPosture3DCommon());
 }
 #endif
 
 /* SLUS_218.46 0x0019AD60 (280 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 96) = out-of-line base
-// constructor CC_0033C8D0 (class of size 0x5C), own vtable C_0084CA60, then an owned member at +0x5C replaced with
+// constructor CC_0033C8D0 (class of size 0x5C), own vtable TPostureWallWalkReady_CPlayerSpeedPosture3DCommon, then an owned member at +0x5C replaced with
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084CA40; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: func_0019AD60
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -419,59 +419,59 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct C_0084CA60 : CC_0033C8D0 {
+struct TPostureWallWalkReady_CPlayerSpeedPosture3DCommon : CC_0033C8D0 {
     UnkOwner unkm;
     u8 unkt[96 - 0x5C - 4];
-    C_0084CA60() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
-    virtual ~C_0084CA60();
+    TPostureWallWalkReady_CPlayerSpeedPosture3DCommon() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
+    virtual ~TPostureWallWalkReady_CPlayerSpeedPosture3DCommon();
 };
-struct C_0084CA40 : C_0084A720 {
-    C_0084CA60* px_;
-    C_0084CA40(C_0084CA60* p) : px_(p) {}
-    virtual ~C_0084CA40();
+struct boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture3DCommon : boost_detail_sp_counted_base {
+    TPostureWallWalkReady_CPlayerSpeedPosture3DCommon* px_;
+    boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture3DCommon(TPostureWallWalkReady_CPlayerSpeedPosture3DCommon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture3DCommon();
 };
-extern "C" void func_000E9D30(void* pn, C_0084CA60* p, C_0084CA60* q);
+extern "C" void func_000E9D30(void* pn, TPostureWallWalkReady_CPlayerSpeedPosture3DCommon* p, TPostureWallWalkReady_CPlayerSpeedPosture3DCommon* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084CA60* p) : pi_(0) {
-        pi_ = new C_0084CA40(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(TPostureWallWalkReady_CPlayerSpeedPosture3DCommon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture3DCommon(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084CA60* px;
+    TPostureWallWalkReady_CPlayerSpeedPosture3DCommon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084CA60* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(TPostureWallWalkReady_CPlayerSpeedPosture3DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0019AD60() {
-    return UnkSharedPtr(new C_0084CA60());
+    return UnkSharedPtr(new TPostureWallWalkReady_CPlayerSpeedPosture3DCommon());
 }
 #endif
 
 /* SLUS_218.46 0x0019B000 (280 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 144) = out-of-line base
-// constructor CC_0034E650 (class of size 0x5C), own vtable C_0084CA00, then an owned member at +0x5C replaced with
+// constructor CC_0034E650 (class of size 0x5C), own vtable TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon, then an owned member at +0x5C replaced with
 // `new CC_001733B0` (size 92; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084C9E0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: func_0019B000
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -494,59 +494,59 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct C_0084CA00 : CC_0034E650 {
+struct TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon : CC_0034E650 {
     UnkOwner unkm;
     u8 unkt[144 - 0x5C - 4];
-    C_0084CA00() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
-    virtual ~C_0084CA00();
+    TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon() { UnkOwner t(new CC_001733B0()); t.swap(unkm); }
+    virtual ~TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon();
 };
-struct C_0084C9E0 : C_0084A720 {
-    C_0084CA00* px_;
-    C_0084C9E0(C_0084CA00* p) : px_(p) {}
-    virtual ~C_0084C9E0();
+struct boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon : boost_detail_sp_counted_base {
+    TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon* px_;
+    boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon(TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon();
 };
-extern "C" void func_000E9D30(void* pn, C_0084CA00* p, C_0084CA00* q);
+extern "C" void func_000E9D30(void* pn, TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon* p, TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084CA00* p) : pi_(0) {
-        pi_ = new C_0084C9E0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084CA00* px;
+    TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084CA00* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0019B000() {
-    return UnkSharedPtr(new C_0084CA00());
+    return UnkSharedPtr(new TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon());
 }
 #endif
 
 /* SLUS_218.46 0x00204A30 (280 bytes) */
 #if FAMILY_INSTANCE == 7
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 104) = out-of-line base
-// constructor CC_00175550 (class of size 0x5C), own vtable C_0084F9E0, then an owned member at +0x5C replaced with
+// constructor CC_00175550 (class of size 0x5C), own vtable TPostureBrake_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
 // `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F9C0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: func_00204A30
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -569,59 +569,59 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct C_0084F9E0 : CC_00175550 {
+struct TPostureBrake_CPlayerSpeedPosture2DCommon : CC_00175550 {
     UnkOwner unkm;
     u8 unkt[104 - 0x5C - 4];
-    C_0084F9E0() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
-    virtual ~C_0084F9E0();
+    TPostureBrake_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
+    virtual ~TPostureBrake_CPlayerSpeedPosture2DCommon();
 };
-struct C_0084F9C0 : C_0084A720 {
-    C_0084F9E0* px_;
-    C_0084F9C0(C_0084F9E0* p) : px_(p) {}
-    virtual ~C_0084F9C0();
+struct boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
+    TPostureBrake_CPlayerSpeedPosture2DCommon* px_;
+    boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture2DCommon(TPostureBrake_CPlayerSpeedPosture2DCommon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture2DCommon();
 };
-extern "C" void func_000E9D30(void* pn, C_0084F9E0* p, C_0084F9E0* q);
+extern "C" void func_000E9D30(void* pn, TPostureBrake_CPlayerSpeedPosture2DCommon* p, TPostureBrake_CPlayerSpeedPosture2DCommon* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084F9E0* p) : pi_(0) {
-        pi_ = new C_0084F9C0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(TPostureBrake_CPlayerSpeedPosture2DCommon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture2DCommon(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084F9E0* px;
+    TPostureBrake_CPlayerSpeedPosture2DCommon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084F9E0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(TPostureBrake_CPlayerSpeedPosture2DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00204A30() {
-    return UnkSharedPtr(new C_0084F9E0());
+    return UnkSharedPtr(new TPostureBrake_CPlayerSpeedPosture2DCommon());
 }
 #endif
 
 /* SLUS_218.46 0x00204C50 (280 bytes) */
 #if FAMILY_INSTANCE == 8
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 96) = out-of-line base
-// constructor CC_00175220 (class of size 0x5C), own vtable C_0084F980, then an owned member at +0x5C replaced with
+// constructor CC_00175220 (class of size 0x5C), own vtable TPostureStop_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
 // `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F960; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: func_00204C50
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -644,59 +644,59 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct C_0084F980 : CC_00175220 {
+struct TPostureStop_CPlayerSpeedPosture2DCommon : CC_00175220 {
     UnkOwner unkm;
     u8 unkt[96 - 0x5C - 4];
-    C_0084F980() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
-    virtual ~C_0084F980();
+    TPostureStop_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
+    virtual ~TPostureStop_CPlayerSpeedPosture2DCommon();
 };
-struct C_0084F960 : C_0084A720 {
-    C_0084F980* px_;
-    C_0084F960(C_0084F980* p) : px_(p) {}
-    virtual ~C_0084F960();
+struct boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
+    TPostureStop_CPlayerSpeedPosture2DCommon* px_;
+    boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture2DCommon(TPostureStop_CPlayerSpeedPosture2DCommon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture2DCommon();
 };
-extern "C" void func_000E9D30(void* pn, C_0084F980* p, C_0084F980* q);
+extern "C" void func_000E9D30(void* pn, TPostureStop_CPlayerSpeedPosture2DCommon* p, TPostureStop_CPlayerSpeedPosture2DCommon* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084F980* p) : pi_(0) {
-        pi_ = new C_0084F960(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(TPostureStop_CPlayerSpeedPosture2DCommon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture2DCommon(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084F980* px;
+    TPostureStop_CPlayerSpeedPosture2DCommon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084F980* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(TPostureStop_CPlayerSpeedPosture2DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00204C50() {
-    return UnkSharedPtr(new C_0084F980());
+    return UnkSharedPtr(new TPostureStop_CPlayerSpeedPosture2DCommon());
 }
 #endif
 
 /* SLUS_218.46 0x00205070 (280 bytes) */
 #if FAMILY_INSTANCE == 9
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 192) = out-of-line base
-// constructor CC_0020B660 (class of size 0x5C), own vtable C_0084F900, then an owned member at +0x5C replaced with
+// constructor CC_0020B660 (class of size 0x5C), own vtable TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
 // `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F8E0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: func_00205070
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -719,59 +719,59 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct C_0084F900 : CC_0020B660 {
+struct TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon : CC_0020B660 {
     UnkOwner unkm;
     u8 unkt[192 - 0x5C - 4];
-    C_0084F900() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
-    virtual ~C_0084F900();
+    TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
+    virtual ~TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon();
 };
-struct C_0084F8E0 : C_0084A720 {
-    C_0084F900* px_;
-    C_0084F8E0(C_0084F900* p) : px_(p) {}
-    virtual ~C_0084F8E0();
+struct boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
+    TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon* px_;
+    boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon(TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon();
 };
-extern "C" void func_000E9D30(void* pn, C_0084F900* p, C_0084F900* q);
+extern "C" void func_000E9D30(void* pn, TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon* p, TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084F900* p) : pi_(0) {
-        pi_ = new C_0084F8E0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084F900* px;
+    TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084F900* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00205070() {
-    return UnkSharedPtr(new C_0084F900());
+    return UnkSharedPtr(new TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon());
 }
 #endif
 
 /* SLUS_218.46 0x002052D0 (280 bytes) */
 #if FAMILY_INSTANCE == 10
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 96) = out-of-line base
-// constructor CC_002E0540 (class of size 0x5C), own vtable C_0084F8A0, then an owned member at +0x5C replaced with
+// constructor CC_002E0540 (class of size 0x5C), own vtable TPostureShoesSliding_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
 // `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F880; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: func_002052D0
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -794,59 +794,59 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct C_0084F8A0 : CC_002E0540 {
+struct TPostureShoesSliding_CPlayerSpeedPosture2DCommon : CC_002E0540 {
     UnkOwner unkm;
     u8 unkt[96 - 0x5C - 4];
-    C_0084F8A0() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
-    virtual ~C_0084F8A0();
+    TPostureShoesSliding_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
+    virtual ~TPostureShoesSliding_CPlayerSpeedPosture2DCommon();
 };
-struct C_0084F880 : C_0084A720 {
-    C_0084F8A0* px_;
-    C_0084F880(C_0084F8A0* p) : px_(p) {}
-    virtual ~C_0084F880();
+struct boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
+    TPostureShoesSliding_CPlayerSpeedPosture2DCommon* px_;
+    boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture2DCommon(TPostureShoesSliding_CPlayerSpeedPosture2DCommon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture2DCommon();
 };
-extern "C" void func_000E9D30(void* pn, C_0084F8A0* p, C_0084F8A0* q);
+extern "C" void func_000E9D30(void* pn, TPostureShoesSliding_CPlayerSpeedPosture2DCommon* p, TPostureShoesSliding_CPlayerSpeedPosture2DCommon* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084F8A0* p) : pi_(0) {
-        pi_ = new C_0084F880(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(TPostureShoesSliding_CPlayerSpeedPosture2DCommon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture2DCommon(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084F8A0* px;
+    TPostureShoesSliding_CPlayerSpeedPosture2DCommon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084F8A0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(TPostureShoesSliding_CPlayerSpeedPosture2DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_002052D0() {
-    return UnkSharedPtr(new C_0084F8A0());
+    return UnkSharedPtr(new TPostureShoesSliding_CPlayerSpeedPosture2DCommon());
 }
 #endif
 
 /* SLUS_218.46 0x002054F0 (280 bytes) */
 #if FAMILY_INSTANCE == 11
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 96) = out-of-line base
-// constructor CC_00321A80 (class of size 0x5C), own vtable C_0084F840, then an owned member at +0x5C replaced with
+// constructor CC_00321A80 (class of size 0x5C), own vtable TPostureWallJumpReady_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
 // `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F820; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: func_002054F0
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -869,59 +869,59 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct C_0084F840 : CC_00321A80 {
+struct TPostureWallJumpReady_CPlayerSpeedPosture2DCommon : CC_00321A80 {
     UnkOwner unkm;
     u8 unkt[96 - 0x5C - 4];
-    C_0084F840() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
-    virtual ~C_0084F840();
+    TPostureWallJumpReady_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
+    virtual ~TPostureWallJumpReady_CPlayerSpeedPosture2DCommon();
 };
-struct C_0084F820 : C_0084A720 {
-    C_0084F840* px_;
-    C_0084F820(C_0084F840* p) : px_(p) {}
-    virtual ~C_0084F820();
+struct boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
+    TPostureWallJumpReady_CPlayerSpeedPosture2DCommon* px_;
+    boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture2DCommon(TPostureWallJumpReady_CPlayerSpeedPosture2DCommon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture2DCommon();
 };
-extern "C" void func_000E9D30(void* pn, C_0084F840* p, C_0084F840* q);
+extern "C" void func_000E9D30(void* pn, TPostureWallJumpReady_CPlayerSpeedPosture2DCommon* p, TPostureWallJumpReady_CPlayerSpeedPosture2DCommon* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084F840* p) : pi_(0) {
-        pi_ = new C_0084F820(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(TPostureWallJumpReady_CPlayerSpeedPosture2DCommon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture2DCommon(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084F840* px;
+    TPostureWallJumpReady_CPlayerSpeedPosture2DCommon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084F840* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(TPostureWallJumpReady_CPlayerSpeedPosture2DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_002054F0() {
-    return UnkSharedPtr(new C_0084F840());
+    return UnkSharedPtr(new TPostureWallJumpReady_CPlayerSpeedPosture2DCommon());
 }
 #endif
 
 /* SLUS_218.46 0x00205710 (280 bytes) */
 #if FAMILY_INSTANCE == 12
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 96) = out-of-line base
-// constructor CC_0033C8D0 (class of size 0x5C), own vtable C_0084F7E0, then an owned member at +0x5C replaced with
+// constructor CC_0033C8D0 (class of size 0x5C), own vtable TPostureWallWalkReady_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
 // `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F7C0; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: func_00205710
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -944,59 +944,59 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct C_0084F7E0 : CC_0033C8D0 {
+struct TPostureWallWalkReady_CPlayerSpeedPosture2DCommon : CC_0033C8D0 {
     UnkOwner unkm;
     u8 unkt[96 - 0x5C - 4];
-    C_0084F7E0() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
-    virtual ~C_0084F7E0();
+    TPostureWallWalkReady_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
+    virtual ~TPostureWallWalkReady_CPlayerSpeedPosture2DCommon();
 };
-struct C_0084F7C0 : C_0084A720 {
-    C_0084F7E0* px_;
-    C_0084F7C0(C_0084F7E0* p) : px_(p) {}
-    virtual ~C_0084F7C0();
+struct boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
+    TPostureWallWalkReady_CPlayerSpeedPosture2DCommon* px_;
+    boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture2DCommon(TPostureWallWalkReady_CPlayerSpeedPosture2DCommon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture2DCommon();
 };
-extern "C" void func_000E9D30(void* pn, C_0084F7E0* p, C_0084F7E0* q);
+extern "C" void func_000E9D30(void* pn, TPostureWallWalkReady_CPlayerSpeedPosture2DCommon* p, TPostureWallWalkReady_CPlayerSpeedPosture2DCommon* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084F7E0* p) : pi_(0) {
-        pi_ = new C_0084F7C0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(TPostureWallWalkReady_CPlayerSpeedPosture2DCommon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture2DCommon(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084F7E0* px;
+    TPostureWallWalkReady_CPlayerSpeedPosture2DCommon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084F7E0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(TPostureWallWalkReady_CPlayerSpeedPosture2DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00205710() {
-    return UnkSharedPtr(new C_0084F7E0());
+    return UnkSharedPtr(new TPostureWallWalkReady_CPlayerSpeedPosture2DCommon());
 }
 #endif
 
 /* SLUS_218.46 0x00205930 (280 bytes) */
 #if FAMILY_INSTANCE == 13
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 144) = out-of-line base
-// constructor CC_0034E650 (class of size 0x5C), own vtable C_0084F780, then an owned member at +0x5C replaced with
+// constructor CC_0034E650 (class of size 0x5C), own vtable TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon, then an owned member at +0x5C replaced with
 // `new CC_00260DA0` (size 224; local owner swapped in, old value deleted through virtual slot 3). Heap-allocated shared_count
 // (impl vtable 0084F760; fixed bases vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new.
 // Names and fields UNKNOWN.
 // SYMBOL: func_00205930
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -1019,34 +1019,34 @@ struct UnkOwner {
     void swap(UnkOwner& o) { UnkObjBase* t = p; p = o.p; o.p = t; }
     void reset(UnkObjBase* q) { UnkOwner(q).swap(*this); }
 };
-struct C_0084F780 : CC_0034E650 {
+struct TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon : CC_0034E650 {
     UnkOwner unkm;
     u8 unkt[144 - 0x5C - 4];
-    C_0084F780() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
-    virtual ~C_0084F780();
+    TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon() { UnkOwner t(new CC_00260DA0()); t.swap(unkm); }
+    virtual ~TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon();
 };
-struct C_0084F760 : C_0084A720 {
-    C_0084F780* px_;
-    C_0084F760(C_0084F780* p) : px_(p) {}
-    virtual ~C_0084F760();
+struct boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
+    TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon* px_;
+    boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon(TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon();
 };
-extern "C" void func_000E9D30(void* pn, C_0084F780* p, C_0084F780* q);
+extern "C" void func_000E9D30(void* pn, TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon* p, TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084F780* p) : pi_(0) {
-        pi_ = new C_0084F760(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084F780* px;
+    TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084F780* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00205930() {
-    return UnkSharedPtr(new C_0084F780());
+    return UnkSharedPtr(new TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon());
 }
 #endif

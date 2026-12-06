@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_157a4b40_184.cpp",
  "template_sha256": "5f1c7fd9844b3e7799f0f8683e0414f5405cd22541c5309ee455a980f0cfa361",
  "generated_source": "src/families/w1_a2_157a4b40_184.cpp",
- "generated_source_sha256": "7c1fb1e1e55c034374644fca951aac4fb0b95356a1604e00e0ee3a25f24c0dde",
+ "generated_source_sha256": "10884b2397c1163842ad75ef86449490ec2f41e4137b08c620a3ca2ef1dcb224",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -77,43 +77,46 @@
    "module": "SLUS_218.46",
    "function": "0x0032F6D0",
    "size": 184,
-   "symbol": "__dt__10C_008545C8Fv",
+   "symbol": "__dt__23Message_MsgApplyImpulseFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A640": "0x0084A640",
-    "__vt__10C_008545C8": "0x008545C8"
+    "__vt__15CMessageTypeSet": "0x0084A640",
+    "__vt__23Message_MsgApplyImpulse": "0x008545C8",
+    "__vt__7CVector": "0x0084A2C0",
+    "__vt__8CMessage": "0x0084A630"
    },
    "original_bytes_sha256": "bc7a96b23fe7a77f7deb96849ec8cf815238711253fa81bc97216f6b847923ec",
    "compiled_function_sha256": "4009abc43693d55f85614b1b7f3cf6df620ce7ce8cc053d1e5ce4fdd4b7703f2",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008545C8Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00400F90",
    "size": 184,
-   "symbol": "__dt__10C_00857B08Fv",
+   "symbol": "__dt__26Message_MsgHitJumpSelectorFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A640": "0x0084A640",
-    "__vt__10C_00857B08": "0x00857B08"
+    "__vt__15CMessageTypeSet": "0x0084A640",
+    "__vt__26Message_MsgHitJumpSelector": "0x00857B08",
+    "__vt__7CVector": "0x0084A2C0",
+    "__vt__8CMessage": "0x0084A630"
    },
    "original_bytes_sha256": "9626041051b4715808c04c7b9c8f6c716798f8f65709c3c218f8d4aeba595f1a",
    "compiled_function_sha256": "91e1067db08b8780a5328b1146d7604a485648b067328117fe3f281019acd1fc",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00857B08Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -4,12 +4,12 @@ extern "C" s32 D_0087F7BC[];
 extern "C" char D_007CF5A8[];
 extern "C" char D_007CF5B0[];
 extern "C" s32 func_0067EA78(const void* a, const void* b, u32 n);
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 class CC_002DBB50 {
 public:
     char pad0[0x10];
-    C_0084A2C0 a;
-    C_0084A2C0 b;
+    CVector a;
+    CVector b;
     char pad30[0xF0 - 0x30];
     CC_002DBB50();
 };

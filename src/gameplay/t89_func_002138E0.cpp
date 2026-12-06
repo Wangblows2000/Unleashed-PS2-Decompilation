@@ -1,46 +1,46 @@
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 { virtual ~C_0084A6A0() {} };
-struct C_0084A6B0 : C_0084A6A0 {};
-struct C_0084A630 {
+struct std_exception { virtual ~std_exception() {} };
+struct std_bad_alloc : std_exception {};
+struct CMessage {
     int a; char pad[8];
-    C_0084A630() : a(0) {}
-    virtual ~C_0084A630();
+    CMessage() : a(0) {}
+    virtual ~CMessage();
 };
-struct C_0084A600 : C_0084A630 {
-    C_0084A600() {}
-    virtual ~C_0084A600();
+struct CMessageTypeGet : CMessage {
+    CMessageTypeGet() {}
+    virtual ~CMessageTypeGet();
 };
-struct C_00850208 : C_0084A600 {
+struct Message_MsgIsBrokenForecast : CMessageTypeGet {
     int x; int y; int z;
-    C_00850208(int p, int q, int r) { x = p; y = q; z = r; }
-    virtual ~C_00850208();
+    Message_MsgIsBrokenForecast(int p, int q, int r) { x = p; y = q; z = r; }
+    virtual ~Message_MsgIsBrokenForecast();
 };
-struct C_008501F0 : C_0084A720 {
-    C_00850208* px_;
-    C_008501F0(C_00850208* p) : px_(p) {}
-    virtual ~C_008501F0();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsBrokenForecast : boost_detail_sp_counted_base {
+    Message_MsgIsBrokenForecast* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgIsBrokenForecast(Message_MsgIsBrokenForecast* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsBrokenForecast();
 };
 extern "C" void HeapStack_Push(int);
 extern "C" void HeapStack_Pop();
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
-struct R { C_00850208* px; C_0084A720* pi; };
+struct R { Message_MsgIsBrokenForecast* px; boost_detail_sp_counted_base* pi; };
 extern "C" void func_002138E0(R* t, int a, const int* b, const int* c) {
     HeapStack_Push(2);
-    C_00850208* o = new C_00850208(a, *b, *c);
+    Message_MsgIsBrokenForecast* o = new Message_MsgIsBrokenForecast(a, *b, *c);
     HeapStack_Pop();
     t->px = o;
     t->pi = 0;
-    t->pi = new C_008501F0(o);
+    t->pi = new boost_detail_sp_counted_impl_p_Message_MsgIsBrokenForecast(o);
     if (t->pi == 0) {
         delete o;
-        func_000D15C0(C_0084A6B0());
+        func_000D15C0(std_bad_alloc());
     }
     func_000E9D30(&t->pi, o, o);
 }

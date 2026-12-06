@@ -3,8 +3,8 @@ extern "C" char D_007F0A58[], D_007F0A68[], D_007F0A78[], D_007F0A88[], D_007EFE
 extern u8 D_00871C94;
 extern "C" int func_00217530(void*, char*, char*);
 struct CD_00286430 { virtual ~CD_00286430(); unsigned unk4; };
-struct C_00850390 : CD_00286430 { ~C_00850390() {} };
-extern "C" C_00850390 func_002194A0(void* s, void* a, void* b, int n);
+struct CSDLIB_RCPtr_CSDLIB_CScene : CD_00286430 { ~CSDLIB_RCPtr_CSDLIB_CScene() {} };
+extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_002194A0(void* s, void* a, void* b, int n);
 extern "C" void func_003B28F0(char* self) {
     char* arr1[5] = {D_007F0A58, D_007F0A68, D_007F0A78, D_007F0A88, 0};
     char* arr2[3] = {D_007EFEE8, D_007EFED8, 0};

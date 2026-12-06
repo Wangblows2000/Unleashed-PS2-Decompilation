@@ -1,31 +1,31 @@
 #include "common.h"
 extern "C" void func_001F94C0(void* p);
 extern "C" void func_001F9760(void* d, const void* s);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
-struct C_0084A630 {
+struct CMessage {
     int a; char pad[8];
-    C_0084A630() : a(0) {}
-    virtual ~C_0084A630() {}
+    CMessage() : a(0) {}
+    virtual ~CMessage() {}
 };
-struct C_0084EF38 : C_0084A630 {
-    C_0084A2C0* p;
-    C_0084EF38(C_0084A2C0* q) : p(q) {}
-    virtual ~C_0084EF38() {}
+struct Message_MsgGetPosition : CMessage {
+    CVector* p;
+    Message_MsgGetPosition(CVector* q) : p(q) {}
+    virtual ~Message_MsgGetPosition() {}
 };
-struct C_0084A650 : C_0084A630 {
-    C_0084A2C0 v;
-    C_0084A650(const C_0084A2C0& o) : v(o) {}
-    virtual ~C_0084A650() {}
+struct Message_MsgSetPosition : CMessage {
+    CVector v;
+    Message_MsgSetPosition(const CVector& o) : v(o) {}
+    virtual ~Message_MsgSetPosition() {}
 };
-struct C_00855110 : C_0084A630 {
-    C_00855110() {}
-    virtual ~C_00855110() {}
+struct Message_MsgResetVelocity : CMessage {
+    Message_MsgResetVelocity() {}
+    virtual ~Message_MsgResetVelocity() {}
 };
 class UnkVirt_0037A5A0 {
 public:
@@ -101,12 +101,12 @@ extern "C" UnkVirt_0037A5A0* func_0037AD40(void* s);
 extern "C" UnkVirt_0037A5A0* func_0037AD50(void* s);
 extern "C" void func_0037A5A0(char* self) {
     if (*(s32*)(self + 0x60) == 0) {
-        C_0084A2C0 v;
-        C_0084EF38 m1(&v);
+        CVector v;
+        Message_MsgGetPosition m1(&v);
         func_0037AD40(self)->v63(&m1);
-        C_0084A650 m2(v);
+        Message_MsgSetPosition m2(v);
         func_0037AD50(self)->v64(&m2);
-        C_00855110 m3;
+        Message_MsgResetVelocity m3;
         func_0037AD50(self)->v45(&m3);
         *(s32*)(self + 0x60) = 0;
     }

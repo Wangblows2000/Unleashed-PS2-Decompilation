@@ -1,30 +1,30 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0* d, const C_0084A2C0* s);
-extern "C" C_0084A2C0 D_007C2DD0;
+extern "C" CVector func_000DB420(CVector* d, const CVector* s);
+extern "C" CVector D_007C2DD0;
 struct S20B720 {
     char pad0[0x60];
-    C_0084A2C0 v60;
-    C_0084A2C0 v70;
+    CVector v60;
+    CVector v70;
     s32 n80;
     char pad84[0xC];
-    C_0084A2C0 v90;
+    CVector v90;
     s32 nA0;
     char padA4[0xC];
     char pB0[4];
 };
 extern "C" void* func_00175BB0(S20B720* s);
 extern "C" void func_00175AD0(S20B720* s);
-extern "C" C_0084A2C0 func_00183250(void* o);
+extern "C" CVector func_00183250(void* o);
 extern "C" void func_00183660(void* o);
-extern "C" C_0084A2C0 func_00188FA0(void* o);
-extern "C" C_0084A2C0 func_00189010(void* o);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0& v, f32 s);
-extern "C" void func_00189070(void* o, const C_0084A2C0& v);
+extern "C" CVector func_00188FA0(void* o);
+extern "C" CVector func_00189010(void* o);
+extern "C" CVector func_0016F6D0(const CVector& v, f32 s);
+extern "C" void func_00189070(void* o, const CVector& v);
 extern "C" void func_0019CAA0(void* p);
 extern "C" void func_001856D0(void* o, s32 n);
 extern "C" void func_001E2520(void* o);

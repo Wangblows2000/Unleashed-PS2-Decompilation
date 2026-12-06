@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: MSL red-black tree subtree destroy (erase(x) { erase(x->left); erase(x->right);
 // value_alloc().destroy(&x->value); node_alloc().deallocate(x, 1); }, node {left 0, right 4, parent 8, value 0x10})
-// for a map<K, V> with node value at +0x10 (node {left, right, parent, word}); K = 16-byte POD; V = {16-byte POD; polymorphic C_0084A2C0 {3 words; vptr at +0xC; inline empty virtual destructor} at +0x10}:
+// for a map<K, V> with node value at +0x10 (node {left, right, parent, word}); K = 16-byte POD; V = {16-byte POD; polymorphic CVector {3 words; vptr at +0xC; inline empty virtual destructor} at +0x10}:
 // value_type pair CD_001DE980 has an out-of-line destructor. Same two-level recursion pattern as
 // w8_msl_tree_strfunc_erase (level 1: getters 001EA3B0/001EA360 and ~pair called; level 2: destroy 001EA370 and deallocate
 // 001EA350 called, recursion calls itself), written out explicitly (reconstruction device). Level 0 inlines ~pair:
@@ -16,18 +16,18 @@
 void operator delete(void* p);
 #ifndef DEF_W16_C_0084A2C0
 #define DEF_W16_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_W16_HOLD_0084A2C0
 #define DEF_W16_HOLD_0084A2C0
 struct W16Hold_0084A2C0 {
     u32 unk0[4];
-    C_0084A2C0 obj;
+    CVector obj;
 };
 #endif
 struct CD_001DE980 {
@@ -75,7 +75,7 @@ extern "C" void func_001EA0E0(W16Tree_001EA0E0* t, W16Node_001EA0E0* n) {
 #if FAMILY_INSTANCE == 1
 // Family template: MSL red-black tree subtree destroy (erase(x) { erase(x->left); erase(x->right);
 // value_alloc().destroy(&x->value); node_alloc().deallocate(x, 1); }, node {left 0, right 4, parent 8, value 0x10})
-// for a map<K, V> with node value at +0x10 (node {left, right, parent, word}); K = 16-byte POD; V = {16-byte POD; polymorphic C_0084A2C0 {3 words; vptr at +0xC; inline empty virtual destructor} at +0x10}:
+// for a map<K, V> with node value at +0x10 (node {left, right, parent, word}); K = 16-byte POD; V = {16-byte POD; polymorphic CVector {3 words; vptr at +0xC; inline empty virtual destructor} at +0x10}:
 // value_type pair CD_001DE910 has an out-of-line destructor. Same two-level recursion pattern as
 // w8_msl_tree_strfunc_erase (level 1: getters 001EB160/001EB110 and ~pair called; level 2: destroy 001EB120 and deallocate
 // 001EB100 called, recursion calls itself), written out explicitly (reconstruction device). Level 0 inlines ~pair:
@@ -86,18 +86,18 @@ extern "C" void func_001EA0E0(W16Tree_001EA0E0* t, W16Node_001EA0E0* n) {
 void operator delete(void* p);
 #ifndef DEF_W16_C_0084A2C0
 #define DEF_W16_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_W16_HOLD_0084A2C0
 #define DEF_W16_HOLD_0084A2C0
 struct W16Hold_0084A2C0 {
     u32 unk0[4];
-    C_0084A2C0 obj;
+    CVector obj;
 };
 #endif
 struct CD_001DE910 {

@@ -16,12 +16,12 @@ struct CO_000DCC90_000D2760 {
     ~CO_000DCC90_000D2760();
 };
 typedef CO_000DCC90_000D2760 Str;
-class C_0084ACF0 { public: C_0084ACF0() {} virtual ~C_0084ACF0(); };
-class C_0084BCC0 : public C_0084ACF0 {
+class boost_any_placeholder { public: boost_any_placeholder() {} virtual ~boost_any_placeholder(); };
+class boost_any_holder_bool : public boost_any_placeholder {
 public:
     u8 b4;
-    C_0084BCC0(u8 b) : b4(b) {}
-    virtual ~C_0084BCC0();
+    boost_any_holder_bool(u8 b) : b4(b) {}
+    virtual ~boost_any_holder_bool();
     void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
 extern "C" char* func_00164070(char*);
@@ -34,10 +34,10 @@ extern "C" int func_00167510(int, int*, f32*, int);
 extern "C" f32 func_00167660(int);
 extern "C" f32 func_00164080(char*);
 extern "C" int func_001856C0(char*, int);
-struct AP { C_0084ACF0* p; AP& operator=(C_0084ACF0* n) { C_0084ACF0* old = p; p = n; delete old;  return *this; } };
+struct AP { boost_any_placeholder* p; AP& operator=(boost_any_placeholder* n) { boost_any_placeholder* old = p; p = n; delete old;  return *this; } };
 struct MapNode { char pad[0xC]; AP v; };
 extern "C" MapNode* func_001761D0(char*, const Str&);
-static inline void put(C_0084ACF0* n, AP& a) { a = n; }
+static inline void put(boost_any_placeholder* n, AP& a) { a = n; }
 extern "C" char D_007C2DD0[];
 extern "C" char D_007D4380[];
 extern "C" const char* D_0087199C;
@@ -64,6 +64,6 @@ extern "C" void func_003217A0(char* self) {
     if (func_00164080(self) <= lim) {
         if (!func_001856C0(s1, 0x3F)) return;
     }
-    put(new C_0084BCC0(D_008719AC), func_001761D0(self + 0x28, Str(D_007D4380))->v);
+    put(new boost_any_holder_bool(D_008719AC), func_001761D0(self + 0x28, Str(D_007D4380))->v);
     func_00163F10(self, Str(D_008719A0), 0.0f);
 }

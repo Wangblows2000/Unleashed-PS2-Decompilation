@@ -1,9 +1,9 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 class UnkVirt_004CDC00 { public: virtual void v0(); virtual void v1(f32); };
 extern "C" char* D_00872F48;
-extern "C" C_0084A2C0 func_000ED2F0(void*, void*);
-extern "C" f32 func_001F93A0(const C_0084A2C0&);
+extern "C" CVector func_000ED2F0(void*, void*);
+extern "C" f32 func_001F93A0(const CVector&);
 extern "C" void func_001F9D70(void*, void*);
 extern "C" void* func_001090D0(void*, s32);
 extern "C" void func_002152F0(void*, void*);

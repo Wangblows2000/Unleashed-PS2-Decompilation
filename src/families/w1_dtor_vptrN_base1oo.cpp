@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x000D2850 (96 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084A1A0 (vtable 0084A1A0) : CD_000D2A90 (destructor out of line, called
+// Family template: MW C++ virtual destructor of DisplayerBase (vtable 0084A1A0) : CD_000D2A90 (destructor out of line, called
 // with flags 0). 24 bytes of data precede the vptr at 24. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A1A0Fv
+// SYMBOL: __dt__13DisplayerBaseFv
 #include "common.h"
 #ifndef DEF_CD_000D2A90
 #define DEF_CD_000D2A90
@@ -17,18 +17,18 @@ struct CD_000D2A90 {
     virtual ~CD_000D2A90();
 };
 #endif
-struct C_0084A1A0 : CD_000D2A90 {
-    virtual ~C_0084A1A0();
+struct DisplayerBase : CD_000D2A90 {
+    virtual ~DisplayerBase();
 };
-C_0084A1A0::~C_0084A1A0() {}
+DisplayerBase::~DisplayerBase() {}
 #endif
 
 /* SLUS_218.46 0x000DD6E0 (96 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_0084A360 (vtable 0084A360) : CD_00100C50 (destructor out of line, called
+// Family template: MW C++ virtual destructor of NepsTextureMan (vtable 0084A360) : CD_00100C50 (destructor out of line, called
 // with flags 0). 12 bytes of data precede the vptr at 12. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A360Fv
+// SYMBOL: __dt__14NepsTextureManFv
 #include "common.h"
 #ifndef DEF_CD_00100C50
 #define DEF_CD_00100C50
@@ -39,18 +39,18 @@ struct CD_00100C50 {
     virtual ~CD_00100C50();
 };
 #endif
-struct C_0084A360 : CD_00100C50 {
-    virtual ~C_0084A360();
+struct NepsTextureMan : CD_00100C50 {
+    virtual ~NepsTextureMan();
 };
-C_0084A360::~C_0084A360() {}
+NepsTextureMan::~NepsTextureMan() {}
 #endif
 
 /* SLUS_218.46 0x000DD740 (96 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_0084A380 (vtable 0084A380) : CD_000FF540 (destructor out of line, called
+// Family template: MW C++ virtual destructor of NepsModelMan (vtable 0084A380) : CD_000FF540 (destructor out of line, called
 // with flags 0). 12 bytes of data precede the vptr at 12. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A380Fv
+// SYMBOL: __dt__12NepsModelManFv
 #include "common.h"
 #ifndef DEF_CD_000FF540
 #define DEF_CD_000FF540
@@ -61,18 +61,18 @@ struct CD_000FF540 {
     virtual ~CD_000FF540();
 };
 #endif
-struct C_0084A380 : CD_000FF540 {
-    virtual ~C_0084A380();
+struct NepsModelMan : CD_000FF540 {
+    virtual ~NepsModelMan();
 };
-C_0084A380::~C_0084A380() {}
+NepsModelMan::~NepsModelMan() {}
 #endif
 
 /* SLUS_218.46 0x000DDBF0 (96 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of C_0084A3A0 (vtable 0084A3A0) : CD_00100650 (destructor out of line, called
+// Family template: MW C++ virtual destructor of NepsModel (vtable 0084A3A0) : CD_00100650 (destructor out of line, called
 // with flags 0). 36 bytes of data precede the vptr at 36. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A3A0Fv
+// SYMBOL: __dt__9NepsModelFv
 #include "common.h"
 #ifndef DEF_CD_00100650
 #define DEF_CD_00100650
@@ -83,18 +83,18 @@ struct CD_00100650 {
     virtual ~CD_00100650();
 };
 #endif
-struct C_0084A3A0 : CD_00100650 {
-    virtual ~C_0084A3A0();
+struct NepsModel : CD_00100650 {
+    virtual ~NepsModel();
 };
-C_0084A3A0::~C_0084A3A0() {}
+NepsModel::~NepsModel() {}
 #endif
 
 /* SLUS_218.46 0x000E2C20 (96 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ virtual destructor of C_0084A430 (vtable 0084A430) : CD_000E2080 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CPadInfoSystem (vtable 0084A430) : CD_000E2080 (destructor out of line, called
 // with flags 0). 276 bytes of data precede the vptr at 276. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A430Fv
+// SYMBOL: __dt__14CPadInfoSystemFv
 #include "common.h"
 #ifndef DEF_CD_000E2080
 #define DEF_CD_000E2080
@@ -105,18 +105,18 @@ struct CD_000E2080 {
     virtual ~CD_000E2080();
 };
 #endif
-struct C_0084A430 : CD_000E2080 {
-    virtual ~C_0084A430();
+struct CPadInfoSystem : CD_000E2080 {
+    virtual ~CPadInfoSystem();
 };
-C_0084A430::~C_0084A430() {}
+CPadInfoSystem::~CPadInfoSystem() {}
 #endif
 
 /* SLUS_218.46 0x000E2E40 (96 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ virtual destructor of C_0084A470 (vtable 0084A470) : CD_000E2080 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CPadInfoSonic (vtable 0084A470) : CD_000E2080 (destructor out of line, called
 // with flags 0). 276 bytes of data precede the vptr at 276. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A470Fv
+// SYMBOL: __dt__13CPadInfoSonicFv
 #include "common.h"
 #ifndef DEF_CD_000E2080
 #define DEF_CD_000E2080
@@ -127,18 +127,18 @@ struct CD_000E2080 {
     virtual ~CD_000E2080();
 };
 #endif
-struct C_0084A470 : CD_000E2080 {
-    virtual ~C_0084A470();
+struct CPadInfoSonic : CD_000E2080 {
+    virtual ~CPadInfoSonic();
 };
-C_0084A470::~C_0084A470() {}
+CPadInfoSonic::~CPadInfoSonic() {}
 #endif
 
 /* SLUS_218.46 0x000E69D0 (96 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: MW C++ virtual destructor of C_0084A5B0 (vtable 0084A5B0) : CD_000D85F0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of MTestHavok (vtable 0084A5B0) : CD_000D85F0 (destructor out of line, called
 // with flags 0). 0 bytes of data precede the vptr at 0. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A5B0Fv
+// SYMBOL: __dt__10MTestHavokFv
 #include "common.h"
 #ifndef DEF_CD_000D85F0
 #define DEF_CD_000D85F0
@@ -149,18 +149,18 @@ struct CD_000D85F0 {
     virtual ~CD_000D85F0();
 };
 #endif
-struct C_0084A5B0 : CD_000D85F0 {
-    virtual ~C_0084A5B0();
+struct MTestHavok : CD_000D85F0 {
+    virtual ~MTestHavok();
 };
-C_0084A5B0::~C_0084A5B0() {}
+MTestHavok::~MTestHavok() {}
 #endif
 
 /* SLUS_218.46 0x000ECD30 (96 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ virtual destructor of C_0084A620 (vtable 0084A620) : CD_000ECCD0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of Message_MsgSetRotation (vtable 0084A620) : CD_000ECCD0 (destructor out of line, called
 // with flags 0). 12 bytes of data precede the vptr at 12. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A620Fv
+// SYMBOL: __dt__22Message_MsgSetRotationFv
 #include "common.h"
 #ifndef DEF_CD_000ECCD0
 #define DEF_CD_000ECCD0
@@ -171,18 +171,18 @@ struct CD_000ECCD0 {
     virtual ~CD_000ECCD0();
 };
 #endif
-struct C_0084A620 : CD_000ECCD0 {
-    virtual ~C_0084A620();
+struct Message_MsgSetRotation : CD_000ECCD0 {
+    virtual ~Message_MsgSetRotation();
 };
-C_0084A620::~C_0084A620() {}
+Message_MsgSetRotation::~Message_MsgSetRotation() {}
 #endif
 
 /* SLUS_218.46 0x000EDD50 (96 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ virtual destructor of C_0084A610 (vtable 0084A610) : CD_000EDDB0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of Message_MsgIsDead (vtable 0084A610) : CD_000EDDB0 (destructor out of line, called
 // with flags 0). 12 bytes of data precede the vptr at 12. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A610Fv
+// SYMBOL: __dt__17Message_MsgIsDeadFv
 #include "common.h"
 #ifndef DEF_CD_000EDDB0
 #define DEF_CD_000EDDB0
@@ -193,18 +193,18 @@ struct CD_000EDDB0 {
     virtual ~CD_000EDDB0();
 };
 #endif
-struct C_0084A610 : CD_000EDDB0 {
-    virtual ~C_0084A610();
+struct Message_MsgIsDead : CD_000EDDB0 {
+    virtual ~Message_MsgIsDead();
 };
-C_0084A610::~C_0084A610() {}
+Message_MsgIsDead::~Message_MsgIsDead() {}
 #endif
 
 /* SLUS_218.46 0x000F1230 (96 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: MW C++ virtual destructor of C_0084A680 (vtable 0084A680) : CD_000E86C0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of boost_detail_sp_counted_impl_p_Anim2dDataMan (vtable 0084A680) : CD_000E86C0 (destructor out of line, called
 // with flags 0). 16 bytes of data precede the vptr at 16. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A680Fv
+// SYMBOL: __dt__44boost_detail_sp_counted_impl_p_Anim2dDataManFv
 #include "common.h"
 #ifndef DEF_CD_000E86C0
 #define DEF_CD_000E86C0
@@ -215,18 +215,18 @@ struct CD_000E86C0 {
     virtual ~CD_000E86C0();
 };
 #endif
-struct C_0084A680 : CD_000E86C0 {
-    virtual ~C_0084A680();
+struct boost_detail_sp_counted_impl_p_Anim2dDataMan : CD_000E86C0 {
+    virtual ~boost_detail_sp_counted_impl_p_Anim2dDataMan();
 };
-C_0084A680::~C_0084A680() {}
+boost_detail_sp_counted_impl_p_Anim2dDataMan::~boost_detail_sp_counted_impl_p_Anim2dDataMan() {}
 #endif
 
 /* SLUS_218.46 0x000F1480 (96 bytes) */
 #if FAMILY_INSTANCE == 10
-// Family template: MW C++ virtual destructor of C_0084A7B8 (vtable 0084A7B8) : CD_000ECCD0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of Message_MsgResetForRestartStageBeforeSet (vtable 0084A7B8) : CD_000ECCD0 (destructor out of line, called
 // with flags 0). 12 bytes of data precede the vptr at 12. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A7B8Fv
+// SYMBOL: __dt__40Message_MsgResetForRestartStageBeforeSetFv
 #include "common.h"
 #ifndef DEF_CD_000ECCD0
 #define DEF_CD_000ECCD0
@@ -237,18 +237,18 @@ struct CD_000ECCD0 {
     virtual ~CD_000ECCD0();
 };
 #endif
-struct C_0084A7B8 : CD_000ECCD0 {
-    virtual ~C_0084A7B8();
+struct Message_MsgResetForRestartStageBeforeSet : CD_000ECCD0 {
+    virtual ~Message_MsgResetForRestartStageBeforeSet();
 };
-C_0084A7B8::~C_0084A7B8() {}
+Message_MsgResetForRestartStageBeforeSet::~Message_MsgResetForRestartStageBeforeSet() {}
 #endif
 
 /* SLUS_218.46 0x000F16F0 (96 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: MW C++ virtual destructor of C_0084A788 (vtable 0084A788) : CD_000ECCD0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of Message_MsgResetForRestartStage (vtable 0084A788) : CD_000ECCD0 (destructor out of line, called
 // with flags 0). 12 bytes of data precede the vptr at 12. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A788Fv
+// SYMBOL: __dt__31Message_MsgResetForRestartStageFv
 #include "common.h"
 #ifndef DEF_CD_000ECCD0
 #define DEF_CD_000ECCD0
@@ -259,18 +259,18 @@ struct CD_000ECCD0 {
     virtual ~CD_000ECCD0();
 };
 #endif
-struct C_0084A788 : CD_000ECCD0 {
-    virtual ~C_0084A788();
+struct Message_MsgResetForRestartStage : CD_000ECCD0 {
+    virtual ~Message_MsgResetForRestartStage();
 };
-C_0084A788::~C_0084A788() {}
+Message_MsgResetForRestartStage::~Message_MsgResetForRestartStage() {}
 #endif
 
 /* SLUS_218.46 0x000F1F00 (96 bytes) */
 #if FAMILY_INSTANCE == 12
-// Family template: MW C++ virtual destructor of C_0084A740 (vtable 0084A740) : CD_000E86C0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform (vtable 0084A740) : CD_000E86C0 (destructor out of line, called
 // with flags 0). 16 bytes of data precede the vptr at 16. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A740Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgSetStartTransformFv
 #include "common.h"
 #ifndef DEF_CD_000E86C0
 #define DEF_CD_000E86C0
@@ -281,18 +281,18 @@ struct CD_000E86C0 {
     virtual ~CD_000E86C0();
 };
 #endif
-struct C_0084A740 : CD_000E86C0 {
-    virtual ~C_0084A740();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform : CD_000E86C0 {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform();
 };
-C_0084A740::~C_0084A740() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform::~boost_detail_sp_counted_impl_p_Message_MsgSetStartTransform() {}
 #endif
 
 /* SLUS_218.46 0x000F1F60 (96 bytes) */
 #if FAMILY_INSTANCE == 13
-// Family template: MW C++ virtual destructor of C_0084A770 (vtable 0084A770) : CD_000E86C0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage (vtable 0084A770) : CD_000E86C0 (destructor out of line, called
 // with flags 0). 16 bytes of data precede the vptr at 16. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A770Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageFv
 #include "common.h"
 #ifndef DEF_CD_000E86C0
 #define DEF_CD_000E86C0
@@ -303,18 +303,18 @@ struct CD_000E86C0 {
     virtual ~CD_000E86C0();
 };
 #endif
-struct C_0084A770 : CD_000E86C0 {
-    virtual ~C_0084A770();
+struct boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage : CD_000E86C0 {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage();
 };
-C_0084A770::~C_0084A770() {}
+boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage::~boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStage() {}
 #endif
 
 /* SLUS_218.46 0x000F1FC0 (96 bytes) */
 #if FAMILY_INSTANCE == 14
-// Family template: MW C++ virtual destructor of C_0084A7A0 (vtable 0084A7A0) : CD_000E86C0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet (vtable 0084A7A0) : CD_000E86C0 (destructor out of line, called
 // with flags 0). 16 bytes of data precede the vptr at 16. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084A7A0Fv
+// SYMBOL: __dt__71boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSetFv
 #include "common.h"
 #ifndef DEF_CD_000E86C0
 #define DEF_CD_000E86C0
@@ -325,18 +325,18 @@ struct CD_000E86C0 {
     virtual ~CD_000E86C0();
 };
 #endif
-struct C_0084A7A0 : CD_000E86C0 {
-    virtual ~C_0084A7A0();
+struct boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet : CD_000E86C0 {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet();
 };
-C_0084A7A0::~C_0084A7A0() {}
+boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet::~boost_detail_sp_counted_impl_p_Message_MsgResetForRestartStageBeforeSet() {}
 #endif
 
 /* SLUS_218.46 0x001094E0 (96 bytes) */
 #if FAMILY_INSTANCE == 15
-// Family template: MW C++ virtual destructor of C_0084AE60 (vtable 0084AE60) : CD_001FA900 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CShapeCollision (vtable 0084AE60) : CD_001FA900 (destructor out of line, called
 // with flags 0). 0 bytes of data precede the vptr at 0. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084AE60Fv
+// SYMBOL: __dt__15CShapeCollisionFv
 #include "common.h"
 #ifndef DEF_CD_001FA900
 #define DEF_CD_001FA900
@@ -347,18 +347,18 @@ struct CD_001FA900 {
     virtual ~CD_001FA900();
 };
 #endif
-struct C_0084AE60 : CD_001FA900 {
-    virtual ~C_0084AE60();
+struct CShapeCollision : CD_001FA900 {
+    virtual ~CShapeCollision();
 };
-C_0084AE60::~C_0084AE60() {}
+CShapeCollision::~CShapeCollision() {}
 #endif
 
 /* SLUS_218.46 0x00112A20 (96 bytes) */
 #if FAMILY_INSTANCE == 16
-// Family template: MW C++ virtual destructor of C_0084B050 (vtable 0084B050) : CD_0031D4A0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CSfxNodeInfoTerrain (vtable 0084B050) : CD_0031D4A0 (destructor out of line, called
 // with flags 0). 96 bytes of data precede the vptr at 96. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084B050Fv
+// SYMBOL: __dt__19CSfxNodeInfoTerrainFv
 #include "common.h"
 #ifndef DEF_CD_0031D4A0
 #define DEF_CD_0031D4A0
@@ -369,18 +369,18 @@ struct CD_0031D4A0 {
     virtual ~CD_0031D4A0();
 };
 #endif
-struct C_0084B050 : CD_0031D4A0 {
-    virtual ~C_0084B050();
+struct CSfxNodeInfoTerrain : CD_0031D4A0 {
+    virtual ~CSfxNodeInfoTerrain();
 };
-C_0084B050::~C_0084B050() {}
+CSfxNodeInfoTerrain::~CSfxNodeInfoTerrain() {}
 #endif
 
 /* SLUS_218.46 0x00116B00 (96 bytes) */
 #if FAMILY_INSTANCE == 17
-// Family template: MW C++ virtual destructor of C_0084B0A0 (vtable 0084B0A0) : CD_0013ED80 (destructor out of line, called
+// Family template: MW C++ virtual destructor of SQCollectable (vtable 0084B0A0) : CD_0013ED80 (destructor out of line, called
 // with flags 0). 0 bytes of data precede the vptr at 0. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084B0A0Fv
+// SYMBOL: __dt__13SQCollectableFv
 #include "common.h"
 #ifndef DEF_CD_0013ED80
 #define DEF_CD_0013ED80
@@ -391,18 +391,18 @@ struct CD_0013ED80 {
     virtual ~CD_0013ED80();
 };
 #endif
-struct C_0084B0A0 : CD_0013ED80 {
-    virtual ~C_0084B0A0();
+struct SQCollectable : CD_0013ED80 {
+    virtual ~SQCollectable();
 };
-C_0084B0A0::~C_0084B0A0() {}
+SQCollectable::~SQCollectable() {}
 #endif
 
 /* SLUS_218.46 0x0017B570 (96 bytes) */
 #if FAMILY_INSTANCE == 18
-// Family template: MW C++ virtual destructor of C_0084BF50 (vtable 0084BF50) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CPlayerSpeed_CPostPlayer (vtable 0084BF50) : CD_000E45D0 (destructor out of line, called
 // with flags 0). 28 bytes of data precede the vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084BF50Fv
+// SYMBOL: __dt__24CPlayerSpeed_CPostPlayerFv
 #include "common.h"
 #ifndef DEF_CD_000E45D0
 #define DEF_CD_000E45D0
@@ -413,18 +413,18 @@ struct CD_000E45D0 {
     virtual ~CD_000E45D0();
 };
 #endif
-struct C_0084BF50 : CD_000E45D0 {
-    virtual ~C_0084BF50();
+struct CPlayerSpeed_CPostPlayer : CD_000E45D0 {
+    virtual ~CPlayerSpeed_CPostPlayer();
 };
-C_0084BF50::~C_0084BF50() {}
+CPlayerSpeed_CPostPlayer::~CPlayerSpeed_CPostPlayer() {}
 #endif
 
 /* SLUS_218.46 0x0017E660 (96 bytes) */
 #if FAMILY_INSTANCE == 19
-// Family template: MW C++ virtual destructor of C_00850240 (vtable 00850240) : CD_00214390 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CMatrixNodeNormal (vtable 00850240) : CD_00214390 (destructor out of line, called
 // with flags 0). 0 bytes of data precede the vptr at 0. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00850240Fv
+// SYMBOL: __dt__17CMatrixNodeNormalFv
 #include "common.h"
 #ifndef DEF_CD_00214390
 #define DEF_CD_00214390
@@ -435,18 +435,18 @@ struct CD_00214390 {
     virtual ~CD_00214390();
 };
 #endif
-struct C_00850240 : CD_00214390 {
-    virtual ~C_00850240();
+struct CMatrixNodeNormal : CD_00214390 {
+    virtual ~CMatrixNodeNormal();
 };
-C_00850240::~C_00850240() {}
+CMatrixNodeNormal::~CMatrixNodeNormal() {}
 #endif
 
 /* SLUS_218.46 0x001ED090 (96 bytes) */
 #if FAMILY_INSTANCE == 20
-// Family template: MW C++ virtual destructor of C_0084F090 (vtable 0084F090) : CD_0010BA90 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CSystemActor (vtable 0084F090) : CD_0010BA90 (destructor out of line, called
 // with flags 0). 40 bytes of data precede the vptr at 40. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084F090Fv
+// SYMBOL: __dt__12CSystemActorFv
 #include "common.h"
 #ifndef DEF_CD_0010BA90
 #define DEF_CD_0010BA90
@@ -457,18 +457,18 @@ struct CD_0010BA90 {
     virtual ~CD_0010BA90();
 };
 #endif
-struct C_0084F090 : CD_0010BA90 {
-    virtual ~C_0084F090();
+struct CSystemActor : CD_0010BA90 {
+    virtual ~CSystemActor();
 };
-C_0084F090::~C_0084F090() {}
+CSystemActor::~CSystemActor() {}
 #endif
 
 /* SLUS_218.46 0x00200760 (96 bytes) */
 #if FAMILY_INSTANCE == 21
-// Family template: MW C++ virtual destructor of C_0084F630 (vtable 0084F630) : CD_001FBA10 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CEventCollision (vtable 0084F630) : CD_001FBA10 (destructor out of line, called
 // with flags 0). 0 bytes of data precede the vptr at 0. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0084F630Fv
+// SYMBOL: __dt__15CEventCollisionFv
 #include "common.h"
 #ifndef DEF_CD_001FBA10
 #define DEF_CD_001FBA10
@@ -479,18 +479,18 @@ struct CD_001FBA10 {
     virtual ~CD_001FBA10();
 };
 #endif
-struct C_0084F630 : CD_001FBA10 {
-    virtual ~C_0084F630();
+struct CEventCollision : CD_001FBA10 {
+    virtual ~CEventCollision();
 };
-C_0084F630::~C_0084F630() {}
+CEventCollision::~CEventCollision() {}
 #endif
 
 /* SLUS_218.46 0x002CFB80 (96 bytes) */
 #if FAMILY_INSTANCE == 22
-// Family template: MW C++ virtual destructor of C_00852EC8 (vtable 00852EC8) : CD_0053BA00 (destructor out of line, called
+// Family template: MW C++ virtual destructor of std_basic_ios_char_std_char_traits_char (vtable 00852EC8) : CD_0053BA00 (destructor out of line, called
 // with flags 0). 0 bytes of data precede the vptr at 0. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00852EC8Fv
+// SYMBOL: __dt__39std_basic_ios_char_std_char_traits_charFv
 #include "common.h"
 #ifndef DEF_CD_0053BA00
 #define DEF_CD_0053BA00
@@ -501,18 +501,18 @@ struct CD_0053BA00 {
     virtual ~CD_0053BA00();
 };
 #endif
-struct C_00852EC8 : CD_0053BA00 {
-    virtual ~C_00852EC8();
+struct std_basic_ios_char_std_char_traits_char : CD_0053BA00 {
+    virtual ~std_basic_ios_char_std_char_traits_char();
 };
-C_00852EC8::~C_00852EC8() {}
+std_basic_ios_char_std_char_traits_char::~std_basic_ios_char_std_char_traits_char() {}
 #endif
 
 /* SLUS_218.46 0x00351B40 (96 bytes) */
 #if FAMILY_INSTANCE == 23
-// Family template: MW C++ virtual destructor of C_00854AB0 (vtable 00854AB0) : CD_0033F6C0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CConverseSq (vtable 00854AB0) : CD_0033F6C0 (destructor out of line, called
 // with flags 0). 28 bytes of data precede the vptr at 28. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00854AB0Fv
+// SYMBOL: __dt__11CConverseSqFv
 #include "common.h"
 #ifndef DEF_CD_0033F6C0
 #define DEF_CD_0033F6C0
@@ -523,18 +523,18 @@ struct CD_0033F6C0 {
     virtual ~CD_0033F6C0();
 };
 #endif
-struct C_00854AB0 : CD_0033F6C0 {
-    virtual ~C_00854AB0();
+struct CConverseSq : CD_0033F6C0 {
+    virtual ~CConverseSq();
 };
-C_00854AB0::~C_00854AB0() {}
+CConverseSq::~CConverseSq() {}
 #endif
 
 /* SLUS_218.46 0x0038F920 (96 bytes) */
 #if FAMILY_INSTANCE == 24
-// Family template: MW C++ virtual destructor of C_008559E8 (vtable 008559E8) : CD_002A34F0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CNutsTestScripName (vtable 008559E8) : CD_002A34F0 (destructor out of line, called
 // with flags 0). 8 bytes of data precede the vptr at 8. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_008559E8Fv
+// SYMBOL: __dt__18CNutsTestScripNameFv
 #include "common.h"
 #ifndef DEF_CD_002A34F0
 #define DEF_CD_002A34F0
@@ -545,18 +545,18 @@ struct CD_002A34F0 {
     virtual ~CD_002A34F0();
 };
 #endif
-struct C_008559E8 : CD_002A34F0 {
-    virtual ~C_008559E8();
+struct CNutsTestScripName : CD_002A34F0 {
+    virtual ~CNutsTestScripName();
 };
-C_008559E8::~C_008559E8() {}
+CNutsTestScripName::~CNutsTestScripName() {}
 #endif
 
 /* SLUS_218.46 0x004DD720 (96 bytes) */
 #if FAMILY_INSTANCE == 25
-// Family template: MW C++ virtual destructor of C_0085CDD0 (vtable 0085CDD0) : CD_000E2080 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CPadInfoSSonic (vtable 0085CDD0) : CD_000E2080 (destructor out of line, called
 // with flags 0). 276 bytes of data precede the vptr at 276. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085CDD0Fv
+// SYMBOL: __dt__14CPadInfoSSonicFv
 #include "common.h"
 #ifndef DEF_CD_000E2080
 #define DEF_CD_000E2080
@@ -567,18 +567,18 @@ struct CD_000E2080 {
     virtual ~CD_000E2080();
 };
 #endif
-struct C_0085CDD0 : CD_000E2080 {
-    virtual ~C_0085CDD0();
+struct CPadInfoSSonic : CD_000E2080 {
+    virtual ~CPadInfoSSonic();
 };
-C_0085CDD0::~C_0085CDD0() {}
+CPadInfoSSonic::~CPadInfoSSonic() {}
 #endif
 
 /* SLUS_218.46 0x004E1A30 (96 bytes) */
 #if FAMILY_INSTANCE == 26
-// Family template: MW C++ virtual destructor of C_0085CFB0 (vtable 0085CFB0) : CD_000E2080 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CPadInfoWerehog (vtable 0085CFB0) : CD_000E2080 (destructor out of line, called
 // with flags 0). 276 bytes of data precede the vptr at 276. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085CFB0Fv
+// SYMBOL: __dt__15CPadInfoWerehogFv
 #include "common.h"
 #ifndef DEF_CD_000E2080
 #define DEF_CD_000E2080
@@ -589,18 +589,18 @@ struct CD_000E2080 {
     virtual ~CD_000E2080();
 };
 #endif
-struct C_0085CFB0 : CD_000E2080 {
-    virtual ~C_0085CFB0();
+struct CPadInfoWerehog : CD_000E2080 {
+    virtual ~CPadInfoWerehog();
 };
-C_0085CFB0::~C_0085CFB0() {}
+CPadInfoWerehog::~CPadInfoWerehog() {}
 #endif
 
 /* SLUS_218.46 0x004F3350 (96 bytes) */
 #if FAMILY_INSTANCE == 27
-// Family template: MW C++ virtual destructor of C_0085D220 (vtable 0085D220) : CD_000D31A0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of WorldFadeAdaptor (vtable 0085D220) : CD_000D31A0 (destructor out of line, called
 // with flags 0). 16 bytes of data precede the vptr at 16. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_0085D220Fv
+// SYMBOL: __dt__16WorldFadeAdaptorFv
 #include "common.h"
 #ifndef DEF_CD_000D31A0
 #define DEF_CD_000D31A0
@@ -611,18 +611,18 @@ struct CD_000D31A0 {
     virtual ~CD_000D31A0();
 };
 #endif
-struct C_0085D220 : CD_000D31A0 {
-    virtual ~C_0085D220();
+struct WorldFadeAdaptor : CD_000D31A0 {
+    virtual ~WorldFadeAdaptor();
 };
-C_0085D220::~C_0085D220() {}
+WorldFadeAdaptor::~WorldFadeAdaptor() {}
 #endif
 
 /* SLUS_218.46 0x0068E6C0 (96 bytes) */
 #if FAMILY_INSTANCE == 28
-// Family template: MW C++ virtual destructor of C_00861CF0 (vtable 00861CF0) : CD_003204A0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of MChangeScreenModeSeq (vtable 00861CF0) : CD_003204A0 (destructor out of line, called
 // with flags 0). 0 bytes of data precede the vptr at 0. Deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00861CF0Fv
+// SYMBOL: __dt__20MChangeScreenModeSeqFv
 #include "common.h"
 #ifndef DEF_CD_003204A0
 #define DEF_CD_003204A0
@@ -633,10 +633,10 @@ struct CD_003204A0 {
     virtual ~CD_003204A0();
 };
 #endif
-struct C_00861CF0 : CD_003204A0 {
-    virtual ~C_00861CF0();
+struct MChangeScreenModeSeq : CD_003204A0 {
+    virtual ~MChangeScreenModeSeq();
 };
-C_00861CF0::~C_00861CF0() {}
+MChangeScreenModeSeq::~MChangeScreenModeSeq() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D08D0 (96 bytes) */

@@ -1,9 +1,9 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 struct V3 { f32 x, y, z; V3() {} };
 struct T84Mat {
@@ -13,7 +13,7 @@ struct T84Mat {
 extern "C" void func_001FA490(T84Mat* d, const T84Mat* s);
 inline T84Mat& T84Mat::operator=(const T84Mat& o) { func_001FA490(this, &o); return *this; }
 extern "C" const T84Mat D_007C2DE0;
-extern "C" V3 func_001F97A0(const C_0084A2C0& v);
+extern "C" V3 func_001F97A0(const CVector& v);
 struct S {
     u8 p0[0x22C];
     u8 b22C;
@@ -38,9 +38,9 @@ extern "C" void func_00298E50(S* s) {
     s->f350 = 0;
     s->f354 = 0;
     s->f364 = 0;
-    s->v370 = func_001F97A0(C_0084A2C0(0.0f, 0.0f, 0.0f));
-    s->v37C = func_001F97A0(C_0084A2C0(0.0f, 1.0f, 0.0f));
-    s->v388 = func_001F97A0(C_0084A2C0(0.0f, 0.0f, 1.0f));
+    s->v370 = func_001F97A0(CVector(0.0f, 0.0f, 0.0f));
+    s->v37C = func_001F97A0(CVector(0.0f, 1.0f, 0.0f));
+    s->v388 = func_001F97A0(CVector(0.0f, 0.0f, 1.0f));
     s->f394 = -1.0f;
     s->b3B4 = 0;
     s->f3B0 = 0;

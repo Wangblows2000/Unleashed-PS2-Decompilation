@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084B8E0Fv
+// SYMBOL: __dt__14CPlayerContextFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -51,11 +51,11 @@ struct UnkObj1_0016DC10 {
 };
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (252) - (240) > 0
     u8 pad1[(252) - (240)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct UnkObj8_0016DC10 {
@@ -78,11 +78,11 @@ struct UnkObj7_0016DC10 {
 };
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (140) - (128) > 0
     u8 pad1[(140) - (128)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct UnkObj12_0016DC10 {
@@ -90,15 +90,15 @@ struct UnkObj12_0016DC10 {
 #if (128) - (112) > 0
     u8 pad1[(128) - (112)];
 #endif
-    C_0084A2C0 m13;
+    CVector m13;
 };
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct UnkObj15_0016DC10 {
@@ -106,15 +106,15 @@ struct UnkObj15_0016DC10 {
 #if (32) - (16) > 0
     u8 pad1[(32) - (16)];
 #endif
-    C_0084A2C0 m16;
+    CVector m16;
 };
 #ifndef DEF_C_0084B8E0
 #define DEF_C_0084B8E0
-struct C_0084B8E0 {
+struct CPlayerContext {
 #if (0) - (0) > 0
     u8 pad1[(0) - (0)];
 #endif
-    virtual ~C_0084B8E0();
+    virtual ~CPlayerContext();
 #if (16) - (0 + 4) > 0
     u8 pad2[(16) - (0 + 4)];
 #endif
@@ -130,12 +130,12 @@ struct C_0084B8E0 {
 #if (240) - (220 + 4) > 0
     u8 pad5[(240) - (220 + 4)];
 #endif
-    C_0084A2C0 m6;
+    CVector m6;
 #if (276) - (252 + 4) > 0
     u8 pad6[(276) - (252 + 4)];
 #endif
     UnkObj1_0016DC10 m5;
 };
 #endif
-C_0084B8E0::~C_0084B8E0() {}
+CPlayerContext::~CPlayerContext() {}
 #endif

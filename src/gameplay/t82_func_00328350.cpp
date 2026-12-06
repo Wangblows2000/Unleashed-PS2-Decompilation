@@ -1,10 +1,10 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0*, const C_0084A2C0*);
+extern "C" CVector func_000DB420(CVector*, const CVector*);
 struct P_00328350 {
     s32 w0, w4, w8, wC;
     s8 b10; u8 b11, b12, b13, b14, b15; s8 b16; u8 b17;
@@ -12,7 +12,7 @@ struct P_00328350 {
 };
 struct CC_002F36C0 {
     P_00328350 p;
-    C_0084A2C0 v;
+    CVector v;
     CC_002F36C0();
 };
 extern "C" void func_002F3740(CC_002F36C0*, int);

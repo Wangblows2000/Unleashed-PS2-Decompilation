@@ -1,6 +1,6 @@
 /*
  * func_00456AD0 -- SLUS_218.46, 0x00456AD0, 836 bytes. Names are placeholders.
- * Constructor of class C_008599F0 (vtable 0x008599F0): base ctor 0x000D85D0, member at +0x98
+ * Constructor of class MEvilResult3 (vtable 0x008599F0): base ctor 0x000D85D0, member at +0x98
  * (ctor 0x000DA100), helper object at +0x108, then initialises three singletons
  * (0x00874C40, 0x008771D0, 0x00877120).
  */
@@ -83,16 +83,16 @@ public:
 };
 class CC_000DA100 { public: char pad[0x68]; CC_000DA100(); };
 struct H { char pad[0x100]; s16 h100; };
-class C_008599F0 : public CC_000D85D0 {
+class MEvilResult3 : public CC_000D85D0 {
 public:
     CC_000DA100 m98;
     s32 f100;
     char pad104[4];
     H* f108;
-    C_008599F0();
+    MEvilResult3();
 };
 
-C_008599F0::C_008599F0() {
+MEvilResult3::MEvilResult3() {
     void* p = func_000D6BD0(0x104);
     if (p) p = func_00457180(p, this);
     f108 = (H*)p;

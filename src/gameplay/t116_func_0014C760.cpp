@@ -23,14 +23,14 @@ struct Vec3 { void* v; u32 n; u32 a; Vec3() : v(0), n(0), a(0) {} };
 struct H2 { s16 a, b; H2() : a(0), b(0) {} };
 extern "C" ObjPtr D_00872DC0;
 extern "C" void func_00149E70(void*, void*);
-class C_0084B0A0 : public C_0084B1E0 {
+class SQCollectable : public C_0084B1E0 {
 public:
-    C_0084B0A0() {}
+    SQCollectable() {}
     void* _next; void* _prev; void* _ss0;
     virtual void Release();
     virtual void Mark();
 };
-class C_0084B220 : public C_0084B0A0 {
+class C_0084B220 : public SQCollectable {
 public:
     C_0084B220(char* ss);
     virtual void Release();

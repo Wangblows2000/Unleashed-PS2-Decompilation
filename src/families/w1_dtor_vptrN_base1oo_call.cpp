@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x002F3320 (104 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00853C30 (vtable 00853C30) : CD_002A34F0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CNutsEvilMotion (vtable 00853C30) : CD_002A34F0 (destructor out of line, called
 // with flags 0); the body calls func_002F3390(this) (name unknown). 8 bytes of data precede the vptr at 8.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00853C30Fv
+// SYMBOL: __dt__15CNutsEvilMotionFv
 #include "common.h"
 extern "C" void func_002F3390(void* self);
 #ifndef DEF_CD_002A34F0
@@ -18,20 +18,20 @@ struct CD_002A34F0 {
     virtual ~CD_002A34F0();
 };
 #endif
-struct C_00853C30 : CD_002A34F0 {
-    virtual ~C_00853C30();
+struct CNutsEvilMotion : CD_002A34F0 {
+    virtual ~CNutsEvilMotion();
 };
-C_00853C30::~C_00853C30() {
+CNutsEvilMotion::~CNutsEvilMotion() {
     func_002F3390(this);
 }
 #endif
 
 /* SLUS_218.46 0x002F66E0 (104 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_00853C80 (vtable 00853C80) : CD_002A34F0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CNutsSeeThrough (vtable 00853C80) : CD_002A34F0 (destructor out of line, called
 // with flags 0); the body calls func_002F6920(this) (name unknown). 8 bytes of data precede the vptr at 8.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00853C80Fv
+// SYMBOL: __dt__15CNutsSeeThroughFv
 #include "common.h"
 extern "C" void func_002F6920(void* self);
 #ifndef DEF_CD_002A34F0
@@ -43,20 +43,20 @@ struct CD_002A34F0 {
     virtual ~CD_002A34F0();
 };
 #endif
-struct C_00853C80 : CD_002A34F0 {
-    virtual ~C_00853C80();
+struct CNutsSeeThrough : CD_002A34F0 {
+    virtual ~CNutsSeeThrough();
 };
-C_00853C80::~C_00853C80() {
+CNutsSeeThrough::~CNutsSeeThrough() {
     func_002F6920(this);
 }
 #endif
 
 /* SLUS_218.46 0x0034FDA0 (104 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_00854A80 (vtable 00854A80) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimEvilFlame (vtable 00854A80) : CD_000E45D0 (destructor out of line, called
 // with flags 0); the body calls func_0034FEF0(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00854A80Fv
+// SYMBOL: __dt__18StaticGimEvilFlameFv
 #include "common.h"
 extern "C" void func_0034FEF0(void* self);
 #ifndef DEF_CD_000E45D0
@@ -68,20 +68,20 @@ struct CD_000E45D0 {
     virtual ~CD_000E45D0();
 };
 #endif
-struct C_00854A80 : CD_000E45D0 {
-    virtual ~C_00854A80();
+struct StaticGimEvilFlame : CD_000E45D0 {
+    virtual ~StaticGimEvilFlame();
 };
-C_00854A80::~C_00854A80() {
+StaticGimEvilFlame::~StaticGimEvilFlame() {
     func_0034FEF0(this);
 }
 #endif
 
 /* SLUS_218.46 0x00393EF0 (104 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of C_00855FF0 (vtable 00855FF0) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimSonicBobsleigh (vtable 00855FF0) : CD_000E45D0 (destructor out of line, called
 // with flags 0); the body calls func_00393F60(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00855FF0Fv
+// SYMBOL: __dt__23StaticGimSonicBobsleighFv
 #include "common.h"
 extern "C" void func_00393F60(void* self);
 #ifndef DEF_CD_000E45D0
@@ -93,20 +93,20 @@ struct CD_000E45D0 {
     virtual ~CD_000E45D0();
 };
 #endif
-struct C_00855FF0 : CD_000E45D0 {
-    virtual ~C_00855FF0();
+struct StaticGimSonicBobsleigh : CD_000E45D0 {
+    virtual ~StaticGimSonicBobsleigh();
 };
-C_00855FF0::~C_00855FF0() {
+StaticGimSonicBobsleigh::~StaticGimSonicBobsleigh() {
     func_00393F60(this);
 }
 #endif
 
 /* SLUS_218.46 0x00398F00 (104 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ virtual destructor of C_00856180 (vtable 00856180) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimSonicRocket (vtable 00856180) : CD_000E45D0 (destructor out of line, called
 // with flags 0); the body calls func_00399060(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00856180Fv
+// SYMBOL: __dt__20StaticGimSonicRocketFv
 #include "common.h"
 extern "C" void func_00399060(void* self);
 #ifndef DEF_CD_000E45D0
@@ -118,20 +118,20 @@ struct CD_000E45D0 {
     virtual ~CD_000E45D0();
 };
 #endif
-struct C_00856180 : CD_000E45D0 {
-    virtual ~C_00856180();
+struct StaticGimSonicRocket : CD_000E45D0 {
+    virtual ~StaticGimSonicRocket();
 };
-C_00856180::~C_00856180() {
+StaticGimSonicRocket::~StaticGimSonicRocket() {
     func_00399060(this);
 }
 #endif
 
 /* SLUS_218.46 0x003FD2C0 (104 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ virtual destructor of C_00857A30 (vtable 00857A30) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimSonicSpring (vtable 00857A30) : CD_000E45D0 (destructor out of line, called
 // with flags 0); the body calls func_003FD330(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00857A30Fv
+// SYMBOL: __dt__20StaticGimSonicSpringFv
 #include "common.h"
 extern "C" void func_003FD330(void* self);
 #ifndef DEF_CD_000E45D0
@@ -143,20 +143,20 @@ struct CD_000E45D0 {
     virtual ~CD_000E45D0();
 };
 #endif
-struct C_00857A30 : CD_000E45D0 {
-    virtual ~C_00857A30();
+struct StaticGimSonicSpring : CD_000E45D0 {
+    virtual ~StaticGimSonicSpring();
 };
-C_00857A30::~C_00857A30() {
+StaticGimSonicSpring::~StaticGimSonicSpring() {
     func_003FD330(this);
 }
 #endif
 
 /* SLUS_218.46 0x004045F0 (104 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: MW C++ virtual destructor of C_00857C88 (vtable 00857C88) : CD_002A34F0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CNutsEnemyLink (vtable 00857C88) : CD_002A34F0 (destructor out of line, called
 // with flags 0); the body calls func_00405720(this) (name unknown). 8 bytes of data precede the vptr at 8.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00857C88Fv
+// SYMBOL: __dt__14CNutsEnemyLinkFv
 #include "common.h"
 extern "C" void func_00405720(void* self);
 #ifndef DEF_CD_002A34F0
@@ -168,20 +168,20 @@ struct CD_002A34F0 {
     virtual ~CD_002A34F0();
 };
 #endif
-struct C_00857C88 : CD_002A34F0 {
-    virtual ~C_00857C88();
+struct CNutsEnemyLink : CD_002A34F0 {
+    virtual ~CNutsEnemyLink();
 };
-C_00857C88::~C_00857C88() {
+CNutsEnemyLink::~CNutsEnemyLink() {
     func_00405720(this);
 }
 #endif
 
 /* SLUS_218.46 0x00424DF0 (104 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ virtual destructor of C_00858C80 (vtable 00858C80) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimCommonFloor (vtable 00858C80) : CD_000E45D0 (destructor out of line, called
 // with flags 0); the body calls func_00424FC0(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00858C80Fv
+// SYMBOL: __dt__20StaticGimCommonFloorFv
 #include "common.h"
 extern "C" void func_00424FC0(void* self);
 #ifndef DEF_CD_000E45D0
@@ -193,20 +193,20 @@ struct CD_000E45D0 {
     virtual ~CD_000E45D0();
 };
 #endif
-struct C_00858C80 : CD_000E45D0 {
-    virtual ~C_00858C80();
+struct StaticGimCommonFloor : CD_000E45D0 {
+    virtual ~StaticGimCommonFloor();
 };
-C_00858C80::~C_00858C80() {
+StaticGimCommonFloor::~StaticGimCommonFloor() {
     func_00424FC0(this);
 }
 #endif
 
 /* SLUS_218.46 0x004303C0 (104 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ virtual destructor of C_00859230 (vtable 00859230) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimSonicCannon (vtable 00859230) : CD_000E45D0 (destructor out of line, called
 // with flags 0); the body calls func_00430520(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00859230Fv
+// SYMBOL: __dt__20StaticGimSonicCannonFv
 #include "common.h"
 extern "C" void func_00430520(void* self);
 #ifndef DEF_CD_000E45D0
@@ -218,20 +218,20 @@ struct CD_000E45D0 {
     virtual ~CD_000E45D0();
 };
 #endif
-struct C_00859230 : CD_000E45D0 {
-    virtual ~C_00859230();
+struct StaticGimSonicCannon : CD_000E45D0 {
+    virtual ~StaticGimSonicCannon();
 };
-C_00859230::~C_00859230() {
+StaticGimSonicCannon::~StaticGimSonicCannon() {
     func_00430520(this);
 }
 #endif
 
 /* SLUS_218.46 0x00441030 (104 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: MW C++ virtual destructor of C_00859510 (vtable 00859510) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimSonicFerrisWheel (vtable 00859510) : CD_000E45D0 (destructor out of line, called
 // with flags 0); the body calls func_004410A0(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00859510Fv
+// SYMBOL: __dt__25StaticGimSonicFerrisWheelFv
 #include "common.h"
 extern "C" void func_004410A0(void* self);
 #ifndef DEF_CD_000E45D0
@@ -243,20 +243,20 @@ struct CD_000E45D0 {
     virtual ~CD_000E45D0();
 };
 #endif
-struct C_00859510 : CD_000E45D0 {
-    virtual ~C_00859510();
+struct StaticGimSonicFerrisWheel : CD_000E45D0 {
+    virtual ~StaticGimSonicFerrisWheel();
 };
-C_00859510::~C_00859510() {
+StaticGimSonicFerrisWheel::~StaticGimSonicFerrisWheel() {
     func_004410A0(this);
 }
 #endif
 
 /* SLUS_218.46 0x00448E60 (104 bytes) */
 #if FAMILY_INSTANCE == 10
-// Family template: MW C++ virtual destructor of C_008595C0 (vtable 008595C0) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimSonicBreakablePiece (vtable 008595C0) : CD_000E45D0 (destructor out of line, called
 // with flags 0); the body calls func_00448F40(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_008595C0Fv
+// SYMBOL: __dt__28StaticGimSonicBreakablePieceFv
 #include "common.h"
 extern "C" void func_00448F40(void* self);
 #ifndef DEF_CD_000E45D0
@@ -268,20 +268,20 @@ struct CD_000E45D0 {
     virtual ~CD_000E45D0();
 };
 #endif
-struct C_008595C0 : CD_000E45D0 {
-    virtual ~C_008595C0();
+struct StaticGimSonicBreakablePiece : CD_000E45D0 {
+    virtual ~StaticGimSonicBreakablePiece();
 };
-C_008595C0::~C_008595C0() {
+StaticGimSonicBreakablePiece::~StaticGimSonicBreakablePiece() {
     func_00448F40(this);
 }
 #endif
 
 /* SLUS_218.46 0x00449A00 (104 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: MW C++ virtual destructor of C_008597A0 (vtable 008597A0) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimSonicBox (vtable 008597A0) : CD_000E45D0 (destructor out of line, called
 // with flags 0); the body calls func_00449BC0(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_008597A0Fv
+// SYMBOL: __dt__17StaticGimSonicBoxFv
 #include "common.h"
 extern "C" void func_00449BC0(void* self);
 #ifndef DEF_CD_000E45D0
@@ -293,20 +293,20 @@ struct CD_000E45D0 {
     virtual ~CD_000E45D0();
 };
 #endif
-struct C_008597A0 : CD_000E45D0 {
-    virtual ~C_008597A0();
+struct StaticGimSonicBox : CD_000E45D0 {
+    virtual ~StaticGimSonicBox();
 };
-C_008597A0::~C_008597A0() {
+StaticGimSonicBox::~StaticGimSonicBox() {
     func_00449BC0(this);
 }
 #endif
 
 /* SLUS_218.46 0x0048CEE0 (104 bytes) */
 #if FAMILY_INSTANCE == 12
-// Family template: MW C++ virtual destructor of C_0085AB10 (vtable 0085AB10) : CD_002A34F0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CSonicBossBatteryController (vtable 0085AB10) : CD_002A34F0 (destructor out of line, called
 // with flags 0); the body calls func_0048CF50(this) (name unknown). 8 bytes of data precede the vptr at 8.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0085AB10Fv
+// SYMBOL: __dt__27CSonicBossBatteryControllerFv
 #include "common.h"
 extern "C" void func_0048CF50(void* self);
 #ifndef DEF_CD_002A34F0
@@ -318,20 +318,20 @@ struct CD_002A34F0 {
     virtual ~CD_002A34F0();
 };
 #endif
-struct C_0085AB10 : CD_002A34F0 {
-    virtual ~C_0085AB10();
+struct CSonicBossBatteryController : CD_002A34F0 {
+    virtual ~CSonicBossBatteryController();
 };
-C_0085AB10::~C_0085AB10() {
+CSonicBossBatteryController::~CSonicBossBatteryController() {
     func_0048CF50(this);
 }
 #endif
 
 /* SLUS_218.46 0x0048FEF0 (104 bytes) */
 #if FAMILY_INSTANCE == 13
-// Family template: MW C++ virtual destructor of C_0085AC10 (vtable 0085AC10) : CD_002A34F0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CSonicBossShotController (vtable 0085AC10) : CD_002A34F0 (destructor out of line, called
 // with flags 0); the body calls func_0048FF60(this) (name unknown). 8 bytes of data precede the vptr at 8.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0085AC10Fv
+// SYMBOL: __dt__24CSonicBossShotControllerFv
 #include "common.h"
 extern "C" void func_0048FF60(void* self);
 #ifndef DEF_CD_002A34F0
@@ -343,20 +343,20 @@ struct CD_002A34F0 {
     virtual ~CD_002A34F0();
 };
 #endif
-struct C_0085AC10 : CD_002A34F0 {
-    virtual ~C_0085AC10();
+struct CSonicBossShotController : CD_002A34F0 {
+    virtual ~CSonicBossShotController();
 };
-C_0085AC10::~C_0085AC10() {
+CSonicBossShotController::~CSonicBossShotController() {
     func_0048FF60(this);
 }
 #endif
 
 /* SLUS_218.46 0x004CE1B0 (104 bytes) */
 #if FAMILY_INSTANCE == 14
-// Family template: MW C++ virtual destructor of C_0085C830 (vtable 0085C830) : CD_000E45D0 (destructor out of line, called
+// Family template: MW C++ virtual destructor of StaticGimEvilBox (vtable 0085C830) : CD_000E45D0 (destructor out of line, called
 // with flags 0); the body calls func_004CE620(this) (name unknown). 28 bytes of data precede the vptr at 28.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0085C830Fv
+// SYMBOL: __dt__16StaticGimEvilBoxFv
 #include "common.h"
 extern "C" void func_004CE620(void* self);
 #ifndef DEF_CD_000E45D0
@@ -368,20 +368,20 @@ struct CD_000E45D0 {
     virtual ~CD_000E45D0();
 };
 #endif
-struct C_0085C830 : CD_000E45D0 {
-    virtual ~C_0085C830();
+struct StaticGimEvilBox : CD_000E45D0 {
+    virtual ~StaticGimEvilBox();
 };
-C_0085C830::~C_0085C830() {
+StaticGimEvilBox::~StaticGimEvilBox() {
     func_004CE620(this);
 }
 #endif
 
 /* SLUS_218.46 0x00502870 (104 bytes) */
 #if FAMILY_INSTANCE == 15
-// Family template: MW C++ virtual destructor of C_0085D620 (vtable 0085D620) : CD_0025AA40 (destructor out of line, called
+// Family template: MW C++ virtual destructor of CAnalysisPad (vtable 0085D620) : CD_0025AA40 (destructor out of line, called
 // with flags 0); the body calls func_00503040(this) (name unknown). 272 bytes of data precede the vptr at 272.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0085D620Fv
+// SYMBOL: __dt__12CAnalysisPadFv
 #include "common.h"
 extern "C" void func_00503040(void* self);
 #ifndef DEF_CD_0025AA40
@@ -393,10 +393,10 @@ struct CD_0025AA40 {
     virtual ~CD_0025AA40();
 };
 #endif
-struct C_0085D620 : CD_0025AA40 {
-    virtual ~C_0085D620();
+struct CAnalysisPad : CD_0025AA40 {
+    virtual ~CAnalysisPad();
 };
-C_0085D620::~C_0085D620() {
+CAnalysisPad::~CAnalysisPad() {
     func_00503040(this);
 }
 #endif

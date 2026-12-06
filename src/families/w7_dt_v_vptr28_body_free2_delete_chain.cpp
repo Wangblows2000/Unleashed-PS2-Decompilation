@@ -3,27 +3,27 @@
 
 /* SLUS_218.46 0x00107970 (192 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ virtual destructor of C_0084AE48 (vtable 0084AE48, no base, vptr at +0x28 after
+// Family template (single layout): MW C++ virtual destructor of NeParticle_CPlayEffect (vtable 0084AE48, no base, vptr at +0x28 after
 // the data) with a user body: delete[] the buffers at +0x10 and +0x18 (each after a null check; __dla__FPv),
 // clear them and the word at +0xC, then delete every object of the singly linked chain starting at +0x14
 // (next pointer at +0x13C; virtual destructor slot 0). Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084AE48Fv
+// SYMBOL: __dt__22NeParticle_CPlayEffectFv
 #include "common.h"
 struct W7ChainNode {
     virtual ~W7ChainNode();
     u8 pad[0x138];
     W7ChainNode* next;
 };
-struct C_0084AE48 {
+struct NeParticle_CPlayEffect {
     u8 pad0[0xC];
     s32 n;
     u8* buf0;
     W7ChainNode* head;
     u8* buf1;
     u8 pad1[0xC];
-    virtual ~C_0084AE48();
+    virtual ~NeParticle_CPlayEffect();
 };
-C_0084AE48::~C_0084AE48() {
+NeParticle_CPlayEffect::~NeParticle_CPlayEffect() {
     if (buf0) delete[] buf0;
     if (buf1) delete[] buf1;
     buf0 = 0;

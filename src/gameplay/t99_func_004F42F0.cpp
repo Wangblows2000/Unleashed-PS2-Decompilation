@@ -1,34 +1,34 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
 extern "C" void func_001FA490(void*, const void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
-extern "C" C_0084A2C0 func_001F9D00(const void*);
-extern "C" C_0084A2C0 func_000DB420(void*, const void*);
+extern "C" CVector func_001F9D00(const void*);
+extern "C" CVector func_000DB420(void*, const void*);
 struct Mtx {
     char b[0x40];
     Mtx(const Mtx& o) { func_001FA490(this, &o); }
 };
-struct C_0084A630 {
+struct CMessage {
     s32 a;
     char pad[8];
-    C_0084A630() : a(0) {}
-    virtual ~C_0084A630() {}
+    CMessage() : a(0) {}
+    virtual ~CMessage() {}
 };
-struct C_00857F10 : C_0084A630 {
+struct Message_MsgSetEvilCrankAction : CMessage {
     s32 k;
     char pad14[0xC];
-    C_0084A2C0 va;
-    C_0084A2C0 vb;
-    C_00857F10(s32 kk, const C_0084A2C0& a, const C_0084A2C0& b) : k(kk) {
+    CVector va;
+    CVector vb;
+    Message_MsgSetEvilCrankAction(s32 kk, const CVector& a, const CVector& b) : k(kk) {
         func_000DB420(&va, &a);
         func_000DB420(&vb, &b);
     }
-    virtual ~C_00857F10() {}
+    virtual ~Message_MsgSetEvilCrankAction() {}
 };
 class UnkVirt_004F42F0 {
 public:
@@ -184,7 +184,7 @@ public:
     virtual void v148();
     virtual void v149();
     virtual void v150();
-    virtual void v151(C_00857F10*);
+    virtual void v151(Message_MsgSetEvilCrankAction*);
 };
 extern Mtx D_007C2DE0;
 extern void* D_00872F48;
@@ -218,6 +218,6 @@ extern "C" void func_004F42F0(S4F* p) {
     case 0: k = 1; break;
     case 1: k = 2; break;
     }
-    C_00857F10 o(k, func_001F9D00(&m), func_001F9D00(p->mC0));
+    Message_MsgSetEvilCrankAction o(k, func_001F9D00(&m), func_001F9D00(p->mC0));
     func_001ED790(D_00872F48, 0, 0)->v151(&o);
 }

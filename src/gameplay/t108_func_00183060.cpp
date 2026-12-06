@@ -1,15 +1,15 @@
 #include "common.h"
 extern "C" void func_001F9760(void*, const void*);
-class C_0084A2C0 { public: f32 x, y, z;
-    C_0084A2C0(const void* p) { func_001F9760(this, p); }
-    C_0084A2C0(const C_0084A2C0&);
-    virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z;
+    CVector(const void* p) { func_001F9760(this, p); }
+    CVector(const CVector&);
+    virtual ~CVector() {} };
 extern "C" void* func_000D6BD0(unsigned int);
 extern "C" u8 D_00870C24;
-class C_0084ACF0 { public: C_0084ACF0() {} virtual ~C_0084ACF0();
+class boost_any_placeholder { public: boost_any_placeholder() {} virtual ~boost_any_placeholder();
     static void* operator new(unsigned int n) { return func_000D6BD0(n); } };
-class C_0084BCC0 : public C_0084ACF0 { public: u8 b; C_0084BCC0() : b(D_00870C24) {} virtual ~C_0084BCC0(); };
-struct AP { C_0084ACF0* p; void reset(C_0084ACF0* q) { C_0084ACF0* o = p; p = q; delete o; } };
+class boost_any_holder_bool : public boost_any_placeholder { public: u8 b; boost_any_holder_bool() : b(D_00870C24) {} virtual ~boost_any_holder_bool(); };
+struct AP { boost_any_placeholder* p; void reset(boost_any_placeholder* q) { boost_any_placeholder* o = p; p = q; delete o; } };
 struct V12 { int a, b, c; };
 extern "C" char D_007B18C0[];
 extern "C" f32 D_00872E4C;
@@ -25,14 +25,14 @@ class UnkVirt_00183060 { public:
 };
 extern "C" int func_00167510(void*, int*, f32*, int);
 extern "C" f32 func_00167660(int);
-extern "C" C_0084A2C0 func_0016F6D0(const void*, f32);
+extern "C" CVector func_0016F6D0(const void*, f32);
 extern "C" int func_0018FD90(void*);
 extern "C" void func_0018BAB0(void*, int);
 extern "C" void func_001F94D0(void*, f32);
-extern "C" void func_00183560(void*, C_0084A2C0*);
+extern "C" void func_00183560(void*, CVector*);
 extern "C" void func_001856D0(void*, int);
 extern "C" void func_00183660(void*);
-extern "C" C_0084A2C0 func_000DB420(void*, const C_0084A2C0&);
+extern "C" CVector func_000DB420(void*, const CVector&);
 extern "C" void func_000DCC90(V12*, void*);
 extern "C" void func_000D2760(V12*, int);
 extern "C" char* func_0016B8F0(void*);
@@ -49,12 +49,12 @@ extern "C" void func_00183060(UnkVirt_00183060* sv, void* a) {
     } else {
         k = D_00872E4C;
     }
-    C_0084A2C0 v = func_0016F6D0(self + 0x290, k);
+    CVector v = func_0016F6D0(self + 0x290, k);
     if (func_0018FD90(self)) func_0018BAB0(self, 1);
     func_001F94D0(self + 0x130, 1.0f);
     func_00183560(self, &v);
     func_001856D0(self, 0x1A);
-    C_0084A2C0 o(self + 0x290);
+    CVector o(self + 0x290);
     func_00183660(self);
     func_000DB420(self + 0x290, o);
     func_000DB420(self + 0x350, v);
@@ -62,7 +62,7 @@ extern "C" void func_00183060(UnkVirt_00183060* sv, void* a) {
         V12 t;
         func_000DCC90(&t, D_007B18C0);
         AP* ap = (AP*)(func_001761D0(func_0016B8F0(*(void**)(self + 0xD0)) + 0x28, &t) + 0xC);
-        ap->reset(new C_0084BCC0);
+        ap->reset(new boost_any_holder_bool);
         func_000D2760(&t, -1);
     }
     func_0016E760(self, a);

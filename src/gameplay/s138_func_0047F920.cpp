@@ -2,7 +2,7 @@
 struct W19B { u32 d[4]; };
 struct S509 { u32 d[8]; };
 struct Cp { u32 d[12]; };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 class UnkVirt_0047F920 { public: char pad[0x1C]; virtual void s0();
     virtual void s1(); virtual void s2(); virtual void s3(); virtual void s4(); virtual void s5(); virtual void s6(); virtual void s7();
     virtual void s8(); virtual void s9(); virtual void s10(); virtual void s11(); virtual void s12(); virtual void s13(); virtual void s14();
@@ -25,7 +25,7 @@ extern "C" void func_0047FD20(void*);
 extern "C" void func_0047FE50(void*);
 extern "C" void func_0047FFE0(void*);
 extern "C" void func_003D8560(void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
+extern "C" CVector func_001F9D00(void*);
 extern "C" void func_001F80F0(void*, void*);
 extern "C" void* GimEvilElevator_Construct(char* t, char* s) {
     if (!D_00872CD8) {
@@ -51,7 +51,7 @@ extern "C" void* GimEvilElevator_Construct(char* t, char* s) {
     func_0047FD20(t);
     func_0047FE50(t);
     func_0047FFE0(t);
-    { C_0084A2C0 v = func_001F9D00(t + 0xC0);
+    { CVector v = func_001F9D00(t + 0xC0);
     func_001F80F0(t, &v); }
     ((UnkVirt_0047F920*)t)->s19(2, 0x7D0);
     return t;

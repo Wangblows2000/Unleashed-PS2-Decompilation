@@ -1,13 +1,13 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 extern "C" void func_001FA490(void* d, const void* s);
 struct M { char b[0x40]; M(const M& o) { func_001FA490(this, &o); } };
-extern "C" void func_001FA0B0(M* m, const C_0084A2C0& v);
+extern "C" void func_001FA0B0(M* m, const CVector& v);
 extern "C" u8 D_0087C600[];
 extern s8 D_00872CEC;
 extern void* D_00873234;
@@ -18,7 +18,7 @@ extern "C" void func_00539F80(void*, void (*)(), void*);
 extern "C" void func_002AF780(void* p, s32 id, M* m, s32 a, s32 b);
 extern "C" void func_00431950(u8* self) {
     M m(*(M*)(self + 0x240));
-    func_001FA0B0(&m, C_0084A2C0(0.0f, 0.8f, 0.0f));
+    func_001FA0B0(&m, CVector(0.0f, 0.8f, 0.0f));
     if (!D_00873234) {
         if (!D_00872CEC) {
             func_002AF3C0(D_0087C600);

@@ -21,11 +21,11 @@ struct UnkP_0041E810 {
 struct CD_001089E0 : UnkP_0041E810 { void* q48; virtual ~CD_001089E0(); };
 extern "C" u8 D_00858890[];
 extern "C" u8 D_008589B0[];
-class C_00858980 : public CD_001089E0 {
+class GimRing : public CD_001089E0 {
 public:
     char pad2[0x170 - 0x4C];
     u8 f170; char pad4[3];
-    virtual ~C_00858980() {
+    virtual ~GimRing() {
         q48 = D_008589B0;
         v28();
         v26();
@@ -36,12 +36,12 @@ public:
         }
     }
 };
-class C_008588F0 : public C_00858980 {
+class GimAdsorbRing : public GimRing {
 public:
-    virtual ~C_008588F0();
+    virtual ~GimAdsorbRing();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
 extern "C" u8 D_00858920[];
-C_008588F0::~C_008588F0() {
+GimAdsorbRing::~GimAdsorbRing() {
     q48 = D_00858920;
 }

@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x000F5320 (164 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084A820 (vtable 0084A820) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_TObjCamera (vtable 0084A820) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084A820Fv
+// SYMBOL: __dt__24CStateMachine_TObjCameraFv
 #include "common.h"
 #ifndef DEF_CD_000F5530
 #define DEF_CD_000F5530
@@ -29,8 +29,8 @@ struct CD_000F54B0 { s32 unk0; ~CD_000F54B0(); };
 #define DEF_CD_000F53D0
 struct CD_000F53D0 { s32 unk0; ~CD_000F53D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -52,19 +52,19 @@ struct C_0084B3F0 {
 #endif
     CD_000F5530 m4;
 };
-struct C_0084A820 : C_0084B3F0 {
-    virtual ~C_0084A820();
+struct CStateMachine_TObjCamera : CStateMachineBase {
+    virtual ~CStateMachine_TObjCamera();
 };
-C_0084A820::~C_0084A820() {}
+CStateMachine_TObjCamera::~CStateMachine_TObjCamera() {}
 #endif
 
 /* SLUS_218.46 0x000F78D0 (164 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_0084AC40 (vtable 0084AC40) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_TObjCamera_CState (vtable 0084AC40) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084AC40Fv
+// SYMBOL: __dt__31CStateMachine_TObjCamera_CStateFv
 #include "common.h"
 #ifndef DEF_CD_000F4810
 #define DEF_CD_000F4810
@@ -86,8 +86,8 @@ struct CD_000F7980 { s32 unk0; ~CD_000F7980(); };
 #define DEF_CD_000D2760
 struct CD_000D2760 { s32 unk0; ~CD_000D2760(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -109,19 +109,19 @@ struct C_0084B3C0 {
 #endif
     CD_000F4810 m4;
 };
-struct C_0084AC40 : C_0084B3C0 {
-    virtual ~C_0084AC40();
+struct CStateMachine_TObjCamera_CState : CStateMachineBase_CStateBase {
+    virtual ~CStateMachine_TObjCamera_CState();
 };
-C_0084AC40::~C_0084AC40() {}
+CStateMachine_TObjCamera_CState::~CStateMachine_TObjCamera_CState() {}
 #endif
 
 /* SLUS_218.46 0x00169AF0 (164 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_0084B4B0 (vtable 0084B4B0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CPlayerContext_CState (vtable 0084B4B0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084B4B0Fv
+// SYMBOL: __dt__35CStateMachine_CPlayerContext_CStateFv
 #include "common.h"
 #ifndef DEF_CD_000F4810
 #define DEF_CD_000F4810
@@ -143,8 +143,8 @@ struct CD_000F7980 { s32 unk0; ~CD_000F7980(); };
 #define DEF_CD_000D2760
 struct CD_000D2760 { s32 unk0; ~CD_000D2760(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -166,19 +166,19 @@ struct C_0084B3C0 {
 #endif
     CD_000F4810 m4;
 };
-struct C_0084B4B0 : C_0084B3C0 {
-    virtual ~C_0084B4B0();
+struct CStateMachine_CPlayerContext_CState : CStateMachineBase_CStateBase {
+    virtual ~CStateMachine_CPlayerContext_CState();
 };
-C_0084B4B0::~C_0084B4B0() {}
+CStateMachine_CPlayerContext_CState::~CStateMachine_CPlayerContext_CState() {}
 #endif
 
 /* SLUS_218.46 0x0016A580 (164 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of C_0084B500 (vtable 0084B500) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CPlayerContext (vtable 0084B500) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084B500Fv
+// SYMBOL: __dt__28CStateMachine_CPlayerContextFv
 #include "common.h"
 #ifndef DEF_CD_000F5530
 #define DEF_CD_000F5530
@@ -200,8 +200,8 @@ struct CD_000F54B0 { s32 unk0; ~CD_000F54B0(); };
 #define DEF_CD_000F53D0
 struct CD_000F53D0 { s32 unk0; ~CD_000F53D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -223,19 +223,19 @@ struct C_0084B3F0 {
 #endif
     CD_000F5530 m4;
 };
-struct C_0084B500 : C_0084B3F0 {
-    virtual ~C_0084B500();
+struct CStateMachine_CPlayerContext : CStateMachineBase {
+    virtual ~CStateMachine_CPlayerContext();
 };
-C_0084B500::~C_0084B500() {}
+CStateMachine_CPlayerContext::~CStateMachine_CPlayerContext() {}
 #endif
 
 /* SLUS_218.46 0x00173BC0 (164 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ virtual destructor of C_0084BBE0 (vtable 0084BBE0) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CPlayerSpeedPosture3DStandard (vtable 0084BBE0) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084BBE0Fv
+// SYMBOL: __dt__43CStateMachine_CPlayerSpeedPosture3DStandardFv
 #include "common.h"
 #ifndef DEF_CD_000F5530
 #define DEF_CD_000F5530
@@ -257,8 +257,8 @@ struct CD_000F54B0 { s32 unk0; ~CD_000F54B0(); };
 #define DEF_CD_000F53D0
 struct CD_000F53D0 { s32 unk0; ~CD_000F53D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -280,19 +280,19 @@ struct C_0084B3F0 {
 #endif
     CD_000F5530 m4;
 };
-struct C_0084BBE0 : C_0084B3F0 {
-    virtual ~C_0084BBE0();
+struct CStateMachine_CPlayerSpeedPosture3DStandard : CStateMachineBase {
+    virtual ~CStateMachine_CPlayerSpeedPosture3DStandard();
 };
-C_0084BBE0::~C_0084BBE0() {}
+CStateMachine_CPlayerSpeedPosture3DStandard::~CStateMachine_CPlayerSpeedPosture3DStandard() {}
 #endif
 
 /* SLUS_218.46 0x001743F0 (164 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ virtual destructor of C_0084BB70 (vtable 0084BB70) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CPlayerSpeedPosture3DStandard_CState (vtable 0084BB70) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084BB70Fv
+// SYMBOL: __dt__50CStateMachine_CPlayerSpeedPosture3DStandard_CStateFv
 #include "common.h"
 #ifndef DEF_CD_000F4810
 #define DEF_CD_000F4810
@@ -314,8 +314,8 @@ struct CD_000F7980 { s32 unk0; ~CD_000F7980(); };
 #define DEF_CD_000D2760
 struct CD_000D2760 { s32 unk0; ~CD_000D2760(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -337,19 +337,19 @@ struct C_0084B3C0 {
 #endif
     CD_000F4810 m4;
 };
-struct C_0084BB70 : C_0084B3C0 {
-    virtual ~C_0084BB70();
+struct CStateMachine_CPlayerSpeedPosture3DStandard_CState : CStateMachineBase_CStateBase {
+    virtual ~CStateMachine_CPlayerSpeedPosture3DStandard_CState();
 };
-C_0084BB70::~C_0084BB70() {}
+CStateMachine_CPlayerSpeedPosture3DStandard_CState::~CStateMachine_CPlayerSpeedPosture3DStandard_CState() {}
 #endif
 
 /* SLUS_218.46 0x001A9620 (164 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: MW C++ virtual destructor of C_0084D5F0 (vtable 0084D5F0) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CPlayerSpeedStateGoal (vtable 0084D5F0) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084D5F0Fv
+// SYMBOL: __dt__35CStateMachine_CPlayerSpeedStateGoalFv
 #include "common.h"
 #ifndef DEF_CD_000F5530
 #define DEF_CD_000F5530
@@ -371,8 +371,8 @@ struct CD_000F54B0 { s32 unk0; ~CD_000F54B0(); };
 #define DEF_CD_000F53D0
 struct CD_000F53D0 { s32 unk0; ~CD_000F53D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -394,19 +394,19 @@ struct C_0084B3F0 {
 #endif
     CD_000F5530 m4;
 };
-struct C_0084D5F0 : C_0084B3F0 {
-    virtual ~C_0084D5F0();
+struct CStateMachine_CPlayerSpeedStateGoal : CStateMachineBase {
+    virtual ~CStateMachine_CPlayerSpeedStateGoal();
 };
-C_0084D5F0::~C_0084D5F0() {}
+CStateMachine_CPlayerSpeedStateGoal::~CStateMachine_CPlayerSpeedStateGoal() {}
 #endif
 
 /* SLUS_218.46 0x001AEDC0 (164 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ virtual destructor of C_0084D070 (vtable 0084D070) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CSonicStateAirBoostLinear (vtable 0084D070) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084D070Fv
+// SYMBOL: __dt__39CStateMachine_CSonicStateAirBoostLinearFv
 #include "common.h"
 #ifndef DEF_CD_000F5530
 #define DEF_CD_000F5530
@@ -428,8 +428,8 @@ struct CD_000F54B0 { s32 unk0; ~CD_000F54B0(); };
 #define DEF_CD_000F53D0
 struct CD_000F53D0 { s32 unk0; ~CD_000F53D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -451,19 +451,19 @@ struct C_0084B3F0 {
 #endif
     CD_000F5530 m4;
 };
-struct C_0084D070 : C_0084B3F0 {
-    virtual ~C_0084D070();
+struct CStateMachine_CSonicStateAirBoostLinear : CStateMachineBase {
+    virtual ~CStateMachine_CSonicStateAirBoostLinear();
 };
-C_0084D070::~C_0084D070() {}
+CStateMachine_CSonicStateAirBoostLinear::~CStateMachine_CSonicStateAirBoostLinear() {}
 #endif
 
 /* SLUS_218.46 0x001B0310 (164 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ virtual destructor of C_0084D790 (vtable 0084D790) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CPlayerSpeedStateTrickJump (vtable 0084D790) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084D790Fv
+// SYMBOL: __dt__40CStateMachine_CPlayerSpeedStateTrickJumpFv
 #include "common.h"
 #ifndef DEF_CD_000F5530
 #define DEF_CD_000F5530
@@ -485,8 +485,8 @@ struct CD_000F54B0 { s32 unk0; ~CD_000F54B0(); };
 #define DEF_CD_000F53D0
 struct CD_000F53D0 { s32 unk0; ~CD_000F53D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -508,19 +508,19 @@ struct C_0084B3F0 {
 #endif
     CD_000F5530 m4;
 };
-struct C_0084D790 : C_0084B3F0 {
-    virtual ~C_0084D790();
+struct CStateMachine_CPlayerSpeedStateTrickJump : CStateMachineBase {
+    virtual ~CStateMachine_CPlayerSpeedStateTrickJump();
 };
-C_0084D790::~C_0084D790() {}
+CStateMachine_CPlayerSpeedStateTrickJump::~CStateMachine_CPlayerSpeedStateTrickJump() {}
 #endif
 
 /* SLUS_218.46 0x002046F0 (164 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: MW C++ virtual destructor of C_0084FA40 (vtable 0084FA40) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CPlayerSpeedPosture2DCommon (vtable 0084FA40) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084FA40Fv
+// SYMBOL: __dt__41CStateMachine_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 #ifndef DEF_CD_000F5530
 #define DEF_CD_000F5530
@@ -542,8 +542,8 @@ struct CD_000F54B0 { s32 unk0; ~CD_000F54B0(); };
 #define DEF_CD_000F53D0
 struct CD_000F53D0 { s32 unk0; ~CD_000F53D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -565,19 +565,19 @@ struct C_0084B3F0 {
 #endif
     CD_000F5530 m4;
 };
-struct C_0084FA40 : C_0084B3F0 {
-    virtual ~C_0084FA40();
+struct CStateMachine_CPlayerSpeedPosture2DCommon : CStateMachineBase {
+    virtual ~CStateMachine_CPlayerSpeedPosture2DCommon();
 };
-C_0084FA40::~C_0084FA40() {}
+CStateMachine_CPlayerSpeedPosture2DCommon::~CStateMachine_CPlayerSpeedPosture2DCommon() {}
 #endif
 
 /* SLUS_218.46 0x00207E20 (164 bytes) */
 #if FAMILY_INSTANCE == 10
-// Family template: MW C++ virtual destructor of C_0084FCB0 (vtable 0084FCB0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CPlayerSpeedStateTrickJump_CState (vtable 0084FCB0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084FCB0Fv
+// SYMBOL: __dt__47CStateMachine_CPlayerSpeedStateTrickJump_CStateFv
 #include "common.h"
 #ifndef DEF_CD_000F4810
 #define DEF_CD_000F4810
@@ -599,8 +599,8 @@ struct CD_000F7980 { s32 unk0; ~CD_000F7980(); };
 #define DEF_CD_000D2760
 struct CD_000D2760 { s32 unk0; ~CD_000D2760(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -622,19 +622,19 @@ struct C_0084B3C0 {
 #endif
     CD_000F4810 m4;
 };
-struct C_0084FCB0 : C_0084B3C0 {
-    virtual ~C_0084FCB0();
+struct CStateMachine_CPlayerSpeedStateTrickJump_CState : CStateMachineBase_CStateBase {
+    virtual ~CStateMachine_CPlayerSpeedStateTrickJump_CState();
 };
-C_0084FCB0::~C_0084FCB0() {}
+CStateMachine_CPlayerSpeedStateTrickJump_CState::~CStateMachine_CPlayerSpeedStateTrickJump_CState() {}
 #endif
 
 /* SLUS_218.46 0x00261040 (164 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: MW C++ virtual destructor of C_00851950 (vtable 00851950) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CPlayerSpeedPosture2DCommon_CState (vtable 00851950) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00851950Fv
+// SYMBOL: __dt__48CStateMachine_CPlayerSpeedPosture2DCommon_CStateFv
 #include "common.h"
 #ifndef DEF_CD_000F4810
 #define DEF_CD_000F4810
@@ -656,8 +656,8 @@ struct CD_000F7980 { s32 unk0; ~CD_000F7980(); };
 #define DEF_CD_000D2760
 struct CD_000D2760 { s32 unk0; ~CD_000D2760(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -679,19 +679,19 @@ struct C_0084B3C0 {
 #endif
     CD_000F4810 m4;
 };
-struct C_00851950 : C_0084B3C0 {
-    virtual ~C_00851950();
+struct CStateMachine_CPlayerSpeedPosture2DCommon_CState : CStateMachineBase_CStateBase {
+    virtual ~CStateMachine_CPlayerSpeedPosture2DCommon_CState();
 };
-C_00851950::~C_00851950() {}
+CStateMachine_CPlayerSpeedPosture2DCommon_CState::~CStateMachine_CPlayerSpeedPosture2DCommon_CState() {}
 #endif
 
 /* SLUS_218.46 0x002A96F0 (164 bytes) */
 #if FAMILY_INSTANCE == 12
-// Family template: MW C++ virtual destructor of C_008526B0 (vtable 008526B0) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CBoostCameraPlugin (vtable 008526B0) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008526B0Fv
+// SYMBOL: __dt__32CStateMachine_CBoostCameraPluginFv
 #include "common.h"
 #ifndef DEF_CD_000F5530
 #define DEF_CD_000F5530
@@ -713,8 +713,8 @@ struct CD_000F54B0 { s32 unk0; ~CD_000F54B0(); };
 #define DEF_CD_000F53D0
 struct CD_000F53D0 { s32 unk0; ~CD_000F53D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -736,19 +736,19 @@ struct C_0084B3F0 {
 #endif
     CD_000F5530 m4;
 };
-struct C_008526B0 : C_0084B3F0 {
-    virtual ~C_008526B0();
+struct CStateMachine_CBoostCameraPlugin : CStateMachineBase {
+    virtual ~CStateMachine_CBoostCameraPlugin();
 };
-C_008526B0::~C_008526B0() {}
+CStateMachine_CBoostCameraPlugin::~CStateMachine_CBoostCameraPlugin() {}
 #endif
 
 /* SLUS_218.46 0x002A9A40 (164 bytes) */
 #if FAMILY_INSTANCE == 13
-// Family template: MW C++ virtual destructor of C_00852660 (vtable 00852660) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CBoostCameraPlugin_CState (vtable 00852660) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00852660Fv
+// SYMBOL: __dt__39CStateMachine_CBoostCameraPlugin_CStateFv
 #include "common.h"
 #ifndef DEF_CD_000F4810
 #define DEF_CD_000F4810
@@ -770,8 +770,8 @@ struct CD_000F7980 { s32 unk0; ~CD_000F7980(); };
 #define DEF_CD_000D2760
 struct CD_000D2760 { s32 unk0; ~CD_000D2760(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -793,19 +793,19 @@ struct C_0084B3C0 {
 #endif
     CD_000F4810 m4;
 };
-struct C_00852660 : C_0084B3C0 {
-    virtual ~C_00852660();
+struct CStateMachine_CBoostCameraPlugin_CState : CStateMachineBase_CStateBase {
+    virtual ~CStateMachine_CBoostCameraPlugin_CState();
 };
-C_00852660::~C_00852660() {}
+CStateMachine_CBoostCameraPlugin_CState::~CStateMachine_CBoostCameraPlugin_CState() {}
 #endif
 
 /* SLUS_218.46 0x002AB210 (164 bytes) */
 #if FAMILY_INSTANCE == 14
-// Family template: MW C++ virtual destructor of C_008527B0 (vtable 008527B0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CShakeCameraPlugin_CState (vtable 008527B0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008527B0Fv
+// SYMBOL: __dt__39CStateMachine_CShakeCameraPlugin_CStateFv
 #include "common.h"
 #ifndef DEF_CD_000F4810
 #define DEF_CD_000F4810
@@ -827,8 +827,8 @@ struct CD_000F7980 { s32 unk0; ~CD_000F7980(); };
 #define DEF_CD_000D2760
 struct CD_000D2760 { s32 unk0; ~CD_000D2760(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -850,19 +850,19 @@ struct C_0084B3C0 {
 #endif
     CD_000F4810 m4;
 };
-struct C_008527B0 : C_0084B3C0 {
-    virtual ~C_008527B0();
+struct CStateMachine_CShakeCameraPlugin_CState : CStateMachineBase_CStateBase {
+    virtual ~CStateMachine_CShakeCameraPlugin_CState();
 };
-C_008527B0::~C_008527B0() {}
+CStateMachine_CShakeCameraPlugin_CState::~CStateMachine_CShakeCameraPlugin_CState() {}
 #endif
 
 /* SLUS_218.46 0x002DE5D0 (164 bytes) */
 #if FAMILY_INSTANCE == 15
-// Family template: MW C++ virtual destructor of C_008534F0 (vtable 008534F0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CPlayerSpeedStateGoal_CState (vtable 008534F0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008534F0Fv
+// SYMBOL: __dt__42CStateMachine_CPlayerSpeedStateGoal_CStateFv
 #include "common.h"
 #ifndef DEF_CD_000F4810
 #define DEF_CD_000F4810
@@ -884,8 +884,8 @@ struct CD_000F7980 { s32 unk0; ~CD_000F7980(); };
 #define DEF_CD_000D2760
 struct CD_000D2760 { s32 unk0; ~CD_000D2760(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -907,19 +907,19 @@ struct C_0084B3C0 {
 #endif
     CD_000F4810 m4;
 };
-struct C_008534F0 : C_0084B3C0 {
-    virtual ~C_008534F0();
+struct CStateMachine_CPlayerSpeedStateGoal_CState : CStateMachineBase_CStateBase {
+    virtual ~CStateMachine_CPlayerSpeedStateGoal_CState();
 };
-C_008534F0::~C_008534F0() {}
+CStateMachine_CPlayerSpeedStateGoal_CState::~CStateMachine_CPlayerSpeedStateGoal_CState() {}
 #endif
 
 /* SLUS_218.46 0x0037C540 (164 bytes) */
 #if FAMILY_INSTANCE == 16
-// Family template: MW C++ virtual destructor of C_00855280 (vtable 00855280) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_EnmBraveHeart (vtable 00855280) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00855280Fv
+// SYMBOL: __dt__27CStateMachine_EnmBraveHeartFv
 #include "common.h"
 #ifndef DEF_CD_000F5530
 #define DEF_CD_000F5530
@@ -941,8 +941,8 @@ struct CD_000F54B0 { s32 unk0; ~CD_000F54B0(); };
 #define DEF_CD_000F53D0
 struct CD_000F53D0 { s32 unk0; ~CD_000F53D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -964,19 +964,19 @@ struct C_0084B3F0 {
 #endif
     CD_000F5530 m4;
 };
-struct C_00855280 : C_0084B3F0 {
-    virtual ~C_00855280();
+struct CStateMachine_EnmBraveHeart : CStateMachineBase {
+    virtual ~CStateMachine_EnmBraveHeart();
 };
-C_00855280::~C_00855280() {}
+CStateMachine_EnmBraveHeart::~CStateMachine_EnmBraveHeart() {}
 #endif
 
 /* SLUS_218.46 0x003812D0 (164 bytes) */
 #if FAMILY_INSTANCE == 17
-// Family template: MW C++ virtual destructor of C_00855540 (vtable 00855540) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_EnmBraveHeart_CState (vtable 00855540) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00855540Fv
+// SYMBOL: __dt__34CStateMachine_EnmBraveHeart_CStateFv
 #include "common.h"
 #ifndef DEF_CD_000F4810
 #define DEF_CD_000F4810
@@ -998,8 +998,8 @@ struct CD_000F7980 { s32 unk0; ~CD_000F7980(); };
 #define DEF_CD_000D2760
 struct CD_000D2760 { s32 unk0; ~CD_000D2760(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -1021,19 +1021,19 @@ struct C_0084B3C0 {
 #endif
     CD_000F4810 m4;
 };
-struct C_00855540 : C_0084B3C0 {
-    virtual ~C_00855540();
+struct CStateMachine_EnmBraveHeart_CState : CStateMachineBase_CStateBase {
+    virtual ~CStateMachine_EnmBraveHeart_CState();
 };
-C_00855540::~C_00855540() {}
+CStateMachine_EnmBraveHeart_CState::~CStateMachine_EnmBraveHeart_CState() {}
 #endif
 
 /* SLUS_218.46 0x00471CC0 (164 bytes) */
 #if FAMILY_INSTANCE == 18
-// Family template: MW C++ virtual destructor of C_0085A100 (vtable 0085A100) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_GimSonicShrineRobo_CState (vtable 0085A100) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0085A100Fv
+// SYMBOL: __dt__39CStateMachine_GimSonicShrineRobo_CStateFv
 #include "common.h"
 #ifndef DEF_CD_000F4810
 #define DEF_CD_000F4810
@@ -1055,8 +1055,8 @@ struct CD_000F7980 { s32 unk0; ~CD_000F7980(); };
 #define DEF_CD_000D2760
 struct CD_000D2760 { s32 unk0; ~CD_000D2760(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -1078,19 +1078,19 @@ struct C_0084B3C0 {
 #endif
     CD_000F4810 m4;
 };
-struct C_0085A100 : C_0084B3C0 {
-    virtual ~C_0085A100();
+struct CStateMachine_GimSonicShrineRobo_CState : CStateMachineBase_CStateBase {
+    virtual ~CStateMachine_GimSonicShrineRobo_CState();
 };
-C_0085A100::~C_0085A100() {}
+CStateMachine_GimSonicShrineRobo_CState::~CStateMachine_GimSonicShrineRobo_CState() {}
 #endif
 
 /* SLUS_218.46 0x00473C70 (164 bytes) */
 #if FAMILY_INSTANCE == 19
-// Family template: MW C++ virtual destructor of C_0085A460 (vtable 0085A460) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_GimSonicShrineRobo (vtable 0085A460) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0085A460Fv
+// SYMBOL: __dt__32CStateMachine_GimSonicShrineRoboFv
 #include "common.h"
 #ifndef DEF_CD_000F5530
 #define DEF_CD_000F5530
@@ -1112,8 +1112,8 @@ struct CD_000F54B0 { s32 unk0; ~CD_000F54B0(); };
 #define DEF_CD_000F53D0
 struct CD_000F53D0 { s32 unk0; ~CD_000F53D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -1135,19 +1135,19 @@ struct C_0084B3F0 {
 #endif
     CD_000F5530 m4;
 };
-struct C_0085A460 : C_0084B3F0 {
-    virtual ~C_0085A460();
+struct CStateMachine_GimSonicShrineRobo : CStateMachineBase {
+    virtual ~CStateMachine_GimSonicShrineRobo();
 };
-C_0085A460::~C_0085A460() {}
+CStateMachine_GimSonicShrineRobo::~CStateMachine_GimSonicShrineRobo() {}
 #endif
 
 /* SLUS_218.46 0x004A5840 (164 bytes) */
 #if FAMILY_INSTANCE == 20
-// Family template: MW C++ virtual destructor of C_0085B910 (vtable 0085B910) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_EnmDarkGaiaFlyingHand (vtable 0085B910) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0085B910Fv
+// SYMBOL: __dt__35CStateMachine_EnmDarkGaiaFlyingHandFv
 #include "common.h"
 #ifndef DEF_CD_000F5530
 #define DEF_CD_000F5530
@@ -1169,8 +1169,8 @@ struct CD_000F54B0 { s32 unk0; ~CD_000F54B0(); };
 #define DEF_CD_000F53D0
 struct CD_000F53D0 { s32 unk0; ~CD_000F53D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -1192,19 +1192,19 @@ struct C_0084B3F0 {
 #endif
     CD_000F5530 m4;
 };
-struct C_0085B910 : C_0084B3F0 {
-    virtual ~C_0085B910();
+struct CStateMachine_EnmDarkGaiaFlyingHand : CStateMachineBase {
+    virtual ~CStateMachine_EnmDarkGaiaFlyingHand();
 };
-C_0085B910::~C_0085B910() {}
+CStateMachine_EnmDarkGaiaFlyingHand::~CStateMachine_EnmDarkGaiaFlyingHand() {}
 #endif
 
 /* SLUS_218.46 0x004A73B0 (164 bytes) */
 #if FAMILY_INSTANCE == 21
-// Family template: MW C++ virtual destructor of C_0085B7A0 (vtable 0085B7A0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_EnmDarkGaiaFlyingHand_CState (vtable 0085B7A0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0085B7A0Fv
+// SYMBOL: __dt__42CStateMachine_EnmDarkGaiaFlyingHand_CStateFv
 #include "common.h"
 #ifndef DEF_CD_000F4810
 #define DEF_CD_000F4810
@@ -1226,8 +1226,8 @@ struct CD_000F7980 { s32 unk0; ~CD_000F7980(); };
 #define DEF_CD_000D2760
 struct CD_000D2760 { s32 unk0; ~CD_000D2760(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -1249,19 +1249,19 @@ struct C_0084B3C0 {
 #endif
     CD_000F4810 m4;
 };
-struct C_0085B7A0 : C_0084B3C0 {
-    virtual ~C_0085B7A0();
+struct CStateMachine_EnmDarkGaiaFlyingHand_CState : CStateMachineBase_CStateBase {
+    virtual ~CStateMachine_EnmDarkGaiaFlyingHand_CState();
 };
-C_0085B7A0::~C_0085B7A0() {}
+CStateMachine_EnmDarkGaiaFlyingHand_CState::~CStateMachine_EnmDarkGaiaFlyingHand_CState() {}
 #endif
 
 /* SLUS_218.46 0x004D7A80 (164 bytes) */
 #if FAMILY_INSTANCE == 22
-// Family template: MW C++ virtual destructor of C_0085CB40 (vtable 0085CB40) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_EnmDarkGaiaEye (vtable 0085CB40) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0085CB40Fv
+// SYMBOL: __dt__28CStateMachine_EnmDarkGaiaEyeFv
 #include "common.h"
 #ifndef DEF_CD_000F5530
 #define DEF_CD_000F5530
@@ -1283,8 +1283,8 @@ struct CD_000F54B0 { s32 unk0; ~CD_000F54B0(); };
 #define DEF_CD_000F53D0
 struct CD_000F53D0 { s32 unk0; ~CD_000F53D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -1306,19 +1306,19 @@ struct C_0084B3F0 {
 #endif
     CD_000F5530 m4;
 };
-struct C_0085CB40 : C_0084B3F0 {
-    virtual ~C_0085CB40();
+struct CStateMachine_EnmDarkGaiaEye : CStateMachineBase {
+    virtual ~CStateMachine_EnmDarkGaiaEye();
 };
-C_0085CB40::~C_0085CB40() {}
+CStateMachine_EnmDarkGaiaEye::~CStateMachine_EnmDarkGaiaEye() {}
 #endif
 
 /* SLUS_218.46 0x004D8B40 (164 bytes) */
 #if FAMILY_INSTANCE == 23
-// Family template: MW C++ virtual destructor of C_0085CA70 (vtable 0085CA70) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_EnmDarkGaiaEye_CState (vtable 0085CA70) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0085CA70Fv
+// SYMBOL: __dt__35CStateMachine_EnmDarkGaiaEye_CStateFv
 #include "common.h"
 #ifndef DEF_CD_000F4810
 #define DEF_CD_000F4810
@@ -1340,8 +1340,8 @@ struct CD_000F7980 { s32 unk0; ~CD_000F7980(); };
 #define DEF_CD_000D2760
 struct CD_000D2760 { s32 unk0; ~CD_000D2760(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -1363,19 +1363,19 @@ struct C_0084B3C0 {
 #endif
     CD_000F4810 m4;
 };
-struct C_0085CA70 : C_0084B3C0 {
-    virtual ~C_0085CA70();
+struct CStateMachine_EnmDarkGaiaEye_CState : CStateMachineBase_CStateBase {
+    virtual ~CStateMachine_EnmDarkGaiaEye_CState();
 };
-C_0085CA70::~C_0085CA70() {}
+CStateMachine_EnmDarkGaiaEye_CState::~CStateMachine_EnmDarkGaiaEye_CState() {}
 #endif
 
 /* SLUS_218.46 0x004DB980 (164 bytes) */
 #if FAMILY_INSTANCE == 24
-// Family template: MW C++ virtual destructor of C_0085CD70 (vtable 0085CD70) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of CStateMachine_CSonicStateAirBoostLinear_CState (vtable 0085CD70) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0085CD70Fv
+// SYMBOL: __dt__46CStateMachine_CSonicStateAirBoostLinear_CStateFv
 #include "common.h"
 #ifndef DEF_CD_000F4810
 #define DEF_CD_000F4810
@@ -1397,8 +1397,8 @@ struct CD_000F7980 { s32 unk0; ~CD_000F7980(); };
 #define DEF_CD_000D2760
 struct CD_000D2760 { s32 unk0; ~CD_000D2760(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -1420,15 +1420,15 @@ struct C_0084B3C0 {
 #endif
     CD_000F4810 m4;
 };
-struct C_0085CD70 : C_0084B3C0 {
-    virtual ~C_0085CD70();
+struct CStateMachine_CSonicStateAirBoostLinear_CState : CStateMachineBase_CStateBase {
+    virtual ~CStateMachine_CSonicStateAirBoostLinear_CState();
 };
-C_0085CD70::~C_0085CD70() {}
+CStateMachine_CSonicStateAirBoostLinear_CState::~CStateMachine_CSonicStateAirBoostLinear_CState() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098C8C0 (164 bytes) */
 #if FAMILY_INSTANCE == 25
-// Family template: MW C++ virtual destructor of C_0086BF70 (vtable 0086BF70) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086BF70 (vtable 0086BF70) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -1454,8 +1454,8 @@ struct CD_0098C970 { s32 unk0; ~CD_0098C970(); };
 #define DEF_CD_0098F3A0
 struct CD_0098F3A0 { s32 unk0; ~CD_0098F3A0(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -1477,7 +1477,7 @@ struct C_0084B3C0 {
 #endif
     CD_00984990 m4;
 };
-struct C_0086BF70 : C_0084B3C0 {
+struct C_0086BF70 : CStateMachineBase_CStateBase {
     virtual ~C_0086BF70();
 };
 C_0086BF70::~C_0086BF70() {}
@@ -1485,7 +1485,7 @@ C_0086BF70::~C_0086BF70() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00991F30 (164 bytes) */
 #if FAMILY_INSTANCE == 26
-// Family template: MW C++ virtual destructor of C_0086C630 (vtable 0086C630) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086C630 (vtable 0086C630) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -1511,8 +1511,8 @@ struct CD_00985B80 { s32 unk0; ~CD_00985B80(); };
 #define DEF_CD_00985AA0
 struct CD_00985AA0 { s32 unk0; ~CD_00985AA0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -1534,7 +1534,7 @@ struct C_0084B3F0 {
 #endif
     CD_00985C00 m4;
 };
-struct C_0086C630 : C_0084B3F0 {
+struct C_0086C630 : CStateMachineBase {
     virtual ~C_0086C630();
 };
 C_0086C630::~C_0086C630() {}
@@ -1542,7 +1542,7 @@ C_0086C630::~C_0086C630() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00993630 (164 bytes) */
 #if FAMILY_INSTANCE == 27
-// Family template: MW C++ virtual destructor of C_0086C5A0 (vtable 0086C5A0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086C5A0 (vtable 0086C5A0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -1568,8 +1568,8 @@ struct CD_0098C970 { s32 unk0; ~CD_0098C970(); };
 #define DEF_CD_0098F3A0
 struct CD_0098F3A0 { s32 unk0; ~CD_0098F3A0(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -1591,7 +1591,7 @@ struct C_0084B3C0 {
 #endif
     CD_00984990 m4;
 };
-struct C_0086C5A0 : C_0084B3C0 {
+struct C_0086C5A0 : CStateMachineBase_CStateBase {
     virtual ~C_0086C5A0();
 };
 C_0086C5A0::~C_0086C5A0() {}
@@ -1599,7 +1599,7 @@ C_0086C5A0::~C_0086C5A0() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00994900 (164 bytes) */
 #if FAMILY_INSTANCE == 28
-// Family template: MW C++ virtual destructor of C_0086C860 (vtable 0086C860) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086C860 (vtable 0086C860) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -1625,8 +1625,8 @@ struct CD_00985B80 { s32 unk0; ~CD_00985B80(); };
 #define DEF_CD_00985AA0
 struct CD_00985AA0 { s32 unk0; ~CD_00985AA0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -1648,7 +1648,7 @@ struct C_0084B3F0 {
 #endif
     CD_00985C00 m4;
 };
-struct C_0086C860 : C_0084B3F0 {
+struct C_0086C860 : CStateMachineBase {
     virtual ~C_0086C860();
 };
 C_0086C860::~C_0086C860() {}
@@ -1656,7 +1656,7 @@ C_0086C860::~C_0086C860() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00996820 (164 bytes) */
 #if FAMILY_INSTANCE == 29
-// Family template: MW C++ virtual destructor of C_0086C790 (vtable 0086C790) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086C790 (vtable 0086C790) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -1682,8 +1682,8 @@ struct CD_0098C970 { s32 unk0; ~CD_0098C970(); };
 #define DEF_CD_0098F3A0
 struct CD_0098F3A0 { s32 unk0; ~CD_0098F3A0(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -1705,7 +1705,7 @@ struct C_0084B3C0 {
 #endif
     CD_00984990 m4;
 };
-struct C_0086C790 : C_0084B3C0 {
+struct C_0086C790 : CStateMachineBase_CStateBase {
     virtual ~C_0086C790();
 };
 C_0086C790::~C_0086C790() {}
@@ -1713,7 +1713,7 @@ C_0086C790::~C_0086C790() {}
 
 /* PS2ROOT/BIN/DRAGOON.BIN 0x00991DE0 (164 bytes) */
 #if FAMILY_INSTANCE == 30
-// Family template: MW C++ virtual destructor of C_0086E400 (vtable 0086E400) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086E400 (vtable 0086E400) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -1739,8 +1739,8 @@ struct CD_00991E90 { s32 unk0; ~CD_00991E90(); };
 #define DEF_CD_0098C4C0
 struct CD_0098C4C0 { s32 unk0; ~CD_0098C4C0(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -1762,7 +1762,7 @@ struct C_0084B3C0 {
 #endif
     CD_00986590 m4;
 };
-struct C_0086E400 : C_0084B3C0 {
+struct C_0086E400 : CStateMachineBase_CStateBase {
     virtual ~C_0086E400();
 };
 C_0086E400::~C_0086E400() {}
@@ -1770,7 +1770,7 @@ C_0086E400::~C_0086E400() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008CF820 (164 bytes) */
 #if FAMILY_INSTANCE == 31
-// Family template: MW C++ virtual destructor of C_008621E0 (vtable 008621E0) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_008621E0 (vtable 008621E0) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -1796,8 +1796,8 @@ struct CD_008CF9B0 { s32 unk0; ~CD_008CF9B0(); };
 #define DEF_CD_008CF8D0
 struct CD_008CF8D0 { s32 unk0; ~CD_008CF8D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -1819,7 +1819,7 @@ struct C_0084B3F0 {
 #endif
     CD_008CFA30 m4;
 };
-struct C_008621E0 : C_0084B3F0 {
+struct C_008621E0 : CStateMachineBase {
     virtual ~C_008621E0();
 };
 C_008621E0::~C_008621E0() {}
@@ -1827,7 +1827,7 @@ C_008621E0::~C_008621E0() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DF030 (164 bytes) */
 #if FAMILY_INSTANCE == 32
-// Family template: MW C++ virtual destructor of C_008628A0 (vtable 008628A0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_008628A0 (vtable 008628A0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -1853,8 +1853,8 @@ struct CD_008DF0E0 { s32 unk0; ~CD_008DF0E0(); };
 #define DEF_CD_008D3660
 struct CD_008D3660 { s32 unk0; ~CD_008D3660(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -1876,7 +1876,7 @@ struct C_0084B3C0 {
 #endif
     CD_008D0260 m4;
 };
-struct C_008628A0 : C_0084B3C0 {
+struct C_008628A0 : CStateMachineBase_CStateBase {
     virtual ~C_008628A0();
 };
 C_008628A0::~C_008628A0() {}
@@ -1884,7 +1884,7 @@ C_008628A0::~C_008628A0() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008DF410 (164 bytes) */
 #if FAMILY_INSTANCE == 33
-// Family template: MW C++ virtual destructor of C_008629E0 (vtable 008629E0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_008629E0 (vtable 008629E0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -1910,8 +1910,8 @@ struct CD_008DF0E0 { s32 unk0; ~CD_008DF0E0(); };
 #define DEF_CD_008D3660
 struct CD_008D3660 { s32 unk0; ~CD_008D3660(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -1933,7 +1933,7 @@ struct C_0084B3C0 {
 #endif
     CD_008D0260 m4;
 };
-struct C_008629E0 : C_0084B3C0 {
+struct C_008629E0 : CStateMachineBase_CStateBase {
     virtual ~C_008629E0();
 };
 C_008629E0::~C_008629E0() {}
@@ -1941,7 +1941,7 @@ C_008629E0::~C_008629E0() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E1160 (164 bytes) */
 #if FAMILY_INSTANCE == 34
-// Family template: MW C++ virtual destructor of C_00862A40 (vtable 00862A40) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00862A40 (vtable 00862A40) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -1967,8 +1967,8 @@ struct CD_008DF0E0 { s32 unk0; ~CD_008DF0E0(); };
 #define DEF_CD_008D3660
 struct CD_008D3660 { s32 unk0; ~CD_008D3660(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -1990,7 +1990,7 @@ struct C_0084B3C0 {
 #endif
     CD_008D0260 m4;
 };
-struct C_00862A40 : C_0084B3C0 {
+struct C_00862A40 : CStateMachineBase_CStateBase {
     virtual ~C_00862A40();
 };
 C_00862A40::~C_00862A40() {}
@@ -1998,7 +1998,7 @@ C_00862A40::~C_00862A40() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E2090 (164 bytes) */
 #if FAMILY_INSTANCE == 35
-// Family template: MW C++ virtual destructor of C_00862E50 (vtable 00862E50) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00862E50 (vtable 00862E50) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2024,8 +2024,8 @@ struct CD_008CF9B0 { s32 unk0; ~CD_008CF9B0(); };
 #define DEF_CD_008CF8D0
 struct CD_008CF8D0 { s32 unk0; ~CD_008CF8D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -2047,7 +2047,7 @@ struct C_0084B3F0 {
 #endif
     CD_008CFA30 m4;
 };
-struct C_00862E50 : C_0084B3F0 {
+struct C_00862E50 : CStateMachineBase {
     virtual ~C_00862E50();
 };
 C_00862E50::~C_00862E50() {}
@@ -2055,7 +2055,7 @@ C_00862E50::~C_00862E50() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E5B10 (164 bytes) */
 #if FAMILY_INSTANCE == 36
-// Family template: MW C++ virtual destructor of C_00862BD0 (vtable 00862BD0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00862BD0 (vtable 00862BD0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2081,8 +2081,8 @@ struct CD_008DF0E0 { s32 unk0; ~CD_008DF0E0(); };
 #define DEF_CD_008D3660
 struct CD_008D3660 { s32 unk0; ~CD_008D3660(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -2104,7 +2104,7 @@ struct C_0084B3C0 {
 #endif
     CD_008D0260 m4;
 };
-struct C_00862BD0 : C_0084B3C0 {
+struct C_00862BD0 : CStateMachineBase_CStateBase {
     virtual ~C_00862BD0();
 };
 C_00862BD0::~C_00862BD0() {}
@@ -2112,7 +2112,7 @@ C_00862BD0::~C_00862BD0() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E7DC0 (164 bytes) */
 #if FAMILY_INSTANCE == 37
-// Family template: MW C++ virtual destructor of C_00863210 (vtable 00863210) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00863210 (vtable 00863210) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2138,8 +2138,8 @@ struct CD_008CF9B0 { s32 unk0; ~CD_008CF9B0(); };
 #define DEF_CD_008CF8D0
 struct CD_008CF8D0 { s32 unk0; ~CD_008CF8D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -2161,7 +2161,7 @@ struct C_0084B3F0 {
 #endif
     CD_008CFA30 m4;
 };
-struct C_00863210 : C_0084B3F0 {
+struct C_00863210 : CStateMachineBase {
     virtual ~C_00863210();
 };
 C_00863210::~C_00863210() {}
@@ -2169,7 +2169,7 @@ C_00863210::~C_00863210() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008E9FE0 (164 bytes) */
 #if FAMILY_INSTANCE == 38
-// Family template: MW C++ virtual destructor of C_00863090 (vtable 00863090) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00863090 (vtable 00863090) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2195,8 +2195,8 @@ struct CD_008DF0E0 { s32 unk0; ~CD_008DF0E0(); };
 #define DEF_CD_008D3660
 struct CD_008D3660 { s32 unk0; ~CD_008D3660(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -2218,7 +2218,7 @@ struct C_0084B3C0 {
 #endif
     CD_008D0260 m4;
 };
-struct C_00863090 : C_0084B3C0 {
+struct C_00863090 : CStateMachineBase_CStateBase {
     virtual ~C_00863090();
 };
 C_00863090::~C_00863090() {}
@@ -2226,7 +2226,7 @@ C_00863090::~C_00863090() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EB480 (164 bytes) */
 #if FAMILY_INSTANCE == 39
-// Family template: MW C++ virtual destructor of C_00863520 (vtable 00863520) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00863520 (vtable 00863520) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2252,8 +2252,8 @@ struct CD_008CF9B0 { s32 unk0; ~CD_008CF9B0(); };
 #define DEF_CD_008CF8D0
 struct CD_008CF8D0 { s32 unk0; ~CD_008CF8D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -2275,7 +2275,7 @@ struct C_0084B3F0 {
 #endif
     CD_008CFA30 m4;
 };
-struct C_00863520 : C_0084B3F0 {
+struct C_00863520 : CStateMachineBase {
     virtual ~C_00863520();
 };
 C_00863520::~C_00863520() {}
@@ -2283,7 +2283,7 @@ C_00863520::~C_00863520() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008EDA90 (164 bytes) */
 #if FAMILY_INSTANCE == 40
-// Family template: MW C++ virtual destructor of C_00863320 (vtable 00863320) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00863320 (vtable 00863320) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2309,8 +2309,8 @@ struct CD_008DF0E0 { s32 unk0; ~CD_008DF0E0(); };
 #define DEF_CD_008D3660
 struct CD_008D3660 { s32 unk0; ~CD_008D3660(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -2332,7 +2332,7 @@ struct C_0084B3C0 {
 #endif
     CD_008D0260 m4;
 };
-struct C_00863320 : C_0084B3C0 {
+struct C_00863320 : CStateMachineBase_CStateBase {
     virtual ~C_00863320();
 };
 C_00863320::~C_00863320() {}
@@ -2340,7 +2340,7 @@ C_00863320::~C_00863320() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008F7E80 (164 bytes) */
 #if FAMILY_INSTANCE == 41
-// Family template: MW C++ virtual destructor of C_00863870 (vtable 00863870) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00863870 (vtable 00863870) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2366,8 +2366,8 @@ struct CD_008DF0E0 { s32 unk0; ~CD_008DF0E0(); };
 #define DEF_CD_008D3660
 struct CD_008D3660 { s32 unk0; ~CD_008D3660(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -2389,7 +2389,7 @@ struct C_0084B3C0 {
 #endif
     CD_008D0260 m4;
 };
-struct C_00863870 : C_0084B3C0 {
+struct C_00863870 : CStateMachineBase_CStateBase {
     virtual ~C_00863870();
 };
 C_00863870::~C_00863870() {}
@@ -2397,7 +2397,7 @@ C_00863870::~C_00863870() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FAB20 (164 bytes) */
 #if FAMILY_INSTANCE == 42
-// Family template: MW C++ virtual destructor of C_008641F0 (vtable 008641F0) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_008641F0 (vtable 008641F0) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2423,8 +2423,8 @@ struct CD_008CF9B0 { s32 unk0; ~CD_008CF9B0(); };
 #define DEF_CD_008CF8D0
 struct CD_008CF8D0 { s32 unk0; ~CD_008CF8D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -2446,7 +2446,7 @@ struct C_0084B3F0 {
 #endif
     CD_008CFA30 m4;
 };
-struct C_008641F0 : C_0084B3F0 {
+struct C_008641F0 : CStateMachineBase {
     virtual ~C_008641F0();
 };
 C_008641F0::~C_008641F0() {}
@@ -2454,7 +2454,7 @@ C_008641F0::~C_008641F0() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008FEE20 (164 bytes) */
 #if FAMILY_INSTANCE == 43
-// Family template: MW C++ virtual destructor of C_00863DF0 (vtable 00863DF0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00863DF0 (vtable 00863DF0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2480,8 +2480,8 @@ struct CD_008DF0E0 { s32 unk0; ~CD_008DF0E0(); };
 #define DEF_CD_008D3660
 struct CD_008D3660 { s32 unk0; ~CD_008D3660(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -2503,7 +2503,7 @@ struct C_0084B3C0 {
 #endif
     CD_008D0260 m4;
 };
-struct C_00863DF0 : C_0084B3C0 {
+struct C_00863DF0 : CStateMachineBase_CStateBase {
     virtual ~C_00863DF0();
 };
 C_00863DF0::~C_00863DF0() {}
@@ -2511,7 +2511,7 @@ C_00863DF0::~C_00863DF0() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x009025C0 (164 bytes) */
 #if FAMILY_INSTANCE == 44
-// Family template: MW C++ virtual destructor of C_008647A0 (vtable 008647A0) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_008647A0 (vtable 008647A0) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2537,8 +2537,8 @@ struct CD_008CF9B0 { s32 unk0; ~CD_008CF9B0(); };
 #define DEF_CD_008CF8D0
 struct CD_008CF8D0 { s32 unk0; ~CD_008CF8D0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -2560,7 +2560,7 @@ struct C_0084B3F0 {
 #endif
     CD_008CFA30 m4;
 };
-struct C_008647A0 : C_0084B3F0 {
+struct C_008647A0 : CStateMachineBase {
     virtual ~C_008647A0();
 };
 C_008647A0::~C_008647A0() {}
@@ -2568,7 +2568,7 @@ C_008647A0::~C_008647A0() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00904B60 (164 bytes) */
 #if FAMILY_INSTANCE == 45
-// Family template: MW C++ virtual destructor of C_008644C0 (vtable 008644C0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_008644C0 (vtable 008644C0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2594,8 +2594,8 @@ struct CD_008DF0E0 { s32 unk0; ~CD_008DF0E0(); };
 #define DEF_CD_008D3660
 struct CD_008D3660 { s32 unk0; ~CD_008D3660(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -2617,7 +2617,7 @@ struct C_0084B3C0 {
 #endif
     CD_008D0260 m4;
 };
-struct C_008644C0 : C_0084B3C0 {
+struct C_008644C0 : CStateMachineBase_CStateBase {
     virtual ~C_008644C0();
 };
 C_008644C0::~C_008644C0() {}
@@ -2625,7 +2625,7 @@ C_008644C0::~C_008644C0() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0090AEE0 (164 bytes) */
 #if FAMILY_INSTANCE == 46
-// Family template: MW C++ virtual destructor of C_00864970 (vtable 00864970) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00864970 (vtable 00864970) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2651,8 +2651,8 @@ struct CD_008DF0E0 { s32 unk0; ~CD_008DF0E0(); };
 #define DEF_CD_008D3660
 struct CD_008D3660 { s32 unk0; ~CD_008D3660(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -2674,7 +2674,7 @@ struct C_0084B3C0 {
 #endif
     CD_008D0260 m4;
 };
-struct C_00864970 : C_0084B3C0 {
+struct C_00864970 : CStateMachineBase_CStateBase {
     virtual ~C_00864970();
 };
 C_00864970::~C_00864970() {}
@@ -2682,7 +2682,7 @@ C_00864970::~C_00864970() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x0092EC80 (164 bytes) */
 #if FAMILY_INSTANCE == 47
-// Family template: MW C++ virtual destructor of C_00865960 (vtable 00865960) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00865960 (vtable 00865960) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2708,8 +2708,8 @@ struct CD_008DF0E0 { s32 unk0; ~CD_008DF0E0(); };
 #define DEF_CD_008D3660
 struct CD_008D3660 { s32 unk0; ~CD_008D3660(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -2731,7 +2731,7 @@ struct C_0084B3C0 {
 #endif
     CD_008D0260 m4;
 };
-struct C_00865960 : C_0084B3C0 {
+struct C_00865960 : CStateMachineBase_CStateBase {
     virtual ~C_00865960();
 };
 C_00865960::~C_00865960() {}
@@ -2739,7 +2739,7 @@ C_00865960::~C_00865960() {}
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00935090 (164 bytes) */
 #if FAMILY_INSTANCE == 48
-// Family template: MW C++ virtual destructor of C_00865DA0 (vtable 00865DA0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00865DA0 (vtable 00865DA0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2765,8 +2765,8 @@ struct CD_008DF0E0 { s32 unk0; ~CD_008DF0E0(); };
 #define DEF_CD_008D3660
 struct CD_008D3660 { s32 unk0; ~CD_008D3660(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -2788,7 +2788,7 @@ struct C_0084B3C0 {
 #endif
     CD_008D0260 m4;
 };
-struct C_00865DA0 : C_0084B3C0 {
+struct C_00865DA0 : CStateMachineBase_CStateBase {
     virtual ~C_00865DA0();
 };
 C_00865DA0::~C_00865DA0() {}
@@ -2796,7 +2796,7 @@ C_00865DA0::~C_00865DA0() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E2CC0 (164 bytes) */
 #if FAMILY_INSTANCE == 49
-// Family template: MW C++ virtual destructor of C_00866B50 (vtable 00866B50) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00866B50 (vtable 00866B50) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2822,8 +2822,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -2845,7 +2845,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_00866B50 : C_0084B3C0 {
+struct C_00866B50 : CStateMachineBase_CStateBase {
     virtual ~C_00866B50();
 };
 C_00866B50::~C_00866B50() {}
@@ -2853,7 +2853,7 @@ C_00866B50::~C_00866B50() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E68A0 (164 bytes) */
 #if FAMILY_INSTANCE == 50
-// Family template: MW C++ virtual destructor of C_00866F90 (vtable 00866F90) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00866F90 (vtable 00866F90) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2879,8 +2879,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -2902,7 +2902,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_00866F90 : C_0084B3C0 {
+struct C_00866F90 : CStateMachineBase_CStateBase {
     virtual ~C_00866F90();
 };
 C_00866F90::~C_00866F90() {}
@@ -2910,7 +2910,7 @@ C_00866F90::~C_00866F90() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008EEC70 (164 bytes) */
 #if FAMILY_INSTANCE == 51
-// Family template: MW C++ virtual destructor of C_00867390 (vtable 00867390) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00867390 (vtable 00867390) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2936,8 +2936,8 @@ struct CD_008E43C0 { s32 unk0; ~CD_008E43C0(); };
 #define DEF_CD_008E42E0
 struct CD_008E42E0 { s32 unk0; ~CD_008E42E0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -2959,7 +2959,7 @@ struct C_0084B3F0 {
 #endif
     CD_008E4440 m4;
 };
-struct C_00867390 : C_0084B3F0 {
+struct C_00867390 : CStateMachineBase {
     virtual ~C_00867390();
 };
 C_00867390::~C_00867390() {}
@@ -2967,7 +2967,7 @@ C_00867390::~C_00867390() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008F3130 (164 bytes) */
 #if FAMILY_INSTANCE == 52
-// Family template: MW C++ virtual destructor of C_008675B0 (vtable 008675B0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_008675B0 (vtable 008675B0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -2993,8 +2993,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -3016,7 +3016,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_008675B0 : C_0084B3C0 {
+struct C_008675B0 : CStateMachineBase_CStateBase {
     virtual ~C_008675B0();
 };
 C_008675B0::~C_008675B0() {}
@@ -3024,7 +3024,7 @@ C_008675B0::~C_008675B0() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FA640 (164 bytes) */
 #if FAMILY_INSTANCE == 53
-// Family template: MW C++ virtual destructor of C_008678E0 (vtable 008678E0) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_008678E0 (vtable 008678E0) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3050,8 +3050,8 @@ struct CD_008E43C0 { s32 unk0; ~CD_008E43C0(); };
 #define DEF_CD_008E42E0
 struct CD_008E42E0 { s32 unk0; ~CD_008E42E0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -3073,7 +3073,7 @@ struct C_0084B3F0 {
 #endif
     CD_008E4440 m4;
 };
-struct C_008678E0 : C_0084B3F0 {
+struct C_008678E0 : CStateMachineBase {
     virtual ~C_008678E0();
 };
 C_008678E0::~C_008678E0() {}
@@ -3081,7 +3081,7 @@ C_008678E0::~C_008678E0() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008FD620 (164 bytes) */
 #if FAMILY_INSTANCE == 54
-// Family template: MW C++ virtual destructor of C_00867AE0 (vtable 00867AE0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00867AE0 (vtable 00867AE0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3107,8 +3107,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -3130,7 +3130,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_00867AE0 : C_0084B3C0 {
+struct C_00867AE0 : CStateMachineBase_CStateBase {
     virtual ~C_00867AE0();
 };
 C_00867AE0::~C_00867AE0() {}
@@ -3138,7 +3138,7 @@ C_00867AE0::~C_00867AE0() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00907DD0 (164 bytes) */
 #if FAMILY_INSTANCE == 55
-// Family template: MW C++ virtual destructor of C_008680F0 (vtable 008680F0) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_008680F0 (vtable 008680F0) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3164,8 +3164,8 @@ struct CD_008E43C0 { s32 unk0; ~CD_008E43C0(); };
 #define DEF_CD_008E42E0
 struct CD_008E42E0 { s32 unk0; ~CD_008E42E0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -3187,7 +3187,7 @@ struct C_0084B3F0 {
 #endif
     CD_008E4440 m4;
 };
-struct C_008680F0 : C_0084B3F0 {
+struct C_008680F0 : CStateMachineBase {
     virtual ~C_008680F0();
 };
 C_008680F0::~C_008680F0() {}
@@ -3195,7 +3195,7 @@ C_008680F0::~C_008680F0() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090B1D0 (164 bytes) */
 #if FAMILY_INSTANCE == 56
-// Family template: MW C++ virtual destructor of C_008682A0 (vtable 008682A0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_008682A0 (vtable 008682A0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3221,8 +3221,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -3244,7 +3244,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_008682A0 : C_0084B3C0 {
+struct C_008682A0 : CStateMachineBase_CStateBase {
     virtual ~C_008682A0();
 };
 C_008682A0::~C_008682A0() {}
@@ -3252,7 +3252,7 @@ C_008682A0::~C_008682A0() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0090FCF0 (164 bytes) */
 #if FAMILY_INSTANCE == 57
-// Family template: MW C++ virtual destructor of C_008685A0 (vtable 008685A0) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_008685A0 (vtable 008685A0) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3278,8 +3278,8 @@ struct CD_008E43C0 { s32 unk0; ~CD_008E43C0(); };
 #define DEF_CD_008E42E0
 struct CD_008E42E0 { s32 unk0; ~CD_008E42E0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -3301,7 +3301,7 @@ struct C_0084B3F0 {
 #endif
     CD_008E4440 m4;
 };
-struct C_008685A0 : C_0084B3F0 {
+struct C_008685A0 : CStateMachineBase {
     virtual ~C_008685A0();
 };
 C_008685A0::~C_008685A0() {}
@@ -3309,7 +3309,7 @@ C_008685A0::~C_008685A0() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009159A0 (164 bytes) */
 #if FAMILY_INSTANCE == 58
-// Family template: MW C++ virtual destructor of C_00868790 (vtable 00868790) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00868790 (vtable 00868790) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3335,8 +3335,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -3358,7 +3358,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_00868790 : C_0084B3C0 {
+struct C_00868790 : CStateMachineBase_CStateBase {
     virtual ~C_00868790();
 };
 C_00868790::~C_00868790() {}
@@ -3366,7 +3366,7 @@ C_00868790::~C_00868790() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0091E300 (164 bytes) */
 #if FAMILY_INSTANCE == 59
-// Family template: MW C++ virtual destructor of C_00868D30 (vtable 00868D30) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00868D30 (vtable 00868D30) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3392,8 +3392,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -3415,7 +3415,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_00868D30 : C_0084B3C0 {
+struct C_00868D30 : CStateMachineBase_CStateBase {
     virtual ~C_00868D30();
 };
 C_00868D30::~C_00868D30() {}
@@ -3423,7 +3423,7 @@ C_00868D30::~C_00868D30() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00926530 (164 bytes) */
 #if FAMILY_INSTANCE == 60
-// Family template: MW C++ virtual destructor of C_00869140 (vtable 00869140) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00869140 (vtable 00869140) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3449,8 +3449,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -3472,7 +3472,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_00869140 : C_0084B3C0 {
+struct C_00869140 : CStateMachineBase_CStateBase {
     virtual ~C_00869140();
 };
 C_00869140::~C_00869140() {}
@@ -3480,7 +3480,7 @@ C_00869140::~C_00869140() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0092CD10 (164 bytes) */
 #if FAMILY_INSTANCE == 61
-// Family template: MW C++ virtual destructor of C_008694F0 (vtable 008694F0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_008694F0 (vtable 008694F0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3506,8 +3506,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -3529,7 +3529,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_008694F0 : C_0084B3C0 {
+struct C_008694F0 : CStateMachineBase_CStateBase {
     virtual ~C_008694F0();
 };
 C_008694F0::~C_008694F0() {}
@@ -3537,7 +3537,7 @@ C_008694F0::~C_008694F0() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009302F0 (164 bytes) */
 #if FAMILY_INSTANCE == 62
-// Family template: MW C++ virtual destructor of C_008695F0 (vtable 008695F0) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_008695F0 (vtable 008695F0) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3563,8 +3563,8 @@ struct CD_008E43C0 { s32 unk0; ~CD_008E43C0(); };
 #define DEF_CD_008E42E0
 struct CD_008E42E0 { s32 unk0; ~CD_008E42E0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -3586,7 +3586,7 @@ struct C_0084B3F0 {
 #endif
     CD_008E4440 m4;
 };
-struct C_008695F0 : C_0084B3F0 {
+struct C_008695F0 : CStateMachineBase {
     virtual ~C_008695F0();
 };
 C_008695F0::~C_008695F0() {}
@@ -3594,7 +3594,7 @@ C_008695F0::~C_008695F0() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00932C60 (164 bytes) */
 #if FAMILY_INSTANCE == 63
-// Family template: MW C++ virtual destructor of C_00869880 (vtable 00869880) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00869880 (vtable 00869880) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3620,8 +3620,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -3643,7 +3643,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_00869880 : C_0084B3C0 {
+struct C_00869880 : CStateMachineBase_CStateBase {
     virtual ~C_00869880();
 };
 C_00869880::~C_00869880() {}
@@ -3651,7 +3651,7 @@ C_00869880::~C_00869880() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00939E30 (164 bytes) */
 #if FAMILY_INSTANCE == 64
-// Family template: MW C++ virtual destructor of C_00869A90 (vtable 00869A90) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00869A90 (vtable 00869A90) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3677,8 +3677,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -3700,7 +3700,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_00869A90 : C_0084B3C0 {
+struct C_00869A90 : CStateMachineBase_CStateBase {
     virtual ~C_00869A90();
 };
 C_00869A90::~C_00869A90() {}
@@ -3708,7 +3708,7 @@ C_00869A90::~C_00869A90() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093A140 (164 bytes) */
 #if FAMILY_INSTANCE == 65
-// Family template: MW C++ virtual destructor of C_00869CA0 (vtable 00869CA0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00869CA0 (vtable 00869CA0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3734,8 +3734,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -3757,7 +3757,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_00869CA0 : C_0084B3C0 {
+struct C_00869CA0 : CStateMachineBase_CStateBase {
     virtual ~C_00869CA0();
 };
 C_00869CA0::~C_00869CA0() {}
@@ -3765,7 +3765,7 @@ C_00869CA0::~C_00869CA0() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093D670 (164 bytes) */
 #if FAMILY_INSTANCE == 66
-// Family template: MW C++ virtual destructor of C_00869DF0 (vtable 00869DF0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_00869DF0 (vtable 00869DF0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3791,8 +3791,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -3814,7 +3814,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_00869DF0 : C_0084B3C0 {
+struct C_00869DF0 : CStateMachineBase_CStateBase {
     virtual ~C_00869DF0();
 };
 C_00869DF0::~C_00869DF0() {}
@@ -3822,7 +3822,7 @@ C_00869DF0::~C_00869DF0() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0093FB70 (164 bytes) */
 #if FAMILY_INSTANCE == 67
-// Family template: MW C++ virtual destructor of C_0086A050 (vtable 0086A050) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086A050 (vtable 0086A050) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3848,8 +3848,8 @@ struct CD_008E43C0 { s32 unk0; ~CD_008E43C0(); };
 #define DEF_CD_008E42E0
 struct CD_008E42E0 { s32 unk0; ~CD_008E42E0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -3871,7 +3871,7 @@ struct C_0084B3F0 {
 #endif
     CD_008E4440 m4;
 };
-struct C_0086A050 : C_0084B3F0 {
+struct C_0086A050 : CStateMachineBase {
     virtual ~C_0086A050();
 };
 C_0086A050::~C_0086A050() {}
@@ -3879,7 +3879,7 @@ C_0086A050::~C_0086A050() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00961130 (164 bytes) */
 #if FAMILY_INSTANCE == 68
-// Family template: MW C++ virtual destructor of C_0086B1A0 (vtable 0086B1A0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086B1A0 (vtable 0086B1A0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3905,8 +3905,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -3928,7 +3928,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_0086B1A0 : C_0084B3C0 {
+struct C_0086B1A0 : CStateMachineBase_CStateBase {
     virtual ~C_0086B1A0();
 };
 C_0086B1A0::~C_0086B1A0() {}
@@ -3936,7 +3936,7 @@ C_0086B1A0::~C_0086B1A0() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x009675E0 (164 bytes) */
 #if FAMILY_INSTANCE == 69
-// Family template: MW C++ virtual destructor of C_0086B4E0 (vtable 0086B4E0) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086B4E0 (vtable 0086B4E0) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -3962,8 +3962,8 @@ struct CD_008E43C0 { s32 unk0; ~CD_008E43C0(); };
 #define DEF_CD_008E42E0
 struct CD_008E42E0 { s32 unk0; ~CD_008E42E0(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -3985,7 +3985,7 @@ struct C_0084B3F0 {
 #endif
     CD_008E4440 m4;
 };
-struct C_0086B4E0 : C_0084B3F0 {
+struct C_0086B4E0 : CStateMachineBase {
     virtual ~C_0086B4E0();
 };
 C_0086B4E0::~C_0086B4E0() {}
@@ -3993,7 +3993,7 @@ C_0086B4E0::~C_0086B4E0() {}
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x0096B4F0 (164 bytes) */
 #if FAMILY_INSTANCE == 70
-// Family template: MW C++ virtual destructor of C_0086B710 (vtable 0086B710) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086B710 (vtable 0086B710) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -4019,8 +4019,8 @@ struct CD_008E2D70 { s32 unk0; ~CD_008E2D70(); };
 #define DEF_CD_008D7720
 struct CD_008D7720 { s32 unk0; ~CD_008D7720(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -4042,7 +4042,7 @@ struct C_0084B3C0 {
 #endif
     CD_008E2DE0 m4;
 };
-struct C_0086B710 : C_0084B3C0 {
+struct C_0086B710 : CStateMachineBase_CStateBase {
     virtual ~C_0086B710();
 };
 C_0086B710::~C_0086B710() {}
@@ -4050,7 +4050,7 @@ C_0086B710::~C_0086B710() {}
 
 /* PS2ROOT/BIN/GAIA_1ST.BIN 0x0098C0A0 (164 bytes) */
 #if FAMILY_INSTANCE == 71
-// Family template: MW C++ virtual destructor of C_0086F920 (vtable 0086F920) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086F920 (vtable 0086F920) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -4076,8 +4076,8 @@ struct CD_0098C150 { s32 unk0; ~CD_0098C150(); };
 #define DEF_CD_009890F0
 struct CD_009890F0 { s32 unk0; ~CD_009890F0(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -4099,7 +4099,7 @@ struct C_0084B3C0 {
 #endif
     CD_009872A0 m4;
 };
-struct C_0086F920 : C_0084B3C0 {
+struct C_0086F920 : CStateMachineBase_CStateBase {
     virtual ~C_0086F920();
 };
 C_0086F920::~C_0086F920() {}
@@ -4107,7 +4107,7 @@ C_0086F920::~C_0086F920() {}
 
 /* PS2ROOT/BIN/GAIA_2ND.BIN 0x0098FD60 (164 bytes) */
 #if FAMILY_INSTANCE == 72
-// Family template: MW C++ virtual destructor of C_0086EBD0 (vtable 0086EBD0) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086EBD0 (vtable 0086EBD0) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -4133,8 +4133,8 @@ struct CD_0098FE10 { s32 unk0; ~CD_0098FE10(); };
 #define DEF_CD_00994490
 struct CD_00994490 { s32 unk0; ~CD_00994490(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -4156,7 +4156,7 @@ struct C_0084B3C0 {
 #endif
     CD_00985910 m4;
 };
-struct C_0086EBD0 : C_0084B3C0 {
+struct C_0086EBD0 : CStateMachineBase_CStateBase {
     virtual ~C_0086EBD0();
 };
 C_0086EBD0::~C_0086EBD0() {}
@@ -4164,7 +4164,7 @@ C_0086EBD0::~C_0086EBD0() {}
 
 /* PS2ROOT/BIN/LANCER.BIN 0x00992F60 (164 bytes) */
 #if FAMILY_INSTANCE == 73
-// Family template: MW C++ virtual destructor of C_0086D810 (vtable 0086D810) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086D810 (vtable 0086D810) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -4190,8 +4190,8 @@ struct CD_00993010 { s32 unk0; ~CD_00993010(); };
 #define DEF_CD_009968C0
 struct CD_009968C0 { s32 unk0; ~CD_009968C0(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -4213,7 +4213,7 @@ struct C_0084B3C0 {
 #endif
     CD_00985CD0 m4;
 };
-struct C_0086D810 : C_0084B3C0 {
+struct C_0086D810 : CStateMachineBase_CStateBase {
     virtual ~C_0086D810();
 };
 C_0086D810::~C_0086D810() {}
@@ -4221,7 +4221,7 @@ C_0086D810::~C_0086D810() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0098E1A0 (164 bytes) */
 #if FAMILY_INSTANCE == 74
-// Family template: MW C++ virtual destructor of C_0086CA60 (vtable 0086CA60) : C_0084B3F0 (vtable 0084B3F0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086CA60 (vtable 0086CA60) : CStateMachineBase (vtable 0084B3F0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 4, 20, 32, 68, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -4247,8 +4247,8 @@ struct CD_0098E330 { s32 unk0; ~CD_0098E330(); };
 #define DEF_CD_0098E250
 struct CD_0098E250 { s32 unk0; ~CD_0098E250(); };
 #endif
-struct C_0084B3F0 {
-    virtual ~C_0084B3F0() {}
+struct CStateMachineBase {
+    virtual ~CStateMachineBase() {}
 #if 4 - 4 > 0
     u8 pad0[4 - 4];
 #endif
@@ -4270,7 +4270,7 @@ struct C_0084B3F0 {
 #endif
     CD_0098E3B0 m4;
 };
-struct C_0086CA60 : C_0084B3F0 {
+struct C_0086CA60 : CStateMachineBase {
     virtual ~C_0086CA60();
 };
 C_0086CA60::~C_0086CA60() {}
@@ -4278,7 +4278,7 @@ C_0086CA60::~C_0086CA60() {}
 
 /* PS2ROOT/BIN/MORAY.BIN 0x0099E160 (164 bytes) */
 #if FAMILY_INSTANCE == 75
-// Family template: MW C++ virtual destructor of C_0086D090 (vtable 0086D090) : C_0084B3C0 (vtable 0084B3C0, inline destructor),
+// Family template: MW C++ virtual destructor of C_0086D090 (vtable 0086D090) : CStateMachineBase_CStateBase (vtable 0084B3C0, inline destructor),
 // vptr at +0x0. The base owns five member objects (at 20, 40, 56, 72, 80) whose destructors are out of
 // line (CD_<address>, called with flags -1 in reverse declaration order). Member sizes are unknown: each member
 // is modelled as 4 bytes with explicit padding. Deleting path calls operator delete (__dl__FPv).
@@ -4304,8 +4304,8 @@ struct CD_0099E210 { s32 unk0; ~CD_0099E210(); };
 #define DEF_CD_00991A50
 struct CD_00991A50 { s32 unk0; ~CD_00991A50(); };
 #endif
-struct C_0084B3C0 {
-    virtual ~C_0084B3C0() {}
+struct CStateMachineBase_CStateBase {
+    virtual ~CStateMachineBase_CStateBase() {}
 #if 20 - 4 > 0
     u8 pad0[20 - 4];
 #endif
@@ -4327,7 +4327,7 @@ struct C_0084B3C0 {
 #endif
     CD_00987B60 m4;
 };
-struct C_0086D090 : C_0084B3C0 {
+struct C_0086D090 : CStateMachineBase_CStateBase {
     virtual ~C_0086D090();
 };
 C_0086D090::~C_0086D090() {}

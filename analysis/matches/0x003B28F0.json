@@ -22,7 +22,7 @@
     "D_007F0A90": "0x007F0A90",
     "D_00871C94": "0x00871C94",
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_00850390": "0x00850390",
+    "__vt__26CSDLIB_RCPtr_CSDLIB_CScene": "0x00850390",
     "func_00217530": "0x00217530",
     "func_002194A0": "0x002194A0"
   },
@@ -80,12 +80,12 @@
     {
       "offset": "0xa4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0xac",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0xb4",
@@ -115,12 +115,12 @@
     {
       "offset": "0x12c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x134",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x13c",
@@ -215,12 +215,12 @@
     {
       "offset": "0x1e8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x1f0",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x1f8",
@@ -435,13 +435,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "beca5ca9979422e706bcccc7632e805dfe006356cff29f69a02ea400a80e20f7",
     "source": "src/gameplay/s137_func_003B28F0.cpp",
-    "source_sha256": "e18c2baa189bd0a33e656c48343657bffa1194b675a01d51ecd05b8e20175b3d",
+    "source_sha256": "35485f190d552b2e11400f147587ffa03cf9850ae115d3d5c2b695517ae85f13",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "6c8418b9c478090cea307a8421e10c735f60a66c65ef7dbe20f67277f4d83611",
+    "object_sha256": "446f03d16b464d7f01d567d972607ff53fe3a1a8ec97a5f561a60c59e95e2130",
     "compiled_function_sha256": "a44b86df9c1a7af2a8e0cc1b69426a4a570e069869b80829c40e691d88fca111"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

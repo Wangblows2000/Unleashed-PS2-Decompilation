@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x001FD770 (156 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0085F0E0 (vtable 0085F0E0, vptr +0) : C_0084F600 (inline empty destructor).
+// Family template: MW C++ virtual destructor of hkpClosestCdPointCollector (vtable 0085F0E0, vptr +0) : hkpCdPointCollector (inline empty destructor).
 // Class operator delete (inline): if the pointer is set, push it on the allocator's free list 5 (D_00872F58; head
 // +76, count +80, limit +0x20) or else free it with func_00552630(allocator, 5, p). Interpretation TENTATIVE.
 // Class names are placeholders.
-// SYMBOL: __dt__10C_0085F0E0Fv
+// SYMBOL: __dt__26hkpClosestCdPointCollectorFv
 #include "common.h"
 #ifndef DEF_W14_HKALLOC2
 #define DEF_W14_HKALLOC2
@@ -42,13 +42,13 @@ extern "C" void func_00552630(void* mem, s32 kind, void* p);
     }
 #ifndef DEF_C_0084F600
 #define DEF_C_0084F600
-struct C_0084F600 {
-    virtual ~C_0084F600() {}
+struct hkpCdPointCollector {
+    virtual ~hkpCdPointCollector() {}
     W14_FL_OPDEL_001FD770
 };
 #endif
-struct C_0085F0E0 : C_0084F600 {
-    virtual ~C_0085F0E0();
+struct hkpClosestCdPointCollector : hkpCdPointCollector {
+    virtual ~hkpClosestCdPointCollector();
 };
-C_0085F0E0::~C_0085F0E0() {}
+hkpClosestCdPointCollector::~hkpClosestCdPointCollector() {}
 #endif

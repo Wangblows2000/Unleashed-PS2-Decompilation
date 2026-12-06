@@ -1,15 +1,15 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
 struct Btn { s32 a, b, hold; };
 extern "C" void func_003EBAF0(Btn*);
 extern "C" s32 func_003EBB20(Btn*, s32);
 extern "C" s32 func_003EBB40(Btn*, s32);
 extern "C" void func_00251C40(char*, s32, s32, char*);
-extern "C" void func_00251A00(char*, C_0084A2C0*, C_0084A2C0*, C_0084A2C0*, C_0084A2C0*, s32, s32);
-extern "C" void func_003F8F70(char*, C_0084A2C0*, C_0084A2C0*, C_0084A2C0*, C_0084A2C0*, s32, f32);
+extern "C" void func_00251A00(char*, CVector*, CVector*, CVector*, CVector*, s32, s32);
+extern "C" void func_003F8F70(char*, CVector*, CVector*, CVector*, CVector*, s32, f32);
 extern "C" void func_003F9020(char*);
-extern "C" void func_003F9040(char*, C_0084A2C0*, C_0084A2C0*, C_0084A2C0*, C_0084A2C0*);
+extern "C" void func_003F9040(char*, CVector*, CVector*, CVector*, CVector*);
 extern "C" void func_003F8F20(char*, f32);
 #define F(o, T) (*(T*)(self + (o)))
 #define OBJ (*(char**)(self + 0x574) + i * 0x10A0)
@@ -37,7 +37,7 @@ extern "C" void func_002521E0(char* self, f32 dt) {
     func_00251C40(self, 8, 0x133, self + 0x2E98);
     func_00251C40(self, 9, 0x13A, self + 0x2EA0);
     if (F(0x574, char*) == 0) return;
-    C_0084A2C0 a, b, c, d;
+    CVector a, b, c, d;
     for (s32 i = 0; i < 2; i++) {
         char* row = self + i * 12;
         Btn* bt = (Btn*)(row + 0x2E80);

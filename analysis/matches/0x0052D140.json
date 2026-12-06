@@ -86,7 +86,7 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7812647b7e39954ac33115eeb2f14b27bfb88a724c0ad71d0c615726e8274012",
     "source": "src/asm/asm_m10_func_0052D140.cpp",
-    "source_sha256": "37523e3fbc93f956d204fc08978f62598a8e03e198633d47b8f4ed60454c3253",
+    "source_sha256": "1f518738299de58930ebe722373bd0c9d5bc29111d059de6b1c41687d4b776b4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -94,5 +94,5 @@
     "compiled_function_sha256": "75e81411e7ab4186077f61b2ba04c09d54e69bbebdee4b7ea862545b30ff41c6"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

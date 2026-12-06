@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x0023AC20 (128 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00850DE0 (vtable 00850DE0) with two polymorphic bases whose destructors
+// Family template: MW C++ virtual destructor of CGameObject3D (vtable 00850DE0) with two polymorphic bases whose destructors
 // are out of line (flags 0): CD_000E45D0 at +0 (vptr at +28, destructor plus 9 more virtual functions, so the
 // primary sub-table is 0x30 bytes) and CD_0010BA90 at +32 (vptr at +72 absolute). User body: func_0023ACA0(this).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_00850DE0Fv
+// SYMBOL: __dt__13CGameObject3DFv
 #include "common.h"
 extern "C" void func_0023ACA0(void* self);
 #ifndef DEF_CD_000E45D0
@@ -40,10 +40,10 @@ struct CD_0010BA90 {
     virtual ~CD_0010BA90();
 };
 #endif
-struct C_00850DE0 : CD_000E45D0, CD_0010BA90 {
-    virtual ~C_00850DE0();
+struct CGameObject3D : CD_000E45D0, CD_0010BA90 {
+    virtual ~CGameObject3D();
 };
-C_00850DE0::~C_00850DE0() {
+CGameObject3D::~CGameObject3D() {
     func_0023ACA0(this);
 }
 #endif

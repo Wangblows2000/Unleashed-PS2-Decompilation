@@ -21,9 +21,9 @@ extern char D_007EFED8[];
 extern char D_007F0098[];
 extern char D_007F0090[];
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
-class C_0084A630 { public: int a, b, c; virtual ~C_0084A630() {} };
-class C_00851578 : public C_0084A630 { public: char* p; char* q; C_00851578(char* x, char* y) { a = 0; p = x; q = y; } virtual ~C_00851578() {} };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CMessage { public: int a, b, c; virtual ~CMessage() {} };
+class Message_MsgPlayCSD : public CMessage { public: char* p; char* q; Message_MsgPlayCSD(char* x, char* y) { a = 0; p = x; q = y; } virtual ~Message_MsgPlayCSD() {} };
 extern "C" void func_003AFBD0(char** self) {
     if (func_0010D330(D_0087F7B0)) {
         if (D_0087347C) {
@@ -37,9 +37,9 @@ extern "C" void func_003AFBD0(char** self) {
             }
             if (*(unsigned*)((char*)func_000E19A0(D_00872CC0) + 8) & 1) {
                 char* s1 = *self;
-                { C_00850390 a(*(char**)(s1 + 0x50) + 0x854, D_007F0780, D_007EFED8); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
+                { CSDLIB_RCPtr_CSDLIB_CScene a(*(char**)(s1 + 0x50) + 0x854, D_007F0780, D_007EFED8); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
                 func_00217920(*(char**)(s1 + 0x50) + 0x854, D_007F0780);
-                C_00851578 st(D_007F0098, D_007F0090);
+                Message_MsgPlayCSD st(D_007F0098, D_007F0090);
                 func_003A2060(*self, &st);
             }
         }

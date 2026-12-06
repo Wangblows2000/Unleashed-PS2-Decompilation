@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x00280470 (156 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00851E80 : C_00851E90 (inline destructor, body clears the word at +0xC).
-// C_00851E90 has a member at +4 of class C_0084A130 (vptr +4, inline empty destructor) deriving from CD_00286430 (destructor
+// Family template: MW C++ virtual destructor of CSDLIB_CMotion : CSDLIB_CResourceBase_CSDLIB_Motion (inline destructor, body clears the word at +0xC).
+// CSDLIB_CResourceBase_CSDLIB_Motion has a member at +4 of class CSDLIB_RCPtr_unsigned_char (vptr +4, inline empty destructor) deriving from CD_00286430 (destructor
 // out of line, flags 0). Class operator delete frees through an
 // allocator object returned by func_0028DEE0() (virtual call, slot 4, with the pointer). Class names are placeholders.
-// SYMBOL: __dt__10C_00851E80Fv
+// SYMBOL: __dt__14CSDLIB_CMotionFv
 #include "common.h"
 #ifndef DEF_W14_ALLOC_VS4
 #define DEF_W14_ALLOC_VS4
@@ -29,32 +29,32 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_0084A130
 #define DEF_C_0084A130
-struct C_0084A130 : CD_00286430 {
-    virtual ~C_0084A130() {}
+struct CSDLIB_RCPtr_unsigned_char : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_unsigned_char() {}
 };
 #endif
 #ifndef DEF_C_00851E90
 #define DEF_C_00851E90
-struct C_00851E90 {
-    virtual ~C_00851E90() { unkC = 0; }
-    C_0084A130 m;
+struct CSDLIB_CResourceBase_CSDLIB_Motion {
+    virtual ~CSDLIB_CResourceBase_CSDLIB_Motion() { unkC = 0; }
+    CSDLIB_RCPtr_unsigned_char m;
     u32 unkC;
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_00851E80 : C_00851E90 {
-    virtual ~C_00851E80();
+struct CSDLIB_CMotion : CSDLIB_CResourceBase_CSDLIB_Motion {
+    virtual ~CSDLIB_CMotion();
 };
-C_00851E80::~C_00851E80() {}
+CSDLIB_CMotion::~CSDLIB_CMotion() {}
 #endif
 
 /* SLUS_218.46 0x00280920 (156 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_00851EC0 : C_00851ED0 (inline destructor, body clears the word at +0xC).
-// C_00851ED0 has a member at +4 of class C_0084A130 (vptr +4, inline empty destructor) deriving from CD_00286430 (destructor
+// Family template: MW C++ virtual destructor of CSDLIB_CMotionPalette : CSDLIB_CResourceBase_CSDLIB_MotionPalette (inline destructor, body clears the word at +0xC).
+// CSDLIB_CResourceBase_CSDLIB_MotionPalette has a member at +4 of class CSDLIB_RCPtr_unsigned_char (vptr +4, inline empty destructor) deriving from CD_00286430 (destructor
 // out of line, flags 0). Class operator delete frees through an
 // allocator object returned by func_0028DEE0() (virtual call, slot 4, with the pointer). Class names are placeholders.
-// SYMBOL: __dt__10C_00851EC0Fv
+// SYMBOL: __dt__21CSDLIB_CMotionPaletteFv
 #include "common.h"
 #ifndef DEF_W14_ALLOC_VS4
 #define DEF_W14_ALLOC_VS4
@@ -76,32 +76,32 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_0084A130
 #define DEF_C_0084A130
-struct C_0084A130 : CD_00286430 {
-    virtual ~C_0084A130() {}
+struct CSDLIB_RCPtr_unsigned_char : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_unsigned_char() {}
 };
 #endif
 #ifndef DEF_C_00851ED0
 #define DEF_C_00851ED0
-struct C_00851ED0 {
-    virtual ~C_00851ED0() { unkC = 0; }
-    C_0084A130 m;
+struct CSDLIB_CResourceBase_CSDLIB_MotionPalette {
+    virtual ~CSDLIB_CResourceBase_CSDLIB_MotionPalette() { unkC = 0; }
+    CSDLIB_RCPtr_unsigned_char m;
     u32 unkC;
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_00851EC0 : C_00851ED0 {
-    virtual ~C_00851EC0();
+struct CSDLIB_CMotionPalette : CSDLIB_CResourceBase_CSDLIB_MotionPalette {
+    virtual ~CSDLIB_CMotionPalette();
 };
-C_00851EC0::~C_00851EC0() {}
+CSDLIB_CMotionPalette::~CSDLIB_CMotionPalette() {}
 #endif
 
 /* SLUS_218.46 0x00282540 (156 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_00851F30 : C_00851F40 (inline destructor, body clears the word at +0xC).
-// C_00851F40 has a member at +4 of class C_0084A130 (vptr +4, inline empty destructor) deriving from CD_00286430 (destructor
+// Family template: MW C++ virtual destructor of CSDLIB_CFontList : CSDLIB_CResourceBase_CSDLIB_FontList (inline destructor, body clears the word at +0xC).
+// CSDLIB_CResourceBase_CSDLIB_FontList has a member at +4 of class CSDLIB_RCPtr_unsigned_char (vptr +4, inline empty destructor) deriving from CD_00286430 (destructor
 // out of line, flags 0). Class operator delete frees through an
 // allocator object returned by func_0028DEE0() (virtual call, slot 4, with the pointer). Class names are placeholders.
-// SYMBOL: __dt__10C_00851F30Fv
+// SYMBOL: __dt__16CSDLIB_CFontListFv
 #include "common.h"
 #ifndef DEF_W14_ALLOC_VS4
 #define DEF_W14_ALLOC_VS4
@@ -123,21 +123,21 @@ struct CD_00286430 {
 #endif
 #ifndef DEF_C_0084A130
 #define DEF_C_0084A130
-struct C_0084A130 : CD_00286430 {
-    virtual ~C_0084A130() {}
+struct CSDLIB_RCPtr_unsigned_char : CD_00286430 {
+    virtual ~CSDLIB_RCPtr_unsigned_char() {}
 };
 #endif
 #ifndef DEF_C_00851F40
 #define DEF_C_00851F40
-struct C_00851F40 {
-    virtual ~C_00851F40() { unkC = 0; }
-    C_0084A130 m;
+struct CSDLIB_CResourceBase_CSDLIB_FontList {
+    virtual ~CSDLIB_CResourceBase_CSDLIB_FontList() { unkC = 0; }
+    CSDLIB_RCPtr_unsigned_char m;
     u32 unkC;
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_00851F30 : C_00851F40 {
-    virtual ~C_00851F30();
+struct CSDLIB_CFontList : CSDLIB_CResourceBase_CSDLIB_FontList {
+    virtual ~CSDLIB_CFontList();
 };
-C_00851F30::~C_00851F30() {}
+CSDLIB_CFontList::~CSDLIB_CFontList() {}
 #endif

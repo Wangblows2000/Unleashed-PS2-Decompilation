@@ -1,9 +1,9 @@
 #include "common.h"
 extern "C" f32 fabsf(f32);
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* v);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector;
+extern "C" void func_001F94C0(CVector* v);
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
+typedef CVector V;
 class CB { public: long use; long weak; virtual void v0(); virtual void dispose(); virtual void destroy();
     void add_ref_copy() { ++use; }
     void release() { if (--use == 0) { dispose(); if (--weak == 0) destroy(); } } };

@@ -2,7 +2,7 @@
   "function": "0x0035B120",
   "module": "SLUS_218.46",
   "size": 236,
-  "symbol": "__dt__10C_00854BD0Fv",
+  "symbol": "__dt__15CEvil2PosCameraFv",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -11,81 +11,81 @@
   "reasons": [],
   "symbols": {
     "__dt__11CD_000F78D0Fv": "0x000F78D0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084AC70": "0x0084AC70",
-    "__vt__10C_00854BD0": "0x00854BD0",
+    "__vt__15CEvil2PosCamera": "0x00854BD0",
+    "__vt__17CCameraController": "0x0084AC70",
+    "__vt__7CVector": "0x0084A2C0",
     "func_000D6BF0": "0x000D6BF0"
   },
   "relocations": [
     {
       "offset": "0x1c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00854BD0"
+      "symbol": "__vt__15CEvil2PosCamera"
     },
     {
       "offset": "0x24",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00854BD0"
+      "symbol": "__vt__15CEvil2PosCamera"
     },
     {
       "offset": "0x30",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x34",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x48",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x4c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x60",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x64",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x78",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x7c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x90",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x94",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0xa4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084AC70"
+      "symbol": "__vt__17CCameraController"
     },
     {
       "offset": "0xac",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084AC70"
+      "symbol": "__vt__17CCameraController"
     },
     {
       "offset": "0xb4",
@@ -185,13 +185,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d1a82bb373edce47d18e338ca7ad05d2dc06e22c1934584ed9767697f71eb2cc",
     "source": "src/gameplay/s91_func_0035B120.cpp",
-    "source_sha256": "d8239799a91f74692cf68df95d6a5466931bbf16725f0f823e60b9f94f964157",
+    "source_sha256": "7560eb8520c0dac177bcd4dc1cd401668193a52502c5b992696baaf88e51f625",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "5f9bf0313ebfce9e372678d54ccc20374b497c13a24047d066a14a3b73b9b4b7",
+    "object_sha256": "604fe3969cd2be330fd260dc1d71091867a7022afa30d35bad6dea49c46905d0",
     "compiled_function_sha256": "c556f14c0a88c868a8cda2312b399d625dd8c8fe2bcbc51f2450b63632d834bc"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

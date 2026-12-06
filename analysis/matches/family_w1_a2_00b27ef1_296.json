@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_00b27ef1_296.cpp",
  "template_sha256": "b24df41b4605f7ebbe1ba829223a1a5097c74db1ae2c5f3164cf58a0d8b0fbae",
  "generated_source": "src/families/w1_a2_00b27ef1_296.cpp",
- "generated_source_sha256": "67fbe8f436b1a0a9c4651842ed8fc9bc53e01e162584e612f3e88a0460c5b36b",
+ "generated_source_sha256": "bc4d555a6e6db4a1e30669dfdc142ea58832eceffbb0b6338386fdbbe1083973",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -41,7 +41,7 @@
    "module": "SLUS_218.46",
    "function": "0x0032A0E0",
    "size": 296,
-   "symbol": "__dt__10C_00854410Fv",
+   "symbol": "__dt__18CSonicOffsetCameraFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -49,19 +49,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F78D0Fv": "0x000F78D0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084AC70": "0x0084AC70",
-    "__vt__10C_00854410": "0x00854410"
+    "__vt__17CCameraController": "0x0084AC70",
+    "__vt__18CSonicOffsetCamera": "0x00854410",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "2187758a7837e547097d4056cf0e7e228c936cf0909e5986135a77da9b059176",
    "compiled_function_sha256": "d65d8d1b63841f3dd29018e8f1d246355b9d12df5ade5492fd0a2d0c65f83272",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00854410Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00361B60",
    "size": 296,
-   "symbol": "__dt__10C_00854E80Fv",
+   "symbol": "__dt__16CEvilPath2CameraFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -69,19 +70,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F78D0Fv": "0x000F78D0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084AC70": "0x0084AC70",
-    "__vt__10C_00854E80": "0x00854E80"
+    "__vt__16CEvilPath2Camera": "0x00854E80",
+    "__vt__17CCameraController": "0x0084AC70",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "41c7194fa28a19112893e4af8d75cd90c7d2ebf36c8ffe94564573b48e184e07",
    "compiled_function_sha256": "34c073f8842b8d3b7de4b7dff1f5dede4909f36053b1700f5e97115d0a6fd1df",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00854E80Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x003F28E0",
    "size": 296,
-   "symbol": "__dt__10C_008577F0Fv",
+   "symbol": "__dt__17CSonicPath2CameraFv",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -89,15 +91,17 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F78D0Fv": "0x000F78D0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084AC70": "0x0084AC70",
-    "__vt__10C_008577F0": "0x008577F0"
+    "__vt__17CCameraController": "0x0084AC70",
+    "__vt__17CSonicPath2Camera": "0x008577F0",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "4ab3f021166a902a5e6d43f230d4d87c670666cc5ef713cd583b20d1f8d5d725",
    "compiled_function_sha256": "898dfd3a0c287ce3e61a61d82bfc13e815da13046055cdd34d7012cd381ae33c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008577F0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

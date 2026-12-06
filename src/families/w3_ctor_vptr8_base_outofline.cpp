@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x002F6260 (52 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ default constructor of C_00853C90 (vtable 00853C90, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of CNutsStartPoint (vtable 00853C90, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00853C90Fv
+// SYMBOL: __ct__15CNutsStartPointFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -16,19 +16,19 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_00853C90 : CC_002A34D0 {
-    C_00853C90();
-    virtual ~C_00853C90();
+struct CNutsStartPoint : CC_002A34D0 {
+    CNutsStartPoint();
+    virtual ~CNutsStartPoint();
 };
-C_00853C90::C_00853C90() {}
+CNutsStartPoint::CNutsStartPoint() {}
 #endif
 
 /* SLUS_218.46 0x00386D20 (52 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ default constructor of C_00855870 (vtable 00855870, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of CNutsBraveHeart (vtable 00855870, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_00855870Fv
+// SYMBOL: __ct__15CNutsBraveHeartFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -38,19 +38,19 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_00855870 : CC_002A34D0 {
-    C_00855870();
-    virtual ~C_00855870();
+struct CNutsBraveHeart : CC_002A34D0 {
+    CNutsBraveHeart();
+    virtual ~CNutsBraveHeart();
 };
-C_00855870::C_00855870() {}
+CNutsBraveHeart::CNutsBraveHeart() {}
 #endif
 
 /* SLUS_218.46 0x003D8850 (52 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ default constructor of C_008572E0 (vtable 008572E0, vptr at +8) whose base CC_002A34D0 (8 bytes of
+// Family template: MW C++ default constructor of CNutsEvil (vtable 008572E0, vptr at +8) whose base CC_002A34D0 (8 bytes of
 // data before its vptr) has an out-of-line default constructor at 002A34D0; stores its vtable and returns this.
 // Class names are placeholders (C_<vtable>, CC_<constructor address>).
-// SYMBOL: __ct__10C_008572E0Fv
+// SYMBOL: __ct__9CNutsEvilFv
 #include "common.h"
 #ifndef DEF_CC_002A34D0
 #define DEF_CC_002A34D0
@@ -60,11 +60,11 @@ struct CC_002A34D0 {
     virtual ~CC_002A34D0();
 };
 #endif
-struct C_008572E0 : CC_002A34D0 {
-    C_008572E0();
-    virtual ~C_008572E0();
+struct CNutsEvil : CC_002A34D0 {
+    CNutsEvil();
+    virtual ~CNutsEvil();
 };
-C_008572E0::C_008572E0() {}
+CNutsEvil::CNutsEvil() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x008D0890 (52 bytes) */

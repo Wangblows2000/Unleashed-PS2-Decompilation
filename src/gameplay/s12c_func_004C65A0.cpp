@@ -1,7 +1,7 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-class C_0084A630 { public: s32 a; char pad[8]; virtual ~C_0084A630() {} };
-class C_00855110 : public C_0084A630 { public: C_00855110() { a = 0; } virtual ~C_00855110() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+class CMessage { public: s32 a; char pad[8]; virtual ~CMessage() {} };
+class Message_MsgResetVelocity : public CMessage { public: Message_MsgResetVelocity() { a = 0; } virtual ~Message_MsgResetVelocity() {} };
 class UnkVirt_004C65A0 { public: char pad[0x1C];
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
@@ -12,11 +12,11 @@ class UnkVirt_004C65A0 { public: char pad[0x1C];
     virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34();
     virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39();
     virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43(); virtual void v44();
-    virtual void v45(C_00855110*);
+    virtual void v45(Message_MsgResetVelocity*);
 };
 extern "C" {
-C_0084A2C0 func_001F9D00(void*);
-int func_001F81F0(const C_0084A2C0&, f32);
+CVector func_001F9D00(void*);
+int func_001F81F0(const CVector&, f32);
 void func_002AF3C0(void*);
 void func_002AF400();
 void func_002C2510(void*);
@@ -87,7 +87,7 @@ extern "C" void func_004C65A0(S12c4C65A0* self) {
         if (!func_001ED7D0(D_00872F48, 0, 0)) {
             UnkVirt_004C65A0* o = func_001ED790(D_00872F48, 0, 0);
             if (o) {
-                C_00855110 m;
+                Message_MsgResetVelocity m;
                 o->v45(&m);
             }
         }

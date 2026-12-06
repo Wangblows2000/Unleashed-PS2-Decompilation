@@ -13,34 +13,34 @@ struct CD_000F4ED0 {
     ~CD_000F4ED0();
 };
 typedef CD_000F4ED0 UnkObj;
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A860 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CShakeCameraPlugin : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084A860(UnkObj* p) : px_(p) {}
-    virtual ~C_0084A860();
+    boost_detail_sp_counted_impl_p_CShakeCameraPlugin(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CShakeCameraPlugin();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 }
 struct CC_000F4E20 {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     CC_000F4E20(UnkObj* p);
 };
 CC_000F4E20::CC_000F4E20(UnkObj* p) : pi_(0) {
-    pi_ = new C_0084A860(p);
+    pi_ = new boost_detail_sp_counted_impl_p_CShakeCameraPlugin(p);
     if (pi_ == 0) {
         delete p;
-        func_000D15C0(C_0084A6B0());
+        func_000D15C0(std_bad_alloc());
     }
 }
 #endif
@@ -57,34 +57,34 @@ struct CD_0016DB00 {
     ~CD_0016DB00();
 };
 typedef CD_0016DB00 UnkObj;
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084B940 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CParameter : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084B940(UnkObj* p) : px_(p) {}
-    virtual ~C_0084B940();
+    boost_detail_sp_counted_impl_p_CParameter(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CParameter();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 }
 struct CC_0016DA50 {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     CC_0016DA50(UnkObj* p);
 };
 CC_0016DA50::CC_0016DA50(UnkObj* p) : pi_(0) {
-    pi_ = new C_0084B940(p);
+    pi_ = new boost_detail_sp_counted_impl_p_CParameter(p);
     if (pi_ == 0) {
         delete p;
-        func_000D15C0(C_0084A6B0());
+        func_000D15C0(std_bad_alloc());
     }
 }
 #endif
@@ -101,34 +101,34 @@ struct CD_0016DB00 {
     ~CD_0016DB00();
 };
 typedef CD_0016DB00 UnkObj;
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084B940 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CParameter : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_0084B940(UnkObj* p) : px_(p) {}
-    virtual ~C_0084B940();
+    boost_detail_sp_counted_impl_p_CParameter(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CParameter();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 }
 struct CC_0049C5C0 {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     CC_0049C5C0(UnkObj* p);
 };
 CC_0049C5C0::CC_0049C5C0(UnkObj* p) : pi_(0) {
-    pi_ = new C_0084B940(p);
+    pi_ = new boost_detail_sp_counted_impl_p_CParameter(p);
     if (pi_ == 0) {
         delete p;
-        func_000D15C0(C_0084A6B0());
+        func_000D15C0(std_bad_alloc());
     }
 }
 #endif

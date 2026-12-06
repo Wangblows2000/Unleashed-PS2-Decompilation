@@ -21,7 +21,7 @@
     "D_00873264": "0x00873264",
     "D_00874A00": "0x00874A00",
     "D_00890F70": "0x00890F70",
-    "__vt__10C_00850390": "0x00850390",
+    "__vt__26CSDLIB_RCPtr_CSDLIB_CScene": "0x00850390",
     "func_002167F0": "0x002167F0",
     "func_00217920": "0x00217920",
     "func_002194A0": "0x002194A0",
@@ -49,12 +49,12 @@
     {
       "offset": "0x64",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x6c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x74",
@@ -104,12 +104,12 @@
     {
       "offset": "0xc0",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0xc8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0xd0",
@@ -629,11 +629,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "58c4af8828ef270786c919e8ef2ed050479f3166ec7db1f86d3cd26ba1c57d1c",
     "source": "src/gameplay/s134_func_003AD120.cpp",
-    "source_sha256": "06896539c31ae363797ed126bdfb9df2d9bb7f66114fc44f3785b645c4676450",
+    "source_sha256": "f482bc143fa205d37a114f053bdf88dc8da3b40313473392c7dee2960bd75bbf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "08bd927b73e635a33642e0db4c238c5c4d5dcb4bbe80edd092a450078936c85d",
+    "object_sha256": "63bbac878417b79ba83162026383f29c6fe87470bdd90a363c051849540ded19",
     "compiled_function_sha256": "7b72eb0107c72180517b8d11f07e12803ddcb859cae20ad436ce7e95fabf815c"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

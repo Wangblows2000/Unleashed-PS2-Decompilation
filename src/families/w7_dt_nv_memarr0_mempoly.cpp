@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ non-virtual destructor of CD_003F8CC0 with a member array at +0 of 3 elements of 0x10
 // bytes (out-of-line destructor CD_000DB3D0, destroyed with __destroy_arr) and a member at +0x30 of polymorphic class
-// C_0084A2C0 (inline empty destructor, vptr at +0xC inside). Deleting path calls operator delete (__dl__FPv).
+// CVector (inline empty destructor, vptr at +0xC inside). Deleting path calls operator delete (__dl__FPv).
 // SYMBOL: __dt__11CD_003F8CC0Fv
 #include "common.h"
 #ifndef DEF_CD_000DB3D0
@@ -17,14 +17,14 @@ struct CD_000DB3D0 {
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct CD_003F8CC0 {
     CD_000DB3D0 a[3];
-    C_0084A2C0 m;
+    CVector m;
     ~CD_003F8CC0();
 };
 CD_003F8CC0::~CD_003F8CC0() {}

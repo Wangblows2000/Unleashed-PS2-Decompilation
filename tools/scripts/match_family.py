@@ -114,9 +114,33 @@ def applied_names() -> dict[str, str]:
     return names
 
 
+_CLASSES: dict[str, str] | None = None
+
+
+def class_map() -> dict[str, str]:
+    """C_<VTABLE> -> RTTI class identifier (analysis/naming/class_map.tsv, written by tools/naming/classes.py)."""
+    global _CLASSES
+    cm = _CLASSES
+    if cm is None:
+        cm = {}
+        p = REPO / "analysis" / "naming" / "class_map.tsv"
+        if p.exists():
+            for r in csv.DictReader(p.open(), delimiter="\t"):
+                cm[r["vtable"][2:].upper()] = r["identifier"]
+        _CLASSES = cm
+    return cm
+
+
 def apply_names(s: str) -> str:
     names = applied_names()
-    return re.sub(r"\bfunc_[0-9A-F]{8}\b", lambda m: names.get(m.group(0), m.group(0)), s) if names else s
+    if names:
+        s = re.sub(r"\bfunc_[0-9A-F]{8}\b", lambda m: names.get(m.group(0), m.group(0)), s)
+    cm = class_map()
+    if cm:
+        s = re.sub(r"(?<![0-9])10C_([0-9A-F]{8})()",
+                   lambda m: (lambda v: f"{len(cm[v])}{cm[v]}" if v in cm else m.group(0))(m.group(1) or m.group(2)), s)
+        s = re.sub(r"\bC_([0-9A-F]{8})\b", lambda m: cm.get(m.group(1), m.group(0)), s)
+    return s
 
 
 def render(tpl: str, self_addr: str, values: dict[int, str], ints: dict[int, int] | None = None) -> str:

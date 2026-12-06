@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x003D5B60 (184 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_008571B0 (vtable 008571B0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicDashCircle (vtable 008571B0) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_003D5F20(this); func_003D5E40(this).
 // Members (out of line, flags -1): CD_003D7AE0 at +0x1B8, CD_000DA130 at +0x1D8, CD_003D7EA0 at +0x1F0; and
-// C_0084A2C0 at +0x220 (vptr +0xC, inline empty destructor). Offsets fixed. Class names are
+// CVector at +0x220 (vptr +0xC, inline empty destructor). Offsets fixed. Class names are
 // placeholders.
-// SYMBOL: __dt__10C_008571B0Fv
+// SYMBOL: __dt__18GimSonicDashCircleFv
 #include "common.h"
 extern "C" void func_003D5F20(void* self);
 extern "C" void func_003D5E40(void* self);
@@ -28,9 +28,9 @@ struct CD_000DA130 {
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_CD_003D7EA0
@@ -63,16 +63,16 @@ struct CD_001089E0 : UnkP_003D5B60, UnkQ_003D5B60 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_008571B0 : CD_001089E0 {
+struct GimSonicDashCircle : CD_001089E0 {
     u8 pad0[0x1B8 - 0x4C];
     CD_003D7AE0 m0;
     CD_000DA130 m1;
     CD_003D7EA0 m2;
     u8 pad1[0x220 - 0x1F4];
-    C_0084A2C0 m3;
-    virtual ~C_008571B0();
+    CVector m3;
+    virtual ~GimSonicDashCircle();
 };
-C_008571B0::~C_008571B0() {
+GimSonicDashCircle::~GimSonicDashCircle() {
     func_003D5F20(this);
     func_003D5E40(this);
 }

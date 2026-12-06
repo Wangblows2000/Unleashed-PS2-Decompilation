@@ -8,14 +8,14 @@ extern "C" char D_007CE038[];
 extern "C" void func_002194A0(void* d, void* h, const char* n, void* x, s32 k);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, s32 f);
 struct Bs { Bs(void* h, const char* n) { func_002194A0(this, h, n, D_007CE038, 3); } };
-class C_00850390 : public Bs { public: C_00850390(void* h, const char* n) : Bs(h, n) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* h, const char* n) : Bs(h, n) {} virtual void v0(); char pad[0x4]; };
 extern "C" s32 func_002B8C80(S* s) {
     if (s->h == 0) return 4;
     s8 b = 1;
     switch (s->state) {
     case 0:
         {
-            C_00850390 a(s->h, s->name.c_str());
+            CSDLIB_RCPtr_CSDLIB_CScene a(s->h, s->name.c_str());
             CSDLIB_RCPtrAbs_Construct2(&a, 0);
         }
         do {

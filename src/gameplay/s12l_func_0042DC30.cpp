@@ -1,14 +1,14 @@
 #include "common.h"
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0();
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector();
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 V;
+typedef CVector V;
 extern "C" void func_001F94C0(V*);
-inline C_0084A2C0::C_0084A2C0() { func_001F94C0(this); }
+inline CVector::CVector() { func_001F94C0(this); }
 struct Q { f32 v[4]; Q(); Q(const Q&); };
 struct M { f32 m[16]; M(); M(const M&); };
 class UnkVirt_0042DC30 {

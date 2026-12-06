@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 class UnkVirt_002A5DC0 {
 public:
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -17,9 +17,9 @@ extern "C" s32 func_00167510(void* p, s32* i, f32* f, s32 id);
 extern "C" f32 func_00167660(s32 i);
 extern "C" void func_001856E0(void* o, s32 k);
 extern "C" void func_001778F0(void* s);
-extern "C" C_0084A2C0 func_00183250(void* o);
-extern "C" C_0084A2C0 func_001835D0(void* o);
-extern "C" f32 func_001F9300(const C_0084A2C0& a, const C_0084A2C0& b);
+extern "C" CVector func_00183250(void* o);
+extern "C" CVector func_001835D0(void* o);
+extern "C" f32 func_001F9300(const CVector& a, const CVector& b);
 extern "C" void func_0016E2C0(void* o, s32 k);
 inline f32 param(UnkVirt_002A5DC0* o, s32 id) {
     s32 i; f32 f;

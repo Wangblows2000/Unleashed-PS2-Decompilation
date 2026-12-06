@@ -1,11 +1,11 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct V4 { f32 x, y, z, w; };
 struct World { char pad[0x54]; char* p54; };
 extern "C" {
-V4 func_001F1180(const C_0084A2C0* v);
-C_0084A2C0 func_001F11E0(const V4* v);
-C_0084A2C0 func_000DB420(C_0084A2C0& a, const C_0084A2C0& b);
+V4 func_001F1180(const CVector* v);
+CVector func_001F11E0(const V4* v);
+CVector func_000DB420(CVector& a, const CVector& b);
 s32 func_001F12D0(void* p);
 void func_005F38B0(World* w);
 void func_005F38C0(World* w);
@@ -52,21 +52,21 @@ struct RayOut {
     void* root;
     RayOut() : frac(1.0f), extra(-1) { key = -1; root = 0; idx = 0; }
 };
-class C_0084F210 { public: C_0084F210() {} virtual ~C_0084F210() {} };
-class C_0085F100 : public C_0084F210 {
+class hkpRayHitCollector { public: hkpRayHitCollector() {} virtual ~hkpRayHitCollector() {} };
+class hkpClosestRayHitCollector : public hkpRayHitCollector {
 public:
     f32 early;
     char p8[8];
     RayOut out;
     char tail[8];
-    C_0085F100() { early = 1.0f; }
-    virtual ~C_0085F100() {}
+    hkpClosestRayHitCollector() { early = 1.0f; }
+    virtual ~hkpClosestRayHitCollector() {}
     s32 hasHit() const { return out.root != 0; }
 };
-extern "C" void* func_005F37A0(World* w, RayIn* in, C_0085F100* cb);
-struct Res { C_0084A2C0 v0; C_0084A2C0 v10; s32 f20; f32 f24; };
-extern "C" s32 func_001F2890(World** w, Res* res, const C_0084A2C0* from, const C_0084A2C0* to, s32 filter) {
-    C_0085F100 cb;
+extern "C" void* func_005F37A0(World* w, RayIn* in, hkpClosestRayHitCollector* cb);
+struct Res { CVector v0; CVector v10; s32 f20; f32 f24; };
+extern "C" s32 func_001F2890(World** w, Res* res, const CVector* from, const CVector* to, s32 filter) {
+    hkpClosestRayHitCollector cb;
     RayIn in;
     in.from = func_001F1180(from);
     in.to = func_001F1180(to);

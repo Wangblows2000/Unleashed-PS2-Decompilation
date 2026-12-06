@@ -3,15 +3,15 @@
 
 /* SLUS_218.46 0x002C24A0 (28 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW constructor of C_00852C50 (vptr at +8): stores -1 in the word at +4; returns this. Class name is
+// Family template: MW constructor of SoundStreamPlayerBase (vptr at +8): stores -1 in the word at +4; returns this. Class name is
 // a placeholder.
-// SYMBOL: __ct__10C_00852C50Fv
+// SYMBOL: __ct__21SoundStreamPlayerBaseFv
 #include "common.h"
-struct C_00852C50 {
+struct SoundStreamPlayerBase {
     u32 unk0;
     s32 unk4;
-    C_00852C50();
+    SoundStreamPlayerBase();
     virtual void unk_v0();
 };
-C_00852C50::C_00852C50() : unk4(-1) {}
+SoundStreamPlayerBase::SoundStreamPlayerBase() : unk4(-1) {}
 #endif

@@ -9,40 +9,40 @@ public:
     CC_00229F40(const struct E8& a);
     char pad[0x14];
 };
-class C_0084A720 {
+class boost_detail_sp_counted_base {
 public:
     long use_count;
     long weak_count;
-    C_0084A720() : use_count(1), weak_count(1) {}
-    virtual ~C_0084A720();
+    boost_detail_sp_counted_base() : use_count(1), weak_count(1) {}
+    virtual ~boost_detail_sp_counted_base();
     virtual void dispose() = 0;
 };
-class C_00850510 : public C_0084A720 {
+class boost_detail_sp_counted_impl_p_PathAnimation_Entity : public boost_detail_sp_counted_base {
 public:
     CC_00229F40* px;
-    C_00850510(CC_00229F40* p) : px(p) {}
-    virtual ~C_00850510();
+    boost_detail_sp_counted_impl_p_PathAnimation_Entity(CC_00229F40* p) : px(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_PathAnimation_Entity();
     virtual void dispose();
 };
-class C_0084A6A0 {
+class std_exception {
 public:
-    C_0084A6A0() {}
-    virtual ~C_0084A6A0() {}
+    std_exception() {}
+    virtual ~std_exception() {}
 };
-class C_0084A6B0 : public C_0084A6A0 {
+class std_bad_alloc : public std_exception {
 public:
-    C_0084A6B0() {}
-    virtual ~C_0084A6B0() {}
+    std_bad_alloc() {}
+    virtual ~std_bad_alloc() {}
 };
 inline void checked_delete(CC_00229F40* p) { delete p; }
 struct Count {
-    C_0084A720* pi;
+    boost_detail_sp_counted_base* pi;
     Count() : pi(0) {}
     Count(CC_00229F40* p) : pi(0) {
-        pi = new C_00850510(p);
+        pi = new boost_detail_sp_counted_impl_p_PathAnimation_Entity(p);
         if (pi == 0) {
             checked_delete(p);
-            C_0084A6B0 e;
+            std_bad_alloc e;
             func_000D15C0(&e);
         }
     }

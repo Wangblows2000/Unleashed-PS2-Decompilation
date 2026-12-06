@@ -22,9 +22,9 @@ static inline char* inst() {
     return D_00873234;
 }
 struct M { f32 m[16]; M& operator=(const M& o) { func_001FA490(this, &o); return *this; } };
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(const M&);
-extern "C" void func_001F9D70(M*, const C_0084A2C0&);
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(const M&);
+extern "C" void func_001F9D70(M*, const CVector&);
 static inline void upd(M& m) { func_001F9D70(&m, func_001F9D00(m)); }
 struct S37 {
     char pad0[0x4D0]; M m4D0; char pad510[0x594 - 0x510]; int x594; char pad598[0x5E4 - 0x598];

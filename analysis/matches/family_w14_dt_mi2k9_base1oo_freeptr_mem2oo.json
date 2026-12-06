@@ -2,7 +2,7 @@
  "template": "src/templates/w14_dt_mi2k9_base1oo_freeptr_mem2oo.cpp",
  "template_sha256": "77fb5d5c4973ef09e9f03fe7a932f860fcb3d1a4ebf73c88e45c51b58cdc7551",
  "generated_source": "src/families/w14_dt_mi2k9_base1oo_freeptr_mem2oo.cpp",
- "generated_source_sha256": "b621df82df801124f9561f904a73aedc5e97c25d024472f3108fee46f86d3e07",
+ "generated_source_sha256": "95edf09f552ce3c08071e6db75d225a523a59bac088ca1a83b6e2d9611dc6967",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x0025B060",
    "size": 160,
-   "symbol": "__dt__10C_00851710Fv",
+   "symbol": "__dt__18SimpleViewerObjectFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -26,14 +26,16 @@
     "__dt__11CD_000DA130Fv": "0x000DA130",
     "__dt__11CD_0016A6E0Fv": "0x0016A6E0",
     "__dt__11CD_0025AEB0Fv": "0x0025AEB0",
-    "__vt__10C_00851710": "0x00851710",
+    "__vt__18SimpleViewerObject": "0x00851710",
     "func_000D6700": "0x000D6700"
    },
    "original_bytes_sha256": "36aa8a0a382e7256a75ba732084e89adb58c731d0b5e225aab010b06f945b7e2",
    "compiled_function_sha256": "39adb099a051f62b0254b66d957e35c2a25f2b990201a9ed0ff3a2132d10615c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00851710Fv"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

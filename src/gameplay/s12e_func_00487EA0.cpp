@@ -1,16 +1,16 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
 extern "C" void func_001F9760(void*, const void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 V;
-class C_0084A630 { public: s32 a; char pad[8]; C_0084A630() : a(0) {} virtual ~C_0084A630() {} };
-class C_0084EF38 : public C_0084A630 { public: V* p; C_0084EF38(V* v) : p(v) {} virtual ~C_0084EF38() {} };
+typedef CVector V;
+class CMessage { public: s32 a; char pad[8]; CMessage() : a(0) {} virtual ~CMessage() {} };
+class Message_MsgGetPosition : public CMessage { public: V* p; Message_MsgGetPosition(V* v) : p(v) {} virtual ~Message_MsgGetPosition() {} };
 class UnkVirt_00487EA0 {
 public:
     char pad[0x1C];
@@ -22,7 +22,7 @@ public:
     virtual void v40(); virtual void v41(); virtual void v42(); virtual void v43(); virtual void v44(); virtual void v45(); virtual void v46(); virtual void v47();
     virtual void v48(); virtual void v49(); virtual void v50(); virtual void v51(); virtual void v52(); virtual void v53(); virtual void v54(); virtual void v55();
     virtual void v56(); virtual void v57(); virtual void v58(); virtual void v59(); virtual void v60(); virtual void v61(); virtual void v62();
-    virtual void v63(C_0084A630*);
+    virtual void v63(CMessage*);
 };
 class Cnt { public: s64 use; s64 weak; virtual void v0(); virtual void dispose(); virtual void destroy(); };
 struct SC {
@@ -86,7 +86,7 @@ void O::func_00487EA0() {
             V a;
             UnkVirt_00487EA0* p = func_001ED790(D_00872F48, 0, 0);
             if (p) {
-                C_0084EF38 cb(&a);
+                Message_MsgGetPosition cb(&a);
                 p->v63(&cb);
                 V b(v2a0);
                 V c(a);

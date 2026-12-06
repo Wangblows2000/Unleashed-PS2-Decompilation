@@ -1,9 +1,9 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {} virtual ~CVector() {} };
 class CC_0028F820 {
 public:
     u8 a, b; char pad[2]; f32 c; char pad2[8];
-    C_0084A2C0 v;
+    CVector v;
     f32 d, e, f; s32 g;
     CC_0028F820();
 };

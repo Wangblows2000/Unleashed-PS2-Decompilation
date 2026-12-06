@@ -74,17 +74,17 @@ struct CO_000DCC90_000D2760 {
     CO_000DCC90_000D2760(const void* a);
     ~CO_000DCC90_000D2760();
 };
-struct C_0084ACF0 {
-    virtual ~C_0084ACF0() {}
+struct boost_any_placeholder {
+    virtual ~boost_any_placeholder() {}
 };
-struct C_0084BCC0 : C_0084ACF0 {
+struct boost_any_holder_bool : boost_any_placeholder {
     u8 unk4;
-    C_0084BCC0(const u8& v) : unk4(v) {}
-    virtual ~C_0084BCC0() {}
+    boost_any_holder_bool(const u8& v) : unk4(v) {}
+    virtual ~boost_any_holder_bool() {}
 };
 struct Slot {
     u8 unk0[0xC];
-    C_0084ACF0* unkC;
+    boost_any_placeholder* unkC;
 };
 extern u32 D_008712BC;
 extern u32 D_008712B8;
@@ -115,9 +115,9 @@ extern "C" void func_00209880(u8* self) {
         if (func_0016E260(e)) {
             {
                 CO_000DCC90_000D2760 tmp(D_007C4728);
-                C_0084ACF0** p = &func_001761D0(self + 0x28, tmp)->unkC;
-                C_0084ACF0* n = new C_0084BCC0(self[0x78]);
-                C_0084ACF0* old = *p;
+                boost_any_placeholder** p = &func_001761D0(self + 0x28, tmp)->unkC;
+                boost_any_placeholder* n = new boost_any_holder_bool(self[0x78]);
+                boost_any_placeholder* old = *p;
                 *p = n;
                 delete old;
             }

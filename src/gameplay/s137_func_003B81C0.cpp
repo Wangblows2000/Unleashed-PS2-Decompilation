@@ -13,7 +13,7 @@ void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 }
 struct S16 { u32 w0; char c[4]; u32 p; };
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 #define CSTR(t) ((t.w0 & 1) ? (void*)t.p : (void*)((char*)&t + 1))
 extern "C" char D_007F18B0[], D_007F1938[], D_007F1870[], D_007F1888[], D_007F18F0[], D_007F1948[], D_007F1958[];
 extern "C" u8 D_0087F7B0[];
@@ -23,21 +23,21 @@ extern void* D_00872F48;
 extern "C" void func_003B81C0(char* self) {
     S16 t;
     if (func_0010D330(D_0087F7B0)) {
-        C_00850390 a(*(void**)(self + 0x874), D_007F18B0, D_007F1938); CSDLIB_RCPtrAbs_Construct2(&a, 0);
+        CSDLIB_RCPtr_CSDLIB_CScene a(*(void**)(self + 0x874), D_007F18B0, D_007F1938); CSDLIB_RCPtrAbs_Construct2(&a, 0);
     } else if (!func_001ED7D0(D_00872F48, 0, 0)) {
-        C_00850390 a(*(void**)(self + 0x874), D_007F18B0, D_007F1938); CSDLIB_RCPtrAbs_Construct2(&a, 0);
+        CSDLIB_RCPtr_CSDLIB_CScene a(*(void**)(self + 0x874), D_007F18B0, D_007F1938); CSDLIB_RCPtrAbs_Construct2(&a, 0);
     } else {
-        C_00850390 a(*(void**)(self + 0x874), D_007F18B0, D_007F1938); CSDLIB_RCPtrAbs_Construct2(&a, 0);
+        CSDLIB_RCPtr_CSDLIB_CScene a(*(void**)(self + 0x874), D_007F18B0, D_007F1938); CSDLIB_RCPtrAbs_Construct2(&a, 0);
     }
-    { C_00850390 a(*(void**)(self + 0x874), D_007F1870, D_007F1888); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
+    { CSDLIB_RCPtr_CSDLIB_CScene a(*(void**)(self + 0x874), D_007F1870, D_007F1888); CSDLIB_RCPtrAbs_Construct2(&a, 0); }
     unsigned i = 0;
     do {
         func_000DCC90(&t, D_007F18F0);
         func_00312420(&t, (s8)(i + 0x31));
         if (i == *(unsigned*)(self + 0xD1C)) {
-            C_00850390 a(*(void**)(self + 0x874), CSTR(t), D_007F1948); CSDLIB_RCPtrAbs_Construct2(&a, 0);
+            CSDLIB_RCPtr_CSDLIB_CScene a(*(void**)(self + 0x874), CSTR(t), D_007F1948); CSDLIB_RCPtrAbs_Construct2(&a, 0);
         } else {
-            C_00850390 a(*(void**)(self + 0x874), CSTR(t), D_007F1958); CSDLIB_RCPtrAbs_Construct2(&a, 0);
+            CSDLIB_RCPtr_CSDLIB_CScene a(*(void**)(self + 0x874), CSTR(t), D_007F1958); CSDLIB_RCPtrAbs_Construct2(&a, 0);
         }
         func_000D2760(&t, -1);
         i++;

@@ -55,7 +55,7 @@ static inline void setvol(int h, int v) {
 
 struct K { char pad[0x20]; K(const char* s) { func_00681230(this, s); } };
 struct Bs { Bs(void* o, void* k, void* d) { func_002194A0(this, o, k, d, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* o, void* k, void* d) : Bs(o, k, d) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* o, void* k, void* d) : Bs(o, k, d) {} virtual void v0(); char pad[0x4]; };
 
 struct P { char pad[0xF0]; void* fF0; };
 struct S {
@@ -73,10 +73,10 @@ struct S {
 extern "C" void func_00459740(S* s) {
     K k(D_007FBC50);
     if (func_00217440(s->p108->fF0, &k, D_007FBBE0)) {
-        C_00850390 a(s->p108->fF0, &k, D_007FBD98);
+        CSDLIB_RCPtr_CSDLIB_CScene a(s->p108->fF0, &k, D_007FBD98);
         CSDLIB_RCPtrAbs_Construct2(&a, 0);
     } else if (func_002173B0(s->p108->fF0, &k)) {
-        C_00850390 a(s->p108->fF0, &k, D_007FBDA0);
+        CSDLIB_RCPtr_CSDLIB_CScene a(s->p108->fF0, &k, D_007FBDA0);
         CSDLIB_RCPtrAbs_Construct2(&a, 0);
     }
     f32 old = s->f1C;

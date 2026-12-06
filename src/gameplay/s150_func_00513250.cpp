@@ -7,10 +7,10 @@ extern "C" void func_002194A0(void* d, void* s, int a, void* b, int n);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
 extern "C" void func_005133C0(void*, int, int, int);
 struct Bs { Bs(void* s, int g) { func_002194A0(this, s, g, D_00816730, 3); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, int g) : Bs(s, g) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, int g) : Bs(s, g) {} virtual void v0(); char pad[0x4]; };
 static inline void chk(char* t, int g) {
     if (func_00217530(t + 0x6B0, g, D_00816580)) {
-        C_00850390 o(t + 0x6B0, g);
+        CSDLIB_RCPtr_CSDLIB_CScene o(t + 0x6B0, g);
         CSDLIB_RCPtrAbs_Construct2(&o, 0);
     }
 }

@@ -2,7 +2,7 @@
  "template": "src/templates/w7_dt_v_oo_map2_sp2.cpp",
  "template_sha256": "5c942f96834a3acad657e95e8c255e4733c986d390f38cd1e4080fa23f4fc4c5",
  "generated_source": "src/families/w7_dt_v_oo_map2_sp2.cpp",
- "generated_source_sha256": "a449eb29b65f139e1bd5f599edbd01677b9252fd630f7a962ec0b91a9dcdf4ff",
+ "generated_source_sha256": "2b5d1f83d466a40da546173215e5618e505edd5596392fa3a509c54f08dc2d16",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "PS2ROOT/BIN/BEETLE.BIN",
    "function": "0x0098C6F0",
    "size": 384,
-   "symbol": "__dt__10C_0084B3C0Fv",
+   "symbol": "__dt__28CStateMachineBase_CStateBaseFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -24,18 +24,19 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_0098F3A0Fv": "0x0098F3A0",
-    "__vt__10C_0084B3C0": "0x0084B3C0",
+    "__vt__28CStateMachineBase_CStateBase": "0x0084B3C0",
     "func_00990060": "0x00990060"
    },
    "original_bytes_sha256": "f5955d40db874ae53856266f7ee63194f0b20e0ce5de7009a71170668d21395d",
    "compiled_function_sha256": "d0ad5616f77bc424f84c5d657656ebfd587c5bcd6abe0652d0589a5105987c4e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084B3C0Fv"
   },
   {
    "module": "PS2ROOT/BIN/DRAGOON.BIN",
    "function": "0x00992020",
    "size": 384,
-   "symbol": "__dt__10C_0084B3C0Fv",
+   "symbol": "__dt__28CStateMachineBase_CStateBaseFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -43,18 +44,19 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_0098C4C0Fv": "0x0098C4C0",
-    "__vt__10C_0084B3C0": "0x0084B3C0",
+    "__vt__28CStateMachineBase_CStateBase": "0x0084B3C0",
     "func_00993970": "0x00993970"
    },
    "original_bytes_sha256": "379d9251f81fc570152c0468b316c99dd794335fbadafd2504e6612ea1a02fa6",
    "compiled_function_sha256": "d0ad5616f77bc424f84c5d657656ebfd587c5bcd6abe0652d0589a5105987c4e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084B3C0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
    "function": "0x008DEE60",
    "size": 384,
-   "symbol": "__dt__10C_0084B3C0Fv",
+   "symbol": "__dt__28CStateMachineBase_CStateBaseFv",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -62,18 +64,19 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008D3660Fv": "0x008D3660",
-    "__vt__10C_0084B3C0": "0x0084B3C0",
+    "__vt__28CStateMachineBase_CStateBase": "0x0084B3C0",
     "func_008DFFF0": "0x008DFFF0"
    },
    "original_bytes_sha256": "3934f3a5cfc5deff7c7d44500879b45cb62f3ba3105510b1ca6018e58056e7d5",
    "compiled_function_sha256": "d0ad5616f77bc424f84c5d657656ebfd587c5bcd6abe0652d0589a5105987c4e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084B3C0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
    "function": "0x008E2AE0",
    "size": 384,
-   "symbol": "__dt__10C_0084B3C0Fv",
+   "symbol": "__dt__28CStateMachineBase_CStateBaseFv",
    "instance": 3,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -81,18 +84,19 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_008D7720Fv": "0x008D7720",
-    "__vt__10C_0084B3C0": "0x0084B3C0",
+    "__vt__28CStateMachineBase_CStateBase": "0x0084B3C0",
     "func_008E3310": "0x008E3310"
    },
    "original_bytes_sha256": "b9a5ca29e81d0574ae5adf80d0aaf2b9aabe8a69754ab2dbfddf3534e55a411a",
    "compiled_function_sha256": "d0ad5616f77bc424f84c5d657656ebfd587c5bcd6abe0652d0589a5105987c4e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084B3C0Fv"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_1ST.BIN",
    "function": "0x0098BEC0",
    "size": 384,
-   "symbol": "__dt__10C_0084B3C0Fv",
+   "symbol": "__dt__28CStateMachineBase_CStateBaseFv",
    "instance": 4,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -100,18 +104,19 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_009890F0Fv": "0x009890F0",
-    "__vt__10C_0084B3C0": "0x0084B3C0",
+    "__vt__28CStateMachineBase_CStateBase": "0x0084B3C0",
     "func_0098CBC0": "0x0098CBC0"
    },
    "original_bytes_sha256": "ce3b5caddbc1e410199eba7648bab092ec5675f52952e169b1bf0acfe60dd4ef",
    "compiled_function_sha256": "d0ad5616f77bc424f84c5d657656ebfd587c5bcd6abe0652d0589a5105987c4e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084B3C0Fv"
   },
   {
    "module": "PS2ROOT/BIN/GAIA_2ND.BIN",
    "function": "0x0098FE80",
    "size": 384,
-   "symbol": "__dt__10C_0084B3C0Fv",
+   "symbol": "__dt__28CStateMachineBase_CStateBaseFv",
    "instance": 5,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -119,18 +124,19 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00994490Fv": "0x00994490",
-    "__vt__10C_0084B3C0": "0x0084B3C0",
+    "__vt__28CStateMachineBase_CStateBase": "0x0084B3C0",
     "func_009950A0": "0x009950A0"
    },
    "original_bytes_sha256": "9b49f910dcaa5b89dfcd7ceb0f7c89be34d2fa416f7e09af4482f802f5121d5c",
    "compiled_function_sha256": "d0ad5616f77bc424f84c5d657656ebfd587c5bcd6abe0652d0589a5105987c4e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084B3C0Fv"
   },
   {
    "module": "PS2ROOT/BIN/LANCER.BIN",
    "function": "0x00992D80",
    "size": 384,
-   "symbol": "__dt__10C_0084B3C0Fv",
+   "symbol": "__dt__28CStateMachineBase_CStateBaseFv",
    "instance": 6,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -138,18 +144,19 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_009968C0Fv": "0x009968C0",
-    "__vt__10C_0084B3C0": "0x0084B3C0",
+    "__vt__28CStateMachineBase_CStateBase": "0x0084B3C0",
     "func_00997580": "0x00997580"
    },
    "original_bytes_sha256": "5bb3f237ad8888a927eabd6688de40432882bbf9f2028993f8a8ba4510a6c93f",
    "compiled_function_sha256": "d0ad5616f77bc424f84c5d657656ebfd587c5bcd6abe0652d0589a5105987c4e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084B3C0Fv"
   },
   {
    "module": "PS2ROOT/BIN/MORAY.BIN",
    "function": "0x0099DF80",
    "size": 384,
-   "symbol": "__dt__10C_0084B3C0Fv",
+   "symbol": "__dt__28CStateMachineBase_CStateBaseFv",
    "instance": 7,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -157,14 +164,16 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_00991A50Fv": "0x00991A50",
-    "__vt__10C_0084B3C0": "0x0084B3C0",
+    "__vt__28CStateMachineBase_CStateBase": "0x0084B3C0",
     "func_0099F060": "0x0099F060"
    },
    "original_bytes_sha256": "34520af2ac21862fa08a4bf3f44a38c643e120d117685fdf340246155b039583",
    "compiled_function_sha256": "d0ad5616f77bc424f84c5d657656ebfd587c5bcd6abe0652d0589a5105987c4e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084B3C0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

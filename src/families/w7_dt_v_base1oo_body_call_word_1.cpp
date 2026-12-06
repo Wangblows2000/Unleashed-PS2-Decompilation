@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x00275B20 (112 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00851BB0 (vtable 00851BB0, vptr at +0) : CD_003204A0 (destructor out of
+// Family template: MW C++ virtual destructor of MWorld (vtable 00851BB0, vptr at +0) : CD_003204A0 (destructor out of
 // line, called with flags 0) with a user body that calls CVector_Destruct42(word at +12, 1).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00851BB0Fv
+// SYMBOL: __dt__6MWorldFv
 #include "common.h"
 extern "C" void CVector_Destruct42(void* p, s32 n);
 #ifndef DEF_CD_003204A0
@@ -18,24 +18,24 @@ struct CD_003204A0 {
     virtual ~CD_003204A0();
 };
 #endif
-struct C_00851BB0 : CD_003204A0 {
-    virtual ~C_00851BB0();
+struct MWorld : CD_003204A0 {
+    virtual ~MWorld();
 #if 12 - 0 - 4 > 0
     u8 pad0[12 - 0 - 4];
 #endif
     void* p;
 };
-C_00851BB0::~C_00851BB0() {
+MWorld::~MWorld() {
     CVector_Destruct42(p, 1);
 }
 #endif
 
 /* SLUS_218.46 0x004F25B0 (112 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_0085D1B0 (vtable 0085D1B0, vptr at +28) : CD_000E45D0 (destructor out of
+// Family template: MW C++ virtual destructor of TWorld (vtable 0085D1B0, vptr at +28) : CD_000E45D0 (destructor out of
 // line, called with flags 0) with a user body that calls CVector_Destruct95(word at +32, 1).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_0085D1B0Fv
+// SYMBOL: __dt__6TWorldFv
 #include "common.h"
 extern "C" void CVector_Destruct95(void* p, s32 n);
 #ifndef DEF_CD_000E45D0
@@ -47,14 +47,14 @@ struct CD_000E45D0 {
     virtual ~CD_000E45D0();
 };
 #endif
-struct C_0085D1B0 : CD_000E45D0 {
-    virtual ~C_0085D1B0();
+struct TWorld : CD_000E45D0 {
+    virtual ~TWorld();
 #if 32 - 28 - 4 > 0
     u8 pad0[32 - 28 - 4];
 #endif
     void* p;
 };
-C_0085D1B0::~C_0085D1B0() {
+TWorld::~TWorld() {
     CVector_Destruct95(p, 1);
 }
 #endif

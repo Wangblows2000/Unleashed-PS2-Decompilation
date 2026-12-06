@@ -8,11 +8,11 @@ struct Str {
     Str(void* c) { func_000DCC90(this, c); }
     ~Str() { func_000D2760(this, -1); }
 };
-class C_0084A720 {
+class boost_detail_sp_counted_base {
 public:
     long use_count_;
     long weak_count_;
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
     virtual void dispose() = 0;
     virtual void destroy();
     void release() {
@@ -26,7 +26,7 @@ public:
     }
 };
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     ~UnkSharedCount() {
         if (pi_ != 0) pi_->release();
     }
@@ -35,15 +35,15 @@ struct UnkSharedPtr {
     void* px;
     UnkSharedCount pn;
 };
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 struct P { char pad[0x114]; void* o114; };
 struct S { char pad[0x6C]; s32 f6c; };
 extern "C" P* func_00164070(void* s);
 extern "C" s32 func_00182E50(void* p);
 extern "C" UnkSharedPtr func_00163F10(void* s, const Str& n, f32 f);
-extern "C" C_0084A2C0 func_00183250(void* p);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0& v, f32 k);
-extern "C" void func_001832D0(void* p, const C_0084A2C0& v);
+extern "C" CVector func_00183250(void* p);
+extern "C" CVector func_0016F6D0(const CVector& v, f32 k);
+extern "C" void func_001832D0(void* p, const CVector& v);
 extern "C" s32 func_00167510(void* o, void** a, f32* b, s32 id);
 extern "C" f32 func_00167660(void* a);
 extern "C" f32 func_00164080(void* s);

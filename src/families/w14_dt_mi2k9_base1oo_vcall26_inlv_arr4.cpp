@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x0041B560 (176 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00858700 (vtable 00858700) : CD_0041B3E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimTriggerPlane (vtable 00858700) : CD_0041B3E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: virtual slot 26
-// at vtable offset 0x70 on this (declared here as unk_v23; C_00858700 adds virtual functions after the base). Members: C_0084A2C0 (16 bytes, vptr +0xC, inline empty
+// at vtable offset 0x70 on this (declared here as unk_v23; GimTriggerPlane adds virtual functions after the base). Members: CVector (16 bytes, vptr +0xC, inline empty
 // destructor) at +0x1C0; array of 4 x 16-byte CD_000DB3D0 at +0x1D0 (__destroy_arr). Offsets fixed. Class names are
 // placeholders; virtual names unknown.
-// SYMBOL: __dt__10C_00858700Fv
+// SYMBOL: __dt__15GimTriggerPlaneFv
 #include "common.h"
 struct UnkP_0041B560 {
     u8 unk0[0x1C];
@@ -35,20 +35,20 @@ struct CD_0041B3E0 : UnkP_0041B560, UnkQ_0041B560 {
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_CD_000DB3D0
 #define DEF_CD_000DB3D0
 struct CD_000DB3D0 { u8 d[16]; ~CD_000DB3D0(); };
 #endif
-struct C_00858700 : CD_0041B3E0 {
+struct GimTriggerPlane : CD_0041B3E0 {
     u8 pad0[0x1C0 - 0x4C];
-    C_0084A2C0 v;
+    CVector v;
     CD_000DB3D0 arr[4];
-    virtual ~C_00858700();
+    virtual ~GimTriggerPlane();
     virtual void unk_v10();
     virtual void unk_v11();
     virtual void unk_v12();
@@ -64,7 +64,7 @@ struct C_00858700 : CD_0041B3E0 {
     virtual void unk_v22();
     virtual void unk_v23();
 };
-C_00858700::~C_00858700() {
+GimTriggerPlane::~GimTriggerPlane() {
     unk_v23();
 }
 #endif

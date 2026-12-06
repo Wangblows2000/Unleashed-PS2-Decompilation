@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00857D10Fv
+// SYMBOL: __dt__9TNPCModelFv
 #include "common.h"
 extern "C" void func_000D6C10(void* p);
 #ifndef DEF_CD_000E45D0
@@ -22,11 +22,11 @@ struct CD_000E45D0 {
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (636) - (624) > 0
     u8 pad1[(636) - (624)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_CD_000D2760
@@ -67,11 +67,11 @@ struct CD_000D2850 {
 #endif
 #ifndef DEF_C_00857D10
 #define DEF_C_00857D10
-struct C_00857D10 : CD_000E45D0 {
+struct TNPCModel : CD_000E45D0 {
 #if (28) - (28 + 4) > 0
     u8 pad1[(28) - (28 + 4)];
 #endif
-    virtual ~C_00857D10();
+    virtual ~TNPCModel();
 #if (32) - (28 + 4) > 0
     u8 pad2[(32) - (28 + 4)];
 #endif
@@ -87,8 +87,8 @@ struct C_00857D10 : CD_000E45D0 {
 #if (624) - (584 + 4) > 0
     u8 pad5[(624) - (584 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_00857D10::~C_00857D10() {}
+TNPCModel::~TNPCModel() {}
 #endif

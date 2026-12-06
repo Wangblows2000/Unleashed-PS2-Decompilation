@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 class UnkVirt_0018CA00 {
 public:
     virtual void v0();
@@ -38,14 +38,14 @@ public:
     virtual void v33();
     virtual void v34(void*);
 };
-struct E18 { u8 b0; char pad1[0xF]; C_0084A2C0 v10; C_0084A2C0 v20; void* p30; char pad34[0xC]; };
+struct E18 { u8 b0; char pad1[0xF]; CVector v10; CVector v20; void* p30; char pad34[0xC]; };
 struct T18CA00 {
     UnkVirt_0018CA00 base;
     char pad4[0x240 - 4];
     u8 b240;
     char pad241[0x250 - 0x241];
-    C_0084A2C0 v250;
-    C_0084A2C0 v260;
+    CVector v250;
+    CVector v260;
     char pad270[0x280 - 0x270];
     s32 i280;
     char pad284[0x6E0 - 0x284];
@@ -54,10 +54,10 @@ struct T18CA00 {
 extern "C" char D_007B1928[];
 extern "C" char D_007B19A8[];
 extern "C" char D_007A8FC0[];
-extern "C" C_0084A2C0 func_000DB420(C_0084A2C0*, const C_0084A2C0&);
+extern "C" CVector func_000DB420(CVector*, const CVector&);
 extern "C" s32 func_0018F4C0(void*, void*);
 extern "C" void* func_00539940(void*, s32, void*, void*, s32);
-extern "C" C_0084A2C0 func_002157E0(void*, C_0084A2C0*);
+extern "C" CVector func_002157E0(void*, CVector*);
 extern "C" s32 func_0018F720(void*, void*, f32*);
 extern "C" void func_00190460(void*);
 extern "C" void func_00191FD0(void*);

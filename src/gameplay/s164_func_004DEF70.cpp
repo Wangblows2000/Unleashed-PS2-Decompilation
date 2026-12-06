@@ -1,8 +1,8 @@
 #include "common.h"
 struct S38 { u32 w[14]; };
-struct C_0084A2C0 {
+struct CVector {
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 class UnkVirt_004DEF70 {
 public:
@@ -33,8 +33,8 @@ extern "C" void NNMotion_Construct();
 extern "C" void NNMotion_Destruct();
 extern "C" void func_004DF5D0(void* s);
 extern "C" void func_004DF820(void* s);
-extern "C" C_0084A2C0 func_001F9D00(void* p);
-extern "C" void func_001F80F0(void* s, const C_0084A2C0& v);
+extern "C" CVector func_001F9D00(void* p);
+extern "C" void func_001F80F0(void* s, const CVector& v);
 extern "C" char* GimMissPointMarker_Construct(char* self, S38* a) {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {

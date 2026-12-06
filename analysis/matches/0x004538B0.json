@@ -33,7 +33,7 @@
     "D_00897CA0": "0x00897CA0",
     "__ct__20CO_00219E90_003171F0FPvPvPv": "0x00219E90",
     "__dt__20CO_00219E90_003171F0Fv": "0x003171F0",
-    "__vt__10C_00850390": "0x00850390",
+    "__vt__26CSDLIB_RCPtr_CSDLIB_CScene": "0x00850390",
     "func_000E1670": "0x000E1670",
     "func_000E16E0": "0x000E16E0",
     "func_000E1950": "0x000E1950",
@@ -596,12 +596,12 @@
     {
       "offset": "0x31c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x324",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x32c",
@@ -766,12 +766,12 @@
     {
       "offset": "0x4a0",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x4a8",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x4b0",
@@ -1526,11 +1526,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c845d5e1e4230ef87fec80f70aa3a96a0281929e29bef62827354648d46f9c1e",
     "source": "src/gameplay/s12r_func_004538B0.cpp",
-    "source_sha256": "24effa31f79dca8e6b5e29f9edd93bb38be9e5f271c31acfc09f7ae06a3f00a6",
+    "source_sha256": "e5a1b1504b586a5f14b972c5d2ec44537999dff9a824438ea6593708eb0150af",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "ce8548de328a64dc0f5ee157db3bf9cb2a1d40a52c4611f8cf0daf54568ebd6f",
+    "object_sha256": "295f16b850d47eefbe52834a9709f13d0f57653a5d49ce21e3075e8c32209f7f",
     "compiled_function_sha256": "c8317f5823342933fdba4d70a2fcc74f39f0198c61a620cc1a561dfd46bd6019"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

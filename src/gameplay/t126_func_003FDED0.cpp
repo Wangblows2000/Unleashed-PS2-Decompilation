@@ -21,8 +21,8 @@ struct SC {
     ~SC() { if (pi_ != 0) pi_->release(); }
 };
 struct SP { void* px; SC pn; };
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
+typedef CVector V;
 extern "C" void* D_00872F48;
 extern "C" char D_007F5F00[];
 extern "C" void* func_001ED750(void* p, int a, int b);

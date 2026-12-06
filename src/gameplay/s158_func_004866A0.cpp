@@ -22,8 +22,8 @@ extern "C" s8 D_00872248;
 extern "C" s32 D_0087382C;
 extern "C" void* D_00873828;
 extern "C" void* D_00872F58;
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void*);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void*);
 static inline void* G() {
     if (!D_008722D8) {
         if (!D_00872248) {
@@ -63,7 +63,7 @@ extern "C" Obj* GimSonicBar_Construct(Obj* so, S48* src) {
         D_00873828 = p;
     }
     func_00486A60(s); func_00486B10(s); func_00486BA0(s);
-    { C_0084A2C0 t = func_001F9D00((char*)s + 0xC0);
+    { CVector t = func_001F9D00((char*)s + 0xC0);
     func_001F80F0(s, &t); }
     so->v19(2, 0x7D0);
     return so;

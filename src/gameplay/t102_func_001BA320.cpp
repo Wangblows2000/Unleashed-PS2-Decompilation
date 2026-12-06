@@ -1,9 +1,9 @@
 #include "common.h"
 // Scales the controlled object's velocity toward a target speed, then picks the next state (TENTATIVE roles).
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 class UnkVirt_001BA320 {
 public:
@@ -17,11 +17,11 @@ extern "C" T102O* func_00164070(void* self);
 extern "C" f32 func_00164080(void* self);
 extern "C" int func_00167510(int h, int* a, f32* b, int n);
 extern "C" f32 func_00167660(int a);
-extern "C" C_0084A2C0 func_001842C0(void* o);
-extern "C" C_0084A2C0 func_0016FF70(const C_0084A2C0* v);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0* v, f32 s);
+extern "C" CVector func_001842C0(void* o);
+extern "C" CVector func_0016FF70(const CVector* v);
+extern "C" CVector func_0016F6D0(const CVector* v, f32 s);
 extern "C" f32 func_0017F480(void* o);
-extern "C" void func_00183560(void* o, const C_0084A2C0* v);
+extern "C" void func_00183560(void* o, const CVector* v);
 extern "C" void func_001856E0(void* o, int s);
 extern "C" void func_001BA320(UnkVirt_001BA320* self) {
     T102O* o = func_00164070(self);
@@ -35,7 +35,7 @@ extern "C" void func_001BA320(UnkVirt_001BA320* self) {
     if (func_00167510(o->h114, &a1, &b1, 0xCD)) p1 = b1 * func_00167660(a1);
     else p1 = D_00872EE8;
     if (func_00164080(self) < p1) {
-        C_0084A2C0 v = func_001842C0(o);
+        CVector v = func_001842C0(o);
         f32 p2;
         if (func_00167510(o->h114, &a2, &b2, 0xCD)) p2 = b2 * func_00167660(a2);
         else p2 = D_00872EE8;
@@ -44,9 +44,9 @@ extern "C" void func_001BA320(UnkVirt_001BA320* self) {
         f32 p3;
         if (func_00167510(o->h114, &a3, &b3, 0xCC)) p3 = b3 * func_00167660(a3);
         else p3 = D_00872EE8;
-        C_0084A2C0 n = func_0016FF70(&v);
-        C_0084A2C0 s = func_0016F6D0(&n, (1.0f - k) * p3);
-        C_0084A2C0 r = func_0016F6D0(&s, func_0017F480(o));
+        CVector n = func_0016FF70(&v);
+        CVector s = func_0016F6D0(&n, (1.0f - k) * p3);
+        CVector r = func_0016F6D0(&s, func_0017F480(o));
         func_00183560(o, &r);
     }
     if (self->v11()) func_001856E0(o, 0x26);

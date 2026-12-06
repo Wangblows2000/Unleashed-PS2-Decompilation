@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
 extern "C" {
 extern void* D_00872F48;
 extern char D_007EFEB0[];
@@ -11,20 +11,20 @@ void func_00217920(void* a, void* b);
 void func_002178B0(void* a, void* b);
 void func_002194A0(void* d, void* s, void* a, void* b, int n);
 void CSDLIB_RCPtrAbs_Construct2(void* p, int f);
-C_0084A2C0 func_000DB420(void* a, void* b);
+CVector func_000DB420(void* a, void* b);
 }
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 struct Q { char p0[0x878]; void* m878; char p1[0xA60 - 0x87C]; char mA60[4]; };
 struct Self { char p0[0x50]; Q* m50; };
 inline void H(Self* self, s32 n, void* v, char* s) {
     if (n == 0 || n == 3) {
         func_00217920(self->m50->m878, s);
-        C_00850390 a(self->m50->m878, s, D_007EFED8);
+        CSDLIB_RCPtr_CSDLIB_CScene a(self->m50->m878, s, D_007EFED8);
         CSDLIB_RCPtrAbs_Construct2(&a, 0);
     }
     if (n == 2) {
-        C_00850390 b(self->m50->m878, s, D_007EFED0);
+        CSDLIB_RCPtr_CSDLIB_CScene b(self->m50->m878, s, D_007EFED0);
         CSDLIB_RCPtrAbs_Construct2(&b, 0);
     } else if (n == 4) {
         func_002178B0(self->m50->m878, s);

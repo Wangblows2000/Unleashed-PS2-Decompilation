@@ -6,8 +6,8 @@ extern "C" int func_002173B0(void* a, void* b);
 extern "C" void* func_002864C0(void* p);
 extern "C" void func_00287F60(void* p, void* c);
 struct CD_00286430 { virtual ~CD_00286430(); unsigned unk4; };
-struct C_00850390 : CD_00286430 { ~C_00850390() {} };
-extern "C" C_00850390 func_00218A10(void* s, void* a);
+struct CSDLIB_RCPtr_CSDLIB_CScene : CD_00286430 { ~CSDLIB_RCPtr_CSDLIB_CScene() {} };
+extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_00218A10(void* s, void* a);
 struct Glb { char pad[0x34]; int f34; };
 extern Glb* D_00872F48;
 extern "C" void func_003B6A00(char* self) {
@@ -18,7 +18,7 @@ extern "C" void func_003B6A00(char* self) {
             case 0: {
                 if (*(int*)(self + 0x12D0) < *(int*)(self + 0x12D4)) {
                     int c = ((*(int*)(self + 0x12D0) << 8) - *(int*)(self + 0x12D0)) / *(int*)(self + 0x12D4) | -0x100;
-                    { C_00850390 o = func_00218A10(self + 0x1C4, D_007F0760);
+                    { CSDLIB_RCPtr_CSDLIB_CScene o = func_00218A10(self + 0x1C4, D_007F0760);
                     func_00287F60(func_002864C0(&o), &c); }
                     (*(int*)(self + 0x12D0))++;
                 }
@@ -26,7 +26,7 @@ extern "C" void func_003B6A00(char* self) {
             case 1: {
                 if (*(int*)(self + 0x12D0) < *(int*)(self + 0x12D4)) {
                     int c = ((*(int*)(self + 0x12D0) - (*(int*)(self + 0x12D0) << 8)) / *(int*)(self + 0x12D4) + 255) | -0x100;
-                    { C_00850390 o = func_00218A10(self + 0x1C4, D_007F0760);
+                    { CSDLIB_RCPtr_CSDLIB_CScene o = func_00218A10(self + 0x1C4, D_007F0760);
                     func_00287F60(func_002864C0(&o), &c); }
                     (*(int*)(self + 0x12D0))++;
                 } else func_002178B0(self + 0x1C4, D_007F0760);

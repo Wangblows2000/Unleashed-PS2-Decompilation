@@ -5,29 +5,29 @@ extern "C" void* func_000D6BD0(unsigned int);
 extern "C" void func_000D15C0(void*);
 extern "C" void func_000E9D30(void*, void*, void*);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
-class C_0084A630 { public: s32 a; char pad[8]; C_0084A630() : a(0) {} virtual ~C_0084A630() {} };
-class C_0084A600 : public C_0084A630 { public: virtual ~C_0084A600() {} };
-class C_00857C78 : public C_0084A600 {
+class CMessage { public: s32 a; char pad[8]; CMessage() : a(0) {} virtual ~CMessage() {} };
+class CMessageTypeGet : public CMessage { public: virtual ~CMessageTypeGet() {} };
+class Message_MsgGetReactionPlateActorID : public CMessageTypeGet {
 public:
     s32 b, c, d;
-    C_00857C78(s32 x, s32 y) : b(x), c(y), d(0) {}
-    virtual ~C_00857C78() {}
+    Message_MsgGetReactionPlateActorID(s32 x, s32 y) : b(x), c(y), d(0) {}
+    virtual ~Message_MsgGetReactionPlateActorID() {}
 };
-class C_0084A720 { public: s64 use, weak; virtual ~C_0084A720() {} C_0084A720() : use(1), weak(1) {} };
-class C_00857C60 : public C_0084A720 { public: C_00857C78* p; C_00857C60(C_00857C78* q) : p(q) {} virtual ~C_00857C60() {} };
-class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
-class C_0084A6B0 : public C_0084A6A0 { public: virtual ~C_0084A6B0() {} };
-struct SP { C_00857C78* px; C_00857C60* pn; };
+class boost_detail_sp_counted_base { public: s64 use, weak; virtual ~boost_detail_sp_counted_base() {} boost_detail_sp_counted_base() : use(1), weak(1) {} };
+class boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID : public boost_detail_sp_counted_base { public: Message_MsgGetReactionPlateActorID* p; boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID(Message_MsgGetReactionPlateActorID* q) : p(q) {} virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID() {} };
+class std_exception { public: virtual ~std_exception() {} };
+class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() {} };
+struct SP { Message_MsgGetReactionPlateActorID* px; boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID* pn; };
 extern "C" void func_00402AD0(SP* out, s32* a, s32* b) {
     HeapStack_Push(2);
-    C_00857C78* p = new C_00857C78(*a, *b);
+    Message_MsgGetReactionPlateActorID* p = new Message_MsgGetReactionPlateActorID(*a, *b);
     HeapStack_Pop();
     out->px = p;
     out->pn = 0;
-    out->pn = new C_00857C60(p);
+    out->pn = new boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID(p);
     if (!out->pn) {
         delete p;
-        C_0084A6B0 e;
+        std_bad_alloc e;
         func_000D15C0(&e);
     }
     func_000E9D30(&out->pn, p, p);

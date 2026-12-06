@@ -1,6 +1,6 @@
 #include "common.h"
-class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
-typedef C_0084A2C0 V;
+class CVector { public: f32 x, y, z; virtual ~CVector() {} };
+typedef CVector V;
 extern "C" void* func_00168CE0(char* s);
 extern "C" f32 func_0017F480(void* o);
 extern "C" void func_001873A0(void* o, f32 a, f32 b);

@@ -1,9 +1,9 @@
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
     virtual void dispose() = 0;
     virtual void destroy();
     void add_ref_copy() { ++use_count_; }
@@ -17,12 +17,12 @@ struct C_0084A720 {
         if (--weak_count_ == 0) destroy();
     }
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void* func_00552A30(void* heap, u32 n, s32 al);
 extern "C" void* D_00872F58;
 extern "C" void* D_00872F48;
@@ -44,20 +44,20 @@ public:
     virtual ~CC_002147D0();
     char pad[0xCC];
 };
-struct C_00850260 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CRigidBody : boost_detail_sp_counted_base {
     CC_002147D0* px_;
-    C_00850260(CC_002147D0* p) : px_(p) {}
-    virtual ~C_00850260();
+    boost_detail_sp_counted_impl_p_CRigidBody(CC_002147D0* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CRigidBody();
     virtual void dispose();
 };
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
+    boost_detail_sp_counted_base* pi_;
     UnkSharedCount(CC_002147D0* p) : pi_(0) {
-        pi_ = new C_00850260(p);
+        pi_ = new boost_detail_sp_counted_impl_p_CRigidBody(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
     UnkSharedCount(const UnkSharedCount& r) : pi_(r.pi_) {
@@ -67,7 +67,7 @@ struct UnkSharedCount {
         if (pi_ != 0) pi_->release();
     }
     UnkSharedCount& operator=(const UnkSharedCount& r) {
-        C_0084A720* tmp = r.pi_;
+        boost_detail_sp_counted_base* tmp = r.pi_;
         if (tmp != pi_) {
             if (tmp != 0) tmp->add_ref_copy();
             if (pi_ != 0) pi_->release();

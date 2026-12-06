@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x0041C1D0 (188 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ virtual destructor of C_00858A40 (vtable 00858A40, vptr at +0x1C) : CD_000E45D0
+// Family template (single layout): MW C++ virtual destructor of StaticGimRing (vtable 00858A40, vptr at +0x1C) : CD_000E45D0
 // (destructor out of line, flags 0) with a user body calling func_0041CA10, func_0041CD20, func_0041C980, func_0041C8B0 (each with
 // this). Members: CD_000D2850 at +0x20 (flags -1), arrays of 7 x 0x20-byte CD_003D7AE0 at +0x4C and 7 x 0x18-byte CD_000DA130
 // at +0x12C (__destroy_arr). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00858A40Fv
+// SYMBOL: __dt__13StaticGimRingFv
 #include "common.h"
 extern "C" void func_0041CA10(void* self);
 extern "C" void func_0041CD20(void* self);
@@ -32,14 +32,14 @@ struct CD_003D7AE0 { u8 d[0x20]; ~CD_003D7AE0(); };
 #define DEF_CD_000DA130
 struct CD_000DA130 { u8 d[0x18]; ~CD_000DA130(); };
 #endif
-struct C_00858A40 : CD_000E45D0 {
-    virtual ~C_00858A40();
+struct StaticGimRing : CD_000E45D0 {
+    virtual ~StaticGimRing();
     CD_000D2850 m20;
     u8 pad0[0x28];
     CD_003D7AE0 a[7];
     CD_000DA130 b[7];
 };
-C_00858A40::~C_00858A40() {
+StaticGimRing::~StaticGimRing() {
     func_0041CA10(this);
     func_0041CD20(this);
     func_0041C980(this);

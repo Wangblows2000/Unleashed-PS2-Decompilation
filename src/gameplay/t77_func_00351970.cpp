@@ -1,5 +1,5 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct R { char pad[4]; f32 lo; f32 hi; };
 struct L { char pad0[4]; s32 n; char pad1[0xC]; char a[0xC]; char c[0xC]; char b[0xC]; char tail[8]; };
 struct S { u8 b0; char pad[0xF]; char v10[0x10]; char v20[0x10]; char v30[0x10]; f32 f40; char pad44[4]; void* p48; R* p4C; void* p50; char pad54[0xC]; char m60[0x40]; char mA0[1]; };
@@ -7,7 +7,7 @@ extern "C" void func_00522C90(void*, void*, R*, f32);
 extern "C" void func_00521D40(void*, void*);
 extern "C" void func_00521DD0(void*, void*);
 extern "C" void func_005334D0(L*, void*);
-extern "C" C_0084A2C0 func_0025BDC0(void*, void*);
+extern "C" CVector func_0025BDC0(void*, void*);
 static inline f32 clampR(f32 f, R* r) {
     if (f < r->lo) f = r->lo;
     if (r->hi < f) f = r->hi;

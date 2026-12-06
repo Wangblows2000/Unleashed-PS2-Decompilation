@@ -7,7 +7,7 @@ struct V3 { f32 x, y, z, w; V3() {} V3(char* p) { f32 c = *(f32*)(p + 8); f32 b 
 struct Q4 { f32 a, b, c, d; Q4() {} Q4(char* p) { f32 e = *(f32*)(p + 12); f32 c1 = *(f32*)(p + 8); f32 b1 = *(f32*)(p + 4); f32 a1 = *(f32*)p; a = a1; b = b1; c = c1; d = e; } };
 struct Lo { char a0[4]; void* p; char a1[8]; V3 f; Q4 g; char a2[0x80]; char c; char a3[0xF]; };
 extern "C" void func_00517E30(void*, void*);
-class C_0084A2C0 { public: char pad[0xC]; C_0084A2C0(void* s) { func_00517E30(this, s); } virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; CVector(void* s) { func_00517E30(this, s); } virtual ~CVector() {} };
 class O { public: virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(void*); };
 extern void* D_00872F58;
 extern void* D_00872F48;
@@ -55,7 +55,7 @@ extern "C" void func_003C2E40(char* t) {
     func_00516E40(&r, t + 0x184);
     func_001F9E80(u, &r);
     {
-        C_0084A2C0 v(t + 0x178);
+        CVector v(t + 0x178);
         func_001FA0B0(u, &v);
     }
     func_002152F0(*(void**)(t + 0x1CC), u);

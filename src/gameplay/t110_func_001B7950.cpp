@@ -7,14 +7,14 @@ struct SC {
   ~SC() { Cnt* x = c; if (x) { if (--x->use == 0) { x->v1(); if (--x->weak == 0) x->v2(); } } }
 };
 struct SP { void* p; SC sc; SP() {} SP(const SP& o) : p(o.p), sc(o.sc) {} };
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 struct V3 {
     f32 x, y, z;
-    V3(const C_0084A2C0& c) : x(c.x), y(c.y), z(c.z) {}
+    V3(const CVector& c) : x(c.x), y(c.y), z(c.z) {}
 };
 struct V3b { f32 x, y, z; };
 class CO_000DCC90_000D2760 {
@@ -24,14 +24,14 @@ public:
     ~CO_000DCC90_000D2760();
 };
 typedef CO_000DCC90_000D2760 Str;
-class C_0084ACF0 { public: virtual ~C_0084ACF0(); };
-class C_0084BCC0 : public C_0084ACF0 {
+class boost_any_placeholder { public: virtual ~boost_any_placeholder(); };
+class boost_any_holder_bool : public boost_any_placeholder {
 public:
     u8 b4;
-    C_0084BCC0(const u8& c) : b4(c) {}
-    virtual ~C_0084BCC0();
+    boost_any_holder_bool(const u8& c) : b4(c) {}
+    virtual ~boost_any_holder_bool();
 };
-struct H { C_0084ACF0* p; };
+struct H { boost_any_placeholder* p; };
 struct R { char pad[0xC]; H h; };
 class P {
 public:
@@ -49,7 +49,7 @@ public:
 struct T { char pad[0x28]; char f28[0xC4 - 0x28]; char fC4[2]; u8 bC6; };
 extern "C" char D_007B75E0[], D_007ADF30[], D_007B75E8[], D_007B75F0[];
 extern "C" P* func_00164070();
-extern "C" C_0084A2C0 func_0016DE60(P*);
+extern "C" CVector func_0016DE60(P*);
 extern "C" SP func_001B80E0(V3*, V3b*, f32*, f32*, void*, bool*, bool*);
 extern "C" void* func_00539940(void*, s32, void*, void*, s32);
 extern "C" R* func_001761D0(void*, Str*);
@@ -67,8 +67,8 @@ extern "C" void func_001B7950(T* t, void* a, V3b* pos, f32 k) {
     {
         Str s(D_007B75E8);
         H* h = &func_001761D0(t->f28, &s)->h;
-        C_0084ACF0* n = new C_0084BCC0(t->bC6);
-        C_0084ACF0* old = h->p;
+        boost_any_placeholder* n = new boost_any_holder_bool(t->bC6);
+        boost_any_placeholder* old = h->p;
         h->p = n;
         delete old;
     }

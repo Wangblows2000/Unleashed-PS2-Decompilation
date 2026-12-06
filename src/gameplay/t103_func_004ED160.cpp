@@ -7,7 +7,7 @@ extern "C" void func_000E1670(char*);
 extern "C" void func_000E16E0();
 extern "C" void func_00539F80(char*, void*, char*);
 extern "C" char* func_000E19A0(char*);
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct S;
 typedef void (S::*PM)();
 struct S {
@@ -16,9 +16,9 @@ struct S {
     char p694[0x7B8 - 0x694]; PM pm;
     void func_004ED310();
 };
-extern "C" C_0084A2C0 func_004ED4A0(S* s, s32 n, void* a, void* b, f32 t);
-extern "C" void func_004ED670(S* s, const C_0084A2C0& a, const C_0084A2C0& b, const C_0084A2C0& c);
-extern "C" void func_001EF1E0(void* p, const C_0084A2C0& a);
+extern "C" CVector func_004ED4A0(S* s, s32 n, void* a, void* b, f32 t);
+extern "C" void func_004ED670(S* s, const CVector& a, const CVector& b, const CVector& c);
+extern "C" void func_001EF1E0(void* p, const CVector& a);
 extern "C" void func_004ED160(S* s) {
     if (D_00872CC0 == 0) {
         if (D_00872C34 == 0) {
@@ -32,8 +32,8 @@ extern "C" void func_004ED160(S* s) {
     if ((f32)s->n678 * s->f690 < (f32)(s->n2C - 2)) {
         void* q1 = s->v514;
         void* q2 = s->v51C;
-        C_0084A2C0 a = func_004ED4A0(s, s->n678, q1, q2, 2.3f);
-        C_0084A2C0 b = func_004ED4A0(s, s->n678 + 2, q1, q2, 2.3f);
+        CVector a = func_004ED4A0(s, s->n678, q1, q2, 2.3f);
+        CVector b = func_004ED4A0(s, s->n678 + 2, q1, q2, 2.3f);
         func_004ED670(s, a, b, b);
         func_001EF1E0(s->p24, a);
         s->n678 += 2;

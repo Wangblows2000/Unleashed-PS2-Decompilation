@@ -1,5 +1,5 @@
 // Family template: three consecutive registrations func_0010C250(list, key, new C_<vt>(D_<vec>)) as in
-// w3_register_new_vec3_obj (base class C_0084A930 and registration function fixed): per item k the key comes
+// w3_register_new_vec3_obj (base class CMessageProcess_MessageCallBase and registration function fixed): per item k the key comes
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and sets the byte at +0x10 to 1. Items: (00850840, 0075D2C0, 007A9938), (00850830, 0075D2D0, 007BE4C8), (00850820, 0075D2E0, 007BE418)
 // = (vtable, vector, key address). First argument unused. Names unknown.
@@ -15,20 +15,20 @@ struct UnkKeyFromAddr {
 #endif
 #ifndef DEF_C_0084A930
 #define DEF_C_0084A930
-struct C_0084A930 {
-    C_0084A930() {}
-    virtual ~C_0084A930();
+struct CMessageProcess_MessageCallBase {
+    CMessageProcess_MessageCallBase() {}
+    virtual ~CMessageProcess_MessageCallBase();
 };
-extern "C" void func_0010C250(void* list, long key, C_0084A930* obj);
+extern "C" void func_0010C250(void* list, long key, CMessageProcess_MessageCallBase* obj);
 #endif
 #ifndef DEF_C_00850840
 #define DEF_C_00850840
-struct C_00850840 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgHitEventCollision : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00850840(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
-    virtual ~C_00850840();
+    CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgHitEventCollision(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
+    virtual ~CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgHitEventCollision();
 };
 #endif
 extern "C" {
@@ -37,12 +37,12 @@ extern u8 D_007A9938[];
 }
 #ifndef DEF_C_00850830
 #define DEF_C_00850830
-struct C_00850830 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathController : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00850830(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
-    virtual ~C_00850830();
+    CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathController(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
+    virtual ~CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathController();
 };
 #endif
 extern "C" {
@@ -51,12 +51,12 @@ extern u8 D_007BE4C8[];
 }
 #ifndef DEF_C_00850820
 #define DEF_C_00850820
-struct C_00850820 : C_0084A930 {
+struct CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathIsWallWalk : CMessageProcess_MessageCallBase {
     f32 x, y, z;
     u8 unk10;
     u8 pad[7];
-    C_00850820(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
-    virtual ~C_00850820();
+    CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathIsWallWalk(UnkVec3Arr v) : x(v.v[0]), y(v.v[1]), z(v.v[2]), unk10(1) {}
+    virtual ~CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathIsWallWalk();
 };
 #endif
 extern "C" {
@@ -66,14 +66,14 @@ extern u8 D_007BE418[];
 extern "C" void func_0022E8C0(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007A9938);
-        func_0010C250(list, k.v, new C_00850840(D_0075D2C0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgHitEventCollision(D_0075D2C0));
     }
     {
         UnkKeyFromAddr k(D_007BE4C8);
-        func_0010C250(list, k.v, new C_00850830(D_0075D2D0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathController(D_0075D2D0));
     }
     {
         UnkKeyFromAddr k(D_007BE418);
-        func_0010C250(list, k.v, new C_00850820(D_0075D2E0));
+        func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathIsWallWalk(D_0075D2E0));
     }
 }

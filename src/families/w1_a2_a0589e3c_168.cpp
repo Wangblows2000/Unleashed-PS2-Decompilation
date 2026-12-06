@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00859980Fv
+// SYMBOL: __dt__14CPyramidHandleFv
 #include "common.h"
 #ifndef DEF_CD_002BD140
 #define DEF_CD_002BD140
@@ -21,51 +21,51 @@ struct CD_002BD140 {
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (364) - (352) > 0
     u8 pad1[(364) - (352)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (348) - (336) > 0
     u8 pad1[(348) - (336)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (316) - (304) > 0
     u8 pad1[(316) - (304)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_00859980
 #define DEF_C_00859980
-struct C_00859980 : CD_002BD140 {
+struct CPyramidHandle : CD_002BD140 {
 #if (296) - (296 + 4) > 0
     u8 pad1[(296) - (296 + 4)];
 #endif
-    virtual ~C_00859980();
+    virtual ~CPyramidHandle();
 #if (304) - (296 + 4) > 0
     u8 pad2[(304) - (296 + 4)];
 #endif
-    C_0084A2C0 m3;
+    CVector m3;
 #if (336) - (316 + 4) > 0
     u8 pad3[(336) - (316 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if (352) - (348 + 4) > 0
     u8 pad4[(352) - (348 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_00859980::~C_00859980() {}
+CPyramidHandle::~CPyramidHandle() {}
 #endif

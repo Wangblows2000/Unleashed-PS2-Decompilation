@@ -4,13 +4,13 @@ extern "C" void CSDLIB_RCPtrAbs_Construct(void*);
 extern "C" void func_002865A0(void*, s32);
 extern "C" void func_00286560(void*, s32);
 extern "C" u8 D_0084A130[];
-class C_00851F40 {
+class CSDLIB_CResourceBase_CSDLIB_FontList {
 public:
     virtual void v0();
     virtual void v1(void*);
     char m[8];
     s32 xC;
-    C_00851F40() {
+    CSDLIB_CResourceBase_CSDLIB_FontList() {
         char* p = m;
         CSDLIB_RCPtrAbs_Construct(p);
         *(void**)p = D_0084A130;
@@ -19,9 +19,9 @@ public:
         xC = 0;
     }
 };
-class C_00851F30 : public C_00851F40 {
+class CSDLIB_CFontList : public CSDLIB_CResourceBase_CSDLIB_FontList {
 public:
-    C_00851F30(void* a) { v1(a); }
+    CSDLIB_CFontList(void* a) { v1(a); }
     virtual void v1(void*);
 };
 class UnkVirt_00282A80 { public: virtual ~UnkVirt_00282A80(); };
@@ -32,6 +32,6 @@ extern "C" void func_00282A80(S* s, void* a) {
         s->x38 = 0;
     }
     if (a) {
-        s->x38 = (UnkVirt_00282A80*)new (s->x64 + 0x20) C_00851F30(a);
+        s->x38 = (UnkVirt_00282A80*)new (s->x64 + 0x20) CSDLIB_CFontList(a);
     }
 }

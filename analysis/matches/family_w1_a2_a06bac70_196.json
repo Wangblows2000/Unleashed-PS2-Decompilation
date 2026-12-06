@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_a06bac70_196.cpp",
  "template_sha256": "08d0f7a42a4ea186a37a8ad202e19a729f0624476f8124a7ec34d26d65c9e5fb",
  "generated_source": "src/families/w1_a2_a06bac70_196.cpp",
- "generated_source_sha256": "75e425b1489c4e242916acc5c30071a75c9a3c42054d2efb53a686555d3b25ac",
+ "generated_source_sha256": "4bbb615bb9a2d9e194fed940e7fc3849ae3abb9fd69118c18059cf7edcb66b51",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -77,7 +77,7 @@
    "module": "SLUS_218.46",
    "function": "0x00488FF0",
    "size": 196,
-   "symbol": "__dt__10C_0085AB00Fv",
+   "symbol": "__dt__20CNutsSonicShrineRoboFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -85,14 +85,16 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_002A34F0Fv": "0x002A34F0",
-    "__vt__10C_0085AB00": "0x0085AB00",
+    "__vt__20CNutsSonicShrineRobo": "0x0085AB00",
     "func_000D6700": "0x000D6700"
    },
    "original_bytes_sha256": "c415e33abea5223f47c1be894e59effc4f3854f339d34f5a927a7bec40f5bbf3",
    "compiled_function_sha256": "a77dfab40b65f96dc449942069234a890e98f3ae40a67699f00a85b4a8c2d179",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0085AB00Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

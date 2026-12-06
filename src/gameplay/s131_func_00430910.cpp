@@ -1,7 +1,7 @@
 #include "common.h"
 struct B80 { int w[22]; };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-class C_00859190 { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(int, int); };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+class GimSonicCannon { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(int, int); };
 extern "C" void* D_00872CD8;
 extern "C" s8 D_00872C48;
 extern "C" char D_00877120[];
@@ -24,8 +24,8 @@ extern "C" void func_004302C0();
 extern "C" void func_00430C30(void*);
 extern "C" void func_00430D40(void*);
 extern "C" void func_00430F00(void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" void func_001F80F0(void*, C_0084A2C0*);
+extern "C" CVector func_001F9D00(void*);
+extern "C" void func_001F80F0(void*, CVector*);
 extern "C" char* GimSonicCannon_Construct(char* self, B80* src) {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
@@ -53,9 +53,9 @@ extern "C" char* GimSonicCannon_Construct(char* self, B80* src) {
     func_00430C30(self);
     func_00430D40(self);
     func_00430F00(self);
-    { C_0084A2C0 t = func_001F9D00(self + 0xC0);
+    { CVector t = func_001F9D00(self + 0xC0);
       func_001F80F0(self, &t); }
-    ((C_00859190*)self)->v19(2, 0x7D0);
+    ((GimSonicCannon*)self)->v19(2, 0x7D0);
     return self;
 }
 /* GimSonicCannon_Construct was func_00430910 (address 0x00430910); evidence: analysis/naming/names.csv */

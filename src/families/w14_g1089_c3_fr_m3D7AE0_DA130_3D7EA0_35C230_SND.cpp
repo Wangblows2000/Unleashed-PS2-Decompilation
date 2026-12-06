@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00463D30 (488 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00859E30 (vtable 00859E30) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEvilCircleEdge (vtable 00859E30) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_00464350(this); func_00464270(this); func_00464090(this); then the shared-flag release (u8 flag at +368;
 // global count D_00873780; func_000FAF80(&D_00897DE0) at zero; global u8 D_0087377C cleared; flag cleared).
@@ -11,7 +11,7 @@
 // +464, CD_003D7EA0 at +488, CD_0035C230 at +528, a one-slot sound holder (inline destructor stops
 // the slot handle through the shared sound manager: static D_00874A00, cache D_00873264, guard
 // D_00872C2C, node D_00897E00) at +616. Class names are placeholders.
-// SYMBOL: __dt__10C_00859E30Fv
+// SYMBOL: __dt__17GimEvilCircleEdgeFv
 #include "common.h"
 extern "C" void func_00464350(void* self);
 extern "C" void func_00464270(void* self);
@@ -125,7 +125,7 @@ struct CD_001089E0 : UnkP_00463D30, UnkQ_00463D30 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00859E30 : CD_001089E0 {
+struct GimEvilCircleEdge : CD_001089E0 {
     u8 pad0[368 - 0x4C];
     u8 flag;
 #if 432 - (368 + 1) > 0
@@ -148,9 +148,9 @@ struct C_00859E30 : CD_001089E0 {
     u8 pad5[616 - (528 + 4)];
 #endif
     UnkSndHold_00463D30 m4;
-    virtual ~C_00859E30();
+    virtual ~GimEvilCircleEdge();
 };
-C_00859E30::~C_00859E30() {
+GimEvilCircleEdge::~GimEvilCircleEdge() {
     func_00464350(this);
     func_00464270(this);
     func_00464090(this);

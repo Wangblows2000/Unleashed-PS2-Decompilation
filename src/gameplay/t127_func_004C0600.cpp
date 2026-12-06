@@ -76,12 +76,12 @@ public:
     virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
     virtual void* v10();
 };
-class C_0085BE60 : public CC_000D85D0 {
+class MNextStageSelect : public CC_000D85D0 {
 public:
     CC_004C0AE0* m4;
-    C_0085BE60();
+    MNextStageSelect();
 };
-C_0085BE60::C_0085BE60() {
+MNextStageSelect::MNextStageSelect() {
     m4 = new CC_004C0AE0(this);
     func_000D8FB0(this);
     func_000E1750(Mgr1());

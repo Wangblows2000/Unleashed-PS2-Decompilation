@@ -13,21 +13,21 @@ extern "C" void func_000FEA60(It*);
 extern "C" void CsdmRCPtr_Assign(void*, void*);
 extern "C" void func_00286560(void*, s32);
 struct CC_00286410 { CC_00286410(); };
-class C_00850390 : public CC_00286410 {
+class CSDLIB_RCPtr_CSDLIB_CScene : public CC_00286410 {
 public:
-    C_00850390(void* v) { CsdmRCPtr_Assign(this, v); }
-    C_00850390(s32 z) { func_00286560(this, z); }
+    CSDLIB_RCPtr_CSDLIB_CScene(void* v) { CsdmRCPtr_Assign(this, v); }
+    CSDLIB_RCPtr_CSDLIB_CScene(s32 z) { func_00286560(this, z); }
     virtual void v0();
     char pad[4];
 };
-extern "C" C_00850390 func_00284BA0(M* m, void* p) {
+extern "C" CSDLIB_RCPtr_CSDLIB_CScene func_00284BA0(M* m, void* p) {
     f32 key = func_00288040(p);
     Pr r(func_00285A10(m->map, &key), func_00285A50(m->map, &key));
     for (; r.first.n != r.second.n; func_000FEA60(&r.first)) {
         if (func_002864C0(r.first.n->val.second) == p) {
             Pair* pr = &r.first.n->val;
-            return C_00850390(pr->second);
+            return CSDLIB_RCPtr_CSDLIB_CScene(pr->second);
         }
     }
-    return C_00850390(0);
+    return CSDLIB_RCPtr_CSDLIB_CScene(0);
 }

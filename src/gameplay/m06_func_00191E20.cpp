@@ -1,13 +1,13 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 { public: f32 x, y, z; C_0084A2C0() { func_001F94C0(this); } virtual ~C_0084A2C0() {} };
-struct R { C_0084A2C0 a; C_0084A2C0 b; int hit; };
-extern "C" C_0084A2C0 func_0016DE60(char*);
-extern "C" C_0084A2C0 func_001835D0(char*);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0&, f32);
-extern "C" C_0084A2C0 func_0016FF70(const C_0084A2C0&);
-extern "C" C_0084A2C0 func_000ED300(const C_0084A2C0&, const C_0084A2C0&);
-extern "C" int func_00201EA0(int, R*, C_0084A2C0*, C_0084A2C0*, int);
+class CVector { public: f32 x, y, z; CVector() { func_001F94C0(this); } virtual ~CVector() {} };
+struct R { CVector a; CVector b; int hit; };
+extern "C" CVector func_0016DE60(char*);
+extern "C" CVector func_001835D0(char*);
+extern "C" CVector func_0016F6D0(const CVector&, f32);
+extern "C" CVector func_0016FF70(const CVector&);
+extern "C" CVector func_000ED300(const CVector&, const CVector&);
+extern "C" int func_00201EA0(int, R*, CVector*, CVector*, int);
 extern "C" int func_00304070(char*);
 extern "C" int func_003040C0(char*, int);
 extern "C" int func_0018F540();
@@ -24,8 +24,8 @@ static inline int get(char* s, int h) {
     return 0;
 }
 extern "C" void func_00191E20(char* s) {
-    C_0084A2C0 d = func_000ED300(func_0016DE60(s), func_0016F6D0(func_001835D0(s), 1.0f));
-    C_0084A2C0 k = func_000ED300(func_0016DE60(s), func_0016F6D0(func_0016FF70(func_001835D0(s)), 1.0f));
+    CVector d = func_000ED300(func_0016DE60(s), func_0016F6D0(func_001835D0(s), 1.0f));
+    CVector k = func_000ED300(func_0016DE60(s), func_0016F6D0(func_0016FF70(func_001835D0(s)), 1.0f));
     R r;
     if (func_00201EA0(*(int*)(s + 0x478), &r, &d, &k, D_00872FAC)) {
         *(int*)(s + 0x280) = get(s, r.hit);

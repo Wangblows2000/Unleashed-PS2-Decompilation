@@ -4,22 +4,22 @@ struct T62A3 { f32 v[3]; };
 struct T62Nm { const char* s; T62Nm(const char* p) : s(p) {} };
 extern "C" T62A3 D_0075D320;
 extern "C" char D_007A9938[];
-class C_0084A930 {
+class CMessageProcess_MessageCallBase {
 public:
-    C_0084A930() {}
+    CMessageProcess_MessageCallBase() {}
     virtual void v0();
     static void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
-class C_00850A80 : public C_0084A930 {
+class CMessageProcess_CMessageCallImp_CObjGrindPath_Message_MsgHitEventCollision : public CMessageProcess_MessageCallBase {
 public:
     f32 x, y, z;
     u8 b10;
     char pad11[7];
-    C_00850A80(T62A3 a) : x(a.v[0]), y(a.v[1]), z(a.v[2]) { b10 = 1; }
+    CMessageProcess_CMessageCallImp_CObjGrindPath_Message_MsgHitEventCollision(T62A3 a) : x(a.v[0]), y(a.v[1]), z(a.v[2]) { b10 = 1; }
     virtual void v0();
 };
-extern "C" void func_0010C250(void* p, T62Nm n, C_0084A930* o);
+extern "C" void func_0010C250(void* p, T62Nm n, CMessageProcess_MessageCallBase* o);
 extern "C" void func_00232090(void* self, void* p) {
     T62Nm n(D_007A9938);
-    func_0010C250(p, n, new C_00850A80(D_0075D320));
+    func_0010C250(p, n, new CMessageProcess_CMessageCallImp_CObjGrindPath_Message_MsgHitEventCollision(D_0075D320));
 }

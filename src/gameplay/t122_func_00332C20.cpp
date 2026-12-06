@@ -16,7 +16,7 @@ struct UnkStr {
 };
 #define CSTR(t) ((t.w0 & 1) ? (char*)t.p : (char*)&t + 1)
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} ~C_00850390() { CSDLIB_RCPtrAbs_Construct2(this, 0); } virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a, void* b) : Bs(s, a, b) {} ~CSDLIB_RCPtr_CSDLIB_CScene() { CSDLIB_RCPtrAbs_Construct2(this, 0); } virtual void v0(); char pad[0x4]; };
 struct Self { char p0[0x1A4]; char m1A4[4]; };
 extern "C" UnkStr func_00332800(Self* self, u32 i);
 extern "C" UnkStr func_003328F0(Self* self);
@@ -25,12 +25,12 @@ inline void Arr(Self* self) {
     char* p;
     for (s32 j = 0; (p = arr[j]) != 0; j++) {
         if (!func_00217440(self->m1A4, p, D_007D4FB8)) {
-            C_00850390(self->m1A4, p, D_007D4FB0);
+            CSDLIB_RCPtr_CSDLIB_CScene(self->m1A4, p, D_007D4FB0);
         }
         func_00217920(self->m1A4, p);
     }
     if (func_00217440(self->m1A4, D_007D5070, 0)) {
-        C_00850390(self->m1A4, D_007D5070, D_007D4FB0);
+        CSDLIB_RCPtr_CSDLIB_CScene(self->m1A4, D_007D5070, D_007D4FB0);
     }
     func_00217920(self->m1A4, D_007D5070);
 }
@@ -39,13 +39,13 @@ extern "C" void func_00332C20(Self* self) {
     for (u32 i = 0; i < n; i++) {
         UnkStr s = func_00332800(self, i);
         if (func_00217440(self->m1A4, CSTR(s), 0)) {
-            C_00850390(self->m1A4, CSTR(s), D_007D4FB0);
+            CSDLIB_RCPtr_CSDLIB_CScene(self->m1A4, CSTR(s), D_007D4FB0);
         }
         func_00217920(self->m1A4, CSTR(s));
     }
     UnkStr s2 = func_003328F0(self);
     if (func_00217440(self->m1A4, D_007D5060, 0)) {
-        C_00850390(self->m1A4, D_007D5060, CSTR(s2));
+        CSDLIB_RCPtr_CSDLIB_CScene(self->m1A4, D_007D5060, CSTR(s2));
     }
     func_00217920(self->m1A4, D_007D5060);
     Arr(self);

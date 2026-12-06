@@ -1,16 +1,16 @@
 #include "common.h"
 extern "C" void func_001F94C0(void*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 struct M { f32 m[16]; } __attribute__((aligned(16)));
 struct Hit {
     u8 hit; char pad[0xF];
-    C_0084A2C0 p; C_0084A2C0 n; f32 t; char pad2[0xC];
+    CVector p; CVector n; f32 t; char pad2[0xC];
     Hit() : hit(0), p(0.0f, 1.0f, 0.0f), n(0.0f, 0.0f, 0.0f) {}
 };
 class OB {
@@ -28,22 +28,22 @@ public:
     char padD8C[0xE00 - 0xD8C]; void* fE00;
 };
 extern "C" {
-C_0084A2C0 func_000DB420(void*, void*);
-void func_00212DD0(void*, C_0084A2C0*);
+CVector func_000DB420(void*, void*);
+void func_00212DD0(void*, CVector*);
 void func_002119A0(void*, void*);
 f32 func_001EC4E0(f32);
 void func_0020F470(void*, f32);
-C_0084A2C0 func_00212E20(void*);
-C_0084A2C0 func_0016FF70(C_0084A2C0*);
-void func_00211A00(void*, Hit*, C_0084A2C0*, s32, f32);
-f32 func_001F96E0(C_0084A2C0*, void*);
-void func_001F9A70(void*, void*, C_0084A2C0*);
+CVector func_00212E20(void*);
+CVector func_0016FF70(CVector*);
+void func_00211A00(void*, Hit*, CVector*, s32, f32);
+f32 func_001F96E0(CVector*, void*);
+void func_001F9A70(void*, void*, CVector*);
 void func_001F94D0(void*, f32);
 void func_001FA490(M*, void*);
 s32 func_00405D70(void*);
-C_0084A2C0 func_0016F6D0(void*, f32);
-void func_001F92E0(C_0084A2C0*, C_0084A2C0*);
-void func_00278B40(O*, C_0084A2C0*);
+CVector func_0016F6D0(void*, f32);
+void func_001F92E0(CVector*, CVector*);
+void func_00278B40(O*, CVector*);
 void func_002AF3C0(void*);
 void func_002AF400();
 void func_00539F80(void*, void (*)(), void*);
@@ -67,15 +67,15 @@ inline void* getS() {
 }
 extern "C" void func_0037E840(O* self, f32 arg) {
     if (!self->fD88) return;
-    C_0084A2C0 a;
-    C_0084A2C0 b;
+    CVector a;
+    CVector b;
     func_000DB420(&a, self->m520);
     func_00212DD0(self->fD88, &a);
     func_002119A0(self->fD88, self->mA80);
     func_0020F470(self->fD88, func_001EC4E0(arg));
     func_000DB420(&b, &func_00212E20(self->fD88));
     Hit h;
-    func_00211A00(self->fD88, &h, &func_0016FF70(&C_0084A2C0(0.0f, 1.0f, 0.0f)), 1, D_008709B4);
+    func_00211A00(self->fD88, &h, &func_0016FF70(&CVector(0.0f, 1.0f, 0.0f)), 1, D_008709B4);
     if (h.hit) {
         f32 d = func_001F96E0(&h.p, self->mA80);
         if (d < 0.0f) {

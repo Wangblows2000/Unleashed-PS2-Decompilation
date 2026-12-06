@@ -3,13 +3,13 @@ extern "C" f32 D_00872E4C;
 extern "C" char* D_00870BB8;
 extern "C" int func_00167510(int, int*, f32*, int);
 extern "C" f32 func_00167660(int);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 V3;
+typedef CVector V3;
 class CO_000DCC90_000D2760 {
 public:
     u32 w[3];

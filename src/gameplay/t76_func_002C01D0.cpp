@@ -4,7 +4,7 @@ void* operator new(unsigned int n) { return func_000D6BD0(n); }
 class CC_0031C910 { public: char pad[0x34]; CC_0031C910(); };
 class CC_002C27D0 { public: char pad[0x38]; CC_002C27D0(s32 k); };
 extern "C" void func_002C1300(void* p);
-class C_00852CD8 {
+class SoundStreamManager {
 public:
     s8 b0;
     u8 b1;
@@ -23,9 +23,9 @@ public:
     s32 a1B0[2];
     s32 n1B8;
     virtual void v0();
-    C_00852CD8();
+    SoundStreamManager();
 };
-C_00852CD8::C_00852CD8() {
+SoundStreamManager::SoundStreamManager() {
     b0 = -1;
     b1 = 0;
     b2 = 0;

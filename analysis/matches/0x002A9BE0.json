@@ -12,12 +12,12 @@
   "symbols": {
     "__ct__11CC_00163E30Fv": "0x00163E30",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A6A0": "0x0084A6A0",
-    "__vt__10C_0084A6B0": "0x0084A6B0",
-    "__vt__10C_0084A720": "0x0084A720",
-    "__vt__10C_008525D0": "0x008525D0",
-    "__vt__10C_00852620": "0x00852620",
-    "__vt__10C_00852660": "0x00852660",
+    "__vt__13std_bad_alloc": "0x0084A6B0",
+    "__vt__13std_exception": "0x0084A6A0",
+    "__vt__28boost_detail_sp_counted_base": "0x0084A720",
+    "__vt__35CBoostCameraPlugin_CStateBoostBegin": "0x008525D0",
+    "__vt__39CStateMachine_CBoostCameraPlugin_CState": "0x00852660",
+    "__vt__66boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostBegin": "0x00852620",
     "func_000D15C0": "0x000D15C0",
     "func_000E9D30": "0x000E9D30",
     "func_00162200": "0x00162200"
@@ -36,22 +36,22 @@
     {
       "offset": "0x30",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00852660"
+      "symbol": "__vt__39CStateMachine_CBoostCameraPlugin_CState"
     },
     {
       "offset": "0x38",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00852660"
+      "symbol": "__vt__39CStateMachine_CBoostCameraPlugin_CState"
     },
     {
       "offset": "0x34",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008525D0"
+      "symbol": "__vt__35CBoostCameraPlugin_CStateBoostBegin"
     },
     {
       "offset": "0x3c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008525D0"
+      "symbol": "__vt__35CBoostCameraPlugin_CStateBoostBegin"
     },
     {
       "offset": "0x54",
@@ -61,32 +61,32 @@
     {
       "offset": "0x64",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A720"
+      "symbol": "__vt__28boost_detail_sp_counted_base"
     },
     {
       "offset": "0x6c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A720"
+      "symbol": "__vt__28boost_detail_sp_counted_base"
     },
     {
       "offset": "0x74",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00852620"
+      "symbol": "__vt__66boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostBegin"
     },
     {
       "offset": "0x7c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00852620"
+      "symbol": "__vt__66boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostBegin"
     },
     {
       "offset": "0xb4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A6B0"
+      "symbol": "__vt__13std_bad_alloc"
     },
     {
       "offset": "0xbc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A6B0"
+      "symbol": "__vt__13std_bad_alloc"
     },
     {
       "offset": "0xc0",
@@ -96,12 +96,12 @@
     {
       "offset": "0xc8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A6A0"
+      "symbol": "__vt__13std_exception"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A6A0"
+      "symbol": "__vt__13std_exception"
     },
     {
       "offset": "0xdc",
@@ -211,13 +211,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c3711e767a81b70cbe78ae6265e66bdcaff6128c0bf3584b72f049118695775e",
     "source": "src/gameplay/t114_func_002A9BE0.cpp",
-    "source_sha256": "8f48c6c7231aebf985c291826c24b1291ffa81821300d8525e49f1ecc140edb2",
+    "source_sha256": "1ab5a341c95ab4e28a6d1c0e20aeda2a5f223b66471c5e478230746b2898954d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "4346140cd0cffb407121aab73d065729bd913ba335435edbb3883713fd741f69",
+    "object_sha256": "fc100c8a962fa42ca080659d7512284abc4f46961eada90d682c3d23509fa206",
     "compiled_function_sha256": "0559beba02e85e3ff16a1766b1c923c98862bb25c1ac2a41bf7376cff37fea9b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

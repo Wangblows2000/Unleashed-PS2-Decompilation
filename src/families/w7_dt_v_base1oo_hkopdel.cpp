@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x001F10B0 (108 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084F1E0 (vtable 0084F1E0, vptr at +0) : CD_00555B10 (destructor out of
+// Family template: MW C++ virtual destructor of hkErrStream (vtable 0084F1E0, vptr at +0) : CD_00555B10 (destructor out of
 // line, called with flags 0). The base has a u16 size at +4 and a class operator delete that frees through
 // func_00552AF0(D_00872F58, p, size, 25) (Havok-style referenced object). Interpretation TENTATIVE.
 // Class names are placeholders.
-// SYMBOL: __dt__10C_0084F1E0Fv
+// SYMBOL: __dt__11hkErrStreamFv
 #include "common.h"
 extern void* D_00872F58;
 extern "C" void func_00552AF0(void* mem, void* p, s32 size, s32 cls);
@@ -21,8 +21,8 @@ struct CD_00555B10 {
     }
 };
 #endif
-struct C_0084F1E0 : CD_00555B10 {
-    virtual ~C_0084F1E0();
+struct hkErrStream : CD_00555B10 {
+    virtual ~hkErrStream();
 };
-C_0084F1E0::~C_0084F1E0() {}
+hkErrStream::~hkErrStream() {}
 #endif

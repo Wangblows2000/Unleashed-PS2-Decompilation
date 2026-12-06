@@ -1,9 +1,9 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_0016DE60(void* a);
-extern "C" C_0084A2C0 func_001835D0(void* a);
-extern "C" C_0084A2C0 func_00190210(void* a);
-extern "C" C_0084A2C0 func_000DB420(int a, const C_0084A2C0& b);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_0016DE60(void* a);
+extern "C" CVector func_001835D0(void* a);
+extern "C" CVector func_00190210(void* a);
+extern "C" CVector func_000DB420(int a, const CVector& b);
 class V {
 public:
     virtual void v0(); virtual void v1(); virtual int v2(); virtual f32 v3();

@@ -73,35 +73,35 @@ struct CC_0022CA80 {
     CC_0022CA80(u32 a);
 };
 typedef CC_0022CA80 UnkObj;
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_00850740 : C_0084A720 {
+struct boost_detail_sp_counted_impl_p_CPathRigidBodyCollision : boost_detail_sp_counted_base {
     UnkObj* px_;
-    C_00850740(UnkObj* p) : px_(p) {}
-    virtual ~C_00850740();
+    boost_detail_sp_counted_impl_p_CPathRigidBodyCollision(UnkObj* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CPathRigidBodyCollision();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
 int func_0022B6E0(void* p, u32 a, u32 b, u32 c, float f, u32 d, u32 e);
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
 }
 struct UnkSharedPtr2 : UnkSharedPtr {
     UnkSharedPtr2(UnkObj* p) {
         px = p;
         pn.pi_ = 0;
-        pn.pi_ = (UnkSpCountedBase*)new C_00850740(p);
+        pn.pi_ = (UnkSpCountedBase*)new boost_detail_sp_counted_impl_p_CPathRigidBodyCollision(p);
         if (pn.pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
         func_000E9D30(&pn, p, p);
     }

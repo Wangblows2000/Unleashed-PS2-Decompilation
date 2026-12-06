@@ -2,7 +2,7 @@
 struct W19B { u32 d[4]; };
 struct S509 { u32 d[8]; };
 struct B60 { u32 d[15]; };
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" u8 D_00856AB0[];
 extern "C" u8 D_00856AE0[];
 extern S509 D_00877120;
@@ -17,7 +17,7 @@ extern "C" void Gimmick_Construct2(void*, void*, int);
 extern "C" void __construct_array(void*, void*, void*, int, int);
 extern "C" void NNModel_Construct(); extern "C" void NNModel_Destruct(); extern "C" void NNTexList_Construct(); extern "C" void NNTexList_Destruct(); extern "C" void func_003D8560(); extern "C" void func_003D8580();
 extern "C" void func_003C4CE0(void*); extern "C" void func_003C4E70(void*); extern "C" void func_003C51A0(void*);
-extern "C" C_0084A2C0 func_001F9D00(void*);
+extern "C" CVector func_001F9D00(void*);
 extern "C" void func_001F80F0(void*, void*);
 class VT { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(int, int); };
 extern "C" void* GimEvilFieldWall_Construct(char* t, B60* src) {
@@ -45,7 +45,7 @@ extern "C" void* GimEvilFieldWall_Construct(char* t, B60* src) {
     func_003C4E70(t);
     func_003C51A0(t);
     {
-        C_0084A2C0 v = func_001F9D00(t + 0xC0);
+        CVector v = func_001F9D00(t + 0xC0);
         func_001F80F0(t, &v);
     }
     ((VT*)t)->v19(4, 0x7D0);

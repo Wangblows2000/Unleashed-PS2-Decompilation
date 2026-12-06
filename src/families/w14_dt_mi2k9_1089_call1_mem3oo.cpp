@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x003EE780 (152 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00857580 (vtable 00857580) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimItems (vtable 00857580) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body: func_003EEA20(this).
 // Members (out of line, flags -1): CD_003D7AE0 at +368, CD_000DA130 at +400, CD_003D7EA0 at +424. Class names are
 // placeholders.
-// SYMBOL: __dt__10C_00857580Fv
+// SYMBOL: __dt__8GimItemsFv
 #include "common.h"
 extern "C" void func_003EEA20(void* self);
 #ifndef DEF_CD_003D7AE0
@@ -54,14 +54,14 @@ struct CD_001089E0 : UnkP_003EE780, UnkQ_003EE780 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00857580 : CD_001089E0 {
+struct GimItems : CD_001089E0 {
     u8 pad0[368 - 0x4C];
     CD_003D7AE0 m0;
     CD_000DA130 m1;
     CD_003D7EA0 m2;
-    virtual ~C_00857580();
+    virtual ~GimItems();
 };
-C_00857580::~C_00857580() {
+GimItems::~GimItems() {
     func_003EEA20(this);
 }
 #endif

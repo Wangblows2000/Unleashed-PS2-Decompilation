@@ -17,10 +17,10 @@
     "D_007B1CD8": "0x007B1CD8",
     "D_007B1EB8": "0x007B1EB8",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_0084A930": "0x0084A930",
-    "__vt__10C_008509B0": "0x008509B0",
-    "__vt__10C_008509C0": "0x008509C0",
-    "__vt__10C_008509D0": "0x008509D0",
+    "__vt__31CMessageProcess_MessageCallBase": "0x0084A930",
+    "__vt__63CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGet2DPath": "0x008509C0",
+    "__vt__69CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGetPathDistance": "0x008509B0",
+    "__vt__71CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgHitEventCollision": "0x008509D0",
     "func_0010C250": "0x0010C250"
   },
   "relocations": [
@@ -62,22 +62,22 @@
     {
       "offset": "0x3c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0x40",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0x48",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008509D0"
+      "symbol": "__vt__71CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgHitEventCollision"
     },
     {
       "offset": "0x50",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008509D0"
+      "symbol": "__vt__71CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgHitEventCollision"
     },
     {
       "offset": "0x88",
@@ -122,22 +122,22 @@
     {
       "offset": "0xb8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0xbc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0xc4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008509C0"
+      "symbol": "__vt__63CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGet2DPath"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008509C0"
+      "symbol": "__vt__63CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGet2DPath"
     },
     {
       "offset": "0x104",
@@ -182,22 +182,22 @@
     {
       "offset": "0x134",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0x138",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0x140",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_008509B0"
+      "symbol": "__vt__69CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGetPathDistance"
     },
     {
       "offset": "0x148",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_008509B0"
+      "symbol": "__vt__69CMessageProcess_CMessageCallImp_CObj2DPath_Message_MsgGetPathDistance"
     },
     {
       "offset": "0x180",
@@ -392,13 +392,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c98c2368ae2a3c55a897037428875c1c5e7f9c64dd124a809a60267a6be9b360",
     "source": "src/gameplay/t101_func_00230CC0.cpp",
-    "source_sha256": "604f5fa5da1107ac1d7e398f8d6c0a13bcec4ad50e845291f3cbf647f715d1c5",
+    "source_sha256": "c3f8b622d18f912073da4d0d661cafab02a36620ebe1be67231d175e9b574b9c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "34c8990a7e7b4cf3625ddc15ecfbc55bb3cfc1eb226a0209c69b0de8d3bf257e",
+    "object_sha256": "845040cd7db50157d8a0fef4c818e3907ba284a1e93d0b820300a652d54da9c7",
     "compiled_function_sha256": "ea88a3cba4dc99e2e662d908e21c6dace17f14390541e1da9ee5d8c2dec2dae4"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

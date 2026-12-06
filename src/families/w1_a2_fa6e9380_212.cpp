@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00854220Fv
+// SYMBOL: __dt__16CSonic2PosCameraFv
 #include "common.h"
 #ifndef DEF_CD_000F78D0
 #define DEF_CD_000F78D0
@@ -21,72 +21,72 @@ struct CD_000F78D0 {
 #endif
 #ifndef DEF_C_0084AC70
 #define DEF_C_0084AC70
-struct C_0084AC70 : CD_000F78D0 {
+struct CCameraController : CD_000F78D0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084AC70() {}
+    virtual ~CCameraController() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (220) - (208) > 0
     u8 pad1[(220) - (208)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (204) - (192) > 0
     u8 pad1[(204) - (192)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (188) - (176) > 0
     u8 pad1[(188) - (176)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (172) - (160) > 0
     u8 pad1[(172) - (160)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_00854220
 #define DEF_C_00854220
-struct C_00854220 : C_0084AC70 {
-    virtual ~C_00854220();
+struct CSonic2PosCamera : CCameraController {
+    virtual ~CSonic2PosCamera();
 #if (160) - (0 + 4) > 0
     u8 pad2[(160) - (0 + 4)];
 #endif
-    C_0084A2C0 m4;
+    CVector m4;
 #if (176) - (172 + 4) > 0
     u8 pad3[(176) - (172 + 4)];
 #endif
-    C_0084A2C0 m3;
+    CVector m3;
 #if (192) - (188 + 4) > 0
     u8 pad4[(192) - (188 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if (208) - (204 + 4) > 0
     u8 pad5[(208) - (204 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_00854220::~C_00854220() {}
+CSonic2PosCamera::~CSonic2PosCamera() {}
 #endif
 
 /* SLUS_218.46 0x003815E0 (212 bytes) */
@@ -96,7 +96,7 @@ C_00854220::~C_00854220() {}
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008555A0Fv
+// SYMBOL: __dt__32EnmBraveHeart_CStateFindMoveJumpFv
 #include "common.h"
 #ifndef DEF_CD_000F9720
 #define DEF_CD_000F9720
@@ -109,72 +109,72 @@ struct CD_000F9720 {
 #endif
 #ifndef DEF_C_00855540
 #define DEF_C_00855540
-struct C_00855540 : CD_000F9720 {
+struct CStateMachine_EnmBraveHeart_CState : CD_000F9720 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00855540() {}
+    virtual ~CStateMachine_EnmBraveHeart_CState() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (172) - (160) > 0
     u8 pad1[(172) - (160)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (156) - (144) > 0
     u8 pad1[(156) - (144)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (140) - (128) > 0
     u8 pad1[(140) - (128)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (124) - (112) > 0
     u8 pad1[(124) - (112)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_008555A0
 #define DEF_C_008555A0
-struct C_008555A0 : C_00855540 {
-    virtual ~C_008555A0();
+struct EnmBraveHeart_CStateFindMoveJump : CStateMachine_EnmBraveHeart_CState {
+    virtual ~EnmBraveHeart_CStateFindMoveJump();
 #if (112) - (0 + 4) > 0
     u8 pad2[(112) - (0 + 4)];
 #endif
-    C_0084A2C0 m4;
+    CVector m4;
 #if (128) - (124 + 4) > 0
     u8 pad3[(128) - (124 + 4)];
 #endif
-    C_0084A2C0 m3;
+    CVector m3;
 #if (144) - (140 + 4) > 0
     u8 pad4[(144) - (140 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if (160) - (156 + 4) > 0
     u8 pad5[(160) - (156 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_008555A0::~C_008555A0() {}
+EnmBraveHeart_CStateFindMoveJump::~EnmBraveHeart_CStateFindMoveJump() {}
 #endif
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008E2A00 (212 bytes) */

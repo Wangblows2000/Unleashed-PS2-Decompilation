@@ -2,7 +2,7 @@
  "template": "src/templates/w13_ctor_vptr0_base_inline_sd_word.cpp",
  "template_sha256": "c2124c965674b32d99b5cc9f02c6257916a7b77fa79389404113352de9b95345",
  "generated_source": "src/families/w13_ctor_vptr0_base_inline_sd_word.cpp",
- "generated_source_sha256": "69577f5213bb28b504cd1f5cb7aa2d03b16c372a6a1de09f9250d405c4d5c760",
+ "generated_source_sha256": "c66e58a281d2e0bd51e318fa0ef6f62f3e2c13740a2168134e21c6c43eea5b12",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,20 +16,22 @@
    "module": "SLUS_218.46",
    "function": "0x002DDC70",
    "size": 40,
-   "symbol": "__ct__10C_00853320FUi",
+   "symbol": "__ct__19CSonicProxyListenerFUi",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_0084ED30": "0x0084ED30",
-    "__vt__10C_00853320": "0x00853320"
+    "__vt__19CSonicProxyListener": "0x00853320",
+    "__vt__23CCharacterProxyListener": "0x0084ED30"
    },
    "original_bytes_sha256": "bf07f911a590f51c4067b6b648edeb9b53dff39f49e299ea6b43ef046b5b354e",
    "compiled_function_sha256": "681ea11c39dcdfb2447d8839d0afb87bebb7da64fcfbacd603bfe241bf4ea19c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__10C_00853320FUi"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

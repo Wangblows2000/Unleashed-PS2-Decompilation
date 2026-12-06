@@ -2,7 +2,7 @@
   "function": "0x00199CE0",
   "module": "SLUS_218.46",
   "size": 240,
-  "symbol": "__dt__10C_0084FFA0Fv",
+  "symbol": "__dt__27CSonicPostureLightSpeedDashFv",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -13,21 +13,21 @@
     "__dt__11CD_00169A80Fv": "0x00169A80",
     "__dt__11CD_00175320Fv": "0x00175320",
     "__dt__11CD_0019CA30Fv": "0x0019CA30",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084BC80": "0x0084BC80",
-    "__vt__10C_0084FFA0": "0x0084FFA0",
+    "__vt__25CPlayerSpeedPostureBridge": "0x0084BC80",
+    "__vt__27CSonicPostureLightSpeedDash": "0x0084FFA0",
+    "__vt__7CVector": "0x0084A2C0",
     "func_000D6BF0": "0x000D6BF0"
   },
   "relocations": [
     {
       "offset": "0x1c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084FFA0"
+      "symbol": "__vt__27CSonicPostureLightSpeedDash"
     },
     {
       "offset": "0x24",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084FFA0"
+      "symbol": "__vt__27CSonicPostureLightSpeedDash"
     },
     {
       "offset": "0x38",
@@ -37,42 +37,42 @@
     {
       "offset": "0x58",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x5c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x70",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x74",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x88",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x8c",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A2C0"
+      "symbol": "__vt__7CVector"
     },
     {
       "offset": "0x9c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084BC80"
+      "symbol": "__vt__25CPlayerSpeedPostureBridge"
     },
     {
       "offset": "0xa4",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084BC80"
+      "symbol": "__vt__25CPlayerSpeedPostureBridge"
     },
     {
       "offset": "0xac",
@@ -167,13 +167,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f751a7fdcc955f29d264befe4a7b6dcf139a01afc88bc22057b7872ac260c361",
     "source": "src/gameplay/t77_func_00199CE0.cpp",
-    "source_sha256": "8f2d8c65b0186f9feb14d3d661f6dda19071ffa82ced7d4a2be6cbcf097b645d",
+    "source_sha256": "2aa162097487337a69ad4556b99f811b8e77fa2af756c9056f629bedc797e81e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "04e5c8a66c8b7c4a51939c8dc93b034c626b95d5d211200ee436f448e4f224c0",
+    "object_sha256": "65ed0d21c7cf3c100fe31132e0a0e645f3b324322e47b2335613b99aa5115515",
     "compiled_function_sha256": "f4fd1a2d4b9c685615af0fbe087e456500a5c68ef91d8f88f57b4015598a0b99"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

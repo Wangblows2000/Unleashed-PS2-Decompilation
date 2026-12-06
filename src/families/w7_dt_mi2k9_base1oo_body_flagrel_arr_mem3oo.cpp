@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x003D2A90 (240 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ virtual destructor of C_00857070 (vtable 00857070) deriving from CD_0023AC20
+// Family template (single layout): MW C++ virtual destructor of CExpOrb (vtable 00857070) deriving from CD_0023AC20
 // (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)).
 // User body: func_000DA210(&m3AA8); shared-flag release (u8 flag at +0x3AC0, global count D_0087353C, func_000FAF80(&D_008912F0)
 // when it reaches zero, global u8 D_00873538 cleared); D_00873540 = 0. Members: array of 32 x 0x1D0-byte CD_003D3DB0 at +0x50
 // (__destroy_arr), CD_000FD0C0 at +0x3A50, CD_000D2850 at +0x3A7C, CD_000DA130 at +0x3AA8 (flags -1).
-// SYMBOL: __dt__10C_00857070Fv
+// SYMBOL: __dt__7CExpOrbFv
 #include "common.h"
 extern "C" void func_000DA210(void* p);
 extern s32 D_0087353C;
@@ -46,8 +46,8 @@ struct CD_0023AC20 : UnkP_003D2A90, UnkQ_003D2A90 {
     virtual ~CD_0023AC20();
 };
 #endif
-struct C_00857070 : CD_0023AC20 {
-    virtual ~C_00857070();
+struct CExpOrb : CD_0023AC20 {
+    virtual ~CExpOrb();
     u8 pad0[4];
     CD_003D3DB0 a[32];
     CD_000FD0C0 m3a50;
@@ -58,7 +58,7 @@ struct C_00857070 : CD_0023AC20 {
     u8 pad3[0x14];
     u8 flag;
 };
-C_00857070::~C_00857070() {
+CExpOrb::~CExpOrb() {
     func_000DA210(&m3aa8);
     if (flag) {
         if (D_0087353C > 0) {

@@ -32,11 +32,11 @@ struct UnkSharedPtr {
     UnkSharedPtr() : px(0), pn() {}
     UnkSharedPtr(const UnkSharedPtr& r) : px(r.px), pn(r.pn) {}
 };
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    virtual ~CVector() {}
 };
 struct Q { f32 v[4]; };
 struct X { char pad[0x10]; s32 w10; char pad14[0x1C]; f32 f30; };
@@ -49,13 +49,13 @@ UnkSharedPtr func_00192C70();
 void func_0016E8B0(void*, char*, s32, s32, UnkSharedPtr);
 void func_0027D8B0(void*, s32, f32);
 void func_0016DE50(void*, s32);
-C_0084A2C0 func_000DB420(void*, void*);
+CVector func_000DB420(void*, void*);
 void func_001835F0(void*, void*);
-Q func_001F8E60(const C_0084A2C0&, void*, const C_0084A2C0&);
+Q func_001F8E60(const CVector&, void*, const CVector&);
 void func_00184130(void*, const Q&);
 }
 inline void upd(char* self, void* c) { func_000DB420(self + 0x70, c); }
-inline Q mk(void* c) { return func_001F8E60(C_0084A2C0(0.0f, 1.0f, 0.0f), c, C_0084A2C0(0.0f, 0.0f, 1.0f)); }
+inline Q mk(void* c) { return func_001F8E60(CVector(0.0f, 1.0f, 0.0f), c, CVector(0.0f, 0.0f, 1.0f)); }
 extern "C" void func_00207570(char* self, s32 a, s32 b, void* c, s32 d, s32 e) {
     void* q;
     void* o = func_00164070(self);

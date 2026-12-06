@@ -2,5688 +2,5688 @@
  * 864 instances; compiler mwcps2-3.0.1b210-060308 -O4,s. */
 
 /* SLUS_218.46 0x000F6C90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084A860 (vtable 0084A860) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CShakeCameraPlugin (vtable 0084A860) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084A860Fv
+// SYMBOL: __dt__49boost_detail_sp_counted_impl_p_CShakeCameraPluginFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084A860 : C_0084A720 {
-    virtual ~C_0084A860();
+struct boost_detail_sp_counted_impl_p_CShakeCameraPlugin : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CShakeCameraPlugin();
 };
-C_0084A860::~C_0084A860() {}
+boost_detail_sp_counted_impl_p_CShakeCameraPlugin::~boost_detail_sp_counted_impl_p_CShakeCameraPlugin() {}
 
 /* SLUS_218.46 0x000FAFC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084A9C0 (vtable 0084A9C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CStateMachineBase_CStateBase (vtable 0084A9C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084A9C0Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_CStateMachineBase_CStateBaseFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084A9C0 : C_0084A720 {
-    virtual ~C_0084A9C0();
+struct boost_detail_sp_counted_impl_p_CStateMachineBase_CStateBase : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CStateMachineBase_CStateBase();
 };
-C_0084A9C0::~C_0084A9C0() {}
+boost_detail_sp_counted_impl_p_CStateMachineBase_CStateBase::~boost_detail_sp_counted_impl_p_CStateMachineBase_CStateBase() {}
 
 /* SLUS_218.46 0x000FB020 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084A9E0 (vtable 0084A9E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CTestCamera (vtable 0084A9E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084A9E0Fv
+// SYMBOL: __dt__42boost_detail_sp_counted_impl_p_CTestCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084A9E0 : C_0084A720 {
-    virtual ~C_0084A9E0();
+struct boost_detail_sp_counted_impl_p_CTestCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CTestCamera();
 };
-C_0084A9E0::~C_0084A9E0() {}
+boost_detail_sp_counted_impl_p_CTestCamera::~boost_detail_sp_counted_impl_p_CTestCamera() {}
 
 /* SLUS_218.46 0x000FB080 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AA00 (vtable 0084AA00) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CEvilPath2Camera (vtable 0084AA00) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AA00Fv
+// SYMBOL: __dt__47boost_detail_sp_counted_impl_p_CEvilPath2CameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AA00 : C_0084A720 {
-    virtual ~C_0084AA00();
+struct boost_detail_sp_counted_impl_p_CEvilPath2Camera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CEvilPath2Camera();
 };
-C_0084AA00::~C_0084AA00() {}
+boost_detail_sp_counted_impl_p_CEvilPath2Camera::~boost_detail_sp_counted_impl_p_CEvilPath2Camera() {}
 
 /* SLUS_218.46 0x000FB0E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AA20 (vtable 0084AA20) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CEvil2PosCamera (vtable 0084AA20) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AA20Fv
+// SYMBOL: __dt__46boost_detail_sp_counted_impl_p_CEvil2PosCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AA20 : C_0084A720 {
-    virtual ~C_0084AA20();
+struct boost_detail_sp_counted_impl_p_CEvil2PosCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CEvil2PosCamera();
 };
-C_0084AA20::~C_0084AA20() {}
+boost_detail_sp_counted_impl_p_CEvil2PosCamera::~boost_detail_sp_counted_impl_p_CEvil2PosCamera() {}
 
 /* SLUS_218.46 0x000FB140 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AA40 (vtable 0084AA40) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CEvilPathCamera (vtable 0084AA40) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AA40Fv
+// SYMBOL: __dt__46boost_detail_sp_counted_impl_p_CEvilPathCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AA40 : C_0084A720 {
-    virtual ~C_0084AA40();
+struct boost_detail_sp_counted_impl_p_CEvilPathCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CEvilPathCamera();
 };
-C_0084AA40::~C_0084AA40() {}
+boost_detail_sp_counted_impl_p_CEvilPathCamera::~boost_detail_sp_counted_impl_p_CEvilPathCamera() {}
 
 /* SLUS_218.46 0x000FB1A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AA60 (vtable 0084AA60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CEvilFixCamera (vtable 0084AA60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AA60Fv
+// SYMBOL: __dt__45boost_detail_sp_counted_impl_p_CEvilFixCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AA60 : C_0084A720 {
-    virtual ~C_0084AA60();
+struct boost_detail_sp_counted_impl_p_CEvilFixCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CEvilFixCamera();
 };
-C_0084AA60::~C_0084AA60() {}
+boost_detail_sp_counted_impl_p_CEvilFixCamera::~boost_detail_sp_counted_impl_p_CEvilFixCamera() {}
 
 /* SLUS_218.46 0x000FB200 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AA80 (vtable 0084AA80) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CEvilFollowCamera (vtable 0084AA80) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AA80Fv
+// SYMBOL: __dt__48boost_detail_sp_counted_impl_p_CEvilFollowCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AA80 : C_0084A720 {
-    virtual ~C_0084AA80();
+struct boost_detail_sp_counted_impl_p_CEvilFollowCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CEvilFollowCamera();
 };
-C_0084AA80::~C_0084AA80() {}
+boost_detail_sp_counted_impl_p_CEvilFollowCamera::~boost_detail_sp_counted_impl_p_CEvilFollowCamera() {}
 
 /* SLUS_218.46 0x000FB260 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AAA0 (vtable 0084AAA0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicAutoRunCamera (vtable 0084AAA0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AAA0Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CSonicAutoRunCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AAA0 : C_0084A720 {
-    virtual ~C_0084AAA0();
+struct boost_detail_sp_counted_impl_p_CSonicAutoRunCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicAutoRunCamera();
 };
-C_0084AAA0::~C_0084AAA0() {}
+boost_detail_sp_counted_impl_p_CSonicAutoRunCamera::~boost_detail_sp_counted_impl_p_CSonicAutoRunCamera() {}
 
 /* SLUS_218.46 0x000FB2C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AAC0 (vtable 0084AAC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPath2Camera (vtable 0084AAC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AAC0Fv
+// SYMBOL: __dt__48boost_detail_sp_counted_impl_p_CSonicPath2CameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AAC0 : C_0084A720 {
-    virtual ~C_0084AAC0();
+struct boost_detail_sp_counted_impl_p_CSonicPath2Camera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPath2Camera();
 };
-C_0084AAC0::~C_0084AAC0() {}
+boost_detail_sp_counted_impl_p_CSonicPath2Camera::~boost_detail_sp_counted_impl_p_CSonicPath2Camera() {}
 
 /* SLUS_218.46 0x000FB320 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AAE0 (vtable 0084AAE0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicRestartCamera (vtable 0084AAE0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AAE0Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CSonicRestartCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AAE0 : C_0084A720 {
-    virtual ~C_0084AAE0();
+struct boost_detail_sp_counted_impl_p_CSonicRestartCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicRestartCamera();
 };
-C_0084AAE0::~C_0084AAE0() {}
+boost_detail_sp_counted_impl_p_CSonicRestartCamera::~boost_detail_sp_counted_impl_p_CSonicRestartCamera() {}
 
 /* SLUS_218.46 0x000FB380 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AB00 (vtable 0084AB00) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicOffsetCamera (vtable 0084AB00) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AB00Fv
+// SYMBOL: __dt__49boost_detail_sp_counted_impl_p_CSonicOffsetCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AB00 : C_0084A720 {
-    virtual ~C_0084AB00();
+struct boost_detail_sp_counted_impl_p_CSonicOffsetCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicOffsetCamera();
 };
-C_0084AB00::~C_0084AB00() {}
+boost_detail_sp_counted_impl_p_CSonicOffsetCamera::~boost_detail_sp_counted_impl_p_CSonicOffsetCamera() {}
 
 /* SLUS_218.46 0x000FB3E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AB20 (vtable 0084AB20) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicHorizonCamera (vtable 0084AB20) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AB20Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CSonicHorizonCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AB20 : C_0084A720 {
-    virtual ~C_0084AB20();
+struct boost_detail_sp_counted_impl_p_CSonicHorizonCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicHorizonCamera();
 };
-C_0084AB20::~C_0084AB20() {}
+boost_detail_sp_counted_impl_p_CSonicHorizonCamera::~boost_detail_sp_counted_impl_p_CSonicHorizonCamera() {}
 
 /* SLUS_218.46 0x000FB440 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AB40 (vtable 0084AB40) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicVerticalCamera (vtable 0084AB40) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AB40Fv
+// SYMBOL: __dt__51boost_detail_sp_counted_impl_p_CSonicVerticalCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AB40 : C_0084A720 {
-    virtual ~C_0084AB40();
+struct boost_detail_sp_counted_impl_p_CSonicVerticalCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicVerticalCamera();
 };
-C_0084AB40::~C_0084AB40() {}
+boost_detail_sp_counted_impl_p_CSonicVerticalCamera::~boost_detail_sp_counted_impl_p_CSonicVerticalCamera() {}
 
 /* SLUS_218.46 0x000FB4A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AB60 (vtable 0084AB60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonic2PosCamera (vtable 0084AB60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AB60Fv
+// SYMBOL: __dt__47boost_detail_sp_counted_impl_p_CSonic2PosCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AB60 : C_0084A720 {
-    virtual ~C_0084AB60();
+struct boost_detail_sp_counted_impl_p_CSonic2PosCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonic2PosCamera();
 };
-C_0084AB60::~C_0084AB60() {}
+boost_detail_sp_counted_impl_p_CSonic2PosCamera::~boost_detail_sp_counted_impl_p_CSonic2PosCamera() {}
 
 /* SLUS_218.46 0x000FB500 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AB80 (vtable 0084AB80) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicFixCamera (vtable 0084AB80) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AB80Fv
+// SYMBOL: __dt__46boost_detail_sp_counted_impl_p_CSonicFixCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AB80 : C_0084A720 {
-    virtual ~C_0084AB80();
+struct boost_detail_sp_counted_impl_p_CSonicFixCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicFixCamera();
 };
-C_0084AB80::~C_0084AB80() {}
+boost_detail_sp_counted_impl_p_CSonicFixCamera::~boost_detail_sp_counted_impl_p_CSonicFixCamera() {}
 
 /* SLUS_218.46 0x000FB560 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084ABA0 (vtable 0084ABA0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPathCamera (vtable 0084ABA0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084ABA0Fv
+// SYMBOL: __dt__47boost_detail_sp_counted_impl_p_CSonicPathCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084ABA0 : C_0084A720 {
-    virtual ~C_0084ABA0();
+struct boost_detail_sp_counted_impl_p_CSonicPathCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPathCamera();
 };
-C_0084ABA0::~C_0084ABA0() {}
+boost_detail_sp_counted_impl_p_CSonicPathCamera::~boost_detail_sp_counted_impl_p_CSonicPathCamera() {}
 
 /* SLUS_218.46 0x000FB5C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084ABC0 (vtable 0084ABC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayer2DNormalCameraNew (vtable 0084ABC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084ABC0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CPlayer2DNormalCameraNewFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084ABC0 : C_0084A720 {
-    virtual ~C_0084ABC0();
+struct boost_detail_sp_counted_impl_p_CPlayer2DNormalCameraNew : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayer2DNormalCameraNew();
 };
-C_0084ABC0::~C_0084ABC0() {}
+boost_detail_sp_counted_impl_p_CPlayer2DNormalCameraNew::~boost_detail_sp_counted_impl_p_CPlayer2DNormalCameraNew() {}
 
 /* SLUS_218.46 0x000FB620 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084ABE0 (vtable 0084ABE0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayer3DForwardCamera (vtable 0084ABE0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084ABE0Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_CPlayer3DForwardCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084ABE0 : C_0084A720 {
-    virtual ~C_0084ABE0();
+struct boost_detail_sp_counted_impl_p_CPlayer3DForwardCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayer3DForwardCamera();
 };
-C_0084ABE0::~C_0084ABE0() {}
+boost_detail_sp_counted_impl_p_CPlayer3DForwardCamera::~boost_detail_sp_counted_impl_p_CPlayer3DForwardCamera() {}
 
 /* SLUS_218.46 0x000FB680 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AC00 (vtable 0084AC00) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayer3DDeadCamera (vtable 0084AC00) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AC00Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CPlayer3DDeadCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AC00 : C_0084A720 {
-    virtual ~C_0084AC00();
+struct boost_detail_sp_counted_impl_p_CPlayer3DDeadCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayer3DDeadCamera();
 };
-C_0084AC00::~C_0084AC00() {}
+boost_detail_sp_counted_impl_p_CPlayer3DDeadCamera::~boost_detail_sp_counted_impl_p_CPlayer3DDeadCamera() {}
 
 /* SLUS_218.46 0x000FB6E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AC20 (vtable 0084AC20) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayer3DNormalCamera3 (vtable 0084AC20) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AC20Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_CPlayer3DNormalCamera3Fv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AC20 : C_0084A720 {
-    virtual ~C_0084AC20();
+struct boost_detail_sp_counted_impl_p_CPlayer3DNormalCamera3 : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayer3DNormalCamera3();
 };
-C_0084AC20::~C_0084AC20() {}
+boost_detail_sp_counted_impl_p_CPlayer3DNormalCamera3::~boost_detail_sp_counted_impl_p_CPlayer3DNormalCamera3() {}
 
 /* SLUS_218.46 0x000FB830 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084ACB0 (vtable 0084ACB0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicTestCamera (vtable 0084ACB0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084ACB0Fv
+// SYMBOL: __dt__47boost_detail_sp_counted_impl_p_CSonicTestCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084ACB0 : C_0084A720 {
-    virtual ~C_0084ACB0();
+struct boost_detail_sp_counted_impl_p_CSonicTestCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicTestCamera();
 };
-C_0084ACB0::~C_0084ACB0() {}
+boost_detail_sp_counted_impl_p_CSonicTestCamera::~boost_detail_sp_counted_impl_p_CSonicTestCamera() {}
 
 /* SLUS_218.46 0x000FB890 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084ACD0 (vtable 0084ACD0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CFreeCamera (vtable 0084ACD0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084ACD0Fv
+// SYMBOL: __dt__42boost_detail_sp_counted_impl_p_CFreeCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084ACD0 : C_0084A720 {
-    virtual ~C_0084ACD0();
+struct boost_detail_sp_counted_impl_p_CFreeCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CFreeCamera();
 };
-C_0084ACD0::~C_0084ACD0() {}
+boost_detail_sp_counted_impl_p_CFreeCamera::~boost_detail_sp_counted_impl_p_CFreeCamera() {}
 
 /* SLUS_218.46 0x0010C460 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084AF20 (vtable 0084AF20) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CMessageProcess_MessageCallBase (vtable 0084AF20) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084AF20Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_CMessageProcess_MessageCallBaseFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084AF20 : C_0084A720 {
-    virtual ~C_0084AF20();
+struct boost_detail_sp_counted_impl_p_CMessageProcess_MessageCallBase : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CMessageProcess_MessageCallBase();
 };
-C_0084AF20::~C_0084AF20() {}
+boost_detail_sp_counted_impl_p_CMessageProcess_MessageCallBase::~boost_detail_sp_counted_impl_p_CMessageProcess_MessageCallBase() {}
 
 /* SLUS_218.46 0x001125F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084B010 (vtable 0084B010) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDead (vtable 0084B010) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084B010Fv
+// SYMBOL: __dt__46boost_detail_sp_counted_impl_p_Message_MsgDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084B010 : C_0084A720 {
-    virtual ~C_0084B010();
+struct boost_detail_sp_counted_impl_p_Message_MsgDead : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDead();
 };
-C_0084B010::~C_0084B010() {}
+boost_detail_sp_counted_impl_p_Message_MsgDead::~boost_detail_sp_counted_impl_p_Message_MsgDead() {}
 
 /* SLUS_218.46 0x001655F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084B400 (vtable 0084B400) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator (vtable 0084B400) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084B400Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolatorFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084B400 : C_0084A720 {
-    virtual ~C_0084B400();
+struct boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator();
 };
-C_0084B400::~C_0084B400() {}
+boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator::~boost_detail_sp_counted_impl_p_CStateMachineBase_CInterpolator() {}
 
 /* SLUS_218.46 0x0016D030 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084B4E0 (vtable 0084B4E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerDrawShadow (vtable 0084B4E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084B4E0Fv
+// SYMBOL: __dt__48boost_detail_sp_counted_impl_p_CPlayerDrawShadowFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084B4E0 : C_0084A720 {
-    virtual ~C_0084B4E0();
+struct boost_detail_sp_counted_impl_p_CPlayerDrawShadow : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerDrawShadow();
 };
-C_0084B4E0::~C_0084B4E0() {}
+boost_detail_sp_counted_impl_p_CPlayerDrawShadow::~boost_detail_sp_counted_impl_p_CPlayerDrawShadow() {}
 
 /* SLUS_218.46 0x0016EFC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084B940 (vtable 0084B940) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CParameter (vtable 0084B940) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084B940Fv
+// SYMBOL: __dt__41boost_detail_sp_counted_impl_p_CParameterFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084B940 : C_0084A720 {
-    virtual ~C_0084B940();
+struct boost_detail_sp_counted_impl_p_CParameter : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CParameter();
 };
-C_0084B940::~C_0084B940() {}
+boost_detail_sp_counted_impl_p_CParameter::~boost_detail_sp_counted_impl_p_CParameter() {}
 
 /* SLUS_218.46 0x00175040 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084BB30 (vtable 0084BB30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateLowSpeed (vtable 0084BB30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084BB30Fv
+// SYMBOL: __dt__75boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateLowSpeedFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084BB30 : C_0084A720 {
-    virtual ~C_0084BB30();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateLowSpeed : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateLowSpeed();
 };
-C_0084BB30::~C_0084BB30() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateLowSpeed::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateLowSpeed() {}
 
 /* SLUS_218.46 0x001750A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084BB50 (vtable 0084BB50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateHighSpeed (vtable 0084BB50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084BB50Fv
+// SYMBOL: __dt__76boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateHighSpeedFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084BB50 : C_0084A720 {
-    virtual ~C_0084BB50();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateHighSpeed : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateHighSpeed();
 };
-C_0084BB50::~C_0084BB50() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateHighSpeed::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard_CStateHighSpeed() {}
 
 /* SLUS_218.46 0x00192570 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C4C0 (vtable 0084C4C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CRayCastCollision (vtable 0084C4C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C4C0Fv
+// SYMBOL: __dt__48boost_detail_sp_counted_impl_p_CRayCastCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C4C0 : C_0084A720 {
-    virtual ~C_0084C4C0();
+struct boost_detail_sp_counted_impl_p_CRayCastCollision : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CRayCastCollision();
 };
-C_0084C4C0::~C_0084C4C0() {}
+boost_detail_sp_counted_impl_p_CRayCastCollision::~boost_detail_sp_counted_impl_p_CRayCastCollision() {}
 
 /* SLUS_218.46 0x001925D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C4E0 (vtable 0084C4E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CShapeCastCollision (vtable 0084C4E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C4E0Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CShapeCastCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C4E0 : C_0084A720 {
-    virtual ~C_0084C4E0();
+struct boost_detail_sp_counted_impl_p_CShapeCastCollision : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CShapeCastCollision();
 };
-C_0084C4E0::~C_0084C4E0() {}
+boost_detail_sp_counted_impl_p_CShapeCastCollision::~boost_detail_sp_counted_impl_p_CShapeCastCollision() {}
 
 /* SLUS_218.46 0x00192630 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C5E0 (vtable 0084C5E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CMatrixNodeNormal (vtable 0084C5E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C5E0Fv
+// SYMBOL: __dt__48boost_detail_sp_counted_impl_p_CMatrixNodeNormalFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C5E0 : C_0084A720 {
-    virtual ~C_0084C5E0();
+struct boost_detail_sp_counted_impl_p_CMatrixNodeNormal : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CMatrixNodeNormal();
 };
-C_0084C5E0::~C_0084C5E0() {}
+boost_detail_sp_counted_impl_p_CMatrixNodeNormal::~boost_detail_sp_counted_impl_p_CMatrixNodeNormal() {}
 
 /* SLUS_218.46 0x001947F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C620 (vtable 0084C620) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetPathDistance (vtable 0084C620) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C620Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgGetPathDistanceFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C620 : C_0084A720 {
-    virtual ~C_0084C620();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPathDistance : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPathDistance();
 };
-C_0084C620::~C_0084C620() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetPathDistance::~boost_detail_sp_counted_impl_p_Message_MsgGetPathDistance() {}
 
 /* SLUS_218.46 0x00194850 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C650 (vtable 0084C650) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateInfo (vtable 0084C650) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C650Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C650 : C_0084A720 {
-    virtual ~C_0084C650();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateInfo : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateInfo();
 };
-C_0084C650::~C_0084C650() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateInfo::~boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateInfo() {}
 
 /* SLUS_218.46 0x001948B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C680 (vtable 0084C680) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgExternalTakeExit (vtable 0084C680) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C680Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgExternalTakeExitFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C680 : C_0084A720 {
-    virtual ~C_0084C680();
+struct boost_detail_sp_counted_impl_p_Message_MsgExternalTakeExit : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgExternalTakeExit();
 };
-C_0084C680::~C_0084C680() {}
+boost_detail_sp_counted_impl_p_Message_MsgExternalTakeExit::~boost_detail_sp_counted_impl_p_Message_MsgExternalTakeExit() {}
 
 /* SLUS_218.46 0x00194910 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C6B0 (vtable 0084C6B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGet2DPath (vtable 0084C6B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C6B0Fv
+// SYMBOL: __dt__51boost_detail_sp_counted_impl_p_Message_MsgGet2DPathFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C6B0 : C_0084A720 {
-    virtual ~C_0084C6B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGet2DPath : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGet2DPath();
 };
-C_0084C6B0::~C_0084C6B0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGet2DPath::~boost_detail_sp_counted_impl_p_Message_MsgGet2DPath() {}
 
 /* SLUS_218.46 0x00196090 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C6E0 (vtable 0084C6E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPostureInputForwardAutoRun (vtable 0084C6E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C6E0Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CSonicPostureInputForwardAutoRunFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C6E0 : C_0084A720 {
-    virtual ~C_0084C6E0();
+struct boost_detail_sp_counted_impl_p_CSonicPostureInputForwardAutoRun : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPostureInputForwardAutoRun();
 };
-C_0084C6E0::~C_0084C6E0() {}
+boost_detail_sp_counted_impl_p_CSonicPostureInputForwardAutoRun::~boost_detail_sp_counted_impl_p_CSonicPostureInputForwardAutoRun() {}
 
 /* SLUS_218.46 0x001960F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C700 (vtable 0084C700) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPostureInputWallJumpReady (vtable 0084C700) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C700Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_CSonicPostureInputWallJumpReadyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C700 : C_0084A720 {
-    virtual ~C_0084C700();
+struct boost_detail_sp_counted_impl_p_CSonicPostureInputWallJumpReady : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPostureInputWallJumpReady();
 };
-C_0084C700::~C_0084C700() {}
+boost_detail_sp_counted_impl_p_CSonicPostureInputWallJumpReady::~boost_detail_sp_counted_impl_p_CSonicPostureInputWallJumpReady() {}
 
 /* SLUS_218.46 0x00196150 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C720 (vtable 0084C720) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPostureInputPathKeepRun (vtable 0084C720) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C720Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CSonicPostureInputPathKeepRunFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C720 : C_0084A720 {
-    virtual ~C_0084C720();
+struct boost_detail_sp_counted_impl_p_CSonicPostureInputPathKeepRun : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPostureInputPathKeepRun();
 };
-C_0084C720::~C_0084C720() {}
+boost_detail_sp_counted_impl_p_CSonicPostureInputPathKeepRun::~boost_detail_sp_counted_impl_p_CSonicPostureInputPathKeepRun() {}
 
 /* SLUS_218.46 0x001961B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C740 (vtable 0084C740) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPostureInput3DKeepRunning (vtable 0084C740) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C740Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_CSonicPostureInput3DKeepRunningFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C740 : C_0084A720 {
-    virtual ~C_0084C740();
+struct boost_detail_sp_counted_impl_p_CSonicPostureInput3DKeepRunning : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPostureInput3DKeepRunning();
 };
-C_0084C740::~C_0084C740() {}
+boost_detail_sp_counted_impl_p_CSonicPostureInput3DKeepRunning::~boost_detail_sp_counted_impl_p_CSonicPostureInput3DKeepRunning() {}
 
 /* SLUS_218.46 0x00196210 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C760 (vtable 0084C760) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfStick (vtable 0084C760) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C760Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfStickFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C760 : C_0084A720 {
-    virtual ~C_0084C760();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfStick : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfStick();
 };
-C_0084C760::~C_0084C760() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfStick::~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfStick() {}
 
 /* SLUS_218.46 0x00196270 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C780 (vtable 0084C780) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfControl (vtable 0084C780) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C780Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfControlFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C780 : C_0084A720 {
-    virtual ~C_0084C780();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfControl : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfControl();
 };
-C_0084C780::~C_0084C780() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfControl::~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfControl() {}
 
 /* SLUS_218.46 0x001962D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C7A0 (vtable 0084C7A0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput3DStandard (vtable 0084C7A0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C7A0Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput3DStandardFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C7A0 : C_0084A720 {
-    virtual ~C_0084C7A0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput3DStandard : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput3DStandard();
 };
-C_0084C7A0::~C_0084C7A0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput3DStandard::~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput3DStandard() {}
 
 /* SLUS_218.46 0x00197400 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C7C0 (vtable 0084C7C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPosturePluginForwardAutoRunQuickStep (vtable 0084C7C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C7C0Fv
+// SYMBOL: __dt__73boost_detail_sp_counted_impl_p_CSonicPosturePluginForwardAutoRunQuickStepFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C7C0 : C_0084A720 {
-    virtual ~C_0084C7C0();
+struct boost_detail_sp_counted_impl_p_CSonicPosturePluginForwardAutoRunQuickStep : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPosturePluginForwardAutoRunQuickStep();
 };
-C_0084C7C0::~C_0084C7C0() {}
+boost_detail_sp_counted_impl_p_CSonicPosturePluginForwardAutoRunQuickStep::~boost_detail_sp_counted_impl_p_CSonicPosturePluginForwardAutoRunQuickStep() {}
 
 /* SLUS_218.46 0x00197460 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C7E0 (vtable 0084C7E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPluginControllerBase_CPluginBase (vtable 0084C7E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C7E0Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_CPluginControllerBase_CPluginBaseFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C7E0 : C_0084A720 {
-    virtual ~C_0084C7E0();
+struct boost_detail_sp_counted_impl_p_CPluginControllerBase_CPluginBase : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPluginControllerBase_CPluginBase();
 };
-C_0084C7E0::~C_0084C7E0() {}
+boost_detail_sp_counted_impl_p_CPluginControllerBase_CPluginBase::~boost_detail_sp_counted_impl_p_CPluginControllerBase_CPluginBase() {}
 
 /* SLUS_218.46 0x001974C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C800 (vtable 0084C800) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPosturePluginPathKeepRun (vtable 0084C800) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C800Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_CSonicPosturePluginPathKeepRunFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C800 : C_0084A720 {
-    virtual ~C_0084C800();
+struct boost_detail_sp_counted_impl_p_CSonicPosturePluginPathKeepRun : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPosturePluginPathKeepRun();
 };
-C_0084C800::~C_0084C800() {}
+boost_detail_sp_counted_impl_p_CSonicPosturePluginPathKeepRun::~boost_detail_sp_counted_impl_p_CSonicPosturePluginPathKeepRun() {}
 
 /* SLUS_218.46 0x00197520 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C820 (vtable 0084C820) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginRubWall (vtable 0084C820) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C820Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginRubWallFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C820 : C_0084A720 {
-    virtual ~C_0084C820();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginRubWall : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginRubWall();
 };
-C_0084C820::~C_0084C820() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginRubWall::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginRubWall() {}
 
 /* SLUS_218.46 0x00197580 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C840 (vtable 0084C840) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginOnWater (vtable 0084C840) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C840Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginOnWaterFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C840 : C_0084A720 {
-    virtual ~C_0084C840();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginOnWater : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginOnWater();
 };
-C_0084C840::~C_0084C840() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginOnWater::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginOnWater() {}
 
 /* SLUS_218.46 0x001975E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C860 (vtable 0084C860) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginCheckDead (vtable 0084C860) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C860Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginCheckDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C860 : C_0084A720 {
-    virtual ~C_0084C860();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginCheckDead : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginCheckDead();
 };
-C_0084C860::~C_0084C860() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginCheckDead::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginCheckDead() {}
 
 /* SLUS_218.46 0x00197640 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C880 (vtable 0084C880) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPosturePluginForwardPath (vtable 0084C880) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C880Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_CSonicPosturePluginForwardPathFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C880 : C_0084A720 {
-    virtual ~C_0084C880();
+struct boost_detail_sp_counted_impl_p_CSonicPosturePluginForwardPath : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPosturePluginForwardPath();
 };
-C_0084C880::~C_0084C880() {}
+boost_detail_sp_counted_impl_p_CSonicPosturePluginForwardPath::~boost_detail_sp_counted_impl_p_CSonicPosturePluginForwardPath() {}
 
 /* SLUS_218.46 0x001976A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C8A0 (vtable 0084C8A0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginAirDrag (vtable 0084C8A0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C8A0Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginAirDragFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C8A0 : C_0084A720 {
-    virtual ~C_0084C8A0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginAirDrag : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginAirDrag();
 };
-C_0084C8A0::~C_0084C8A0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginAirDrag::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginAirDrag() {}
 
 /* SLUS_218.46 0x00197700 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C8C0 (vtable 0084C8C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginGravity (vtable 0084C8C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C8C0Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginGravityFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C8C0 : C_0084A720 {
-    virtual ~C_0084C8C0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginGravity : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginGravity();
 };
-C_0084C8C0::~C_0084C8C0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginGravity::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosturePluginGravity() {}
 
 /* SLUS_218.46 0x0019BB50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C920 (vtable 0084C920) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStop3D (vtable 0084C920) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C920Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStop3DFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C920 : C_0084A720 {
-    virtual ~C_0084C920();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStop3D : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStop3D();
 };
-C_0084C920::~C_0084C920() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStop3D::~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStop3D() {}
 
 /* SLUS_218.46 0x0019BBB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C940 (vtable 0084C940) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRunConst (vtable 0084C940) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C940Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRunConstFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C940 : C_0084A720 {
-    virtual ~C_0084C940();
+struct boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRunConst : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRunConst();
 };
-C_0084C940::~C_0084C940() {}
+boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRunConst::~boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRunConst() {}
 
 /* SLUS_218.46 0x0019BC90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C9A0 (vtable 0084C9A0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRun (vtable 0084C9A0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C9A0Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRunFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C9A0 : C_0084A720 {
-    virtual ~C_0084C9A0();
+struct boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRun : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRun();
 };
-C_0084C9A0::~C_0084C9A0() {}
+boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRun::~boost_detail_sp_counted_impl_p_CSonicPostureForwardAutoRun() {}
 
 /* SLUS_218.46 0x0019BCF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C9C0 (vtable 0084C9C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPosture3DBobsleigh (vtable 0084C9C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C9C0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CSonicPosture3DBobsleighFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C9C0 : C_0084A720 {
-    virtual ~C_0084C9C0();
+struct boost_detail_sp_counted_impl_p_CSonicPosture3DBobsleigh : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPosture3DBobsleigh();
 };
-C_0084C9C0::~C_0084C9C0() {}
+boost_detail_sp_counted_impl_p_CSonicPosture3DBobsleigh::~boost_detail_sp_counted_impl_p_CSonicPosture3DBobsleigh() {}
 
 /* SLUS_218.46 0x0019BD50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084C9E0 (vtable 0084C9E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon (vtable 0084C9E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084C9E0Fv
+// SYMBOL: __dt__85boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084C9E0 : C_0084A720 {
-    virtual ~C_0084C9E0();
+struct boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon();
 };
-C_0084C9E0::~C_0084C9E0() {}
+boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon::~boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture3DCommon() {}
 
 /* SLUS_218.46 0x0019BDB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CA40 (vtable 0084CA40) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture3DCommon (vtable 0084CA40) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CA40Fv
+// SYMBOL: __dt__80boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CA40 : C_0084A720 {
-    virtual ~C_0084CA40();
+struct boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture3DCommon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture3DCommon();
 };
-C_0084CA40::~C_0084CA40() {}
+boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture3DCommon::~boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture3DCommon() {}
 
 /* SLUS_218.46 0x0019BE10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CAA0 (vtable 0084CAA0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture3DCommon (vtable 0084CAA0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CAA0Fv
+// SYMBOL: __dt__80boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CAA0 : C_0084A720 {
-    virtual ~C_0084CAA0();
+struct boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture3DCommon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture3DCommon();
 };
-C_0084CAA0::~C_0084CAA0() {}
+boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture3DCommon::~boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture3DCommon() {}
 
 /* SLUS_218.46 0x0019BE70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CB00 (vtable 0084CB00) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture3DCommon (vtable 0084CB00) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CB00Fv
+// SYMBOL: __dt__79boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CB00 : C_0084A720 {
-    virtual ~C_0084CB00();
+struct boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture3DCommon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture3DCommon();
 };
-C_0084CB00::~C_0084CB00() {}
+boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture3DCommon::~boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture3DCommon() {}
 
 /* SLUS_218.46 0x0019BED0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CB60 (vtable 0084CB60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPostureGrindSideJump (vtable 0084CB60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CB60Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_CSonicPostureGrindSideJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CB60 : C_0084A720 {
-    virtual ~C_0084CB60();
+struct boost_detail_sp_counted_impl_p_CSonicPostureGrindSideJump : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPostureGrindSideJump();
 };
-C_0084CB60::~C_0084CB60() {}
+boost_detail_sp_counted_impl_p_CSonicPostureGrindSideJump::~boost_detail_sp_counted_impl_p_CSonicPostureGrindSideJump() {}
 
 /* SLUS_218.46 0x0019BF30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CB80 (vtable 0084CB80) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPostureGrindJumpConstant (vtable 0084CB80) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CB80Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_CSonicPostureGrindJumpConstantFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CB80 : C_0084A720 {
-    virtual ~C_0084CB80();
+struct boost_detail_sp_counted_impl_p_CSonicPostureGrindJumpConstant : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPostureGrindJumpConstant();
 };
-C_0084CB80::~C_0084CB80() {}
+boost_detail_sp_counted_impl_p_CSonicPostureGrindJumpConstant::~boost_detail_sp_counted_impl_p_CSonicPostureGrindJumpConstant() {}
 
 /* SLUS_218.46 0x0019BF90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CBA0 (vtable 0084CBA0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPostureGrindJump (vtable 0084CBA0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CBA0Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_CSonicPostureGrindJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CBA0 : C_0084A720 {
-    virtual ~C_0084CBA0();
+struct boost_detail_sp_counted_impl_p_CSonicPostureGrindJump : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPostureGrindJump();
 };
-C_0084CBA0::~C_0084CBA0() {}
+boost_detail_sp_counted_impl_p_CSonicPostureGrindJump::~boost_detail_sp_counted_impl_p_CSonicPostureGrindJump() {}
 
 /* SLUS_218.46 0x0019BFF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CBC0 (vtable 0084CBC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPostureQuickStepPath (vtable 0084CBC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CBC0Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_CSonicPostureQuickStepPathFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CBC0 : C_0084A720 {
-    virtual ~C_0084CBC0();
+struct boost_detail_sp_counted_impl_p_CSonicPostureQuickStepPath : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPostureQuickStepPath();
 };
-C_0084CBC0::~C_0084CBC0() {}
+boost_detail_sp_counted_impl_p_CSonicPostureQuickStepPath::~boost_detail_sp_counted_impl_p_CSonicPostureQuickStepPath() {}
 
 /* SLUS_218.46 0x0019C050 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CBE0 (vtable 0084CBE0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon (vtable 0084CBE0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CBE0Fv
+// SYMBOL: __dt__81boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CBE0 : C_0084A720 {
-    virtual ~C_0084CBE0();
+struct boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon();
 };
-C_0084CBE0::~C_0084CBE0() {}
+boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon::~boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture3DCommon() {}
 
 /* SLUS_218.46 0x0019C0B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CC40 (vtable 0084CC40) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStopAndIgnoreTerrain (vtable 0084CC40) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CC40Fv
+// SYMBOL: __dt__70boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStopAndIgnoreTerrainFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CC40 : C_0084A720 {
-    virtual ~C_0084CC40();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStopAndIgnoreTerrain : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStopAndIgnoreTerrain();
 };
-C_0084CC40::~C_0084CC40() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStopAndIgnoreTerrain::~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStopAndIgnoreTerrain() {}
 
 /* SLUS_218.46 0x0019C110 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CC60 (vtable 0084CC60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPostureReference (vtable 0084CC60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CC60Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_CPlayerSpeedPostureReferenceFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CC60 : C_0084A720 {
-    virtual ~C_0084CC60();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPostureReference : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureReference();
 };
-C_0084CC60::~C_0084CC60() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPostureReference::~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureReference() {}
 
 /* SLUS_218.46 0x0019C170 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CC80 (vtable 0084CC80) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPostureDrift (vtable 0084CC80) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CC80Fv
+// SYMBOL: __dt__49boost_detail_sp_counted_impl_p_CSonicPostureDriftFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CC80 : C_0084A720 {
-    virtual ~C_0084CC80();
+struct boost_detail_sp_counted_impl_p_CSonicPostureDrift : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPostureDrift();
 };
-C_0084CC80::~C_0084CC80() {}
+boost_detail_sp_counted_impl_p_CSonicPostureDrift::~boost_detail_sp_counted_impl_p_CSonicPostureDrift() {}
 
 /* SLUS_218.46 0x0019C1D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CCA0 (vtable 0084CCA0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPostureGrind (vtable 0084CCA0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CCA0Fv
+// SYMBOL: __dt__49boost_detail_sp_counted_impl_p_CSonicPostureGrindFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CCA0 : C_0084A720 {
-    virtual ~C_0084CCA0();
+struct boost_detail_sp_counted_impl_p_CSonicPostureGrind : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPostureGrind();
 };
-C_0084CCA0::~C_0084CCA0() {}
+boost_detail_sp_counted_impl_p_CSonicPostureGrind::~boost_detail_sp_counted_impl_p_CSonicPostureGrind() {}
 
 /* SLUS_218.46 0x0019C230 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CCC0 (vtable 0084CCC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPosture3DSliding (vtable 0084CCC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CCC0Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_CSonicPosture3DSlidingFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CCC0 : C_0084A720 {
-    virtual ~C_0084CCC0();
+struct boost_detail_sp_counted_impl_p_CSonicPosture3DSliding : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPosture3DSliding();
 };
-C_0084CCC0::~C_0084CCC0() {}
+boost_detail_sp_counted_impl_p_CSonicPosture3DSliding::~boost_detail_sp_counted_impl_p_CSonicPosture3DSliding() {}
 
 /* SLUS_218.46 0x0019C290 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CCE0 (vtable 0084CCE0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture3DCommon (vtable 0084CCE0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CCE0Fv
+// SYMBOL: __dt__71boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CCE0 : C_0084A720 {
-    virtual ~C_0084CCE0();
+struct boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture3DCommon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture3DCommon();
 };
-C_0084CCE0::~C_0084CCE0() {}
+boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture3DCommon::~boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture3DCommon() {}
 
 /* SLUS_218.46 0x0019C2F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CD40 (vtable 0084CD40) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture3DCommon (vtable 0084CD40) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CD40Fv
+// SYMBOL: __dt__72boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture3DCommonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CD40 : C_0084A720 {
-    virtual ~C_0084CD40();
+struct boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture3DCommon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture3DCommon();
 };
-C_0084CD40::~C_0084CD40() {}
+boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture3DCommon::~boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture3DCommon() {}
 
 /* SLUS_218.46 0x0019C350 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CDA0 (vtable 0084CDA0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DVerticalAir (vtable 0084CDA0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CDA0Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DVerticalAirFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CDA0 : C_0084A720 {
-    virtual ~C_0084CDA0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DVerticalAir : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DVerticalAir();
 };
-C_0084CDA0::~C_0084CDA0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DVerticalAir::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DVerticalAir() {}
 
 /* SLUS_218.46 0x0019C3B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CDC0 (vtable 0084CDC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DAir (vtable 0084CDC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CDC0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DAirFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CDC0 : C_0084A720 {
-    virtual ~C_0084CDC0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DAir : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DAir();
 };
-C_0084CDC0::~C_0084CDC0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DAir::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DAir() {}
 
 /* SLUS_218.46 0x0019C410 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CDE0 (vtable 0084CDE0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard (vtable 0084CDE0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CDE0Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandardFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CDE0 : C_0084A720 {
-    virtual ~C_0084CDE0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard();
 };
-C_0084CDE0::~C_0084CDE0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture3DStandard() {}
 
 /* SLUS_218.46 0x0019DC00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CE40 (vtable 0084CE40) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStatePluginAbsoluteStop (vtable 0084CE40) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CE40Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CSonicStatePluginAbsoluteStopFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CE40 : C_0084A720 {
-    virtual ~C_0084CE40();
+struct boost_detail_sp_counted_impl_p_CSonicStatePluginAbsoluteStop : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStatePluginAbsoluteStop();
 };
-C_0084CE40::~C_0084CE40() {}
+boost_detail_sp_counted_impl_p_CSonicStatePluginAbsoluteStop::~boost_detail_sp_counted_impl_p_CSonicStatePluginAbsoluteStop() {}
 
 /* SLUS_218.46 0x0019DC60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CE60 (vtable 0084CE60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStatePluginInvincible (vtable 0084CE60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CE60Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_CPlayerSpeedStatePluginInvincibleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CE60 : C_0084A720 {
-    virtual ~C_0084CE60();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStatePluginInvincible : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStatePluginInvincible();
 };
-C_0084CE60::~C_0084CE60() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStatePluginInvincible::~boost_detail_sp_counted_impl_p_CPlayerSpeedStatePluginInvincible() {}
 
 /* SLUS_218.46 0x0019DCC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CE80 (vtable 0084CE80) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStatePluginBobsleigh (vtable 0084CE80) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CE80Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_CSonicStatePluginBobsleighFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CE80 : C_0084A720 {
-    virtual ~C_0084CE80();
+struct boost_detail_sp_counted_impl_p_CSonicStatePluginBobsleigh : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStatePluginBobsleigh();
 };
-C_0084CE80::~C_0084CE80() {}
+boost_detail_sp_counted_impl_p_CSonicStatePluginBobsleigh::~boost_detail_sp_counted_impl_p_CSonicStatePluginBobsleigh() {}
 
 /* SLUS_218.46 0x0019DD20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CEA0 (vtable 0084CEA0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStatePluginSpinStarting (vtable 0084CEA0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CEA0Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CSonicStatePluginSpinStartingFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CEA0 : C_0084A720 {
-    virtual ~C_0084CEA0();
+struct boost_detail_sp_counted_impl_p_CSonicStatePluginSpinStarting : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStatePluginSpinStarting();
 };
-C_0084CEA0::~C_0084CEA0() {}
+boost_detail_sp_counted_impl_p_CSonicStatePluginSpinStarting::~boost_detail_sp_counted_impl_p_CSonicStatePluginSpinStarting() {}
 
 /* SLUS_218.46 0x0019DD80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CEC0 (vtable 0084CEC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStatePluginPathKeepRun (vtable 0084CEC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CEC0Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_CSonicStatePluginPathKeepRunFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CEC0 : C_0084A720 {
-    virtual ~C_0084CEC0();
+struct boost_detail_sp_counted_impl_p_CSonicStatePluginPathKeepRun : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStatePluginPathKeepRun();
 };
-C_0084CEC0::~C_0084CEC0() {}
+boost_detail_sp_counted_impl_p_CSonicStatePluginPathKeepRun::~boost_detail_sp_counted_impl_p_CSonicStatePluginPathKeepRun() {}
 
 /* SLUS_218.46 0x0019DDE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CEE0 (vtable 0084CEE0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStatePluginKeepRunning (vtable 0084CEE0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CEE0Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_CSonicStatePluginKeepRunningFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CEE0 : C_0084A720 {
-    virtual ~C_0084CEE0();
+struct boost_detail_sp_counted_impl_p_CSonicStatePluginKeepRunning : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStatePluginKeepRunning();
 };
-C_0084CEE0::~C_0084CEE0() {}
+boost_detail_sp_counted_impl_p_CSonicStatePluginKeepRunning::~boost_detail_sp_counted_impl_p_CSonicStatePluginKeepRunning() {}
 
 /* SLUS_218.46 0x0019DE40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CF00 (vtable 0084CF00) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStatePluginWater (vtable 0084CF00) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CF00Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_CSonicStatePluginWaterFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CF00 : C_0084A720 {
-    virtual ~C_0084CF00();
+struct boost_detail_sp_counted_impl_p_CSonicStatePluginWater : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStatePluginWater();
 };
-C_0084CF00::~C_0084CF00() {}
+boost_detail_sp_counted_impl_p_CSonicStatePluginWater::~boost_detail_sp_counted_impl_p_CSonicStatePluginWater() {}
 
 /* SLUS_218.46 0x0019DEA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CF20 (vtable 0084CF20) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStatePluginBoost (vtable 0084CF20) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CF20Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_CSonicStatePluginBoostFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CF20 : C_0084A720 {
-    virtual ~C_0084CF20();
+struct boost_detail_sp_counted_impl_p_CSonicStatePluginBoost : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStatePluginBoost();
 };
-C_0084CF20::~C_0084CF20() {}
+boost_detail_sp_counted_impl_p_CSonicStatePluginBoost::~boost_detail_sp_counted_impl_p_CSonicStatePluginBoost() {}
 
 /* SLUS_218.46 0x0019F530 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CFA0 (vtable 0084CFA0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgShakeCamera (vtable 0084CFA0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CFA0Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_Message_MsgShakeCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CFA0 : C_0084A720 {
-    virtual ~C_0084CFA0();
+struct boost_detail_sp_counted_impl_p_Message_MsgShakeCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgShakeCamera();
 };
-C_0084CFA0::~C_0084CFA0() {}
+boost_detail_sp_counted_impl_p_Message_MsgShakeCamera::~boost_detail_sp_counted_impl_p_Message_MsgShakeCamera() {}
 
 /* SLUS_218.46 0x0019F590 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084CFD0 (vtable 0084CFD0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgEndBoost (vtable 0084CFD0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084CFD0Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_Message_MsgEndBoostFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084CFD0 : C_0084A720 {
-    virtual ~C_0084CFD0();
+struct boost_detail_sp_counted_impl_p_Message_MsgEndBoost : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgEndBoost();
 };
-C_0084CFD0::~C_0084CFD0() {}
+boost_detail_sp_counted_impl_p_Message_MsgEndBoost::~boost_detail_sp_counted_impl_p_Message_MsgEndBoost() {}
 
 /* SLUS_218.46 0x0019F5F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D000 (vtable 0084D000) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgBeginBoost (vtable 0084D000) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D000Fv
+// SYMBOL: __dt__52boost_detail_sp_counted_impl_p_Message_MsgBeginBoostFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D000 : C_0084A720 {
-    virtual ~C_0084D000();
+struct boost_detail_sp_counted_impl_p_Message_MsgBeginBoost : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgBeginBoost();
 };
-C_0084D000::~C_0084D000() {}
+boost_detail_sp_counted_impl_p_Message_MsgBeginBoost::~boost_detail_sp_counted_impl_p_Message_MsgBeginBoost() {}
 
 /* SLUS_218.46 0x001AED00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D030 (vtable 0084D030) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateDamageFreeze (vtable 0084D030) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D030Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_CSonicStateDamageFreezeFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D030 : C_0084A720 {
-    virtual ~C_0084D030();
+struct boost_detail_sp_counted_impl_p_CSonicStateDamageFreeze : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateDamageFreeze();
 };
-C_0084D030::~C_0084D030() {}
+boost_detail_sp_counted_impl_p_CSonicStateDamageFreeze::~boost_detail_sp_counted_impl_p_CSonicStateDamageFreeze() {}
 
 /* SLUS_218.46 0x001AED60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D050 (vtable 0084D050) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateScenarioPlayMotion (vtable 0084D050) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D050Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CSonicStateScenarioPlayMotionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D050 : C_0084A720 {
-    virtual ~C_0084D050();
+struct boost_detail_sp_counted_impl_p_CSonicStateScenarioPlayMotion : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateScenarioPlayMotion();
 };
-C_0084D050::~C_0084D050() {}
+boost_detail_sp_counted_impl_p_CSonicStateScenarioPlayMotion::~boost_detail_sp_counted_impl_p_CSonicStateScenarioPlayMotion() {}
 
 /* SLUS_218.46 0x001AEE70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D090 (vtable 0084D090) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear (vtable 0084D090) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D090Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinearFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D090 : C_0084A720 {
-    virtual ~C_0084D090();
+struct boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear();
 };
-C_0084D090::~C_0084D090() {}
+boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear::~boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear() {}
 
 /* SLUS_218.46 0x001AEED0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D0B0 (vtable 0084D0B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfterDG (vtable 0084D0B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D0B0Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfterDGFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D0B0 : C_0084A720 {
-    virtual ~C_0084D0B0();
+struct boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfterDG : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfterDG();
 };
-C_0084D0B0::~C_0084D0B0() {}
+boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfterDG::~boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfterDG() {}
 
 /* SLUS_218.46 0x001AEF30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D0D0 (vtable 0084D0D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateHomingAttackDG (vtable 0084D0D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D0D0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CSonicStateHomingAttackDGFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D0D0 : C_0084A720 {
-    virtual ~C_0084D0D0();
+struct boost_detail_sp_counted_impl_p_CSonicStateHomingAttackDG : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateHomingAttackDG();
 };
-C_0084D0D0::~C_0084D0D0() {}
+boost_detail_sp_counted_impl_p_CSonicStateHomingAttackDG::~boost_detail_sp_counted_impl_p_CSonicStateHomingAttackDG() {}
 
 /* SLUS_218.46 0x001AEF90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D0F0 (vtable 0084D0F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateForwardAutoRunDamage (vtable 0084D0F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D0F0Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_CSonicStateForwardAutoRunDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D0F0 : C_0084A720 {
-    virtual ~C_0084D0F0();
+struct boost_detail_sp_counted_impl_p_CSonicStateForwardAutoRunDamage : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateForwardAutoRunDamage();
 };
-C_0084D0F0::~C_0084D0F0() {}
+boost_detail_sp_counted_impl_p_CSonicStateForwardAutoRunDamage::~boost_detail_sp_counted_impl_p_CSonicStateForwardAutoRunDamage() {}
 
 /* SLUS_218.46 0x001AEFF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D110 (vtable 0084D110) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateStop (vtable 0084D110) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D110Fv
+// SYMBOL: __dt__52boost_detail_sp_counted_impl_p_CPlayerSpeedStateStopFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D110 : C_0084A720 {
-    virtual ~C_0084D110();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateStop : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateStop();
 };
-C_0084D110::~C_0084D110() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateStop::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateStop() {}
 
 /* SLUS_218.46 0x001AF050 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D130 (vtable 0084D130) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateOnWaterWalk (vtable 0084D130) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D130Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_CSonicStateOnWaterWalkFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D130 : C_0084A720 {
-    virtual ~C_0084D130();
+struct boost_detail_sp_counted_impl_p_CSonicStateOnWaterWalk : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateOnWaterWalk();
 };
-C_0084D130::~C_0084D130() {}
+boost_detail_sp_counted_impl_p_CSonicStateOnWaterWalk::~boost_detail_sp_counted_impl_p_CSonicStateOnWaterWalk() {}
 
 /* SLUS_218.46 0x001AF0B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D150 (vtable 0084D150) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateBobsleighAirBoost (vtable 0084D150) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D150Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_CSonicStateBobsleighAirBoostFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D150 : C_0084A720 {
-    virtual ~C_0084D150();
+struct boost_detail_sp_counted_impl_p_CSonicStateBobsleighAirBoost : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateBobsleighAirBoost();
 };
-C_0084D150::~C_0084D150() {}
+boost_detail_sp_counted_impl_p_CSonicStateBobsleighAirBoost::~boost_detail_sp_counted_impl_p_CSonicStateBobsleighAirBoost() {}
 
 /* SLUS_218.46 0x001AF110 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D170 (vtable 0084D170) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateBobsleighSpring (vtable 0084D170) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D170Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_CSonicStateBobsleighSpringFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D170 : C_0084A720 {
-    virtual ~C_0084D170();
+struct boost_detail_sp_counted_impl_p_CSonicStateBobsleighSpring : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateBobsleighSpring();
 };
-C_0084D170::~C_0084D170() {}
+boost_detail_sp_counted_impl_p_CSonicStateBobsleighSpring::~boost_detail_sp_counted_impl_p_CSonicStateBobsleighSpring() {}
 
 /* SLUS_218.46 0x001AF170 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D190 (vtable 0084D190) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateBobsleighJump (vtable 0084D190) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D190Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CSonicStateBobsleighJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D190 : C_0084A720 {
-    virtual ~C_0084D190();
+struct boost_detail_sp_counted_impl_p_CSonicStateBobsleighJump : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateBobsleighJump();
 };
-C_0084D190::~C_0084D190() {}
+boost_detail_sp_counted_impl_p_CSonicStateBobsleighJump::~boost_detail_sp_counted_impl_p_CSonicStateBobsleighJump() {}
 
 /* SLUS_218.46 0x001AF1D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D1B0 (vtable 0084D1B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateBobsleigh (vtable 0084D1B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D1B0Fv
+// SYMBOL: __dt__51boost_detail_sp_counted_impl_p_CSonicStateBobsleighFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D1B0 : C_0084A720 {
-    virtual ~C_0084D1B0();
+struct boost_detail_sp_counted_impl_p_CSonicStateBobsleigh : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateBobsleigh();
 };
-C_0084D1B0::~C_0084D1B0() {}
+boost_detail_sp_counted_impl_p_CSonicStateBobsleigh::~boost_detail_sp_counted_impl_p_CSonicStateBobsleigh() {}
 
 /* SLUS_218.46 0x001AF230 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D1D0 (vtable 0084D1D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateBobsleighRideOn (vtable 0084D1D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D1D0Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_CSonicStateBobsleighRideOnFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D1D0 : C_0084A720 {
-    virtual ~C_0084D1D0();
+struct boost_detail_sp_counted_impl_p_CSonicStateBobsleighRideOn : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateBobsleighRideOn();
 };
-C_0084D1D0::~C_0084D1D0() {}
+boost_detail_sp_counted_impl_p_CSonicStateBobsleighRideOn::~boost_detail_sp_counted_impl_p_CSonicStateBobsleighRideOn() {}
 
 /* SLUS_218.46 0x001AF290 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D1F0 (vtable 0084D1F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateHangOnIvy (vtable 0084D1F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D1F0Fv
+// SYMBOL: __dt__51boost_detail_sp_counted_impl_p_CSonicStateHangOnIvyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D1F0 : C_0084A720 {
-    virtual ~C_0084D1F0();
+struct boost_detail_sp_counted_impl_p_CSonicStateHangOnIvy : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateHangOnIvy();
 };
-C_0084D1F0::~C_0084D1F0() {}
+boost_detail_sp_counted_impl_p_CSonicStateHangOnIvy::~boost_detail_sp_counted_impl_p_CSonicStateHangOnIvy() {}
 
 /* SLUS_218.46 0x001AF2F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D210 (vtable 0084D210) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateHangOnCannonFire (vtable 0084D210) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D210Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_CSonicStateHangOnCannonFireFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D210 : C_0084A720 {
-    virtual ~C_0084D210();
+struct boost_detail_sp_counted_impl_p_CSonicStateHangOnCannonFire : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateHangOnCannonFire();
 };
-C_0084D210::~C_0084D210() {}
+boost_detail_sp_counted_impl_p_CSonicStateHangOnCannonFire::~boost_detail_sp_counted_impl_p_CSonicStateHangOnCannonFire() {}
 
 /* SLUS_218.46 0x001AF350 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D230 (vtable 0084D230) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateHangOnCannon (vtable 0084D230) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D230Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_CSonicStateHangOnCannonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D230 : C_0084A720 {
-    virtual ~C_0084D230();
+struct boost_detail_sp_counted_impl_p_CSonicStateHangOnCannon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateHangOnCannon();
 };
-C_0084D230::~C_0084D230() {}
+boost_detail_sp_counted_impl_p_CSonicStateHangOnCannon::~boost_detail_sp_counted_impl_p_CSonicStateHangOnCannon() {}
 
 /* SLUS_218.46 0x001AF3B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D250 (vtable 0084D250) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheelJump (vtable 0084D250) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D250Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheelJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D250 : C_0084A720 {
-    virtual ~C_0084D250();
+struct boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheelJump : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheelJump();
 };
-C_0084D250::~C_0084D250() {}
+boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheelJump::~boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheelJump() {}
 
 /* SLUS_218.46 0x001AF410 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D270 (vtable 0084D270) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheel (vtable 0084D270) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D270Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheelFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D270 : C_0084A720 {
-    virtual ~C_0084D270();
+struct boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheel : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheel();
 };
-C_0084D270::~C_0084D270() {}
+boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheel::~boost_detail_sp_counted_impl_p_CSonicStateHangOnFerrisWheel() {}
 
 /* SLUS_218.46 0x001AF470 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D290 (vtable 0084D290) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateHangOnRocket (vtable 0084D290) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D290Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_CSonicStateHangOnRocketFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D290 : C_0084A720 {
-    virtual ~C_0084D290();
+struct boost_detail_sp_counted_impl_p_CSonicStateHangOnRocket : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateHangOnRocket();
 };
-C_0084D290::~C_0084D290() {}
+boost_detail_sp_counted_impl_p_CSonicStateHangOnRocket::~boost_detail_sp_counted_impl_p_CSonicStateHangOnRocket() {}
 
 /* SLUS_218.46 0x001AF4D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D2B0 (vtable 0084D2B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateHangOnPoleJump (vtable 0084D2B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D2B0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CSonicStateHangOnPoleJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D2B0 : C_0084A720 {
-    virtual ~C_0084D2B0();
+struct boost_detail_sp_counted_impl_p_CSonicStateHangOnPoleJump : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateHangOnPoleJump();
 };
-C_0084D2B0::~C_0084D2B0() {}
+boost_detail_sp_counted_impl_p_CSonicStateHangOnPoleJump::~boost_detail_sp_counted_impl_p_CSonicStateHangOnPoleJump() {}
 
 /* SLUS_218.46 0x001AF530 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D2D0 (vtable 0084D2D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateHangOnString (vtable 0084D2D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D2D0Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_CSonicStateHangOnStringFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D2D0 : C_0084A720 {
-    virtual ~C_0084D2D0();
+struct boost_detail_sp_counted_impl_p_CSonicStateHangOnString : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateHangOnString();
 };
-C_0084D2D0::~C_0084D2D0() {}
+boost_detail_sp_counted_impl_p_CSonicStateHangOnString::~boost_detail_sp_counted_impl_p_CSonicStateHangOnString() {}
 
 /* SLUS_218.46 0x001AF590 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D2F0 (vtable 0084D2F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateHangOnPulley (vtable 0084D2F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D2F0Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_CSonicStateHangOnPulleyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D2F0 : C_0084A720 {
-    virtual ~C_0084D2F0();
+struct boost_detail_sp_counted_impl_p_CSonicStateHangOnPulley : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateHangOnPulley();
 };
-C_0084D2F0::~C_0084D2F0() {}
+boost_detail_sp_counted_impl_p_CSonicStateHangOnPulley::~boost_detail_sp_counted_impl_p_CSonicStateHangOnPulley() {}
 
 /* SLUS_218.46 0x001AF5F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D310 (vtable 0084D310) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishReaction (vtable 0084D310) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D310Fv
+// SYMBOL: __dt__69boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishReactionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D310 : C_0084A720 {
-    virtual ~C_0084D310();
+struct boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishReaction : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishReaction();
 };
-C_0084D310::~C_0084D310() {}
+boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishReaction::~boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishReaction() {}
 
 /* SLUS_218.46 0x001AF650 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D330 (vtable 0084D330) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishLookat (vtable 0084D330) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D330Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishLookatFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D330 : C_0084A720 {
-    virtual ~C_0084D330();
+struct boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishLookat : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishLookat();
 };
-C_0084D330::~C_0084D330() {}
+boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishLookat::~boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishLookat() {}
 
 /* SLUS_218.46 0x001AF6B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D350 (vtable 0084D350) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishGoal (vtable 0084D350) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D350Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishGoalFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D350 : C_0084A720 {
-    virtual ~C_0084D350();
+struct boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishGoal : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishGoal();
 };
-C_0084D350::~C_0084D350() {}
+boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishGoal::~boost_detail_sp_counted_impl_p_CSonicStateScenarioStageFinishGoal() {}
 
 /* SLUS_218.46 0x001AF710 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D370 (vtable 0084D370) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateScenarioStageStart (vtable 0084D370) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D370Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CSonicStateScenarioStageStartFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D370 : C_0084A720 {
-    virtual ~C_0084D370();
+struct boost_detail_sp_counted_impl_p_CSonicStateScenarioStageStart : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateScenarioStageStart();
 };
-C_0084D370::~C_0084D370() {}
+boost_detail_sp_counted_impl_p_CSonicStateScenarioStageStart::~boost_detail_sp_counted_impl_p_CSonicStateScenarioStageStart() {}
 
 /* SLUS_218.46 0x001AF770 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D390 (vtable 0084D390) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateSpinStartingStumble (vtable 0084D390) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D390Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_CSonicStateSpinStartingStumbleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D390 : C_0084A720 {
-    virtual ~C_0084D390();
+struct boost_detail_sp_counted_impl_p_CSonicStateSpinStartingStumble : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateSpinStartingStumble();
 };
-C_0084D390::~C_0084D390() {}
+boost_detail_sp_counted_impl_p_CSonicStateSpinStartingStumble::~boost_detail_sp_counted_impl_p_CSonicStateSpinStartingStumble() {}
 
 /* SLUS_218.46 0x001AF7D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D3B0 (vtable 0084D3B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateSpinStartingDash (vtable 0084D3B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D3B0Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_CSonicStateSpinStartingDashFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D3B0 : C_0084A720 {
-    virtual ~C_0084D3B0();
+struct boost_detail_sp_counted_impl_p_CSonicStateSpinStartingDash : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateSpinStartingDash();
 };
-C_0084D3B0::~C_0084D3B0() {}
+boost_detail_sp_counted_impl_p_CSonicStateSpinStartingDash::~boost_detail_sp_counted_impl_p_CSonicStateSpinStartingDash() {}
 
 /* SLUS_218.46 0x001AF830 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D3D0 (vtable 0084D3D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateSpinStartingDemo (vtable 0084D3D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D3D0Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_CSonicStateSpinStartingDemoFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D3D0 : C_0084A720 {
-    virtual ~C_0084D3D0();
+struct boost_detail_sp_counted_impl_p_CSonicStateSpinStartingDemo : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateSpinStartingDemo();
 };
-C_0084D3D0::~C_0084D3D0() {}
+boost_detail_sp_counted_impl_p_CSonicStateSpinStartingDemo::~boost_detail_sp_counted_impl_p_CSonicStateSpinStartingDemo() {}
 
 /* SLUS_218.46 0x001AF890 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D3F0 (vtable 0084D3F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateSpinJumpGround (vtable 0084D3F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D3F0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CSonicStateSpinJumpGroundFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D3F0 : C_0084A720 {
-    virtual ~C_0084D3F0();
+struct boost_detail_sp_counted_impl_p_CSonicStateSpinJumpGround : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateSpinJumpGround();
 };
-C_0084D3F0::~C_0084D3F0() {}
+boost_detail_sp_counted_impl_p_CSonicStateSpinJumpGround::~boost_detail_sp_counted_impl_p_CSonicStateSpinJumpGround() {}
 
 /* SLUS_218.46 0x001AF8F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D410 (vtable 0084D410) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateSpinDashGround (vtable 0084D410) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D410Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CSonicStateSpinDashGroundFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D410 : C_0084A720 {
-    virtual ~C_0084D410();
+struct boost_detail_sp_counted_impl_p_CSonicStateSpinDashGround : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateSpinDashGround();
 };
-C_0084D410::~C_0084D410() {}
+boost_detail_sp_counted_impl_p_CSonicStateSpinDashGround::~boost_detail_sp_counted_impl_p_CSonicStateSpinDashGround() {}
 
 /* SLUS_218.46 0x001AF950 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D430 (vtable 0084D430) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateRubWall (vtable 0084D430) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D430Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CPlayerSpeedStateRubWallFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D430 : C_0084A720 {
-    virtual ~C_0084D430();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateRubWall : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateRubWall();
 };
-C_0084D430::~C_0084D430() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateRubWall::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateRubWall() {}
 
 /* SLUS_218.46 0x001AF9B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D450 (vtable 0084D450) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateBoostBlunder (vtable 0084D450) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D450Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_CSonicStateBoostBlunderFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D450 : C_0084A720 {
-    virtual ~C_0084D450();
+struct boost_detail_sp_counted_impl_p_CSonicStateBoostBlunder : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateBoostBlunder();
 };
-C_0084D450::~C_0084D450() {}
+boost_detail_sp_counted_impl_p_CSonicStateBoostBlunder::~boost_detail_sp_counted_impl_p_CSonicStateBoostBlunder() {}
 
 /* SLUS_218.46 0x001AFA10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D470 (vtable 0084D470) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateWallWalk (vtable 0084D470) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D470Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CSonicStateWallWalkFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D470 : C_0084A720 {
-    virtual ~C_0084D470();
+struct boost_detail_sp_counted_impl_p_CSonicStateWallWalk : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateWallWalk();
 };
-C_0084D470::~C_0084D470() {}
+boost_detail_sp_counted_impl_p_CSonicStateWallWalk::~boost_detail_sp_counted_impl_p_CSonicStateWallWalk() {}
 
 /* SLUS_218.46 0x001AFA70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D490 (vtable 0084D490) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateWallWalkReady (vtable 0084D490) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D490Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CSonicStateWallWalkReadyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D490 : C_0084A720 {
-    virtual ~C_0084D490();
+struct boost_detail_sp_counted_impl_p_CSonicStateWallWalkReady : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateWallWalkReady();
 };
-C_0084D490::~C_0084D490() {}
+boost_detail_sp_counted_impl_p_CSonicStateWallWalkReady::~boost_detail_sp_counted_impl_p_CSonicStateWallWalkReady() {}
 
 /* SLUS_218.46 0x001AFAD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D4B0 (vtable 0084D4B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatJumpShort (vtable 0084D4B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D4B0Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatJumpShortFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D4B0 : C_0084A720 {
-    virtual ~C_0084D4B0();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatJumpShort : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatJumpShort();
 };
-C_0084D4B0::~C_0084D4B0() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatJumpShort::~boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatJumpShort() {}
 
 /* SLUS_218.46 0x001AFB30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D4D0 (vtable 0084D4D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateStandJumpShort (vtable 0084D4D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D4D0Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_CSonicContext_CStateStandJumpShortFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D4D0 : C_0084A720 {
-    virtual ~C_0084D4D0();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateStandJumpShort : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateStandJumpShort();
 };
-C_0084D4D0::~C_0084D4D0() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateStandJumpShort::~boost_detail_sp_counted_impl_p_CSonicContext_CStateStandJumpShort() {}
 
 /* SLUS_218.46 0x001AFB90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D4F0 (vtable 0084D4F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallRecover (vtable 0084D4F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D4F0Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallRecoverFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D4F0 : C_0084A720 {
-    virtual ~C_0084D4F0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallRecover : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallRecover();
 };
-C_0084D4F0::~C_0084D4F0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallRecover::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallRecover() {}
 
 /* SLUS_218.46 0x001AFBF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D510 (vtable 0084D510) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatWalk (vtable 0084D510) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D510Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatWalkFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D510 : C_0084A720 {
-    virtual ~C_0084D510();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatWalk : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatWalk();
 };
-C_0084D510::~C_0084D510() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatWalk::~boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatWalk() {}
 
 /* SLUS_218.46 0x001AFC50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D530 (vtable 0084D530) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateSlidingToSquat (vtable 0084D530) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D530Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_CSonicContext_CStateSlidingToSquatFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D530 : C_0084A720 {
-    virtual ~C_0084D530();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateSlidingToSquat : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateSlidingToSquat();
 };
-C_0084D530::~C_0084D530() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateSlidingToSquat::~boost_detail_sp_counted_impl_p_CSonicContext_CStateSlidingToSquat() {}
 
 /* SLUS_218.46 0x001AFCB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D550 (vtable 0084D550) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatToStand (vtable 0084D550) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D550Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatToStandFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D550 : C_0084A720 {
-    virtual ~C_0084D550();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatToStand : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatToStand();
 };
-C_0084D550::~C_0084D550() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatToStand::~boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatToStand() {}
 
 /* SLUS_218.46 0x001AFD10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D570 (vtable 0084D570) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateStandToSquat (vtable 0084D570) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D570Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CSonicContext_CStateStandToSquatFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D570 : C_0084A720 {
-    virtual ~C_0084D570();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateStandToSquat : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateStandToSquat();
 };
-C_0084D570::~C_0084D570() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateStandToSquat::~boost_detail_sp_counted_impl_p_CSonicContext_CStateStandToSquat() {}
 
 /* SLUS_218.46 0x001AFD70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D590 (vtable 0084D590) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJumpSuccess (vtable 0084D590) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D590Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJumpSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D590 : C_0084A720 {
-    virtual ~C_0084D590();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJumpSuccess : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJumpSuccess();
 };
-C_0084D590::~C_0084D590() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJumpSuccess::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJumpSuccess() {}
 
 /* SLUS_218.46 0x001AFDD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D5B0 (vtable 0084D5B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateExternalControl (vtable 0084D5B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D5B0Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CPlayerSpeedStateExternalControlFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D5B0 : C_0084A720 {
-    virtual ~C_0084D5B0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateExternalControl : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateExternalControl();
 };
-C_0084D5B0::~C_0084D5B0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateExternalControl::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateExternalControl() {}
 
 /* SLUS_218.46 0x001AFE30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D5D0 (vtable 0084D5D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal (vtable 0084D5D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D5D0Fv
+// SYMBOL: __dt__52boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoalFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D5D0 : C_0084A720 {
-    virtual ~C_0084D5D0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal();
 };
-C_0084D5D0::~C_0084D5D0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal() {}
 
 /* SLUS_218.46 0x001AFE90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D610 (vtable 0084D610) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoalAir (vtable 0084D610) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D610Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoalAirFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D610 : C_0084A720 {
-    virtual ~C_0084D610();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoalAir : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoalAir();
 };
-C_0084D610::~C_0084D610() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoalAir::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoalAir() {}
 
 /* SLUS_218.46 0x001AFEF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D630 (vtable 0084D630) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateShoesSliding (vtable 0084D630) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D630Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_CSonicStateShoesSlidingFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D630 : C_0084A720 {
-    virtual ~C_0084D630();
+struct boost_detail_sp_counted_impl_p_CSonicStateShoesSliding : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateShoesSliding();
 };
-C_0084D630::~C_0084D630() {}
+boost_detail_sp_counted_impl_p_CSonicStateShoesSliding::~boost_detail_sp_counted_impl_p_CSonicStateShoesSliding() {}
 
 /* SLUS_218.46 0x001AFF50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D650 (vtable 0084D650) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateRunDamageMiddle (vtable 0084D650) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D650Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_CSonicStateRunDamageMiddleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D650 : C_0084A720 {
-    virtual ~C_0084D650();
+struct boost_detail_sp_counted_impl_p_CSonicStateRunDamageMiddle : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateRunDamageMiddle();
 };
-C_0084D650::~C_0084D650() {}
+boost_detail_sp_counted_impl_p_CSonicStateRunDamageMiddle::~boost_detail_sp_counted_impl_p_CSonicStateRunDamageMiddle() {}
 
 /* SLUS_218.46 0x001AFFB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D670 (vtable 0084D670) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateBattery (vtable 0084D670) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D670Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CPlayerSpeedStateBatteryFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D670 : C_0084A720 {
-    virtual ~C_0084D670();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateBattery : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateBattery();
 };
-C_0084D670::~C_0084D670() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateBattery::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateBattery() {}
 
 /* SLUS_218.46 0x001B0010 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D690 (vtable 0084D690) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateGrindDamageMiddle (vtable 0084D690) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D690Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_CSonicStateGrindDamageMiddleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D690 : C_0084A720 {
-    virtual ~C_0084D690();
+struct boost_detail_sp_counted_impl_p_CSonicStateGrindDamageMiddle : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateGrindDamageMiddle();
 };
-C_0084D690::~C_0084D690() {}
+boost_detail_sp_counted_impl_p_CSonicStateGrindDamageMiddle::~boost_detail_sp_counted_impl_p_CSonicStateGrindDamageMiddle() {}
 
 /* SLUS_218.46 0x001B0070 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D6B0 (vtable 0084D6B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateLightSpeedDash (vtable 0084D6B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D6B0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CSonicStateLightSpeedDashFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D6B0 : C_0084A720 {
-    virtual ~C_0084D6B0();
+struct boost_detail_sp_counted_impl_p_CSonicStateLightSpeedDash : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateLightSpeedDash();
 };
-C_0084D6B0::~C_0084D6B0() {}
+boost_detail_sp_counted_impl_p_CSonicStateLightSpeedDash::~boost_detail_sp_counted_impl_p_CSonicStateLightSpeedDash() {}
 
 /* SLUS_218.46 0x001B00D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D6D0 (vtable 0084D6D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateWallJump (vtable 0084D6D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D6D0Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CSonicStateWallJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D6D0 : C_0084A720 {
-    virtual ~C_0084D6D0();
+struct boost_detail_sp_counted_impl_p_CSonicStateWallJump : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateWallJump();
 };
-C_0084D6D0::~C_0084D6D0() {}
+boost_detail_sp_counted_impl_p_CSonicStateWallJump::~boost_detail_sp_counted_impl_p_CSonicStateWallJump() {}
 
 /* SLUS_218.46 0x001B0130 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D6F0 (vtable 0084D6F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateWallJumpReady (vtable 0084D6F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D6F0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CSonicStateWallJumpReadyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D6F0 : C_0084A720 {
-    virtual ~C_0084D6F0();
+struct boost_detail_sp_counted_impl_p_CSonicStateWallJumpReady : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateWallJumpReady();
 };
-C_0084D6F0::~C_0084D6F0() {}
+boost_detail_sp_counted_impl_p_CSonicStateWallJumpReady::~boost_detail_sp_counted_impl_p_CSonicStateWallJumpReady() {}
 
 /* SLUS_218.46 0x001B0190 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D710 (vtable 0084D710) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStatePressDead (vtable 0084D710) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D710Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_CPlayerSpeedStatePressDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D710 : C_0084A720 {
-    virtual ~C_0084D710();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStatePressDead : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStatePressDead();
 };
-C_0084D710::~C_0084D710() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStatePressDead::~boost_detail_sp_counted_impl_p_CPlayerSpeedStatePressDead() {}
 
 /* SLUS_218.46 0x001B01F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D730 (vtable 0084D730) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateFallDead (vtable 0084D730) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D730Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CPlayerSpeedStateFallDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D730 : C_0084A720 {
-    virtual ~C_0084D730();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateFallDead : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateFallDead();
 };
-C_0084D730::~C_0084D730() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateFallDead::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateFallDead() {}
 
 /* SLUS_218.46 0x001B0250 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D750 (vtable 0084D750) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageDeadDown (vtable 0084D750) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D750Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageDeadDownFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D750 : C_0084A720 {
-    virtual ~C_0084D750();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageDeadDown : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageDeadDown();
 };
-C_0084D750::~C_0084D750() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageDeadDown::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageDeadDown() {}
 
 /* SLUS_218.46 0x001B02B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D770 (vtable 0084D770) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageDead (vtable 0084D770) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D770Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D770 : C_0084A720 {
-    virtual ~C_0084D770();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageDead : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageDead();
 };
-C_0084D770::~C_0084D770() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageDead::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageDead() {}
 
 /* SLUS_218.46 0x001B03C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D7B0 (vtable 0084D7B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump (vtable 0084D7B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D7B0Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D7B0 : C_0084A720 {
-    virtual ~C_0084D7B0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump();
 };
-C_0084D7B0::~C_0084D7B0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump() {}
 
 /* SLUS_218.46 0x001B0420 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D7D0 (vtable 0084D7D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionParabolical (vtable 0084D7D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D7D0Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionParabolicalFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D7D0 : C_0084A720 {
-    virtual ~C_0084D7D0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionParabolical : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionParabolical();
 };
-C_0084D7D0::~C_0084D7D0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionParabolical::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionParabolical() {}
 
 /* SLUS_218.46 0x001B0480 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D7F0 (vtable 0084D7F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionAttack (vtable 0084D7F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D7F0Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionAttackFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D7F0 : C_0084A720 {
-    virtual ~C_0084D7F0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionAttack : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionAttack();
 };
-C_0084D7F0::~C_0084D7F0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionAttack::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionAttack() {}
 
 /* SLUS_218.46 0x001B04E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D810 (vtable 0084D810) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionLand (vtable 0084D810) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D810Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionLandFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D810 : C_0084A720 {
-    virtual ~C_0084D810();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionLand : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionLand();
 };
-C_0084D810::~C_0084D810() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionLand::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionLand() {}
 
 /* SLUS_218.46 0x001B0540 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D830 (vtable 0084D830) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionJump (vtable 0084D830) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D830Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D830 : C_0084A720 {
-    virtual ~C_0084D830();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionJump : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionJump();
 };
-C_0084D830::~C_0084D830() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionJump::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateReactionJump() {}
 
 /* SLUS_218.46 0x001B05A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D850 (vtable 0084D850) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateAirBoost (vtable 0084D850) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D850Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CSonicStateAirBoostFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D850 : C_0084A720 {
-    virtual ~C_0084D850();
+struct boost_detail_sp_counted_impl_p_CSonicStateAirBoost : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateAirBoost();
 };
-C_0084D850::~C_0084D850() {}
+boost_detail_sp_counted_impl_p_CSonicStateAirBoost::~boost_detail_sp_counted_impl_p_CSonicStateAirBoost() {}
 
 /* SLUS_218.46 0x001B0600 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D870 (vtable 0084D870) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateStompingLand (vtable 0084D870) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D870Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_CSonicStateStompingLandFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D870 : C_0084A720 {
-    virtual ~C_0084D870();
+struct boost_detail_sp_counted_impl_p_CSonicStateStompingLand : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateStompingLand();
 };
-C_0084D870::~C_0084D870() {}
+boost_detail_sp_counted_impl_p_CSonicStateStompingLand::~boost_detail_sp_counted_impl_p_CSonicStateStompingLand() {}
 
 /* SLUS_218.46 0x001B0660 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D890 (vtable 0084D890) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateStomping (vtable 0084D890) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D890Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CSonicStateStompingFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D890 : C_0084A720 {
-    virtual ~C_0084D890();
+struct boost_detail_sp_counted_impl_p_CSonicStateStomping : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateStomping();
 };
-C_0084D890::~C_0084D890() {}
+boost_detail_sp_counted_impl_p_CSonicStateStomping::~boost_detail_sp_counted_impl_p_CSonicStateStomping() {}
 
 /* SLUS_218.46 0x001B06C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D8B0 (vtable 0084D8B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateDriftEnd (vtable 0084D8B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D8B0Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CSonicStateDriftEndFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D8B0 : C_0084A720 {
-    virtual ~C_0084D8B0();
+struct boost_detail_sp_counted_impl_p_CSonicStateDriftEnd : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateDriftEnd();
 };
-C_0084D8B0::~C_0084D8B0() {}
+boost_detail_sp_counted_impl_p_CSonicStateDriftEnd::~boost_detail_sp_counted_impl_p_CSonicStateDriftEnd() {}
 
 /* SLUS_218.46 0x001B0720 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D8D0 (vtable 0084D8D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateDrift (vtable 0084D8D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D8D0Fv
+// SYMBOL: __dt__47boost_detail_sp_counted_impl_p_CSonicStateDriftFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D8D0 : C_0084A720 {
-    virtual ~C_0084D8D0();
+struct boost_detail_sp_counted_impl_p_CSonicStateDrift : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateDrift();
 };
-C_0084D8D0::~C_0084D8D0() {}
+boost_detail_sp_counted_impl_p_CSonicStateDrift::~boost_detail_sp_counted_impl_p_CSonicStateDrift() {}
 
 /* SLUS_218.46 0x001B0780 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D8F0 (vtable 0084D8F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfter (vtable 0084D8F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D8F0Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfterFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D8F0 : C_0084A720 {
-    virtual ~C_0084D8F0();
+struct boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfter : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfter();
 };
-C_0084D8F0::~C_0084D8F0() {}
+boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfter::~boost_detail_sp_counted_impl_p_CSonicStateHomingAttackAfter() {}
 
 /* SLUS_218.46 0x001B07E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D910 (vtable 0084D910) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateHomingAttack (vtable 0084D910) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D910Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_CSonicStateHomingAttackFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D910 : C_0084A720 {
-    virtual ~C_0084D910();
+struct boost_detail_sp_counted_impl_p_CSonicStateHomingAttack : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateHomingAttack();
 };
-C_0084D910::~C_0084D910() {}
+boost_detail_sp_counted_impl_p_CSonicStateHomingAttack::~boost_detail_sp_counted_impl_p_CSonicStateHomingAttack() {}
 
 /* SLUS_218.46 0x001B0840 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D930 (vtable 0084D930) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateJumpRainbowCircle (vtable 0084D930) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D930Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_CSonicStateJumpRainbowCircleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D930 : C_0084A720 {
-    virtual ~C_0084D930();
+struct boost_detail_sp_counted_impl_p_CSonicStateJumpRainbowCircle : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateJumpRainbowCircle();
 };
-C_0084D930::~C_0084D930() {}
+boost_detail_sp_counted_impl_p_CSonicStateJumpRainbowCircle::~boost_detail_sp_counted_impl_p_CSonicStateJumpRainbowCircle() {}
 
 /* SLUS_218.46 0x001B08A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D950 (vtable 0084D950) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateJumpPoleJump (vtable 0084D950) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D950Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_CSonicStateJumpPoleJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D950 : C_0084A720 {
-    virtual ~C_0084D950();
+struct boost_detail_sp_counted_impl_p_CSonicStateJumpPoleJump : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateJumpPoleJump();
 };
-C_0084D950::~C_0084D950() {}
+boost_detail_sp_counted_impl_p_CSonicStateJumpPoleJump::~boost_detail_sp_counted_impl_p_CSonicStateJumpPoleJump() {}
 
 /* SLUS_218.46 0x001B0900 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D970 (vtable 0084D970) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorMiss (vtable 0084D970) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D970Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorMissFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D970 : C_0084A720 {
-    virtual ~C_0084D970();
+struct boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorMiss : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorMiss();
 };
-C_0084D970::~C_0084D970() {}
+boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorMiss::~boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorMiss() {}
 
 /* SLUS_218.46 0x001B0960 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D990 (vtable 0084D990) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorFront (vtable 0084D990) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D990Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorFrontFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D990 : C_0084A720 {
-    virtual ~C_0084D990();
+struct boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorFront : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorFront();
 };
-C_0084D990::~C_0084D990() {}
+boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorFront::~boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorFront() {}
 
 /* SLUS_218.46 0x001B09C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D9B0 (vtable 0084D9B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorUp (vtable 0084D9B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D9B0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorUpFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D9B0 : C_0084A720 {
-    virtual ~C_0084D9B0();
+struct boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorUp : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorUp();
 };
-C_0084D9B0::~C_0084D9B0() {}
+boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorUp::~boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorUp() {}
 
 /* SLUS_218.46 0x001B0A20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D9D0 (vtable 0084D9D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateJumpSelector (vtable 0084D9D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D9D0Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_CSonicStateJumpSelectorFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D9D0 : C_0084A720 {
-    virtual ~C_0084D9D0();
+struct boost_detail_sp_counted_impl_p_CSonicStateJumpSelector : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateJumpSelector();
 };
-C_0084D9D0::~C_0084D9D0() {}
+boost_detail_sp_counted_impl_p_CSonicStateJumpSelector::~boost_detail_sp_counted_impl_p_CSonicStateJumpSelector() {}
 
 /* SLUS_218.46 0x001B0A80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084D9F0 (vtable 0084D9F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateSelectJump (vtable 0084D9F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084D9F0Fv
+// SYMBOL: __dt__52boost_detail_sp_counted_impl_p_CSonicStateSelectJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084D9F0 : C_0084A720 {
-    virtual ~C_0084D9F0();
+struct boost_detail_sp_counted_impl_p_CSonicStateSelectJump : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateSelectJump();
 };
-C_0084D9F0::~C_0084D9F0() {}
+boost_detail_sp_counted_impl_p_CSonicStateSelectJump::~boost_detail_sp_counted_impl_p_CSonicStateSelectJump() {}
 
 /* SLUS_218.46 0x001B0AE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DA10 (vtable 0084DA10) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateGrindJumpSide (vtable 0084DA10) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DA10Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CSonicStateGrindJumpSideFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DA10 : C_0084A720 {
-    virtual ~C_0084DA10();
+struct boost_detail_sp_counted_impl_p_CSonicStateGrindJumpSide : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateGrindJumpSide();
 };
-C_0084DA10::~C_0084DA10() {}
+boost_detail_sp_counted_impl_p_CSonicStateGrindJumpSide::~boost_detail_sp_counted_impl_p_CSonicStateGrindJumpSide() {}
 
 /* SLUS_218.46 0x001B0B40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DA30 (vtable 0084DA30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateLandGrindJumpShort (vtable 0084DA30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DA30Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CSonicStateLandGrindJumpShortFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DA30 : C_0084A720 {
-    virtual ~C_0084DA30();
+struct boost_detail_sp_counted_impl_p_CSonicStateLandGrindJumpShort : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateLandGrindJumpShort();
 };
-C_0084DA30::~C_0084DA30() {}
+boost_detail_sp_counted_impl_p_CSonicStateLandGrindJumpShort::~boost_detail_sp_counted_impl_p_CSonicStateLandGrindJumpShort() {}
 
 /* SLUS_218.46 0x001B0BA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DA50 (vtable 0084DA50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateGrindJumpBall (vtable 0084DA50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DA50Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CSonicStateGrindJumpBallFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DA50 : C_0084A720 {
-    virtual ~C_0084DA50();
+struct boost_detail_sp_counted_impl_p_CSonicStateGrindJumpBall : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateGrindJumpBall();
 };
-C_0084DA50::~C_0084DA50() {}
+boost_detail_sp_counted_impl_p_CSonicStateGrindJumpBall::~boost_detail_sp_counted_impl_p_CSonicStateGrindJumpBall() {}
 
 /* SLUS_218.46 0x001B0C00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DA70 (vtable 0084DA70) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateGrindJumpShort (vtable 0084DA70) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DA70Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CSonicStateGrindJumpShortFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DA70 : C_0084A720 {
-    virtual ~C_0084DA70();
+struct boost_detail_sp_counted_impl_p_CSonicStateGrindJumpShort : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateGrindJumpShort();
 };
-C_0084DA70::~C_0084DA70() {}
+boost_detail_sp_counted_impl_p_CSonicStateGrindJumpShort::~boost_detail_sp_counted_impl_p_CSonicStateGrindJumpShort() {}
 
 /* SLUS_218.46 0x001B0C60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DA90 (vtable 0084DA90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateGrindSquat (vtable 0084DA90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DA90Fv
+// SYMBOL: __dt__52boost_detail_sp_counted_impl_p_CSonicStateGrindSquatFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DA90 : C_0084A720 {
-    virtual ~C_0084DA90();
+struct boost_detail_sp_counted_impl_p_CSonicStateGrindSquat : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateGrindSquat();
 };
-C_0084DA90::~C_0084DA90() {}
+boost_detail_sp_counted_impl_p_CSonicStateGrindSquat::~boost_detail_sp_counted_impl_p_CSonicStateGrindSquat() {}
 
 /* SLUS_218.46 0x001B0CC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DAB0 (vtable 0084DAB0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateGrind (vtable 0084DAB0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DAB0Fv
+// SYMBOL: __dt__47boost_detail_sp_counted_impl_p_CSonicStateGrindFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DAB0 : C_0084A720 {
-    virtual ~C_0084DAB0();
+struct boost_detail_sp_counted_impl_p_CSonicStateGrind : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateGrind();
 };
-C_0084DAB0::~C_0084DAB0() {}
+boost_detail_sp_counted_impl_p_CSonicStateGrind::~boost_detail_sp_counted_impl_p_CSonicStateGrind() {}
 
 /* SLUS_218.46 0x001B0D20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DAD0 (vtable 0084DAD0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateStumbleGround (vtable 0084DAD0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DAD0Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_CSonicContext_CStateStumbleGroundFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DAD0 : C_0084A720 {
-    virtual ~C_0084DAD0();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateStumbleGround : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateStumbleGround();
 };
-C_0084DAD0::~C_0084DAD0() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateStumbleGround::~boost_detail_sp_counted_impl_p_CSonicContext_CStateStumbleGround() {}
 
 /* SLUS_218.46 0x001B0D80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DAF0 (vtable 0084DAF0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateStumbleAir (vtable 0084DAF0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DAF0Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_CSonicContext_CStateStumbleAirFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DAF0 : C_0084A720 {
-    virtual ~C_0084DAF0();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateStumbleAir : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateStumbleAir();
 };
-C_0084DAF0::~C_0084DAF0() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateStumbleAir::~boost_detail_sp_counted_impl_p_CSonicContext_CStateStumbleAir() {}
 
 /* SLUS_218.46 0x001B0DE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DB10 (vtable 0084DB10) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallSlight (vtable 0084DB10) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DB10Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallSlightFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DB10 : C_0084A720 {
-    virtual ~C_0084DB10();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallSlight : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallSlight();
 };
-C_0084DB10::~C_0084DB10() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallSlight::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallSlight() {}
 
 /* SLUS_218.46 0x001B0E40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DB30 (vtable 0084DB30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallDown (vtable 0084DB30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DB30Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallDownFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DB30 : C_0084A720 {
-    virtual ~C_0084DB30();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallDown : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallDown();
 };
-C_0084DB30::~C_0084DB30() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallDown::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallDown() {}
 
 /* SLUS_218.46 0x001B0EA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DB50 (vtable 0084DB50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWall (vtable 0084DB50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DB50Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DB50 : C_0084A720 {
-    virtual ~C_0084DB50();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWall : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWall();
 };
-C_0084DB50::~C_0084DB50() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWall::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWall() {}
 
 /* SLUS_218.46 0x001B0F00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DB70 (vtable 0084DB70) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddleDown (vtable 0084DB70) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DB70Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddleDownFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DB70 : C_0084A720 {
-    virtual ~C_0084DB70();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddleDown : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddleDown();
 };
-C_0084DB70::~C_0084DB70() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddleDown::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddleDown() {}
 
 /* SLUS_218.46 0x001B0F60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DB90 (vtable 0084DB90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddle (vtable 0084DB90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DB90Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DB90 : C_0084A720 {
-    virtual ~C_0084DB90();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddle : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddle();
 };
-C_0084DB90::~C_0084DB90() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddle::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddle() {}
 
 /* SLUS_218.46 0x001B0FC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DBB0 (vtable 0084DBB0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateQuickStep (vtable 0084DBB0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DBB0Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CSonicContext_CStateQuickStepFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DBB0 : C_0084A720 {
-    virtual ~C_0084DBB0();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateQuickStep : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateQuickStep();
 };
-C_0084DBB0::~C_0084DBB0() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateQuickStep::~boost_detail_sp_counted_impl_p_CSonicContext_CStateQuickStep() {}
 
 /* SLUS_218.46 0x001B1020 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DBD0 (vtable 0084DBD0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CStateRunQuickStep (vtable 0084DBD0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DBD0Fv
+// SYMBOL: __dt__49boost_detail_sp_counted_impl_p_CStateRunQuickStepFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DBD0 : C_0084A720 {
-    virtual ~C_0084DBD0();
+struct boost_detail_sp_counted_impl_p_CStateRunQuickStep : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CStateRunQuickStep();
 };
-C_0084DBD0::~C_0084DBD0() {}
+boost_detail_sp_counted_impl_p_CStateRunQuickStep::~boost_detail_sp_counted_impl_p_CStateRunQuickStep() {}
 
 /* SLUS_218.46 0x001B1080 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DBF0 (vtable 0084DBF0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateJumpSpring (vtable 0084DBF0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DBF0Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateJumpSpringFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DBF0 : C_0084A720 {
-    virtual ~C_0084DBF0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateJumpSpring : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateJumpSpring();
 };
-C_0084DBF0::~C_0084DBF0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateJumpSpring::~boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateJumpSpring() {}
 
 /* SLUS_218.46 0x001B10E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DC10 (vtable 0084DC10) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateSlidingEnd (vtable 0084DC10) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DC10Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_CSonicContext_CStateSlidingEndFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DC10 : C_0084A720 {
-    virtual ~C_0084DC10();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateSlidingEnd : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateSlidingEnd();
 };
-C_0084DC10::~C_0084DC10() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateSlidingEnd::~boost_detail_sp_counted_impl_p_CSonicContext_CStateSlidingEnd() {}
 
 /* SLUS_218.46 0x001B1140 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DC30 (vtable 0084DC30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateSliding (vtable 0084DC30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DC30Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_CSonicContext_CStateSlidingFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DC30 : C_0084A720 {
-    virtual ~C_0084DC30();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateSliding : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateSliding();
 };
-C_0084DC30::~C_0084DC30() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateSliding::~boost_detail_sp_counted_impl_p_CSonicContext_CStateSliding() {}
 
 /* SLUS_218.46 0x001B11A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DC50 (vtable 0084DC50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateSquat (vtable 0084DC50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DC50Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CSonicContext_CStateSquatFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DC50 : C_0084A720 {
-    virtual ~C_0084DC50();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateSquat : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateSquat();
 };
-C_0084DC50::~C_0084DC50() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateSquat::~boost_detail_sp_counted_impl_p_CSonicContext_CStateSquat() {}
 
 /* SLUS_218.46 0x001B1200 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DC70 (vtable 0084DC70) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateLandJumpShort (vtable 0084DC70) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DC70Fv
+// SYMBOL: __dt__70boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateLandJumpShortFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DC70 : C_0084A720 {
-    virtual ~C_0084DC70();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateLandJumpShort : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateLandJumpShort();
 };
-C_0084DC70::~C_0084DC70() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateLandJumpShort::~boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateLandJumpShort() {}
 
 /* SLUS_218.46 0x001B1260 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DC90 (vtable 0084DC90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateLand (vtable 0084DC90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DC90Fv
+// SYMBOL: __dt__46boost_detail_sp_counted_impl_p_CSonicStateLandFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DC90 : C_0084A720 {
-    virtual ~C_0084DC90();
+struct boost_detail_sp_counted_impl_p_CSonicStateLand : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateLand();
 };
-C_0084DC90::~C_0084DC90() {}
+boost_detail_sp_counted_impl_p_CSonicStateLand::~boost_detail_sp_counted_impl_p_CSonicStateLand() {}
 
 /* SLUS_218.46 0x001B12C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DCB0 (vtable 0084DCB0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateFall (vtable 0084DCB0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DCB0Fv
+// SYMBOL: __dt__46boost_detail_sp_counted_impl_p_CSonicStateFallFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DCB0 : C_0084A720 {
-    virtual ~C_0084DCB0();
+struct boost_detail_sp_counted_impl_p_CSonicStateFall : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateFall();
 };
-C_0084DCB0::~C_0084DCB0() {}
+boost_detail_sp_counted_impl_p_CSonicStateFall::~boost_detail_sp_counted_impl_p_CSonicStateFall() {}
 
 /* SLUS_218.46 0x001B1320 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DCD0 (vtable 0084DCD0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateBrakeEnd (vtable 0084DCD0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DCD0Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_CSonicContext_CStateBrakeEndFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DCD0 : C_0084A720 {
-    virtual ~C_0084DCD0();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateBrakeEnd : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateBrakeEnd();
 };
-C_0084DCD0::~C_0084DCD0() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateBrakeEnd::~boost_detail_sp_counted_impl_p_CSonicContext_CStateBrakeEnd() {}
 
 /* SLUS_218.46 0x001B1380 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DCF0 (vtable 0084DCF0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateBrake (vtable 0084DCF0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DCF0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CSonicContext_CStateBrakeFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DCF0 : C_0084A720 {
-    virtual ~C_0084DCF0();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateBrake : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateBrake();
 };
-C_0084DCF0::~C_0084DCF0() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateBrake::~boost_detail_sp_counted_impl_p_CSonicContext_CStateBrake() {}
 
 /* SLUS_218.46 0x001B13E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DD10 (vtable 0084DD10) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpHurdle (vtable 0084DD10) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DD10Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpHurdleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DD10 : C_0084A720 {
-    virtual ~C_0084DD10();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpHurdle : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpHurdle();
 };
-C_0084DD10::~C_0084DD10() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpHurdle::~boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpHurdle() {}
 
 /* SLUS_218.46 0x001B1440 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DD30 (vtable 0084DD30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateJumpBall (vtable 0084DD30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DD30Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CSonicStateJumpBallFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DD30 : C_0084A720 {
-    virtual ~C_0084DD30();
+struct boost_detail_sp_counted_impl_p_CSonicStateJumpBall : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateJumpBall();
 };
-C_0084DD30::~C_0084DD30() {}
+boost_detail_sp_counted_impl_p_CSonicStateJumpBall::~boost_detail_sp_counted_impl_p_CSonicStateJumpBall() {}
 
 /* SLUS_218.46 0x001B14A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DD50 (vtable 0084DD50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpShort (vtable 0084DD50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DD50Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpShortFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DD50 : C_0084A720 {
-    virtual ~C_0084DD50();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpShort : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpShort();
 };
-C_0084DD50::~C_0084DD50() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpShort::~boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpShort() {}
 
 /* SLUS_218.46 0x001B1500 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DD70 (vtable 0084DD70) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext_CStateWalk (vtable 0084DD70) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DD70Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CSonicContext_CStateWalkFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DD70 : C_0084A720 {
-    virtual ~C_0084DD70();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateWalk : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateWalk();
 };
-C_0084DD70::~C_0084DD70() {}
+boost_detail_sp_counted_impl_p_CSonicContext_CStateWalk::~boost_detail_sp_counted_impl_p_CSonicContext_CStateWalk() {}
 
 /* SLUS_218.46 0x001B39A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DDC0 (vtable 0084DDC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgCameraEndQuickStep (vtable 0084DDC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DDC0Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_Message_MsgCameraEndQuickStepFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DDC0 : C_0084A720 {
-    virtual ~C_0084DDC0();
+struct boost_detail_sp_counted_impl_p_Message_MsgCameraEndQuickStep : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgCameraEndQuickStep();
 };
-C_0084DDC0::~C_0084DDC0() {}
+boost_detail_sp_counted_impl_p_Message_MsgCameraEndQuickStep::~boost_detail_sp_counted_impl_p_Message_MsgCameraEndQuickStep() {}
 
 /* SLUS_218.46 0x001B3A00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084DDF0 (vtable 0084DDF0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgCameraBeginQuickStep (vtable 0084DDF0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084DDF0Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_Message_MsgCameraBeginQuickStepFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084DDF0 : C_0084A720 {
-    virtual ~C_0084DDF0();
+struct boost_detail_sp_counted_impl_p_Message_MsgCameraBeginQuickStep : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgCameraBeginQuickStep();
 };
-C_0084DDF0::~C_0084DDF0() {}
+boost_detail_sp_counted_impl_p_Message_MsgCameraBeginQuickStep::~boost_detail_sp_counted_impl_p_Message_MsgCameraBeginQuickStep() {}
 
 /* SLUS_218.46 0x001B83C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084E0B0 (vtable 0084E0B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse (vtable 0084E0B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084E0B0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_Message_MsgSpringImpulseFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084E0B0 : C_0084A720 {
-    virtual ~C_0084E0B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse();
 };
-C_0084E0B0::~C_0084E0B0() {}
+boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse::~boost_detail_sp_counted_impl_p_Message_MsgSpringImpulse() {}
 
 /* SLUS_218.46 0x001B8420 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084E0E0 (vtable 0084E0E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgResultJumpSelector (vtable 0084E0E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084E0E0Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_Message_MsgResultJumpSelectorFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084E0E0 : C_0084A720 {
-    virtual ~C_0084E0E0();
+struct boost_detail_sp_counted_impl_p_Message_MsgResultJumpSelector : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgResultJumpSelector();
 };
-C_0084E0E0::~C_0084E0E0() {}
+boost_detail_sp_counted_impl_p_Message_MsgResultJumpSelector::~boost_detail_sp_counted_impl_p_Message_MsgResultJumpSelector() {}
 
 /* SLUS_218.46 0x001BBD20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084E280 (vtable 0084E280) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDecideHomingAttackTarget (vtable 0084E280) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084E280Fv
+// SYMBOL: __dt__66boost_detail_sp_counted_impl_p_Message_MsgDecideHomingAttackTargetFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084E280 : C_0084A720 {
-    virtual ~C_0084E280();
+struct boost_detail_sp_counted_impl_p_Message_MsgDecideHomingAttackTarget : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDecideHomingAttackTarget();
 };
-C_0084E280::~C_0084E280() {}
+boost_detail_sp_counted_impl_p_Message_MsgDecideHomingAttackTarget::~boost_detail_sp_counted_impl_p_Message_MsgDecideHomingAttackTarget() {}
 
 /* SLUS_218.46 0x001CAB60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084E2E0 (vtable 0084E2E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicContext (vtable 0084E2E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084E2E0Fv
+// SYMBOL: __dt__44boost_detail_sp_counted_impl_p_CSonicContextFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084E2E0 : C_0084A720 {
-    virtual ~C_0084E2E0();
+struct boost_detail_sp_counted_impl_p_CSonicContext : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext();
 };
-C_0084E2E0::~C_0084E2E0() {}
+boost_detail_sp_counted_impl_p_CSonicContext::~boost_detail_sp_counted_impl_p_CSonicContext() {}
 
 /* SLUS_218.46 0x001CAC20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084E330 (vtable 0084E330) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateDebug (vtable 0084E330) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084E330Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateDebugFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084E330 : C_0084A720 {
-    virtual ~C_0084E330();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateDebug : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateDebug();
 };
-C_0084E330::~C_0084E330() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateDebug::~boost_detail_sp_counted_impl_p_CPlayerSpeedContext_CStateDebug() {}
 
 /* SLUS_218.46 0x001CF8D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084EC20 (vtable 0084EC20) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamage (vtable 0084EC20) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084EC20Fv
+// SYMBOL: __dt__48boost_detail_sp_counted_impl_p_Message_MsgDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084EC20 : C_0084A720 {
-    virtual ~C_0084EC20();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamage : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamage();
 };
-C_0084EC20::~C_0084EC20() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamage::~boost_detail_sp_counted_impl_p_Message_MsgDamage() {}
 
 /* SLUS_218.46 0x001CF930 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084EC50 (vtable 0084EC50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOff (vtable 0084EC50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084EC50Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOffFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084EC50 : C_0084A720 {
-    virtual ~C_0084EC50();
+struct boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOff : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOff();
 };
-C_0084EC50::~C_0084EC50() {}
+boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOff::~boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOff() {}
 
 /* SLUS_218.46 0x001CF990 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084EC80 (vtable 0084EC80) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetVariable (vtable 0084EC80) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084EC80Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_Message_MsgGetVariableFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084EC80 : C_0084A720 {
-    virtual ~C_0084EC80();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetVariable : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetVariable();
 };
-C_0084EC80::~C_0084EC80() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetVariable::~boost_detail_sp_counted_impl_p_Message_MsgGetVariable() {}
 
 /* SLUS_218.46 0x001CF9F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084ECB0 (vtable 0084ECB0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess (vtable 0084ECB0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084ECB0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_Message_MsgDamageSuccessFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084ECB0 : C_0084A720 {
-    virtual ~C_0084ECB0();
+struct boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess();
 };
-C_0084ECB0::~C_0084ECB0() {}
+boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess::~boost_detail_sp_counted_impl_p_Message_MsgDamageSuccess() {}
 
 /* SLUS_218.46 0x001CFA50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084ECE0 (vtable 0084ECE0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSwitchOn (vtable 0084ECE0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084ECE0Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_Message_MsgSwitchOnFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084ECE0 : C_0084A720 {
-    virtual ~C_0084ECE0();
+struct boost_detail_sp_counted_impl_p_Message_MsgSwitchOn : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSwitchOn();
 };
-C_0084ECE0::~C_0084ECE0() {}
+boost_detail_sp_counted_impl_p_Message_MsgSwitchOn::~boost_detail_sp_counted_impl_p_Message_MsgSwitchOn() {}
 
 /* SLUS_218.46 0x001E8630 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084ED60 (vtable 0084ED60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicProxyListener (vtable 0084ED60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084ED60Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CSonicProxyListenerFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084ED60 : C_0084A720 {
-    virtual ~C_0084ED60();
+struct boost_detail_sp_counted_impl_p_CSonicProxyListener : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicProxyListener();
 };
-C_0084ED60::~C_0084ED60() {}
+boost_detail_sp_counted_impl_p_CSonicProxyListener::~boost_detail_sp_counted_impl_p_CSonicProxyListener() {}
 
 /* SLUS_218.46 0x001EB640 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084EE90 (vtable 0084EE90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPosition (vtable 0084EE90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084EE90Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084EE90 : C_0084A720 {
-    virtual ~C_0084EE90();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPosition : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPosition();
 };
-C_0084EE90::~C_0084EE90() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPosition::~boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPosition() {}
 
 /* SLUS_218.46 0x001EB6A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084EEC0 (vtable 0084EEC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition (vtable 0084EEC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084EEC0Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084EEC0 : C_0084A720 {
-    virtual ~C_0084EEC0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition();
 };
-C_0084EEC0::~C_0084EEC0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition::~boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPosition() {}
 
 /* SLUS_218.46 0x001EB700 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084EEF0 (vtable 0084EEF0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPriority (vtable 0084EEF0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084EEF0Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPriorityFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084EEF0 : C_0084A720 {
-    virtual ~C_0084EEF0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPriority : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPriority();
 };
-C_0084EEF0::~C_0084EEF0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPriority::~boost_detail_sp_counted_impl_p_Message_MsgGetHomingAttackPriority() {}
 
 /* SLUS_218.46 0x001EB760 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084EF20 (vtable 0084EF20) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetPosition (vtable 0084EF20) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084EF20Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_Message_MsgGetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084EF20 : C_0084A720 {
-    virtual ~C_0084EF20();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPosition : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPosition();
 };
-C_0084EF20::~C_0084EF20() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetPosition::~boost_detail_sp_counted_impl_p_Message_MsgGetPosition() {}
 
 /* SLUS_218.46 0x001EB7C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084EF50 (vtable 0084EF50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPriority (vtable 0084EF50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084EF50Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPriorityFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084EF50 : C_0084A720 {
-    virtual ~C_0084EF50();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPriority : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPriority();
 };
-C_0084EF50::~C_0084EF50() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPriority::~boost_detail_sp_counted_impl_p_Message_MsgGetLightSpeedDashPriority() {}
 
 /* SLUS_218.46 0x001EB820 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084EF80 (vtable 0084EF80) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgChangeAdsorbRing (vtable 0084EF80) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084EF80Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgChangeAdsorbRingFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084EF80 : C_0084A720 {
-    virtual ~C_0084EF80();
+struct boost_detail_sp_counted_impl_p_Message_MsgChangeAdsorbRing : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgChangeAdsorbRing();
 };
-C_0084EF80::~C_0084EF80() {}
+boost_detail_sp_counted_impl_p_Message_MsgChangeAdsorbRing::~boost_detail_sp_counted_impl_p_Message_MsgChangeAdsorbRing() {}
 
 /* SLUS_218.46 0x001EB880 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084EFB0 (vtable 0084EFB0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathIsWallWalk (vtable 0084EFB0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084EFB0Fv
+// SYMBOL: __dt__66boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathIsWallWalkFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084EFB0 : C_0084A720 {
-    virtual ~C_0084EFB0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathIsWallWalk : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathIsWallWalk();
 };
-C_0084EFB0::~C_0084EFB0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathIsWallWalk::~boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathIsWallWalk() {}
 
 /* SLUS_218.46 0x001EB8E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084EFE0 (vtable 0084EFE0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathController (vtable 0084EFE0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084EFE0Fv
+// SYMBOL: __dt__66boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathControllerFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084EFE0 : C_0084A720 {
-    virtual ~C_0084EFE0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathController : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathController();
 };
-C_0084EFE0::~C_0084EFE0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathController::~boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathController() {}
 
 /* SLUS_218.46 0x001EB940 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F010 (vtable 0084F010) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetPathContainerAndIndex (vtable 0084F010) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F010Fv
+// SYMBOL: __dt__66boost_detail_sp_counted_impl_p_Message_MsgGetPathContainerAndIndexFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F010 : C_0084A720 {
-    virtual ~C_0084F010();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPathContainerAndIndex : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPathContainerAndIndex();
 };
-C_0084F010::~C_0084F010() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetPathContainerAndIndex::~boost_detail_sp_counted_impl_p_Message_MsgGetPathContainerAndIndex() {}
 
 /* SLUS_218.46 0x001F0AC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F190 (vtable 0084F190) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgHitRigidBody (vtable 0084F190) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F190Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_Message_MsgHitRigidBodyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F190 : C_0084A720 {
-    virtual ~C_0084F190();
+struct boost_detail_sp_counted_impl_p_Message_MsgHitRigidBody : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgHitRigidBody();
 };
-C_0084F190::~C_0084F190() {}
+boost_detail_sp_counted_impl_p_Message_MsgHitRigidBody::~boost_detail_sp_counted_impl_p_Message_MsgHitRigidBody() {}
 
 /* SLUS_218.46 0x001F0B20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F1C0 (vtable 0084F1C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBody (vtable 0084F1C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F1C0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBodyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F1C0 : C_0084A720 {
-    virtual ~C_0084F1C0();
+struct boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBody : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBody();
 };
-C_0084F1C0::~C_0084F1C0() {}
+boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBody::~boost_detail_sp_counted_impl_p_Message_MsgLeaveRigidBody() {}
 
 /* SLUS_218.46 0x001FCF60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F5B0 (vtable 0084F5B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision (vtable 0084F5B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F5B0Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F5B0 : C_0084A720 {
-    virtual ~C_0084F5B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision();
 };
-C_0084F5B0::~C_0084F5B0() {}
+boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision::~boost_detail_sp_counted_impl_p_Message_MsgLeaveEventCollision() {}
 
 /* SLUS_218.46 0x001FCFC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F5E0 (vtable 0084F5E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgHitEventCollision (vtable 0084F5E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F5E0Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgHitEventCollisionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F5E0 : C_0084A720 {
-    virtual ~C_0084F5E0();
+struct boost_detail_sp_counted_impl_p_Message_MsgHitEventCollision : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgHitEventCollision();
 };
-C_0084F5E0::~C_0084F5E0() {}
+boost_detail_sp_counted_impl_p_Message_MsgHitEventCollision::~boost_detail_sp_counted_impl_p_Message_MsgHitEventCollision() {}
 
 /* SLUS_218.46 0x002035B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F6E0 (vtable 0084F6E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPostureInput2DKeepRunning (vtable 0084F6E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F6E0Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_CSonicPostureInput2DKeepRunningFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F6E0 : C_0084A720 {
-    virtual ~C_0084F6E0();
+struct boost_detail_sp_counted_impl_p_CSonicPostureInput2DKeepRunning : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPostureInput2DKeepRunning();
 };
-C_0084F6E0::~C_0084F6E0() {}
+boost_detail_sp_counted_impl_p_CSonicPostureInput2DKeepRunning::~boost_detail_sp_counted_impl_p_CSonicPostureInput2DKeepRunning() {}
 
 /* SLUS_218.46 0x00203610 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F700 (vtable 0084F700) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput2DStandard (vtable 0084F700) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F700Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput2DStandardFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F700 : C_0084A720 {
-    virtual ~C_0084F700();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput2DStandard : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput2DStandard();
 };
-C_0084F700::~C_0084F700() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput2DStandard::~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInput2DStandard() {}
 
 /* SLUS_218.46 0x00205ED0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F720 (vtable 0084F720) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStop2D (vtable 0084F720) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F720Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStop2DFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F720 : C_0084A720 {
-    virtual ~C_0084F720();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStop2D : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStop2D();
 };
-C_0084F720::~C_0084F720() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStop2D::~boost_detail_sp_counted_impl_p_CPlayerSpeedPostureStop2D() {}
 
 /* SLUS_218.46 0x00205F30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F740 (vtable 0084F740) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPosture2DBobsleigh (vtable 0084F740) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F740Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CSonicPosture2DBobsleighFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F740 : C_0084A720 {
-    virtual ~C_0084F740();
+struct boost_detail_sp_counted_impl_p_CSonicPosture2DBobsleigh : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPosture2DBobsleigh();
 };
-C_0084F740::~C_0084F740() {}
+boost_detail_sp_counted_impl_p_CSonicPosture2DBobsleigh::~boost_detail_sp_counted_impl_p_CSonicPosture2DBobsleigh() {}
 
 /* SLUS_218.46 0x00205F90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F760 (vtable 0084F760) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon (vtable 0084F760) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F760Fv
+// SYMBOL: __dt__85boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F760 : C_0084A720 {
-    virtual ~C_0084F760();
+struct boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon();
 };
-C_0084F760::~C_0084F760() {}
+boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon::~boost_detail_sp_counted_impl_p_TPostureExternalTakeObject_CPlayerSpeedPosture2DCommon() {}
 
 /* SLUS_218.46 0x00205FF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F7C0 (vtable 0084F7C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture2DCommon (vtable 0084F7C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F7C0Fv
+// SYMBOL: __dt__80boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F7C0 : C_0084A720 {
-    virtual ~C_0084F7C0();
+struct boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture2DCommon();
 };
-C_0084F7C0::~C_0084F7C0() {}
+boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture2DCommon::~boost_detail_sp_counted_impl_p_TPostureWallWalkReady_CPlayerSpeedPosture2DCommon() {}
 
 /* SLUS_218.46 0x00206050 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F820 (vtable 0084F820) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture2DCommon (vtable 0084F820) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F820Fv
+// SYMBOL: __dt__80boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F820 : C_0084A720 {
-    virtual ~C_0084F820();
+struct boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture2DCommon();
 };
-C_0084F820::~C_0084F820() {}
+boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture2DCommon::~boost_detail_sp_counted_impl_p_TPostureWallJumpReady_CPlayerSpeedPosture2DCommon() {}
 
 /* SLUS_218.46 0x002060B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F880 (vtable 0084F880) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture2DCommon (vtable 0084F880) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F880Fv
+// SYMBOL: __dt__79boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F880 : C_0084A720 {
-    virtual ~C_0084F880();
+struct boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture2DCommon();
 };
-C_0084F880::~C_0084F880() {}
+boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture2DCommon::~boost_detail_sp_counted_impl_p_TPostureShoesSliding_CPlayerSpeedPosture2DCommon() {}
 
 /* SLUS_218.46 0x00206110 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F8E0 (vtable 0084F8E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon (vtable 0084F8E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F8E0Fv
+// SYMBOL: __dt__81boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F8E0 : C_0084A720 {
-    virtual ~C_0084F8E0();
+struct boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon();
 };
-C_0084F8E0::~C_0084F8E0() {}
+boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon::~boost_detail_sp_counted_impl_p_TPostureLightSpeedDash_CPlayerSpeedPosture2DCommon() {}
 
 /* SLUS_218.46 0x00206170 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F940 (vtable 0084F940) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicPosture2DSliding (vtable 0084F940) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F940Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_CSonicPosture2DSlidingFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F940 : C_0084A720 {
-    virtual ~C_0084F940();
+struct boost_detail_sp_counted_impl_p_CSonicPosture2DSliding : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicPosture2DSliding();
 };
-C_0084F940::~C_0084F940() {}
+boost_detail_sp_counted_impl_p_CSonicPosture2DSliding::~boost_detail_sp_counted_impl_p_CSonicPosture2DSliding() {}
 
 /* SLUS_218.46 0x002061D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F960 (vtable 0084F960) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture2DCommon (vtable 0084F960) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F960Fv
+// SYMBOL: __dt__71boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F960 : C_0084A720 {
-    virtual ~C_0084F960();
+struct boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture2DCommon();
 };
-C_0084F960::~C_0084F960() {}
+boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture2DCommon::~boost_detail_sp_counted_impl_p_TPostureStop_CPlayerSpeedPosture2DCommon() {}
 
 /* SLUS_218.46 0x00206230 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084F9C0 (vtable 0084F9C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture2DCommon (vtable 0084F9C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084F9C0Fv
+// SYMBOL: __dt__72boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture2DCommonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084F9C0 : C_0084A720 {
-    virtual ~C_0084F9C0();
+struct boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture2DCommon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture2DCommon();
 };
-C_0084F9C0::~C_0084F9C0() {}
+boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture2DCommon::~boost_detail_sp_counted_impl_p_TPostureBrake_CPlayerSpeedPosture2DCommon() {}
 
 /* SLUS_218.46 0x00206290 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084FA20 (vtable 0084FA20) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DVerticalAir (vtable 0084FA20) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084FA20Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DVerticalAirFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084FA20 : C_0084A720 {
-    virtual ~C_0084FA20();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DVerticalAir : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DVerticalAir();
 };
-C_0084FA20::~C_0084FA20() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DVerticalAir::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DVerticalAir() {}
 
 /* SLUS_218.46 0x002062F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084FA60 (vtable 0084FA60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DStandard (vtable 0084FA60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084FA60Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DStandardFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084FA60 : C_0084A720 {
-    virtual ~C_0084FA60();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DStandard : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DStandard();
 };
-C_0084FA60::~C_0084FA60() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DStandard::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DStandard() {}
 
 /* SLUS_218.46 0x00208CD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084FBC0 (vtable 0084FBC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateEndSlow (vtable 0084FBC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084FBC0Fv
+// SYMBOL: __dt__71boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateEndSlowFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084FBC0 : C_0084A720 {
-    virtual ~C_0084FBC0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateEndSlow : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateEndSlow();
 };
-C_0084FBC0::~C_0084FBC0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateEndSlow::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateEndSlow() {}
 
 /* SLUS_218.46 0x00208D30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084FC10 (vtable 0084FC10) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateQTE (vtable 0084FC10) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084FC10Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateQTEFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084FC10 : C_0084A720 {
-    virtual ~C_0084FC10();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateQTE : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateQTE();
 };
-C_0084FC10::~C_0084FC10() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateQTE::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateQTE() {}
 
 /* SLUS_218.46 0x00208D90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084FC60 (vtable 0084FC60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBeginSlow (vtable 0084FC60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084FC60Fv
+// SYMBOL: __dt__73boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBeginSlowFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084FC60 : C_0084A720 {
-    virtual ~C_0084FC60();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBeginSlow : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBeginSlow();
 };
-C_0084FC60::~C_0084FC60() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBeginSlow::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBeginSlow() {}
 
 /* SLUS_218.46 0x00208DF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084FCE0 (vtable 0084FCE0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBegin (vtable 0084FCE0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084FCE0Fv
+// SYMBOL: __dt__69boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBeginFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084FCE0 : C_0084A720 {
-    virtual ~C_0084FCE0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBegin : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBegin();
 };
-C_0084FCE0::~C_0084FCE0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBegin::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateTrickJump_CStateBegin() {}
 
 /* SLUS_218.46 0x00209C40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0084FDF0 (vtable 0084FDF0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgStartCrashWall (vtable 0084FDF0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0084FDF0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgStartCrashWallFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0084FDF0 : C_0084A720 {
-    virtual ~C_0084FDF0();
+struct boost_detail_sp_counted_impl_p_Message_MsgStartCrashWall : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgStartCrashWall();
 };
-C_0084FDF0::~C_0084FDF0() {}
+boost_detail_sp_counted_impl_p_Message_MsgStartCrashWall::~boost_detail_sp_counted_impl_p_Message_MsgStartCrashWall() {}
 
 /* SLUS_218.46 0x002141E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008501F0 (vtable 008501F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgIsBrokenForecast (vtable 008501F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008501F0Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgIsBrokenForecastFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008501F0 : C_0084A720 {
-    virtual ~C_008501F0();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsBrokenForecast : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsBrokenForecast();
 };
-C_008501F0::~C_008501F0() {}
+boost_detail_sp_counted_impl_p_Message_MsgIsBrokenForecast::~boost_detail_sp_counted_impl_p_Message_MsgIsBrokenForecast() {}
 
 /* SLUS_218.46 0x00215850 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850260 (vtable 00850260) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CRigidBody (vtable 00850260) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850260Fv
+// SYMBOL: __dt__41boost_detail_sp_counted_impl_p_CRigidBodyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850260 : C_0084A720 {
-    virtual ~C_00850260();
+struct boost_detail_sp_counted_impl_p_CRigidBody : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CRigidBody();
 };
-C_00850260::~C_00850260() {}
+boost_detail_sp_counted_impl_p_CRigidBody::~boost_detail_sp_counted_impl_p_CRigidBody() {}
 
 /* SLUS_218.46 0x00229150 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008504C0 (vtable 008504C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_KeyframedPathScene (vtable 008504C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008504C0Fv
+// SYMBOL: __dt__49boost_detail_sp_counted_impl_p_KeyframedPathSceneFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008504C0 : C_0084A720 {
-    virtual ~C_008504C0();
+struct boost_detail_sp_counted_impl_p_KeyframedPathScene : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_KeyframedPathScene();
 };
-C_008504C0::~C_008504C0() {}
+boost_detail_sp_counted_impl_p_KeyframedPathScene::~boost_detail_sp_counted_impl_p_KeyframedPathScene() {}
 
 /* SLUS_218.46 0x002291B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008504E0 (vtable 008504E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_KeyframedPathManager (vtable 008504E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008504E0Fv
+// SYMBOL: __dt__51boost_detail_sp_counted_impl_p_KeyframedPathManagerFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008504E0 : C_0084A720 {
-    virtual ~C_008504E0();
+struct boost_detail_sp_counted_impl_p_KeyframedPathManager : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_KeyframedPathManager();
 };
-C_008504E0::~C_008504E0() {}
+boost_detail_sp_counted_impl_p_KeyframedPathManager::~boost_detail_sp_counted_impl_p_KeyframedPathManager() {}
 
 /* SLUS_218.46 0x00229210 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850510 (vtable 00850510) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_PathAnimation_Entity (vtable 00850510) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850510Fv
+// SYMBOL: __dt__51boost_detail_sp_counted_impl_p_PathAnimation_EntityFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850510 : C_0084A720 {
-    virtual ~C_00850510();
+struct boost_detail_sp_counted_impl_p_PathAnimation_Entity : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_PathAnimation_Entity();
 };
-C_00850510::~C_00850510() {}
+boost_detail_sp_counted_impl_p_PathAnimation_Entity::~boost_detail_sp_counted_impl_p_PathAnimation_Entity() {}
 
 /* SLUS_218.46 0x00229270 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850540 (vtable 00850540) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_KeyframedPath (vtable 00850540) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850540Fv
+// SYMBOL: __dt__44boost_detail_sp_counted_impl_p_KeyframedPathFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850540 : C_0084A720 {
-    virtual ~C_00850540();
+struct boost_detail_sp_counted_impl_p_KeyframedPath : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_KeyframedPath();
 };
-C_00850540::~C_00850540() {}
+boost_detail_sp_counted_impl_p_KeyframedPath::~boost_detail_sp_counted_impl_p_KeyframedPath() {}
 
 /* SLUS_218.46 0x0022A2B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008505C0 (vtable 008505C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_PathAnimation_Controller (vtable 008505C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008505C0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_PathAnimation_ControllerFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008505C0 : C_0084A720 {
-    virtual ~C_008505C0();
+struct boost_detail_sp_counted_impl_p_PathAnimation_Controller : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_PathAnimation_Controller();
 };
-C_008505C0::~C_008505C0() {}
+boost_detail_sp_counted_impl_p_PathAnimation_Controller::~boost_detail_sp_counted_impl_p_PathAnimation_Controller() {}
 
 /* SLUS_218.46 0x0022B850 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850600 (vtable 00850600) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float (vtable 00850600) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850600Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_floatFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850600 : C_0084A720 {
-    virtual ~C_00850600();
+struct boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float();
 };
-C_00850600::~C_00850600() {}
+boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float::~boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_float() {}
 
 /* SLUS_218.46 0x0022B8B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850620 (vtable 00850620) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short (vtable 00850620) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850620Fv
+// SYMBOL: __dt__85boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_shortFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850620 : C_0084A720 {
-    virtual ~C_00850620();
+struct boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short();
 };
-C_00850620::~C_00850620() {}
+boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short::~boost_detail_sp_counted_impl_p_std_vector_unsigned_short_std_allocator_unsigned_short() {}
 
 /* SLUS_218.46 0x00230830 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008508C0 (vtable 008508C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgHitForwardPath (vtable 008508C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008508C0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgHitForwardPathFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008508C0 : C_0084A720 {
-    virtual ~C_008508C0();
+struct boost_detail_sp_counted_impl_p_Message_MsgHitForwardPath : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgHitForwardPath();
 };
-C_008508C0::~C_008508C0() {}
+boost_detail_sp_counted_impl_p_Message_MsgHitForwardPath::~boost_detail_sp_counted_impl_p_Message_MsgHitForwardPath() {}
 
 /* SLUS_218.46 0x00230890 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008508F0 (vtable 008508F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetWallWalkVelocity (vtable 008508F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008508F0Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_Message_MsgGetWallWalkVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008508F0 : C_0084A720 {
-    virtual ~C_008508F0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetWallWalkVelocity : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetWallWalkVelocity();
 };
-C_008508F0::~C_008508F0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetWallWalkVelocity::~boost_detail_sp_counted_impl_p_Message_MsgGetWallWalkVelocity() {}
 
 /* SLUS_218.46 0x002308F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850920 (vtable 00850920) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetOldVelocity (vtable 00850920) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850920Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgGetOldVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850920 : C_0084A720 {
-    virtual ~C_00850920();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetOldVelocity : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetOldVelocity();
 };
-C_00850920::~C_00850920() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetOldVelocity::~boost_detail_sp_counted_impl_p_Message_MsgGetOldVelocity() {}
 
 /* SLUS_218.46 0x00230950 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850950 (vtable 00850950) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetOldPosition (vtable 00850950) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850950Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgGetOldPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850950 : C_0084A720 {
-    virtual ~C_00850950();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetOldPosition : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetOldPosition();
 };
-C_00850950::~C_00850950() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetOldPosition::~boost_detail_sp_counted_impl_p_Message_MsgGetOldPosition() {}
 
 /* SLUS_218.46 0x002309B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850980 (vtable 00850980) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetVelocity (vtable 00850980) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850980Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_Message_MsgGetVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850980 : C_0084A720 {
-    virtual ~C_00850980();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetVelocity : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetVelocity();
 };
-C_00850980::~C_00850980() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetVelocity::~boost_detail_sp_counted_impl_p_Message_MsgGetVelocity() {}
 
 /* SLUS_218.46 0x00231E70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850A50 (vtable 00850A50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgHit2DPath (vtable 00850A50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850A50Fv
+// SYMBOL: __dt__51boost_detail_sp_counted_impl_p_Message_MsgHit2DPathFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850A50 : C_0084A720 {
-    virtual ~C_00850A50();
+struct boost_detail_sp_counted_impl_p_Message_MsgHit2DPath : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgHit2DPath();
 };
-C_00850A50::~C_00850A50() {}
+boost_detail_sp_counted_impl_p_Message_MsgHit2DPath::~boost_detail_sp_counted_impl_p_Message_MsgHit2DPath() {}
 
 /* SLUS_218.46 0x00235D80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850CF0 (vtable 00850CF0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_SplinePath_Spline (vtable 00850CF0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850CF0Fv
+// SYMBOL: __dt__48boost_detail_sp_counted_impl_p_SplinePath_SplineFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850CF0 : C_0084A720 {
-    virtual ~C_00850CF0();
+struct boost_detail_sp_counted_impl_p_SplinePath_Spline : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_SplinePath_Spline();
 };
-C_00850CF0::~C_00850CF0() {}
+boost_detail_sp_counted_impl_p_SplinePath_Spline::~boost_detail_sp_counted_impl_p_SplinePath_Spline() {}
 
 /* SLUS_218.46 0x00235DE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850D10 (vtable 00850D10) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_SplinePath_Spline3D (vtable 00850D10) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850D10Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_SplinePath_Spline3DFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850D10 : C_0084A720 {
-    virtual ~C_00850D10();
+struct boost_detail_sp_counted_impl_p_SplinePath_Spline3D : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_SplinePath_Spline3D();
 };
-C_00850D10::~C_00850D10() {}
+boost_detail_sp_counted_impl_p_SplinePath_Spline3D::~boost_detail_sp_counted_impl_p_SplinePath_Spline3D() {}
 
 /* SLUS_218.46 0x00236870 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850D30 (vtable 00850D30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_SplinePath_Instance (vtable 00850D30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850D30Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_SplinePath_InstanceFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850D30 : C_0084A720 {
-    virtual ~C_00850D30();
+struct boost_detail_sp_counted_impl_p_SplinePath_Instance : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_SplinePath_Instance();
 };
-C_00850D30::~C_00850D30() {}
+boost_detail_sp_counted_impl_p_SplinePath_Instance::~boost_detail_sp_counted_impl_p_SplinePath_Instance() {}
 
 /* SLUS_218.46 0x00237F70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850D50 (vtable 00850D50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_SplinePath_SceneBinary (vtable 00850D50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850D50Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_SplinePath_SceneBinaryFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850D50 : C_0084A720 {
-    virtual ~C_00850D50();
+struct boost_detail_sp_counted_impl_p_SplinePath_SceneBinary : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_SplinePath_SceneBinary();
 };
-C_00850D50::~C_00850D50() {}
+boost_detail_sp_counted_impl_p_SplinePath_SceneBinary::~boost_detail_sp_counted_impl_p_SplinePath_SceneBinary() {}
 
 /* SLUS_218.46 0x00237FD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850D70 (vtable 00850D70) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPathController (vtable 00850D70) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850D70Fv
+// SYMBOL: __dt__46boost_detail_sp_counted_impl_p_CPathControllerFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850D70 : C_0084A720 {
-    virtual ~C_00850D70();
+struct boost_detail_sp_counted_impl_p_CPathController : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPathController();
 };
-C_00850D70::~C_00850D70() {}
+boost_detail_sp_counted_impl_p_CPathController::~boost_detail_sp_counted_impl_p_CPathController() {}
 
 /* SLUS_218.46 0x00238030 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850D90 (vtable 00850D90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPathContainer (vtable 00850D90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850D90Fv
+// SYMBOL: __dt__45boost_detail_sp_counted_impl_p_CPathContainerFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850D90 : C_0084A720 {
-    virtual ~C_00850D90();
+struct boost_detail_sp_counted_impl_p_CPathContainer : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPathContainer();
 };
-C_00850D90::~C_00850D90() {}
+boost_detail_sp_counted_impl_p_CPathContainer::~boost_detail_sp_counted_impl_p_CPathContainer() {}
 
 /* SLUS_218.46 0x0023A9A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00850DC0 (vtable 00850DC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CConvexShape (vtable 00850DC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00850DC0Fv
+// SYMBOL: __dt__43boost_detail_sp_counted_impl_p_CConvexShapeFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00850DC0 : C_0084A720 {
-    virtual ~C_00850DC0();
+struct boost_detail_sp_counted_impl_p_CConvexShape : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CConvexShape();
 };
-C_00850DC0::~C_00850DC0() {}
+boost_detail_sp_counted_impl_p_CConvexShape::~boost_detail_sp_counted_impl_p_CConvexShape() {}
 
 /* SLUS_218.46 0x00256F40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00851560 (vtable 00851560) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgPlayCSD (vtable 00851560) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00851560Fv
+// SYMBOL: __dt__49boost_detail_sp_counted_impl_p_Message_MsgPlayCSDFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00851560 : C_0084A720 {
-    virtual ~C_00851560();
+struct boost_detail_sp_counted_impl_p_Message_MsgPlayCSD : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgPlayCSD();
 };
-C_00851560::~C_00851560() {}
+boost_detail_sp_counted_impl_p_Message_MsgPlayCSD::~boost_detail_sp_counted_impl_p_Message_MsgPlayCSD() {}
 
 /* SLUS_218.46 0x00256FA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00851590 (vtable 00851590) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetDamageSuccessInfo (vtable 00851590) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00851590Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_Message_MsgGetDamageSuccessInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00851590 : C_0084A720 {
-    virtual ~C_00851590();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetDamageSuccessInfo : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetDamageSuccessInfo();
 };
-C_00851590::~C_00851590() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetDamageSuccessInfo::~boost_detail_sp_counted_impl_p_Message_MsgGetDamageSuccessInfo() {}
 
 /* SLUS_218.46 0x00257000 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008515C0 (vtable 008515C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetAttackerPosition (vtable 008515C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008515C0Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_Message_MsgGetAttackerPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008515C0 : C_0084A720 {
-    virtual ~C_008515C0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetAttackerPosition : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetAttackerPosition();
 };
-C_008515C0::~C_008515C0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetAttackerPosition::~boost_detail_sp_counted_impl_p_Message_MsgGetAttackerPosition() {}
 
 /* SLUS_218.46 0x00257060 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008515F0 (vtable 008515F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo (vtable 008515F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008515F0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008515F0 : C_0084A720 {
-    virtual ~C_008515F0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo();
 };
-C_008515F0::~C_008515F0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo::~boost_detail_sp_counted_impl_p_Message_MsgGetDamageInfo() {}
 
 /* SLUS_218.46 0x002570C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00851620 (vtable 00851620) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgExitEvilAction (vtable 00851620) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00851620Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgExitEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00851620 : C_0084A720 {
-    virtual ~C_00851620();
+struct boost_detail_sp_counted_impl_p_Message_MsgExitEvilAction : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgExitEvilAction();
 };
-C_00851620::~C_00851620() {}
+boost_detail_sp_counted_impl_p_Message_MsgExitEvilAction::~boost_detail_sp_counted_impl_p_Message_MsgExitEvilAction() {}
 
 /* SLUS_218.46 0x00257120 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00851650 (vtable 00851650) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgIsFloating (vtable 00851650) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00851650Fv
+// SYMBOL: __dt__52boost_detail_sp_counted_impl_p_Message_MsgIsFloatingFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00851650 : C_0084A720 {
-    virtual ~C_00851650();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsFloating : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsFloating();
 };
-C_00851650::~C_00851650() {}
+boost_detail_sp_counted_impl_p_Message_MsgIsFloating::~boost_detail_sp_counted_impl_p_Message_MsgIsFloating() {}
 
 /* SLUS_218.46 0x00265030 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008518C0 (vtable 008518C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateToBottomPath (vtable 008518C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008518C0Fv
+// SYMBOL: __dt__77boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateToBottomPathFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008518C0 : C_0084A720 {
-    virtual ~C_008518C0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateToBottomPath : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateToBottomPath();
 };
-C_008518C0::~C_008518C0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateToBottomPath::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateToBottomPath() {}
 
 /* SLUS_218.46 0x00265090 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00851910 (vtable 00851910) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateReversePath (vtable 00851910) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00851910Fv
+// SYMBOL: __dt__76boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateReversePathFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00851910 : C_0084A720 {
-    virtual ~C_00851910();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateReversePath : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateReversePath();
 };
-C_00851910::~C_00851910() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateReversePath::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateReversePath() {}
 
 /* SLUS_218.46 0x002650F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00851930 (vtable 00851930) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateNormal (vtable 00851930) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00851930Fv
+// SYMBOL: __dt__71boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateNormalFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00851930 : C_0084A720 {
-    virtual ~C_00851930();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateNormal : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateNormal();
 };
-C_00851930::~C_00851930() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateNormal::~boost_detail_sp_counted_impl_p_CPlayerSpeedPosture2DCommon_CStateNormal() {}
 
 /* SLUS_218.46 0x00275860 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00851AD0 (vtable 00851AD0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgCatchBarStatus (vtable 00851AD0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00851AD0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgCatchBarStatusFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00851AD0 : C_0084A720 {
-    virtual ~C_00851AD0();
+struct boost_detail_sp_counted_impl_p_Message_MsgCatchBarStatus : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgCatchBarStatus();
 };
-C_00851AD0::~C_00851AD0() {}
+boost_detail_sp_counted_impl_p_Message_MsgCatchBarStatus::~boost_detail_sp_counted_impl_p_Message_MsgCatchBarStatus() {}
 
 /* SLUS_218.46 0x002758C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00851B00 (vtable 00851B00) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetActionInfoEvilAction (vtable 00851B00) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00851B00Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_Message_MsgGetActionInfoEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00851B00 : C_0084A720 {
-    virtual ~C_00851B00();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetActionInfoEvilAction : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetActionInfoEvilAction();
 };
-C_00851B00::~C_00851B00() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetActionInfoEvilAction::~boost_detail_sp_counted_impl_p_Message_MsgGetActionInfoEvilAction() {}
 
 /* SLUS_218.46 0x00275920 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00851B30 (vtable 00851B30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgCanCatching (vtable 00851B30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00851B30Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_Message_MsgCanCatchingFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00851B30 : C_0084A720 {
-    virtual ~C_00851B30();
+struct boost_detail_sp_counted_impl_p_Message_MsgCanCatching : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgCanCatching();
 };
-C_00851B30::~C_00851B30() {}
+boost_detail_sp_counted_impl_p_Message_MsgCanCatching::~boost_detail_sp_counted_impl_p_Message_MsgCanCatching() {}
 
 /* SLUS_218.46 0x00275980 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00851B60 (vtable 00851B60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgForReadyEvilAction (vtable 00851B60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00851B60Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_Message_MsgForReadyEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00851B60 : C_0084A720 {
-    virtual ~C_00851B60();
+struct boost_detail_sp_counted_impl_p_Message_MsgForReadyEvilAction : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgForReadyEvilAction();
 };
-C_00851B60::~C_00851B60() {}
+boost_detail_sp_counted_impl_p_Message_MsgForReadyEvilAction::~boost_detail_sp_counted_impl_p_Message_MsgForReadyEvilAction() {}
 
 /* SLUS_218.46 0x00277450 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00851B90 (vtable 00851B90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_clAllOne (vtable 00851B90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00851B90Fv
+// SYMBOL: __dt__39boost_detail_sp_counted_impl_p_clAllOneFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00851B90 : C_0084A720 {
-    virtual ~C_00851B90();
+struct boost_detail_sp_counted_impl_p_clAllOne : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_clAllOne();
 };
-C_00851B90::~C_00851B90() {}
+boost_detail_sp_counted_impl_p_clAllOne::~boost_detail_sp_counted_impl_p_clAllOne() {}
 
 /* SLUS_218.46 0x00279330 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00851C00 (vtable 00851C00) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmSearchEye (vtable 00851C00) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00851C00Fv
+// SYMBOL: __dt__43boost_detail_sp_counted_impl_p_EnmSearchEyeFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00851C00 : C_0084A720 {
-    virtual ~C_00851C00();
+struct boost_detail_sp_counted_impl_p_EnmSearchEye : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmSearchEye();
 };
-C_00851C00::~C_00851C00() {}
+boost_detail_sp_counted_impl_p_EnmSearchEye::~boost_detail_sp_counted_impl_p_EnmSearchEye() {}
 
 /* SLUS_218.46 0x00279570 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00851CB0 (vtable 00851CB0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl (vtable 00851CB0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00851CB0Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControlFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00851CB0 : C_0084A720 {
-    virtual ~C_00851CB0();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl();
 };
-C_00851CB0::~C_00851CB0() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl::~boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl() {}
 
 /* SLUS_218.46 0x0029A7A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852090 (vtable 00852090) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad (vtable 00852090) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852090Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPadFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852090 : C_0084A720 {
-    virtual ~C_00852090();
+struct boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad();
 };
-C_00852090::~C_00852090() {}
+boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad::~boost_detail_sp_counted_impl_p_Message_MsgEnablePlayerPad() {}
 
 /* SLUS_218.46 0x0029A800 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008520C0 (vtable 008520C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetGroundInfo (vtable 008520C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008520C0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_Message_MsgGetGroundInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008520C0 : C_0084A720 {
-    virtual ~C_008520C0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetGroundInfo : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetGroundInfo();
 };
-C_008520C0::~C_008520C0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetGroundInfo::~boost_detail_sp_counted_impl_p_Message_MsgGetGroundInfo() {}
 
 /* SLUS_218.46 0x0029A860 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008520E0 (vtable 008520E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetRestartInfo (vtable 008520E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008520E0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgGetRestartInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008520E0 : C_0084A720 {
-    virtual ~C_008520E0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetRestartInfo : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetRestartInfo();
 };
-C_008520E0::~C_008520E0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetRestartInfo::~boost_detail_sp_counted_impl_p_Message_MsgGetRestartInfo() {}
 
 /* SLUS_218.46 0x0029A8C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852110 (vtable 00852110) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgIsDead (vtable 00852110) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852110Fv
+// SYMBOL: __dt__48boost_detail_sp_counted_impl_p_Message_MsgIsDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852110 : C_0084A720 {
-    virtual ~C_00852110();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsDead : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsDead();
 };
-C_00852110::~C_00852110() {}
+boost_detail_sp_counted_impl_p_Message_MsgIsDead::~boost_detail_sp_counted_impl_p_Message_MsgIsDead() {}
 
 /* SLUS_218.46 0x0029A920 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852130 (vtable 00852130) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode (vtable 00852130) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852130Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgChangeForwardModeFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852130 : C_0084A720 {
-    virtual ~C_00852130();
+struct boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode();
 };
-C_00852130::~C_00852130() {}
+boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode::~boost_detail_sp_counted_impl_p_Message_MsgChangeForwardMode() {}
 
 /* SLUS_218.46 0x0029A980 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852160 (vtable 00852160) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgChange2DMode (vtable 00852160) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852160Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_Message_MsgChange2DModeFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852160 : C_0084A720 {
-    virtual ~C_00852160();
+struct boost_detail_sp_counted_impl_p_Message_MsgChange2DMode : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgChange2DMode();
 };
-C_00852160::~C_00852160() {}
+boost_detail_sp_counted_impl_p_Message_MsgChange2DMode::~boost_detail_sp_counted_impl_p_Message_MsgChange2DMode() {}
 
 /* SLUS_218.46 0x0029A9E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852190 (vtable 00852190) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgChange3DMode (vtable 00852190) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852190Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_Message_MsgChange3DModeFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852190 : C_0084A720 {
-    virtual ~C_00852190();
+struct boost_detail_sp_counted_impl_p_Message_MsgChange3DMode : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgChange3DMode();
 };
-C_00852190::~C_00852190() {}
+boost_detail_sp_counted_impl_p_Message_MsgChange3DMode::~boost_detail_sp_counted_impl_p_Message_MsgChange3DMode() {}
 
 /* SLUS_218.46 0x0029D270 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008522B0 (vtable 008522B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgFinishCrashWall (vtable 008522B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008522B0Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgFinishCrashWallFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008522B0 : C_0084A720 {
-    virtual ~C_008522B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgFinishCrashWall : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgFinishCrashWall();
 };
-C_008522B0::~C_008522B0() {}
+boost_detail_sp_counted_impl_p_Message_MsgFinishCrashWall::~boost_detail_sp_counted_impl_p_Message_MsgFinishCrashWall() {}
 
 /* SLUS_218.46 0x002AAC70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008525B0 (vtable 008525B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoosting (vtable 008525B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008525B0Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostingFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008525B0 : C_0084A720 {
-    virtual ~C_008525B0();
+struct boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoosting : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoosting();
 };
-C_008525B0::~C_008525B0() {}
+boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoosting::~boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoosting() {}
 
 /* SLUS_218.46 0x002AACD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852600 (vtable 00852600) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostEnd (vtable 00852600) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852600Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostEndFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852600 : C_0084A720 {
-    virtual ~C_00852600();
+struct boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostEnd : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostEnd();
 };
-C_00852600::~C_00852600() {}
+boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostEnd::~boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostEnd() {}
 
 /* SLUS_218.46 0x002AAD30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852620 (vtable 00852620) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostBegin (vtable 00852620) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852620Fv
+// SYMBOL: __dt__66boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostBeginFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852620 : C_0084A720 {
-    virtual ~C_00852620();
+struct boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostBegin : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostBegin();
 };
-C_00852620::~C_00852620() {}
+boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostBegin::~boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateBoostBegin() {}
 
 /* SLUS_218.46 0x002AAD90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852640 (vtable 00852640) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateNoBoost (vtable 00852640) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852640Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateNoBoostFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852640 : C_0084A720 {
-    virtual ~C_00852640();
+struct boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateNoBoost : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateNoBoost();
 };
-C_00852640::~C_00852640() {}
+boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateNoBoost::~boost_detail_sp_counted_impl_p_CBoostCameraPlugin_CStateNoBoost() {}
 
 /* SLUS_218.46 0x002AB9E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852740 (vtable 00852740) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeSecond (vtable 00852740) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852740Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeSecondFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852740 : C_0084A720 {
-    virtual ~C_00852740();
+struct boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeSecond : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeSecond();
 };
-C_00852740::~C_00852740() {}
+boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeSecond::~boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeSecond() {}
 
 /* SLUS_218.46 0x002ABA40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852790 (vtable 00852790) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeFirst (vtable 00852790) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852790Fv
+// SYMBOL: __dt__66boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeFirstFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852790 : C_0084A720 {
-    virtual ~C_00852790();
+struct boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeFirst : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeFirst();
 };
-C_00852790::~C_00852790() {}
+boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeFirst::~boost_detail_sp_counted_impl_p_CShakeCameraPlugin_CStateShakeFirst() {}
 
 /* SLUS_218.46 0x002AE4A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852860 (vtable 00852860) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetPathController (vtable 00852860) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852860Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgGetPathControllerFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852860 : C_0084A720 {
-    virtual ~C_00852860();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPathController : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPathController();
 };
-C_00852860::~C_00852860() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetPathController::~boost_detail_sp_counted_impl_p_Message_MsgGetPathController() {}
 
 /* SLUS_218.46 0x002AE500 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852890 (vtable 00852890) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetPathPosFrom1DPos (vtable 00852890) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852890Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_Message_MsgGetPathPosFrom1DPosFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852890 : C_0084A720 {
-    virtual ~C_00852890();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPathPosFrom1DPos : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPathPosFrom1DPos();
 };
-C_00852890::~C_00852890() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetPathPosFrom1DPos::~boost_detail_sp_counted_impl_p_Message_MsgGetPathPosFrom1DPos() {}
 
 /* SLUS_218.46 0x002AE560 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008528C0 (vtable 008528C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetMaxPathLength (vtable 008528C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008528C0Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgGetMaxPathLengthFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008528C0 : C_0084A720 {
-    virtual ~C_008528C0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetMaxPathLength : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetMaxPathLength();
 };
-C_008528C0::~C_008528C0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetMaxPathLength::~boost_detail_sp_counted_impl_p_Message_MsgGetMaxPathLength() {}
 
 /* SLUS_218.46 0x002B2920 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852980 (vtable 00852980) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGet2DPathNT_Position (vtable 00852980) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852980Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_Message_MsgGet2DPathNT_PositionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852980 : C_0084A720 {
-    virtual ~C_00852980();
+struct boost_detail_sp_counted_impl_p_Message_MsgGet2DPathNT_Position : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGet2DPathNT_Position();
 };
-C_00852980::~C_00852980() {}
+boost_detail_sp_counted_impl_p_Message_MsgGet2DPathNT_Position::~boost_detail_sp_counted_impl_p_Message_MsgGet2DPathNT_Position() {}
 
 /* SLUS_218.46 0x002B2980 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008529B0 (vtable 008529B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGet2DPathPNT (vtable 008529B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008529B0Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_Message_MsgGet2DPathPNTFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008529B0 : C_0084A720 {
-    virtual ~C_008529B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGet2DPathPNT : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGet2DPathPNT();
 };
-C_008529B0::~C_008529B0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGet2DPathPNT::~boost_detail_sp_counted_impl_p_Message_MsgGet2DPathPNT() {}
 
 /* SLUS_218.46 0x002B6E10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852A70 (vtable 00852A70) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CBoostCameraPlugin (vtable 00852A70) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852A70Fv
+// SYMBOL: __dt__49boost_detail_sp_counted_impl_p_CBoostCameraPluginFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852A70 : C_0084A720 {
-    virtual ~C_00852A70();
+struct boost_detail_sp_counted_impl_p_CBoostCameraPlugin : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CBoostCameraPlugin();
 };
-C_00852A70::~C_00852A70() {}
+boost_detail_sp_counted_impl_p_CBoostCameraPlugin::~boost_detail_sp_counted_impl_p_CBoostCameraPlugin() {}
 
 /* SLUS_218.46 0x002B6E70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852A90 (vtable 00852A90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicFovAnimPlugin (vtable 00852A90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852A90Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CSonicFovAnimPluginFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852A90 : C_0084A720 {
-    virtual ~C_00852A90();
+struct boost_detail_sp_counted_impl_p_CSonicFovAnimPlugin : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicFovAnimPlugin();
 };
-C_00852A90::~C_00852A90() {}
+boost_detail_sp_counted_impl_p_CSonicFovAnimPlugin::~boost_detail_sp_counted_impl_p_CSonicFovAnimPlugin() {}
 
 /* SLUS_218.46 0x002B7420 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852B10 (vtable 00852B10) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetFrontDirection (vtable 00852B10) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852B10Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgGetFrontDirectionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852B10 : C_0084A720 {
-    virtual ~C_00852B10();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetFrontDirection : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetFrontDirection();
 };
-C_00852B10::~C_00852B10() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetFrontDirection::~boost_detail_sp_counted_impl_p_Message_MsgGetFrontDirection() {}
 
 /* SLUS_218.46 0x002B7480 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852B30 (vtable 00852B30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetCameraTargetPosition (vtable 00852B30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852B30Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_Message_MsgGetCameraTargetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852B30 : C_0084A720 {
-    virtual ~C_00852B30();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetCameraTargetPosition : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetCameraTargetPosition();
 };
-C_00852B30::~C_00852B30() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetCameraTargetPosition::~boost_detail_sp_counted_impl_p_Message_MsgGetCameraTargetPosition() {}
 
 /* SLUS_218.46 0x002BE7C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852BF0 (vtable 00852BF0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetCatchedRigidBody (vtable 00852BF0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852BF0Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_Message_MsgGetCatchedRigidBodyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852BF0 : C_0084A720 {
-    virtual ~C_00852BF0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetCatchedRigidBody : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetCatchedRigidBody();
 };
-C_00852BF0::~C_00852BF0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetCatchedRigidBody::~boost_detail_sp_counted_impl_p_Message_MsgGetCatchedRigidBody() {}
 
 /* SLUS_218.46 0x002D00A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852EB0 (vtable 00852EB0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char (vtable 00852EB0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00852EB0Fv
+// SYMBOL: __dt__103boost_detail_sp_counted_impl_p_boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_charFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852EB0 : C_0084A720 {
-    virtual ~C_00852EB0();
+struct boost_detail_sp_counted_impl_p_boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char();
 };
-C_00852EB0::~C_00852EB0() {}
+boost_detail_sp_counted_impl_p_boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char::~boost_detail_sp_counted_impl_p_boost_io_basic_altstringbuf_char_std_char_traits_char_std_allocator_char() {}
 
 /* SLUS_218.46 0x002D1EB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00852F50 (vtable 00852F50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class C_00852F50 (vtable 00852F50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
@@ -5691,3245 +5691,3245 @@ C_00852EB0::~C_00852EB0() {}
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00852F50 : C_0084A720 {
+struct C_00852F50 : boost_detail_sp_counted_base {
     virtual ~C_00852F50();
 };
 C_00852F50::~C_00852F50() {}
 
 /* SLUS_218.46 0x002D9620 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853160 (vtable 00853160) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathRunningInfo (vtable 00853160) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853160Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathRunningInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853160 : C_0084A720 {
-    virtual ~C_00853160();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathRunningInfo : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathRunningInfo();
 };
-C_00853160::~C_00853160() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathRunningInfo::~boost_detail_sp_counted_impl_p_Message_MsgGetForwardPathRunningInfo() {}
 
 /* SLUS_218.46 0x002DE2B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853380 (vtable 00853380) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgExitedExternalControl (vtable 00853380) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853380Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_Message_MsgExitedExternalControlFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853380 : C_0084A720 {
-    virtual ~C_00853380();
+struct boost_detail_sp_counted_impl_p_Message_MsgExitedExternalControl : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgExitedExternalControl();
 };
-C_00853380::~C_00853380() {}
+boost_detail_sp_counted_impl_p_Message_MsgExitedExternalControl::~boost_detail_sp_counted_impl_p_Message_MsgExitedExternalControl() {}
 
 /* SLUS_218.46 0x002DF140 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008533E0 (vtable 008533E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateStageRepresentation (vtable 008533E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008533E0Fv
+// SYMBOL: __dt__78boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateStageRepresentationFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008533E0 : C_0084A720 {
-    virtual ~C_008533E0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateStageRepresentation : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateStageRepresentation();
 };
-C_008533E0::~C_008533E0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateStageRepresentation::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateStageRepresentation() {}
 
 /* SLUS_218.46 0x002DF1A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853430 (vtable 00853430) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateRepresentation (vtable 00853430) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853430Fv
+// SYMBOL: __dt__73boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateRepresentationFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853430 : C_0084A720 {
-    virtual ~C_00853430();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateRepresentation : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateRepresentation();
 };
-C_00853430::~C_00853430() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateRepresentation::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateRepresentation() {}
 
 /* SLUS_218.46 0x002DF200 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853480 (vtable 00853480) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateStandWaiting (vtable 00853480) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853480Fv
+// SYMBOL: __dt__71boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateStandWaitingFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853480 : C_0084A720 {
-    virtual ~C_00853480();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateStandWaiting : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateStandWaiting();
 };
-C_00853480::~C_00853480() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateStandWaiting::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateStandWaiting() {}
 
 /* SLUS_218.46 0x002DF260 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008534D0 (vtable 008534D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateToStop (vtable 008534D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008534D0Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateToStopFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008534D0 : C_0084A720 {
-    virtual ~C_008534D0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateToStop : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateToStop();
 };
-C_008534D0::~C_008534D0() {}
+boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateToStop::~boost_detail_sp_counted_impl_p_CPlayerSpeedStateGoal_CStateToStop() {}
 
 /* SLUS_218.46 0x002DF680 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853550 (vtable 00853550) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgPushCameraController (vtable 00853550) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853550Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_Message_MsgPushCameraControllerFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853550 : C_0084A720 {
-    virtual ~C_00853550();
+struct boost_detail_sp_counted_impl_p_Message_MsgPushCameraController : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgPushCameraController();
 };
-C_00853550::~C_00853550() {}
+boost_detail_sp_counted_impl_p_Message_MsgPushCameraController::~boost_detail_sp_counted_impl_p_Message_MsgPushCameraController() {}
 
 /* SLUS_218.46 0x002E6770 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008536B0 (vtable 008536B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_clOneFile (vtable 008536B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008536B0Fv
+// SYMBOL: __dt__40boost_detail_sp_counted_impl_p_clOneFileFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008536B0 : C_0084A720 {
-    virtual ~C_008536B0();
+struct boost_detail_sp_counted_impl_p_clOneFile : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_clOneFile();
 };
-C_008536B0::~C_008536B0() {}
+boost_detail_sp_counted_impl_p_clOneFile::~boost_detail_sp_counted_impl_p_clOneFile() {}
 
 /* SLUS_218.46 0x002E9E00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853770 (vtable 00853770) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicEffectDrift_CEmitter_CParticle (vtable 00853770) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853770Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_CSonicEffectDrift_CEmitter_CParticleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853770 : C_0084A720 {
-    virtual ~C_00853770();
+struct boost_detail_sp_counted_impl_p_CSonicEffectDrift_CEmitter_CParticle : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicEffectDrift_CEmitter_CParticle();
 };
-C_00853770::~C_00853770() {}
+boost_detail_sp_counted_impl_p_CSonicEffectDrift_CEmitter_CParticle::~boost_detail_sp_counted_impl_p_CSonicEffectDrift_CEmitter_CParticle() {}
 
 /* SLUS_218.46 0x002EFEF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853840 (vtable 00853840) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsEggLancer (vtable 00853840) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853840Fv
+// SYMBOL: __dt__45boost_detail_sp_counted_impl_p_CNutsEggLancerFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853840 : C_0084A720 {
-    virtual ~C_00853840();
+struct boost_detail_sp_counted_impl_p_CNutsEggLancer : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsEggLancer();
 };
-C_00853840::~C_00853840() {}
+boost_detail_sp_counted_impl_p_CNutsEggLancer::~boost_detail_sp_counted_impl_p_CNutsEggLancer() {}
 
 /* SLUS_218.46 0x002EFF50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853860 (vtable 00853860) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsMoray (vtable 00853860) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853860Fv
+// SYMBOL: __dt__41boost_detail_sp_counted_impl_p_CNutsMorayFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853860 : C_0084A720 {
-    virtual ~C_00853860();
+struct boost_detail_sp_counted_impl_p_CNutsMoray : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsMoray();
 };
-C_00853860::~C_00853860() {}
+boost_detail_sp_counted_impl_p_CNutsMoray::~boost_detail_sp_counted_impl_p_CNutsMoray() {}
 
 /* SLUS_218.46 0x002EFFB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853880 (vtable 00853880) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsCureMaster (vtable 00853880) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853880Fv
+// SYMBOL: __dt__46boost_detail_sp_counted_impl_p_CNutsCureMasterFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853880 : C_0084A720 {
-    virtual ~C_00853880();
+struct boost_detail_sp_counted_impl_p_CNutsCureMaster : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsCureMaster();
 };
-C_00853880::~C_00853880() {}
+boost_detail_sp_counted_impl_p_CNutsCureMaster::~boost_detail_sp_counted_impl_p_CNutsCureMaster() {}
 
 /* SLUS_218.46 0x002F0010 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008538A0 (vtable 008538A0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsFireChargePosition (vtable 008538A0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008538A0Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_CNutsFireChargePositionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008538A0 : C_0084A720 {
-    virtual ~C_008538A0();
+struct boost_detail_sp_counted_impl_p_CNutsFireChargePosition : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsFireChargePosition();
 };
-C_008538A0::~C_008538A0() {}
+boost_detail_sp_counted_impl_p_CNutsFireChargePosition::~boost_detail_sp_counted_impl_p_CNutsFireChargePosition() {}
 
 /* SLUS_218.46 0x002F0070 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008538C0 (vtable 008538C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsFireMaster (vtable 008538C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008538C0Fv
+// SYMBOL: __dt__46boost_detail_sp_counted_impl_p_CNutsFireMasterFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008538C0 : C_0084A720 {
-    virtual ~C_008538C0();
+struct boost_detail_sp_counted_impl_p_CNutsFireMaster : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsFireMaster();
 };
-C_008538C0::~C_008538C0() {}
+boost_detail_sp_counted_impl_p_CNutsFireMaster::~boost_detail_sp_counted_impl_p_CNutsFireMaster() {}
 
 /* SLUS_218.46 0x002F00D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008538E0 (vtable 008538E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsThunderMaster (vtable 008538E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008538E0Fv
+// SYMBOL: __dt__49boost_detail_sp_counted_impl_p_CNutsThunderMasterFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008538E0 : C_0084A720 {
-    virtual ~C_008538E0();
+struct boost_detail_sp_counted_impl_p_CNutsThunderMaster : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsThunderMaster();
 };
-C_008538E0::~C_008538E0() {}
+boost_detail_sp_counted_impl_p_CNutsThunderMaster::~boost_detail_sp_counted_impl_p_CNutsThunderMaster() {}
 
 /* SLUS_218.46 0x002F0130 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853900 (vtable 00853900) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsSpookyMaster (vtable 00853900) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853900Fv
+// SYMBOL: __dt__48boost_detail_sp_counted_impl_p_CNutsSpookyMasterFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853900 : C_0084A720 {
-    virtual ~C_00853900();
+struct boost_detail_sp_counted_impl_p_CNutsSpookyMaster : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsSpookyMaster();
 };
-C_00853900::~C_00853900() {}
+boost_detail_sp_counted_impl_p_CNutsSpookyMaster::~boost_detail_sp_counted_impl_p_CNutsSpookyMaster() {}
 
 /* SLUS_218.46 0x002F0190 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853920 (vtable 00853920) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsTitanBattle (vtable 00853920) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853920Fv
+// SYMBOL: __dt__47boost_detail_sp_counted_impl_p_CNutsTitanBattleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853920 : C_0084A720 {
-    virtual ~C_00853920();
+struct boost_detail_sp_counted_impl_p_CNutsTitanBattle : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsTitanBattle();
 };
-C_00853920::~C_00853920() {}
+boost_detail_sp_counted_impl_p_CNutsTitanBattle::~boost_detail_sp_counted_impl_p_CNutsTitanBattle() {}
 
 /* SLUS_218.46 0x002F01F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853940 (vtable 00853940) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsTitan (vtable 00853940) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853940Fv
+// SYMBOL: __dt__41boost_detail_sp_counted_impl_p_CNutsTitanFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853940 : C_0084A720 {
-    virtual ~C_00853940();
+struct boost_detail_sp_counted_impl_p_CNutsTitan : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsTitan();
 };
-C_00853940::~C_00853940() {}
+boost_detail_sp_counted_impl_p_CNutsTitan::~boost_detail_sp_counted_impl_p_CNutsTitan() {}
 
 /* SLUS_218.46 0x002F0250 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853960 (vtable 00853960) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsThunderFloat (vtable 00853960) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853960Fv
+// SYMBOL: __dt__48boost_detail_sp_counted_impl_p_CNutsThunderFloatFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853960 : C_0084A720 {
-    virtual ~C_00853960();
+struct boost_detail_sp_counted_impl_p_CNutsThunderFloat : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsThunderFloat();
 };
-C_00853960::~C_00853960() {}
+boost_detail_sp_counted_impl_p_CNutsThunderFloat::~boost_detail_sp_counted_impl_p_CNutsThunderFloat() {}
 
 /* SLUS_218.46 0x002F02B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853980 (vtable 00853980) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsDarkFloatCannon (vtable 00853980) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853980Fv
+// SYMBOL: __dt__51boost_detail_sp_counted_impl_p_CNutsDarkFloatCannonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853980 : C_0084A720 {
-    virtual ~C_00853980();
+struct boost_detail_sp_counted_impl_p_CNutsDarkFloatCannon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsDarkFloatCannon();
 };
-C_00853980::~C_00853980() {}
+boost_detail_sp_counted_impl_p_CNutsDarkFloatCannon::~boost_detail_sp_counted_impl_p_CNutsDarkFloatCannon() {}
 
 /* SLUS_218.46 0x002F0310 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008539A0 (vtable 008539A0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsDarkFloat (vtable 008539A0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008539A0Fv
+// SYMBOL: __dt__45boost_detail_sp_counted_impl_p_CNutsDarkFloatFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008539A0 : C_0084A720 {
-    virtual ~C_008539A0();
+struct boost_detail_sp_counted_impl_p_CNutsDarkFloat : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsDarkFloat();
 };
-C_008539A0::~C_008539A0() {}
+boost_detail_sp_counted_impl_p_CNutsDarkFloat::~boost_detail_sp_counted_impl_p_CNutsDarkFloat() {}
 
 /* SLUS_218.46 0x002F0370 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008539C0 (vtable 008539C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsRedSpooky (vtable 008539C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008539C0Fv
+// SYMBOL: __dt__45boost_detail_sp_counted_impl_p_CNutsRedSpookyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008539C0 : C_0084A720 {
-    virtual ~C_008539C0();
+struct boost_detail_sp_counted_impl_p_CNutsRedSpooky : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsRedSpooky();
 };
-C_008539C0::~C_008539C0() {}
+boost_detail_sp_counted_impl_p_CNutsRedSpooky::~boost_detail_sp_counted_impl_p_CNutsRedSpooky() {}
 
 /* SLUS_218.46 0x002F03D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008539E0 (vtable 008539E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsSpooky (vtable 008539E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008539E0Fv
+// SYMBOL: __dt__42boost_detail_sp_counted_impl_p_CNutsSpookyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008539E0 : C_0084A720 {
-    virtual ~C_008539E0();
+struct boost_detail_sp_counted_impl_p_CNutsSpooky : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsSpooky();
 };
-C_008539E0::~C_008539E0() {}
+boost_detail_sp_counted_impl_p_CNutsSpooky::~boost_detail_sp_counted_impl_p_CNutsSpooky() {}
 
 /* SLUS_218.46 0x002F0430 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853A00 (vtable 00853A00) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsRedReckLess (vtable 00853A00) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853A00Fv
+// SYMBOL: __dt__47boost_detail_sp_counted_impl_p_CNutsRedReckLessFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853A00 : C_0084A720 {
-    virtual ~C_00853A00();
+struct boost_detail_sp_counted_impl_p_CNutsRedReckLess : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsRedReckLess();
 };
-C_00853A00::~C_00853A00() {}
+boost_detail_sp_counted_impl_p_CNutsRedReckLess::~boost_detail_sp_counted_impl_p_CNutsRedReckLess() {}
 
 /* SLUS_218.46 0x002F0490 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853A20 (vtable 00853A20) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsLittleReckLess (vtable 00853A20) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853A20Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CNutsLittleReckLessFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853A20 : C_0084A720 {
-    virtual ~C_00853A20();
+struct boost_detail_sp_counted_impl_p_CNutsLittleReckLess : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsLittleReckLess();
 };
-C_00853A20::~C_00853A20() {}
+boost_detail_sp_counted_impl_p_CNutsLittleReckLess::~boost_detail_sp_counted_impl_p_CNutsLittleReckLess() {}
 
 /* SLUS_218.46 0x002F04F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853A40 (vtable 00853A40) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsKillerBee (vtable 00853A40) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853A40Fv
+// SYMBOL: __dt__45boost_detail_sp_counted_impl_p_CNutsKillerBeeFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853A40 : C_0084A720 {
-    virtual ~C_00853A40();
+struct boost_detail_sp_counted_impl_p_CNutsKillerBee : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsKillerBee();
 };
-C_00853A40::~C_00853A40() {}
+boost_detail_sp_counted_impl_p_CNutsKillerBee::~boost_detail_sp_counted_impl_p_CNutsKillerBee() {}
 
 /* SLUS_218.46 0x002F0550 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853A60 (vtable 00853A60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsBigMother (vtable 00853A60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853A60Fv
+// SYMBOL: __dt__45boost_detail_sp_counted_impl_p_CNutsBigMotherFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853A60 : C_0084A720 {
-    virtual ~C_00853A60();
+struct boost_detail_sp_counted_impl_p_CNutsBigMother : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsBigMother();
 };
-C_00853A60::~C_00853A60() {}
+boost_detail_sp_counted_impl_p_CNutsBigMother::~boost_detail_sp_counted_impl_p_CNutsBigMother() {}
 
 /* SLUS_218.46 0x002F05B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853A80 (vtable 00853A80) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsBraveHeart (vtable 00853A80) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853A80Fv
+// SYMBOL: __dt__46boost_detail_sp_counted_impl_p_CNutsBraveHeartFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853A80 : C_0084A720 {
-    virtual ~C_00853A80();
+struct boost_detail_sp_counted_impl_p_CNutsBraveHeart : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsBraveHeart();
 };
-C_00853A80::~C_00853A80() {}
+boost_detail_sp_counted_impl_p_CNutsBraveHeart::~boost_detail_sp_counted_impl_p_CNutsBraveHeart() {}
 
 /* SLUS_218.46 0x002F0610 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853AA0 (vtable 00853AA0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsEggFighterSword (vtable 00853AA0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853AA0Fv
+// SYMBOL: __dt__51boost_detail_sp_counted_impl_p_CNutsEggFighterSwordFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853AA0 : C_0084A720 {
-    virtual ~C_00853AA0();
+struct boost_detail_sp_counted_impl_p_CNutsEggFighterSword : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsEggFighterSword();
 };
-C_00853AA0::~C_00853AA0() {}
+boost_detail_sp_counted_impl_p_CNutsEggFighterSword::~boost_detail_sp_counted_impl_p_CNutsEggFighterSword() {}
 
 /* SLUS_218.46 0x002F0670 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853AC0 (vtable 00853AC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsEggFighterSpring (vtable 00853AC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853AC0Fv
+// SYMBOL: __dt__52boost_detail_sp_counted_impl_p_CNutsEggFighterSpringFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853AC0 : C_0084A720 {
-    virtual ~C_00853AC0();
+struct boost_detail_sp_counted_impl_p_CNutsEggFighterSpring : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsEggFighterSpring();
 };
-C_00853AC0::~C_00853AC0() {}
+boost_detail_sp_counted_impl_p_CNutsEggFighterSpring::~boost_detail_sp_counted_impl_p_CNutsEggFighterSpring() {}
 
 /* SLUS_218.46 0x002F06D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853AE0 (vtable 00853AE0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsEggFighterShield (vtable 00853AE0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853AE0Fv
+// SYMBOL: __dt__52boost_detail_sp_counted_impl_p_CNutsEggFighterShieldFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853AE0 : C_0084A720 {
-    virtual ~C_00853AE0();
+struct boost_detail_sp_counted_impl_p_CNutsEggFighterShield : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsEggFighterShield();
 };
-C_00853AE0::~C_00853AE0() {}
+boost_detail_sp_counted_impl_p_CNutsEggFighterShield::~boost_detail_sp_counted_impl_p_CNutsEggFighterShield() {}
 
 /* SLUS_218.46 0x002F0730 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853B00 (vtable 00853B00) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsEggShackle (vtable 00853B00) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853B00Fv
+// SYMBOL: __dt__46boost_detail_sp_counted_impl_p_CNutsEggShackleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853B00 : C_0084A720 {
-    virtual ~C_00853B00();
+struct boost_detail_sp_counted_impl_p_CNutsEggShackle : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsEggShackle();
 };
-C_00853B00::~C_00853B00() {}
+boost_detail_sp_counted_impl_p_CNutsEggShackle::~boost_detail_sp_counted_impl_p_CNutsEggShackle() {}
 
 /* SLUS_218.46 0x002F0790 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853B20 (vtable 00853B20) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsNightmareMotion (vtable 00853B20) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853B20Fv
+// SYMBOL: __dt__51boost_detail_sp_counted_impl_p_CNutsNightmareMotionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853B20 : C_0084A720 {
-    virtual ~C_00853B20();
+struct boost_detail_sp_counted_impl_p_CNutsNightmareMotion : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsNightmareMotion();
 };
-C_00853B20::~C_00853B20() {}
+boost_detail_sp_counted_impl_p_CNutsNightmareMotion::~boost_detail_sp_counted_impl_p_CNutsNightmareMotion() {}
 
 /* SLUS_218.46 0x002F07F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853B40 (vtable 00853B40) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsNightmareBattle (vtable 00853B40) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853B40Fv
+// SYMBOL: __dt__51boost_detail_sp_counted_impl_p_CNutsNightmareBattleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853B40 : C_0084A720 {
-    virtual ~C_00853B40();
+struct boost_detail_sp_counted_impl_p_CNutsNightmareBattle : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsNightmareBattle();
 };
-C_00853B40::~C_00853B40() {}
+boost_detail_sp_counted_impl_p_CNutsNightmareBattle::~boost_detail_sp_counted_impl_p_CNutsNightmareBattle() {}
 
 /* SLUS_218.46 0x002F0850 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853B60 (vtable 00853B60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsNightmare (vtable 00853B60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853B60Fv
+// SYMBOL: __dt__45boost_detail_sp_counted_impl_p_CNutsNightmareFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853B60 : C_0084A720 {
-    virtual ~C_00853B60();
+struct boost_detail_sp_counted_impl_p_CNutsNightmare : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsNightmare();
 };
-C_00853B60::~C_00853B60() {}
+boost_detail_sp_counted_impl_p_CNutsNightmare::~boost_detail_sp_counted_impl_p_CNutsNightmare() {}
 
 /* SLUS_218.46 0x002F08B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853B80 (vtable 00853B80) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsEggFighterNormal (vtable 00853B80) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853B80Fv
+// SYMBOL: __dt__52boost_detail_sp_counted_impl_p_CNutsEggFighterNormalFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853B80 : C_0084A720 {
-    virtual ~C_00853B80();
+struct boost_detail_sp_counted_impl_p_CNutsEggFighterNormal : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsEggFighterNormal();
 };
-C_00853B80::~C_00853B80() {}
+boost_detail_sp_counted_impl_p_CNutsEggFighterNormal::~boost_detail_sp_counted_impl_p_CNutsEggFighterNormal() {}
 
 /* SLUS_218.46 0x002F0910 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853BA0 (vtable 00853BA0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsMoleCannon (vtable 00853BA0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853BA0Fv
+// SYMBOL: __dt__46boost_detail_sp_counted_impl_p_CNutsMoleCannonFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853BA0 : C_0084A720 {
-    virtual ~C_00853BA0();
+struct boost_detail_sp_counted_impl_p_CNutsMoleCannon : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsMoleCannon();
 };
-C_00853BA0::~C_00853BA0() {}
+boost_detail_sp_counted_impl_p_CNutsMoleCannon::~boost_detail_sp_counted_impl_p_CNutsMoleCannon() {}
 
 /* SLUS_218.46 0x002F0970 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853BC0 (vtable 00853BC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsSpinner (vtable 00853BC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853BC0Fv
+// SYMBOL: __dt__43boost_detail_sp_counted_impl_p_CNutsSpinnerFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853BC0 : C_0084A720 {
-    virtual ~C_00853BC0();
+struct boost_detail_sp_counted_impl_p_CNutsSpinner : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsSpinner();
 };
-C_00853BC0::~C_00853BC0() {}
+boost_detail_sp_counted_impl_p_CNutsSpinner::~boost_detail_sp_counted_impl_p_CNutsSpinner() {}
 
 /* SLUS_218.46 0x002F09D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853BE0 (vtable 00853BE0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CNutsSpanner (vtable 00853BE0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853BE0Fv
+// SYMBOL: __dt__43boost_detail_sp_counted_impl_p_CNutsSpannerFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853BE0 : C_0084A720 {
-    virtual ~C_00853BE0();
+struct boost_detail_sp_counted_impl_p_CNutsSpanner : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CNutsSpanner();
 };
-C_00853BE0::~C_00853BE0() {}
+boost_detail_sp_counted_impl_p_CNutsSpanner::~boost_detail_sp_counted_impl_p_CNutsSpanner() {}
 
 /* SLUS_218.46 0x002FB590 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853D90 (vtable 00853D90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgCanAttack (vtable 00853D90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853D90Fv
+// SYMBOL: __dt__51boost_detail_sp_counted_impl_p_Message_MsgCanAttackFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853D90 : C_0084A720 {
-    virtual ~C_00853D90();
+struct boost_detail_sp_counted_impl_p_Message_MsgCanAttack : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgCanAttack();
 };
-C_00853D90::~C_00853D90() {}
+boost_detail_sp_counted_impl_p_Message_MsgCanAttack::~boost_detail_sp_counted_impl_p_Message_MsgCanAttack() {}
 
 /* SLUS_218.46 0x002FDD30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853DF0 (vtable 00853DF0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CFontConverseGroup (vtable 00853DF0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853DF0Fv
+// SYMBOL: __dt__49boost_detail_sp_counted_impl_p_CFontConverseGroupFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853DF0 : C_0084A720 {
-    virtual ~C_00853DF0();
+struct boost_detail_sp_counted_impl_p_CFontConverseGroup : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CFontConverseGroup();
 };
-C_00853DF0::~C_00853DF0() {}
+boost_detail_sp_counted_impl_p_CFontConverseGroup::~boost_detail_sp_counted_impl_p_CFontConverseGroup() {}
 
 /* SLUS_218.46 0x002FDD90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853E10 (vtable 00853E10) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CFontConverseCellString (vtable 00853E10) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853E10Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_CFontConverseCellStringFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853E10 : C_0084A720 {
-    virtual ~C_00853E10();
+struct boost_detail_sp_counted_impl_p_CFontConverseCellString : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CFontConverseCellString();
 };
-C_00853E10::~C_00853E10() {}
+boost_detail_sp_counted_impl_p_CFontConverseCellString::~boost_detail_sp_counted_impl_p_CFontConverseCellString() {}
 
 /* SLUS_218.46 0x002FDDF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853E30 (vtable 00853E30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CFontConverseStringStyle (vtable 00853E30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853E30Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CFontConverseStringStyleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853E30 : C_0084A720 {
-    virtual ~C_00853E30();
+struct boost_detail_sp_counted_impl_p_CFontConverseStringStyle : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CFontConverseStringStyle();
 };
-C_00853E30::~C_00853E30() {}
+boost_detail_sp_counted_impl_p_CFontConverseStringStyle::~boost_detail_sp_counted_impl_p_CFontConverseStringStyle() {}
 
 /* SLUS_218.46 0x002FDE50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853E50 (vtable 00853E50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CFontConverseRuby (vtable 00853E50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853E50Fv
+// SYMBOL: __dt__48boost_detail_sp_counted_impl_p_CFontConverseRubyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853E50 : C_0084A720 {
-    virtual ~C_00853E50();
+struct boost_detail_sp_counted_impl_p_CFontConverseRuby : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CFontConverseRuby();
 };
-C_00853E50::~C_00853E50() {}
+boost_detail_sp_counted_impl_p_CFontConverseRuby::~boost_detail_sp_counted_impl_p_CFontConverseRuby() {}
 
 /* SLUS_218.46 0x002FF8E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853E70 (vtable 00853E70) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CFontTexture (vtable 00853E70) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853E70Fv
+// SYMBOL: __dt__43boost_detail_sp_counted_impl_p_CFontTextureFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853E70 : C_0084A720 {
-    virtual ~C_00853E70();
+struct boost_detail_sp_counted_impl_p_CFontTexture : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CFontTexture();
 };
-C_00853E70::~C_00853E70() {}
+boost_detail_sp_counted_impl_p_CFontTexture::~boost_detail_sp_counted_impl_p_CFontTexture() {}
 
 /* SLUS_218.46 0x002FF940 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00853E90 (vtable 00853E90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CFontChar (vtable 00853E90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00853E90Fv
+// SYMBOL: __dt__40boost_detail_sp_counted_impl_p_CFontCharFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00853E90 : C_0084A720 {
-    virtual ~C_00853E90();
+struct boost_detail_sp_counted_impl_p_CFontChar : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CFontChar();
 };
-C_00853E90::~C_00853E90() {}
+boost_detail_sp_counted_impl_p_CFontChar::~boost_detail_sp_counted_impl_p_CFontChar() {}
 
 /* SLUS_218.46 0x0031F8F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00854030 (vtable 00854030) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetYouAreReleased (vtable 00854030) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00854030Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgSetYouAreReleasedFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00854030 : C_0084A720 {
-    virtual ~C_00854030();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetYouAreReleased : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetYouAreReleased();
 };
-C_00854030::~C_00854030() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetYouAreReleased::~boost_detail_sp_counted_impl_p_Message_MsgSetYouAreReleased() {}
 
 /* SLUS_218.46 0x0031F950 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00854060 (vtable 00854060) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetCatchingInfo (vtable 00854060) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00854060Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgSetCatchingInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00854060 : C_0084A720 {
-    virtual ~C_00854060();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetCatchingInfo : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetCatchingInfo();
 };
-C_00854060::~C_00854060() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetCatchingInfo::~boost_detail_sp_counted_impl_p_Message_MsgSetCatchingInfo() {}
 
 /* SLUS_218.46 0x0031F9B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00854090 (vtable 00854090) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetYouEscaped (vtable 00854090) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00854090Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_Message_MsgSetYouEscapedFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00854090 : C_0084A720 {
-    virtual ~C_00854090();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetYouEscaped : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetYouEscaped();
 };
-C_00854090::~C_00854090() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetYouEscaped::~boost_detail_sp_counted_impl_p_Message_MsgSetYouEscaped() {}
 
 /* SLUS_218.46 0x0031FA10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008540C0 (vtable 008540C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatched (vtable 008540C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008540C0Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatchedFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008540C0 : C_0084A720 {
-    virtual ~C_008540C0();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatched : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatched();
 };
-C_008540C0::~C_008540C0() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatched::~boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatched() {}
 
 /* SLUS_218.46 0x00324060 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00854260 (vtable 00854260) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetEventChangeCameraInfo (vtable 00854260) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00854260Fv
+// SYMBOL: __dt__66boost_detail_sp_counted_impl_p_Message_MsgGetEventChangeCameraInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00854260 : C_0084A720 {
-    virtual ~C_00854260();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetEventChangeCameraInfo : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetEventChangeCameraInfo();
 };
-C_00854260::~C_00854260() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetEventChangeCameraInfo::~boost_detail_sp_counted_impl_p_Message_MsgGetEventChangeCameraInfo() {}
 
 /* SLUS_218.46 0x00329F70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008543F0 (vtable 008543F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetUpDirection (vtable 008543F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008543F0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgGetUpDirectionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008543F0 : C_0084A720 {
-    virtual ~C_008543F0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetUpDirection : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetUpDirection();
 };
-C_008543F0::~C_008543F0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetUpDirection::~boost_detail_sp_counted_impl_p_Message_MsgGetUpDirection() {}
 
 /* SLUS_218.46 0x0032D8A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008544E0 (vtable 008544E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOn (vtable 008544E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008544E0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOnFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008544E0 : C_0084A720 {
-    virtual ~C_008544E0();
+struct boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOn : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOn();
 };
-C_008544E0::~C_008544E0() {}
+boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOn::~boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOn() {}
 
 /* SLUS_218.46 0x0032D900 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00854510 (vtable 00854510) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOff (vtable 00854510) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00854510Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOffFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00854510 : C_0084A720 {
-    virtual ~C_00854510();
+struct boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOff : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOff();
 };
-C_00854510::~C_00854510() {}
+boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOff::~boost_detail_sp_counted_impl_p_Message_MsgExternalTakeOff() {}
 
 /* SLUS_218.46 0x0032F790 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008545B0 (vtable 008545B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgApplyImpulse (vtable 008545B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008545B0Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_Message_MsgApplyImpulseFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008545B0 : C_0084A720 {
-    virtual ~C_008545B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgApplyImpulse : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgApplyImpulse();
 };
-C_008545B0::~C_008545B0() {}
+boost_detail_sp_counted_impl_p_Message_MsgApplyImpulse::~boost_detail_sp_counted_impl_p_Message_MsgApplyImpulse() {}
 
 /* SLUS_218.46 0x0032F7F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008545E0 (vtable 008545E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgActionChain (vtable 008545E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008545E0Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_Message_MsgActionChainFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008545E0 : C_0084A720 {
-    virtual ~C_008545E0();
+struct boost_detail_sp_counted_impl_p_Message_MsgActionChain : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgActionChain();
 };
-C_008545E0::~C_008545E0() {}
+boost_detail_sp_counted_impl_p_Message_MsgActionChain::~boost_detail_sp_counted_impl_p_Message_MsgActionChain() {}
 
 /* SLUS_218.46 0x0032F850 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00854610 (vtable 00854610) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetSonicGearMinVelicity (vtable 00854610) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00854610Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_Message_MsgGetSonicGearMinVelicityFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00854610 : C_0084A720 {
-    virtual ~C_00854610();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetSonicGearMinVelicity : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetSonicGearMinVelicity();
 };
-C_00854610::~C_00854610() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetSonicGearMinVelicity::~boost_detail_sp_counted_impl_p_Message_MsgGetSonicGearMinVelicity() {}
 
 /* SLUS_218.46 0x0032F8B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00854640 (vtable 00854640) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity (vtable 00854640) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00854640Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00854640 : C_0084A720 {
-    virtual ~C_00854640();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity();
 };
-C_00854640::~C_00854640() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity::~boost_detail_sp_counted_impl_p_Message_MsgGetMaxVelocity() {}
 
 /* SLUS_218.46 0x0033C6B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008547A0 (vtable 008547A0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishAction (vtable 008547A0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008547A0Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishActionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008547A0 : C_0084A720 {
-    virtual ~C_008547A0();
+struct boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishAction : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishAction();
 };
-C_008547A0::~C_008547A0() {}
+boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishAction::~boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishAction() {}
 
 /* SLUS_218.46 0x0033C710 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008547D0 (vtable 008547D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishReactionEnd (vtable 008547D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008547D0Fv
+// SYMBOL: __dt__72boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishReactionEndFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008547D0 : C_0084A720 {
-    virtual ~C_008547D0();
+struct boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishReactionEnd : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishReactionEnd();
 };
-C_008547D0::~C_008547D0() {}
+boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishReactionEnd::~boost_detail_sp_counted_impl_p_Message_MsgScenarioStageFinishReactionEnd() {}
 
 /* SLUS_218.46 0x0033C770 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00854800 (vtable 00854800) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgTellCSD (vtable 00854800) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00854800Fv
+// SYMBOL: __dt__49boost_detail_sp_counted_impl_p_Message_MsgTellCSDFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00854800 : C_0084A720 {
-    virtual ~C_00854800();
+struct boost_detail_sp_counted_impl_p_Message_MsgTellCSD : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgTellCSD();
 };
-C_00854800::~C_00854800() {}
+boost_detail_sp_counted_impl_p_Message_MsgTellCSD::~boost_detail_sp_counted_impl_p_Message_MsgTellCSD() {}
 
 /* SLUS_218.46 0x0034EE20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008549B0 (vtable 008549B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetExternalTakeOnInfo (vtable 008549B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008549B0Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_Message_MsgGetExternalTakeOnInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008549B0 : C_0084A720 {
-    virtual ~C_008549B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetExternalTakeOnInfo : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetExternalTakeOnInfo();
 };
-C_008549B0::~C_008549B0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetExternalTakeOnInfo::~boost_detail_sp_counted_impl_p_Message_MsgGetExternalTakeOnInfo() {}
 
 /* SLUS_218.46 0x00364230 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00854ED0 (vtable 00854ED0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgYouGoOutFromSwitchID (vtable 00854ED0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00854ED0Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_Message_MsgYouGoOutFromSwitchIDFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00854ED0 : C_0084A720 {
-    virtual ~C_00854ED0();
+struct boost_detail_sp_counted_impl_p_Message_MsgYouGoOutFromSwitchID : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgYouGoOutFromSwitchID();
 };
-C_00854ED0::~C_00854ED0() {}
+boost_detail_sp_counted_impl_p_Message_MsgYouGoOutFromSwitchID::~boost_detail_sp_counted_impl_p_Message_MsgYouGoOutFromSwitchID() {}
 
 /* SLUS_218.46 0x00364290 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00854F00 (vtable 00854F00) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgYouGoIntoSwitchID (vtable 00854F00) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00854F00Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgYouGoIntoSwitchIDFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00854F00 : C_0084A720 {
-    virtual ~C_00854F00();
+struct boost_detail_sp_counted_impl_p_Message_MsgYouGoIntoSwitchID : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgYouGoIntoSwitchID();
 };
-C_00854F00::~C_00854F00() {}
+boost_detail_sp_counted_impl_p_Message_MsgYouGoIntoSwitchID::~boost_detail_sp_counted_impl_p_Message_MsgYouGoIntoSwitchID() {}
 
 /* SLUS_218.46 0x003832D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855340 (vtable 00855340) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateEvilDie (vtable 00855340) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855340Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateEvilDieFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855340 : C_0084A720 {
-    virtual ~C_00855340();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateEvilDie : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateEvilDie();
 };
-C_00855340::~C_00855340() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateEvilDie::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateEvilDie() {}
 
 /* SLUS_218.46 0x00383330 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855360 (vtable 00855360) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateOrder (vtable 00855360) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855360Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateOrderFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855360 : C_0084A720 {
-    virtual ~C_00855360();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateOrder : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateOrder();
 };
-C_00855360::~C_00855360() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateOrder::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateOrder() {}
 
 /* SLUS_218.46 0x00383390 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855380 (vtable 00855380) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateReleased (vtable 00855380) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855380Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateReleasedFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855380 : C_0084A720 {
-    virtual ~C_00855380();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateReleased : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateReleased();
 };
-C_00855380::~C_00855380() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateReleased::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateReleased() {}
 
 /* SLUS_218.46 0x003833F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008553A0 (vtable 008553A0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateCatched (vtable 008553A0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008553A0Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateCatchedFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008553A0 : C_0084A720 {
-    virtual ~C_008553A0();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateCatched : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateCatched();
 };
-C_008553A0::~C_008553A0() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateCatched::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateCatched() {}
 
 /* SLUS_218.46 0x00383450 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008553C0 (vtable 008553C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFormation (vtable 008553C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008553C0Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFormationFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008553C0 : C_0084A720 {
-    virtual ~C_008553C0();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFormation : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFormation();
 };
-C_008553C0::~C_008553C0() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFormation::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFormation() {}
 
 /* SLUS_218.46 0x003834B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008553E0 (vtable 008553E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateExplode (vtable 008553E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008553E0Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateExplodeFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008553E0 : C_0084A720 {
-    virtual ~C_008553E0();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateExplode : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateExplode();
 };
-C_008553E0::~C_008553E0() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateExplode::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateExplode() {}
 
 /* SLUS_218.46 0x00383510 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855400 (vtable 00855400) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDeath (vtable 00855400) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855400Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDeathFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855400 : C_0084A720 {
-    virtual ~C_00855400();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDeath : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDeath();
 };
-C_00855400::~C_00855400() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDeath::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDeath() {}
 
 /* SLUS_218.46 0x00383570 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855420 (vtable 00855420) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSpawn (vtable 00855420) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855420Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSpawnFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855420 : C_0084A720 {
-    virtual ~C_00855420();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSpawn : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSpawn();
 };
-C_00855420::~C_00855420() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSpawn::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSpawn() {}
 
 /* SLUS_218.46 0x003835D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855440 (vtable 00855440) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateChase (vtable 00855440) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855440Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateChaseFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855440 : C_0084A720 {
-    virtual ~C_00855440();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateChase : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateChase();
 };
-C_00855440::~C_00855440() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateChase::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateChase() {}
 
 /* SLUS_218.46 0x00383630 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855460 (vtable 00855460) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDamage (vtable 00855460) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855460Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855460 : C_0084A720 {
-    virtual ~C_00855460();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDamage : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDamage();
 };
-C_00855460::~C_00855460() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDamage::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDamage() {}
 
 /* SLUS_218.46 0x00383690 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855480 (vtable 00855480) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateReturn (vtable 00855480) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855480Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateReturnFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855480 : C_0084A720 {
-    virtual ~C_00855480();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateReturn : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateReturn();
 };
-C_00855480::~C_00855480() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateReturn::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateReturn() {}
 
 /* SLUS_218.46 0x003836F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008554A0 (vtable 008554A0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateWalk (vtable 008554A0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008554A0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateWalkFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008554A0 : C_0084A720 {
-    virtual ~C_008554A0();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateWalk : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateWalk();
 };
-C_008554A0::~C_008554A0() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateWalk::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateWalk() {}
 
 /* SLUS_218.46 0x00383750 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008554C0 (vtable 008554C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateIdle (vtable 008554C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008554C0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateIdleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008554C0 : C_0084A720 {
-    virtual ~C_008554C0();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateIdle : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateIdle();
 };
-C_008554C0::~C_008554C0() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateIdle::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateIdle() {}
 
 /* SLUS_218.46 0x003837B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008554E0 (vtable 008554E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSleep (vtable 008554E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008554E0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSleepFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008554E0 : C_0084A720 {
-    virtual ~C_008554E0();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSleep : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSleep();
 };
-C_008554E0::~C_008554E0() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSleep::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateSleep() {}
 
 /* SLUS_218.46 0x00383810 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855500 (vtable 00855500) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveJump (vtable 00855500) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855500Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855500 : C_0084A720 {
-    virtual ~C_00855500();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveJump : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveJump();
 };
-C_00855500::~C_00855500() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveJump::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveJump() {}
 
 /* SLUS_218.46 0x00383870 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855520 (vtable 00855520) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveLinear (vtable 00855520) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855520Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveLinearFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855520 : C_0084A720 {
-    virtual ~C_00855520();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveLinear : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveLinear();
 };
-C_00855520::~C_00855520() {}
+boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveLinear::~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateFindMoveLinear() {}
 
 /* SLUS_218.46 0x00390A70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855A90 (vtable 00855A90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgPlayPlayer (vtable 00855A90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855A90Fv
+// SYMBOL: __dt__52boost_detail_sp_counted_impl_p_Message_MsgPlayPlayerFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855A90 : C_0084A720 {
-    virtual ~C_00855A90();
+struct boost_detail_sp_counted_impl_p_Message_MsgPlayPlayer : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgPlayPlayer();
 };
-C_00855A90::~C_00855A90() {}
+boost_detail_sp_counted_impl_p_Message_MsgPlayPlayer::~boost_detail_sp_counted_impl_p_Message_MsgPlayPlayer() {}
 
 /* SLUS_218.46 0x00390AD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855AC0 (vtable 00855AC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotion (vtable 00855AC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855AC0Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855AC0 : C_0084A720 {
-    virtual ~C_00855AC0();
+struct boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotion : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotion();
 };
-C_00855AC0::~C_00855AC0() {}
+boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotion::~boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotion() {}
 
 /* SLUS_218.46 0x00390B30 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855AF0 (vtable 00855AF0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetPlayerAutoWalk (vtable 00855AF0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855AF0Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgSetPlayerAutoWalkFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855AF0 : C_0084A720 {
-    virtual ~C_00855AF0();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetPlayerAutoWalk : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetPlayerAutoWalk();
 };
-C_00855AF0::~C_00855AF0() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetPlayerAutoWalk::~boost_detail_sp_counted_impl_p_Message_MsgSetPlayerAutoWalk() {}
 
 /* SLUS_218.46 0x00390B90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855B20 (vtable 00855B20) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgDisplayInvisible (vtable 00855B20) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855B20Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgDisplayInvisibleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855B20 : C_0084A720 {
-    virtual ~C_00855B20();
+struct boost_detail_sp_counted_impl_p_Message_MsgDisplayInvisible : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgDisplayInvisible();
 };
-C_00855B20::~C_00855B20() {}
+boost_detail_sp_counted_impl_p_Message_MsgDisplayInvisible::~boost_detail_sp_counted_impl_p_Message_MsgDisplayInvisible() {}
 
 /* SLUS_218.46 0x00390BF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855B50 (vtable 00855B50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgPlayActorRelease (vtable 00855B50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855B50Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgPlayActorReleaseFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855B50 : C_0084A720 {
-    virtual ~C_00855B50();
+struct boost_detail_sp_counted_impl_p_Message_MsgPlayActorRelease : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgPlayActorRelease();
 };
-C_00855B50::~C_00855B50() {}
+boost_detail_sp_counted_impl_p_Message_MsgPlayActorRelease::~boost_detail_sp_counted_impl_p_Message_MsgPlayActorRelease() {}
 
 /* SLUS_218.46 0x00390C50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855B80 (vtable 00855B80) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgIsAbsoluteStop (vtable 00855B80) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855B80Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgIsAbsoluteStopFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855B80 : C_0084A720 {
-    virtual ~C_00855B80();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsAbsoluteStop : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsAbsoluteStop();
 };
-C_00855B80::~C_00855B80() {}
+boost_detail_sp_counted_impl_p_Message_MsgIsAbsoluteStop::~boost_detail_sp_counted_impl_p_Message_MsgIsAbsoluteStop() {}
 
 /* SLUS_218.46 0x00390CB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855BB0 (vtable 00855BB0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotionCheck (vtable 00855BB0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855BB0Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotionCheckFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855BB0 : C_0084A720 {
-    virtual ~C_00855BB0();
+struct boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotionCheck : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotionCheck();
 };
-C_00855BB0::~C_00855BB0() {}
+boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotionCheck::~boost_detail_sp_counted_impl_p_Message_MsgPlayActorMotionCheck() {}
 
 /* SLUS_218.46 0x00390D10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855BE0 (vtable 00855BE0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetMoveIdle (vtable 00855BE0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855BE0Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_Message_MsgGetMoveIdleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855BE0 : C_0084A720 {
-    virtual ~C_00855BE0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetMoveIdle : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetMoveIdle();
 };
-C_00855BE0::~C_00855BE0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetMoveIdle::~boost_detail_sp_counted_impl_p_Message_MsgGetMoveIdle() {}
 
 /* SLUS_218.46 0x00392CD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00855E30 (vtable 00855E30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetRestartInfo (vtable 00855E30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00855E30Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgSetRestartInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00855E30 : C_0084A720 {
-    virtual ~C_00855E30();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetRestartInfo : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetRestartInfo();
 };
-C_00855E30::~C_00855E30() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetRestartInfo::~boost_detail_sp_counted_impl_p_Message_MsgSetRestartInfo() {}
 
 /* SLUS_218.46 0x00396140 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856020 (vtable 00856020) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOn (vtable 00856020) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856020Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOnFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856020 : C_0084A720 {
-    virtual ~C_00856020();
+struct boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOn : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOn();
 };
-C_00856020::~C_00856020() {}
+boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOn::~boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOn() {}
 
 /* SLUS_218.46 0x00398CD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856150 (vtable 00856150) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetExternalTakeOnVelocity (vtable 00856150) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856150Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_Message_MsgSetExternalTakeOnVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856150 : C_0084A720 {
-    virtual ~C_00856150();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetExternalTakeOnVelocity : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetExternalTakeOnVelocity();
 };
-C_00856150::~C_00856150() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetExternalTakeOnVelocity::~boost_detail_sp_counted_impl_p_Message_MsgSetExternalTakeOnVelocity() {}
 
 /* SLUS_218.46 0x003B7CC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856460 (vtable 00856460) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetActionLinkInfo (vtable 00856460) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856460Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgGetActionLinkInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856460 : C_0084A720 {
-    virtual ~C_00856460();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetActionLinkInfo : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetActionLinkInfo();
 };
-C_00856460::~C_00856460() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetActionLinkInfo::~boost_detail_sp_counted_impl_p_Message_MsgGetActionLinkInfo() {}
 
 /* SLUS_218.46 0x003BB200 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856490 (vtable 00856490) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetBattleStatus (vtable 00856490) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856490Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgGetBattleStatusFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856490 : C_0084A720 {
-    virtual ~C_00856490();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetBattleStatus : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetBattleStatus();
 };
-C_00856490::~C_00856490() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetBattleStatus::~boost_detail_sp_counted_impl_p_Message_MsgGetBattleStatus() {}
 
 /* SLUS_218.46 0x003BB260 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008564C0 (vtable 008564C0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetBattleChain (vtable 008564C0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008564C0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgGetBattleChainFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008564C0 : C_0084A720 {
-    virtual ~C_008564C0();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetBattleChain : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetBattleChain();
 };
-C_008564C0::~C_008564C0() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetBattleChain::~boost_detail_sp_counted_impl_p_Message_MsgGetBattleChain() {}
 
 /* SLUS_218.46 0x003C2800 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008567D0 (vtable 008567D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgEndEvilAction (vtable 008567D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008567D0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_Message_MsgEndEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008567D0 : C_0084A720 {
-    virtual ~C_008567D0();
+struct boost_detail_sp_counted_impl_p_Message_MsgEndEvilAction : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgEndEvilAction();
 };
-C_008567D0::~C_008567D0() {}
+boost_detail_sp_counted_impl_p_Message_MsgEndEvilAction::~boost_detail_sp_counted_impl_p_Message_MsgEndEvilAction() {}
 
 /* SLUS_218.46 0x003C2860 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856800 (vtable 00856800) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetRatioEvilAction (vtable 00856800) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856800Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_Message_MsgSetRatioEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856800 : C_0084A720 {
-    virtual ~C_00856800();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetRatioEvilAction : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetRatioEvilAction();
 };
-C_00856800::~C_00856800() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetRatioEvilAction::~boost_detail_sp_counted_impl_p_Message_MsgSetRatioEvilAction() {}
 
 /* SLUS_218.46 0x003C28C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856830 (vtable 00856830) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgStartEvilAction (vtable 00856830) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856830Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgStartEvilActionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856830 : C_0084A720 {
-    virtual ~C_00856830();
+struct boost_detail_sp_counted_impl_p_Message_MsgStartEvilAction : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgStartEvilAction();
 };
-C_00856830::~C_00856830() {}
+boost_detail_sp_counted_impl_p_Message_MsgStartEvilAction::~boost_detail_sp_counted_impl_p_Message_MsgStartEvilAction() {}
 
 /* SLUS_218.46 0x003C6830 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856B20 (vtable 00856B20) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve (vtable 00856B20) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856B20Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserveFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856B20 : C_0084A720 {
-    virtual ~C_00856B20();
+struct boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve();
 };
-C_00856B20::~C_00856B20() {}
+boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve::~boost_detail_sp_counted_impl_p_Message_MsgAddExternalForceReserve() {}
 
 /* SLUS_218.46 0x003C6890 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856B50 (vtable 00856B50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetCenterPosition (vtable 00856B50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856B50Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgGetCenterPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856B50 : C_0084A720 {
-    virtual ~C_00856B50();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetCenterPosition : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetCenterPosition();
 };
-C_00856B50::~C_00856B50() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetCenterPosition::~boost_detail_sp_counted_impl_p_Message_MsgGetCenterPosition() {}
 
 /* SLUS_218.46 0x003CE190 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856C60 (vtable 00856C60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgChaosEnergyLevel (vtable 00856C60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856C60Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgChaosEnergyLevelFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856C60 : C_0084A720 {
-    virtual ~C_00856C60();
+struct boost_detail_sp_counted_impl_p_Message_MsgChaosEnergyLevel : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgChaosEnergyLevel();
 };
-C_00856C60::~C_00856C60() {}
+boost_detail_sp_counted_impl_p_Message_MsgChaosEnergyLevel::~boost_detail_sp_counted_impl_p_Message_MsgChaosEnergyLevel() {}
 
 /* SLUS_218.46 0x003CE1F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856C90 (vtable 00856C90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgIsBoost (vtable 00856C90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856C90Fv
+// SYMBOL: __dt__49boost_detail_sp_counted_impl_p_Message_MsgIsBoostFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856C90 : C_0084A720 {
-    virtual ~C_00856C90();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsBoost : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsBoost();
 };
-C_00856C90::~C_00856C90() {}
+boost_detail_sp_counted_impl_p_Message_MsgIsBoost::~boost_detail_sp_counted_impl_p_Message_MsgIsBoost() {}
 
 /* SLUS_218.46 0x003CE250 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856CB0 (vtable 00856CB0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgIsDrift (vtable 00856CB0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856CB0Fv
+// SYMBOL: __dt__49boost_detail_sp_counted_impl_p_Message_MsgIsDriftFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856CB0 : C_0084A720 {
-    virtual ~C_00856CB0();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsDrift : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsDrift();
 };
-C_00856CB0::~C_00856CB0() {}
+boost_detail_sp_counted_impl_p_Message_MsgIsDrift::~boost_detail_sp_counted_impl_p_Message_MsgIsDrift() {}
 
 /* SLUS_218.46 0x003CE2B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856CE0 (vtable 00856CE0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgIsBoostSpin (vtable 00856CE0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856CE0Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_Message_MsgIsBoostSpinFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856CE0 : C_0084A720 {
-    virtual ~C_00856CE0();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsBoostSpin : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsBoostSpin();
 };
-C_00856CE0::~C_00856CE0() {}
+boost_detail_sp_counted_impl_p_Message_MsgIsBoostSpin::~boost_detail_sp_counted_impl_p_Message_MsgIsBoostSpin() {}
 
 /* SLUS_218.46 0x003CE310 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856D10 (vtable 00856D10) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetHomingTargetID (vtable 00856D10) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856D10Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgGetHomingTargetIDFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856D10 : C_0084A720 {
-    virtual ~C_00856D10();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetHomingTargetID : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetHomingTargetID();
 };
-C_00856D10::~C_00856D10() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetHomingTargetID::~boost_detail_sp_counted_impl_p_Message_MsgGetHomingTargetID() {}
 
 /* SLUS_218.46 0x003CE370 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856D30 (vtable 00856D30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetPlayerGimmickUsageCondition (vtable 00856D30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856D30Fv
+// SYMBOL: __dt__72boost_detail_sp_counted_impl_p_Message_MsgGetPlayerGimmickUsageConditionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856D30 : C_0084A720 {
-    virtual ~C_00856D30();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetPlayerGimmickUsageCondition : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetPlayerGimmickUsageCondition();
 };
-C_00856D30::~C_00856D30() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetPlayerGimmickUsageCondition::~boost_detail_sp_counted_impl_p_Message_MsgGetPlayerGimmickUsageCondition() {}
 
 /* SLUS_218.46 0x003CE3D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856D60 (vtable 00856D60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetMaxSpeed (vtable 00856D60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856D60Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_Message_MsgGetMaxSpeedFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856D60 : C_0084A720 {
-    virtual ~C_00856D60();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetMaxSpeed : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetMaxSpeed();
 };
-C_00856D60::~C_00856D60() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetMaxSpeed::~boost_detail_sp_counted_impl_p_Message_MsgGetMaxSpeed() {}
 
 /* SLUS_218.46 0x003CE430 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856D90 (vtable 00856D90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocity (vtable 00856D90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856D90Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856D90 : C_0084A720 {
-    virtual ~C_00856D90();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocity : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocity();
 };
-C_00856D90::~C_00856D90() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocity::~boost_detail_sp_counted_impl_p_Message_MsgGetHorzVelocity() {}
 
 /* SLUS_218.46 0x003D0A40 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856F10 (vtable 00856F10) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetPosition (vtable 00856F10) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856F10Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_Message_MsgSetPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856F10 : C_0084A720 {
-    virtual ~C_00856F10();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetPosition : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetPosition();
 };
-C_00856F10::~C_00856F10() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetPosition::~boost_detail_sp_counted_impl_p_Message_MsgSetPosition() {}
 
 /* SLUS_218.46 0x003D0AA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856F30 (vtable 00856F30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgIsGround (vtable 00856F30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856F30Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_Message_MsgIsGroundFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856F30 : C_0084A720 {
-    virtual ~C_00856F30();
+struct boost_detail_sp_counted_impl_p_Message_MsgIsGround : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgIsGround();
 };
-C_00856F30::~C_00856F30() {}
+boost_detail_sp_counted_impl_p_Message_MsgIsGround::~boost_detail_sp_counted_impl_p_Message_MsgIsGround() {}
 
 /* SLUS_218.46 0x003D2280 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00856FD0 (vtable 00856FD0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgChangeCamera (vtable 00856FD0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00856FD0Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_Message_MsgChangeCameraFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00856FD0 : C_0084A720 {
-    virtual ~C_00856FD0();
+struct boost_detail_sp_counted_impl_p_Message_MsgChangeCamera : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgChangeCamera();
 };
-C_00856FD0::~C_00856FD0() {}
+boost_detail_sp_counted_impl_p_Message_MsgChangeCamera::~boost_detail_sp_counted_impl_p_Message_MsgChangeCamera() {}
 
 /* SLUS_218.46 0x003F1220 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00857740 (vtable 00857740) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgTakeObject (vtable 00857740) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00857740Fv
+// SYMBOL: __dt__52boost_detail_sp_counted_impl_p_Message_MsgTakeObjectFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00857740 : C_0084A720 {
-    virtual ~C_00857740();
+struct boost_detail_sp_counted_impl_p_Message_MsgTakeObject : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgTakeObject();
 };
-C_00857740::~C_00857740() {}
+boost_detail_sp_counted_impl_p_Message_MsgTakeObject::~boost_detail_sp_counted_impl_p_Message_MsgTakeObject() {}
 
 /* SLUS_218.46 0x00401050 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00857AF0 (vtable 00857AF0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgHitJumpSelector (vtable 00857AF0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00857AF0Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgHitJumpSelectorFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00857AF0 : C_0084A720 {
-    virtual ~C_00857AF0();
+struct boost_detail_sp_counted_impl_p_Message_MsgHitJumpSelector : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgHitJumpSelector();
 };
-C_00857AF0::~C_00857AF0() {}
+boost_detail_sp_counted_impl_p_Message_MsgHitJumpSelector::~boost_detail_sp_counted_impl_p_Message_MsgHitJumpSelector() {}
 
 /* SLUS_218.46 0x004010B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00857B20 (vtable 00857B20) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgFireJumpSelector (vtable 00857B20) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00857B20Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgFireJumpSelectorFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00857B20 : C_0084A720 {
-    virtual ~C_00857B20();
+struct boost_detail_sp_counted_impl_p_Message_MsgFireJumpSelector : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgFireJumpSelector();
 };
-C_00857B20::~C_00857B20() {}
+boost_detail_sp_counted_impl_p_Message_MsgFireJumpSelector::~boost_detail_sp_counted_impl_p_Message_MsgFireJumpSelector() {}
 
 /* SLUS_218.46 0x00402EA0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00857C30 (vtable 00857C30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgHitReactionPlate (vtable 00857C30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00857C30Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgHitReactionPlateFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00857C30 : C_0084A720 {
-    virtual ~C_00857C30();
+struct boost_detail_sp_counted_impl_p_Message_MsgHitReactionPlate : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgHitReactionPlate();
 };
-C_00857C30::~C_00857C30() {}
+boost_detail_sp_counted_impl_p_Message_MsgHitReactionPlate::~boost_detail_sp_counted_impl_p_Message_MsgHitReactionPlate() {}
 
 /* SLUS_218.46 0x00402F00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00857C60 (vtable 00857C60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID (vtable 00857C60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00857C60Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorIDFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00857C60 : C_0084A720 {
-    virtual ~C_00857C60();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID();
 };
-C_00857C60::~C_00857C60() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID::~boost_detail_sp_counted_impl_p_Message_MsgGetReactionPlateActorID() {}
 
 /* SLUS_218.46 0x0041A6F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00858450 (vtable 00858450) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgStartPathKeepRun (vtable 00858450) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00858450Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgStartPathKeepRunFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00858450 : C_0084A720 {
-    virtual ~C_00858450();
+struct boost_detail_sp_counted_impl_p_Message_MsgStartPathKeepRun : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgStartPathKeepRun();
 };
-C_00858450::~C_00858450() {}
+boost_detail_sp_counted_impl_p_Message_MsgStartPathKeepRun::~boost_detail_sp_counted_impl_p_Message_MsgStartPathKeepRun() {}
 
 /* SLUS_218.46 0x0041A750 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00858480 (vtable 00858480) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOff (vtable 00858480) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00858480Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOffFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00858480 : C_0084A720 {
-    virtual ~C_00858480();
+struct boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOff : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOff();
 };
-C_00858480::~C_00858480() {}
+boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOff::~boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOff() {}
 
 /* SLUS_218.46 0x0041A7B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008584B0 (vtable 008584B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOn (vtable 008584B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008584B0Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOnFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008584B0 : C_0084A720 {
-    virtual ~C_008584B0();
+struct boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOn : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOn();
 };
-C_008584B0::~C_008584B0() {}
+boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOn::~boost_detail_sp_counted_impl_p_Message_MsgLightSpeedDashOn() {}
 
 /* SLUS_218.46 0x0041A810 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_008584E0 (vtable 008584E0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgFinishPathKeepRun (vtable 008584E0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_008584E0Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_Message_MsgFinishPathKeepRunFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_008584E0 : C_0084A720 {
-    virtual ~C_008584E0();
+struct boost_detail_sp_counted_impl_p_Message_MsgFinishPathKeepRun : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgFinishPathKeepRun();
 };
-C_008584E0::~C_008584E0() {}
+boost_detail_sp_counted_impl_p_Message_MsgFinishPathKeepRun::~boost_detail_sp_counted_impl_p_Message_MsgFinishPathKeepRun() {}
 
 /* SLUS_218.46 0x004284F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00858D60 (vtable 00858D60) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgRideOnUpdate (vtable 00858D60) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00858D60Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_Message_MsgRideOnUpdateFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00858D60 : C_0084A720 {
-    virtual ~C_00858D60();
+struct boost_detail_sp_counted_impl_p_Message_MsgRideOnUpdate : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgRideOnUpdate();
 };
-C_00858D60::~C_00858D60() {}
+boost_detail_sp_counted_impl_p_Message_MsgRideOnUpdate::~boost_detail_sp_counted_impl_p_Message_MsgRideOnUpdate() {}
 
 /* SLUS_218.46 0x00428550 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00858D90 (vtable 00858D90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetPositionOnDodaiForEvil (vtable 00858D90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00858D90Fv
+// SYMBOL: __dt__67boost_detail_sp_counted_impl_p_Message_MsgSetPositionOnDodaiForEvilFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00858D90 : C_0084A720 {
-    virtual ~C_00858D90();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetPositionOnDodaiForEvil : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetPositionOnDodaiForEvil();
 };
-C_00858D90::~C_00858D90() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetPositionOnDodaiForEvil::~boost_detail_sp_counted_impl_p_Message_MsgSetPositionOnDodaiForEvil() {}
 
 /* SLUS_218.46 0x004285B0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00858DC0 (vtable 00858DC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetPositionPeculiarForSonic (vtable 00858DC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00858DC0Fv
+// SYMBOL: __dt__69boost_detail_sp_counted_impl_p_Message_MsgSetPositionPeculiarForSonicFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00858DC0 : C_0084A720 {
-    virtual ~C_00858DC0();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetPositionPeculiarForSonic : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetPositionPeculiarForSonic();
 };
-C_00858DC0::~C_00858DC0() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetPositionPeculiarForSonic::~boost_detail_sp_counted_impl_p_Message_MsgSetPositionPeculiarForSonic() {}
 
 /* SLUS_218.46 0x00428610 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00858DF0 (vtable 00858DF0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetRotation (vtable 00858DF0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00858DF0Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_Message_MsgSetRotationFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00858DF0 : C_0084A720 {
-    virtual ~C_00858DF0();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetRotation : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetRotation();
 };
-C_00858DF0::~C_00858DF0() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetRotation::~boost_detail_sp_counted_impl_p_Message_MsgSetRotation() {}
 
 /* SLUS_218.46 0x00428670 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00858E10 (vtable 00858E10) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgGetRotation (vtable 00858E10) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00858E10Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_Message_MsgGetRotationFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00858E10 : C_0084A720 {
-    virtual ~C_00858E10();
+struct boost_detail_sp_counted_impl_p_Message_MsgGetRotation : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgGetRotation();
 };
-C_00858E10::~C_00858E10() {}
+boost_detail_sp_counted_impl_p_Message_MsgGetRotation::~boost_detail_sp_counted_impl_p_Message_MsgGetRotation() {}
 
 /* SLUS_218.46 0x004325F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00859260 (vtable 00859260) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgHitTrickJump (vtable 00859260) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00859260Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_Message_MsgHitTrickJumpFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00859260 : C_0084A720 {
-    virtual ~C_00859260();
+struct boost_detail_sp_counted_impl_p_Message_MsgHitTrickJump : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgHitTrickJump();
 };
-C_00859260::~C_00859260() {}
+boost_detail_sp_counted_impl_p_Message_MsgHitTrickJump::~boost_detail_sp_counted_impl_p_Message_MsgHitTrickJump() {}
 
 /* SLUS_218.46 0x00472A90 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085A250 (vtable 0085A250) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateGrapple (vtable 0085A250) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085A250Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateGrappleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085A250 : C_0084A720 {
-    virtual ~C_0085A250();
+struct boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateGrapple : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateGrapple();
 };
-C_0085A250::~C_0085A250() {}
+boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateGrapple::~boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateGrapple() {}
 
 /* SLUS_218.46 0x00472AF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085A270 (vtable 0085A270) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDead (vtable 0085A270) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085A270Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085A270 : C_0084A720 {
-    virtual ~C_0085A270();
+struct boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDead : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDead();
 };
-C_0085A270::~C_0085A270() {}
+boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDead::~boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDead() {}
 
 /* SLUS_218.46 0x00472B50 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085A290 (vtable 0085A290) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDounced (vtable 0085A290) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085A290Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDouncedFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085A290 : C_0084A720 {
-    virtual ~C_0085A290();
+struct boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDounced : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDounced();
 };
-C_0085A290::~C_0085A290() {}
+boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDounced::~boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDounced() {}
 
 /* SLUS_218.46 0x00472BB0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085A2B0 (vtable 0085A2B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDamage (vtable 0085A2B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085A2B0Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDamageFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085A2B0 : C_0084A720 {
-    virtual ~C_0085A2B0();
+struct boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDamage : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDamage();
 };
-C_0085A2B0::~C_0085A2B0() {}
+boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDamage::~boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateDamage() {}
 
 /* SLUS_218.46 0x00472C10 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085A2D0 (vtable 0085A2D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateAvoid (vtable 0085A2D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085A2D0Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateAvoidFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085A2D0 : C_0084A720 {
-    virtual ~C_0085A2D0();
+struct boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateAvoid : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateAvoid();
 };
-C_0085A2D0::~C_0085A2D0() {}
+boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateAvoid::~boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateAvoid() {}
 
 /* SLUS_218.46 0x00472C70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085A2F0 (vtable 0085A2F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateAttack (vtable 0085A2F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085A2F0Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateAttackFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085A2F0 : C_0084A720 {
-    virtual ~C_0085A2F0();
+struct boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateAttack : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateAttack();
 };
-C_0085A2F0::~C_0085A2F0() {}
+boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateAttack::~boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateAttack() {}
 
 /* SLUS_218.46 0x00472CD0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085A310 (vtable 0085A310) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateIdle (vtable 0085A310) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085A310Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateIdleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085A310 : C_0084A720 {
-    virtual ~C_0085A310();
+struct boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateIdle : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateIdle();
 };
-C_0085A310::~C_0085A310() {}
+boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateIdle::~boost_detail_sp_counted_impl_p_GimSonicShrineRobo_CStateIdle() {}
 
 /* SLUS_218.46 0x00484E20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085A810 (vtable 0085A810) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgExternalTakeAddVelocity (vtable 0085A810) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085A810Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_Message_MsgExternalTakeAddVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085A810 : C_0084A720 {
-    virtual ~C_0085A810();
+struct boost_detail_sp_counted_impl_p_Message_MsgExternalTakeAddVelocity : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgExternalTakeAddVelocity();
 };
-C_0085A810::~C_0085A810() {}
+boost_detail_sp_counted_impl_p_Message_MsgExternalTakeAddVelocity::~boost_detail_sp_counted_impl_p_Message_MsgExternalTakeAddVelocity() {}
 
 /* SLUS_218.46 0x00484E80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085A840 (vtable 0085A840) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgExternalTakeGetVelocity (vtable 0085A840) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085A840Fv
+// SYMBOL: __dt__65boost_detail_sp_counted_impl_p_Message_MsgExternalTakeGetVelocityFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085A840 : C_0084A720 {
-    virtual ~C_0085A840();
+struct boost_detail_sp_counted_impl_p_Message_MsgExternalTakeGetVelocity : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgExternalTakeGetVelocity();
 };
-C_0085A840::~C_0085A840() {}
+boost_detail_sp_counted_impl_p_Message_MsgExternalTakeGetVelocity::~boost_detail_sp_counted_impl_p_Message_MsgExternalTakeGetVelocity() {}
 
 /* SLUS_218.46 0x00491BC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AD30 (vtable 0085AD30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicPostureInput3DFlyAttack (vtable 0085AD30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AD30Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_CSSonicPostureInput3DFlyAttackFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AD30 : C_0084A720 {
-    virtual ~C_0085AD30();
+struct boost_detail_sp_counted_impl_p_CSSonicPostureInput3DFlyAttack : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicPostureInput3DFlyAttack();
 };
-C_0085AD30::~C_0085AD30() {}
+boost_detail_sp_counted_impl_p_CSSonicPostureInput3DFlyAttack::~boost_detail_sp_counted_impl_p_CSSonicPostureInput3DFlyAttack() {}
 
 /* SLUS_218.46 0x00491C20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AD50 (vtable 0085AD50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicPostureInput3DFly (vtable 0085AD50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AD50Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CSSonicPostureInput3DFlyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AD50 : C_0084A720 {
-    virtual ~C_0085AD50();
+struct boost_detail_sp_counted_impl_p_CSSonicPostureInput3DFly : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicPostureInput3DFly();
 };
-C_0085AD50::~C_0085AD50() {}
+boost_detail_sp_counted_impl_p_CSSonicPostureInput3DFly::~boost_detail_sp_counted_impl_p_CSSonicPostureInput3DFly() {}
 
 /* SLUS_218.46 0x00491C80 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AD70 (vtable 0085AD70) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicPostureInput3DStandard (vtable 0085AD70) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AD70Fv
+// SYMBOL: __dt__60boost_detail_sp_counted_impl_p_CSSonicPostureInput3DStandardFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AD70 : C_0084A720 {
-    virtual ~C_0085AD70();
+struct boost_detail_sp_counted_impl_p_CSSonicPostureInput3DStandard : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicPostureInput3DStandard();
 };
-C_0085AD70::~C_0085AD70() {}
+boost_detail_sp_counted_impl_p_CSSonicPostureInput3DStandard::~boost_detail_sp_counted_impl_p_CSSonicPostureInput3DStandard() {}
 
 /* SLUS_218.46 0x00496340 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AE50 (vtable 0085AE50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicStateDead (vtable 0085AE50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AE50Fv
+// SYMBOL: __dt__47boost_detail_sp_counted_impl_p_CSSonicStateDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AE50 : C_0084A720 {
-    virtual ~C_0085AE50();
+struct boost_detail_sp_counted_impl_p_CSSonicStateDead : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicStateDead();
 };
-C_0085AE50::~C_0085AE50() {}
+boost_detail_sp_counted_impl_p_CSSonicStateDead::~boost_detail_sp_counted_impl_p_CSSonicStateDead() {}
 
 /* SLUS_218.46 0x004963A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AE70 (vtable 0085AE70) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyAtkStart (vtable 0085AE70) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AE70Fv
+// SYMBOL: __dt__63boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyAtkStartFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AE70 : C_0084A720 {
-    virtual ~C_0085AE70();
+struct boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyAtkStart : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyAtkStart();
 };
-C_0085AE70::~C_0085AE70() {}
+boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyAtkStart::~boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyAtkStart() {}
 
 /* SLUS_218.46 0x00496400 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AE90 (vtable 0085AE90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyAttack (vtable 0085AE90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AE90Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyAttackFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AE90 : C_0084A720 {
-    virtual ~C_0085AE90();
+struct boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyAttack : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyAttack();
 };
-C_0085AE90::~C_0085AE90() {}
+boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyAttack::~boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyAttack() {}
 
 /* SLUS_218.46 0x00496460 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AEB0 (vtable 0085AEB0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyReflect (vtable 0085AEB0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AEB0Fv
+// SYMBOL: __dt__62boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyReflectFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AEB0 : C_0084A720 {
-    virtual ~C_0085AEB0();
+struct boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyReflect : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyReflect();
 };
-C_0085AEB0::~C_0085AEB0() {}
+boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyReflect::~boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyReflect() {}
 
 /* SLUS_218.46 0x004964C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AED0 (vtable 0085AED0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicContext_CStateFly (vtable 0085AED0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AED0Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CSSonicContext_CStateFlyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AED0 : C_0084A720 {
-    virtual ~C_0085AED0();
+struct boost_detail_sp_counted_impl_p_CSSonicContext_CStateFly : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicContext_CStateFly();
 };
-C_0085AED0::~C_0085AED0() {}
+boost_detail_sp_counted_impl_p_CSSonicContext_CStateFly::~boost_detail_sp_counted_impl_p_CSSonicContext_CStateFly() {}
 
 /* SLUS_218.46 0x00496520 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AEF0 (vtable 0085AEF0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishReaction (vtable 0085AEF0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AEF0Fv
+// SYMBOL: __dt__70boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishReactionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AEF0 : C_0084A720 {
-    virtual ~C_0085AEF0();
+struct boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishReaction : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishReaction();
 };
-C_0085AEF0::~C_0085AEF0() {}
+boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishReaction::~boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishReaction() {}
 
 /* SLUS_218.46 0x00496580 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AF10 (vtable 0085AF10) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishLookat (vtable 0085AF10) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AF10Fv
+// SYMBOL: __dt__68boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishLookatFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AF10 : C_0084A720 {
-    virtual ~C_0085AF10();
+struct boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishLookat : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishLookat();
 };
-C_0085AF10::~C_0085AF10() {}
+boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishLookat::~boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishLookat() {}
 
 /* SLUS_218.46 0x004965E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AF30 (vtable 0085AF30) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishGoal (vtable 0085AF30) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AF30Fv
+// SYMBOL: __dt__66boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishGoalFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AF30 : C_0084A720 {
-    virtual ~C_0085AF30();
+struct boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishGoal : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishGoal();
 };
-C_0085AF30::~C_0085AF30() {}
+boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishGoal::~boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageFinishGoal() {}
 
 /* SLUS_218.46 0x00496640 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AF50 (vtable 0085AF50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageStart (vtable 0085AF50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AF50Fv
+// SYMBOL: __dt__61boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageStartFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AF50 : C_0084A720 {
-    virtual ~C_0085AF50();
+struct boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageStart : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageStart();
 };
-C_0085AF50::~C_0085AF50() {}
+boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageStart::~boost_detail_sp_counted_impl_p_CSSonicStateScenarioStageStart() {}
 
 /* SLUS_218.46 0x004966A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AF70 (vtable 0085AF70) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicStateDamageDead (vtable 0085AF70) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AF70Fv
+// SYMBOL: __dt__53boost_detail_sp_counted_impl_p_CSSonicStateDamageDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AF70 : C_0084A720 {
-    virtual ~C_0085AF70();
+struct boost_detail_sp_counted_impl_p_CSSonicStateDamageDead : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicStateDamageDead();
 };
-C_0085AF70::~C_0085AF70() {}
+boost_detail_sp_counted_impl_p_CSSonicStateDamageDead::~boost_detail_sp_counted_impl_p_CSSonicStateDamageDead() {}
 
 /* SLUS_218.46 0x00496700 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AF90 (vtable 0085AF90) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicStateDamageMiddle (vtable 0085AF90) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AF90Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CSSonicStateDamageMiddleFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AF90 : C_0084A720 {
-    virtual ~C_0085AF90();
+struct boost_detail_sp_counted_impl_p_CSSonicStateDamageMiddle : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicStateDamageMiddle();
 };
-C_0085AF90::~C_0085AF90() {}
+boost_detail_sp_counted_impl_p_CSSonicStateDamageMiddle::~boost_detail_sp_counted_impl_p_CSSonicStateDamageMiddle() {}
 
 /* SLUS_218.46 0x00496760 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085AFB0 (vtable 0085AFB0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicContext_CStateWalk (vtable 0085AFB0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085AFB0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CSSonicContext_CStateWalkFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085AFB0 : C_0084A720 {
-    virtual ~C_0085AFB0();
+struct boost_detail_sp_counted_impl_p_CSSonicContext_CStateWalk : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicContext_CStateWalk();
 };
-C_0085AFB0::~C_0085AFB0() {}
+boost_detail_sp_counted_impl_p_CSSonicContext_CStateWalk::~boost_detail_sp_counted_impl_p_CSSonicContext_CStateWalk() {}
 
 /* SLUS_218.46 0x004994C0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085B090 (vtable 0085B090) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyDead (vtable 0085B090) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085B090Fv
+// SYMBOL: __dt__54boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyDeadFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085B090 : C_0084A720 {
-    virtual ~C_0085B090();
+struct boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyDead : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyDead();
 };
-C_0085B090::~C_0085B090() {}
+boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyDead::~boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyDead() {}
 
 /* SLUS_218.46 0x00499520 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085B0B0 (vtable 0085B0B0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAtkStart (vtable 0085B0B0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085B0B0Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAtkStartFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085B0B0 : C_0084A720 {
-    virtual ~C_0085B0B0();
+struct boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAtkStart : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAtkStart();
 };
-C_0085B0B0::~C_0085B0B0() {}
+boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAtkStart::~boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAtkStart() {}
 
 /* SLUS_218.46 0x00499580 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085B0D0 (vtable 0085B0D0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAttack (vtable 0085B0D0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085B0D0Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAttackFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085B0D0 : C_0084A720 {
-    virtual ~C_0085B0D0();
+struct boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAttack : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAttack();
 };
-C_0085B0D0::~C_0085B0D0() {}
+boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAttack::~boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyAttack() {}
 
 /* SLUS_218.46 0x004995E0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085B0F0 (vtable 0085B0F0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicPosture3DFly (vtable 0085B0F0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085B0F0Fv
+// SYMBOL: __dt__50boost_detail_sp_counted_impl_p_CSSonicPosture3DFlyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085B0F0 : C_0084A720 {
-    virtual ~C_0085B0F0();
+struct boost_detail_sp_counted_impl_p_CSSonicPosture3DFly : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicPosture3DFly();
 };
-C_0085B0F0::~C_0085B0F0() {}
+boost_detail_sp_counted_impl_p_CSSonicPosture3DFly::~boost_detail_sp_counted_impl_p_CSSonicPosture3DFly() {}
 
 /* SLUS_218.46 0x00499640 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085B110 (vtable 0085B110) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicPosture3DStandard (vtable 0085B110) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085B110Fv
+// SYMBOL: __dt__55boost_detail_sp_counted_impl_p_CSSonicPosture3DStandardFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085B110 : C_0084A720 {
-    virtual ~C_0085B110();
+struct boost_detail_sp_counted_impl_p_CSSonicPosture3DStandard : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicPosture3DStandard();
 };
-C_0085B110::~C_0085B110() {}
+boost_detail_sp_counted_impl_p_CSSonicPosture3DStandard::~boost_detail_sp_counted_impl_p_CSSonicPosture3DStandard() {}
 
 /* SLUS_218.46 0x0049B640 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085B130 (vtable 0085B130) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSSonicContext (vtable 0085B130) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085B130Fv
+// SYMBOL: __dt__45boost_detail_sp_counted_impl_p_CSSonicContextFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085B130 : C_0084A720 {
-    virtual ~C_0085B130();
+struct boost_detail_sp_counted_impl_p_CSSonicContext : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSSonicContext();
 };
-C_0085B130::~C_0085B130() {}
+boost_detail_sp_counted_impl_p_CSSonicContext::~boost_detail_sp_counted_impl_p_CSSonicContext() {}
 
 /* SLUS_218.46 0x004A0790 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085B650 (vtable 0085B650) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgHomingAttackTargetInfo (vtable 0085B650) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085B650Fv
+// SYMBOL: __dt__64boost_detail_sp_counted_impl_p_Message_MsgHomingAttackTargetInfoFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085B650 : C_0084A720 {
-    virtual ~C_0085B650();
+struct boost_detail_sp_counted_impl_p_Message_MsgHomingAttackTargetInfo : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgHomingAttackTargetInfo();
 };
-C_0085B650::~C_0085B650() {}
+boost_detail_sp_counted_impl_p_Message_MsgHomingAttackTargetInfo::~boost_detail_sp_counted_impl_p_Message_MsgHomingAttackTargetInfo() {}
 
 /* SLUS_218.46 0x004A7E00 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085B940 (vtable 0085B940) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateExplosion (vtable 0085B940) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085B940Fv
+// SYMBOL: __dt__68boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateExplosionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085B940 : C_0084A720 {
-    virtual ~C_0085B940();
+struct boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateExplosion : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateExplosion();
 };
-C_0085B940::~C_0085B940() {}
+boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateExplosion::~boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateExplosion() {}
 
 /* SLUS_218.46 0x004A7E60 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085B960 (vtable 0085B960) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateFalling (vtable 0085B960) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085B960Fv
+// SYMBOL: __dt__66boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateFallingFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085B960 : C_0084A720 {
-    virtual ~C_0085B960();
+struct boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateFalling : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateFalling();
 };
-C_0085B960::~C_0085B960() {}
+boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateFalling::~boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateFalling() {}
 
 /* SLUS_218.46 0x004A7EC0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085B980 (vtable 0085B980) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateFallStart (vtable 0085B980) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085B980Fv
+// SYMBOL: __dt__68boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateFallStartFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085B980 : C_0084A720 {
-    virtual ~C_0085B980();
+struct boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateFallStart : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateFallStart();
 };
-C_0085B980::~C_0085B980() {}
+boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateFallStart::~boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateFallStart() {}
 
 /* SLUS_218.46 0x004A7F20 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085B9A0 (vtable 0085B9A0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateStandby (vtable 0085B9A0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085B9A0Fv
+// SYMBOL: __dt__66boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateStandbyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085B9A0 : C_0084A720 {
-    virtual ~C_0085B9A0();
+struct boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateStandby : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateStandby();
 };
-C_0085B9A0::~C_0085B9A0() {}
+boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateStandby::~boost_detail_sp_counted_impl_p_EnmDarkGaiaFlyingHand_CStateStandby() {}
 
 /* SLUS_218.46 0x004D2DE0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085C860 (vtable 0085C860) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatchObjectDeleted (vtable 0085C860) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085C860Fv
+// SYMBOL: __dt__69boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatchObjectDeletedFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085C860 : C_0084A720 {
-    virtual ~C_0085C860();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatchObjectDeleted : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatchObjectDeleted();
 };
-C_0085C860::~C_0085C860() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatchObjectDeleted::~boost_detail_sp_counted_impl_p_Message_MsgSetYouAreCatchObjectDeleted() {}
 
 /* SLUS_218.46 0x004D91A0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085CBC0 (vtable 0085CBC0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_EnmDarkGaiaEye_CStateStandby (vtable 0085CBC0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085CBC0Fv
+// SYMBOL: __dt__59boost_detail_sp_counted_impl_p_EnmDarkGaiaEye_CStateStandbyFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085CBC0 : C_0084A720 {
-    virtual ~C_0085CBC0();
+struct boost_detail_sp_counted_impl_p_EnmDarkGaiaEye_CStateStandby : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_EnmDarkGaiaEye_CStateStandby();
 };
-C_0085CBC0::~C_0085CBC0() {}
+boost_detail_sp_counted_impl_p_EnmDarkGaiaEye_CStateStandby::~boost_detail_sp_counted_impl_p_EnmDarkGaiaEye_CStateStandby() {}
 
 /* SLUS_218.46 0x004DD470 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085CCA0 (vtable 0085CCA0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateFinish (vtable 0085CCA0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085CCA0Fv
+// SYMBOL: __dt__69boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateFinishFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085CCA0 : C_0084A720 {
-    virtual ~C_0085CCA0();
+struct boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateFinish : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateFinish();
 };
-C_0085CCA0::~C_0085CCA0() {}
+boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateFinish::~boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateFinish() {}
 
 /* SLUS_218.46 0x004DD4D0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085CCF0 (vtable 0085CCF0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateABoost (vtable 0085CCF0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085CCF0Fv
+// SYMBOL: __dt__69boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateABoostFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085CCF0 : C_0084A720 {
-    virtual ~C_0085CCF0();
+struct boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateABoost : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateABoost();
 };
-C_0085CCF0::~C_0085CCF0() {}
+boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateABoost::~boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateABoost() {}
 
 /* SLUS_218.46 0x004DD530 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085CD50 (vtable 0085CD50) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateBegin (vtable 0085CD50) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085CD50Fv
+// SYMBOL: __dt__68boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateBeginFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085CD50 : C_0084A720 {
-    virtual ~C_0085CD50();
+struct boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateBegin : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateBegin();
 };
-C_0085CD50::~C_0085CD50() {}
+boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateBegin::~boost_detail_sp_counted_impl_p_CSonicStateAirBoostLinear_CStateBegin() {}
 
 /* SLUS_218.46 0x004F5F70 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_0085D450 (vtable 0085D450) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetRestartPoint (vtable 0085D450) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_0085D450Fv
+// SYMBOL: __dt__57boost_detail_sp_counted_impl_p_Message_MsgSetRestartPointFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_0085D450 : C_0084A720 {
-    virtual ~C_0085D450();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetRestartPoint : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetRestartPoint();
 };
-C_0085D450::~C_0085D450() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetRestartPoint::~boost_detail_sp_counted_impl_p_Message_MsgSetRestartPoint() {}
 
 /* SLUS_218.46 0x00693290 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00861DB0 (vtable 00861DB0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgPlayQuickStepQTE (vtable 00861DB0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00861DB0Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgPlayQuickStepQTEFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00861DB0 : C_0084A720 {
-    virtual ~C_00861DB0();
+struct boost_detail_sp_counted_impl_p_Message_MsgPlayQuickStepQTE : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgPlayQuickStepQTE();
 };
-C_00861DB0::~C_00861DB0() {}
+boost_detail_sp_counted_impl_p_Message_MsgPlayQuickStepQTE::~boost_detail_sp_counted_impl_p_Message_MsgPlayQuickStepQTE() {}
 
 /* SLUS_218.46 0x006932F0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00861DE0 (vtable 00861DE0) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSetPosSlidingQTE (vtable 00861DE0) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00861DE0Fv
+// SYMBOL: __dt__58boost_detail_sp_counted_impl_p_Message_MsgSetPosSlidingQTEFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00861DE0 : C_0084A720 {
-    virtual ~C_00861DE0();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetPosSlidingQTE : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetPosSlidingQTE();
 };
-C_00861DE0::~C_00861DE0() {}
+boost_detail_sp_counted_impl_p_Message_MsgSetPosSlidingQTE::~boost_detail_sp_counted_impl_p_Message_MsgSetPosSlidingQTE() {}
 
 /* SLUS_218.46 0x00693350 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00861E10 (vtable 00861E10) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgPlaySlidingQTE (vtable 00861E10) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00861E10Fv
+// SYMBOL: __dt__56boost_detail_sp_counted_impl_p_Message_MsgPlaySlidingQTEFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00861E10 : C_0084A720 {
-    virtual ~C_00861E10();
+struct boost_detail_sp_counted_impl_p_Message_MsgPlaySlidingQTE : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgPlaySlidingQTE();
 };
-C_00861E10::~C_00861E10() {}
+boost_detail_sp_counted_impl_p_Message_MsgPlaySlidingQTE::~boost_detail_sp_counted_impl_p_Message_MsgPlaySlidingQTE() {}
 
 /* SLUS_218.46 0x00694DF0 (96 bytes) */
-// Family template: MW C++ virtual destructor of a class C_00861E80 (vtable 00861E80) deriving from C_0084A720
+// Family template: MW C++ virtual destructor of a class boost_detail_sp_counted_impl_p_Message_MsgSonicReactionAttackPosition (vtable 00861E80) deriving from boost_detail_sp_counted_base
 // (vtable 0084A720), whose members occupy 0x10 bytes before the shared vptr at +0x10, and whose own
 // destructor is inline and empty. The deleting path calls operator delete (__dl__FPv).
 // Class names are placeholders (C_<vtable address>); original names are unknown.
-// SYMBOL: __dt__10C_00861E80Fv
+// SYMBOL: __dt__69boost_detail_sp_counted_impl_p_Message_MsgSonicReactionAttackPositionFv
 #include "common.h"
 #ifndef DEF_C_0084A720
 #define DEF_C_0084A720
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     u8 unk0[0x10];
-    virtual ~C_0084A720() {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
 #endif
-struct C_00861E80 : C_0084A720 {
-    virtual ~C_00861E80();
+struct boost_detail_sp_counted_impl_p_Message_MsgSonicReactionAttackPosition : boost_detail_sp_counted_base {
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSonicReactionAttackPosition();
 };
-C_00861E80::~C_00861E80() {}
+boost_detail_sp_counted_impl_p_Message_MsgSonicReactionAttackPosition::~boost_detail_sp_counted_impl_p_Message_MsgSonicReactionAttackPosition() {}
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00990480 (96 bytes) */
 // Family template: MW C++ virtual destructor of a class C_0086C310 (vtable 0086C310) deriving from C_0086C1C0

@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x0035D080 (72 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW constructor of C_00854C70 : CC_001733B0 (base built out of line, vptr at 0); stores its vtable,
-// then constructs a member at +0x60 of class C_0084A2C0 (three words then a vptr at +0xC; inline constructor stores
+// Family template: MW constructor of CSonicPostureGrindJumpConstant : CC_001733B0 (base built out of line, vptr at 0); stores its vtable,
+// then constructs a member at +0x60 of class CVector (three words then a vptr at +0xC; inline constructor stores
 // its vtable and calls func_001F94C0(this), which clears the three words); returns this. Same member class as
 // the w10_sp_new_L3_* templates. Class names are placeholders.
-// SYMBOL: __ct__10C_00854C70Fv
+// SYMBOL: __ct__30CSonicPostureGrindJumpConstantFv
 #include "common.h"
 #ifndef DEF_W13_F94C0
 #define DEF_W13_F94C0
@@ -16,30 +16,30 @@ struct W13MemData3 {
     u32 unk0[3];
 };
 #endif
-struct C_0084A2C0 : W13MemData3 {
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0();
+struct CVector : W13MemData3 {
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector();
 };
 struct CC_001733B0 {
     CC_001733B0();
     virtual ~CC_001733B0();
     u8 unk4[0x5C];
 };
-struct C_00854C70 : CC_001733B0 {
-    C_0084A2C0 member;
-    C_00854C70();
-    virtual ~C_00854C70();
+struct CSonicPostureGrindJumpConstant : CC_001733B0 {
+    CVector member;
+    CSonicPostureGrindJumpConstant();
+    virtual ~CSonicPostureGrindJumpConstant();
 };
-C_00854C70::C_00854C70() {}
+CSonicPostureGrindJumpConstant::CSonicPostureGrindJumpConstant() {}
 #endif
 
 /* SLUS_218.46 0x00496AC0 (72 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW constructor of C_0085AFD0 : CC_001733B0 (base built out of line, vptr at 0); stores its vtable,
-// then constructs a member at +0x60 of class C_0084A2C0 (three words then a vptr at +0xC; inline constructor stores
+// Family template: MW constructor of CSSonicPosture3DFlyAttack : CC_001733B0 (base built out of line, vptr at 0); stores its vtable,
+// then constructs a member at +0x60 of class CVector (three words then a vptr at +0xC; inline constructor stores
 // its vtable and calls func_001F94C0(this), which clears the three words); returns this. Same member class as
 // the w10_sp_new_L3_* templates. Class names are placeholders.
-// SYMBOL: __ct__10C_0085AFD0Fv
+// SYMBOL: __ct__25CSSonicPosture3DFlyAttackFv
 #include "common.h"
 #ifndef DEF_W13_F94C0
 #define DEF_W13_F94C0
@@ -48,30 +48,30 @@ struct W13MemData3 {
     u32 unk0[3];
 };
 #endif
-struct C_0084A2C0 : W13MemData3 {
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0();
+struct CVector : W13MemData3 {
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector();
 };
 struct CC_001733B0 {
     CC_001733B0();
     virtual ~CC_001733B0();
     u8 unk4[0x5C];
 };
-struct C_0085AFD0 : CC_001733B0 {
-    C_0084A2C0 member;
-    C_0085AFD0();
-    virtual ~C_0085AFD0();
+struct CSSonicPosture3DFlyAttack : CC_001733B0 {
+    CVector member;
+    CSSonicPosture3DFlyAttack();
+    virtual ~CSSonicPosture3DFlyAttack();
 };
-C_0085AFD0::C_0085AFD0() {}
+CSSonicPosture3DFlyAttack::CSSonicPosture3DFlyAttack() {}
 #endif
 
 /* SLUS_218.46 0x004C7F60 (72 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW constructor of C_0085C130 : CC_001733B0 (base built out of line, vptr at 0); stores its vtable,
-// then constructs a member at +0x60 of class C_0084A2C0 (three words then a vptr at +0xC; inline constructor stores
+// Family template: MW constructor of CSSonicPosture3DFlyAtkStart : CC_001733B0 (base built out of line, vptr at 0); stores its vtable,
+// then constructs a member at +0x60 of class CVector (three words then a vptr at +0xC; inline constructor stores
 // its vtable and calls func_001F94C0(this), which clears the three words); returns this. Same member class as
 // the w10_sp_new_L3_* templates. Class names are placeholders.
-// SYMBOL: __ct__10C_0085C130Fv
+// SYMBOL: __ct__27CSSonicPosture3DFlyAtkStartFv
 #include "common.h"
 #ifndef DEF_W13_F94C0
 #define DEF_W13_F94C0
@@ -80,19 +80,19 @@ struct W13MemData3 {
     u32 unk0[3];
 };
 #endif
-struct C_0084A2C0 : W13MemData3 {
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0();
+struct CVector : W13MemData3 {
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector();
 };
 struct CC_001733B0 {
     CC_001733B0();
     virtual ~CC_001733B0();
     u8 unk4[0x5C];
 };
-struct C_0085C130 : CC_001733B0 {
-    C_0084A2C0 member;
-    C_0085C130();
-    virtual ~C_0085C130();
+struct CSSonicPosture3DFlyAtkStart : CC_001733B0 {
+    CVector member;
+    CSSonicPosture3DFlyAtkStart();
+    virtual ~CSSonicPosture3DFlyAtkStart();
 };
-C_0085C130::C_0085C130() {}
+CSSonicPosture3DFlyAtkStart::CSSonicPosture3DFlyAtkStart() {}
 #endif

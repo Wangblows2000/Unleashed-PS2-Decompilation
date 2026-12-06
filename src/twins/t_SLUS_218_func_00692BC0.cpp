@@ -7,24 +7,24 @@ void func_000D15C0(void*);
 void func_000E9D30(void*, void*, void*);
 }
 void* operator new(unsigned n) { return func_000D6BD0(n); }
-class C_0084A630 { public: int a; char pad[8]; C_0084A630() { a = 0; } virtual ~C_0084A630() {} };
-class C_0084A640 : public C_0084A630 { public: virtual ~C_0084A640() {} };
-class C_00861DF8 : public C_0084A640 { public: f32 b; f32 c; C_00861DF8(f32 v, f32 w) { b = v; c = w; } virtual ~C_00861DF8() {} };
-class C_0084A720 { public: long use; long weak; C_0084A720() { use = 1; weak = 1; } virtual ~C_0084A720() {} };
-class C_00861DE0 : public C_0084A720 { public: C_00861DF8* p; C_00861DE0(C_00861DF8* q) { p = q; } virtual ~C_00861DE0() {} };
-class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
-class C_0084A6B0 : public C_0084A6A0 { public: virtual ~C_0084A6B0() { func_000D15C0(this); } };
-struct SP { C_00861DF8* p; C_0084A720* c; };
+class CMessage { public: int a; char pad[8]; CMessage() { a = 0; } virtual ~CMessage() {} };
+class CMessageTypeSet : public CMessage { public: virtual ~CMessageTypeSet() {} };
+class Message_MsgSetPosSlidingQTE : public CMessageTypeSet { public: f32 b; f32 c; Message_MsgSetPosSlidingQTE(f32 v, f32 w) { b = v; c = w; } virtual ~Message_MsgSetPosSlidingQTE() {} };
+class boost_detail_sp_counted_base { public: long use; long weak; boost_detail_sp_counted_base() { use = 1; weak = 1; } virtual ~boost_detail_sp_counted_base() {} };
+class boost_detail_sp_counted_impl_p_Message_MsgSetPosSlidingQTE : public boost_detail_sp_counted_base { public: Message_MsgSetPosSlidingQTE* p; boost_detail_sp_counted_impl_p_Message_MsgSetPosSlidingQTE(Message_MsgSetPosSlidingQTE* q) { p = q; } virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetPosSlidingQTE() {} };
+class std_exception { public: virtual ~std_exception() {} };
+class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() { func_000D15C0(this); } };
+struct SP { Message_MsgSetPosSlidingQTE* p; boost_detail_sp_counted_base* c; };
 extern "C" void func_00692BC0(SP* s, f32* f, f32* g) {
   HeapStack_Push(2);
-  C_00861DF8* p = new C_00861DF8(*f, *g);
+  Message_MsgSetPosSlidingQTE* p = new Message_MsgSetPosSlidingQTE(*f, *g);
   HeapStack_Pop();
   s->p = p;
   s->c = 0;
-  s->c = new C_00861DE0(p);
+  s->c = new boost_detail_sp_counted_impl_p_Message_MsgSetPosSlidingQTE(p);
   if (!s->c) {
     delete p;
-    C_0084A6B0 e;
+    std_bad_alloc e;
   }
   func_000E9D30(&s->c, p, p);
 }

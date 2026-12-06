@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_008527E0Fv
+// SYMBOL: __dt__18CShakeCameraPluginFv
 #include "common.h"
 #ifndef DEF_CD_000F4F80
 #define DEF_CD_000F4F80
@@ -21,51 +21,51 @@ struct CD_000F4F80 {
 #endif
 #ifndef DEF_C_0084A840
 #define DEF_C_0084A840
-struct C_0084A840 : CD_000F4F80 {
+struct CStateMachine_CShakeCameraPlugin : CD_000F4F80 {
 #if (88) - (88 + 4) > 0
     u8 pad1[(88) - (88 + 4)];
 #endif
-    virtual ~C_0084A840() {}
+    virtual ~CStateMachine_CShakeCameraPlugin() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (76) - (64) > 0
     u8 pad1[(76) - (64)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (44) - (32) > 0
     u8 pad1[(44) - (32)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_008527E0
 #define DEF_C_008527E0
-struct C_008527E0 {
+struct CShakeCameraPlugin {
 #if (0) - (0) > 0
     u8 pad1[(0) - (0)];
 #endif
-    virtual ~C_008527E0();
+    virtual ~CShakeCameraPlugin();
 #if (32) - (0 + 4) > 0
     u8 pad2[(32) - (0 + 4)];
 #endif
-    C_0084A2C0 m3;
+    CVector m3;
 #if (64) - (44 + 4) > 0
     u8 pad3[(64) - (44 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if (88) - (76 + 4) > 0
     u8 pad4[(88) - (76 + 4)];
 #endif
-    C_0084A840 m1;
+    CStateMachine_CShakeCameraPlugin m1;
 };
 #endif
-C_008527E0::~C_008527E0() {}
+CShakeCameraPlugin::~CShakeCameraPlugin() {}
 #endif

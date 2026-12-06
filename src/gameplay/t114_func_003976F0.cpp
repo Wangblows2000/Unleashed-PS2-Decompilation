@@ -1,11 +1,11 @@
 #include "common.h"
-class C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* d);
-class C_0084A2C0 {
+class CVector;
+extern "C" void func_001F94C0(CVector* d);
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0() {}
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector() {}
 };
 struct Q { f32 x, y, z, w; };
 struct S {
@@ -19,18 +19,18 @@ struct S {
 extern "C" {
 void* func_00109970(S*, s32);
 void* func_00109540(S*, s32);
-C_0084A2C0 func_001F9D00(const void*);
-C_0084A2C0 func_000DB420(C_0084A2C0&, const C_0084A2C0&);
+CVector func_001F9D00(const void*);
+CVector func_000DB420(CVector&, const CVector&);
 Q func_001F8B90(const void*);
-C_0084A2C0 func_001F9CF0(const void*);
-C_0084A2C0 func_001F93C0(const C_0084A2C0&);
-C_0084A2C0 func_0016F6D0(const C_0084A2C0&, f32);
-void func_00212DD0(void*, C_0084A2C0*);
+CVector func_001F9CF0(const void*);
+CVector func_001F93C0(const CVector&);
+CVector func_0016F6D0(const CVector&, f32);
+void func_00212DD0(void*, CVector*);
 void func_00211690(void*, Q*);
-void func_002119A0(void*, C_0084A2C0*);
+void func_002119A0(void*, CVector*);
 void func_0020F470(void*, f32);
-C_0084A2C0 func_00212E20(void*);
-void func_001F9D70(void*, C_0084A2C0*);
+CVector func_00212E20(void*);
+void func_001F9D70(void*, CVector*);
 void func_001FE260(void*, void*);
 void func_00398020(S*);
 void func_00398170(S*);
@@ -43,8 +43,8 @@ extern "C" void func_003976F0(S* self, f32 dt) {
     void* s1 = func_00109970(self, 0);
     void* s0 = func_00109540(self, 0);
     Q q;
-    C_0084A2C0 a;
-    C_0084A2C0 b;
+    CVector a;
+    CVector b;
     self->f274 = self->f274 + self->f1A8 * dt;
     if (self->f274 >= self->f1AC) self->f274 = self->f1AC;
     func_000DB420(a, func_001F9D00(self->m1F0));

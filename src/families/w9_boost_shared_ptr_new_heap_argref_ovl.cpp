@@ -9,62 +9,62 @@
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_002793E0
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A640 : C_0084A630 {
-    C_0084A640() {}
-    virtual ~C_0084A640();
+struct CMessageTypeSet : CMessage {
+    CMessageTypeSet() {}
+    virtual ~CMessageTypeSet();
 };
-struct C_00851CC8 : C_0084A640 {
+struct Message_MsgSetOutOfControl : CMessageTypeSet {
     u32 unk10;
-    C_00851CC8(const u32& a) : unk10(a) {}
-    virtual ~C_00851CC8();
+    Message_MsgSetOutOfControl(const u32& a) : unk10(a) {}
+    virtual ~Message_MsgSetOutOfControl();
 };
-struct C_00851CB0 : C_0084A720 {
-    C_00851CC8* px_;
-    C_00851CB0(C_00851CC8* p) : px_(p) {}
-    virtual ~C_00851CB0();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl : boost_detail_sp_counted_base {
+    Message_MsgSetOutOfControl* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl(Message_MsgSetOutOfControl* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl();
 };
-extern "C" void func_000E9D30(void* pn, C_00851CC8* p, C_00851CC8* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgSetOutOfControl* p, Message_MsgSetOutOfControl* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_00851CC8* p) : pi_(0) {
-        pi_ = new C_00851CB0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgSetOutOfControl* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_00851CC8* px;
+    Message_MsgSetOutOfControl* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00851CC8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgSetOutOfControl* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_002793E0(const u32& a) {
     HeapStack_Push(2);
-    C_00851CC8* p = new C_00851CC8(a);
+    Message_MsgSetOutOfControl* p = new Message_MsgSetOutOfControl(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
@@ -78,62 +78,62 @@ extern "C" UnkSharedPtr func_002793E0(const u32& a) {
 // (all placeholders, so main-executable and overlay copies both fit). Argument type UNKNOWN (stored as a word).
 // SYMBOL: func_00390160
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
+void func_000D15C0(const std_exception& e);
 void HeapStack_Push(s32 heap);
 void HeapStack_Pop();
 }
-struct C_0084A630 {
+struct CMessage {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    C_0084A630() { unk0 = 0; }
-    virtual ~C_0084A630();
+    CMessage() { unk0 = 0; }
+    virtual ~CMessage();
 };
-struct C_0084A640 : C_0084A630 {
-    C_0084A640() {}
-    virtual ~C_0084A640();
+struct CMessageTypeSet : CMessage {
+    CMessageTypeSet() {}
+    virtual ~CMessageTypeSet();
 };
-struct C_00851CC8 : C_0084A640 {
+struct Message_MsgSetOutOfControl : CMessageTypeSet {
     u32 unk10;
-    C_00851CC8(const u32& a) : unk10(a) {}
-    virtual ~C_00851CC8();
+    Message_MsgSetOutOfControl(const u32& a) : unk10(a) {}
+    virtual ~Message_MsgSetOutOfControl();
 };
-struct C_00851CB0 : C_0084A720 {
-    C_00851CC8* px_;
-    C_00851CB0(C_00851CC8* p) : px_(p) {}
-    virtual ~C_00851CB0();
+struct boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl : boost_detail_sp_counted_base {
+    Message_MsgSetOutOfControl* px_;
+    boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl(Message_MsgSetOutOfControl* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl();
 };
-extern "C" void func_000E9D30(void* pn, C_00851CC8* p, C_00851CC8* q);
+extern "C" void func_000E9D30(void* pn, Message_MsgSetOutOfControl* p, Message_MsgSetOutOfControl* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_00851CC8* p) : pi_(0) {
-        pi_ = new C_00851CB0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(Message_MsgSetOutOfControl* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_Message_MsgSetOutOfControl(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_00851CC8* px;
+    Message_MsgSetOutOfControl* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00851CC8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(Message_MsgSetOutOfControl* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00390160(const u32& a) {
     HeapStack_Push(2);
-    C_00851CC8* p = new C_00851CC8(a);
+    Message_MsgSetOutOfControl* p = new Message_MsgSetOutOfControl(a);
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }

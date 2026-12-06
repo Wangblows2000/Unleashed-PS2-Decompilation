@@ -15,7 +15,7 @@
     "D_007F48C0": "0x007F48C0",
     "D_007F48F0": "0x007F48F0",
     "D_007F4960": "0x007F4960",
-    "__vt__10C_00850390": "0x00850390",
+    "__vt__26CSDLIB_RCPtr_CSDLIB_CScene": "0x00850390",
     "func_002178B0": "0x002178B0",
     "func_002194A0": "0x002194A0",
     "func_003E4750": "0x003E4750",
@@ -65,12 +65,12 @@
     {
       "offset": "0x50",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x58",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0x60",
@@ -130,12 +130,12 @@
     {
       "offset": "0xc4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00850390"
+      "symbol": "__vt__26CSDLIB_RCPtr_CSDLIB_CScene"
     },
     {
       "offset": "0xd4",
@@ -270,11 +270,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e1f956567322c5959e8e765fd496b43417bbab30a4ac351bcad4d02a0ac908ed",
     "source": "src/gameplay/s95_func_003E44E0.cpp",
-    "source_sha256": "bdaf9b8778e73f8901c794564ade4df539fc3e4a1312e08620b56a0970fa4fec",
+    "source_sha256": "a1638367a830f6a10ef2e076a9b39651cfcfd844e3cf3af08c0f2a8bfccd7ec0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "ad88d2a8379346d66606dcc830d6a64cbe81003845f5011e4f3324ca0ffebf32",
+    "object_sha256": "391487514ce185296eae41a976a77e03f2b93de3f869874b1ec60edb0ff23438",
     "compiled_function_sha256": "6562bf4c444df92552db2c58d3d5a20cb2f67604bb12494534206a189193690f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

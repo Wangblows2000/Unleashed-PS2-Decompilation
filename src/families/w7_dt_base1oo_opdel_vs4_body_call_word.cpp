@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x00280180 (128 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00851E50 (vtable 00851E50, vptr at +0) : CD_0027F860 (destructor out of
+// Family template: MW C++ virtual destructor of CSDLIB_CTexListNN (vtable 00851E50, vptr at +0) : CD_0027F860 (destructor out of
 // line, called with flags 0) with a user body that calls func_0028DF20(word at +12). The base has a class operator
 // delete that frees through an allocator object returned by func_0028DEE0() (virtual call, slot 4, with the pointer).
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>).
-// SYMBOL: __dt__10C_00851E50Fv
+// SYMBOL: __dt__17CSDLIB_CTexListNNFv
 #include "common.h"
 struct W7AllocVs4 {
     virtual void v0();
@@ -25,14 +25,14 @@ struct CD_0027F860 {
     static void operator delete(void* p) { func_0028DEE0()->Free(p); }
 };
 #endif
-struct C_00851E50 : CD_0027F860 {
-    virtual ~C_00851E50();
+struct CSDLIB_CTexListNN : CD_0027F860 {
+    virtual ~CSDLIB_CTexListNN();
 #if 12 - 4 > 0
     u8 pad0[12 - 4];
 #endif
     void* p;
 };
-C_00851E50::~C_00851E50() {
+CSDLIB_CTexListNN::~CSDLIB_CTexListNN() {
     func_0028DF20(p);
 }
 #endif

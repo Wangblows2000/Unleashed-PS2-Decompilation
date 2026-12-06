@@ -1,9 +1,9 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-struct Node { char p0[0x10]; C_0084A2C0 p10; C_0084A2C0 p20; C_0084A2C0 p30; };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+struct Node { char p0[0x10]; CVector p10; CVector p20; CVector p30; };
 struct S { Node* n; u32 count; };
-extern "C" C_0084A2C0 func_000DB420(void* out, const C_0084A2C0& src);
-extern "C" C_0084A2C0 func_002358D0(const C_0084A2C0& a, const C_0084A2C0& b, const C_0084A2C0& c, const C_0084A2C0& d, f32 t);
+extern "C" CVector func_000DB420(void* out, const CVector& src);
+extern "C" CVector func_002358D0(const CVector& a, const CVector& b, const CVector& c, const CVector& d, f32 t);
 extern "C" s32 func_002359F0(S* s, void* out, f32 t) {
     if (t < 0.0f || t > 1.0f || s->count == 0) return 0;
     if (s->count == 0) {

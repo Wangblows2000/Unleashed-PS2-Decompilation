@@ -22,7 +22,7 @@ static inline void* Mgr() {
     }
     return D_00872CD8;
 }
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 struct P { s32 w[14]; };
 struct O {
     u8 p0[0x1C]; void* vt1C; u8 p20[0x48 - 0x20]; void* vt48; u8 p4C[0xC0 - 0x4C]; u8 mC0[0x170 - 0xC0];
@@ -30,8 +30,8 @@ struct O {
 };
 extern "C" void Gimmick_Construct2(O* o, P* p, void* r);
 extern "C" void func_00696240(O* o);
-extern "C" C_0084A2C0 func_001F9D00(void* m);
-extern "C" void func_001F80F0(O* o, const C_0084A2C0& v);
+extern "C" CVector func_001F9D00(void* m);
+extern "C" void func_001F80F0(O* o, const CVector& v);
 extern "C" O* GimCommonCollision_Construct(O* o, P* p) {
     Gimmick_Construct2(o, p, func_000E5540(Mgr(), 8));
     *(void**)&o->vt1C = D_00861FA0;

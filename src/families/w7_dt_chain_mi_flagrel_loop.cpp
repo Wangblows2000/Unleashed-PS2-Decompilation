@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x0045F2A0 (344 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00859BC0 (vtable 00859BC0) : C_00859C50 (inline destructor) : CD_001089E0
+// Family template: MW C++ virtual destructor of C_00859BC0 (vtable 00859BC0) : GimEvilNeedleCommon (inline destructor) : CD_001089E0
 // (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr
-// 0x48)). The inline C_00859C50 destructor body: func_00109270(this); func_00108F90(this); func_003D7F00(&m224);
+// 0x48)). The inline GimEvilNeedleCommon destructor body: func_00109270(this); func_00108F90(this); func_003D7F00(&m224);
 // for i < 2: func_000DA190(&b[i]); func_003D7B40(&a[i]); then the shared-flag release (u8 flag at +0x170,
 // global count D_00873768, func_000FAF80(&D_00897D20) when it reaches zero, global u8 D_00873764 cleared). Members of
-// C_00859C50: CD_003D7EA0 at +0x224 (flags -1), arrays of 2 x 0x18-byte CD_000DA130 at +0x1F4 and 2 x 0x20-byte
+// GimEvilNeedleCommon: CD_003D7EA0 at +0x224 (flags -1), arrays of 2 x 0x18-byte CD_000DA130 at +0x1F4 and 2 x 0x20-byte
 // CD_003D7AE0 at +0x1B4 (__destroy_arr). The callees are fixed by address (identical in every member).
 // SYMBOL: __dt__10C_00859BC0Fv
 #include "common.h"
@@ -58,14 +58,14 @@ struct CD_001089E0 : UnkP_0045F2A0, UnkQ_0045F2A0 {
 #endif
 #ifndef DEF_C_00859C50
 #define DEF_C_00859C50
-struct C_00859C50 : CD_001089E0 {
+struct GimEvilNeedleCommon : CD_001089E0 {
     u8 pad0[0x170 - 0x4C];
     u8 flag;
     u8 pad1[0x1B4 - 0x171];
     CD_003D7AE0 a[2];
     CD_000DA130 b[2];
     CD_003D7EA0 m224;
-    virtual ~C_00859C50() {
+    virtual ~GimEvilNeedleCommon() {
         func_00109270(this);
         func_00108F90(this);
         func_003D7F00(&m224);
@@ -85,7 +85,7 @@ struct C_00859C50 : CD_001089E0 {
     }
 };
 #endif
-struct C_00859BC0 : C_00859C50 {
+struct C_00859BC0 : GimEvilNeedleCommon {
     virtual ~C_00859BC0();
 };
 C_00859BC0::~C_00859BC0() {}
@@ -93,12 +93,12 @@ C_00859BC0::~C_00859BC0() {}
 
 /* SLUS_218.46 0x0045FA10 (344 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_00859B40 (vtable 00859B40) : C_00859C50 (inline destructor) : CD_001089E0
+// Family template: MW C++ virtual destructor of C_00859B40 (vtable 00859B40) : GimEvilNeedleCommon (inline destructor) : CD_001089E0
 // (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr
-// 0x48)). The inline C_00859C50 destructor body: func_00109270(this); func_00108F90(this); func_003D7F00(&m224);
+// 0x48)). The inline GimEvilNeedleCommon destructor body: func_00109270(this); func_00108F90(this); func_003D7F00(&m224);
 // for i < 2: func_000DA190(&b[i]); func_003D7B40(&a[i]); then the shared-flag release (u8 flag at +0x170,
 // global count D_00873768, func_000FAF80(&D_00897D20) when it reaches zero, global u8 D_00873764 cleared). Members of
-// C_00859C50: CD_003D7EA0 at +0x224 (flags -1), arrays of 2 x 0x18-byte CD_000DA130 at +0x1F4 and 2 x 0x20-byte
+// GimEvilNeedleCommon: CD_003D7EA0 at +0x224 (flags -1), arrays of 2 x 0x18-byte CD_000DA130 at +0x1F4 and 2 x 0x20-byte
 // CD_003D7AE0 at +0x1B4 (__destroy_arr). The callees are fixed by address (identical in every member).
 // SYMBOL: __dt__10C_00859B40Fv
 #include "common.h"
@@ -148,14 +148,14 @@ struct CD_001089E0 : UnkP_0045FA10, UnkQ_0045FA10 {
 #endif
 #ifndef DEF_C_00859C50
 #define DEF_C_00859C50
-struct C_00859C50 : CD_001089E0 {
+struct GimEvilNeedleCommon : CD_001089E0 {
     u8 pad0[0x170 - 0x4C];
     u8 flag;
     u8 pad1[0x1B4 - 0x171];
     CD_003D7AE0 a[2];
     CD_000DA130 b[2];
     CD_003D7EA0 m224;
-    virtual ~C_00859C50() {
+    virtual ~GimEvilNeedleCommon() {
         func_00109270(this);
         func_00108F90(this);
         func_003D7F00(&m224);
@@ -175,7 +175,7 @@ struct C_00859C50 : CD_001089E0 {
     }
 };
 #endif
-struct C_00859B40 : C_00859C50 {
+struct C_00859B40 : GimEvilNeedleCommon {
     virtual ~C_00859B40();
 };
 C_00859B40::~C_00859B40() {}
@@ -183,14 +183,14 @@ C_00859B40::~C_00859B40() {}
 
 /* SLUS_218.46 0x004601D0 (344 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_00859AC0 (vtable 00859AC0) : C_00859C50 (inline destructor) : CD_001089E0
+// Family template: MW C++ virtual destructor of GimEvilNeedle3 (vtable 00859AC0) : GimEvilNeedleCommon (inline destructor) : CD_001089E0
 // (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr
-// 0x48)). The inline C_00859C50 destructor body: func_00109270(this); func_00108F90(this); func_003D7F00(&m224);
+// 0x48)). The inline GimEvilNeedleCommon destructor body: func_00109270(this); func_00108F90(this); func_003D7F00(&m224);
 // for i < 2: func_000DA190(&b[i]); func_003D7B40(&a[i]); then the shared-flag release (u8 flag at +0x170,
 // global count D_00873768, func_000FAF80(&D_00897D20) when it reaches zero, global u8 D_00873764 cleared). Members of
-// C_00859C50: CD_003D7EA0 at +0x224 (flags -1), arrays of 2 x 0x18-byte CD_000DA130 at +0x1F4 and 2 x 0x20-byte
+// GimEvilNeedleCommon: CD_003D7EA0 at +0x224 (flags -1), arrays of 2 x 0x18-byte CD_000DA130 at +0x1F4 and 2 x 0x20-byte
 // CD_003D7AE0 at +0x1B4 (__destroy_arr). The callees are fixed by address (identical in every member).
-// SYMBOL: __dt__10C_00859AC0Fv
+// SYMBOL: __dt__14GimEvilNeedle3Fv
 #include "common.h"
 extern "C" void func_00109270(void* self);
 extern "C" void func_00108F90(void* self);
@@ -238,14 +238,14 @@ struct CD_001089E0 : UnkP_004601D0, UnkQ_004601D0 {
 #endif
 #ifndef DEF_C_00859C50
 #define DEF_C_00859C50
-struct C_00859C50 : CD_001089E0 {
+struct GimEvilNeedleCommon : CD_001089E0 {
     u8 pad0[0x170 - 0x4C];
     u8 flag;
     u8 pad1[0x1B4 - 0x171];
     CD_003D7AE0 a[2];
     CD_000DA130 b[2];
     CD_003D7EA0 m224;
-    virtual ~C_00859C50() {
+    virtual ~GimEvilNeedleCommon() {
         func_00109270(this);
         func_00108F90(this);
         func_003D7F00(&m224);
@@ -265,20 +265,20 @@ struct C_00859C50 : CD_001089E0 {
     }
 };
 #endif
-struct C_00859AC0 : C_00859C50 {
-    virtual ~C_00859AC0();
+struct GimEvilNeedle3 : GimEvilNeedleCommon {
+    virtual ~GimEvilNeedle3();
 };
-C_00859AC0::~C_00859AC0() {}
+GimEvilNeedle3::~GimEvilNeedle3() {}
 #endif
 
 /* SLUS_218.46 0x004609C0 (344 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of C_00859A40 (vtable 00859A40) : C_00859C50 (inline destructor) : CD_001089E0
+// Family template: MW C++ virtual destructor of C_00859A40 (vtable 00859A40) : GimEvilNeedleCommon (inline destructor) : CD_001089E0
 // (out of line, flags 0; two polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr
-// 0x48)). The inline C_00859C50 destructor body: func_00109270(this); func_00108F90(this); func_003D7F00(&m224);
+// 0x48)). The inline GimEvilNeedleCommon destructor body: func_00109270(this); func_00108F90(this); func_003D7F00(&m224);
 // for i < 2: func_000DA190(&b[i]); func_003D7B40(&a[i]); then the shared-flag release (u8 flag at +0x170,
 // global count D_00873768, func_000FAF80(&D_00897D20) when it reaches zero, global u8 D_00873764 cleared). Members of
-// C_00859C50: CD_003D7EA0 at +0x224 (flags -1), arrays of 2 x 0x18-byte CD_000DA130 at +0x1F4 and 2 x 0x20-byte
+// GimEvilNeedleCommon: CD_003D7EA0 at +0x224 (flags -1), arrays of 2 x 0x18-byte CD_000DA130 at +0x1F4 and 2 x 0x20-byte
 // CD_003D7AE0 at +0x1B4 (__destroy_arr). The callees are fixed by address (identical in every member).
 // SYMBOL: __dt__10C_00859A40Fv
 #include "common.h"
@@ -328,14 +328,14 @@ struct CD_001089E0 : UnkP_004609C0, UnkQ_004609C0 {
 #endif
 #ifndef DEF_C_00859C50
 #define DEF_C_00859C50
-struct C_00859C50 : CD_001089E0 {
+struct GimEvilNeedleCommon : CD_001089E0 {
     u8 pad0[0x170 - 0x4C];
     u8 flag;
     u8 pad1[0x1B4 - 0x171];
     CD_003D7AE0 a[2];
     CD_000DA130 b[2];
     CD_003D7EA0 m224;
-    virtual ~C_00859C50() {
+    virtual ~GimEvilNeedleCommon() {
         func_00109270(this);
         func_00108F90(this);
         func_003D7F00(&m224);
@@ -355,7 +355,7 @@ struct C_00859C50 : CD_001089E0 {
     }
 };
 #endif
-struct C_00859A40 : C_00859C50 {
+struct C_00859A40 : GimEvilNeedleCommon {
     virtual ~C_00859A40();
 };
 C_00859A40::~C_00859A40() {}

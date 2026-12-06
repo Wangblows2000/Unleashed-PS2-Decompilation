@@ -13,15 +13,15 @@ extern char D_007F03E8[]; extern char D_007F0400[]; extern char D_007EFED8[];
 extern char D_007F0448[]; extern char D_007F0450[]; extern char D_007F0458[]; extern char D_007F0468[];
 struct S16 { u32 w0; char c[4]; u32 p; };
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
-static inline void run(const C_00850390& a) { CSDLIB_RCPtrAbs_Construct2((void*)&a, 0); }
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
+static inline void run(const CSDLIB_RCPtr_CSDLIB_CScene& a) { CSDLIB_RCPtrAbs_Construct2((void*)&a, 0); }
 #define CSTR(t) ((t.w0 & 1) ? (void*)t.p : (void*)((char*)&t + 1))
 extern "C" void func_003A3DE0(char* self) {
     if (D_00871C14) {
-        run(C_00850390(*(void**)(self + 0x86C), D_007F03E8, D_007EFED8));
+        run(CSDLIB_RCPtr_CSDLIB_CScene(*(void**)(self + 0x86C), D_007F03E8, D_007EFED8));
         func_00217920(*(void**)(self + 0x86C), D_007F03E8);
         if (*(u8*)(self + 0xBA4)) {
-            run(C_00850390(*(void**)(self + 0x86C), D_007F0400, D_007EFED8));
+            run(CSDLIB_RCPtr_CSDLIB_CScene(*(void**)(self + 0x86C), D_007F0400, D_007EFED8));
             func_00217920(*(void**)(self + 0x86C), D_007F0400);
         }
     } else {
@@ -31,13 +31,13 @@ extern "C" void func_003A3DE0(char* self) {
         func_00232C20(&t, D_007F0450);
         func_00312420(&t, (s8)(*(int*)(self + 0xB90) + 0x30));
         func_00217920(*(void**)(self + 0x86C), D_007F03E8);
-        run(C_00850390(*(void**)(self + 0x86C), D_007F03E8, CSTR(t)));
+        run(CSDLIB_RCPtr_CSDLIB_CScene(*(void**)(self + 0x86C), D_007F03E8, CSTR(t)));
         if (*(u8*)(self + 0xBA4)) {
             func_00217920(*(void**)(self + 0x86C), D_007F0400);
-            run(C_00850390(*(void**)(self + 0x86C), D_007F0400, CSTR(t)));
+            run(CSDLIB_RCPtr_CSDLIB_CScene(*(void**)(self + 0x86C), D_007F0400, CSTR(t)));
         }
         func_000D2760(&t, -1);
     }
-    run(C_00850390(*(void**)(self + 0x86C), D_007F0458, D_007EFED8));
-    run(C_00850390(*(void**)(self + 0x86C), D_007F0468, D_007EFED8));
+    run(CSDLIB_RCPtr_CSDLIB_CScene(*(void**)(self + 0x86C), D_007F0458, D_007EFED8));
+    run(CSDLIB_RCPtr_CSDLIB_CScene(*(void**)(self + 0x86C), D_007F0468, D_007EFED8));
 }

@@ -3,14 +3,14 @@
 
 /* SLUS_218.46 0x002DA1B0 (480 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_008531E0 (vtable 008531E0) : CD_0023AC20 (out of line, flags 0; bases UnkP
+// Family template: MW C++ virtual destructor of EnemyShot (vtable 008531E0) : CD_0023AC20 (out of line, flags 0; bases UnkP
 // vptr 0x1C / UnkQ vptr 0x48 as in w14_dt_mi2k9_base1oo_flagrel_meminl_memoo). Body: `if (sp.px)
 // func_001ECFC0(D_00872F48, sp.px);` (D_00872F48: global pointer); intrusive release of p108 (u16 active +4, s16 count +6,
 // virtual delete at zero); shared-flag release (u8 flag +0x50; count D_00873294; func_000FAF80(D_00885B80) at zero; u8
-// D_00873290 cleared). Members: M at +0x60 {N {4 words; C_0084A2C0 at +0x10}; C_0084A2C0 at +0x60 and +0x70 of M} (C_0084A2C0:
+// D_00873290 cleared). Members: M at +0x60 {N {4 words; CVector at +0x10}; CVector at +0x60 and +0x70 of M} (CVector:
 // 16 bytes, vptr +0xC, inline empty virtual destructor); boost::shared_ptr +0x100; CD_000D2850 +0x10C (out of line).
 // Roles TENTATIVE.
-// SYMBOL: __dt__10C_008531E0Fv
+// SYMBOL: __dt__9EnemyShotFv
 #include "common.h"
 #ifndef DEF_W16_SP
 #define DEF_W16_SP
@@ -75,22 +75,22 @@ struct CD_0023AC20 : UnkP_002DA1B0, UnkQ_002DA1B0 {
 #endif
 #ifndef DEF_W16_C_0084A2C0
 #define DEF_W16_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u32 unk0;
     u32 unk4;
     u32 unk8;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct W16N_002DA1B0 {
     u32 unk0[4];
-    C_0084A2C0 v;
+    CVector v;
 };
 struct W16M_002DA1B0 {
     W16N_002DA1B0 n;
     u32 unk20[16];
-    C_0084A2C0 b;
-    C_0084A2C0 c;
+    CVector b;
+    CVector c;
 };
 struct CD_000D2850 {
     u32 unk0;
@@ -106,7 +106,7 @@ struct W16Ref4_002DA1B0 {
         }
     }
 };
-struct C_008531E0 : CD_0023AC20 {
+struct EnemyShot : CD_0023AC20 {
     u8 pad0[0x50 - 0x4C];
     u8 flag;
     u8 pad1[0x60 - 0x51];
@@ -115,9 +115,9 @@ struct C_008531E0 : CD_0023AC20 {
     W16SharedPtr sp;
     W16Ref4_002DA1B0* p108;
     CD_000D2850 d;
-    virtual ~C_008531E0();
+    virtual ~EnemyShot();
 };
-C_008531E0::~C_008531E0() {
+EnemyShot::~EnemyShot() {
     if (sp.px) func_001ECFC0(D_00872F48, sp.px);
     if (p108) p108->release();
     if (flag) {

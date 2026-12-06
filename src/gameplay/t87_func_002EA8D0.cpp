@@ -1,14 +1,14 @@
 #include "common.h"
-class C_00853C00;
-extern "C" C_00853C00* D_008732BC;
+class CEnemiesNutsPool;
+extern "C" CEnemiesNutsPool* D_008732BC;
 class CC_000E4520 { public: char pad[0x1C]; virtual void v0() {} CC_000E4520(); };
-class C_00853C00 : public CC_000E4520 {
+class CEnemiesNutsPool : public CC_000E4520 {
 public:
     int f[63];
     virtual void v0() {}
-    C_00853C00();
+    CEnemiesNutsPool();
 };
-C_00853C00::C_00853C00() {
+CEnemiesNutsPool::CEnemiesNutsPool() {
     f[0] = 0;
     f[1] = 0;
     f[2] = 0;

@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084BC80Fv
+// SYMBOL: __dt__25CPlayerSpeedPostureBridgeFv
 #include "common.h"
 #ifndef DEF_CD_00169AF0
 #define DEF_CD_00169AF0
@@ -21,11 +21,11 @@ struct CD_00169AF0 {
 #endif
 #ifndef DEF_C_0084B470
 #define DEF_C_0084B470
-struct C_0084B470 : CD_00169AF0 {
+struct IPosture : CD_00169AF0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084B470() {}
+    virtual ~IPosture() {}
 };
 #endif
 struct UnkPoly2_00175280 {
@@ -48,13 +48,13 @@ struct UnkObj1_00175280 {
 };
 #ifndef DEF_C_0084BC80
 #define DEF_C_0084BC80
-struct C_0084BC80 : C_0084B470 {
-    virtual ~C_0084BC80();
+struct CPlayerSpeedPostureBridge : IPosture {
+    virtual ~CPlayerSpeedPostureBridge();
 #if (92) - (0 + 4) > 0
     u8 pad2[(92) - (0 + 4)];
 #endif
     UnkObj1_00175280 m3;
 };
 #endif
-C_0084BC80::~C_0084BC80() {}
+CPlayerSpeedPostureBridge::~CPlayerSpeedPostureBridge() {}
 #endif

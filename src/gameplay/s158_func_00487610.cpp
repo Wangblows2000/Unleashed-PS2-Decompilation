@@ -19,7 +19,7 @@ extern "C" u8 D_0085AA90[], D_0085AAC0[];
 extern "C" void* D_008722D8;
 extern "C" s8 D_00872248;
 class CC_001F94C0 { public: char pad[0xC]; CC_001F94C0(); };
-class C_0084A2C0 : public CC_001F94C0 { public: virtual ~C_0084A2C0() {} };
+class CVector : public CC_001F94C0 { public: virtual ~CVector() {} };
 inline void* operator new(unsigned int, void* p) { return p; }
 struct T0 { char pad[0xC]; virtual ~T0() {} };
 extern "C" T0 func_001F9D00(void*);

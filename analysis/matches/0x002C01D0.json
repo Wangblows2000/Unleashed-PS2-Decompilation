@@ -2,7 +2,7 @@
   "function": "0x002C01D0",
   "module": "SLUS_218.46",
   "size": 232,
-  "symbol": "__ct__10C_00852CD8Fv",
+  "symbol": "__ct__18SoundStreamManagerFv",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -13,19 +13,19 @@
     "__ct__11CC_002C27D0Fi": "0x002C27D0",
     "__ct__11CC_0031C910Fv": "0x0031C910",
     "__nw__FUi": "0x000D6BD0",
-    "__vt__10C_00852CD8": "0x00852CD8",
+    "__vt__18SoundStreamManager": "0x00852CD8",
     "func_002C1300": "0x002C1300"
   },
   "relocations": [
     {
       "offset": "0x4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00852CD8"
+      "symbol": "__vt__18SoundStreamManager"
     },
     {
       "offset": "0xc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00852CD8"
+      "symbol": "__vt__18SoundStreamManager"
     },
     {
       "offset": "0x2c",
@@ -115,13 +115,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d511ebe6c59097d67d54f71ab323a48ea3b64620b72b21082d388a4288a15478",
     "source": "src/gameplay/t76_func_002C01D0.cpp",
-    "source_sha256": "77276cd4d180366044f07abe66d6c63c7790b47d7182f616da1f8b208ffd4fed",
+    "source_sha256": "fb2b924a659f6b01f81d8418d1aedf47cec9037fad863acec67819ba589d75af",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "30a7119f53350c9625a7014e9879e8e22de21b3730dc750a7c67fe25bcbc754b",
+    "object_sha256": "80c17b520065412a183c2c8965a6cf428c8b834e02ddddbdeceb576fd8292c6a",
     "compiled_function_sha256": "3caf5a64a17d67871ea85387195a7c41fb7e12eacbe00ca88ba4dacad3d6d2b8"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

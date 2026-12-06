@@ -3,16 +3,16 @@
 
 /* SLUS_218.46 0x003C0410 (500 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00856720 (vtable 00856720) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimEvilShutter (vtable 00856720) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_003C09D0(this); func_003C0920(this); func_003C07E0(this); then the shared-flag release (u8 flag at +368;
 // global count D_008734C4; func_000FAF80(&D_00891060) at zero; global u8 D_008734C0 cleared; flag cleared).
 // Members (out of line, flags -1; classes fixed by address): CD_003D7AE0 at +432, CD_000DA130 at
-// +464, CD_003D7EA0 at +488, an object of class C_0084A2C0 (vptr after its data, inline empty
+// +464, CD_003D7EA0 at +488, an object of class CVector (vptr after its data, inline empty
 // destructor), a one-slot sound holder (inline destructor stops the slot handle through the shared
 // sound manager: static D_00874A00, cache D_00873264, guard D_00872C2C, node D_00891080) at +556. Class
 // names are placeholders.
-// SYMBOL: __dt__10C_00856720Fv
+// SYMBOL: __dt__14GimEvilShutterFv
 #include "common.h"
 extern "C" void func_003C09D0(void* self);
 extern "C" void func_003C0920(void* self);
@@ -89,9 +89,9 @@ struct UnkSndHold_003C0410 {
 };
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[556 - 544];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_CD_003D7AE0
@@ -129,7 +129,7 @@ struct CD_001089E0 : UnkP_003C0410, UnkQ_003C0410 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00856720 : CD_001089E0 {
+struct GimEvilShutter : CD_001089E0 {
     u8 pad0[368 - 0x4C];
     u8 flag;
 #if 432 - (368 + 1) > 0
@@ -147,14 +147,14 @@ struct C_00856720 : CD_001089E0 {
 #if 544 - (488 + 4) > 0
     u8 pad4[544 - (488 + 4)];
 #endif
-    C_0084A2C0 m3;
+    CVector m3;
 #if 576 - (556 + 4) > 0
     u8 pad5[576 - (556 + 4)];
 #endif
     UnkSndHold_003C0410 m4;
-    virtual ~C_00856720();
+    virtual ~GimEvilShutter();
 };
-C_00856720::~C_00856720() {
+GimEvilShutter::~GimEvilShutter() {
     func_003C09D0(this);
     func_003C0920(this);
     func_003C07E0(this);

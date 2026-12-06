@@ -1,6 +1,6 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_000DB420(char*, int);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_000DB420(char*, int);
 extern "C" void func_0048FBA0(char*);
 extern "C" void func_0023AF90(char*, int, int);
 extern "C" void func_0048FB20(char* self, int a1, int a2, int a3, f32 f) {

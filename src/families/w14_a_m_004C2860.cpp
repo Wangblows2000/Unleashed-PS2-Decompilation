@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x004C2860 (204 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template Generated (w14 gen2): MW C++ destructor of C_0085BF00 with base CD_001089E0 (K9 layout)
+// Family template Generated (w14 gen2): MW C++ destructor of GimCommonFieldWall with base CD_001089E0 (K9 layout)
 // body: func_004C34E0(this); func_004C33D0(this); func_004C3100(this)
 // members: arr@0x1B0, arr@0x210, arr@0x258. Concrete addresses; class names are placeholders.
-// SYMBOL: __dt__10C_0085BF00Fv
+// SYMBOL: __dt__18GimCommonFieldWallFv
 #include "common.h"
 extern "C" void func_004C34E0(void* self);
 extern "C" void func_004C33D0(void* self);
@@ -37,14 +37,14 @@ struct CD_001089E0 : UnkP_X, UnkQ_X {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_0085BF00 : CD_001089E0 {
+struct GimCommonFieldWall : CD_001089E0 {
     u8 pad0[0x164];
     CD_003D7AE0 a1B0[3];
     CD_000DA130 a210[3];
     CD_003D8580 a258[3];
-    virtual ~C_0085BF00();
+    virtual ~GimCommonFieldWall();
 };
-C_0085BF00::~C_0085BF00() {
+GimCommonFieldWall::~GimCommonFieldWall() {
     func_004C34E0(this);
     func_004C33D0(this);
     func_004C3100(this);

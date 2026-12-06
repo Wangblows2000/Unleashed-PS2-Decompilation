@@ -4,23 +4,23 @@
 /* SLUS_218.46 0x001A3260 (244 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (size 112) = out-of-line base
-// constructor CC_00176CF0(0), own vtable C_0084DE20, whose inline constructor then calls func_00176C80(this, 4).
+// constructor CC_00176CF0(0), own vtable CSonicContext_CStateSliding, whose inline constructor then calls func_00176C80(this, 4).
 // Heap-allocated shared_count (impl vtable 0084DC30; fixed base vtables 0x0084A720, 0x0084A6A0, 0x0084A6B0) and failure
 // path (virtual delete p, throw_exception 0x000D15C0) as in boost_shared_ptr_new. Names and fields UNKNOWN.
 // SYMBOL: func_001A3260
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -31,34 +31,34 @@ struct CC_00176CF0 : UnkObjBase {
     u8 unk[112 - 4];
     CC_00176CF0(s32 a);
 };
-struct C_0084DE20;
-extern "C" void func_00176C80(C_0084DE20* self, s32 v);
-struct C_0084DE20 : CC_00176CF0 {
-    C_0084DE20() : CC_00176CF0(0) { func_00176C80(this, 4); }
-    virtual ~C_0084DE20();
+struct CSonicContext_CStateSliding;
+extern "C" void func_00176C80(CSonicContext_CStateSliding* self, s32 v);
+struct CSonicContext_CStateSliding : CC_00176CF0 {
+    CSonicContext_CStateSliding() : CC_00176CF0(0) { func_00176C80(this, 4); }
+    virtual ~CSonicContext_CStateSliding();
 };
-struct C_0084DC30 : C_0084A720 {
-    C_0084DE20* px_;
-    C_0084DC30(C_0084DE20* p) : px_(p) {}
-    virtual ~C_0084DC30();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateSliding : boost_detail_sp_counted_base {
+    CSonicContext_CStateSliding* px_;
+    boost_detail_sp_counted_impl_p_CSonicContext_CStateSliding(CSonicContext_CStateSliding* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateSliding();
 };
-extern "C" void func_000E9D30(void* pn, C_0084DE20* p, C_0084DE20* q);
+extern "C" void func_000E9D30(void* pn, CSonicContext_CStateSliding* p, CSonicContext_CStateSliding* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084DE20* p) : pi_(0) {
-        pi_ = new C_0084DC30(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CSonicContext_CStateSliding* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CSonicContext_CStateSliding(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084DE20* px;
+    CSonicContext_CStateSliding* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084DE20* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CSonicContext_CStateSliding* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001A3260() {
-    return UnkSharedPtr(new C_0084DE20());
+    return UnkSharedPtr(new CSonicContext_CStateSliding());
 }
 #endif

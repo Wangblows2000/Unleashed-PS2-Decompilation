@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x0019B7B0 (168 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template (single layout): MW C++ virtual destructor of C_008593E0 (vptr at +0) : C_0084C960 (inline destructor,
-// vptr store only) : CD_00173AE0 (destructor out of line, flags 0). Members of C_008593E0: polymorphic C_0084A2C0 at +0xB0
+// Family template (single layout): MW C++ virtual destructor of CSonicPostureForwardAutoRunConst (vptr at +0) : CSonicPostureForwardAutoRunCommon (inline destructor,
+// vptr store only) : CD_00173AE0 (destructor out of line, flags 0). Members of CSonicPostureForwardAutoRunConst: polymorphic CVector at +0xB0
 // (inline empty destructor, vptr at +0xC inside) and an array of 2 x 0xC0-byte CD_0019B860 at +0xE0 (__destroy_arr).
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_008593E0Fv
+// SYMBOL: __dt__32CSonicPostureForwardAutoRunConstFv
 #include "common.h"
 #ifndef DEF_CD_00173AE0
 #define DEF_CD_00173AE0
@@ -18,26 +18,26 @@ struct CD_00173AE0 {
 #endif
 #ifndef DEF_C_0084C960
 #define DEF_C_0084C960
-struct C_0084C960 : CD_00173AE0 {
-    virtual ~C_0084C960() {}
+struct CSonicPostureForwardAutoRunCommon : CD_00173AE0 {
+    virtual ~CSonicPostureForwardAutoRunCommon() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_CD_0019B860
 #define DEF_CD_0019B860
 struct CD_0019B860 { u8 d[0xC0]; ~CD_0019B860(); };
 #endif
-struct C_008593E0 : C_0084C960 {
-    virtual ~C_008593E0();
-    C_0084A2C0 mb0;
+struct CSonicPostureForwardAutoRunConst : CSonicPostureForwardAutoRunCommon {
+    virtual ~CSonicPostureForwardAutoRunConst();
+    CVector mb0;
     u8 pad[0x20];
     CD_0019B860 a[2];
 };
-C_008593E0::~C_008593E0() {}
+CSonicPostureForwardAutoRunConst::~CSonicPostureForwardAutoRunConst() {}
 #endif

@@ -2,7 +2,7 @@
 extern "C" void func_002194A0(void* d, void* s, const char* a, const char* b, s32 n);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void* p, s32 f);
 struct Bs { Bs(void* s, const char* a, const char* b, s32 n) { func_002194A0(this, s, a, b, n); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, const char* a, const char* b, s32 n) : Bs(s, a, b, n) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, const char* a, const char* b, s32 n) : Bs(s, a, b, n) {} virtual void v0(); char pad[0x4]; };
 struct Mgr { char b[0x20]; };
 struct W { u32 d[4]; };
 extern Mgr D_00874C40;
@@ -44,10 +44,10 @@ inline void showSel(S* self, s32 sel) {
     const char* t2[3] = { D_007D5248, D_007D5258, 0 };
     for (s32 i = 0; t2[i]; i++) {
         if (i == sel) {
-            C_00850390 l(self->ui, t2[i], D_007D52E8, 1);
+            CSDLIB_RCPtr_CSDLIB_CScene l(self->ui, t2[i], D_007D52E8, 1);
             CSDLIB_RCPtrAbs_Construct2(&l, 0);
         } else {
-            C_00850390 l(self->ui, t2[i], D_007D4FB8, 1);
+            CSDLIB_RCPtr_CSDLIB_CScene l(self->ui, t2[i], D_007D4FB8, 1);
             CSDLIB_RCPtrAbs_Construct2(&l, 0);
         }
     }
@@ -69,7 +69,7 @@ extern "C" void func_00336970(S* self) {
     if (c < 0) return;
     if (func_000E19A0(GetMgr())->flags & 1) {
         const char* t3[2] = { D_007D5248, D_007D5258 };
-        C_00850390 l(self->ui, t3[c], D_007D52F0, 1);
+        CSDLIB_RCPtr_CSDLIB_CScene l(self->ui, t3[c], D_007D52F0, 1);
         CSDLIB_RCPtrAbs_Construct2(&l, 0);
         self->b2 = 1;
         func_002C5C30(0x1003A9, 0x10, 1, 0);

@@ -5,8 +5,8 @@ extern "C" void* func_000D6BD0(unsigned int n);
 extern "C" void func_000D6BF0(void* p);
 extern "C" void func_000F1B70(void* p, void* q);
 extern "C" void func_000E9D30(void* a, void* b, void* c);
-class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
-class C_0084A6B0 : public C_0084A6A0 { public: virtual ~C_0084A6B0() {} };
+class std_exception { public: virtual ~std_exception() {} };
+class std_bad_alloc : public std_exception { public: virtual ~std_bad_alloc() {} };
 extern "C" void func_000D15C0(void* a);
 static inline void mid(char* t) { if (t) { char* q = *(char**)(t + 4); if (q) func_000F1B70(t, q); } }
 static inline void dd(char* t) { if (t) { mid(t); func_000D6BF0(t); } }
@@ -25,7 +25,7 @@ extern "C" Obj* func_00481080(Obj* self, char* a1) {
     self->cnt = c;
     if (!c) {
         dd(a1);
-        C_0084A6B0 e;
+        std_bad_alloc e;
         func_000D15C0(&e);
     }
     func_000E9D30(&self->cnt, a1, a1);

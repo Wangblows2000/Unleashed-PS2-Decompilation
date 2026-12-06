@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00396C30 (480 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_008560B0 (vtable 008560B0) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicRocketSideF (vtable 008560B0) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_003980D0(this); func_003971F0(this); func_00397050(this); func_00396F20(this); func_00398E00(); then the shared-
 // flag release (u8 flag at +368; global count D_00873430; func_000FAF80(&D_00890E80) at zero; global u8
@@ -11,7 +11,7 @@
 // CD_003D7AE0 at +432, CD_000DA130 at +464, a one-slot sound holder (inline destructor stops the
 // slot handle through the shared sound manager: static D_00874A00, cache D_00873264, guard D_00872C2C,
 // node D_00890EA0) at +688. Class names are placeholders.
-// SYMBOL: __dt__10C_008560B0Fv
+// SYMBOL: __dt__19GimSonicRocketSideFFv
 #include "common.h"
 extern "C" void func_003980D0(void* self);
 extern "C" void func_003971F0(void* self);
@@ -119,7 +119,7 @@ struct CD_001089E0 : UnkP_00396C30, UnkQ_00396C30 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_008560B0 : CD_001089E0 {
+struct GimSonicRocketSideF : CD_001089E0 {
     u8 pad0[368 - 0x4C];
     u8 flag;
 #if 432 - (368 + 1) > 0
@@ -134,9 +134,9 @@ struct C_008560B0 : CD_001089E0 {
     u8 pad3[688 - (464 + 4)];
 #endif
     UnkSndHold_00396C30 m2;
-    virtual ~C_008560B0();
+    virtual ~GimSonicRocketSideF();
 };
-C_008560B0::~C_008560B0() {
+GimSonicRocketSideF::~GimSonicRocketSideF() {
     func_003980D0(this);
     func_003971F0(this);
     func_00397050(this);

@@ -6,9 +6,9 @@ struct CO_000DCC90_000D2760 {
     CO_000DCC90_000D2760(const void* a);
     ~CO_000DCC90_000D2760();
 };
-struct C_0084A2C0 {
+struct CVector {
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 class UnkVirt_001B6630 {
 public:
@@ -28,10 +28,10 @@ extern "C" f32 func_00167660(int k);
 extern "C" f32 func_00164080(void* self);
 extern "C" int func_001E6A50(void* p);
 extern "C" int func_001DBE00(void* p, void* self);
-extern "C" C_0084A2C0 func_00183450(void* e);
-extern "C" C_0084A2C0 func_0016DE60(void* e);
-extern "C" C_0084A2C0 func_000ED2F0(const C_0084A2C0& a, const C_0084A2C0& b);
-extern "C" f32 func_001F93A0(const C_0084A2C0* v);
+extern "C" CVector func_00183450(void* e);
+extern "C" CVector func_0016DE60(void* e);
+extern "C" CVector func_000ED2F0(const CVector& a, const CVector& b);
+extern "C" f32 func_001F93A0(const CVector* v);
 extern "C" int func_001856C0(void* e, int a);
 extern "C" void func_0016E2C0(void* e, int a);
 extern "C" void func_00177710(void* self);
@@ -57,7 +57,7 @@ extern "C" void func_001B6630(S1B6630* self) {
         }
     }
     if (!self->b6B) {
-        C_0084A2C0 r = func_000ED2F0(func_00183450(e), func_0016DE60(e));
+        CVector r = func_000ED2F0(func_00183450(e), func_0016DE60(e));
         r.y = 0.0f;
         self->f6C += func_001F93A0(&r);
         if (!self->b69) {

@@ -73,9 +73,9 @@ struct CO_000DCC90_000D2760 {
     CO_000DCC90_000D2760(u32 a);
     ~CO_000DCC90_000D2760();
 };
-struct C_0084A2C0 {
+struct CVector {
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 struct E { char pad[0x114]; void* unk114; };
 struct Self { char pad[0x84]; s32 unk84; };
@@ -89,9 +89,9 @@ extern "C" s32 func_00167510(void* a, s32* b, f32* c, s32 d);
 extern "C" f32 func_00167660(s32 a);
 extern "C" f32 func_00164080(void* s);
 extern "C" UnkSharedPtr func_00163F10(void* p, const CO_000DCC90_000D2760& a, f32 f);
-extern "C" C_0084A2C0 func_00183250(E* e);
-extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0& v, f32 f);
-extern "C" void func_001832D0(E* e, const C_0084A2C0& v);
+extern "C" CVector func_00183250(E* e);
+extern "C" CVector func_0016F6D0(const CVector& v, f32 f);
+extern "C" void func_001832D0(E* e, const CVector& v);
 extern "C" void CSonicStateHomingAttackDG_vfunc05(Self* self) {
     E* e = func_00164070(self);
     if (func_00182E50(e)) {

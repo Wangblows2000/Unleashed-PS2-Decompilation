@@ -10,11 +10,11 @@ extern "C" void func_00217920(void* a, void* b);
 extern "C" void func_00681230(void* b, void* f, int v);
 extern "C" void func_00218D20(void* a, void* b, void* c, void* d);
 struct Bs { Bs(void* s) { func_002194A0(this, s, D_007F07C8, D_007EFED8, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s) : Bs(s) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s) : Bs(s) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_003AF450(O* o, int a, int b) {
     if (D_00872F48->v == 0) {
         {
-            C_00850390 c(o->p->q);
+            CSDLIB_RCPtr_CSDLIB_CScene c(o->p->q);
             CSDLIB_RCPtrAbs_Construct2(&c, 0);
         }
         func_00217920(o->p->q, D_007F07C8);

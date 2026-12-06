@@ -35,11 +35,11 @@ public:
     u32 f4;
     Obj8* f8;
 };
-class C_0084B0A0 : public C_0084B1E0 {
+class SQCollectable : public C_0084B1E0 {
 public:
-    virtual ~C_0084B0A0() {}
+    virtual ~SQCollectable() {}
 };
-class C_0084B190 : public C_0084B0A0 {
+class C_0084B190 : public SQCollectable {
 public:
     char padC[0x14 - 0xC];
     char* f14;

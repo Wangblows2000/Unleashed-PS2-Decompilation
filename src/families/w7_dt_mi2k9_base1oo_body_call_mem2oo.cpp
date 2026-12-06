@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x004CA010 (140 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0085C2D0 (vtable 0085C2D0) deriving from CD_001089E0 (destructor out of
+// Family template: MW C++ virtual destructor of GimRing2 (vtable 0085C2D0) deriving from CD_001089E0 (destructor out of
 // line, flags 0), which has two polymorphic bases: UnkP (vptr at 28, destructor plus 9 more virtual functions,
 // so the primary sub-table is 0x30 bytes) and UnkQ (vptr at 72). User body: func_004CA1E0(this). Members with
 // out-of-line destructors (flags -1): CD_003D7AE0 at +412 and CD_000DA130 at +444.
 // Class names are placeholders (C_<vtable address>, CD_<destructor address>); virtual names unknown.
-// SYMBOL: __dt__10C_0085C2D0Fv
+// SYMBOL: __dt__8GimRing2Fv
 #include "common.h"
 extern "C" void func_004CA1E0(void* self);
 #ifndef DEF_CD_003D7AE0
@@ -46,14 +46,14 @@ struct CD_001089E0 : UnkP_004CA010, UnkQ_004CA010 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_0085C2D0 : CD_001089E0 {
-    virtual ~C_0085C2D0();
+struct GimRing2 : CD_001089E0 {
+    virtual ~GimRing2();
     u8 pad0[412 - 72 - 4];
     CD_003D7AE0 a;
     u8 pad1[444 - 412 - 4];
     CD_000DA130 b;
 };
-C_0085C2D0::~C_0085C2D0() {
+GimRing2::~GimRing2() {
     func_004CA1E0(this);
 }
 #endif

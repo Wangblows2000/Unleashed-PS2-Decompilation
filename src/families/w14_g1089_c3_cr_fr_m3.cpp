@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00430A90 (268 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00859190 (vtable 00859190) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicCannon (vtable 00859190) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_00430F50(this); func_00430DE0(this); func_00430D00(this); then decrement the global count D_00873694 and, if
 // the global object pointer D_00873690 is set and the count reached zero, set bit 0 of its u16 at +4 and
@@ -11,7 +11,7 @@
 // func_000FAF80(&D_00897930) at zero; global u8 D_00873698 cleared; flag cleared). Members (out of line, flags
 // -1; classes fixed by address): CD_003D7AE0 at +460, CD_000DA130 at +492, CD_003D7EA0 at +516.
 // Class names are placeholders.
-// SYMBOL: __dt__10C_00859190Fv
+// SYMBOL: __dt__14GimSonicCannonFv
 #include "common.h"
 extern "C" void func_00430F50(void* self);
 extern "C" void func_00430DE0(void* self);
@@ -61,7 +61,7 @@ struct CD_001089E0 : UnkP_00430A90, UnkQ_00430A90 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00859190 : CD_001089E0 {
+struct GimSonicCannon : CD_001089E0 {
     u8 pad0[368 - 0x4C];
     u8 flag;
 #if 460 - (368 + 1) > 0
@@ -76,9 +76,9 @@ struct C_00859190 : CD_001089E0 {
     u8 pad3[516 - (492 + 0x18)];
 #endif
     CD_003D7EA0 m2;
-    virtual ~C_00859190();
+    virtual ~GimSonicCannon();
 };
-C_00859190::~C_00859190() {
+GimSonicCannon::~GimSonicCannon() {
     func_00430F50(this);
     func_00430DE0(this);
     func_00430D00(this);
@@ -101,7 +101,7 @@ C_00859190::~C_00859190() {
 
 /* SLUS_218.46 0x00441730 (268 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_00859450 (vtable 00859450) : CD_001089E0 (out of line, flags 0; two
+// Family template: MW C++ virtual destructor of GimSonicFerrisWheel (vtable 00859450) : CD_001089E0 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48)). User body:
 // func_00441AE0(this); func_00441AB0(this); func_004419A0(this); then decrement the global count D_008736CC and, if
 // the global object pointer D_008736C8 is set and the count reached zero, set bit 0 of its u16 at +4 and
@@ -109,7 +109,7 @@ C_00859190::~C_00859190() {
 // func_000FAF80(&D_00897AD0) at zero; global u8 D_008736D0 cleared; flag cleared). Members (out of line, flags
 // -1; classes fixed by address): CD_003D7AE0 at +420, CD_000DA130 at +452, CD_003D7EA0 at +476.
 // Class names are placeholders.
-// SYMBOL: __dt__10C_00859450Fv
+// SYMBOL: __dt__19GimSonicFerrisWheelFv
 #include "common.h"
 extern "C" void func_00441AE0(void* self);
 extern "C" void func_00441AB0(void* self);
@@ -159,7 +159,7 @@ struct CD_001089E0 : UnkP_00441730, UnkQ_00441730 {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00859450 : CD_001089E0 {
+struct GimSonicFerrisWheel : CD_001089E0 {
     u8 pad0[368 - 0x4C];
     u8 flag;
 #if 420 - (368 + 1) > 0
@@ -174,9 +174,9 @@ struct C_00859450 : CD_001089E0 {
     u8 pad3[476 - (452 + 0x18)];
 #endif
     CD_003D7EA0 m2;
-    virtual ~C_00859450();
+    virtual ~GimSonicFerrisWheel();
 };
-C_00859450::~C_00859450() {
+GimSonicFerrisWheel::~GimSonicFerrisWheel() {
     func_00441AE0(this);
     func_00441AB0(this);
     func_004419A0(this);

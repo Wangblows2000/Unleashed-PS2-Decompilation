@@ -15,8 +15,8 @@ extern "C" void func_000D2760(void*, int);
 extern "C" char D_007C2DD0[];
 extern "C" f32 D_008701CC;
 extern "C" int D_00871B98;
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_00183250(void*);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_00183250(void*);
 struct Str { char b[0xC]; Str(int v) { func_000DCC90(this, v); } ~Str() { func_000D2760(this, -1); } };
 struct O { char pad[0x68]; int st; };
 extern "C" void func_00392E80(O* t) {
@@ -31,7 +31,7 @@ extern "C" void func_00392E80(O* t) {
         break;
     case 1: {
         {
-            C_0084A2C0 v = func_00183250(s);
+            CVector v = func_00183250(s);
             f32 f = func_0017F480(s);
             func_001F9840(&v, D_007C2DD0, 4.5f, f);
             func_001832D0(s, &v);

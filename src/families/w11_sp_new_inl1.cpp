@@ -4,23 +4,23 @@
 /* SLUS_218.46 0x001A2110 (228 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 112) constructed
-// inline: out-of-line base constructor CC_00177830, then one inline vtable store C_0084DFA0. Boost pieces
+// inline: out-of-line base constructor CC_00177830, then one inline vtable store CSonicContext_CStateJumpShort. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084DD50 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_001A2110
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct CC_00177830 {
     CC_00177830();
     virtual void unk_v0();
@@ -28,57 +28,57 @@ struct CC_00177830 {
     virtual void unk_v2();
     virtual ~CC_00177830();
 };
-struct C_0084DFA0 : CC_00177830 {
+struct CSonicContext_CStateJumpShort : CC_00177830 {
     u8 unk[112 - 4];
-    C_0084DFA0() {}
-    virtual ~C_0084DFA0();
+    CSonicContext_CStateJumpShort() {}
+    virtual ~CSonicContext_CStateJumpShort();
 };
-struct C_0084DD50 : C_0084A720 {
-    C_0084DFA0* px_;
-    C_0084DD50(C_0084DFA0* p) : px_(p) {}
-    virtual ~C_0084DD50();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpShort : boost_detail_sp_counted_base {
+    CSonicContext_CStateJumpShort* px_;
+    boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpShort(CSonicContext_CStateJumpShort* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpShort();
 };
-extern "C" void func_000E9D30(void* pn, C_0084DFA0* p, C_0084DFA0* q);
+extern "C" void func_000E9D30(void* pn, CSonicContext_CStateJumpShort* p, CSonicContext_CStateJumpShort* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084DFA0* p) : pi_(0) {
-        pi_ = new C_0084DD50(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CSonicContext_CStateJumpShort* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CSonicContext_CStateJumpShort(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084DFA0* px;
+    CSonicContext_CStateJumpShort* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084DFA0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CSonicContext_CStateJumpShort* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001A2110() {
-    return UnkSharedPtr(new C_0084DFA0());
+    return UnkSharedPtr(new CSonicContext_CStateJumpShort());
 }
 #endif
 
 /* SLUS_218.46 0x001A26F0 (228 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 120) constructed
-// inline: out-of-line base constructor CC_00176E30, then one inline vtable store C_0084DF10. Boost pieces
+// inline: out-of-line base constructor CC_00176E30, then one inline vtable store CSonicContext_CStateBrake. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084DCF0 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_001A26F0
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct CC_00176E30 {
     CC_00176E30();
     virtual void unk_v0();
@@ -86,57 +86,57 @@ struct CC_00176E30 {
     virtual void unk_v2();
     virtual ~CC_00176E30();
 };
-struct C_0084DF10 : CC_00176E30 {
+struct CSonicContext_CStateBrake : CC_00176E30 {
     u8 unk[120 - 4];
-    C_0084DF10() {}
-    virtual ~C_0084DF10();
+    CSonicContext_CStateBrake() {}
+    virtual ~CSonicContext_CStateBrake();
 };
-struct C_0084DCF0 : C_0084A720 {
-    C_0084DF10* px_;
-    C_0084DCF0(C_0084DF10* p) : px_(p) {}
-    virtual ~C_0084DCF0();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateBrake : boost_detail_sp_counted_base {
+    CSonicContext_CStateBrake* px_;
+    boost_detail_sp_counted_impl_p_CSonicContext_CStateBrake(CSonicContext_CStateBrake* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateBrake();
 };
-extern "C" void func_000E9D30(void* pn, C_0084DF10* p, C_0084DF10* q);
+extern "C" void func_000E9D30(void* pn, CSonicContext_CStateBrake* p, CSonicContext_CStateBrake* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084DF10* p) : pi_(0) {
-        pi_ = new C_0084DCF0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CSonicContext_CStateBrake* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CSonicContext_CStateBrake(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084DF10* px;
+    CSonicContext_CStateBrake* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084DF10* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CSonicContext_CStateBrake* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001A26F0() {
-    return UnkSharedPtr(new C_0084DF10());
+    return UnkSharedPtr(new CSonicContext_CStateBrake());
 }
 #endif
 
 /* SLUS_218.46 0x001A28E0 (228 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 112) constructed
-// inline: out-of-line base constructor CC_00177350, then one inline vtable store C_0084DF40. Boost pieces
+// inline: out-of-line base constructor CC_00177350, then one inline vtable store CSonicContext_CStateBrakeEnd. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084DCD0 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_001A28E0
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct CC_00177350 {
     CC_00177350();
     virtual void unk_v0();
@@ -144,57 +144,57 @@ struct CC_00177350 {
     virtual void unk_v2();
     virtual ~CC_00177350();
 };
-struct C_0084DF40 : CC_00177350 {
+struct CSonicContext_CStateBrakeEnd : CC_00177350 {
     u8 unk[112 - 4];
-    C_0084DF40() {}
-    virtual ~C_0084DF40();
+    CSonicContext_CStateBrakeEnd() {}
+    virtual ~CSonicContext_CStateBrakeEnd();
 };
-struct C_0084DCD0 : C_0084A720 {
-    C_0084DF40* px_;
-    C_0084DCD0(C_0084DF40* p) : px_(p) {}
-    virtual ~C_0084DCD0();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateBrakeEnd : boost_detail_sp_counted_base {
+    CSonicContext_CStateBrakeEnd* px_;
+    boost_detail_sp_counted_impl_p_CSonicContext_CStateBrakeEnd(CSonicContext_CStateBrakeEnd* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateBrakeEnd();
 };
-extern "C" void func_000E9D30(void* pn, C_0084DF40* p, C_0084DF40* q);
+extern "C" void func_000E9D30(void* pn, CSonicContext_CStateBrakeEnd* p, CSonicContext_CStateBrakeEnd* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084DF40* p) : pi_(0) {
-        pi_ = new C_0084DCD0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CSonicContext_CStateBrakeEnd* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CSonicContext_CStateBrakeEnd(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084DF40* px;
+    CSonicContext_CStateBrakeEnd* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084DF40* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CSonicContext_CStateBrakeEnd* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001A28E0() {
-    return UnkSharedPtr(new C_0084DF40());
+    return UnkSharedPtr(new CSonicContext_CStateBrakeEnd());
 }
 #endif
 
 /* SLUS_218.46 0x001A3F50 (228 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 120) constructed
-// inline: out-of-line base constructor CC_0020AAB0, then one inline vtable store C_0084FF40. Boost pieces
+// inline: out-of-line base constructor CC_0020AAB0, then one inline vtable store CPlayerSpeedStateDamageMiddleDown. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084DB70 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_001A3F50
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct CC_0020AAB0 {
     CC_0020AAB0();
     virtual void unk_v0();
@@ -202,57 +202,57 @@ struct CC_0020AAB0 {
     virtual void unk_v2();
     virtual ~CC_0020AAB0();
 };
-struct C_0084FF40 : CC_0020AAB0 {
+struct CPlayerSpeedStateDamageMiddleDown : CC_0020AAB0 {
     u8 unk[120 - 4];
-    C_0084FF40() {}
-    virtual ~C_0084FF40();
+    CPlayerSpeedStateDamageMiddleDown() {}
+    virtual ~CPlayerSpeedStateDamageMiddleDown();
 };
-struct C_0084DB70 : C_0084A720 {
-    C_0084FF40* px_;
-    C_0084DB70(C_0084FF40* p) : px_(p) {}
-    virtual ~C_0084DB70();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddleDown : boost_detail_sp_counted_base {
+    CPlayerSpeedStateDamageMiddleDown* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddleDown(CPlayerSpeedStateDamageMiddleDown* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddleDown();
 };
-extern "C" void func_000E9D30(void* pn, C_0084FF40* p, C_0084FF40* q);
+extern "C" void func_000E9D30(void* pn, CPlayerSpeedStateDamageMiddleDown* p, CPlayerSpeedStateDamageMiddleDown* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084FF40* p) : pi_(0) {
-        pi_ = new C_0084DB70(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CPlayerSpeedStateDamageMiddleDown* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedStateDamageMiddleDown(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084FF40* px;
+    CPlayerSpeedStateDamageMiddleDown* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084FF40* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CPlayerSpeedStateDamageMiddleDown* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001A3F50() {
-    return UnkSharedPtr(new C_0084FF40());
+    return UnkSharedPtr(new CPlayerSpeedStateDamageMiddleDown());
 }
 #endif
 
 /* SLUS_218.46 0x001A41B0 (228 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 128) constructed
-// inline: out-of-line base constructor CC_00209F30, then one inline vtable store C_0084FDC0. Boost pieces
+// inline: out-of-line base constructor CC_00209F30, then one inline vtable store CPlayerSpeedStateCrashWall. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084DB50 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_001A41B0
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct CC_00209F30 {
     CC_00209F30();
     virtual void unk_v0();
@@ -260,57 +260,57 @@ struct CC_00209F30 {
     virtual void unk_v2();
     virtual ~CC_00209F30();
 };
-struct C_0084FDC0 : CC_00209F30 {
+struct CPlayerSpeedStateCrashWall : CC_00209F30 {
     u8 unk[128 - 4];
-    C_0084FDC0() {}
-    virtual ~C_0084FDC0();
+    CPlayerSpeedStateCrashWall() {}
+    virtual ~CPlayerSpeedStateCrashWall();
 };
-struct C_0084DB50 : C_0084A720 {
-    C_0084FDC0* px_;
-    C_0084DB50(C_0084FDC0* p) : px_(p) {}
-    virtual ~C_0084DB50();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWall : boost_detail_sp_counted_base {
+    CPlayerSpeedStateCrashWall* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWall(CPlayerSpeedStateCrashWall* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWall();
 };
-extern "C" void func_000E9D30(void* pn, C_0084FDC0* p, C_0084FDC0* q);
+extern "C" void func_000E9D30(void* pn, CPlayerSpeedStateCrashWall* p, CPlayerSpeedStateCrashWall* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084FDC0* p) : pi_(0) {
-        pi_ = new C_0084DB50(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CPlayerSpeedStateCrashWall* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWall(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084FDC0* px;
+    CPlayerSpeedStateCrashWall* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084FDC0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CPlayerSpeedStateCrashWall* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001A41B0() {
-    return UnkSharedPtr(new C_0084FDC0());
+    return UnkSharedPtr(new CPlayerSpeedStateCrashWall());
 }
 #endif
 
 /* SLUS_218.46 0x001A4410 (228 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 112) constructed
-// inline: out-of-line base constructor CC_0020AAB0, then one inline vtable store C_0084FE20. Boost pieces
+// inline: out-of-line base constructor CC_0020AAB0, then one inline vtable store CPlayerSpeedStateCrashWallDown. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084DB30 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_001A4410
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct CC_0020AAB0 {
     CC_0020AAB0();
     virtual void unk_v0();
@@ -318,57 +318,57 @@ struct CC_0020AAB0 {
     virtual void unk_v2();
     virtual ~CC_0020AAB0();
 };
-struct C_0084FE20 : CC_0020AAB0 {
+struct CPlayerSpeedStateCrashWallDown : CC_0020AAB0 {
     u8 unk[112 - 4];
-    C_0084FE20() {}
-    virtual ~C_0084FE20();
+    CPlayerSpeedStateCrashWallDown() {}
+    virtual ~CPlayerSpeedStateCrashWallDown();
 };
-struct C_0084DB30 : C_0084A720 {
-    C_0084FE20* px_;
-    C_0084DB30(C_0084FE20* p) : px_(p) {}
-    virtual ~C_0084DB30();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallDown : boost_detail_sp_counted_base {
+    CPlayerSpeedStateCrashWallDown* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallDown(CPlayerSpeedStateCrashWallDown* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallDown();
 };
-extern "C" void func_000E9D30(void* pn, C_0084FE20* p, C_0084FE20* q);
+extern "C" void func_000E9D30(void* pn, CPlayerSpeedStateCrashWallDown* p, CPlayerSpeedStateCrashWallDown* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084FE20* p) : pi_(0) {
-        pi_ = new C_0084DB30(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CPlayerSpeedStateCrashWallDown* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallDown(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084FE20* px;
+    CPlayerSpeedStateCrashWallDown* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084FE20* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CPlayerSpeedStateCrashWallDown* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001A4410() {
-    return UnkSharedPtr(new C_0084FE20());
+    return UnkSharedPtr(new CPlayerSpeedStateCrashWallDown());
 }
 #endif
 
 /* SLUS_218.46 0x001A4600 (228 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 128) constructed
-// inline: out-of-line base constructor CC_00209F30, then one inline vtable store C_00854FF0. Boost pieces
+// inline: out-of-line base constructor CC_00209F30, then one inline vtable store CPlayerSpeedStateCrashWallSlight. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084DB10 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_001A4600
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct CC_00209F30 {
     CC_00209F30();
     virtual void unk_v0();
@@ -376,57 +376,57 @@ struct CC_00209F30 {
     virtual void unk_v2();
     virtual ~CC_00209F30();
 };
-struct C_00854FF0 : CC_00209F30 {
+struct CPlayerSpeedStateCrashWallSlight : CC_00209F30 {
     u8 unk[128 - 4];
-    C_00854FF0() {}
-    virtual ~C_00854FF0();
+    CPlayerSpeedStateCrashWallSlight() {}
+    virtual ~CPlayerSpeedStateCrashWallSlight();
 };
-struct C_0084DB10 : C_0084A720 {
-    C_00854FF0* px_;
-    C_0084DB10(C_00854FF0* p) : px_(p) {}
-    virtual ~C_0084DB10();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallSlight : boost_detail_sp_counted_base {
+    CPlayerSpeedStateCrashWallSlight* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallSlight(CPlayerSpeedStateCrashWallSlight* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallSlight();
 };
-extern "C" void func_000E9D30(void* pn, C_00854FF0* p, C_00854FF0* q);
+extern "C" void func_000E9D30(void* pn, CPlayerSpeedStateCrashWallSlight* p, CPlayerSpeedStateCrashWallSlight* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_00854FF0* p) : pi_(0) {
-        pi_ = new C_0084DB10(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CPlayerSpeedStateCrashWallSlight* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallSlight(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_00854FF0* px;
+    CPlayerSpeedStateCrashWallSlight* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00854FF0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CPlayerSpeedStateCrashWallSlight* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001A4600() {
-    return UnkSharedPtr(new C_00854FF0());
+    return UnkSharedPtr(new CPlayerSpeedStateCrashWallSlight());
 }
 #endif
 
 /* SLUS_218.46 0x001A9090 (228 bytes) */
 #if FAMILY_INSTANCE == 7
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 112) constructed
-// inline: out-of-line base constructor CC_002DF920, then one inline vtable store C_008532F0. Boost pieces
+// inline: out-of-line base constructor CC_002DF920, then one inline vtable store CSonicStateShoesSliding. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084D630 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_001A9090
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct CC_002DF920 {
     CC_002DF920();
     virtual void unk_v0();
@@ -434,57 +434,57 @@ struct CC_002DF920 {
     virtual void unk_v2();
     virtual ~CC_002DF920();
 };
-struct C_008532F0 : CC_002DF920 {
+struct CSonicStateShoesSliding : CC_002DF920 {
     u8 unk[112 - 4];
-    C_008532F0() {}
-    virtual ~C_008532F0();
+    CSonicStateShoesSliding() {}
+    virtual ~CSonicStateShoesSliding();
 };
-struct C_0084D630 : C_0084A720 {
-    C_008532F0* px_;
-    C_0084D630(C_008532F0* p) : px_(p) {}
-    virtual ~C_0084D630();
+struct boost_detail_sp_counted_impl_p_CSonicStateShoesSliding : boost_detail_sp_counted_base {
+    CSonicStateShoesSliding* px_;
+    boost_detail_sp_counted_impl_p_CSonicStateShoesSliding(CSonicStateShoesSliding* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CSonicStateShoesSliding();
 };
-extern "C" void func_000E9D30(void* pn, C_008532F0* p, C_008532F0* q);
+extern "C" void func_000E9D30(void* pn, CSonicStateShoesSliding* p, CSonicStateShoesSliding* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_008532F0* p) : pi_(0) {
-        pi_ = new C_0084D630(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CSonicStateShoesSliding* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CSonicStateShoesSliding(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_008532F0* px;
+    CSonicStateShoesSliding* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008532F0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CSonicStateShoesSliding* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001A9090() {
-    return UnkSharedPtr(new C_008532F0());
+    return UnkSharedPtr(new CSonicStateShoesSliding());
 }
 #endif
 
 /* SLUS_218.46 0x001AA410 (228 bytes) */
 #if FAMILY_INSTANCE == 8
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer), T (sizeof 112) constructed
-// inline: out-of-line base constructor CC_0020AAB0, then one inline vtable store C_00852280. Boost pieces
+// inline: out-of-line base constructor CC_0020AAB0, then one inline vtable store CPlayerSpeedStateCrashWallRecover. Boost pieces
 // are placeholders (main or overlay copies): 0084A720 sp_counted_base, 0084D4F0 sp_counted_impl_p<T>, 0084A6A0 exception,
 // 0084A6B0 bad_alloc, 000D15C0 throw_exception, 000E9D30 sp_enable_shared_from_this. Delete through virtual slot 3.
 // SYMBOL: func_001AA410
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct CC_0020AAB0 {
     CC_0020AAB0();
     virtual void unk_v0();
@@ -492,33 +492,33 @@ struct CC_0020AAB0 {
     virtual void unk_v2();
     virtual ~CC_0020AAB0();
 };
-struct C_00852280 : CC_0020AAB0 {
+struct CPlayerSpeedStateCrashWallRecover : CC_0020AAB0 {
     u8 unk[112 - 4];
-    C_00852280() {}
-    virtual ~C_00852280();
+    CPlayerSpeedStateCrashWallRecover() {}
+    virtual ~CPlayerSpeedStateCrashWallRecover();
 };
-struct C_0084D4F0 : C_0084A720 {
-    C_00852280* px_;
-    C_0084D4F0(C_00852280* p) : px_(p) {}
-    virtual ~C_0084D4F0();
+struct boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallRecover : boost_detail_sp_counted_base {
+    CPlayerSpeedStateCrashWallRecover* px_;
+    boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallRecover(CPlayerSpeedStateCrashWallRecover* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallRecover();
 };
-extern "C" void func_000E9D30(void* pn, C_00852280* p, C_00852280* q);
+extern "C" void func_000E9D30(void* pn, CPlayerSpeedStateCrashWallRecover* p, CPlayerSpeedStateCrashWallRecover* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_00852280* p) : pi_(0) {
-        pi_ = new C_0084D4F0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CPlayerSpeedStateCrashWallRecover* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CPlayerSpeedStateCrashWallRecover(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_00852280* px;
+    CPlayerSpeedStateCrashWallRecover* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_00852280* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CPlayerSpeedStateCrashWallRecover* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001AA410() {
-    return UnkSharedPtr(new C_00852280());
+    return UnkSharedPtr(new CPlayerSpeedStateCrashWallRecover());
 }
 #endif

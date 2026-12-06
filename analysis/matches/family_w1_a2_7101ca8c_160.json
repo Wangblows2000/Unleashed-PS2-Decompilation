@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_7101ca8c_160.cpp",
  "template_sha256": "21a1ff978a2a95fdffcd938353664e19182eb59fbaeb5c6b15afc042506f8f6d",
  "generated_source": "src/families/w1_a2_7101ca8c_160.cpp",
- "generated_source_sha256": "5015eb21fecca9ab01e32f1e1b563648b466ab616de903c8fca60c7f29cb5907",
+ "generated_source_sha256": "4e30d64232d41c5af0a7829311d14c5801ae1c02098adcc57996214823397d6c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -149,61 +149,64 @@
    "module": "SLUS_218.46",
    "function": "0x001B8320",
    "size": 160,
-   "symbol": "__dt__10C_0084E0C8Fv",
+   "symbol": "__dt__24Message_MsgSpringImpulseFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A640": "0x0084A640",
-    "__vt__10C_0084E0C8": "0x0084E0C8"
+    "__vt__15CMessageTypeSet": "0x0084A640",
+    "__vt__24Message_MsgSpringImpulse": "0x0084E0C8",
+    "__vt__7CVector": "0x0084A2C0",
+    "__vt__8CMessage": "0x0084A630"
    },
    "original_bytes_sha256": "4e52ac6086258945a042e32963320b803d6ae33422ffb97b29eabde8d7f0df52",
    "compiled_function_sha256": "dc9d5af9d97009bbb712fe67f90a658d9a57371e5d188dea8da2b9e77401dcbc",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_0084E0C8Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00402E00",
    "size": 160,
-   "symbol": "__dt__10C_00857C48Fv",
+   "symbol": "__dt__27Message_MsgHitReactionPlateFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A640": "0x0084A640",
-    "__vt__10C_00857C48": "0x00857C48"
+    "__vt__15CMessageTypeSet": "0x0084A640",
+    "__vt__27Message_MsgHitReactionPlate": "0x00857C48",
+    "__vt__7CVector": "0x0084A2C0",
+    "__vt__8CMessage": "0x0084A630"
    },
    "original_bytes_sha256": "e5d72569c93c1861c1d46141781a0d1486c951d837421cd76c813b72a3983121",
    "compiled_function_sha256": "dde889899244caa12dfa0b3c78f0a79ccce24e853d702469f9858129358428d0",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00857C48Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00411A00",
    "size": 160,
-   "symbol": "__dt__10C_00857F10Fv",
+   "symbol": "__dt__29Message_MsgSetEvilCrankActionFv",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084A630": "0x0084A630",
-    "__vt__10C_0084A640": "0x0084A640",
-    "__vt__10C_00857F10": "0x00857F10"
+    "__vt__15CMessageTypeSet": "0x0084A640",
+    "__vt__29Message_MsgSetEvilCrankAction": "0x00857F10",
+    "__vt__7CVector": "0x0084A2C0",
+    "__vt__8CMessage": "0x0084A630"
    },
    "original_bytes_sha256": "803366e032cd8d6c06022e6114be84867a7afe602b7bf157b1b6f59f6e37a1cd",
    "compiled_function_sha256": "dde889899244caa12dfa0b3c78f0a79ccce24e853d702469f9858129358428d0",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00857F10Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_DAY.BIN",
@@ -223,9 +226,11 @@
    },
    "original_bytes_sha256": "65d95ef0cc8accd9325240fc718836aecf1f60d4f4ba655577ed7f2b78ef7a91",
    "compiled_function_sha256": "dc9d5af9d97009bbb712fe67f90a658d9a57371e5d188dea8da2b9e77401dcbc",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00865778Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -1,13 +1,13 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" int D_0087204C, D_00872050;
 extern "C" void* func_00170A40();
 extern "C" char* func_001E6A40(void*);
 extern "C" void func_000DCC90(void*, int);
 extern "C" void func_0016E5C0(void*, void*, f32);
 extern "C" void func_000D2760(void*, int);
-extern "C" C_0084A2C0 func_00188FA0(void*);
-extern "C" C_0084A2C0 func_000DB420(char*, C_0084A2C0*);
+extern "C" CVector func_00188FA0(void*);
+extern "C" CVector func_000DB420(char*, CVector*);
 extern "C" void func_001856D0(void*, int);
 extern "C" void func_0042ED30(void*, int);
 extern "C" void func_0042EBE0(char* self, int f) {
@@ -34,8 +34,8 @@ extern "C" void func_0042EBE0(char* self, int f) {
         *(u8*)(self + 0xC9) = 1;
     }
     if (f) {
-        C_0084A2C0 t = func_00188FA0(s1);
-        C_0084A2C0 u = func_000DB420(self + 0x60, &t);
+        CVector t = func_00188FA0(s1);
+        CVector u = func_000DB420(self + 0x60, &t);
     }
     func_001856D0(s1, 3);
     func_001856D0(s1, 5);

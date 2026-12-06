@@ -1,8 +1,8 @@
 #include "common.h"
-struct C_0084A2C0 {
+struct CVector {
     f32 x, y, z;
-    C_0084A2C0() {}
-    virtual ~C_0084A2C0() {}
+    CVector() {}
+    virtual ~CVector() {}
 };
 struct Q432D00 { f32 v[4]; };
 struct R432D00 { char pad[0x14]; s32 f14; s32 f18; };
@@ -22,14 +22,14 @@ extern "C" const s16 D_007F9A58[];
 extern s32 D_00872FA0;
 extern "C" char D_007C2DD0[];
 extern "C" void* func_001F7D20(s32 a);
-extern "C" void func_00517E30(C_0084A2C0* d, void* s);
+extern "C" void func_00517E30(CVector* d, void* s);
 extern "C" void func_00516E40(Q432D00* d, void* s);
 extern "C" R432D00* func_000FDA10(void* p, s32 i);
 extern "C" void func_001095A0(S432D00* s, s32 a, s32 b);
 extern "C" void func_00109110(S432D00* s, s32 a, s32 b);
 extern "C" UnkVirt_00432D00* func_00109970(S432D00* s, s32 i);
 extern "C" UnkVirt_00432D00* func_00109540(S432D00* s, s32 i);
-extern "C" void func_00212DD0(void* p, C_0084A2C0* v);
+extern "C" void func_00212DD0(void* p, CVector* v);
 extern "C" void func_00211690(void* p, Q432D00* q);
 extern "C" void func_002119A0(void* p, void* s);
 extern "C" void func_0020F470(void* p, f32 f);
@@ -40,7 +40,7 @@ inline s32 g18(void* r, s32 i) { return func_000FDA10(func_000FDA10(r, 3), i)->f
 extern "C" void func_00432D00(S432D00* self) {
     void* r = func_001F7D20(D_007F9A58[self->unk19C]);
     {
-        C_0084A2C0 v;
+        CVector v;
         func_00517E30(&v, self->unk178);
         Q432D00 q;
         func_00516E40(&q, self->unk184);

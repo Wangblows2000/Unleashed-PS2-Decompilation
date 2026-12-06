@@ -3,15 +3,15 @@
 
 /* SLUS_218.46 0x003D4430 (136 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00857150 (vtable 00857150, vptr at +0) : CD_000D85F0 (destructor out of line,
+// Family template: MW C++ virtual destructor of MScenario (vtable 00857150, vptr at +0) : CD_000D85F0 (destructor out of line,
 // flags 0) with a user body: func_004CA960(this); func_00215B80(1); if (D_00873548 == this) D_00873548 = 0; D_0087275C = 1.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
-// SYMBOL: __dt__10C_00857150Fv
+// SYMBOL: __dt__9MScenarioFv
 #include "common.h"
-struct C_00857150;
+struct MScenario;
 extern "C" void func_004CA960(void* self);
 extern "C" void func_00215B80(s32 n);
-extern C_00857150* D_00873548;
+extern MScenario* D_00873548;
 extern s32 D_0087275C;
 #ifndef DEF_CD_000D85F0
 #define DEF_CD_000D85F0
@@ -19,10 +19,10 @@ struct CD_000D85F0 {
     virtual ~CD_000D85F0();
 };
 #endif
-struct C_00857150 : CD_000D85F0 {
-    virtual ~C_00857150();
+struct MScenario : CD_000D85F0 {
+    virtual ~MScenario();
 };
-C_00857150::~C_00857150() {
+MScenario::~MScenario() {
     func_004CA960(this);
     func_00215B80(1);
     if (D_00873548 == this) D_00873548 = 0;

@@ -19,10 +19,10 @@ extern "C" void __construct_array(void* p, void (*a)(), void (*b)(), s32 c, s32 
 extern "C" void NNTexList_Construct(void*);
 extern "C" void func_00434CD0(void*);
 extern "C" void func_00434DF0(void*);
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void*);
-extern "C" void func_001F80F0(void*, const C_0084A2C0&);
-class C_00859310 {
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void*);
+extern "C" void func_001F80F0(void*, const CVector&);
+class GimSonicIvy {
 public:
     char pad[0x1C];
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -60,7 +60,7 @@ extern "C" void* GimSonicIvy_Construct(char* t, char* s) {
     func_00434CD0(t);
     func_00434DF0(t);
     func_001F80F0(t, func_001F9D00(t + 0xC0));
-    ((C_00859310*)t)->v19(2, 2000);
+    ((GimSonicIvy*)t)->v19(2, 2000);
     return t;
 }
 /* GimSonicIvy_Construct was func_00434820 (address 0x00434820); evidence: analysis/naming/names.csv */

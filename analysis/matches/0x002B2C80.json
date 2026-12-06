@@ -14,9 +14,9 @@
     "D_0075EE38": "0x0075EE38",
     "D_007B6D28": "0x007B6D28",
     "D_007B6DD8": "0x007B6DD8",
-    "__vt__10C_0084A930": "0x0084A930",
-    "__vt__10C_00852AB0": "0x00852AB0",
-    "__vt__10C_00852AC0": "0x00852AC0",
+    "__vt__31CMessageProcess_MessageCallBase": "0x0084A930",
+    "__vt__84CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraEndQuickStep": "0x00852AB0",
+    "__vt__86CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraBeginQuickStep": "0x00852AC0",
     "func_000D6BD0": "0x000D6BD0",
     "func_0010C250": "0x0010C250"
   },
@@ -59,22 +59,22 @@
     {
       "offset": "0x3c",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0x40",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0x48",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00852AC0"
+      "symbol": "__vt__86CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraBeginQuickStep"
     },
     {
       "offset": "0x50",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00852AC0"
+      "symbol": "__vt__86CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraBeginQuickStep"
     },
     {
       "offset": "0x88",
@@ -119,22 +119,22 @@
     {
       "offset": "0xb8",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0xbc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084A930"
+      "symbol": "__vt__31CMessageProcess_MessageCallBase"
     },
     {
       "offset": "0xc4",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_00852AB0"
+      "symbol": "__vt__84CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraEndQuickStep"
     },
     {
       "offset": "0xcc",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_00852AB0"
+      "symbol": "__vt__84CMessageProcess_CMessageCallImp_CPlayer3DNormalCamera3_Message_MsgCameraEndQuickStep"
     },
     {
       "offset": "0x104",
@@ -269,13 +269,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "379b47be438f4b80e94bc3769b25fc0662f19a680ac771a73438ec4b5de870bf",
     "source": "src/gameplay/t84_func_002B2C80.cpp",
-    "source_sha256": "ceaf7640bba885544e530a6dee798d1b58a89290e7f666e4db168dc1a8313d16",
+    "source_sha256": "284f22d76178667962903edee89203342804a6081c8d4c3da6fb8d2874fb1151",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f5f72ed9e1d91de261a354d8d6691a1656300f86db0214c45639d1816eb575a3",
+    "object_sha256": "3b464f411598cecb2a12ee5a2c9c4ac436f7ed9e1dbd68405ce65a4930768de3",
     "compiled_function_sha256": "8479f9e30b37f4e84c1fcbd4fc84664f8fbf945ab6afd4927de45e67cce34a52"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

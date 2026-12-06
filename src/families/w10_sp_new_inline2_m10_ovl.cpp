@@ -10,8 +10,8 @@
 // sp_enable_shared_from_this 000E9D30. All boost addresses are placeholders (overlay copies).
 // SYMBOL: func_00381B30
 #include "common.h"
-struct C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* p);
+struct CVector;
+extern "C" void func_001F94C0(CVector* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -19,63 +19,63 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00855540 : CC_00163E30 {
-    C_00855540() {}
-    virtual ~C_00855540();
+struct CStateMachine_EnmBraveHeart_CState : CC_00163E30 {
+    CStateMachine_EnmBraveHeart_CState() {}
+    virtual ~CStateMachine_EnmBraveHeart_CState();
 };
 struct W10SpMemData_00381B30 {
     u32 unk0[3];
 };
-struct C_0084A2C0 : W10SpMemData_00381B30 {
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0();
+struct CVector : W10SpMemData_00381B30 {
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector();
 };
-struct C_008557B0 : C_00855540 {
+struct EnmBraveHeart_CStateWalk : CStateMachine_EnmBraveHeart_CState {
     u8 unk[0x70 - 4];
-    C_0084A2C0 m;
+    CVector m;
 #if 144 - 0x80 > 0
     u8 tail[144 - 0x80];
 #endif
-    C_008557B0() {}
-    virtual ~C_008557B0();
+    EnmBraveHeart_CStateWalk() {}
+    virtual ~EnmBraveHeart_CStateWalk();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_008554A0 : C_0084A720 {
-    C_008557B0* px_;
-    C_008554A0(C_008557B0* p) : px_(p) {}
-    virtual ~C_008554A0();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateWalk : boost_detail_sp_counted_base {
+    EnmBraveHeart_CStateWalk* px_;
+    boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateWalk(EnmBraveHeart_CStateWalk* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateWalk();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
-void func_000E9D30(void* pn, C_008557B0* p, C_008557B0* q);
+void func_000D15C0(const std_exception& e);
+void func_000E9D30(void* pn, EnmBraveHeart_CStateWalk* p, EnmBraveHeart_CStateWalk* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_008557B0* p) : pi_(0) {
-        pi_ = new C_008554A0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(EnmBraveHeart_CStateWalk* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateWalk(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_008557B0* px;
+    EnmBraveHeart_CStateWalk* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008557B0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(EnmBraveHeart_CStateWalk* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00381B30() {
-    return UnkSharedPtr(new C_008557B0());
+    return UnkSharedPtr(new EnmBraveHeart_CStateWalk());
 }
 #endif
 
@@ -88,8 +88,8 @@ extern "C" UnkSharedPtr func_00381B30() {
 // sp_enable_shared_from_this 000E9D30. All boost addresses are placeholders (overlay copies).
 // SYMBOL: func_00381F50
 #include "common.h"
-struct C_0084A2C0;
-extern "C" void func_001F94C0(C_0084A2C0* p);
+struct CVector;
+extern "C" void func_001F94C0(CVector* p);
 struct CC_00163E30 {
     CC_00163E30();
     virtual void unk_v0();
@@ -97,63 +97,63 @@ struct CC_00163E30 {
     virtual void unk_v2();
     virtual ~CC_00163E30();
 };
-struct C_00855540 : CC_00163E30 {
-    C_00855540() {}
-    virtual ~C_00855540();
+struct CStateMachine_EnmBraveHeart_CState : CC_00163E30 {
+    CStateMachine_EnmBraveHeart_CState() {}
+    virtual ~CStateMachine_EnmBraveHeart_CState();
 };
 struct W10SpMemData_00381F50 {
     u32 unk0[3];
 };
-struct C_0084A2C0 : W10SpMemData_00381F50 {
-    C_0084A2C0() { func_001F94C0(this); }
-    virtual ~C_0084A2C0();
+struct CVector : W10SpMemData_00381F50 {
+    CVector() { func_001F94C0(this); }
+    virtual ~CVector();
 };
-struct C_008556F0 : C_00855540 {
+struct EnmBraveHeart_CStateDamage : CStateMachine_EnmBraveHeart_CState {
     u8 unk[0x70 - 4];
-    C_0084A2C0 m;
+    CVector m;
 #if 128 - 0x80 > 0
     u8 tail[128 - 0x80];
 #endif
-    C_008556F0() {}
-    virtual ~C_008556F0();
+    EnmBraveHeart_CStateDamage() {}
+    virtual ~EnmBraveHeart_CStateDamage();
 };
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_00855460 : C_0084A720 {
-    C_008556F0* px_;
-    C_00855460(C_008556F0* p) : px_(p) {}
-    virtual ~C_00855460();
+struct boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDamage : boost_detail_sp_counted_base {
+    EnmBraveHeart_CStateDamage* px_;
+    boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDamage(EnmBraveHeart_CStateDamage* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDamage();
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
 extern "C" {
-void func_000D15C0(const C_0084A6A0& e);
-void func_000E9D30(void* pn, C_008556F0* p, C_008556F0* q);
+void func_000D15C0(const std_exception& e);
+void func_000E9D30(void* pn, EnmBraveHeart_CStateDamage* p, EnmBraveHeart_CStateDamage* q);
 }
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_008556F0* p) : pi_(0) {
-        pi_ = new C_00855460(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(EnmBraveHeart_CStateDamage* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_EnmBraveHeart_CStateDamage(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_008556F0* px;
+    EnmBraveHeart_CStateDamage* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_008556F0* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(EnmBraveHeart_CStateDamage* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00381F50() {
-    return UnkSharedPtr(new C_008556F0());
+    return UnkSharedPtr(new EnmBraveHeart_CStateDamage());
 }
 #endif
 

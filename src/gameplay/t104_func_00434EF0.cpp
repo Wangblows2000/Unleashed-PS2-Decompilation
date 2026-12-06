@@ -1,24 +1,24 @@
 #include "common.h"
 extern "C" void func_001F9760(void* d, const void* s);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    C_0084A2C0(const C_0084A2C0& o) { func_001F9760(this, &o); }
-    virtual ~C_0084A2C0() {}
+    CVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
+    CVector(const CVector& o) { func_001F9760(this, &o); }
+    virtual ~CVector() {}
 };
-typedef C_0084A2C0 V;
-class C_0084A630 {
+typedef CVector V;
+class CMessage {
 public:
     s32 a; s32 b; s32 c;
-    C_0084A630() { a = 0; }
-    virtual ~C_0084A630() {}
+    CMessage() { a = 0; }
+    virtual ~CMessage() {}
 };
-class C_008593D0 : public C_0084A630 {
+class Message_MsgIsExternalTakeOn : public CMessage {
 public:
     bool* out;
-    C_008593D0(bool* p) : out(p) {}
-    virtual ~C_008593D0() {}
+    Message_MsgIsExternalTakeOn(bool* p) : out(p) {}
+    virtual ~Message_MsgIsExternalTakeOn() {}
 };
 class UnkVirt_00434EF0 {
 public:
@@ -162,7 +162,7 @@ public:
     virtual void v136();
     virtual void v137();
     virtual void v138();
-    virtual void v139(C_0084A630* vis);
+    virtual void v139(CMessage* vis);
 };
 struct Elem { char pad[0x20]; char m20[0x40]; f32 f60; char pad64[0xC]; };
 struct List { s32 n; char pad[0x7C]; Elem* arr; };
@@ -173,7 +173,7 @@ extern "C" s32 func_003D5660(V* b, V* a, V* c, void* e);
 static inline void visit(bool* found) {
     UnkVirt_00434EF0* w = func_001ED790(D_00872F48, 0, 0);
     if (w) {
-        C_008593D0 vis(found);
+        Message_MsgIsExternalTakeOn vis(found);
         w->v139(&vis);
     }
 }

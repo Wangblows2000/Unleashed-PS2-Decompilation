@@ -8,16 +8,16 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_0084AE28Fv
+// SYMBOL: __dt__26NeParticle_CEffectPlayDataFv
 #include "common.h"
 extern "C" void func_001084F0(void* p);
 #ifndef DEF_C_0084AE28
 #define DEF_C_0084AE28
-struct C_0084AE28 {
+struct NeParticle_CEffectPlayData {
 #if (0) - (0) > 0
     u8 pad1[(0) - (0)];
 #endif
-    virtual ~C_0084AE28();
+    virtual ~NeParticle_CEffectPlayData();
 #if (300) - (0 + 4) > 0
     u8 pad2[(300) - (0 + 4)];
 #endif
@@ -28,7 +28,7 @@ struct C_0084AE28 {
     void* f2;
 };
 #endif
-C_0084AE28::~C_0084AE28() {
+NeParticle_CEffectPlayData::~NeParticle_CEffectPlayData() {
         if (f1 != 0) {
         func_001084F0(f1);
     }

@@ -15,8 +15,8 @@ extern "C" int func_000E5540(S509*, int);
 extern "C" void Gimmick_Construct2(void*, int, int);
 extern "C" void NNModel_Construct(void*);
 extern "C" void NNTexList_Construct(void*);
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
-extern "C" C_0084A2C0 func_001F9D00(void*);
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
+extern "C" CVector func_001F9D00(void*);
 extern "C" void func_001F80F0(void*, void*);
 class O { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(int, int); };
 extern "C" void func_003D1040(void*);
@@ -47,7 +47,7 @@ extern "C" void* GimSonicST2Wall_Construct(char* t, Blk* a) {
     func_003D1150(t);
     ((O*)(t + 0))->v19(2, 0x7D0);
     {
-        C_0084A2C0 l = func_001F9D00(t + 0xC0);
+        CVector l = func_001F9D00(t + 0xC0);
         func_001F80F0(t, &l);
     }
     return t;

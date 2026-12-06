@@ -53,7 +53,7 @@ static inline void play(int id) {
 }
 static inline bool ok(void* p) { return !func_001659E0(p); }
 struct Bs { Bs(void* s, void* str) { func_002194A0(this, s, str, D_007F8670, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* str) : Bs(s, str) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* str) : Bs(s, str) {} virtual void v0(); char pad[0x4]; };
 struct S { char p0[0x10]; void* n10; u32 f14; char p18[4]; char* p1C; char p20[0x24]; char o44[4]; };
 extern "C" void func_00420B60(S* self, void* a) {
     if (!ok(self->o44)) return;
@@ -66,7 +66,7 @@ extern "C" void func_00420B60(S* self, void* a) {
         func_002C5C30(0xF03A9, 0x10, 1, 0);
     }
     {
-        C_00850390 o(self->n10, (self->f14 & 1) ? self->p1C : (char*)&self->f14 + 1);
+        CSDLIB_RCPtr_CSDLIB_CScene o(self->n10, (self->f14 & 1) ? self->p1C : (char*)&self->f14 + 1);
         CSDLIB_RCPtrAbs_Construct2(&o, 0);
     }
     func_000E1E50(inst(), 0, &D_00872028, 1);

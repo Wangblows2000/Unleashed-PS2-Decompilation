@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x0027C8D0 (236 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_00851D40 (vtable 00851D40, vptr +0x80 after its data) : UnkA (+0, 0x40 bytes, trivial), UnkB (+0x40,
+// Family template: MW C++ virtual destructor of ChkaLookAtIKChain (vtable 00851D40, vptr +0x80 after its data) : UnkA (+0, 0x40 bytes, trivial), UnkB (+0x40,
 // inline destructor calling func_0027C9C0(this); holds a Havok-style array of 4-byte elements at +0). User body:
 // clear-and-deallocate the array (free through func_00552AF0(D_00872F58, data, capacity * 4, 0x16) unless bit 31 is set;
-// data = size = 0; keep bit 30, set bit 31). Members at +0x60 and +0x70 of class C_0084A2C0 (vptr +0xC, inline empty destructor).
+// data = size = 0; keep bit 30, set bit 31). Members at +0x60 and +0x70 of class CVector (vptr +0xC, inline empty destructor).
 // Interpretation TENTATIVE. Class names are placeholders.
-// SYMBOL: __dt__10C_00851D40Fv
+// SYMBOL: __dt__17ChkaLookAtIKChainFv
 #include "common.h"
 extern void* D_00872F58;
 extern "C" void func_00552AF0(void* mem, void* p, s32 size, s32 cls);
@@ -40,20 +40,20 @@ struct UnkB_0027C8D0 {
 };
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct UnkA_0027C8D0 {
     u8 unk0[0x40];
 };
-struct C_00851D40 : UnkA_0027C8D0, UnkB_0027C8D0 {
-    C_0084A2C0 m0;
-    C_0084A2C0 m1;
-    virtual ~C_00851D40();
+struct ChkaLookAtIKChain : UnkA_0027C8D0, UnkB_0027C8D0 {
+    CVector m0;
+    CVector m1;
+    virtual ~ChkaLookAtIKChain();
 };
-C_00851D40::~C_00851D40() {
+ChkaLookAtIKChain::~ChkaLookAtIKChain() {
     arr.clearAndDeallocate();
 }
 #endif

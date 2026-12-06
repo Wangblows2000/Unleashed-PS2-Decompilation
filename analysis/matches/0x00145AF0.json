@@ -11,9 +11,9 @@
   "reasons": [],
   "symbols": {
     "__ct__11CC_0014ADD0FP13SQSharedStatei": "0x0014ADD0",
-    "__vt__10C_0084B0A0": "0x0084B0A0",
-    "__vt__10C_0084B130": "0x0084B130",
     "__vt__10C_0084B1E0": "0x0084B1E0",
+    "__vt__13SQCollectable": "0x0084B0A0",
+    "__vt__15SQNativeClosure": "0x0084B130",
     "func_0013EAD0": "0x0013EAD0",
     "func_0013EB80": "0x0013EB80",
     "func_001458A0": "0x001458A0",
@@ -49,22 +49,22 @@
     {
       "offset": "0x78",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084B0A0"
+      "symbol": "__vt__13SQCollectable"
     },
     {
       "offset": "0x88",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084B0A0"
+      "symbol": "__vt__13SQCollectable"
     },
     {
       "offset": "0x80",
       "type": "R_MIPS_HI16",
-      "symbol": "__vt__10C_0084B130"
+      "symbol": "__vt__15SQNativeClosure"
     },
     {
       "offset": "0x98",
       "type": "R_MIPS_LO16",
-      "symbol": "__vt__10C_0084B130"
+      "symbol": "__vt__15SQNativeClosure"
     },
     {
       "offset": "0xe4",
@@ -169,13 +169,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c7a87dec6402a7e71b86f40322f773069e7c57fbfff056256f62c4f399cd73b8",
     "source": "src/gameplay/v06_func_00145AF0.cpp",
-    "source_sha256": "91b4e9a471e1ee9f7d742b0db649fb5b262a6e879df1d3ca6ed4f29c0bc25a42",
+    "source_sha256": "ebe3d068d62937e4b4f90bfbc1706cf67d9fb4ec7aefe362c37433d4e056643a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "c30d42eb365a1e81c1f34287069d12aaafd7103e843ce85e992ee93ba28dbcda",
+    "object_sha256": "38a87d108625c3a1d85247c15560633689f56e0159bc44683a708b740d8b036d",
     "compiled_function_sha256": "883c4b04fc58b04ff3c3b9705231b33f70f8da1d17e627f266ea3a5ed356f0ee"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

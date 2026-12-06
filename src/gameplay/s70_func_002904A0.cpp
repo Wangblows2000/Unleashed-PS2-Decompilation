@@ -1,9 +1,9 @@
 #include "common.h"
-class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
+class CVector { public: char pad[0xC]; virtual ~CVector() {} };
 extern "C" {
-extern C_0084A2C0 D_007C2DD0;
+extern CVector D_007C2DD0;
 void func_0067EB10(void*, void*, int);
-C_0084A2C0 func_000DB420(void*, const C_0084A2C0&);
+CVector func_000DB420(void*, const CVector&);
 }
 struct S70Y { u8 on; char p[3]; int n; };
 extern "C" void CNNExtractMotion_vfunc04(S70Y* s) {

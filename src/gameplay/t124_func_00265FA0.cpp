@@ -1,15 +1,15 @@
 #include "common.h"
 struct V3 { f32 x, y, z; };
 extern "C" void func_00517E30(void*, const V3*);
-class C_0084A2C0 {
+class CVector {
 public:
     f32 x, y, z;
-    C_0084A2C0(const V3& v) { func_00517E30(this, &v); }
-    virtual ~C_0084A2C0() {}
+    CVector(const V3& v) { func_00517E30(this, &v); }
+    virtual ~CVector() {}
 };
 struct S2 { u8 e; f32 f; };
 struct T { V3 a; V3 b; V3 c; f32 d; S2 s; };
-struct R { s32 f0; s32 f4; char pad8[8]; f32 e0[4]; C_0084A2C0 v; f32 t[4]; char pad110[0x10]; };
+struct R { s32 f0; s32 f4; char pad8[8]; f32 e0[4]; CVector v; f32 t[4]; char pad110[0x10]; };
 class CD_0016D9A0 { public: void* p; void* q; ~CD_0016D9A0(); };
 struct EB1 { char pad[0x20]; };
 struct EB2 { s32 x; };
@@ -22,7 +22,7 @@ struct O {
 extern "C" {
 E* func_00164070(O*);
 R func_00266320(E*);
-C_0084A2C0 func_000DB420(void*, C_0084A2C0*);
+CVector func_000DB420(void*, CVector*);
 void* func_000D6BD0(u32);
 void* func_00552A30(void*, s32, s32);
 void* hkpSphereShape_Construct(void*, f32);
@@ -50,9 +50,9 @@ extern "C" void func_00265FA0(O* self) {
         self->m94 = def;
     }
     self->fC4 = e->f340;
-    func_000DB420(self->m60, &C_0084A2C0(self->m94.a));
-    func_000DB420(self->m70, &C_0084A2C0(self->m94.b));
-    func_000DB420(self->m80, &C_0084A2C0(self->m94.c));
+    func_000DB420(self->m60, &CVector(self->m94.a));
+    func_000DB420(self->m70, &CVector(self->m94.b));
+    func_000DB420(self->m80, &CVector(self->m94.c));
     self->f90 = self->m94.d;
     if (self->m94.s.e) {
         void* p = func_000D6BD0(0x1B0);

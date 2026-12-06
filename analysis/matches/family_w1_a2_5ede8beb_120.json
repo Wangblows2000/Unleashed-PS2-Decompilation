@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_5ede8beb_120.cpp",
  "template_sha256": "e7c390582d406928985ed2197bfb28a812d525ce7df1357a1c721b558496a3cd",
  "generated_source": "src/families/w1_a2_5ede8beb_120.cpp",
- "generated_source_sha256": "d97c8ddc9daecdcff18a45aee244b2a6853007f1f0d67d6144fbca69aa6a3b1b",
+ "generated_source_sha256": "af3aec380a1176320eb9009c28df0583a244281b243585a78c03fb3b7b733b2b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -113,7 +113,7 @@
    "module": "SLUS_218.46",
    "function": "0x002BFA30",
    "size": 120,
-   "symbol": "__dt__10C_00852C18Fv",
+   "symbol": "__dt__14CBoxCastColumnFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -121,14 +121,16 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_002BD950Fv": "0x002BD950",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_00852C18": "0x00852C18"
+    "__vt__14CBoxCastColumn": "0x00852C18",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "cf881bbcd9c44a6364fe3314d4e17c23185f16a45c9f9a8217d588f56aabc671",
    "compiled_function_sha256": "448414b99118e7c36e9b1e5e3e771771599ce5f96b304243692e535a96ed9e6f",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00852C18Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

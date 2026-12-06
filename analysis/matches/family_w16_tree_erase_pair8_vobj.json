@@ -2,7 +2,7 @@
  "template": "src/templates/w16_tree_erase_pair8_vobj.cpp",
  "template_sha256": "a1511d22349db94fd7ee3850d1f6dd1df247c402f421f8fbb3e1443f3c796dc0",
  "generated_source": "src/families/w16_tree_erase_pair8_vobj.cpp",
- "generated_source_sha256": "079818430398364bc4a89fa2375ed8056d055ebdd861acab6177462b69d08bc1",
+ "generated_source_sha256": "f04fa34dccc0d0a4a631dfb6937234420d2495634798dc2371cee9b477a0770e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -25,7 +25,7 @@
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_002217D0Fv": "0x002217D0",
     "__dt__11CD_00286430Fv": "0x00286430",
-    "__vt__10C_00850380": "0x00850380",
+    "__vt__25CSDLIB_RCPtr_CSDLIB_CNode": "0x00850380",
     "func_00221560": "0x00221560",
     "func_00221840": "0x00221840",
     "func_00221850": "0x00221850",
@@ -34,9 +34,11 @@
    },
    "original_bytes_sha256": "82d5c38789dd7b5a2db80d72dab607c7ce4ab4137fcdbdbf53f10619dd7309af",
    "compiled_function_sha256": "b8d1191b34dd38654e4c594d1b42e267e205547e6377bc88236adf208fde45ca",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00221560"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

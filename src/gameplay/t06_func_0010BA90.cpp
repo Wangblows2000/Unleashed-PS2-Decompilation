@@ -20,21 +20,21 @@ struct TB2 {
 };
 struct Tree : TB2 { ~Tree() {} };
 extern "C" void func_000D6BF0(void* p);
-struct C_0084AF40;
-extern "C" void func_00109FD0(void* m, C_0084AF40* o);
-class C_0084AF40 {
+struct CMessageActor;
+extern "C" void func_00109FD0(void* m, CMessageActor* o);
+class CMessageActor {
 public:
     char pad[0xC];
     void* fC;
     Tree m10;
     List m1C;
-    virtual ~C_0084AF40();
+    virtual ~CMessageActor();
     virtual void v1();
     virtual void v2(s32 v);
     virtual void v3();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-C_0084AF40::~C_0084AF40() {
+CMessageActor::~CMessageActor() {
     if (fC) func_00109FD0(fC, this);
     v3();
 }

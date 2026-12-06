@@ -3,21 +3,21 @@
 
 /* SLUS_218.46 0x001A3B20 (272 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: boost::shared_ptr<T>(new T) by value, T = out-of-line base ctor CC_00176CF0((s16)65531), own vtable C_0084DD90 (inline ctor stores it). Two embedded members cleared by func_001F94C0 with vptr stores. Names unknown.
+// Family template: boost::shared_ptr<T>(new T) by value, T = out-of-line base ctor CC_00176CF0((s16)65531), own vtable CSonicContext_CStateQuickStep (inline ctor stores it). Two embedded members cleared by func_001F94C0 with vptr stores. Names unknown.
 // SYMBOL: func_001A3B20
 #include "common.h"
-struct C_0084A720 {
+struct boost_detail_sp_counted_base {
     long use_count_;
     long weak_count_;
-    C_0084A720() : use_count_(1), weak_count_(1) {}
-    virtual ~C_0084A720() {}
+    boost_detail_sp_counted_base() : use_count_(1), weak_count_(1) {}
+    virtual ~boost_detail_sp_counted_base() {}
 };
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0() {}
+struct std_exception {
+    virtual ~std_exception() {}
 };
-struct C_0084A6B0 : C_0084A6A0 {
+struct std_bad_alloc : std_exception {
 };
-extern "C" void func_000D15C0(const C_0084A6A0& e);
+extern "C" void func_000D15C0(const std_exception& e);
 struct UnkObjBase {
     virtual void unk_v0();
     virtual void unk_v1();
@@ -28,41 +28,41 @@ struct CC_00176CF0 : UnkObjBase {
     u8 unk[0x70 - 4];
     CC_00176CF0(s32 a);
 };
-struct C_0084DD90;
+struct CSonicContext_CStateQuickStep;
 extern u8 D_0084A2C0[];
 extern "C" void func_001F94C0(u8* m);
-struct C_0084DD90 : CC_00176CF0 {
+struct CSonicContext_CStateQuickStep : CC_00176CF0 {
     u8 unkt[160 - 0x70];
-    C_0084DD90() : CC_00176CF0((s16)65531) {
+    CSonicContext_CStateQuickStep() : CC_00176CF0((s16)65531) {
         *(volatile u32*)((u8*)this + 0x7C) = (u32)D_0084A2C0;
         func_001F94C0((u8*)this + 0x70);
         *(volatile u32*)((u8*)this + 0x8C) = (u32)D_0084A2C0;
         func_001F94C0((u8*)this + 0x80);
     }
-    virtual ~C_0084DD90();
+    virtual ~CSonicContext_CStateQuickStep();
 };
-struct C_0084DBB0 : C_0084A720 {
-    C_0084DD90* px_;
-    C_0084DBB0(C_0084DD90* p) : px_(p) {}
-    virtual ~C_0084DBB0();
+struct boost_detail_sp_counted_impl_p_CSonicContext_CStateQuickStep : boost_detail_sp_counted_base {
+    CSonicContext_CStateQuickStep* px_;
+    boost_detail_sp_counted_impl_p_CSonicContext_CStateQuickStep(CSonicContext_CStateQuickStep* p) : px_(p) {}
+    virtual ~boost_detail_sp_counted_impl_p_CSonicContext_CStateQuickStep();
 };
-extern "C" void func_000E9D30(void* pn, C_0084DD90* p, C_0084DD90* q);
+extern "C" void func_000E9D30(void* pn, CSonicContext_CStateQuickStep* p, CSonicContext_CStateQuickStep* q);
 struct UnkSharedCount {
-    C_0084A720* pi_;
-    UnkSharedCount(C_0084DD90* p) : pi_(0) {
-        pi_ = new C_0084DBB0(p);
+    boost_detail_sp_counted_base* pi_;
+    UnkSharedCount(CSonicContext_CStateQuickStep* p) : pi_(0) {
+        pi_ = new boost_detail_sp_counted_impl_p_CSonicContext_CStateQuickStep(p);
         if (pi_ == 0) {
             delete p;
-            func_000D15C0(C_0084A6B0());
+            func_000D15C0(std_bad_alloc());
         }
     }
 };
 struct UnkSharedPtr {
-    C_0084DD90* px;
+    CSonicContext_CStateQuickStep* px;
     UnkSharedCount pn;
-    UnkSharedPtr(C_0084DD90* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    UnkSharedPtr(CSonicContext_CStateQuickStep* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001A3B20() {
-    return UnkSharedPtr(new C_0084DD90());
+    return UnkSharedPtr(new CSonicContext_CStateQuickStep());
 }
 #endif

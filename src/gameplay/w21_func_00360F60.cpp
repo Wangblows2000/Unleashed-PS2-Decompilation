@@ -74,9 +74,9 @@ struct CO_000DCC90_000D2760 {
     CO_000DCC90_000D2760(const void* a);
     ~CO_000DCC90_000D2760();
 };
-struct C_0084A2C0 {
+struct CVector {
     f32 x, y, z;
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 struct W21E {
     virtual void unk_v0();
@@ -116,17 +116,17 @@ struct W21E {
     virtual void unk_v34();
     virtual void unk_v35(const CO_000DCC90_000D2760& a);
 };
-struct C_0084ACF0 {
-    virtual ~C_0084ACF0() {}
+struct boost_any_placeholder {
+    virtual ~boost_any_placeholder() {}
 };
-struct C_0084BCC0 : C_0084ACF0 {
+struct boost_any_holder_bool : boost_any_placeholder {
     u8 unk4;
-    C_0084BCC0(u8 v) : unk4(v) {}
-    virtual ~C_0084BCC0() {}
+    boost_any_holder_bool(u8 v) : unk4(v) {}
+    virtual ~boost_any_holder_bool() {}
 };
 struct W21Slot {
     u8 unk0[0xC];
-    C_0084ACF0* unkC;
+    boost_any_placeholder* unkC;
 };
 extern u32 D_00871B0C;
 extern u8 D_00871B10;
@@ -143,9 +143,9 @@ extern "C" s32 func_00360F60(W21Self* self) {
     if (func_00182E50(e)) {
         if (func_001856C0(e, 0x29)) {
             CO_000DCC90_000D2760 tmp(D_007EAD88);
-            C_0084ACF0** p = &func_001761D0(self->unk28, tmp)->unkC;
-            C_0084ACF0* n = new C_0084BCC0(D_00871B10);
-            C_0084ACF0* old = *p;
+            boost_any_placeholder** p = &func_001761D0(self->unk28, tmp)->unkC;
+            boost_any_placeholder* n = new boost_any_holder_bool(D_00871B10);
+            boost_any_placeholder* old = *p;
             *p = n;
             delete old;
         }

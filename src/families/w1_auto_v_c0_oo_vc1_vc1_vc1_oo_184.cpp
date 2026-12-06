@@ -7,7 +7,7 @@
 // Classes are placeholders named C_<vtable address> (inline destructors) or CD_<destructor address> (out of
 // line). Member offsets are @N@ integers; member sizes are unknown and modelled with u8 padding.
 // Deleting path calls operator delete (__dl__FPv). funcs called with this are address-named externs.
-// SYMBOL: __dt__10C_00852C30Fv
+// SYMBOL: __dt__14CPyramidColumnFv
 #include "common.h"
 #ifndef DEF_CD_002BD140
 #define DEF_CD_002BD140
@@ -20,29 +20,29 @@ struct CD_002BD140 {
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if 316 - 304 > 0
     u8 unk0[316 - 304];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if 348 - 336 > 0
     u8 unk0[348 - 336];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if 364 - 352 > 0
     u8 unk0[364 - 352];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_CD_002BFA30
@@ -52,24 +52,24 @@ struct CD_002BFA30 {
     ~CD_002BFA30();
 };
 #endif
-struct C_00852C30 : CD_002BD140 {
-    virtual ~C_00852C30();
+struct CPyramidColumn : CD_002BD140 {
+    virtual ~CPyramidColumn();
 #if 304 - (296 + 4) > 0
     u8 pad0[304 - (296 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 #if 336 - (316 + 4) > 0
     u8 pad1[336 - (316 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if 352 - (348 + 4) > 0
     u8 pad2[352 - (348 + 4)];
 #endif
-    C_0084A2C0 m3;
+    CVector m3;
 #if 400 - (364 + 4) > 0
     u8 pad3[400 - (364 + 4)];
 #endif
     CD_002BFA30 m4;
 };
-C_00852C30::~C_00852C30() {}
+CPyramidColumn::~CPyramidColumn() {}
 #endif

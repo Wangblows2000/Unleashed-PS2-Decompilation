@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00862070Fv
+// SYMBOL: __dt__7MMCTestFv
 #include "common.h"
 extern "C" void func_000D6700(void* p);
 #ifndef DEF_CD_000D85F0
@@ -33,16 +33,16 @@ struct UnkObj1_006FDC50 {
 };
 #ifndef DEF_C_00862070
 #define DEF_C_00862070
-struct C_00862070 : CD_000D85F0 {
+struct MMCTest : CD_000D85F0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_00862070();
+    virtual ~MMCTest();
 #if (16) - (0 + 4) > 0
     u8 pad2[(16) - (0 + 4)];
 #endif
     UnkObj1_006FDC50 m3;
 };
 #endif
-C_00862070::~C_00862070() {}
+MMCTest::~MMCTest() {}
 #endif

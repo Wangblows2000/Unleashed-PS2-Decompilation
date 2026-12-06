@@ -1,73 +1,73 @@
 #include "common.h"
-class C_00850590 {
+class PathAnimation_Animation {
 public:
-    C_00850590() {}
-    virtual ~C_00850590();
+    PathAnimation_Animation() {}
+    virtual ~PathAnimation_Animation();
 };
-class C_00850560 : public C_00850590 {
+class KeyframedPath : public PathAnimation_Animation {
 public:
     s32 m4, m8, mC, m10, m14, m18;
     char pad[0x60 - 0x1C];
-    C_00850560() : m4(0), m8(1), mC(0), m10(0), m14(0), m18(0) {}
+    KeyframedPath() : m4(0), m8(1), mC(0), m10(0), m14(0), m18(0) {}
 };
-class C_0084A720 {
+class boost_detail_sp_counted_base {
 public:
     s64 use;
     s64 weak;
-    C_0084A720() : use(1), weak(1) {}
+    boost_detail_sp_counted_base() : use(1), weak(1) {}
     virtual void v0();
     virtual void dispose();
     virtual void destroy();
 };
-class C_00850540 : public C_0084A720 {
+class boost_detail_sp_counted_impl_p_KeyframedPath : public boost_detail_sp_counted_base {
 public:
-    C_00850560* px;
-    C_00850540(C_00850560* p) : px(p) {}
+    KeyframedPath* px;
+    boost_detail_sp_counted_impl_p_KeyframedPath(KeyframedPath* p) : px(p) {}
 };
-class C_0084A6A0 {
+class std_exception {
 public:
-    virtual ~C_0084A6A0() {}
+    virtual ~std_exception() {}
 };
-class C_0084A6B0 : public C_0084A6A0 {
+class std_bad_alloc : public std_exception {
 public:
-    C_0084A6B0() {}
-    virtual ~C_0084A6B0() {}
+    std_bad_alloc() {}
+    virtual ~std_bad_alloc() {}
 };
-extern "C" void func_000D15C0(C_0084A6B0*);
+extern "C" void func_000D15C0(std_bad_alloc*);
 struct SC {
-    C_0084A720* pi;
+    boost_detail_sp_counted_base* pi;
     SC() : pi(0) {}
-    SC(C_00850560* p) : pi(0) {
-        pi = new C_00850540(p);
+    SC(KeyframedPath* p) : pi(0) {
+        pi = new boost_detail_sp_counted_impl_p_KeyframedPath(p);
         if (pi == 0) {
             delete p;
-            C_0084A6B0 e;
+            std_bad_alloc e;
             func_000D15C0(&e);
         }
     }
 };
 extern "C" void func_000E9D30(SC*, void*, void*);
 struct SP {
-    C_00850560* px;
+    KeyframedPath* px;
     SC pn;
     SP() : px(0) {}
-    SP(C_00850560* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
+    SP(KeyframedPath* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 struct AP {
-    C_00850560* p;
-    AP(C_00850560* x) : p(x) {}
+    KeyframedPath* p;
+    AP(KeyframedPath* x) : p(x) {}
     ~AP() { delete p; }
-    C_00850560* get() { return p; }
-    C_00850560* release() { C_00850560* t = p; p = 0; return t; }
+    KeyframedPath* get() { return p; }
+    KeyframedPath* release() { KeyframedPath* t = p; p = 0; return t; }
 };
 struct Info { char pad[8]; s32 type; };
 struct IP { Info* px; };
-extern "C" s32 func_00228040(C_00850560*, IP*, void*, void*, void*);
-extern "C" s32 func_00227E20(C_00850560*, IP*, void*, void*, void*);
+extern "C" s32 func_00228040(KeyframedPath*, IP*, void*, void*, void*);
+extern "C" s32 func_00227E20(KeyframedPath*, IP*, void*, void*, void*);
 extern "C" SP func_00227AC0(void* self, IP* info, void* a, void* b, void* c) {
     s32 type = info->px->type;
     if (type == 0) return SP();
-    AP ap(new C_00850560);
+    AP ap(new KeyframedPath);
     if (!ap.get()) return SP();
     if (type == 2) {
         if (!(u8)func_00228040(ap.get(), info, a, b, c)) return SP();

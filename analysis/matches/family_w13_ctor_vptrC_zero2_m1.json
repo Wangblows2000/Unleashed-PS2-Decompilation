@@ -2,7 +2,7 @@
  "template": "src/templates/w13_ctor_vptrC_zero2_m1.cpp",
  "template_sha256": "8033ce8d54e763a480acdbd78e309016d30f8d5cf69c5b7cc270f8712918aa99",
  "generated_source": "src/families/w13_ctor_vptrC_zero2_m1.cpp",
- "generated_source_sha256": "527cc0f49ce0930b409746432199eea84daa1321a0b9f1edaa7942c06f7c40ae",
+ "generated_source_sha256": "4e8c61b6472877965848fd8d2696daad37dfe69adc5c121800e9f85d7236fa30",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,19 +16,21 @@
    "module": "SLUS_218.46",
    "function": "0x002BD920",
    "size": 36,
-   "symbol": "__ct__10C_00852BA0Fv",
+   "symbol": "__ct__12CBoxCastBaseFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_00852BA0": "0x00852BA0"
+    "__vt__12CBoxCastBase": "0x00852BA0"
    },
    "original_bytes_sha256": "1386612e7f84569d09c2bc71695dad34aee9027c99cbdd430639b3d850cceeb8",
    "compiled_function_sha256": "12c8b22748ce24c691597b875a73890545f26bf24fb88bfb8579ef85ede553b0",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__10C_00852BA0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

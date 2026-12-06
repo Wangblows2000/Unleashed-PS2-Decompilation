@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w1_a2_fa6e9380_212.cpp",
  "template_sha256": "4abcaf238902f0289ebe1b37d40ac0d33c75f971eea266ad057de3f441101afa",
  "generated_source": "src/families/w1_a2_fa6e9380_212.cpp",
- "generated_source_sha256": "41672ffa8c9429853e7cfb67aee9288e21b5f8fb369e28eb1709d1009a5983bb",
+ "generated_source_sha256": "a23cebb16570462f7b0b53f3c8e657ed8598086165524faa792c5d851a61cd51",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -221,7 +221,7 @@
    "module": "SLUS_218.46",
    "function": "0x00323240",
    "size": 212,
-   "symbol": "__dt__10C_00854220Fv",
+   "symbol": "__dt__16CSonic2PosCameraFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -229,19 +229,20 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F78D0Fv": "0x000F78D0",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_0084AC70": "0x0084AC70",
-    "__vt__10C_00854220": "0x00854220"
+    "__vt__16CSonic2PosCamera": "0x00854220",
+    "__vt__17CCameraController": "0x0084AC70",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "a22d7697fdeb910c6e5a17b4b7d8073e17868f1a7db91dcbc43e305405befb47",
    "compiled_function_sha256": "f8d1f2019e6e1c3e1face43c900fa47918922526d988ff8d64b9c7433ae91e2a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00854220Fv"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x003815E0",
    "size": 212,
-   "symbol": "__dt__10C_008555A0Fv",
+   "symbol": "__dt__32EnmBraveHeart_CStateFindMoveJumpFv",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -249,13 +250,14 @@
    "symbols": {
     "__dl__FPv": "0x000D6BF0",
     "__dt__11CD_000F9720Fv": "0x000F9720",
-    "__vt__10C_0084A2C0": "0x0084A2C0",
-    "__vt__10C_00855540": "0x00855540",
-    "__vt__10C_008555A0": "0x008555A0"
+    "__vt__32EnmBraveHeart_CStateFindMoveJump": "0x008555A0",
+    "__vt__34CStateMachine_EnmBraveHeart_CState": "0x00855540",
+    "__vt__7CVector": "0x0084A2C0"
    },
    "original_bytes_sha256": "b7027e814ee734ebcbe18a74c733c04ac0b980bca6a1112561d4a4f43da90f7c",
    "compiled_function_sha256": "fce33021312d88115247dff96f73c31523bcac695f9647c6939c32881bc7b1ee",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008555A0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -275,7 +277,8 @@
    },
    "original_bytes_sha256": "1450d56cf5c846d4e56b157b1ce8f8f8414af5f2b444daf362a231fd0a430fa4",
    "compiled_function_sha256": "fce33021312d88115247dff96f73c31523bcac695f9647c6939c32881bc7b1ee",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00866B20Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -295,7 +298,8 @@
    },
    "original_bytes_sha256": "83bc9f26f0c2c08526c15800977e6c1a8a0b913c8aaa07ecc7d96b6194bacb56",
    "compiled_function_sha256": "fce33021312d88115247dff96f73c31523bcac695f9647c6939c32881bc7b1ee",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008670C0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -315,7 +319,8 @@
    },
    "original_bytes_sha256": "747f137272013c1331f321ac3d37ec32a0d1b672e1c53be6f4c5157fee164cc2",
    "compiled_function_sha256": "fce33021312d88115247dff96f73c31523bcac695f9647c6939c32881bc7b1ee",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_008677C0Fv"
   },
   {
    "module": "PS2ROOT/BIN/ENM_NIGH.BIN",
@@ -335,9 +340,11 @@
    },
    "original_bytes_sha256": "e0f0759c367d2da60009b337f9a1c21ea12985c5574f5d640403539bacbd4917",
    "compiled_function_sha256": "fce33021312d88115247dff96f73c31523bcac695f9647c6939c32881bc7b1ee",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__dt__10C_00867BE0Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

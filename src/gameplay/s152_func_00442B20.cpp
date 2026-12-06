@@ -31,13 +31,13 @@ void func_00217990(void*, void*, const char*);
 void func_00217F80(void*, void*, const char*, f32, f32);
 }
 struct Bs { Bs(void* s, void* a) { func_002194A0(this, s, a, D_007FA8C0, 1); } };
-class C_00850390 : public Bs { public: C_00850390(void* s, void* a) : Bs(s, a) {} virtual void v0(); char pad[0x4]; };
+class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, void* a) : Bs(s, a) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_00442B20(char* t) {
     char buf[0x28];
     if (D_0087F7C4[0] == 0) func_00681230(buf, D_007FA958);
     else func_00681230(buf, D_007FA868);
     func_002178B0(t + 0x80C, D_007FA878);
-    C_00850390 a(t + 0x80C, buf);
+    CSDLIB_RCPtr_CSDLIB_CScene a(t + 0x80C, buf);
     CSDLIB_RCPtrAbs_Construct2(&a, 0);
     func_00217920(t + 0x80C, buf);
     func_00217B10(t + 0x80C, buf, D_007FA888);

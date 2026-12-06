@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x00231810 (476 bytes) */
 #if FAMILY_INSTANCE == 0
-// Fixed-layout copy of w16_dt_mi2k9_flagrel_sp3 (flag 0x110; shared_ptr at 0x114, 0x124, 0x12C). Family template: MW C++ virtual destructor of C_008509E0 (vtable 008509E0) : CD_00241210 (out of line, flags 0; two
+// Fixed-layout copy of w16_dt_mi2k9_flagrel_sp3 (flag 0x110; shared_ptr at 0x114, 0x124, 0x12C). Family template: MW C++ virtual destructor of CObj2DPath (vtable 008509E0) : CD_00241210 (out of line, flags 0; two
 // polymorphic bases UnkP (vptr 0x1C, destructor plus 9 virtuals) and UnkQ (vptr 0x48); base layout as in
 // w14_dt_mi2k9_base1oo_flagrel_meminl_memoo). User body: shared-flag release as in the w14 template (u8 flag at +0x110;
 // global count D_00873094; func_000FAF80(D_00880D70) when it reaches zero; global u8 D_00873090 cleared; flag cleared).
 // Members: three boost::shared_ptr at +0x114, +0x124, +0x12C (inline release). Class names are placeholders.
-// SYMBOL: __dt__10C_008509E0Fv
+// SYMBOL: __dt__10CObj2DPathFv
 #include "common.h"
 #ifndef DEF_W16_SP
 #define DEF_W16_SP
@@ -69,7 +69,7 @@ struct CD_00241210 : UnkP_00231810, UnkQ_00231810 {
     virtual ~CD_00241210();
 };
 #endif
-struct C_008509E0 : CD_00241210 {
+struct CObj2DPath : CD_00241210 {
     u8 pad0[0x110 - 0x4C];
     u8 flag;
 #if 0x114 - 0x110 - 1 > 0
@@ -84,9 +84,9 @@ struct C_008509E0 : CD_00241210 {
     u8 pad3[0x12C - 0x124 - 8];
 #endif
     W16SharedPtr c;
-    virtual ~C_008509E0();
+    virtual ~CObj2DPath();
 };
-C_008509E0::~C_008509E0() {
+CObj2DPath::~CObj2DPath() {
     if (flag) {
         if (D_00873094 > 0) {
             if (--D_00873094 == 0) {

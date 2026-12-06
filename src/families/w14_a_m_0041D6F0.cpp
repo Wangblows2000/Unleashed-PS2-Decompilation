@@ -3,10 +3,10 @@
 
 /* SLUS_218.46 0x0041D6F0 (244 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template Generated (w14 gen2): MW C++ destructor of C_00858980 with base CD_001089E0 (K9 layout)
+// Family template Generated (w14 gen2): MW C++ destructor of GimRing with base CD_001089E0 (K9 layout)
 // body: ('vthis', 25); ('vthis', 23); ('cr', 8861292, 8861288); ('fr', 368, 1027968, 8987312, 8861300, 8861296)
 // members: . Concrete addresses; class names are placeholders.
-// SYMBOL: __dt__10C_00858980Fv
+// SYMBOL: __dt__7GimRingFv
 #include "common.h"
 struct W14MarkObj { u32 unk0; u16 flags; };
 extern s32 D_0087366C;
@@ -38,10 +38,10 @@ struct CD_001089E0 : UnkP_X, UnkQ_X {
     virtual ~CD_001089E0();
 };
 #endif
-struct C_00858980 : CD_001089E0 {
+struct GimRing : CD_001089E0 {
     u8 pad0[0x124];
     u8 flag170;
-    virtual ~C_00858980();
+    virtual ~GimRing();
     virtual void unk_v10();
     virtual void unk_v11();
     virtual void unk_v12();
@@ -59,7 +59,7 @@ struct C_00858980 : CD_001089E0 {
     virtual void unk_v24();
     virtual void unk_v25();
 };
-C_00858980::~C_00858980() {
+GimRing::~GimRing() {
     unk_v25();
     unk_v23();
     --D_0087366C;

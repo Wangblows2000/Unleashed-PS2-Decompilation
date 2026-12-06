@@ -8,7 +8,7 @@
 // UnkObj/UnkPoly (layout-only helpers). Offsets are @N@ integers; unknown member sizes are u8 padding.
 // UnkSpCountedBase models boost::detail::sp_counted_base (long counts, release/weak_release inline).
 // Deleting path calls operator delete (__dl__FPv).
-// SYMBOL: __dt__10C_00851D90Fv
+// SYMBOL: __dt__17CEvilFollowCameraFv
 #include "common.h"
 #ifndef DEF_W1_SP_COUNTED_BASE
 #define DEF_W1_SP_COUNTED_BASE
@@ -42,56 +42,56 @@ struct CD_000F78D0 {
 #endif
 #ifndef DEF_C_0084AC70
 #define DEF_C_0084AC70
-struct C_0084AC70 : CD_000F78D0 {
+struct CCameraController : CD_000F78D0 {
 #if (0) - (0 + 4) > 0
     u8 pad1[(0) - (0 + 4)];
 #endif
-    virtual ~C_0084AC70() {}
+    virtual ~CCameraController() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (236) - (224) > 0
     u8 pad1[(236) - (224)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (204) - (192) > 0
     u8 pad1[(204) - (192)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (188) - (176) > 0
     u8 pad1[(188) - (176)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (172) - (160) > 0
     u8 pad1[(172) - (160)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 #ifndef DEF_C_0084A2C0
 #define DEF_C_0084A2C0
-struct C_0084A2C0 {
+struct CVector {
 #if (156) - (144) > 0
     u8 pad1[(156) - (144)];
 #endif
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
 struct UnkObj7_0027DF10 {
@@ -114,8 +114,8 @@ struct UnkObj6_0027DF10 {
 };
 #ifndef DEF_C_00851D90
 #define DEF_C_00851D90
-struct C_00851D90 : C_0084AC70 {
-    virtual ~C_00851D90();
+struct CEvilFollowCamera : CCameraController {
+    virtual ~CEvilFollowCamera();
 #if (92) - (0 + 4) > 0
     u8 pad2[(92) - (0 + 4)];
 #endif
@@ -123,24 +123,24 @@ struct C_00851D90 : C_0084AC70 {
 #if (144) - (96 + 4) > 0
     u8 pad3[(144) - (96 + 4)];
 #endif
-    C_0084A2C0 m5;
+    CVector m5;
 #if (160) - (156 + 4) > 0
     u8 pad4[(160) - (156 + 4)];
 #endif
-    C_0084A2C0 m4;
+    CVector m4;
 #if (176) - (172 + 4) > 0
     u8 pad5[(176) - (172 + 4)];
 #endif
-    C_0084A2C0 m3;
+    CVector m3;
 #if (192) - (188 + 4) > 0
     u8 pad6[(192) - (188 + 4)];
 #endif
-    C_0084A2C0 m2;
+    CVector m2;
 #if (224) - (204 + 4) > 0
     u8 pad7[(224) - (204 + 4)];
 #endif
-    C_0084A2C0 m1;
+    CVector m1;
 };
 #endif
-C_00851D90::~C_00851D90() {}
+CEvilFollowCamera::~CEvilFollowCamera() {}
 #endif

@@ -4,18 +4,18 @@
 /* SLUS_218.46 0x0016E840 (52 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: `func_000DB420(this+240, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_0016E840
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_0016E840(u8* self, void* arg) {
     func_000DB420(self + 240, arg);
 }
@@ -24,18 +24,18 @@ extern "C" void func_0016E840(u8* self, void* arg) {
 /* SLUS_218.46 0x00183470 (52 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: `func_000DB420(this+368, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_00183470
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_00183470(u8* self, void* arg) {
     func_000DB420(self + 368, arg);
 }
@@ -44,18 +44,18 @@ extern "C" void func_00183470(u8* self, void* arg) {
 /* SLUS_218.46 0x001834B0 (52 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: `func_000DB420(this+384, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_001834B0
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_001834B0(u8* self, void* arg) {
     func_000DB420(self + 384, arg);
 }
@@ -64,18 +64,18 @@ extern "C" void func_001834B0(u8* self, void* arg) {
 /* SLUS_218.46 0x001835F0 (52 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: `func_000DB420(this+656, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_001835F0
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_001835F0(u8* self, void* arg) {
     func_000DB420(self + 656, arg);
 }
@@ -84,18 +84,18 @@ extern "C" void func_001835F0(u8* self, void* arg) {
 /* SLUS_218.46 0x00186020 (52 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: `func_000DB420(this+720, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_00186020
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_00186020(u8* self, void* arg) {
     func_000DB420(self + 720, arg);
 }
@@ -104,18 +104,18 @@ extern "C" void func_00186020(u8* self, void* arg) {
 /* SLUS_218.46 0x001880D0 (52 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: `func_000DB420(this+784, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_001880D0
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_001880D0(u8* self, void* arg) {
     func_000DB420(self + 784, arg);
 }
@@ -124,18 +124,18 @@ extern "C" void func_001880D0(u8* self, void* arg) {
 /* SLUS_218.46 0x00188B00 (52 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: `func_000DB420(this+1696, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_00188B00
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_00188B00(u8* self, void* arg) {
     func_000DB420(self + 1696, arg);
 }
@@ -144,18 +144,18 @@ extern "C" void func_00188B00(u8* self, void* arg) {
 /* SLUS_218.46 0x00192040 (52 bytes) */
 #if FAMILY_INSTANCE == 7
 // Family template: `func_000DB420(this+1088, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_00192040
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_00192040(u8* self, void* arg) {
     func_000DB420(self + 1088, arg);
 }
@@ -164,18 +164,18 @@ extern "C" void func_00192040(u8* self, void* arg) {
 /* SLUS_218.46 0x00192460 (52 bytes) */
 #if FAMILY_INSTANCE == 8
 // Family template: `func_000DB420(this+1536, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_00192460
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_00192460(u8* self, void* arg) {
     func_000DB420(self + 1536, arg);
 }
@@ -184,18 +184,18 @@ extern "C" void func_00192460(u8* self, void* arg) {
 /* SLUS_218.46 0x001E4840 (52 bytes) */
 #if FAMILY_INSTANCE == 9
 // Family template: `func_000DB420(this+4256, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_001E4840
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_001E4840(u8* self, void* arg) {
     func_000DB420(self + 4256, arg);
 }
@@ -204,18 +204,18 @@ extern "C" void func_001E4840(u8* self, void* arg) {
 /* SLUS_218.46 0x001EF1E0 (52 bytes) */
 #if FAMILY_INSTANCE == 10
 // Family template: `func_000DB420(this+80, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_001EF1E0
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_001EF1E0(u8* self, void* arg) {
     func_000DB420(self + 80, arg);
 }
@@ -224,18 +224,18 @@ extern "C" void func_001EF1E0(u8* self, void* arg) {
 /* SLUS_218.46 0x001EF250 (52 bytes) */
 #if FAMILY_INSTANCE == 11
 // Family template: `func_000DB420(this+112, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_001EF250
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_001EF250(u8* self, void* arg) {
     func_000DB420(self + 112, arg);
 }
@@ -244,18 +244,18 @@ extern "C" void func_001EF250(u8* self, void* arg) {
 /* SLUS_218.46 0x00213680 (52 bytes) */
 #if FAMILY_INSTANCE == 12
 // Family template: `func_000DB420(this+288, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_00213680
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_00213680(u8* self, void* arg) {
     func_000DB420(self + 288, arg);
 }
@@ -264,18 +264,18 @@ extern "C" void func_00213680(u8* self, void* arg) {
 /* SLUS_218.46 0x0024A130 (52 bytes) */
 #if FAMILY_INSTANCE == 13
 // Family template: `func_000DB420(this+320, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_0024A130
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_0024A130(u8* self, void* arg) {
     func_000DB420(self + 320, arg);
 }
@@ -284,18 +284,18 @@ extern "C" void func_0024A130(u8* self, void* arg) {
 /* SLUS_218.46 0x00278AD0 (52 bytes) */
 #if FAMILY_INSTANCE == 14
 // Family template: `func_000DB420(this+1296, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_00278AD0
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_00278AD0(u8* self, void* arg) {
     func_000DB420(self + 1296, arg);
 }
@@ -304,18 +304,18 @@ extern "C" void func_00278AD0(u8* self, void* arg) {
 /* SLUS_218.46 0x00278B40 (52 bytes) */
 #if FAMILY_INSTANCE == 15
 // Family template: `func_000DB420(this+1312, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_00278B40
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_00278B40(u8* self, void* arg) {
     func_000DB420(self + 1312, arg);
 }
@@ -324,18 +324,18 @@ extern "C" void func_00278B40(u8* self, void* arg) {
 /* SLUS_218.46 0x002AEAF0 (52 bytes) */
 #if FAMILY_INSTANCE == 16
 // Family template: `func_000DB420(this+96, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_002AEAF0
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_002AEAF0(u8* self, void* arg) {
     func_000DB420(self + 96, arg);
 }
@@ -344,18 +344,18 @@ extern "C" void func_002AEAF0(u8* self, void* arg) {
 /* SLUS_218.46 0x003F4620 (52 bytes) */
 #if FAMILY_INSTANCE == 17
 // Family template: `func_000DB420(this+1232, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_003F4620
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_003F4620(u8* self, void* arg) {
     func_000DB420(self + 1232, arg);
 }
@@ -364,18 +364,18 @@ extern "C" void func_003F4620(u8* self, void* arg) {
 /* SLUS_218.46 0x003F4660 (52 bytes) */
 #if FAMILY_INSTANCE == 18
 // Family template: `func_000DB420(this+1248, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_003F4660
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_003F4660(u8* self, void* arg) {
     func_000DB420(self + 1248, arg);
 }
@@ -384,18 +384,18 @@ extern "C" void func_003F4660(u8* self, void* arg) {
 /* SLUS_218.46 0x00409380 (52 bytes) */
 #if FAMILY_INSTANCE == 19
 // Family template: `func_000DB420(this+624, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_00409380
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_00409380(u8* self, void* arg) {
     func_000DB420(self + 624, arg);
 }
@@ -404,18 +404,18 @@ extern "C" void func_00409380(u8* self, void* arg) {
 /* SLUS_218.46 0x004730D0 (52 bytes) */
 #if FAMILY_INSTANCE == 20
 // Family template: `func_000DB420(this+736, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_004730D0
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_004730D0(u8* self, void* arg) {
     func_000DB420(self + 736, arg);
 }
@@ -424,18 +424,18 @@ extern "C" void func_004730D0(u8* self, void* arg) {
 /* SLUS_218.46 0x00479E90 (52 bytes) */
 #if FAMILY_INSTANCE == 21
 // Family template: `func_000DB420(this+16, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_00479E90
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_00479E90(u8* self, void* arg) {
     func_000DB420(self + 16, arg);
 }
@@ -444,18 +444,18 @@ extern "C" void func_00479E90(u8* self, void* arg) {
 /* SLUS_218.46 0x004D6F90 (52 bytes) */
 #if FAMILY_INSTANCE == 22
 // Family template: `func_000DB420(this+1280, arg);` where func_000DB420 returns by value a 16-byte object of
-// class C_0084A2C0 (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
+// class CVector (vptr at +0xC, inline empty virtual destructor); the discarded temporary is destroyed in
 // place, which only re-stores its vtable. Class name is a placeholder (C_<vtable address>).
 // SYMBOL: func_004D6F90
 #include "common.h"
 #ifndef DEF_C_0084A2C0_TMP
 #define DEF_C_0084A2C0_TMP
-struct C_0084A2C0 {
+struct CVector {
     u8 unk0[0xC];
-    virtual ~C_0084A2C0() {}
+    virtual ~CVector() {}
 };
 #endif
-extern "C" C_0084A2C0 func_000DB420(void* sub, void* arg);
+extern "C" CVector func_000DB420(void* sub, void* arg);
 extern "C" void func_004D6F90(u8* self, void* arg) {
     func_000DB420(self + 1280, arg);
 }

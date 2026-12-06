@@ -2,7 +2,7 @@
  "template": "src/templates/w13_ctor_vptr8_word4_m1.cpp",
  "template_sha256": "406d6e46c8c741263a56f3297c2604f7c0b0c2f294ad350fe3c333991e1d43e8",
  "generated_source": "src/families/w13_ctor_vptr8_word4_m1.cpp",
- "generated_source_sha256": "fd31c50bc3d81eaf107011f14b013c62bb7dcd8521abc2d96744ec54c38cda50",
+ "generated_source_sha256": "1ce79413061be718f3f0f2401f08749155ad209aa1dbd0fadb60b86674940742",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,19 +16,21 @@
    "module": "SLUS_218.46",
    "function": "0x002C24A0",
    "size": 28,
-   "symbol": "__ct__10C_00852C50Fv",
+   "symbol": "__ct__21SoundStreamPlayerBaseFv",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "__vt__10C_00852C50": "0x00852C50"
+    "__vt__21SoundStreamPlayerBase": "0x00852C50"
    },
    "original_bytes_sha256": "569437e4c7e913f15275fcd225f54987d7f927f4ba9524f513c91d398f832d4b",
    "compiled_function_sha256": "98dee0aac0c1745d7fbed842e6d89574c8880b7d5923b67717be50226811311c",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "__ct__10C_00852C50Fv"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

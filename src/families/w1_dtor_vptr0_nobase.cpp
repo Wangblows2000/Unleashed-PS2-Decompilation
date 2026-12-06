@@ -3,290 +3,290 @@
 
 /* SLUS_218.46 0x000E9E60 (76 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ virtual destructor of C_0084A6A0 (vtable 0084A6A0), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of std_exception (vtable 0084A6A0), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0084A6A0Fv
+// SYMBOL: __dt__13std_exceptionFv
 #include "common.h"
-struct C_0084A6A0 {
-    virtual ~C_0084A6A0();
+struct std_exception {
+    virtual ~std_exception();
 };
-C_0084A6A0::~C_0084A6A0() {}
+std_exception::~std_exception() {}
 #endif
 
 /* SLUS_218.46 0x000F4560 (76 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: MW C++ virtual destructor of C_0084A930 (vtable 0084A930), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of CMessageProcess_MessageCallBase (vtable 0084A930), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0084A930Fv
+// SYMBOL: __dt__31CMessageProcess_MessageCallBaseFv
 #include "common.h"
-struct C_0084A930 {
-    virtual ~C_0084A930();
+struct CMessageProcess_MessageCallBase {
+    virtual ~CMessageProcess_MessageCallBase();
 };
-C_0084A930::~C_0084A930() {}
+CMessageProcess_MessageCallBase::~CMessageProcess_MessageCallBase() {}
 #endif
 
 /* SLUS_218.46 0x000FC110 (76 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: MW C++ virtual destructor of C_0084ACF0 (vtable 0084ACF0), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of boost_any_placeholder (vtable 0084ACF0), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0084ACF0Fv
+// SYMBOL: __dt__21boost_any_placeholderFv
 #include "common.h"
-struct C_0084ACF0 {
-    virtual ~C_0084ACF0();
+struct boost_any_placeholder {
+    virtual ~boost_any_placeholder();
 };
-C_0084ACF0::~C_0084ACF0() {}
+boost_any_placeholder::~boost_any_placeholder() {}
 #endif
 
 /* SLUS_218.46 0x00109A80 (76 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: MW C++ virtual destructor of C_0084AE90 (vtable 0084AE90), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of hkBaseObject (vtable 0084AE90), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0084AE90Fv
+// SYMBOL: __dt__12hkBaseObjectFv
 #include "common.h"
-struct C_0084AE90 {
-    virtual ~C_0084AE90();
+struct hkBaseObject {
+    virtual ~hkBaseObject();
 };
-C_0084AE90::~C_0084AE90() {}
+hkBaseObject::~hkBaseObject() {}
 #endif
 
 /* SLUS_218.46 0x001E8580 (76 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: MW C++ virtual destructor of C_0084ED30 (vtable 0084ED30), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of CCharacterProxyListener (vtable 0084ED30), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0084ED30Fv
+// SYMBOL: __dt__23CCharacterProxyListenerFv
 #include "common.h"
-struct C_0084ED30 {
-    virtual ~C_0084ED30();
+struct CCharacterProxyListener {
+    virtual ~CCharacterProxyListener();
 };
-C_0084ED30::~C_0084ED30() {}
+CCharacterProxyListener::~CCharacterProxyListener() {}
 #endif
 
 /* SLUS_218.46 0x001EFCA0 (76 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: MW C++ virtual destructor of C_0084F0E0 (vtable 0084F0E0), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of hkpEntityListener (vtable 0084F0E0), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0084F0E0Fv
+// SYMBOL: __dt__17hkpEntityListenerFv
 #include "common.h"
-struct C_0084F0E0 {
-    virtual ~C_0084F0E0();
+struct hkpEntityListener {
+    virtual ~hkpEntityListener();
 };
-C_0084F0E0::~C_0084F0E0() {}
+hkpEntityListener::~hkpEntityListener() {}
 #endif
 
 /* SLUS_218.46 0x001EFCF0 (76 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: MW C++ virtual destructor of C_0084F0C0 (vtable 0084F0C0), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of hkpCollisionListener (vtable 0084F0C0), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0084F0C0Fv
+// SYMBOL: __dt__20hkpCollisionListenerFv
 #include "common.h"
-struct C_0084F0C0 {
-    virtual ~C_0084F0C0();
+struct hkpCollisionListener {
+    virtual ~hkpCollisionListener();
 };
-C_0084F0C0::~C_0084F0C0() {}
+hkpCollisionListener::~hkpCollisionListener() {}
 #endif
 
 /* SLUS_218.46 0x001F2280 (76 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: MW C++ virtual destructor of C_0084F390 (vtable 0084F390), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of hkpRayCollidableFilter (vtable 0084F390), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0084F390Fv
+// SYMBOL: __dt__22hkpRayCollidableFilterFv
 #include "common.h"
-struct C_0084F390 {
-    virtual ~C_0084F390();
+struct hkpRayCollidableFilter {
+    virtual ~hkpRayCollidableFilter();
 };
-C_0084F390::~C_0084F390() {}
+hkpRayCollidableFilter::~hkpRayCollidableFilter() {}
 #endif
 
 /* SLUS_218.46 0x001F22D0 (76 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: MW C++ virtual destructor of C_0084F3A0 (vtable 0084F3A0), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of hkpRayShapeCollectionFilter (vtable 0084F3A0), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0084F3A0Fv
+// SYMBOL: __dt__27hkpRayShapeCollectionFilterFv
 #include "common.h"
-struct C_0084F3A0 {
-    virtual ~C_0084F3A0();
+struct hkpRayShapeCollectionFilter {
+    virtual ~hkpRayShapeCollectionFilter();
 };
-C_0084F3A0::~C_0084F3A0() {}
+hkpRayShapeCollectionFilter::~hkpRayShapeCollectionFilter() {}
 #endif
 
 /* SLUS_218.46 0x001F2320 (76 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: MW C++ virtual destructor of C_0084F3B0 (vtable 0084F3B0), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of hkpShapeCollectionFilter (vtable 0084F3B0), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0084F3B0Fv
+// SYMBOL: __dt__24hkpShapeCollectionFilterFv
 #include "common.h"
-struct C_0084F3B0 {
-    virtual ~C_0084F3B0();
+struct hkpShapeCollectionFilter {
+    virtual ~hkpShapeCollectionFilter();
 };
-C_0084F3B0::~C_0084F3B0() {}
+hkpShapeCollectionFilter::~hkpShapeCollectionFilter() {}
 #endif
 
 /* SLUS_218.46 0x001F2370 (76 bytes) */
 #if FAMILY_INSTANCE == 10
-// Family template: MW C++ virtual destructor of C_0084F3D0 (vtable 0084F3D0), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of hkpCollidableCollidableFilter (vtable 0084F3D0), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0084F3D0Fv
+// SYMBOL: __dt__29hkpCollidableCollidableFilterFv
 #include "common.h"
-struct C_0084F3D0 {
-    virtual ~C_0084F3D0();
+struct hkpCollidableCollidableFilter {
+    virtual ~hkpCollidableCollidableFilter();
 };
-C_0084F3D0::~C_0084F3D0() {}
+hkpCollidableCollidableFilter::~hkpCollidableCollidableFilter() {}
 #endif
 
 /* SLUS_218.46 0x001F2B40 (76 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: MW C++ virtual destructor of C_0084F210 (vtable 0084F210), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of hkpRayHitCollector (vtable 0084F210), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0084F210Fv
+// SYMBOL: __dt__18hkpRayHitCollectorFv
 #include "common.h"
-struct C_0084F210 {
-    virtual ~C_0084F210();
+struct hkpRayHitCollector {
+    virtual ~hkpRayHitCollector();
 };
-C_0084F210::~C_0084F210() {}
+hkpRayHitCollector::~hkpRayHitCollector() {}
 #endif
 
 /* SLUS_218.46 0x001FAE70 (76 bytes) */
 #if FAMILY_INSTANCE == 12
-// Family template: MW C++ virtual destructor of C_0084F4D0 (vtable 0084F4D0), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of hkpPhantomOverlapListener (vtable 0084F4D0), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0084F4D0Fv
+// SYMBOL: __dt__25hkpPhantomOverlapListenerFv
 #include "common.h"
-struct C_0084F4D0 {
-    virtual ~C_0084F4D0();
+struct hkpPhantomOverlapListener {
+    virtual ~hkpPhantomOverlapListener();
 };
-C_0084F4D0::~C_0084F4D0() {}
+hkpPhantomOverlapListener::~hkpPhantomOverlapListener() {}
 #endif
 
 /* SLUS_218.46 0x00222C10 (76 bytes) */
 #if FAMILY_INSTANCE == 13
-// Family template: MW C++ virtual destructor of C_00850490 (vtable 00850490), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of CSDLIB_CMemoryAlloc (vtable 00850490), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_00850490Fv
+// SYMBOL: __dt__19CSDLIB_CMemoryAllocFv
 #include "common.h"
-struct C_00850490 {
-    virtual ~C_00850490();
+struct CSDLIB_CMemoryAlloc {
+    virtual ~CSDLIB_CMemoryAlloc();
 };
-C_00850490::~C_00850490() {}
+CSDLIB_CMemoryAlloc::~CSDLIB_CMemoryAlloc() {}
 #endif
 
 /* SLUS_218.46 0x00227690 (76 bytes) */
 #if FAMILY_INSTANCE == 14
-// Family template: MW C++ virtual destructor of C_00850590 (vtable 00850590), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of PathAnimation_Animation (vtable 00850590), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_00850590Fv
+// SYMBOL: __dt__23PathAnimation_AnimationFv
 #include "common.h"
-struct C_00850590 {
-    virtual ~C_00850590();
+struct PathAnimation_Animation {
+    virtual ~PathAnimation_Animation();
 };
-C_00850590::~C_00850590() {}
+PathAnimation_Animation::~PathAnimation_Animation() {}
 #endif
 
 /* SLUS_218.46 0x0022D6D0 (76 bytes) */
 #if FAMILY_INSTANCE == 15
-// Family template: MW C++ virtual destructor of C_008507B0 (vtable 008507B0), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of CForwardPathController (vtable 008507B0), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_008507B0Fv
+// SYMBOL: __dt__22CForwardPathControllerFv
 #include "common.h"
-struct C_008507B0 {
-    virtual ~C_008507B0();
+struct CForwardPathController {
+    virtual ~CForwardPathController();
 };
-C_008507B0::~C_008507B0() {}
+CForwardPathController::~CForwardPathController() {}
 #endif
 
 /* SLUS_218.46 0x00239300 (76 bytes) */
 #if FAMILY_INSTANCE == 16
-// Family template: MW C++ virtual destructor of C_00850DA8 (vtable 00850DA8), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of CPathDatabaseWrapper (vtable 00850DA8), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_00850DA8Fv
+// SYMBOL: __dt__20CPathDatabaseWrapperFv
 #include "common.h"
-struct C_00850DA8 {
-    virtual ~C_00850DA8();
+struct CPathDatabaseWrapper {
+    virtual ~CPathDatabaseWrapper();
 };
-C_00850DA8::~C_00850DA8() {}
+CPathDatabaseWrapper::~CPathDatabaseWrapper() {}
 #endif
 
 /* SLUS_218.46 0x002CB410 (76 bytes) */
 #if FAMILY_INSTANCE == 17
-// Family template: MW C++ virtual destructor of C_00852E10 (vtable 00852E10), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of std_basic_streambuf_char_std_char_traits_char (vtable 00852E10), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_00852E10Fv
+// SYMBOL: __dt__45std_basic_streambuf_char_std_char_traits_charFv
 #include "common.h"
-struct C_00852E10 {
-    virtual ~C_00852E10();
+struct std_basic_streambuf_char_std_char_traits_char {
+    virtual ~std_basic_streambuf_char_std_char_traits_char();
 };
-C_00852E10::~C_00852E10() {}
+std_basic_streambuf_char_std_char_traits_char::~std_basic_streambuf_char_std_char_traits_char() {}
 #endif
 
 /* SLUS_218.46 0x002FB6C0 (76 bytes) */
 #if FAMILY_INSTANCE == 18
-// Family template: MW C++ virtual destructor of C_00853DD0 (vtable 00853DD0), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of CFontDataBase (vtable 00853DD0), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_00853DD0Fv
+// SYMBOL: __dt__13CFontDataBaseFv
 #include "common.h"
-struct C_00853DD0 {
-    virtual ~C_00853DD0();
+struct CFontDataBase {
+    virtual ~CFontDataBase();
 };
-C_00853DD0::~C_00853DD0() {}
+CFontDataBase::~CFontDataBase() {}
 #endif
 
 /* SLUS_218.46 0x0035BE60 (76 bytes) */
 #if FAMILY_INSTANCE == 19
-// Family template: MW C++ virtual destructor of C_00854C50 (vtable 00854C50), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of MoveSystem (vtable 00854C50), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_00854C50Fv
+// SYMBOL: __dt__10MoveSystemFv
 #include "common.h"
-struct C_00854C50 {
-    virtual ~C_00854C50();
+struct MoveSystem {
+    virtual ~MoveSystem();
 };
-C_00854C50::~C_00854C50() {}
+MoveSystem::~MoveSystem() {}
 #endif
 
 /* SLUS_218.46 0x0035E480 (76 bytes) */
 #if FAMILY_INSTANCE == 20
-// Family template: MW C++ virtual destructor of C_00854D20 (vtable 00854D20), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of CSoundSq (vtable 00854D20), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_00854D20Fv
+// SYMBOL: __dt__8CSoundSqFv
 #include "common.h"
-struct C_00854D20 {
-    virtual ~C_00854D20();
+struct CSoundSq {
+    virtual ~CSoundSq();
 };
-C_00854D20::~C_00854D20() {}
+CSoundSq::~CSoundSq() {}
 #endif
 
 /* SLUS_218.46 0x00388E50 (76 bytes) */
 #if FAMILY_INSTANCE == 21
-// Family template: MW C++ virtual destructor of C_008559D0 (vtable 008559D0), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of CLCubeBase (vtable 008559D0), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_008559D0Fv
+// SYMBOL: __dt__10CLCubeBaseFv
 #include "common.h"
-struct C_008559D0 {
-    virtual ~C_008559D0();
+struct CLCubeBase {
+    virtual ~CLCubeBase();
 };
-C_008559D0::~C_008559D0() {}
+CLCubeBase::~CLCubeBase() {}
 #endif
 
 /* SLUS_218.46 0x003CC6F0 (76 bytes) */
 #if FAMILY_INSTANCE == 22
-// Family template: MW C++ virtual destructor of C_00856C40 (vtable 00856C40), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of CSonicFovAnimPlugin (vtable 00856C40), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_00856C40Fv
+// SYMBOL: __dt__19CSonicFovAnimPluginFv
 #include "common.h"
-struct C_00856C40 {
-    virtual ~C_00856C40();
+struct CSonicFovAnimPlugin {
+    virtual ~CSonicFovAnimPlugin();
 };
-C_00856C40::~C_00856C40() {}
+CSonicFovAnimPlugin::~CSonicFovAnimPlugin() {}
 #endif
 
 /* SLUS_218.46 0x004FA640 (76 bytes) */
 #if FAMILY_INSTANCE == 23
-// Family template: MW C++ virtual destructor of C_0085D5C0 (vtable 0085D5C0), vptr at +0x0, no base class and no
+// Family template: MW C++ virtual destructor of SystemConfig_PS2 (vtable 0085D5C0), vptr at +0x0, no base class and no
 // destructible members. Deleting path calls operator delete (__dl__FPv). Class name is a placeholder.
-// SYMBOL: __dt__10C_0085D5C0Fv
+// SYMBOL: __dt__16SystemConfig_PS2Fv
 #include "common.h"
-struct C_0085D5C0 {
-    virtual ~C_0085D5C0();
+struct SystemConfig_PS2 {
+    virtual ~SystemConfig_PS2();
 };
-C_0085D5C0::~C_0085D5C0() {}
+SystemConfig_PS2::~SystemConfig_PS2() {}
 #endif
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x00983FB0 (76 bytes) */
