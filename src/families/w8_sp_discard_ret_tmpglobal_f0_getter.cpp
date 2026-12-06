@@ -6,7 +6,7 @@
 // Family template: func_001620C0(func_00164070() + 2596, CO_000DCC90_000D2760(D_00801F18), 0.0f) whose boost::shared_ptr return value is
 // discarded (sp_counted_base::release() inlined). The argument is an expression temporary of an unknown 12-byte class
 // (constructor 000DCC90 taking the word D_00801F18 (not small data), destructor 000D2760). Names unknown.
-// SYMBOL: func_004A6830
+// SYMBOL: EnmDarkGaiaFlyingHand_CStateFallStart_vfunc07
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -85,7 +85,7 @@ struct CO_000DCC90_000D2760 {
 extern u32 D_00801F18[];
 extern "C" u8* func_00164070();
 extern "C" UnkSharedPtr func_001620C0(void* p, const CO_000DCC90_000D2760& a, f32 f);
-extern "C" void func_004A6830() {
+extern "C" void EnmDarkGaiaFlyingHand_CStateFallStart_vfunc07() {
     u8* p = func_00164070();
     func_001620C0(p + 2596, CO_000DCC90_000D2760(D_00801F18[0]), 0.0f);
 }

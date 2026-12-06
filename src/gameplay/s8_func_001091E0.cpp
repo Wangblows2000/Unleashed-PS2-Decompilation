@@ -11,7 +11,7 @@ extern "C" void func_001ECFB0(int, CC_CShapeCollision*);
 extern "C" void List_InsertPtr(It*, char*, char**, CC_CShapeCollision**);
 extern int D_00872F94;
 extern int D_00872F48;
-extern "C" int func_001091E0(char* self, int a) {
+extern "C" int AddShapeCollision(char* self, int a) {
     CC_CShapeCollision* p = new CC_CShapeCollision(a, 0);
     It out;
     p->v3(D_00872F94);
@@ -20,3 +20,4 @@ extern "C" int func_001091E0(char* self, int a) {
     List_InsertPtr(&out, self + 0x130, &e, &p);
     return 1;
 }
+/* AddShapeCollision was func_001091E0 (address 0x001091E0); evidence: analysis/naming/names.csv */

@@ -45,7 +45,7 @@ struct S8DD3B0 {
 extern "C" void func_00108E40(S8DD3B0* s, CC_hkpCapsuleShape* p, f32 a, f32 b, f32 c);
 extern "C" UnkVirt_008DD3B0* func_001090D0(S8DD3B0* s, s32 n);
 extern "C" void func_002152F0(UnkVirt_008DD3B0* o, void* p);
-extern "C" void func_001091E0(S8DD3B0* s, CC_hkpCapsuleShape* p);
+extern "C" void AddShapeCollision(S8DD3B0* s, CC_hkpCapsuleShape* p);
 extern "C" UnkVirt_008DD3B0* func_00109540(S8DD3B0* s, s32 n);
 extern "C" void func_001FE260(UnkVirt_008DD3B0* o, void* p);
 extern "C" void func_008DD3B0(S8DD3B0* s) {
@@ -55,7 +55,7 @@ extern "C" void func_008DD3B0(S8DD3B0* s) {
     func_002152F0(func_001090D0(s, 0), s->uC0);
     s->u1F4->reset();
     s->u1F8 = new CC_hkpCapsuleShape(1.0f, V4(0.0f, 0.0f, 0.0f, 0.0f), V4(0.0f, s->u1A4, 0.0f, 0.0f));
-    func_001091E0(s, s->u1F8);
+    AddShapeCollision(s, s->u1F8);
     func_00109540(s, 0)->v3(D_00872F94);
     func_001FE260(func_00109540(s, 0), s->uC0);
     s->u1F8->reset();

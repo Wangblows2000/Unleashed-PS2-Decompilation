@@ -13,6 +13,7 @@
     "ScriptTable_GetFloat": "0x002A3640",
     "ScriptTable_GetFloatAtKeyKey": "0x002A36E0",
     "ScriptTable_GetInt": "0x002A4650",
+    "ScriptTable_GetIntAtKeyKey": "0x002A53F0",
     "SqObject_GetSize": "0x001F4B60",
     "SquirrelObject_Destruct": "0x001F4700",
     "SquirrelObject_GetValueInt": "0x001F5080",
@@ -21,7 +22,6 @@
     "func_001F5230": "0x001F5230",
     "func_001F5340": "0x001F5340",
     "func_002A37F0": "0x002A37F0",
-    "func_002A53F0": "0x002A53F0",
     "func_0067ECC8": "0x0067ECC8",
     "func_00999330": "0x00999330",
     "sq_getinteger_Wrapper4": "0x001F44C0",
@@ -566,42 +566,42 @@
     {
       "offset": "0xb0c",
       "type": "R_MIPS_26",
-      "symbol": "func_002A53F0"
+      "symbol": "ScriptTable_GetIntAtKeyKey"
     },
     {
       "offset": "0xb30",
       "type": "R_MIPS_26",
-      "symbol": "func_002A53F0"
+      "symbol": "ScriptTable_GetIntAtKeyKey"
     },
     {
       "offset": "0xb54",
       "type": "R_MIPS_26",
-      "symbol": "func_002A53F0"
+      "symbol": "ScriptTable_GetIntAtKeyKey"
     },
     {
       "offset": "0xb78",
       "type": "R_MIPS_26",
-      "symbol": "func_002A53F0"
+      "symbol": "ScriptTable_GetIntAtKeyKey"
     },
     {
       "offset": "0xb9c",
       "type": "R_MIPS_26",
-      "symbol": "func_002A53F0"
+      "symbol": "ScriptTable_GetIntAtKeyKey"
     },
     {
       "offset": "0xbc0",
       "type": "R_MIPS_26",
-      "symbol": "func_002A53F0"
+      "symbol": "ScriptTable_GetIntAtKeyKey"
     },
     {
       "offset": "0xbe4",
       "type": "R_MIPS_26",
-      "symbol": "func_002A53F0"
+      "symbol": "ScriptTable_GetIntAtKeyKey"
     },
     {
       "offset": "0xc08",
       "type": "R_MIPS_26",
-      "symbol": "func_002A53F0"
+      "symbol": "ScriptTable_GetIntAtKeyKey"
     },
     {
       "offset": "0xc2c",
@@ -1246,11 +1246,11 @@
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "8faf9345c3d60d7eb37b5c9970b27ebb1f109c905c31eba1d5480e6170221fee",
     "source": "src/asm/asm_GAIA_2ND_func_00998620.cpp",
-    "source_sha256": "9cadf7a9b08f7b38062c3c2014ee2607982622656e99a8142fd7e26825bcd6c7",
+    "source_sha256": "1016706f824a88536187ad3dca25f42971082eaa639582f9964ff23aa6781db1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "64275d173878c255d93e60b527426bfbcfcad0482b2d770cc069f650e973c10e",
+    "object_sha256": "8d01274e4f0468c04118ae09772b2e9ea0a5fc9873564f9289cdb0e28cc30fbd",
     "compiled_function_sha256": "31990c68609f6e2a30076280ca22c4e023def017adfb29e964c96571cad08c59"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

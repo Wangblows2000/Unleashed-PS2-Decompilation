@@ -14,7 +14,7 @@ struct S38;
 extern "C" f32 func_002A37F0(S38*, void*, char*, s32, const char*, f32);
 extern "C" f32 ScriptTable_GetNestedFloat(S38*, void*, char*, s32, const char*, const char*, f32);
 extern "C" s32 func_002A46F0(S38*, void*, char*, s32, const char*, s32);
-extern "C" s32 func_002A4210(S38*, void*, char*, s32, const char*, s32);
+extern "C" s32 ScriptTable_GetBoolAtIdxKey(S38*, void*, char*, s32, const char*, s32);
 extern "C" char* func_002A5690(S38*, void*, char*, s32, const char*, const char*);
 extern "C" char D_007EE460[];
 extern "C" char D_007EE470[];
@@ -136,7 +136,7 @@ extern "C" void CNutsScenario_vfunc00(S38* s, void* node) {
     F(f32, 0x44) = ScriptTable_GetNestedFloat(s, node, name, i, D_007EE4C8, D_007EE4E0, 0.0f);
     F(f32, 0x48) = ScriptTable_GetNestedFloat(s, node, name, i, D_007EE4C8, D_007EE4E8, 0.0f);
     F(s32, 0x50) = (s32)(func_002A37F0(s, node, name, i, D_007EE4F0, 0.0f) * 65536.0f / 360.0f);
-    F(s32, 0x54) = func_002A4210(s, node, name, i, D_007EE4F8, 0);
+    F(s32, 0x54) = ScriptTable_GetBoolAtIdxKey(s, node, name, i, D_007EE4F8, 0);
   } else if (func_00681890(type, D_007EE508) == 0) {
     F(s32, 0x4) = 1;
     F(s32, 0x10) = func_002A46F0(s, node, name, i, D_007EE510, 0);
@@ -238,7 +238,7 @@ extern "C" void CNutsScenario_vfunc00(S38* s, void* node) {
     F(s32, 0x20) = func_002A46F0(s, node, name, i, D_007EE6B0, 0);
   } else if (func_00681890(type, D_007EE6B8) == 0) {
     F(s32, 0x4) = 17;
-    F(s32, 0x10) = func_002A4210(s, node, name, i, D_007EE6C8, 0);
+    F(s32, 0x10) = ScriptTable_GetBoolAtIdxKey(s, node, name, i, D_007EE6C8, 0);
   } else if (func_00681890(type, D_007EE6D0) == 0) {
     F(s32, 0x4) = 18;
     F(s32, 0x10) = func_002A46F0(s, node, name, i, D_007EE4B0, 0);
@@ -253,7 +253,7 @@ extern "C" void CNutsScenario_vfunc00(S38* s, void* node) {
     F(s32, 0x30) = (s32)(func_002A37F0(s, node, name, i, D_007EE4F0, 0.0f) * 65536.0f / 360.0f);
   } else if (func_00681890(type, D_007EE6E0) == 0) {
     F(s32, 0x4) = 20;
-    F(s32, 0x10) = func_002A4210(s, node, name, i, D_007EE6F0, 1);
+    F(s32, 0x10) = ScriptTable_GetBoolAtIdxKey(s, node, name, i, D_007EE6F0, 1);
   } else if (func_00681890(type, D_007EE6F8) == 0) {
     F(s32, 0x4) = 21;
     F(s32, 0x10) = func_002A46F0(s, node, name, i, D_007EE510, 1) != 0;
@@ -266,7 +266,7 @@ extern "C" void CNutsScenario_vfunc00(S38* s, void* node) {
   } else if (func_00681890(type, D_007EE730) == 0) {
     F(s32, 0x4) = 24;
     F(s32, 0x10) = func_002A46F0(s, node, name, i, D_007EE740, 0);
-    F(s32, 0x14) = func_002A4210(s, node, name, i, D_007EE638, 1);
+    F(s32, 0x14) = ScriptTable_GetBoolAtIdxKey(s, node, name, i, D_007EE638, 1);
   } else if (func_00681890(type, D_007EE748) == 0) {
     F(s32, 0x4) = 25;
     F(s32, 0x10) = func_002A46F0(s, node, name, i, D_007EE510, 0);
@@ -285,11 +285,11 @@ extern "C" void CNutsScenario_vfunc00(S38* s, void* node) {
     F(s32, 0x10) = func_002A46F0(s, node, name, i, D_007EE768, 0) != 0;
   } else if (func_00681890(type, D_007EE780) == 0) {
     F(s32, 0x4) = 29;
-    F(s32, 0x10) = func_002A4210(s, node, name, i, D_007EE768, 0) != 0;
+    F(s32, 0x10) = ScriptTable_GetBoolAtIdxKey(s, node, name, i, D_007EE768, 0) != 0;
   } else if (func_00681890(type, D_007EE798) == 0) {
     F(s32, 0x4) = 30;
     F(s32, 0x14) = func_002A46F0(s, node, name, i, D_007EE510, 0);
-    F(s32, 0x10) = func_002A4210(s, node, name, i, D_007EE7A8, 0) != 0;
+    F(s32, 0x10) = ScriptTable_GetBoolAtIdxKey(s, node, name, i, D_007EE7A8, 0) != 0;
   } else if (func_00681890(type, D_007EE7B0) == 0) {
     F(s32, 0x4) = 31;
     F(s32, 0x10) = func_002A46F0(s, node, name, i, D_007EE510, 0);
@@ -303,11 +303,11 @@ extern "C" void CNutsScenario_vfunc00(S38* s, void* node) {
     F(s32, 0x14) = func_002A46F0(s, node, name, i, D_007EE520, 0);
   } else if (func_00681890(type, D_007EE7D0) == 0) {
     F(s32, 0x4) = 34;
-    F(s32, 0x10) = func_002A4210(s, node, name, i, D_007EE7A8, 0) != 0;
+    F(s32, 0x10) = ScriptTable_GetBoolAtIdxKey(s, node, name, i, D_007EE7A8, 0) != 0;
   } else if (func_00681890(type, D_007EE7E0) == 0) {
     F(s32, 0x4) = 35;
     F(s32, 0x14) = func_002A46F0(s, node, name, i, D_007EE510, 0);
-    F(s32, 0x10) = func_002A4210(s, node, name, i, D_007EE7A8, 0) != 0;
+    F(s32, 0x10) = ScriptTable_GetBoolAtIdxKey(s, node, name, i, D_007EE7A8, 0) != 0;
   } else if (func_00681890(type, D_007EE7F0) == 0) {
     F(s32, 0x4) = 36;
     F(s32, 0x10) = func_002A46F0(s, node, name, i, D_007EE510, 0);

@@ -5,7 +5,7 @@ extern "C" void func_0028F230(void);
 extern "C" void func_0028F240(void);
 extern "C" void func_0028F390(void);
 extern "C" void func_0028F420(void);
-extern "C" void func_004F68D0(void);
+extern "C" void CsdTexListPS2_EnsureBufferCapacity(void);
 extern "C" void func_0051EEE0(void);
 extern "C" void func_005343A0(void);
 extern "C" void func_005345B0(void);
@@ -51,7 +51,7 @@ extern "C" asm void func_004F64E0(void) {
     b L004F6720
     addiu v0, zero, -0x1
 L004F656C:
-    jal func_004F68D0
+    jal CsdTexListPS2_EnsureBufferCapacity
     daddu a1, v0, zero
     lw a1, 0x4(s1)
     daddu s5, v0, zero
@@ -78,7 +78,7 @@ L004F65BC:
     addu v0, v1, v0
     lw s2, 0x0(v0)
     lw s3, 0x4(v0)
-    jal func_004F68D0
+    jal CsdTexListPS2_EnsureBufferCapacity
     daddu a1, s2, zero
     daddu s5, v0, zero
     bnel s5, zero, L004F65EC

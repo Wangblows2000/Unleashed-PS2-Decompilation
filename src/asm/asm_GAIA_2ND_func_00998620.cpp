@@ -13,7 +13,7 @@ extern "C" void ScriptTable_GetFloat(void);
 extern "C" void ScriptTable_GetFloatAtKeyKey(void);
 extern "C" void func_002A37F0(void);
 extern "C" void ScriptTable_GetInt(void);
-extern "C" void func_002A53F0(void);
+extern "C" void ScriptTable_GetIntAtKeyKey(void);
 extern "C" void func_0067ECC8(void);
 extern "C" void func_00999330(void);
 #pragma schedule off
@@ -747,7 +747,7 @@ L0099905C:
     daddu a1, s3, zero
     addiu a2, a2, -0x8A8
     addiu a3, a3, -0x878
-    jal func_002A53F0
+    jal ScriptTable_GetIntAtKeyKey
     daddu t0, zero, zero
     lui a2, 0x9A
     lui a3, 0x9A
@@ -756,7 +756,7 @@ L0099905C:
     daddu a1, s3, zero
     addiu a2, a2, -0x8A8
     addiu a3, a3, -0x868
-    jal func_002A53F0
+    jal ScriptTable_GetIntAtKeyKey
     daddu t0, zero, zero
     lui a2, 0x9A
     lui a3, 0x9A
@@ -765,7 +765,7 @@ L0099905C:
     daddu a1, s3, zero
     addiu a2, a2, -0x8A8
     addiu a3, a3, -0x858
-    jal func_002A53F0
+    jal ScriptTable_GetIntAtKeyKey
     daddu t0, zero, zero
     lui a2, 0x9A
     lui a3, 0x9A
@@ -774,7 +774,7 @@ L0099905C:
     daddu a1, s3, zero
     addiu a2, a2, -0x8A8
     addiu a3, a3, -0x848
-    jal func_002A53F0
+    jal ScriptTable_GetIntAtKeyKey
     daddu t0, zero, zero
     lui a2, 0x9A
     lui a3, 0x9A
@@ -783,7 +783,7 @@ L0099905C:
     daddu a1, s3, zero
     addiu a2, a2, -0x8A8
     addiu a3, a3, -0x838
-    jal func_002A53F0
+    jal ScriptTable_GetIntAtKeyKey
     daddu t0, zero, zero
     lui a2, 0x9A
     lui a3, 0x9A
@@ -792,7 +792,7 @@ L0099905C:
     daddu a1, s3, zero
     addiu a2, a2, -0x8A8
     addiu a3, a3, -0x828
-    jal func_002A53F0
+    jal ScriptTable_GetIntAtKeyKey
     daddu t0, zero, zero
     lui a2, 0x9A
     lui a3, 0x9A
@@ -801,7 +801,7 @@ L0099905C:
     daddu a1, s3, zero
     addiu a2, a2, -0x8A8
     addiu a3, a3, -0x818
-    jal func_002A53F0
+    jal ScriptTable_GetIntAtKeyKey
     daddu t0, zero, zero
     lui a2, 0x9A
     lui a3, 0x9A
@@ -810,7 +810,7 @@ L0099905C:
     daddu a1, s3, zero
     addiu a2, a2, -0x8A8
     addiu a3, a3, -0x808
-    jal func_002A53F0
+    jal ScriptTable_GetIntAtKeyKey
     daddu t0, zero, zero
     lui a2, 0x9A
     lui a3, 0x9A

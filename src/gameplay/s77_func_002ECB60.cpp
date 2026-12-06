@@ -22,7 +22,8 @@ static inline void* sobj(int n) {
     }
     return func_000E5540(D_00872CD8, n);
 }
-extern "C" void* func_002ECB60() {
+extern "C" void* CEnemiesNutsPool_Create() {
     if (D_008732BC) return 0;
     return new CC_CEnemiesNutsPool(sobj(0xC));
 }
+/* CEnemiesNutsPool_Create was func_002ECB60 (address 0x002ECB60); evidence: analysis/naming/names.csv */

@@ -22,7 +22,7 @@ void func_001FC5E0(P8*, s32);
 void func_000D2760(S12*, s32);
 void func_001FE730(K*, s32);
 }
-extern "C" void func_001FC7C0(Self* self, void* unused, void* p) {
+extern "C" void PhantomUnit_SendMsgLeaveEventCollision(Self* self, void* unused, void* p) {
     UnkVirt_001FC7C0* r = func_001F12D0(p);
     if (r && func_001FC7B0(self->f10)) {
         void* a = func_00201C00(r);
@@ -58,3 +58,4 @@ extern "C" void func_001FC7C0(Self* self, void* unused, void* p) {
         }
     }
 }
+/* PhantomUnit_SendMsgLeaveEventCollision was func_001FC7C0 (address 0x001FC7C0); evidence: analysis/naming/names.csv */

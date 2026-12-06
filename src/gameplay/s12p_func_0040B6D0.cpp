@@ -78,7 +78,7 @@ extern "C" void func_0020F470(X* h, f32 f);
 extern "C" void func_005BAE50(char* s, s32* out);
 extern "C" void func_00201C50(X* h, s32 n, s32 k);
 extern "C" s32 func_001FEE70(const CC_001FE690& a, const CC_001FE9D0& b);
-extern "C" void func_001091E0(S* s, CC_hkpBoxShape* p);
+extern "C" void AddShapeCollision(S* s, CC_hkpBoxShape* p);
 extern "C" void func_001FE260(X* h, const M* m);
 extern "C" void GimCommonBeltConveyer_CreateCollision(S* self) {
     V a;
@@ -111,7 +111,7 @@ extern "C" void GimCommonBeltConveyer_CreateCollision(S* self) {
     self->p320 = new CC_hkpBoxShape(p2, D_008711E0);
     s32 f = func_001FEE70(CC_001FE690(), CC_001FE9D0(0x10, 0x1B));
     func_001FA490(&self->m2D0, &self->m290);
-    func_001091E0(self, self->p320);
+    AddShapeCollision(self, self->p320);
     func_000DB420(b, func_001F9CF0(&self->m290));
     func_001F94D0(&b, 0.5f);
     func_000DB420(a, func_001F9C80(&self->mC0));

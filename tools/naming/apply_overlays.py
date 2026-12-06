@@ -32,6 +32,15 @@ def strip_comments(t):
 
 def main():
     rows = list(csv.DictReader(open(R / 'analysis/naming/rtti_overlay_names.csv')))
+    mn = R / 'analysis/naming/model_names.csv'             # S6 overlay proposals: module-qualified on the fly
+    if mn.exists():
+        taken = {(r['module'], r['addr']) for r in rows}
+        for r in csv.DictReader(open(mn)):
+            if r.get('module') not in (None, '', 'MAIN') and r['confidence'].strip() == 'STRONG HYPOTHESIS' \
+                    and (r['module'], r['addr']) not in taken:
+                if not r['proposed_name'].endswith('_' + r['module']):
+                    r['proposed_name'] += '_' + r['module']
+                rows.append(r)
     tn = R / 'analysis/naming/template_names.csv'          # S8 overlay instances (module-qualified names)
     if tn.exists():
         taken = {(r['module'], r['addr']) for r in rows}

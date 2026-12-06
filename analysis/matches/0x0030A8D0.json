@@ -15,10 +15,10 @@
     "D_007D28B0": "0x007D28B0",
     "D_007D28C8": "0x007D28C8",
     "D_007D28D0": "0x007D28D0",
-    "func_001F5460": "0x001F5460",
+    "SquirrelObject_GetBoolByName": "0x001F5610",
+    "SquirrelObject_GetFloatByName": "0x001F5460",
     "func_001F54F0": "0x001F54F0",
-    "func_001F5580": "0x001F5580",
-    "func_001F5610": "0x001F5610"
+    "func_001F5580": "0x001F5580"
   },
   "relocations": [
     {
@@ -64,7 +64,7 @@
     {
       "offset": "0x54",
       "type": "R_MIPS_26",
-      "symbol": "func_001F5460"
+      "symbol": "SquirrelObject_GetFloatByName"
     },
     {
       "offset": "0x5c",
@@ -79,7 +79,7 @@
     {
       "offset": "0x68",
       "type": "R_MIPS_26",
-      "symbol": "func_001F5610"
+      "symbol": "SquirrelObject_GetBoolByName"
     },
     {
       "offset": "0x74",
@@ -94,7 +94,7 @@
     {
       "offset": "0x7c",
       "type": "R_MIPS_26",
-      "symbol": "func_001F5610"
+      "symbol": "SquirrelObject_GetBoolByName"
     }
   ],
   "word_diffs": [
@@ -179,13 +179,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6bd27efdf035e258fb39721c131cacd2041a0b4e0b864cf7aa1cbf7663120696",
     "source": "src/gameplay/s78_func_0030A8D0.cpp",
-    "source_sha256": "a37498918020e6d6f011272cb07e70966ef75379a14bd66da159081e2dfbf683",
+    "source_sha256": "f5bb8c64978cbf77f649de9cf42fb6cc5c28e7c1633cf99f0ec9b32eed0b55b4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "06bcec8649323ab97fc3a03db2c43199d76f7897c0975f4b4dcb2d60271bf9c4",
+    "object_sha256": "80013f4d75655c9f6f5bdcfe571f26afc6cd43132b5cb73c4b6856e8cd17528f",
     "compiled_function_sha256": "98d7f0d4265d740cc6e8daa1db668979b7bbc2334025158c671916f985ac095a"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

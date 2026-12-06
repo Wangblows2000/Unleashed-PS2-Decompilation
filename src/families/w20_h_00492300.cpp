@@ -8,12 +8,12 @@
 #include "common.h"
 extern "C" void* func_00164070();
 extern "C" void* func_001E80D0(void*);
-extern "C" void* func_004A0030(void*);
+extern "C" void* CSSonicContext_SendMsgHomingAttackTargetInfo(void*);
 extern "C" void* func_004A0540(void*);
 extern "C" void func_00492300() {
     void* r1 = func_00164070();
     void* r2 = func_001E80D0(r1);
-    void* r3 = func_004A0030(r1);
+    void* r3 = CSSonicContext_SendMsgHomingAttackTargetInfo(r1);
     u8 t1 = *(u8*)((u8*)r1 + 4800);
     if (!(void*)(u32)t1) {
         void* r4 = func_004A0540(r1);

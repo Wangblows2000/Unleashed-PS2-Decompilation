@@ -25,7 +25,7 @@ extern "C" H* hkpBoxShape_Construct(H* o, Q* q, f32 f);
 extern "C" void func_00108E40(Self* s, H* p, f32 a, f32 b, f32 c);
 extern "C" V* func_001090D0(Self* s, s32 a);
 extern "C" void func_002152F0(V* v, M* m);
-extern "C" void func_001091E0(Self* s, H* p);
+extern "C" void AddShapeCollision(Self* s, H* p);
 extern "C" V* func_00109540(Self* s, s32 a);
 extern "C" void func_001FE260(V* v, M* m);
 extern "C" void func_004C3180(Self* self) {
@@ -52,7 +52,7 @@ extern "C" void func_004C3180(Self* self) {
     func_00108E40(self, self->p28C, 1.0f, 0.5f, 0.4f);
     func_001090D0(self, 0)->v3(D_00872F94);
     func_002152F0(func_001090D0(self, 0), &m);
-    func_001091E0(self, self->p290);
+    AddShapeCollision(self, self->p290);
     func_00109540(self, 0)->v3(D_00872F94);
     func_001FE260(func_00109540(self, 0), &m);
 }

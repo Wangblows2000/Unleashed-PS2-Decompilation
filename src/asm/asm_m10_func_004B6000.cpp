@@ -17,8 +17,8 @@ extern "C" void func_004224E0(void);
 extern "C" void func_004AFA00(void);
 extern "C" void func_004B00A0(void);
 extern "C" void func_004B1680(void);
-extern "C" void func_004B6C10(void);
-extern "C" void func_004B6C40(void);
+extern "C" void MediaViewer_GetOpenMotionName(void);
+extern "C" void MediaViewer_GetSelectMotionName(void);
 extern "C" void func_004BA140(void);
 extern "C" void func_004BA2E0(void);
 extern "C" void func_004BA3B0(void);
@@ -98,7 +98,7 @@ L004B60E8:
     andi a2, v0, 0xFFFF
     daddu s2, v0, zero
     daddu a0, s0, zero
-    jal func_004B6C10
+    jal MediaViewer_GetOpenMotionName
     daddu a1, s2, zero
     addiu a0, s0, 0x1CC
     addiu a1, sp, 0x50
@@ -533,7 +533,7 @@ L004B6748:
     jal func_0041FE80
     andi a2, v0, 0xFFFF
     daddu a0, s0, zero
-    jal func_004B6C40
+    jal MediaViewer_GetSelectMotionName
     daddu a1, v0, zero
     daddu a3, v0, zero
     addiu a0, sp, 0x80

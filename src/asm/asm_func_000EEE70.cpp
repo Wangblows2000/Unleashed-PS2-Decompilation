@@ -29,8 +29,8 @@ extern "C" void func_000EF670(void);
 extern "C" void func_000EF680(void);
 extern "C" void func_000EFA20(void);
 extern "C" void func_000F01E0(void);
-extern "C" void func_000F1300(void);
-extern "C" void func_000F1570(void);
+extern "C" void SendMsgResetForRestartStageBeforeSet(void);
+extern "C" void SendMsgResetForRestartStage(void);
 extern "C" void func_000FD720(void);
 extern "C" void func_000FDA10(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
@@ -341,7 +341,7 @@ L000EF200:
     daddu s0, v0, zero
     addiu a0, sp, 0x60
 L000EF274:
-    jal func_000F1300
+    jal SendMsgResetForRestartStageBeforeSet
     addiu a1, sp, 0x6C
     addiu a0, sp, 0x58
     jal func_000ED050
@@ -364,7 +364,7 @@ L000EF274:
     jal func_000ECF40
     addiu a1, zero, -0x1
     addiu a0, sp, 0x50
-    jal func_000F1570
+    jal SendMsgResetForRestartStage
     addiu a1, sp, 0x6C
     addiu a0, sp, 0x48
     jal func_000ECC20

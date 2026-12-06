@@ -22,7 +22,7 @@ extern "C" R3C* func_000FDA10(void*, int);
 extern "C" void func_00108D70(void*, int, int);
 extern "C" UnkVirt_003CF990* func_001090D0(void*, int);
 extern "C" UnkVirt_003CF990* func_00109540(void*, int);
-extern "C" void func_001091E0(void*, CC_hkpBoxShape*);
+extern "C" void AddShapeCollision(void*, CC_hkpBoxShape*);
 extern "C" int func_001FEE70(const CC_001FE690&, const CC_001FE960&);
 extern "C" void func_003CFB80(void*, void*);
 extern "C" void GimSonicST2Floor_CreateBoxShape(char* s) {
@@ -32,7 +32,7 @@ extern "C" void GimSonicST2Floor_CreateBoxShape(char* s) {
     int b = func_000FDA10(func_000FDA10(r, 3), 0)->f18;
     func_00108D70(s, func_000FDA10(func_000FDA10(r, 3), 0)->f14, b);
     func_001090D0(s, 0)->v3(D_00872FA0);
-    func_001091E0(s, *(CC_hkpBoxShape**)(s + 0x1E0));
+    AddShapeCollision(s, *(CC_hkpBoxShape**)(s + 0x1E0));
     func_00109540(s, 0)->v3(func_001FEE70(CC_001FE690(), CC_001FE960(0x10)));
     func_003CFB80(s, s + 0xC0);
 }

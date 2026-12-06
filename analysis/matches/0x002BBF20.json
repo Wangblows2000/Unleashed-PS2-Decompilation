@@ -13,11 +13,11 @@
     "SqObject_GetSize": "0x001F4B60",
     "SquirrelObject_Construct": "0x001F46C0",
     "SquirrelObject_Destruct": "0x001F4700",
+    "SquirrelObject_GetFloatByName": "0x001F5460",
     "SquirrelObject_GetValueInt": "0x001F5080",
     "SquirrelObject_OperatorAssign": "0x001F4810",
     "StdVector_Reserve_F32Pair": "0x002BCE90",
     "func_00119AD0": "0x00119AD0",
-    "func_001F5460": "0x001F5460",
     "func_002BCAC0": "0x002BCAC0",
     "func_002BCFF0": "0x002BCFF0",
     "func_0030A730": "0x0030A730"
@@ -76,12 +76,12 @@
     {
       "offset": "0xb0",
       "type": "R_MIPS_26",
-      "symbol": "func_001F5460"
+      "symbol": "SquirrelObject_GetFloatByName"
     },
     {
       "offset": "0xc4",
       "type": "R_MIPS_26",
-      "symbol": "func_001F5460"
+      "symbol": "SquirrelObject_GetFloatByName"
     },
     {
       "offset": "0xf0",
@@ -201,11 +201,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cdf524eb2324d14b6eb2ca457ec29bcc3600a6536a91bba097f33f98df5b0782",
     "source": "src/asm/asm_func_002BBF20.cpp",
-    "source_sha256": "48b5bd0b2daae2c53447b799de59f2c85190d1d93bde23b7866c6548f6af2b7d",
+    "source_sha256": "ddac4d2570022b1ccc4d063423dd79b85fc3f0a7c885f952ded2687c0da098cc",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "65ac3eab0a53e113ad92d639714a7da9019cc5f560d85cbf7cefb41dfe80a990",
+    "object_sha256": "46b93a30b78ea90a0a08e3ea37dad7d45d7355c3b4da5928887629a06b856456",
     "compiled_function_sha256": "81176709312f6dbf9c8a58b5776055ac2c16a3fe198872cd063ef115336b861b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

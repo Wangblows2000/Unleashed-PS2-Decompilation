@@ -56,10 +56,11 @@ UnkSharedPtr KeyframedPathScene_MakeSharedPtr(void* p, UnkSharedPtr* q);
 }
 static inline void swp(const CO_00237E00_002284C0& t, void* s) { func_00237DD0((void*)&t, s); }
 static inline void reset(void* s, CC_002B7560* p) { swp(CO_00237E00_002284C0(p), s); }
-extern "C" void func_00237B80(S* self, void* a, u32 b) {
+extern "C" void CPathContainer_Init(S* self, void* a, u32 b) {
     self->sp0 = KeyframedPathManager_MakeSharedPtr();
     CC_002B7560* q = new CC_002B7560;
     reset(&self->sp8, q);
     func_002B7590(q, a, b);
     self->sp10 = KeyframedPathScene_MakeSharedPtr(self->sp0.px, &self->sp8);
 }
+/* CPathContainer_Init was func_00237B80 (address 0x00237B80); evidence: analysis/naming/names.csv */

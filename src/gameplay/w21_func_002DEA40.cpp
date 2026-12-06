@@ -73,8 +73,9 @@ extern "C" void* func_00164070(void* a);
 extern "C" W21Sp Message_MsgPushCameraController_MakeSharedPtr(void* a, void* b);
 extern "C" void* func_0016EA00(void* e);
 extern "C" void func_0016E960(void* e, void* name, s32 a, f32 f, void* o, W21Sp sp);
-extern "C" void func_002DEA40(void* self) {
+extern "C" void CPlayerSpeedStateGoal_SendMsgPushCameraController(void* self) {
     u8* e = (u8*)func_00164070(func_00164070(self));
     W21Sp sp = Message_MsgPushCameraController_MakeSharedPtr((u8*)func_00164070(self) + 0x68, D_007CF958);
     func_0016E960(e, D_007CF960, 0x5A, 0.0f, func_0016EA00(e), sp);
 }
+/* CPlayerSpeedStateGoal_SendMsgPushCameraController was func_002DEA40 (address 0x002DEA40); evidence: analysis/naming/names.csv */

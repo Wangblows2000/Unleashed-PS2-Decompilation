@@ -14,7 +14,7 @@ extern "C" void* func_000D6BD0(s32 n);
 extern "C" void* TObjCamera_Construct(void* p, void* a, void* b);
 extern "C" void func_000F5CD0(void* p);
 extern "C" s32 func_0010BB70(void* p);
-extern "C" void* func_000F5150(void* a0, void* a1) {
+extern "C" void* TObjCamera_Create(void* a0, void* a1) {
     void* s2;
     if (a0) {
         s2 = a0;
@@ -35,3 +35,4 @@ extern "C" void* func_000F5150(void* a0, void* a1) {
     D_00872F48->v = func_0010BB70((char*)s1 + 0x20);
     return s1;
 }
+/* TObjCamera_Create was func_000F5150 (address 0x000F5150); evidence: analysis/naming/names.csv */

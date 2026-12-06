@@ -20,7 +20,7 @@ struct Ref {
 struct O { u8 p0[0x80]; s32 u80; };
 extern "C" s32 func_0014E200(T* p, O* o, s32 a);
 extern "C" void SQVM_Push(O* o, Ref* r);
-extern "C" T* func_001164D0(O* o, s32 a) {
+extern "C" T* sq_newthread(O* o, s32 a) {
     s32 v = o->u80;
     T* p = (T*)func_0013EAD0(0x9C);
     if (p) SQVM_Construct(p, v);
@@ -33,3 +33,4 @@ extern "C" T* func_001164D0(O* o, s32 a) {
     __dla__FPv_thunk(p, 0x9C);
     return 0;
 }
+/* sq_newthread was func_001164D0 (address 0x001164D0); evidence: analysis/naming/names.csv */

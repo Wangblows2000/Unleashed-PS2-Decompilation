@@ -5,7 +5,7 @@
 #include "common.h"
 extern "C" u8 D_007D2838[];
 extern "C" void func_001F5800(s32);
-extern "C" void func_001F5750(s32);
+extern "C" void SqVM_Initialize(s32);
 extern "C" void SquirrelObject_CompileScript(void*, s32, void*);
 extern "C" void func_001F5A30(void*, void*, s32);
 extern "C" void SquirrelObject_Destruct(void*, s32);
@@ -15,7 +15,7 @@ extern "C" s32 func_00307F60(s32 p0, s32 p1, s32 p2) {
     u32 l40[4];
     u32 l30[4];
     func_001F5800(p0);
-    func_001F5750(0);
+    SqVM_Initialize(0);
     SquirrelObject_CompileScript((u8*)&l40, p2, D_007D2838);
     func_001F5A30((u8*)&l30, (u8*)&l40, 0);
     SquirrelObject_Destruct((u8*)&l30, -1);

@@ -14,7 +14,7 @@ extern "C" void func_002152F0(void*, void*);
 extern "C" CVector func_003F12F0(int);
 extern "C" char* func_00552A30(void*, int, int);
 extern "C" char* hkpBoxShape_Construct(char*, VC, f32);
-extern "C" void func_001091E0(void*, char*);
+extern "C" void AddShapeCollision(void*, char*);
 extern "C" O* func_00109540(void*, int);
 extern "C" int func_001FE690(void*);
 extern "C" int func_001FE9D0(void*, int, int);
@@ -38,7 +38,7 @@ extern "C" void func_003F19F0(char* t) {
         p = hkpBoxShape_Construct(p, c, D_008711E0);
     }
     *(char**)(t + 0x240) = p;
-    func_001091E0(t, p);
+    AddShapeCollision(t, p);
     O* o = func_00109540(t, 0);
     char b1[16], b0[16];
     int a = func_001FE690(b1);

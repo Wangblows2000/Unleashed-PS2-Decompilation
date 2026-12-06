@@ -5,7 +5,7 @@ extern "C" void* func_00398E40();
 extern "C" int func_00399120(void* a);
 extern "C" int func_00399130(void* a);
 extern "C" void func_001096B0(void* a, int b);
-extern "C" void func_001091E0(void* a, int b);
+extern "C" void AddShapeCollision(void* a, int b);
 extern "C" UnkVirt_00396F50* func_00109970(void* a, int n);
 extern "C" UnkVirt_00396F50* func_00109540(void* a, int n);
 extern "C" T* func_001FE690(T* o);
@@ -18,7 +18,7 @@ extern "C" void func_00396F50(void* self) {
     UnkVirt_00396F50* s1 = func_00109970(self, 0);
     T* p = func_001FE690(&t70);
     s1->v3(func_001FEE70(p, Bitset128_ConstructWithBit(&t60, 0xB)));
-    func_001091E0(self, func_00399130(func_00398E40()));
+    AddShapeCollision(self, func_00399130(func_00398E40()));
     s1 = func_00109540(self, 0);
     p = func_001FE690(&t50);
     s1->v3(func_001FEE70(p, func_001FE9D0(&t40, 0xB, 0x13)));

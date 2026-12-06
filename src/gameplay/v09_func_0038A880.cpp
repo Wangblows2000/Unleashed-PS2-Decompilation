@@ -58,7 +58,7 @@ extern "C" void func_002F9550(s32);
 extern "C" void* D_00872F48;
 extern "C" Mgr* D_00872CE8;
 extern "C" s32 D_0087F7B0[];
-extern "C" void func_0038A880(S* s, f32 dt) {
+extern "C" void CScenarioPlay_ExecuteCommands(S* s, f32 dt) {
     if (s->op == 0) {
         s->flags |= 1;
         return;
@@ -162,3 +162,4 @@ extern "C" void func_0038A880(S* s, f32 dt) {
         }
     }
 }
+/* CScenarioPlay_ExecuteCommands was func_0038A880 (address 0x0038A880); evidence: analysis/naming/names.csv */

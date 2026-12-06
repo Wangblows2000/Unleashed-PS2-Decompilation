@@ -14,7 +14,7 @@ extern "C" void func_00159710(void*, int, int);
 extern "C" void func_001597A0(void*);
 extern "C" int func_0011B5A0(void*, void (*)(), void*);
 extern "C" int sq_throwerror(void*, char*);
-extern "C" int func_00116810(void*, void (*)(), void*, void*, void*);
+extern "C" int sq_compile(void*, void (*)(), void*, void*, void*);
 extern "C" int sqstd_loadfile(void* a, void* path, void* c) {
     void* fp = func_00159620(path, D_007ACB30);
     void (*fn)() = func_00158F10;
@@ -51,7 +51,7 @@ extern "C" int sqstd_loadfile(void* a, void* path, void* c) {
             func_00159710(fp, 0, 2);
             break;
         }
-        if (func_00116810(a, fn, fp, path, c) >= 0) {
+        if (sq_compile(a, fn, fp, path, c) >= 0) {
             func_001597A0(fp);
             return 0;
         }

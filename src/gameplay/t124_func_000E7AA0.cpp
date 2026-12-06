@@ -27,10 +27,10 @@ void func_001ECE10(void*, s32, char*);
 void func_001F76C0();
 void* func_001F7740();
 void func_001F7980(void*);
-void func_002ECB60();
+void CEnemiesNutsPool_Create();
 void* func_000E5540(void*, s32);
 void func_00440CD0(void*);
-s32 func_00290970(s32);
+s32 CCameraChanger_Create(s32);
 void func_001EEA70(void*);
 void* func_000E5A40();
 void func_000E1BB0(void*, s32);
@@ -66,9 +66,9 @@ extern "C" void MActionSonic_vfunc00(O* self) {
     func_001ECE10(func_000E77B0(), 0x32000, D_007A7090);
     func_001F76C0();
     func_001F7980(func_001F7740());
-    func_002ECB60();
+    CEnemiesNutsPool_Create();
     func_00440CD0(func_000E5540(func_000E5920(), 0xD));
-    self->f6F8 = func_00290970(0);
+    self->f6F8 = CCameraChanger_Create(0);
     func_001EEA70(func_000E77B0());
     func_000E1BB0(func_000E5A40(), 0);
 }

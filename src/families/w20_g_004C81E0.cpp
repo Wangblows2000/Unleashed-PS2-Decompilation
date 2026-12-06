@@ -4,13 +4,13 @@
 /* SLUS_218.46 0x004C81E0 (88 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_004C81E0
+// SYMBOL: CSSonicContext_CStateFlyAtkStart_Construct
 #include "common.h"
 extern "C" void* CStateMachineBase_CStateBase_Construct(void*);
 extern u8 D_0084B4B0[];
 extern u8 D_0084BD20[];
 extern u8 D_0085C170[];
-extern "C" void* func_004C81E0(void* p0) {
+extern "C" void* CSSonicContext_CStateFlyAtkStart_Construct(void* p0) {
     void* r1 = CStateMachineBase_CStateBase_Construct(p0);
     *(u32*)((u8*)p0 + 0) = (u32)(void*)D_0084B4B0;
     *(u32*)((u8*)p0 + 0) = (u32)(void*)D_0084BD20;

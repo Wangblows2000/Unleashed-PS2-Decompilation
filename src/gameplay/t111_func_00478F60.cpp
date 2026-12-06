@@ -6,7 +6,7 @@ extern char D_007FDF68[];
 extern f32 D_008723C0;
 void func_0047A450(Self*);
 void func_0047A510(Self*);
-s32 func_0047A630(Self*);
+s32 EvNpcTalkL_CheckOpenMotion(Self*);
 void func_00479B70(Self*);
 void func_00479CE0(Self*);
 void func_0047AFB0(Self*, s32);
@@ -15,7 +15,7 @@ void func_00479CA0(Self*);
 void func_00479DB0(Self*);
 void func_0047A580(Self*);
 void func_0047B000(Self*);
-s32 func_0047A680(Self*);
+s32 EvNpcTalkL_CheckCloseMotion(Self*);
 void func_0047A4D0(Self*);
 s32 func_0047B030(Self*);
 void func_000DCC90(S16*, char*);
@@ -35,7 +35,7 @@ extern "C" void func_00478F60(Self* self) {
         self->state++;
         break;
     case 1:
-        if (func_0047A630(self)) {
+        if (EvNpcTalkL_CheckOpenMotion(self)) {
             func_00479B70(self);
             func_00479CE0(self);
             func_0047AFB0(self, 0);
@@ -55,7 +55,7 @@ extern "C" void func_00478F60(Self* self) {
         }
         break;
     case 3:
-        if (func_0047A680(self)) {
+        if (EvNpcTalkL_CheckCloseMotion(self)) {
             func_0047A4D0(self);
             func_0047AFB0(self, 1);
             self->state++;

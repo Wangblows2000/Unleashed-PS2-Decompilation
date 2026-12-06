@@ -12,7 +12,7 @@ void sq_pushobject(void* d, V v);
 s32 func_001F4400(Z z, void* d, s32 n);
 void func_00119B70(void* d);
 extern void* D_00872F70;
-u8 func_002A4210(void* self, void* a, void* b, s32 n, void* k, u8 def) {
+u8 ScriptTable_GetBoolAtIdxKey(void* self, void* a, void* b, s32 n, void* k, u8 def) {
     Ob o1;
     Ob o2;
     Ob o3;
@@ -46,3 +46,4 @@ u8 func_002A4210(void* self, void* a, void* b, s32 n, void* k, u8 def) {
     return def;
 }
 }
+/* ScriptTable_GetBoolAtIdxKey was func_002A4210 (address 0x002A4210); evidence: analysis/naming/names.csv */

@@ -7,7 +7,7 @@ extern "C" void SqClass_InitObjectTableAndHierarchy(void*);
 extern "C" void SquirrelObject_Destruct(void*, int);
 extern "C" void sq_settop(void*, int);
 extern "C" char D_00320B90[];
-extern "C" int func_003213C0(void* out, void* h, int a, int b) {
+extern "C" int MObject_SqRegisterClassType(void* out, void* h, int a, int b) {
     char t[0x10];
     char u[0x10];
     int s = func_00119AD0(h);
@@ -22,3 +22,4 @@ extern "C" int func_003213C0(void* out, void* h, int a, int b) {
     SquirrelObject_Destruct(t, -1);
     return 0;
 }
+/* MObject_SqRegisterClassType was func_003213C0 (address 0x003213C0); evidence: analysis/naming/names.csv */

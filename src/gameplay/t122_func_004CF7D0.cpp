@@ -10,7 +10,7 @@ extern char* D_00873944;
 void func_001096B0(S* s, s32 a);
 UnkVirt_004CF7D0* func_00109970(S* s, s32 i);
 UnkVirt_004CF7D0* func_00109540(S* s, s32 i);
-void func_001091E0(S* s, s32 a);
+void AddShapeCollision(S* s, s32 a);
 CVector func_001F9D00(const M40* m);
 Q func_001F8B90(const M40* m);
 void func_00212DD0(UnkVirt_004CF7D0* o, const CVector& v);
@@ -37,8 +37,8 @@ extern "C" void func_004CF7D0(S* self) {
     func_001096B0(self, a);
     Do(self, 0);
     Do(self, 1);
-    func_001091E0(self, b);
+    AddShapeCollision(self, b);
     func_00109540(self, 0)->v3(self->m20C);
-    func_001091E0(self, c);
+    AddShapeCollision(self, c);
     func_00109540(self, 1)->v3(self->m210);
 }

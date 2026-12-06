@@ -2,7 +2,7 @@
 extern "C" u8 D_00873318;
 extern "C" int SquirrelObject_Construct(void*);
 extern "C" void func_001F5800();
-extern "C" void func_001F5750(int);
+extern "C" void SqVM_Initialize(int);
 extern "C" void ScriptBindings_RegisterAll(void*);
 extern "C" void SquirrelObject_CompileScript(void*, int, int);
 extern "C" int SquirrelObject_OperatorAssign(int, void*);
@@ -13,7 +13,7 @@ extern "C" int func_0030A580(void* o, int* b, int c, int d) {
         return SquirrelObject_Construct(o);
     }
     func_001F5800();
-    func_001F5750(0);
+    SqVM_Initialize(0);
     ScriptBindings_RegisterAll(b);
     char tmp[16];
     SquirrelObject_CompileScript(tmp, c, d);

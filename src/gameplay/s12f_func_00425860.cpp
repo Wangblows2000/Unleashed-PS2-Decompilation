@@ -27,7 +27,7 @@ extern "C" char* func_000FDA10(void*, int);
 extern "C" void func_00108D70(Self*, int, int);
 extern "C" void func_00109110(Self*, int, int);
 extern "C" void func_00108E40(Self*, int, f32, f32, f32);
-extern "C" void func_001091E0(Self*, int);
+extern "C" void AddShapeCollision(Self*, int);
 extern "C" void func_001096B0(Self*, int);
 extern "C" Lay* func_001090D0(Self*, int);
 extern "C" Lay* func_00109540(Self*, int);
@@ -55,15 +55,15 @@ extern "C" void func_00425860(Self* s) {
     case 1: case 2: case 7:
         func_00108E40(s, D_0087367C->a[s->kind], 1.0f, 0.5f, 0.4f);
         func_001090D0(s, 0)->set(a);
-        func_001091E0(s, D_0087367C->b[s->kind]);
+        AddShapeCollision(s, D_0087367C->b[s->kind]);
         func_00109540(s, 0)->set(b);
-        func_001091E0(s, D_0087367C->c[s->kind]);
+        AddShapeCollision(s, D_0087367C->c[s->kind]);
         func_00109540(s, 1)->set(c);
         break;
     case 0x10:
         func_001096B0(s, D_0087367C->a[s->kind]);
         func_00109970(s, 0)->set(a);
-        func_001091E0(s, D_0087367C->b[s->kind]);
+        AddShapeCollision(s, D_0087367C->b[s->kind]);
         func_00109540(s, 0)->set(b);
         break;
     }

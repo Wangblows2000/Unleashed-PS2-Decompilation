@@ -14,7 +14,7 @@ UnkVirt_00409C30* func_00109540(void*, int);
 CVector func_00409570(int);
 void* func_00552A30(void*, int, int);
 void* hkpBoxShape_Construct(void*, void*, float);
-void func_001091E0(void*, void*);
+void AddShapeCollision(void*, void*);
 void* func_001FE690(void*);
 void* func_001FE9D0(void*, int, int);
 void* func_001FEE70(void*, void*);
@@ -37,7 +37,7 @@ void func_00409C30(char* t) {
         m = (char*)hkpBoxShape_Construct(m, &v, D_008711E0);
     }
     *(void**)(t + 0x20C) = m;
-    func_001091E0(t, m);
+    AddShapeCollision(t, m);
     UnkVirt_00409C30* q = func_00109540(t, 0);
     char b0[16], b1[16];
     void* a = func_001FE690(b0);

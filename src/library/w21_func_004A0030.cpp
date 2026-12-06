@@ -74,8 +74,9 @@ extern u8 D_007C2DD0[];
 extern u8 D_00801AB0[];
 extern "C" W21SpObj Message_MsgHomingAttackTargetInfo_MakeSharedPtr(const s32& a, const void* b);
 extern "C" void func_0016E8B0(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
-extern "C" void func_004A0030(void* self) {
+extern "C" void CSSonicContext_SendMsgHomingAttackTargetInfo(void* self) {
     s32 k = 4;
     W21SpObj sp = Message_MsgHomingAttackTargetInfo_MakeSharedPtr(k, D_007C2DD0);
     func_0016E8B0(self, D_00801AB0, 0x590, D_00872F48->unk17C, sp);
 }
+/* CSSonicContext_SendMsgHomingAttackTargetInfo was func_004A0030 (address 0x004A0030); evidence: analysis/naming/names.csv */

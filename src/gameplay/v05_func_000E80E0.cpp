@@ -15,7 +15,7 @@ class CD_000FD0C0 { public: char b[0x30]; CD_000FD0C0(const CD_000FD0C0&); ~CD_0
 struct S { char pad[8]; CC_FadeAdaptor* x8; B* xC; B* x10; B* x14; s32 x18; char pad2[0x124 - 0x1C]; char m124[0x79C - 0x124]; s32 x79C; };
 extern "C" char D_0087F7B0[];
 extern "C" void func_00680470(u32 seed);
-extern "C" s32 func_001101F0();
+extern "C" s32 CStageDisplay_Create();
 extern "C" void func_0010D4D0(void* p, int n);
 extern "C" void func_000E83F0(void* p, int n);
 extern "C" int func_0010D330(void* p);
@@ -38,7 +38,7 @@ extern "C" void func_001ED280(void* p, int a, B* b, int c);
 extern "C" int func_000E80E0(S* s) {
     func_00680470(0xDEAD0CAB);
     if (!s->x8) s->x8 = new CC_FadeAdaptor;
-    s->x18 = func_001101F0();
+    s->x18 = CStageDisplay_Create();
     s->x79C = -1;
     func_0010D4D0(D_0087F7B0, -1);
     func_000E83F0(D_0087F7B0, -1);

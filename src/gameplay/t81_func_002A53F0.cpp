@@ -13,7 +13,7 @@ extern "C" s32 SqObject_GetSize(const P& a);
 extern "C" s32 func_001F5230(const P& a, const P& b);
 extern "C" P SquirrelObject_GetValueInt(const P& a, s32 i);
 extern "C" P func_001F5340(const P& a, const P& b);
-extern "C" s32 func_002A53F0(void* self, const P& a, const P& b, const P& c, s32 def) {
+extern "C" s32 ScriptTable_GetIntAtKeyKey(void* self, const P& a, const P& b, const P& c, s32 def) {
     if (func_001F5230(a, b)) {
         s32 r;
         {
@@ -31,3 +31,4 @@ extern "C" s32 func_002A53F0(void* self, const P& a, const P& b, const P& c, s32
     }
     return def;
 }
+/* ScriptTable_GetIntAtKeyKey was func_002A53F0 (address 0x002A53F0); evidence: analysis/naming/names.csv */

@@ -3,18 +3,18 @@
 
 /* SLUS_218.46 0x0030AA90 (120 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: Squirrel-glue reader: c = func_001F5580(L, D_007D28B0); b = (u8)func_001F5610(L, D_007D28C8); out->a = func_001F54F0(L, D_007D2908);
+// Family template: Squirrel-glue reader: c = func_001F5580(L, D_007D28B0); b = (u8)SquirrelObject_GetBoolByName(L, D_007D28C8); out->a = func_001F54F0(L, D_007D2908);
 // out->b(+4) = b; out->c(+8) = c. Names UNKNOWN (TENTATIVE).
 // SYMBOL: func_0030AA90
 #include "common.h"
 extern "C" u8 D_007D28B0[], D_007D28C8[], D_007D2908[];
 extern "C" void* func_001F5580(void* L, void* s);
-extern "C" u32 func_001F5610(void* L, void* s);
+extern "C" u32 SquirrelObject_GetBoolByName(void* L, void* s);
 extern "C" u32 func_001F54F0(void* L, void* s);
 struct W20R3_0030AA90 { u32 a; u8 b; u8 p[3]; void* c; };
 extern "C" void func_0030AA90(W20R3_0030AA90* out, void* L) {
     void* c = func_001F5580(L, D_007D28B0);
-    u8 b = func_001F5610(L, D_007D28C8);
+    u8 b = SquirrelObject_GetBoolByName(L, D_007D28C8);
     out->a = func_001F54F0(L, D_007D2908);
     out->b = b;
     out->c = c;
@@ -23,18 +23,18 @@ extern "C" void func_0030AA90(W20R3_0030AA90* out, void* L) {
 
 /* SLUS_218.46 0x0030AB10 (120 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: Squirrel-glue reader: c = func_001F5580(L, D_007D28B0); b = (u8)func_001F5610(L, D_007D28C8); out->a = func_001F54F0(L, D_007D2910);
+// Family template: Squirrel-glue reader: c = func_001F5580(L, D_007D28B0); b = (u8)SquirrelObject_GetBoolByName(L, D_007D28C8); out->a = func_001F54F0(L, D_007D2910);
 // out->b(+4) = b; out->c(+8) = c. Names UNKNOWN (TENTATIVE).
 // SYMBOL: func_0030AB10
 #include "common.h"
 extern "C" u8 D_007D28B0[], D_007D28C8[], D_007D2910[];
 extern "C" void* func_001F5580(void* L, void* s);
-extern "C" u32 func_001F5610(void* L, void* s);
+extern "C" u32 SquirrelObject_GetBoolByName(void* L, void* s);
 extern "C" u32 func_001F54F0(void* L, void* s);
 struct W20R3_0030AB10 { u32 a; u8 b; u8 p[3]; void* c; };
 extern "C" void func_0030AB10(W20R3_0030AB10* out, void* L) {
     void* c = func_001F5580(L, D_007D28B0);
-    u8 b = func_001F5610(L, D_007D28C8);
+    u8 b = SquirrelObject_GetBoolByName(L, D_007D28C8);
     out->a = func_001F54F0(L, D_007D2910);
     out->b = b;
     out->c = c;

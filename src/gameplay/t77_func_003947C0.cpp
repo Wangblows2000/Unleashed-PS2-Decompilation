@@ -6,7 +6,7 @@ class UnkVirt_003947C0 { public: char pad[0x1C]; virtual void v0(); virtual f32 
 struct G { char pad[0x20]; void* p20; void* p24; };
 extern "C" G* D_00873418;
 extern "C" void func_001096B0(UnkVirt_003947C0*, void*);
-extern "C" void func_001091E0(UnkVirt_003947C0*, void*);
+extern "C" void AddShapeCollision(UnkVirt_003947C0*, void*);
 extern "C" CVector func_001F9D00(void*);
 extern "C" Q func_001F8B90(void*);
 extern "C" void* func_00109970(UnkVirt_003947C0*, s32);
@@ -23,7 +23,7 @@ extern "C" void func_003947C0(UnkVirt_003947C0* self) {
     func_00211690(a, func_001F8B90(&self->m));
     a = func_00109970(self, 0);
     func_0020F470(a, self->v1());
-    func_001091E0(self, D_00873418->p24);
+    AddShapeCollision(self, D_00873418->p24);
     func_001FE260(func_00109540(self, 0), &self->m);
     func_003948C0(self, 0);
 }

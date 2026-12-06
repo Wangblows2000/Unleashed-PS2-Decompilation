@@ -38,9 +38,9 @@ extern "C" void func_000ED090(void);
 extern "C" void func_000ED0C0(void);
 extern "C" void func_000F0130(void);
 extern "C" void func_000F01E0(void);
-extern "C" void func_000F1300(void);
-extern "C" void func_000F1570(void);
-extern "C" void func_000F17E0(void);
+extern "C" void SendMsgResetForRestartStageBeforeSet(void);
+extern "C" void SendMsgResetForRestartStage(void);
+extern "C" void SendMsgSetStartTransform(void);
 extern "C" void func_000F6230(void);
 extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_0010CF30(void);
@@ -203,7 +203,7 @@ L000EC004:
     beql v0, zero, L000EC10C
     addiu a0, sp, 0x200
     addiu a0, sp, 0x220
-    jal func_000F1300
+    jal SendMsgResetForRestartStageBeforeSet
     addiu a1, sp, 0x22C
     addiu a0, sp, 0x218
     jal func_000ED050
@@ -232,7 +232,7 @@ L000EC004:
     jal func_000ECF40
     addiu a1, zero, -0x1
     addiu a0, sp, 0x210
-    jal func_000F1300
+    jal SendMsgResetForRestartStageBeforeSet
     addiu a1, sp, 0x22C
     addiu a0, sp, 0x208
     jal func_000ED050
@@ -263,7 +263,7 @@ L000EC004:
     b L000EC17C
     nop
 L000EC10C:
-    jal func_000F1300
+    jal SendMsgResetForRestartStageBeforeSet
     addiu a1, sp, 0x22C
     addiu a0, sp, 0x1F8
     jal func_000ED050
@@ -396,7 +396,7 @@ L000EC29C:
     addiu a0, sp, 0x150
     addiu a0, sp, 0x1F0
     addiu a1, sp, 0x1C0
-    jal func_000F17E0
+    jal SendMsgSetStartTransform
     addiu a2, sp, 0x1B0
     addiu a0, sp, 0x1E8
     jal func_000ECEF0
@@ -462,7 +462,7 @@ L000EC37C:
     addiu a1, zero, -0x1
     addiu a0, sp, 0x1E0
 L000EC404:
-    jal func_000F1570
+    jal SendMsgResetForRestartStage
     addiu a1, sp, 0x22C
     addiu a0, sp, 0x1D8
     jal func_000ECC20

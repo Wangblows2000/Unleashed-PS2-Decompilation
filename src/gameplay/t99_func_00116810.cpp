@@ -11,7 +11,7 @@ extern "C" RC* func_0013EAD0(s32);
 extern "C" void* func_0010B540(s32, RC*);
 extern "C" void SQClosure_Construct(void*, S*, RC*);
 extern "C" void SQVM_Push(T*, H*);
-extern "C" s32 func_00116810(T* t, s32 a, s32 b, s32 c, s32 d) {
+extern "C" s32 sq_compile(T* t, s32 a, s32 b, s32 c, s32 d) {
     H r;
     r.p = 0;
     r.flags = 0x1000001;
@@ -32,3 +32,4 @@ extern "C" s32 func_00116810(T* t, s32 a, s32 b, s32 c, s32 d) {
     }
     return -1;
 }
+/* sq_compile was func_00116810 (address 0x00116810); evidence: analysis/naming/names.csv */

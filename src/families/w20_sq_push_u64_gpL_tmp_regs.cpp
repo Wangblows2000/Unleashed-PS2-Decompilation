@@ -5,14 +5,14 @@
 #if FAMILY_INSTANCE == 0
 // Family template: Squirrel-glue helper (names TENTATIVE): sq_pushobject(D_00872F70 (gp lua state), unaligned u64 at self+0xC);
 // CreateFunction(tmp, a, b, c) builds a 16-byte stack object; SquirrelObject_Destruct(tmp, -1); func_00119B60(D_00872F70, 1); returns self.
-// SYMBOL: func_00309B20
+// SYMBOL: SqClassDef_RegisterFunction
 #include "common.h"
 extern "C" void* D_00872F70;
 extern "C" void sq_pushobject(void* L, u64 v);
 extern "C" void CreateFunction(void* d, int a, int b, int c);
 extern "C" void SquirrelObject_Destruct(void* d, int v);
 extern "C" void func_00119B60(void* L, int v);
-extern "C" u8* func_00309B20(u8* self, int a, int b, int c) {
+extern "C" u8* SqClassDef_RegisterFunction(u8* self, int a, int b, int c) {
     sq_pushobject(D_00872F70, *(u64*)(self + 0xC));
     u8 tmp[16];
     CreateFunction(tmp, a, b, c);
@@ -26,14 +26,14 @@ extern "C" u8* func_00309B20(u8* self, int a, int b, int c) {
 #if FAMILY_INSTANCE == 1
 // Family template: Squirrel-glue helper (names TENTATIVE): sq_pushobject(D_00872F70 (gp lua state), unaligned u64 at self+0xC);
 // CreateFunction(tmp, a, b, c) builds a 16-byte stack object; SquirrelObject_Destruct(tmp, -1); func_00119B60(D_00872F70, 1); returns self.
-// SYMBOL: func_0030A030
+// SYMBOL: SqClassDef_RegisterFunction2
 #include "common.h"
 extern "C" void* D_00872F70;
 extern "C" void sq_pushobject(void* L, u64 v);
 extern "C" void CreateFunction(void* d, int a, int b, int c);
 extern "C" void SquirrelObject_Destruct(void* d, int v);
 extern "C" void func_00119B60(void* L, int v);
-extern "C" u8* func_0030A030(u8* self, int a, int b, int c) {
+extern "C" u8* SqClassDef_RegisterFunction2(u8* self, int a, int b, int c) {
     sq_pushobject(D_00872F70, *(u64*)(self + 0xC));
     u8 tmp[16];
     CreateFunction(tmp, a, b, c);

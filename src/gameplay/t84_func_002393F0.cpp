@@ -24,7 +24,7 @@ struct Str {
 };
 extern "C" void BasicString_Reserve(Str* s, u32 n);
 extern "C" Str* BasicString_ReplaceRange(Str* s, u32 pos, u32 n, const char* first, const char* last, Tag t);
-extern "C" Str func_002393F0(const Str& a, const Str& b) {
+extern "C" Str BasicString_Concat(const Str& a, const Str& b) {
     Tag tb;
     Tag ta;
     Str t;
@@ -39,3 +39,4 @@ extern "C" Str func_002393F0(const Str& a, const Str& b) {
     BasicString_ReplaceRange(r, n, 0, q, q + m, tb);
     return t;
 }
+/* BasicString_Concat was func_002393F0 (address 0x002393F0); evidence: analysis/naming/names.csv */

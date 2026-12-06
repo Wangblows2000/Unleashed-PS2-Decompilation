@@ -181,7 +181,7 @@ extern "C" void func_003EF700(u8* self) {
 #if FAMILY_INSTANCE == 2
 // Family template: func_0010BD30(self + 32, D_00803E90, 132, func_001ED750(D_00872F48, 0, 0), sp = func_003F0F60(D_00803E80), sp, 0.0f) with the boost::shared_ptr
 // returned by func_003F0F60 copied into the by-value argument and both released. Roles UNKNOWN (TENTATIVE).
-// SYMBOL: func_004CA2E0
+// SYMBOL: GimRing2_SendMsgTakeObject
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -258,7 +258,7 @@ extern void* D_00872F48;
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
 extern "C" W21SpObj func_003F0F60(const void* name);
 extern "C" void func_0010BD30(void* p, const void* a, u32 b, void* c, W21SpObj sp, f32 f);
-extern "C" void func_004CA2E0(u8* self) {
+extern "C" void GimRing2_SendMsgTakeObject(u8* self) {
     void* o = func_001ED750(D_00872F48, 0, 0);
     W21SpObj sp = func_003F0F60(D_00803E80);
     func_0010BD30(self + 32, D_00803E90, 132, o, sp, 0.0f);

@@ -2,7 +2,7 @@
  "template": "src/templates/w21_sp_byval_resource_call.cpp",
  "template_sha256": "14a59dbf30abb3d2083c68dfd103ed4500678a1bc71a3e7fdcabf76fe40e955f",
  "generated_source": "src/families/w21_sp_byval_resource_call.cpp",
- "generated_source_sha256": "8b52f523e450745be5fe24df6b68fec5ef1ccbddc03fd525ebd2085d296ed86e",
+ "generated_source_sha256": "c282d3c89d2a930c4797e6176744558d8fee711199c7baa3b72c94431a596d43",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -31,7 +31,8 @@
    },
    "original_bytes_sha256": "6585a677181b7b1022f5013bcf376d90c6e3905b3c2abdc2a1d3b3f93967ac72",
    "compiled_function_sha256": "f2c93fd8b1af6e2edb283be3f6bdfc947e1390326b2a0b4ccfc5e2ad299d2cfb",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00397C60"
   },
   {
    "module": "SLUS_218.46",
@@ -52,13 +53,14 @@
    },
    "original_bytes_sha256": "81a9f4afc24bff33a22510386e45f94d12762a1b498ca7aaf2b5ccfc4f2e7834",
    "compiled_function_sha256": "04e95b85a95a2965a46c19394634e112702ab37b63c75f92a0e9f9ee54e507de",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_003EF700"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x004CA2E0",
    "size": 296,
-   "symbol": "func_004CA2E0",
+   "symbol": "GimRing2_SendMsgTakeObject",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -73,9 +75,11 @@
    },
    "original_bytes_sha256": "5746a24c60f28b54b54b25599220c986573ad9a30c9a970b3d093009953e715f",
    "compiled_function_sha256": "4736062fc7a886f25fea8bb862aa5f5269b0d61e00c7b523a8e0f3bbd3702888",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_004CA2E0"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

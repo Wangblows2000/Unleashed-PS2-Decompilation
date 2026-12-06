@@ -13,6 +13,7 @@
   ],
   "symbols": {
     "@36": "0x008708A0",
+    "AddShapeCollision": "0x001091E0",
     "D_00872FA0": "0x00872FA0",
     "D_0087367C": "0x0087367C",
     "__ct__11CC_001FE690Fv": "0x001FE690",
@@ -25,7 +26,6 @@
     "func_00108E40": "0x00108E40",
     "func_001090D0": "0x001090D0",
     "func_00109110": "0x00109110",
-    "func_001091E0": "0x001091E0",
     "func_00109540": "0x00109540",
     "func_001096B0": "0x001096B0",
     "func_00109970": "0x00109970",
@@ -227,7 +227,7 @@
     {
       "offset": "0x2f8",
       "type": "R_MIPS_26",
-      "symbol": "func_001091E0"
+      "symbol": "AddShapeCollision"
     },
     {
       "offset": "0x304",
@@ -242,7 +242,7 @@
     {
       "offset": "0x334",
       "type": "R_MIPS_26",
-      "symbol": "func_001091E0"
+      "symbol": "AddShapeCollision"
     },
     {
       "offset": "0x340",
@@ -272,7 +272,7 @@
     {
       "offset": "0x3ac",
       "type": "R_MIPS_26",
-      "symbol": "func_001091E0"
+      "symbol": "AddShapeCollision"
     },
     {
       "offset": "0x3b8",
@@ -532,13 +532,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "77e2a7602c4115e2d26536cae0808a812ec9567426a723aedcc3487cc2ac4f78",
     "source": "src/gameplay/s12f_func_00425860.cpp",
-    "source_sha256": "b468c531a9c646016e7effebd0b5385518e80087f999981420c2bffe880ed58b",
+    "source_sha256": "0ca8cc6529120bdfa8ae739a4c8f0900e82528265b94fe63b026db99845c2148",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "857cebf445ef40dea8160a8d81bea3f68e3e3293352124c66cf055bbaab1c837",
+    "object_sha256": "563830c216f54e8c8e293e7255e03a6b5fe2b6f75a5be634af4db42d856423e5",
     "compiled_function_sha256": "80659e6fd25eae04f8177e6c9be1fc178412f1827b8468b21823e3a44c1ff0b0"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

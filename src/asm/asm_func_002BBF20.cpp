@@ -6,7 +6,7 @@ extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
-extern "C" void func_001F5460(void);
+extern "C" void SquirrelObject_GetFloatByName(void);
 extern "C" void func_002BCAC0(void);
 extern "C" void StdVector_Reserve_F32Pair(void);
 extern "C" void func_002BCFF0(void);
@@ -58,12 +58,12 @@ L002BBFA4:
     addiu a1, zero, -0x1
     lui a1, 0x7D
     addiu a0, sp, 0x60
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, -0x1E38
     lui a1, 0x7D
     addiu a0, sp, 0x60
     mov.s $f20, $f0
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, -0x1E30
     swc1 $f20, 0x48(sp)
     addiu a2, zero, 0x1

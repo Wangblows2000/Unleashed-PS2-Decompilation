@@ -19,7 +19,7 @@ extern "C" void func_00217920(void);
 extern "C" void func_00218A70(void);
 extern "C" void func_00219270(void);
 extern "C" void func_002194A0(void);
-extern "C" void func_002393F0(void);
+extern "C" void BasicString_Concat(void);
 extern "C" void CSDLIB_RCPtrAbs_Construct2(void);
 extern "C" void func_002B9660(void);
 extern "C" void func_002B99D0(void);
@@ -327,7 +327,7 @@ L002C875C:
     addiu a1, a1, -0x17F0
     addiu a0, sp, 0x7E8
     addiu a1, sp, 0x7F8
-    jal func_002393F0
+    jal BasicString_Concat
     addiu a2, s4, 0x118
     lw v0, 0x7E8(sp)
     andi v0, v0, 0x1
@@ -403,7 +403,7 @@ L002C8870:
     addiu a1, a1, -0x17E8
     addiu a0, sp, 0x7C0
     addiu a1, sp, 0x7D0
-    jal func_002393F0
+    jal BasicString_Concat
     addiu a2, s4, 0x118
     lw v0, 0x7C0(sp)
     andi v0, v0, 0x1
@@ -484,7 +484,7 @@ L002C8998:
     addiu a1, a1, -0x17C8
     addiu a0, sp, 0x798
     addiu a1, sp, 0x7A8
-    jal func_002393F0
+    jal BasicString_Concat
     addiu a2, s4, 0x118
     lw v0, 0x798(sp)
     andi v0, v0, 0x1
@@ -771,7 +771,7 @@ L002C8DCC:
     addiu a1, a1, -0x17C8
     addiu a0, sp, 0x750
     addiu a1, sp, 0x760
-    jal func_002393F0
+    jal BasicString_Concat
     addiu a2, s4, 0x118
     lw v0, 0x750(sp)
     andi v0, v0, 0x1
@@ -849,7 +849,7 @@ L002C8EE4:
     addiu a1, a1, -0x17F0
     addiu a0, sp, 0x728
     addiu a1, sp, 0x738
-    jal func_002393F0
+    jal BasicString_Concat
     addiu a2, s4, 0x118
     lw v0, 0x728(sp)
     andi v0, v0, 0x1
@@ -904,7 +904,7 @@ L002C8F94:
     lui a2, 0x88
     addiu a0, sp, 0x700
     addiu a1, sp, 0x710
-    jal func_002393F0
+    jal BasicString_Concat
     addiu a2, a2, 0x5AB0
     lw v0, 0x700(sp)
     andi v0, v0, 0x1
@@ -1129,7 +1129,7 @@ L002C9308:
     lui a2, 0x88
     addiu a0, sp, 0x6B8
     addiu a1, sp, 0x6C8
-    jal func_002393F0
+    jal BasicString_Concat
     addiu a2, a2, 0x5AB0
     lw v0, 0x6B8(sp)
     andi v0, v0, 0x1
@@ -1289,7 +1289,7 @@ L002C9554:
     addiu a1, a1, -0x17C8
     addiu a0, sp, 0x670
     addiu a1, sp, 0x680
-    jal func_002393F0
+    jal BasicString_Concat
     addiu a2, s4, 0x118
     lw v0, 0x670(sp)
     andi v0, v0, 0x1
@@ -1358,7 +1358,7 @@ L002C9654:
     addiu a1, a1, -0x17C8
     addiu a0, sp, 0x648
     addiu a1, sp, 0x658
-    jal func_002393F0
+    jal BasicString_Concat
     addiu a2, s4, 0x118
     lw v0, 0x648(sp)
     andi v0, v0, 0x1
@@ -2183,7 +2183,7 @@ L002CA220:
     lui a2, 0x88
     addiu a0, sp, 0x570
     addiu a1, sp, 0x580
-    jal func_002393F0
+    jal BasicString_Concat
     addiu a2, a2, 0x5AB0
     lw v0, 0x570(sp)
     andi v0, v0, 0x1

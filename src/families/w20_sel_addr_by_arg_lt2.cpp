@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x004B6C10 (36 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: returns address of one of two data objects depending on (u32)b < 2.
-// SYMBOL: func_004B6C10
+// SYMBOL: MediaViewer_GetOpenMotionName
 #include "common.h"
 extern u8 D_008030B8[];
 extern u8 D_008030A0[];
-extern "C" u8* func_004B6C10(int a, u32 b) {
+extern "C" u8* MediaViewer_GetOpenMotionName(int a, u32 b) {
     return b < 2 ? D_008030B8 : D_008030A0;
 }
 #endif
@@ -16,11 +16,11 @@ extern "C" u8* func_004B6C10(int a, u32 b) {
 /* SLUS_218.46 0x004B6C40 (36 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: returns address of one of two data objects depending on (u32)b < 2.
-// SYMBOL: func_004B6C40
+// SYMBOL: MediaViewer_GetSelectMotionName
 #include "common.h"
 extern u8 D_008030D0[];
 extern u8 D_008030C0[];
-extern "C" u8* func_004B6C40(int a, u32 b) {
+extern "C" u8* MediaViewer_GetSelectMotionName(int a, u32 b) {
     return b < 2 ? D_008030D0 : D_008030C0;
 }
 #endif

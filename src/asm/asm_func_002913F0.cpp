@@ -18,7 +18,7 @@ extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void CVector_Construct36(void);
-extern "C" void func_00290600(void);
+extern "C" void ScriptTable_GetIntIfNotNull(void);
 extern "C" void func_002906E0(void);
 extern "C" void func_002907C0(void);
 extern "C" void func_00290820(void);
@@ -71,62 +71,62 @@ L00291474:
     lui a1, 0x7D
     addiu a0, sp, 0x1498
     addiu a1, a1, -0x4738
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s4, 0x574
     lui a1, 0x7D
     addiu a0, sp, 0x1498
     addiu a1, a1, -0x4728
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s4, 0x588
     lui a1, 0x7D
     addiu a0, sp, 0x1498
     addiu a1, a1, -0x4720
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s4, 0x574
     lui a1, 0x7D
     addiu a0, sp, 0x1498
     addiu a1, a1, -0x4710
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s4, 0x588
     lui a1, 0x7D
     addiu a0, sp, 0x1498
     addiu a1, a1, -0x4700
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s4, 0x578
     lui a1, 0x7D
     addiu a0, sp, 0x1498
     addiu a1, a1, -0x46F0
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s4, 0x58C
     lui a1, 0x7D
     addiu a0, sp, 0x1498
     addiu a1, a1, -0x46E0
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s4, 0x57C
     lui a1, 0x7D
     addiu a0, sp, 0x1498
     addiu a1, a1, -0x46D0
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s4, 0x590
     lui a1, 0x7D
     addiu a0, sp, 0x1498
     addiu a1, a1, -0x46C0
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s4, 0x580
     lui a1, 0x7D
     addiu a0, sp, 0x1498
     addiu a1, a1, -0x46B0
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s4, 0x594
     lui a1, 0x7D
     addiu a0, sp, 0x1498
     addiu a1, a1, -0x46A0
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s4, 0x584
     lui a1, 0x7D
     addiu a0, sp, 0x1498
     addiu a1, a1, -0x4690
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s4, 0x598
     lui a2, 0x7D
     addiu a0, sp, 0x6B8
@@ -183,12 +183,12 @@ L002915E0:
     addu s2, s4, v0
     addiu a0, sp, 0x1478
     addiu a1, a1, -0x4670
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s2, 0x59C
     lui a1, 0x7D
     addiu a2, s2, 0x5A0
     addiu a0, sp, 0x1478
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a1, a1, -0x4668
     addiu a0, sp, 0x1478
     jal SquirrelObject_Destruct
@@ -422,7 +422,7 @@ L0029197C:
     sll v0, v0, 4
     addiu a1, a1, -0x4618
     addu v0, s0, v0
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, v0, 0x10
     addiu a0, sp, 0x1428
     jal SquirrelObject_Destruct
@@ -562,7 +562,7 @@ L00291B98:
     sll v0, v0, 4
     addiu a1, a1, -0x4618
     addu v0, s0, v0
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, v0, 0x10
     addiu a0, sp, 0x13F8
     jal SquirrelObject_Destruct
@@ -704,7 +704,7 @@ L00291DBC:
     sll v0, v0, 4
     addiu a1, a1, -0x4618
     addu v0, s0, v0
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, v0, 0x10
     addiu a0, sp, 0x13C8
     jal SquirrelObject_Destruct
@@ -1650,12 +1650,12 @@ L00292C9C:
     lui a1, 0x7D
     addiu a0, sp, 0x1338
     addiu a1, a1, -0x4458
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s0, 0x20
     lui a1, 0x7D
     addiu a0, sp, 0x1338
     addiu a1, a1, -0x4450
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s0, 0x24
     lui a1, 0x7D
     addiu a0, sp, 0x1338
@@ -2086,7 +2086,7 @@ L00292F30:
     lui a1, 0x7D
     addiu a0, sp, 0x1308
     addiu a1, a1, -0x4450
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s0, 0x30
     lui a1, 0x7D
     addiu a0, sp, 0x1308
@@ -2527,7 +2527,7 @@ L00293A20:
     lui a1, 0x7D
     addiu a0, sp, 0x12D8
     addiu a1, a1, -0x4450
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a2, s0, 0x20
     lui a1, 0x7D
     addiu a0, sp, 0x12D8
@@ -3312,7 +3312,7 @@ L0029419C:
     lui a1, 0x7D
     addiu a2, s3, 0x24
     addiu a0, sp, 0x1278
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     addiu a1, a1, -0x4670
     addiu a0, sp, 0x1278
     jal SquirrelObject_Destruct
@@ -3458,7 +3458,7 @@ L00294808:
     addiu a1, a1, -0x44A0
     addu v0, s0, v0
     addiu s3, v0, 0x10
-    jal func_00290600
+    jal ScriptTable_GetIntIfNotNull
     daddu a2, s3, zero
     lui a1, 0x7D
     addiu a0, sp, 0x1248

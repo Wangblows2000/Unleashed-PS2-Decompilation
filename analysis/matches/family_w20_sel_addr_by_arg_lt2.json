@@ -2,7 +2,7 @@
  "template": "src/templates/w20_sel_addr_by_arg_lt2.cpp",
  "template_sha256": "73060bada529450d2a6b37fd01e5009a4438f4ef66ea06fb9f4535301f7f298c",
  "generated_source": "src/families/w20_sel_addr_by_arg_lt2.cpp",
- "generated_source_sha256": "1dc497eff3c6b576af1ed43ffc633e47d1cc8f552123f40622d0067a251b45ed",
+ "generated_source_sha256": "2e7c25e7883b821a0a83d5927f68a9cecf10c242371b08aff379c2a78d4872c7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x004B6C10",
    "size": 36,
-   "symbol": "func_004B6C10",
+   "symbol": "MediaViewer_GetOpenMotionName",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -27,13 +27,14 @@
    },
    "original_bytes_sha256": "b1e63c1aea21d590ae7bdb3ea756f0c7c9d827f45aa2a4667cae85195bf747b5",
    "compiled_function_sha256": "788047cc9140f54f8f9a276a3397917559150f032cbd4f45d2d9adab6d100d8e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_004B6C10"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x004B6C40",
    "size": 36,
-   "symbol": "func_004B6C40",
+   "symbol": "MediaViewer_GetSelectMotionName",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -44,9 +45,11 @@
    },
    "original_bytes_sha256": "9d56653edfc00a2920394b30343b05e6da995f477ceea19fe481794a6140c289",
    "compiled_function_sha256": "788047cc9140f54f8f9a276a3397917559150f032cbd4f45d2d9adab6d100d8e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_004B6C40"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

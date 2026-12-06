@@ -19,7 +19,7 @@ extern "C" void* hkpCylinderShape_Construct(void* p, f32 a, f32 b, V4* c, V4* d)
 extern "C" void* func_001FE690(Q*);
 extern "C" void* Bitset128_ConstructWithBit(Q*, s32);
 extern "C" void* func_001FEE70(void*, void*);
-extern "C" void func_001091E0(void* p, void* a);
+extern "C" void AddShapeCollision(void* p, void* a);
 extern "C" void func_001FE260(void* p, void* a);
 extern "C" void func_004BF860(char* s) {
     char* r = func_001F7D20(func_004C04D0(s));
@@ -42,7 +42,7 @@ extern "C" void func_004BF860(char* s) {
     void* x = func_001FE690(&q1);
     Q q2;
     void* y = func_001FEE70(x, Bitset128_ConstructWithBit(&q2, 0x10));
-    func_001091E0(s, *(void**)(s + 0x27C));
+    AddShapeCollision(s, *(void**)(s + 0x27C));
     func_00109540(s, 0)->v3(y);
     func_001FE260(func_00109540(s, 0), s + 0xC0);
 }

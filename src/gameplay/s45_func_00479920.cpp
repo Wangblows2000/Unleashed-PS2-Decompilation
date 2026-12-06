@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_0047A170(void* p);
-extern "C" s32 func_0047A270(void* p);
+extern "C" s32 EvCapTalkBgObi_CheckCloseMotion(void* p);
 extern "C" void func_00479E30(void* p);
 extern "C" void func_0047A0C0(void* p);
 extern "C" void func_0047AAB0(void* p);
@@ -12,7 +12,7 @@ extern "C" void func_00479920(T* t) {
         func_0047A170(t);
         t->st = t->st + 1;
     case 1:
-        if (func_0047A270(t)) {
+        if (EvCapTalkBgObi_CheckCloseMotion(t)) {
             func_00479E30(t);
             func_0047A0C0(t);
             func_0047AAB0(t);

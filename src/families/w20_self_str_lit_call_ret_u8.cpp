@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x0047A220 (80 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: string temporary from literal D_007FDE68 (char array); return (u8)func_0047A1E0(self, &tmp).
-// SYMBOL: func_0047A220
+// SYMBOL: EvCapTalkBgObi_CheckOpenMotion
 #include "common.h"
 #ifndef DEF_W20_STR16
 #define DEF_W20_STR16
@@ -14,7 +14,7 @@ extern "C" void func_000D2760(W20Str16* self, s32 flags);
 #endif
 extern char D_007FDE68[];
 extern "C" u8 func_0047A1E0(void* self, W20Str16* s);
-extern "C" u8 func_0047A220(void* self) {
+extern "C" u8 EvCapTalkBgObi_CheckOpenMotion(void* self) {
     W20Str16 tmp;
     func_000DCC90(&tmp, D_007FDE68);
     u8 r = func_0047A1E0(self, &tmp);
@@ -26,7 +26,7 @@ extern "C" u8 func_0047A220(void* self) {
 /* SLUS_218.46 0x0047A270 (80 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: string temporary from literal D_007FDE78 (char array); return (u8)func_0047A1E0(self, &tmp).
-// SYMBOL: func_0047A270
+// SYMBOL: EvCapTalkBgObi_CheckCloseMotion
 #include "common.h"
 #ifndef DEF_W20_STR16
 #define DEF_W20_STR16
@@ -36,7 +36,7 @@ extern "C" void func_000D2760(W20Str16* self, s32 flags);
 #endif
 extern char D_007FDE78[];
 extern "C" u8 func_0047A1E0(void* self, W20Str16* s);
-extern "C" u8 func_0047A270(void* self) {
+extern "C" u8 EvCapTalkBgObi_CheckCloseMotion(void* self) {
     W20Str16 tmp;
     func_000DCC90(&tmp, D_007FDE78);
     u8 r = func_0047A1E0(self, &tmp);
@@ -48,7 +48,7 @@ extern "C" u8 func_0047A270(void* self) {
 /* SLUS_218.46 0x0047A630 (80 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: string temporary from literal D_007FDE68 (char array); return (u8)func_0047A5F0(self, &tmp).
-// SYMBOL: func_0047A630
+// SYMBOL: EvNpcTalkL_CheckOpenMotion
 #include "common.h"
 #ifndef DEF_W20_STR16
 #define DEF_W20_STR16
@@ -58,7 +58,7 @@ extern "C" void func_000D2760(W20Str16* self, s32 flags);
 #endif
 extern char D_007FDE68[];
 extern "C" u8 func_0047A5F0(void* self, W20Str16* s);
-extern "C" u8 func_0047A630(void* self) {
+extern "C" u8 EvNpcTalkL_CheckOpenMotion(void* self) {
     W20Str16 tmp;
     func_000DCC90(&tmp, D_007FDE68);
     u8 r = func_0047A5F0(self, &tmp);
@@ -70,7 +70,7 @@ extern "C" u8 func_0047A630(void* self) {
 /* SLUS_218.46 0x0047A680 (80 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: string temporary from literal D_007FDE78 (char array); return (u8)func_0047A5F0(self, &tmp).
-// SYMBOL: func_0047A680
+// SYMBOL: EvNpcTalkL_CheckCloseMotion
 #include "common.h"
 #ifndef DEF_W20_STR16
 #define DEF_W20_STR16
@@ -80,7 +80,7 @@ extern "C" void func_000D2760(W20Str16* self, s32 flags);
 #endif
 extern char D_007FDE78[];
 extern "C" u8 func_0047A5F0(void* self, W20Str16* s);
-extern "C" u8 func_0047A680(void* self) {
+extern "C" u8 EvNpcTalkL_CheckCloseMotion(void* self) {
     W20Str16 tmp;
     func_000DCC90(&tmp, D_007FDE78);
     u8 r = func_0047A5F0(self, &tmp);

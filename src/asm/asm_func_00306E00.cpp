@@ -8,7 +8,7 @@ extern "C" void SquirrelObject_Construct(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F5340(void);
-extern "C" void func_001F5460(void);
+extern "C" void SquirrelObject_GetFloatByName(void);
 extern "C" void func_00304CA0(void);
 extern "C" void sq_getinstanceup_Wrapper13(void);
 extern "C" void sq_getinstanceup_Wrapper14(void);
@@ -93,7 +93,7 @@ L00306EF4:
     addiu a0, sp, 0x1D8
     lui a1, 0x7D
     addiu a0, sp, 0x1D8
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, 0x2738
     lwc1 $f1, -0x7E78(gp)
     lw v0, 0x0(s0)
@@ -104,12 +104,12 @@ L00306EF4:
     lw a0, 0x0(v0)
     lui a1, 0x7D
     addiu a0, sp, 0x1D8
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, 0x2740
     lui a1, 0x7D
     addiu a0, sp, 0x1D8
     mov.s $f20, $f0
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, 0x2748
     lw v0, 0x0(s0)
     lw a0, 0x0(v0)
@@ -147,17 +147,17 @@ L00306F80:
     sw zero, 0x170(sp)
     lui a1, 0x7D
     addiu a0, sp, 0x1C8
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, 0x2758
     lui a1, 0x7D
     addiu a0, sp, 0x1C8
     mov.s $f21, $f0
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, 0x2760
     lui a1, 0x7D
     addiu a0, sp, 0x1C8
     mov.s $f20, $f0
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, 0x2768
     lui v0, 0x85
     addiu a0, sp, 0x1C0
@@ -190,17 +190,17 @@ L00306F80:
     addiu a1, zero, -0x1
     lui a1, 0x7D
     addiu a0, sp, 0x1C8
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, 0x2758
     lui a1, 0x7D
     addiu a0, sp, 0x1C8
     mov.s $f21, $f0
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, 0x2760
     lui a1, 0x7D
     addiu a0, sp, 0x1C8
     mov.s $f20, $f0
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, 0x2768
     lui v0, 0x85
     addiu a0, sp, 0x1A8
@@ -233,17 +233,17 @@ L00306F80:
     addiu a1, zero, -0x1
     lui a1, 0x7D
     addiu a0, sp, 0x1C8
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, 0x2758
     lui a1, 0x7D
     addiu a0, sp, 0x1C8
     mov.s $f21, $f0
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, 0x2760
     lui a1, 0x7D
     addiu a0, sp, 0x1C8
     mov.s $f20, $f0
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, 0x2768
     lui v0, 0x85
     addiu a0, sp, 0x190

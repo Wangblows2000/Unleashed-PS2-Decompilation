@@ -91,7 +91,7 @@ struct std_bad_alloc : std_exception {
 extern "C" {
 void func_000D15C0(const std_exception& e);
 void func_000E9D30(void* pn, UnkObj* p, UnkObj* q);
-void func_00237B80(UnkObj* p, u32 a, u32 b);
+void CPathContainer_Init(UnkObj* p, u32 a, u32 b);
 }
 struct UnkSharedPtr2 : UnkSharedPtr {
     UnkSharedPtr2(UnkObj* p) {
@@ -107,7 +107,7 @@ struct UnkSharedPtr2 : UnkSharedPtr {
 };
 extern "C" UnkSharedPtr CPathContainer_MakeSharedPtr(u32 a, u32 b) {
     UnkSharedPtr2 t(new UnkObj());
-    func_00237B80((UnkObj*)t.px, a, b);
+    CPathContainer_Init((UnkObj*)t.px, a, b);
     return t;
 }
 /* CPathContainer_MakeSharedPtr was func_00237290 (address 0x00237290); evidence: analysis/naming/names.csv */

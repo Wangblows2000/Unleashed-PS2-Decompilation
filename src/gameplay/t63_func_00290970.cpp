@@ -14,7 +14,7 @@ public:
     CC_CCameraChanger(void* p);
     void* operator new(unsigned int n) { return func_000D6BD0(n); }
 };
-extern "C" CC_CCameraChanger* func_00290970(void* p) {
+extern "C" CC_CCameraChanger* CCameraChanger_Create(void* p) {
     void* q;
     if (p) {
         q = p;
@@ -31,3 +31,4 @@ extern "C" CC_CCameraChanger* func_00290970(void* p) {
     }
     return new CC_CCameraChanger(q);
 }
+/* CCameraChanger_Create was func_00290970 (address 0x00290970); evidence: analysis/naming/names.csv */

@@ -6,7 +6,7 @@ extern "C" void sq_getinteger_Wrapper4(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void func_001F5340(void);
 #pragma schedule off
-extern "C" asm void func_00290600(void) {
+extern "C" asm void ScriptTable_GetIntIfNotNull(void) {
     addiu sp, sp, -0x70
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -63,4 +63,4 @@ L002906BC:
     addiu sp, sp, 0x70
 }
 #pragma schedule on
-
+/* ScriptTable_GetIntIfNotNull was func_00290600 (address 0x00290600); evidence: analysis/naming/names.csv */

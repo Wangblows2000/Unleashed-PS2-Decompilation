@@ -55,7 +55,7 @@ extern "C" u32 func_002FCD20(char**);
 extern "C" void BasicString_ReplaceRange(void*, s32, s32, char*, char*, Tag);
 extern "C" E func_002FCDD0(char**);
 extern "C" void func_002FE500(void*, E*, s32, const E&);
-extern "C" SPT func_002FD8E0(char** pp) {
+extern "C" SPT CFontConverseGroup_ReadFromStream(char** pp) {
     char* p = *pp;
     SPT sp;
     sp.reset(new T);
@@ -73,3 +73,4 @@ extern "C" SPT func_002FD8E0(char** pp) {
     *pp = p;
     return sp;
 }
+/* CFontConverseGroup_ReadFromStream was func_002FD8E0 (address 0x002FD8E0); evidence: analysis/naming/names.csv */

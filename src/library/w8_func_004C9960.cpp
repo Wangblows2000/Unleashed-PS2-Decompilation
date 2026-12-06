@@ -82,7 +82,7 @@ extern "C" void func_004C9D60(void* self);
 extern "C" void func_00176D50(void* self);
 extern "C" void func_0016E2C0(void* p, s32 n);
 extern "C" UnkSharedPtr func_00163F10(void* p, const CO_000DCC90_000D2760& a, f32 f);
-extern "C" void func_004C9960(u8* self) {
+extern "C" void CSonicStateOnWaterWalk_vfunc06(u8* self) {
     void* p = func_00164070();
     if (!func_0018FD90(p)) {
         func_00163F10(self, CO_000DCC90_000D2760(D_00872754), 0.0f);
@@ -94,3 +94,4 @@ extern "C" void func_004C9960(u8* self) {
     self[0x70] = 1;
     self[0x71] = 0;
 }
+/* CSonicStateOnWaterWalk_vfunc06 was func_004C9960 (address 0x004C9960); evidence: analysis/naming/names.csv */

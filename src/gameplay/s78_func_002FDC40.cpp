@@ -17,7 +17,7 @@ struct Obj {
     int base;
 };
 extern "C" int func_002FCD20(int*);
-extern "C" void func_002FD8E0(SP*, int*);
+extern "C" void CFontConverseGroup_ReadFromStream(SP*, int*);
 extern "C" void func_002FEA20(void*, int, int, SP*);
 extern "C" void func_002FDC40(Obj* o, int k) {
     int x = k;
@@ -26,7 +26,7 @@ extern "C" void func_002FDC40(Obj* o, int k) {
     o->n = func_002FCD20(&x);
     for (u32 i = 0; i < o->n; i++) {
         SP sp;
-        func_002FD8E0(&sp, &x);
+        CFontConverseGroup_ReadFromStream(&sp, &x);
         int j = o->cnt << 3;
         func_002FEA20(o->vec, o->base + j, 1, &sp);
         Cnt* c = sp.pi;

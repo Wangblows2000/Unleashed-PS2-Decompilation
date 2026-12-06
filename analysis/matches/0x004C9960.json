@@ -2,7 +2,7 @@
   "function": "0x004C9960",
   "module": "SLUS_218.46",
   "size": 232,
-  "symbol": "func_004C9960",
+  "symbol": "CSonicStateOnWaterWalk_vfunc06",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -119,13 +119,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1c4f5a0d8c466c25e1e214375221eddebcc3ee0320000bbcbf59bd31dbd9b9f9",
     "source": "src/library/w8_func_004C9960.cpp",
-    "source_sha256": "9fc4dc07b9ff76649868cc75e908c52c473ceb948880537f84dfd22d40cdbb89",
+    "source_sha256": "9b31e9a2542e9cc671a4d99bd15d2e6bc63ee1d60ae774e765f335f339d1c3f5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "1b1b0e9177b221ea2c76e134e38acb8d8aee22b08e783a380a4a4a226a535dc7",
+    "object_sha256": "ddfcc3cb0e828f449393415afa0139e51637f83560d7ef4ab70fbd9be50743d2",
     "compiled_function_sha256": "ae1db0e43c7bab7561be2b67775f8a3a5a74c34c89459dba6889af41f600bf81"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

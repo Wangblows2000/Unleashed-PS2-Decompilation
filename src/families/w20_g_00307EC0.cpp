@@ -6,10 +6,10 @@
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
 // SYMBOL: func_00307EC0
 #include "common.h"
-extern "C" void* func_001F5750(void*);
+extern "C" void* SqVM_Initialize(void*);
 extern "C" void* func_00308000(void*);
 extern "C" void* func_00307EC0(void* p0) {
-    void* r1 = func_001F5750((void*)0);
+    void* r1 = SqVM_Initialize((void*)0);
     void* r2 = func_00308000(p0);
     return p0;
 }

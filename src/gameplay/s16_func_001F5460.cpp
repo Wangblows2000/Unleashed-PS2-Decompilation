@@ -6,7 +6,7 @@ extern "C" void func_001191F0(void* p, int v, f32* r);
 extern "C" void func_00119B60(void* p, int v);
 extern void* D_00872F70;
 struct U { int p; u64 b __attribute__((packed)); } __attribute__((packed));
-extern "C" f32 func_001F5460(U* x, int a) {
+extern "C" f32 SquirrelObject_GetFloatByName(U* x, int a) {
     f32 r = 0;
     sq_pushobject(D_00872F70, x->b);
     sq_pushstring(D_00872F70, a, -1);
@@ -18,3 +18,4 @@ extern "C" f32 func_001F5460(U* x, int a) {
     func_00119B60(D_00872F70, 1);
     return r;
 }
+/* SquirrelObject_GetFloatByName was func_001F5460 (address 0x001F5460); evidence: analysis/naming/names.csv */

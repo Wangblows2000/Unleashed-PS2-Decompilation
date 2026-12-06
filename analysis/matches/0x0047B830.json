@@ -2,7 +2,7 @@
   "function": "0x0047B830",
   "module": "SLUS_218.46",
   "size": 116,
-  "symbol": "func_0047B830",
+  "symbol": "Hud_UpdateDamageEffectScenes",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -105,13 +105,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "dbdd50ca9d6b29d262b7271eea62b29e8a0e4bddf1bb9ca1de4deb0614bdaec5",
     "source": "src/gameplay/s45_func_0047B830.cpp",
-    "source_sha256": "14f5c34c293662e4422a6c2d46f06d663f01a9e4295154188837a72893e69e86",
+    "source_sha256": "86673587a1a0e321b58d2df248b8dc548f17e45cd7018838af326ab4005f0157",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "c429242284f2e720bc64edca90e4f407173fded8647dc1a53046e1791cc576f5",
+    "object_sha256": "47b035706a7712ea63a262ac55aae7d853b86f6e2718548c38f7ad9374b6b3b0",
     "compiled_function_sha256": "646b12fb25ac0f7a9f27f049ef4dcbd269ab791b8c5a5a4f8ea9f2cb62d59cdb"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

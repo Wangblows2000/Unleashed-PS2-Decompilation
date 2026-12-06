@@ -10,6 +10,8 @@
   "words_total": 170,
   "reasons": [],
   "symbols": {
+    "CCameraChanger_Create": "0x00290970",
+    "CEnemiesNutsPool_Create": "0x002ECB60",
     "D_007A6CD8": "0x007A6CD8",
     "D_007A7090": "0x007A7090",
     "D_0087F7B0": "0x0087F7B0",
@@ -40,9 +42,7 @@
     "func_001F76C0": "0x001F76C0",
     "func_001F7740": "0x001F7740",
     "func_001F7980": "0x001F7980",
-    "func_00290970": "0x00290970",
     "func_0029DFE0": "0x0029DFE0",
-    "func_002ECB60": "0x002ECB60",
     "func_00440CD0": "0x00440CD0"
   },
   "relocations": [
@@ -384,7 +384,7 @@
     {
       "offset": "0x248",
       "type": "R_MIPS_26",
-      "symbol": "func_002ECB60"
+      "symbol": "CEnemiesNutsPool_Create"
     },
     {
       "offset": "0x250",
@@ -404,7 +404,7 @@
     {
       "offset": "0x26c",
       "type": "R_MIPS_26",
-      "symbol": "func_00290970"
+      "symbol": "CCameraChanger_Create"
     },
     {
       "offset": "0x274",
@@ -814,11 +814,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f5b816fff15f844bad3a4ece4ca6d46a4d9884fc1fa631fe558e4fb3a48540f7",
     "source": "src/gameplay/t124_func_000E7AA0.cpp",
-    "source_sha256": "1f4b940997e79475cff810dd358e17f8abe3a8ad83064277868096992b1f279e",
+    "source_sha256": "8de660c4c9957a639536c75ef213400f9c65c7530af40ba80d78d764aad7d236",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "74fbb58130fa44b61a3149ea52ceff2934042960e7eed707baa5281fd2cc07fe",
+    "object_sha256": "166696be72803fcee49452ccc0eb303e7fb6cdc92492f04149478bc6aba6103b",
     "compiled_function_sha256": "906650f27de3839a3ccb2a56b8f62816b12f5391d2dacd881f635d2830fe8d0c"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

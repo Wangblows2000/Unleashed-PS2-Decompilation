@@ -7,7 +7,7 @@ extern "C" void func_000F98C0(void);
 extern "C" void func_00100740(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_GetValueInt(void);
-extern "C" void func_001F5460(void);
+extern "C" void SquirrelObject_GetFloatByName(void);
 extern "C" void func_001F54F0(void);
 extern "C" void func_001F5580(void);
 extern "C" void MovieManager_Construct(void);
@@ -263,7 +263,7 @@ L004A2BBC:
     daddu a2, s3, zero
     lui a1, 0x80
     addiu a0, sp, 0xD0
-    jal func_001F5460
+    jal SquirrelObject_GetFloatByName
     addiu a1, a1, 0x1D58
     lwc1 $f1, 0x238(s4)
     addiu a0, sp, 0xD0

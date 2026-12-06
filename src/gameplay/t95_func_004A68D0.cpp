@@ -16,7 +16,7 @@ extern "C" CVector func_000ED2F0(const void* a, const void* b);
 extern "C" void Vec3_Normalize(CVector* v);
 extern "C" Q4 func_001F8BE0(const CVector& a, const CVector* b);
 extern "C" void func_001F9E80(void* m, Q4* q);
-extern "C" void func_004A68D0() {
+extern "C" void EnmDarkGaiaFlyingHand_CStateFalling_vfunc06() {
     char* s = func_00164070();
     CVector v(0.0f, 0.0f, *(f32*)(s + 0x9FC));
     func_000DB420(v, func_001FA590(s + 0xAB0, v));
@@ -30,3 +30,4 @@ extern "C" void func_004A68D0() {
     q = func_001F8BE0(b, &w);
     func_001F9E80(s + 0xAF0, &q);
 }
+/* EnmDarkGaiaFlyingHand_CStateFalling_vfunc06 was func_004A68D0 (address 0x004A68D0); evidence: analysis/naming/names.csv */

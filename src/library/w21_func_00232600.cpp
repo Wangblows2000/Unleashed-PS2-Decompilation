@@ -74,8 +74,9 @@ extern "C" s32 func_00238FD0(void* a, void* b);
 extern "C" u32 func_00238EF0(void* a);
 extern "C" W21SpObj Message_MsgHitGrindPath_MakeSharedPtr(void* a, void* b, void* c, u32 e, void* d, const s32& f);
 extern "C" void func_0010BD30(void* p, const void* a, u32 b, u32 c, W21SpObj sp, f32 f);
-extern "C" void func_00232600(W21S* self, W21Obj* a) {
+extern "C" void CObjGrindPath_SendMsgHitGrindPath(W21S* self, W21Obj* a) {
     s32 x = func_00238FD0(self->unk120, a);
     W21SpObj sp = Message_MsgHitGrindPath_MakeSharedPtr((u8*)self + 0x114, (u8*)self + 0x11C, (u8*)self + 0x15C, func_00238EF0(self->unk120), (u8*)self + 0x144, x);
     func_0010BD30((u8*)self + 0x20, D_007C6A20, 0x58, a->unk0, sp, 0.0f);
 }
+/* CObjGrindPath_SendMsgHitGrindPath was func_00232600 (address 0x00232600); evidence: analysis/naming/names.csv */

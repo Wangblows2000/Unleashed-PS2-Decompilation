@@ -2,7 +2,7 @@
  "template": "src/templates/w20_sq_get3_store_b4.cpp",
  "template_sha256": "378c90b5572e6300471b58100a125be50ab657e6cdc9bf0b9f51393d59c4df84",
  "generated_source": "src/families/w20_sq_get3_store_b4.cpp",
- "generated_source_sha256": "dfba57f59fe64af4fa06aba16cef2846716ac772f309661febb2b738393374ef",
+ "generated_source_sha256": "a4cef050967ac5edd70f708f6139817c216ec5418f05f2979578a9f03b1b61cf",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -25,9 +25,9 @@
     "D_007D28B0": "0x007D28B0",
     "D_007D28C8": "0x007D28C8",
     "D_007D2908": "0x007D2908",
+    "SquirrelObject_GetBoolByName": "0x001F5610",
     "func_001F54F0": "0x001F54F0",
-    "func_001F5580": "0x001F5580",
-    "func_001F5610": "0x001F5610"
+    "func_001F5580": "0x001F5580"
    },
    "original_bytes_sha256": "cdd63386bc0f05c54d8e4f375115a83fd964321ae8b5cd32708c03b81d86ea80",
    "compiled_function_sha256": "dfbefe719caf28176a2f224a8333585a469e55682104fed49848152e2c333ef3",
@@ -47,9 +47,9 @@
     "D_007D28B0": "0x007D28B0",
     "D_007D28C8": "0x007D28C8",
     "D_007D2910": "0x007D2910",
+    "SquirrelObject_GetBoolByName": "0x001F5610",
     "func_001F54F0": "0x001F54F0",
-    "func_001F5580": "0x001F5580",
-    "func_001F5610": "0x001F5610"
+    "func_001F5580": "0x001F5580"
    },
    "original_bytes_sha256": "74d06a8f92835c8cb70fb56b41e852b7948492f940a41afbde8ab1f05d788f65",
    "compiled_function_sha256": "dfbefe719caf28176a2f224a8333585a469e55682104fed49848152e2c333ef3",

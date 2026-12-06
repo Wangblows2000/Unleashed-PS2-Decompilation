@@ -13,7 +13,7 @@ extern "C" f32 func_0016E3B0(void*);
 extern "C" int func_00167510(void*, int*, f32*, int);
 extern "C" f32 func_00167660(int);
 extern "C" int func_0016E260(void*);
-extern "C" void func_004D49D0(char* self) {
+extern "C" void CSSonicContext_CStateFlyReflect_vfunc07(char* self) {
     int a1; f32 b1; int a2; f32 b2; char t1[16]; char t2[16];
     char* s0 = func_00164070(self);
     func_0049E3D0(s0);
@@ -48,3 +48,4 @@ extern "C" void func_004D49D0(char* self) {
         func_000D2760(t2, -1);
     }
 }
+/* CSSonicContext_CStateFlyReflect_vfunc07 was func_004D49D0 (address 0x004D49D0); evidence: analysis/naming/names.csv */

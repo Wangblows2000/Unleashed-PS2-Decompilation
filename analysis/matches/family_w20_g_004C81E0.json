@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_g_004C81E0.cpp",
  "template_sha256": "3e21a53d209f77d16a97c8a4b9032453fe36a751fb81eff5aab46b1de95e827a",
  "generated_source": "src/families/w20_g_004C81E0.cpp",
- "generated_source_sha256": "f5f10070116b7895ce8246cb21345be6341daae5529d5949e4d0c30f1ff60dd7",
+ "generated_source_sha256": "cc5cc3f7cd51c70452262558508826e8bcd7ab8b6c71da11adaf7e41bb22268e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x004C81E0",
    "size": 88,
-   "symbol": "func_004C81E0",
+   "symbol": "CSSonicContext_CStateFlyAtkStart_Construct",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -29,7 +29,8 @@
    },
    "original_bytes_sha256": "4348cc8542cb2cf3203918a1c70301f40eeca7b27365e1cce175684b95220b7f",
    "compiled_function_sha256": "225ae080ae634b03ad8a260f735f0bc7c6b27fe55416691c3852c0ff5edaa5b2",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_004C81E0"
   }
  ],
  "date": "2026-11-28",

@@ -21,6 +21,7 @@ static inline void* get() {
     }
     return D_00872CD8;
 }
-extern "C" CC_CStageDisplay* func_001101F0() {
+extern "C" CC_CStageDisplay* CStageDisplay_Create() {
     return new CC_CStageDisplay(func_000E5540(get(), 6));
 }
+/* CStageDisplay_Create was func_001101F0 (address 0x001101F0); evidence: analysis/naming/names.csv */

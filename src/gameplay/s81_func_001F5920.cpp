@@ -5,7 +5,7 @@ extern "C" void func_001F48E0(void* p, int a);
 extern "C" void SquirrelObject_Destruct(void* p, int a);
 extern "C" void SquirrelObject_CopyConstruct(void* d, void* s);
 extern "C" int func_0011C7A0(void* g, void* a);
-extern "C" int func_0011C770(void* g, void* a, int b, int c, int d);
+extern "C" int sq_compile_Wrapper(void* g, void* a, int b, int c, int d);
 extern "C" void func_00119B60(void* g, int a);
 extern "C" int func_00681AF0(void* a);
 extern "C" void* D_00872F70;
@@ -22,7 +22,7 @@ extern "C" int SquirrelObject_CompileScript(void* self, u16* a, int b) {
         }
     } else {
         int r = func_00681AF0(a);
-        if (func_0011C770(D_00872F70, a, r, b, 1) >= 0) {
+        if (sq_compile_Wrapper(D_00872F70, a, r, b, 1) >= 0) {
             func_001F48E0(tmp, -1);
             func_00119B60(D_00872F70, 1);
             SquirrelObject_CopyConstruct(self, tmp);

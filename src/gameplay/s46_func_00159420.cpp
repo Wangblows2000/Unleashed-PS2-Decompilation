@@ -23,7 +23,8 @@ static inline s32 inner(void* o) {
     }
     return -1;
 }
-extern "C" s32 func_00159420(void* o) {
+extern "C" s32 _g_io_dofile(void* o) {
     if (inner(o) >= 0) return 1;
     return -1;
 }
+/* _g_io_dofile was func_00159420 (address 0x00159420); evidence: analysis/naming/names.csv */

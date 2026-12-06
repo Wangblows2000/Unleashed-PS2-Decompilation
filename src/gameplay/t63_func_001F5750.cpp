@@ -19,7 +19,7 @@ public:
 };
 extern "C" void* D_00872F70;
 extern "C" CC_SquirrelObject* D_00872F74;
-extern "C" void func_001F5750(void* L) {
+extern "C" void SqVM_Initialize(void* L) {
     if (L == 0) {
         D_00872F70 = func_00116350(0x400);
         func_0011C830(D_00872F70, (void*)func_001F58A0);
@@ -37,3 +37,4 @@ extern "C" void func_001F5750(void* L) {
     func_001F48E0(D_00872F74, -1);
     func_00119B60(D_00872F70, 1);
 }
+/* SqVM_Initialize was func_001F5750 (address 0x001F5750); evidence: analysis/naming/names.csv */
