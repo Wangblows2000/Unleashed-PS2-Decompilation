@@ -11,7 +11,7 @@ void func_000DA520(void* a, void* b, void* c);
 s32 func_000EAF00(void* n);
 void func_0039C850(void* a, s32 n, void* s, s32 z);
 void func_0025B360(void* a, s32 b);
-char* func_000D6550(s32 n, s32 a, s32 b, s32 c);
+char* Heap_Alloc(s32 n, s32 a, s32 b, s32 c);
 void func_0039C910(void* a, s32 i, char* p, s32 q);
 s32 func_00239D70(void* n);
 void func_006819D8(char* d, s32 s);
@@ -36,7 +36,7 @@ extern "C" void func_0025B100(char* self, void* node) {
     *(s32*)(self + 0x288) = func_000EAF00(s1);
     func_0039C850(self + 0x110, *(s32*)(self + 0x288), self, 0);
     func_0025B360(self + 0x110, *(s32*)(self + 0x298));
-    *(char**)(self + 0x294) = func_000D6550(*(s32*)(self + 0x288) << 5, 0, 0, 0);
+    *(char**)(self + 0x294) = Heap_Alloc(*(s32*)(self + 0x288) << 5, 0, 0, 0);
     for (int i = 0; i < *(s32*)(self + 0x288); i++) {
         char* a = func_000EA5D0(func_000FDA10(s1, i));
         func_0039C910(self + 0x110, i, a, func_000EA5C0(func_000FDA10(s1, i)));

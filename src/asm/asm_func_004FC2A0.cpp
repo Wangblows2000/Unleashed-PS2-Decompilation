@@ -9,7 +9,7 @@ extern "C" void func_004FC510(void);
 extern "C" void func_004FD250(void);
 extern "C" void func_004FD3E0(void);
 extern "C" void func_004FE2F0(void);
-extern "C" void func_00539740(void);
+extern "C" void __construct_array(void);
 extern "C" void func_006819D8(void);
 #pragma schedule off
 extern "C" asm void func_004FC2A0(void) {
@@ -39,7 +39,7 @@ extern "C" asm void func_004FC2A0(void) {
     addiu a1, a1, -0x1050
     addiu a2, a2, -0x1010
     addiu a3, zero, 0x124
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0x2
     sw zero, 0x0(s0)
     sw zero, 0x4(s0)

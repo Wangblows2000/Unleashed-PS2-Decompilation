@@ -3,23 +3,23 @@
 extern "C" void func_000D2760(void);
 extern "C" void func_000F98C0(void);
 extern "C" void func_000FEA60(void);
-extern "C" void func_00116C00(void);
+extern "C" void sq_pushstring(void);
 extern "C" void func_001174D0(void);
 extern "C" void func_00119AD0(void);
 extern "C" void func_00119B60(void);
 extern "C" void func_00119B70(void);
 extern "C" void func_0011A930(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_0011AB60(void);
-extern "C" void func_0011AB80(void);
+extern "C" void sq_throwerror(void);
 extern "C" void func_0015BE80(void);
 extern "C" void func_0015C020(void);
 extern "C" void func_0015C0A0(void);
 extern "C" void func_001F42A0(void);
 extern "C" void func_001F4670(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4770(void);
-extern "C" void func_001F47C0(void);
+extern "C" void SquirrelObject_CopyConstruct(void);
+extern "C" void SquirrelObject_ConstructFromHandle(void);
 extern "C" void func_001F48E0(void);
 extern "C" void func_001F5B80(void);
 extern "C" void func_002E6640(void);
@@ -57,11 +57,11 @@ L002E6388:
 L002E638C:
     ldr a1, 0xA4(sp)
     ldl a1, 0xAB(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     lw a0, -0x5000(gp)
     daddu a1, s0, zero
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     lw a0, -0x5000(gp)
     jal func_001174D0
@@ -78,7 +78,7 @@ L002E63CC:
     bnel v1, v0, L002E6374
     lw v0, 0xC(v1)
     daddu a0, s2, zero
-    jal func_001F4770
+    jal SquirrelObject_CopyConstruct
     addiu a1, sp, 0xA0
     addiu a0, sp, 0xA0
     jal func_001F4700
@@ -103,11 +103,11 @@ L002E6430:
     sw v1, 0x6C(sp)
     sw v0, 0x68(sp)
     ld a1, 0x68(sp)
-    jal func_001F47C0
+    jal SquirrelObject_ConstructFromHandle
     addiu a0, sp, 0x90
     ldr a1, 0x94(sp)
     ldl a1, 0x9B(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a2, -0x5000(gp)
@@ -165,11 +165,11 @@ L002E64F0:
 L002E651C:
     ldr a1, 0x74(sp)
     ldl a1, 0x7B(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     lw a0, -0x5000(gp)
     daddu a1, s3, zero
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     lw a0, -0x5000(gp)
     jal func_001174D0
@@ -190,7 +190,7 @@ L002E6560:
     jal func_0015C020
     daddu a0, s0, zero
     daddu a0, s2, zero
-    jal func_001F4770
+    jal SquirrelObject_CopyConstruct
     addiu a1, sp, 0x70
     addiu a0, sp, 0x70
     jal func_001F4700
@@ -205,7 +205,7 @@ L002E6560:
     daddu v0, zero, zero
 L002E65B4:
     daddu a0, s0, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, 0x1B0
     daddu s0, v0, zero
     addiu a0, s2, 0x4

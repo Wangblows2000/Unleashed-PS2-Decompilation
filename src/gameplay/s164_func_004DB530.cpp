@@ -28,7 +28,7 @@ extern "C" s32 D_0087F7BC[];
 extern "C" char* D_00872CE8;
 extern "C" char D_008056F0[];
 extern "C" char D_00805700[];
-extern "C" void func_00163E30(char* s);
+extern "C" void CStateMachineBase_CStateBase_Construct(char* s);
 extern "C" void func_00161C20(void* p);
 extern "C" void func_004E1B10(void* p);
 extern "C" N* func_000FDA10(void* p, s32 i);
@@ -37,7 +37,7 @@ extern "C" s32 func_00681AF0(const char* s);
 extern "C" s32 func_00681DD8(const char* a, const char* b, s32 n);
 extern "C" void func_002A3540(void* p, s32 a);
 extern "C" char* func_004DB530(char* self) {
-    func_00163E30(self);
+    CStateMachineBase_CStateBase_Construct(self);
     *(void**)self = D_0084B4B0;
     *(void**)self = D_0084BD20;
     *(s64*)(self + 0x60) = 0;

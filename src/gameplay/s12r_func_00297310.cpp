@@ -69,15 +69,15 @@ extern "C" s32 func_00296C50(Obj*, s32);
 extern "C" SP func_00299DE0();
 extern "C" SP func_00299F60();
 extern "C" SP func_0029A0E0();
-extern "C" void func_0010BBF0(void*, u8*, int, void*, SP2);
+extern "C" void InvokeTargetByIdWithFileLine(void*, u8*, int, void*, SP2);
 extern "C" void func_000F6A30(Owner*, s32, W*, f32, void*);
 extern "C" void func_00297310(Obj* o, s32 a1, s32 a2, s32 a3, void* c, f32 t) {
     if (o->x68C == 1) {
         s32 cur = func_00296D00(o, o->x34, o->x38);
         s32 nxt = func_00296D00(o, a1, a2);
-        if (cur != 0 && nxt == 0) func_0010BBF0(o->owner->log, D_007CBEE0, 0x7A0, o->x24, func_00299DE0());
-        if (cur != 1 && nxt == 1) func_0010BBF0(o->owner->log, D_007CBEE0, 0x7A5, o->x24, func_00299F60());
-        if (cur != 2 && nxt == 2) func_0010BBF0(o->owner->log, D_007CBEE0, 0x7AA, o->x24, func_0029A0E0());
+        if (cur != 0 && nxt == 0) InvokeTargetByIdWithFileLine(o->owner->log, D_007CBEE0, 0x7A0, o->x24, func_00299DE0());
+        if (cur != 1 && nxt == 1) InvokeTargetByIdWithFileLine(o->owner->log, D_007CBEE0, 0x7A5, o->x24, func_00299F60());
+        if (cur != 2 && nxt == 2) InvokeTargetByIdWithFileLine(o->owner->log, D_007CBEE0, 0x7AA, o->x24, func_0029A0E0());
     }
     o->x30 = 1;
     o->x34 = a1;

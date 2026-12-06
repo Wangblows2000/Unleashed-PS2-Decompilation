@@ -88,14 +88,14 @@ extern "C" f32 D_00870468;
 extern "C" char D_00804FD0[];
 extern "C" s32 func_002A66B0(s32 a, u32 b);
 extern "C" UnkSharedPtr func_001CF060(s32* k);
-extern "C" void func_0010BBF0(void* p, char* s, s32 n, s32 a, UnkSharedPtr sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, char* s, s32 n, s32 a, UnkSharedPtr sp);
 extern "C" void func_002C5C30(s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 func_004D7FA0(Self* self, Arg* a) {
     if (func_002A66B0(a->n10, D_008731BC)) {
         {
             s32 k = 1;
             UnkSharedPtr sp = func_001CF060(&k);
-            func_0010BBF0(self->a20, D_00804FD0, 0x158, a->n0, sp);
+            InvokeTargetByIdWithFileLine(self->a20, D_00804FD0, 0x158, a->n0, sp);
         }
         self->v26(1, 0, 0, D_00870468);
         if (self->n5C0 == 2) {

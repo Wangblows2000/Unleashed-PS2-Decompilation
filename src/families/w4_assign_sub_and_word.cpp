@@ -3,91 +3,91 @@
 
 /* SLUS_218.46 0x0021FF10 (64 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: member-wise assignment: func_00286620(this+4, &other+4) (sub-object assignment), then
+// Family template: member-wise assignment: CsdmRCPtr_Assign(this+4, &other+4) (sub-object assignment), then
 // copy the 32-bit member at +12. Real names and types unknown.
 // SYMBOL: func_0021FF10
 #include "common.h"
-extern "C" void func_00286620(void* dst, const void* src);
+extern "C" void CsdmRCPtr_Assign(void* dst, const void* src);
 extern "C" void func_0021FF10(u8* self, const u8* other) {
-    func_00286620(self + 4, other + 4);
+    CsdmRCPtr_Assign(self + 4, other + 4);
     *(s32*)(self + 12) = *(const s32*)(other + 12);
 }
 #endif
 
 /* SLUS_218.46 0x0021FF50 (64 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: member-wise assignment: func_00286620(this+4, &other+4) (sub-object assignment), then
+// Family template: member-wise assignment: CsdmRCPtr_Assign(this+4, &other+4) (sub-object assignment), then
 // copy the 32-bit member at +12. Real names and types unknown.
 // SYMBOL: func_0021FF50
 #include "common.h"
-extern "C" void func_00286620(void* dst, const void* src);
+extern "C" void CsdmRCPtr_Assign(void* dst, const void* src);
 extern "C" void func_0021FF50(u8* self, const u8* other) {
-    func_00286620(self + 4, other + 4);
+    CsdmRCPtr_Assign(self + 4, other + 4);
     *(s32*)(self + 12) = *(const s32*)(other + 12);
 }
 #endif
 
 /* SLUS_218.46 0x00280510 (64 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: member-wise assignment: func_00286620(this+4, &other+4) (sub-object assignment), then
+// Family template: member-wise assignment: CsdmRCPtr_Assign(this+4, &other+4) (sub-object assignment), then
 // copy the 32-bit member at +12. Real names and types unknown.
 // SYMBOL: func_00280510
 #include "common.h"
-extern "C" void func_00286620(void* dst, const void* src);
+extern "C" void CsdmRCPtr_Assign(void* dst, const void* src);
 extern "C" void func_00280510(u8* self, const u8* other) {
-    func_00286620(self + 4, other + 4);
+    CsdmRCPtr_Assign(self + 4, other + 4);
     *(s32*)(self + 12) = *(const s32*)(other + 12);
 }
 #endif
 
 /* SLUS_218.46 0x002809C0 (64 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: member-wise assignment: func_00286620(this+4, &other+4) (sub-object assignment), then
+// Family template: member-wise assignment: CsdmRCPtr_Assign(this+4, &other+4) (sub-object assignment), then
 // copy the 32-bit member at +12. Real names and types unknown.
 // SYMBOL: func_002809C0
 #include "common.h"
-extern "C" void func_00286620(void* dst, const void* src);
+extern "C" void CsdmRCPtr_Assign(void* dst, const void* src);
 extern "C" void func_002809C0(u8* self, const u8* other) {
-    func_00286620(self + 4, other + 4);
+    CsdmRCPtr_Assign(self + 4, other + 4);
     *(s32*)(self + 12) = *(const s32*)(other + 12);
 }
 #endif
 
 /* SLUS_218.46 0x00280A00 (64 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: member-wise assignment: func_00286620(this+4, &other+4) (sub-object assignment), then
+// Family template: member-wise assignment: CsdmRCPtr_Assign(this+4, &other+4) (sub-object assignment), then
 // copy the 32-bit member at +12. Real names and types unknown.
 // SYMBOL: func_00280A00
 #include "common.h"
-extern "C" void func_00286620(void* dst, const void* src);
+extern "C" void CsdmRCPtr_Assign(void* dst, const void* src);
 extern "C" void func_00280A00(u8* self, const u8* other) {
-    func_00286620(self + 4, other + 4);
+    CsdmRCPtr_Assign(self + 4, other + 4);
     *(s32*)(self + 12) = *(const s32*)(other + 12);
 }
 #endif
 
 /* SLUS_218.46 0x002822C0 (64 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: member-wise assignment: func_00286620(this+4, &other+4) (sub-object assignment), then
+// Family template: member-wise assignment: CsdmRCPtr_Assign(this+4, &other+4) (sub-object assignment), then
 // copy the 32-bit member at +12. Real names and types unknown.
 // SYMBOL: func_002822C0
 #include "common.h"
-extern "C" void func_00286620(void* dst, const void* src);
+extern "C" void CsdmRCPtr_Assign(void* dst, const void* src);
 extern "C" void func_002822C0(u8* self, const u8* other) {
-    func_00286620(self + 4, other + 4);
+    CsdmRCPtr_Assign(self + 4, other + 4);
     *(s32*)(self + 12) = *(const s32*)(other + 12);
 }
 #endif
 
 /* SLUS_218.46 0x00283140 (64 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: member-wise assignment: func_00286620(this+4, &other+4) (sub-object assignment), then
+// Family template: member-wise assignment: CsdmRCPtr_Assign(this+4, &other+4) (sub-object assignment), then
 // copy the 32-bit member at +12. Real names and types unknown.
 // SYMBOL: func_00283140
 #include "common.h"
-extern "C" void func_00286620(void* dst, const void* src);
+extern "C" void CsdmRCPtr_Assign(void* dst, const void* src);
 extern "C" void func_00283140(u8* self, const u8* other) {
-    func_00286620(self + 4, other + 4);
+    CsdmRCPtr_Assign(self + 4, other + 4);
     *(s32*)(self + 12) = *(const s32*)(other + 12);
 }
 #endif

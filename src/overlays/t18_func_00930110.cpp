@@ -5,14 +5,14 @@ extern "C" void* D_00872CD8;
 extern "C" s8 D_00873FAC;
 extern "C" u8 D_009484D0[];
 extern "C" u8 D_00948BD0[];
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0(void* p, s32 f);
 extern "C" void func_00539F80(void* o, void* d, void* m);
 extern "C" void* func_000E5540(void* h, s32 n);
 static inline void* Heap() {
     if (!D_00872CD8) {
         if (!D_00873FAC) {
-            func_000E4C90(D_009484D0);
+            TMainTask_Construct(D_009484D0);
             func_00539F80(D_009484D0, (void*)func_000E4CE0, D_00948BD0);
             D_00873FAC = 1;
         }

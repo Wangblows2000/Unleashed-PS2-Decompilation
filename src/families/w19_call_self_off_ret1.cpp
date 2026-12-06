@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x0011C8D0 (32 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: func_001576B0(self, self + 56); return 1. Real names unknown.
+// Family template: SQVM_Push(self, self + 56); return 1. Real names unknown.
 // SYMBOL: func_0011C8D0
 #include "common.h"
-extern "C" void func_001576B0(void* a, void* b);
+extern "C" void SQVM_Push(void* a, void* b);
 extern "C" s32 func_0011C8D0(u8* self) {
-    func_001576B0(self, self + 56);
+    SQVM_Push(self, self + 56);
     return 1;
 }
 #endif

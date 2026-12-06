@@ -7,11 +7,11 @@
 // SYMBOL: func_0047A4D0
 #include "common.h"
 extern "C" void* func_002178B0(void*, void*);
-extern "C" void* func_000DCD20(void*, void*);
+extern "C" void* BasicString_AssignCStr(void*, void*);
 extern u8 D_007FDE50[];
 extern u8 D_007FE038[];
 extern "C" void func_0047A4D0(void* p0) {
     void* r1 = func_002178B0((void*)((u8*)p0 + 500), (void*)D_007FE038);
-    void* r2 = func_000DCD20((void*)((u8*)p0 + 524), (void*)D_007FDE50);
+    void* r2 = BasicString_AssignCStr((void*)((u8*)p0 + 524), (void*)D_007FDE50);
 }
 #endif

@@ -11,20 +11,20 @@
   "reasons": [],
   "symbols": {
     "D_007FB870": "0x007FB870",
+    "LoadNcpFilesFromArchive": "0x00223130",
     "func_000FD190": "0x000FD190",
     "func_00216E00": "0x00216E00",
     "func_00216F00": "0x00216F00",
     "func_00217140": "0x00217140",
     "func_00217220": "0x00217220",
     "func_00222FE0": "0x00222FE0",
-    "func_00223130": "0x00223130",
     "func_00451BF0": "0x00451BF0"
   },
   "relocations": [
     {
       "offset": "0x20",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x28",
@@ -129,13 +129,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cdb0aba58e8683f51127becfc803b01e17c971eabd9df987d83f202e1d79d26c",
     "source": "src/unsorted/w15_func_00451B50.cpp",
-    "source_sha256": "3fba9bfd70276046b23f0b1164a500279075ce6f2d50375e301237d81fa786de",
+    "source_sha256": "277991f9fc6996831f47c6b333cf4d1d3ae4bb477376ae339d56fe7030918059",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "c2c34647f04453ce75fbd0fd8a86e5f2bb3d701316400a2a23610540edb510f0",
+    "object_sha256": "96011726f5224cc9807dca23779d73740333da75242c196184983407974f9f88",
     "compiled_function_sha256": "afd82396f8b06a4a94e384e595f5034a25ccd2f713e0600687c9eabe5ee76c60"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

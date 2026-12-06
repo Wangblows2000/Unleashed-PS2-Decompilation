@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00223E50 (48 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: wrapper calling func_001199F0(this->unk4, a, &out, b); a negative result returns 0, otherwise
+// Family template: wrapper calling sq_getinstanceup(this->unk4, a, &out, b); a negative result returns 0, otherwise
 // the out word. Roles TENTATIVE.
 // SYMBOL: func_00223E50
 #include "common.h"
@@ -11,10 +11,10 @@ struct W16LkObj {
     u32 unk0;
     void* unk4;
 };
-extern "C" s32 func_001199F0(void* h, u32 a, u32* out, u32 b);
+extern "C" s32 sq_getinstanceup(void* h, u32 a, u32* out, u32 b);
 extern "C" u32 func_00223E50(W16LkObj* self, u32 a, u32 b) {
     u32 out;
-    if (func_001199F0(self->unk4, a, &out, b) < 0) return 0;
+    if (sq_getinstanceup(self->unk4, a, &out, b) < 0) return 0;
     return out;
 }
 #endif

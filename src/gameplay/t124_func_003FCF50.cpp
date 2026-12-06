@@ -1,20 +1,20 @@
 /* ASM FALLBACK: 6 C attempts; stack slot layout of the type temp not reproduced */
 #include "common.h"
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4770(void);
-extern "C" void func_001F4810(void);
+extern "C" void SquirrelObject_CopyConstruct(void);
+extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F4940(void);
 extern "C" void func_001F4A20(void);
 extern "C" void func_001F4B40(void);
 extern "C" void func_001F4BE0(void);
-extern "C" void func_001F4C90(void);
+extern "C" void SqObject_RawSetStringObject(void);
 extern "C" void func_001F4E40(void);
 extern "C" void func_001F4F10(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5B10(void);
 extern "C" void func_001F5C00(void);
-extern "C" void func_001F5D40(void);
+extern "C" void CreateFunction_InObject(void);
 #pragma schedule off
 extern "C" asm void func_003FCF50(void) {
     addiu sp, sp, -0x210
@@ -94,7 +94,7 @@ L003FD020:
     jal func_001F5B10
     addiu a0, sp, 0x198
     addiu a0, sp, 0x1B8
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x198
     addiu a0, sp, 0x198
     jal func_001F4700
@@ -102,12 +102,12 @@ L003FD020:
     jal func_001F5C00
     nop
     daddu a1, v0, zero
-    jal func_001F4770
+    jal SquirrelObject_CopyConstruct
     addiu a0, sp, 0x1A8
     lui a1, 0x7C
     addiu a0, sp, 0x1A8
     addiu a1, a1, 0x7790
-    jal func_001F4C90
+    jal SqObject_RawSetStringObject
     addiu a2, sp, 0x1B8
     addiu a0, sp, 0x1A8
     jal func_001F4700
@@ -144,7 +144,7 @@ L003FD0C0:
     jal func_001F5B10
     addiu a0, sp, 0x1E8
     addiu a0, sp, 0x1F8
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x1E8
     addiu a0, sp, 0x1E8
     jal func_001F4700
@@ -156,7 +156,7 @@ L003FD0C0:
     addiu a1, sp, 0x1F8
     addiu a2, a2, 0x3F50
     addiu a3, a3, 0x7780
-    jal func_001F5D40
+    jal CreateFunction_InObject
     addiu t0, t0, 0x7778
     addiu a0, sp, 0x1D8
     jal func_001F4700
@@ -168,7 +168,7 @@ L003FD0C0:
     addiu a1, sp, 0x1F8
     addiu a2, a2, 0x3FD0
     addiu a3, a3, 0x7770
-    jal func_001F5D40
+    jal CreateFunction_InObject
     addiu t0, t0, 0x7768
     addiu a0, sp, 0x1C8
     jal func_001F4700

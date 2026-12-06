@@ -4,14 +4,14 @@
 /* SLUS_218.46 0x0023B6D0 (468 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: as w12_lua_new_object, but first checks `gettop(L) == 1` and otherwise returns
-// func_0011AB80(L, D_007C7420) (luaL_error-like, TENTATIVE). Lua constructor glue for a bound class: allocates 24 bytes
+// sq_throwerror(L, D_007C7420) (luaL_error-like, TENTATIVE). Lua constructor glue for a bound class: allocates 24 bytes
 // (func_000D6BD0 = operator new) and runs the class constructor func_0023B930 when non-null; wraps stack slot 1
 // in a 12-byte Lua object `o` (as in w12_lua_dispatch); creates a fresh Lua object `t` (func_001F5B10) and
-// registers the instance in it under the class tag function func_0023B3F0 (func_001F4D40); stores `t` in `o` under
-// the name D_007C7710 (func_001F4C90); reads the list `o[D_007C7708]` (func_001F5340) and, for each of its first n-1
-// entries (n = func_001F4B60), pushes the entry (func_0011AAD0), reads a tag pointer from the stack top
-// (func_00119760) and registers the instance under it as well, then pops (func_00119B70). Finally the instance
-// is bound to slot 1 (func_00119960) with the finaliser func_0023B8B0 (func_0011B2B0); returns 1.
+// registers the instance in it under the class tag function func_0023B3F0 (SqObject_RawSetIntUserPointer); stores `t` in `o` under
+// the name D_007C7710 (SqObject_RawSetStringObject); reads the list `o[D_007C7708]` (func_001F5340) and, for each of its first n-1
+// entries (n = SqObject_GetSize), pushes the entry (sq_pushobject), reads a tag pointer from the stack top
+// (sq_gettypetag) and registers the instance under it as well, then pops (func_00119B70). Finally the instance
+// is bound to slot 1 (sq_setinstanceup) with the finaliser func_0023B8B0 (sq_setreleasehook); returns 1.
 // Interpretation from the callees' code; names TENTATIVE.
 // SYMBOL: func_0023B6D0
 #include "common.h"
@@ -24,20 +24,20 @@ extern "C" {
 s32 func_00119AD0(lua_State* L);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 void func_001F4700(LObj* self, s32 flags);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_000D6BD0(u32 size);
 void func_001F5B10(LObj* self);
-void func_001F4D40(LObj* self, void* key, void* value);
-void func_001F4C90(LObj* self, const char* name, LObj* value);
-s32 func_001F4B60(LObj* self);
-void func_001F5080(LObj* ret, LObj* self, s32 index);
-void func_0011AAD0(lua_State* L, TObj v);
-void func_00119760(lua_State* L, s32 idx, void** out);
+void SqObject_RawSetIntUserPointer(LObj* self, void* key, void* value);
+void SqObject_RawSetStringObject(LObj* self, const char* name, LObj* value);
+s32 SqObject_GetSize(LObj* self);
+void SquirrelObject_GetValueInt(LObj* ret, LObj* self, s32 index);
+void sq_pushobject(lua_State* L, TObj v);
+void sq_gettypetag(lua_State* L, s32 idx, void** out);
 void func_00119B70(lua_State* L);
-void func_00119960(lua_State* L, s32 idx, void* p);
-void func_0011B2B0(lua_State* L, s32 idx, s32 (*fn)(lua_State*));
+void sq_setinstanceup(lua_State* L, s32 idx, void* p);
+void sq_setreleasehook(lua_State* L, s32 idx, s32 (*fn)(lua_State*));
 }
 struct Args { lua_State* L; s32 top; };
 static inline TObj GetObj(Args& a, s32 idx) {
@@ -57,22 +57,22 @@ extern "C" char D_007C7710[];
 extern "C" char D_007C7708[];
 extern "C" s32 func_0023B8B0(lua_State* L);
 extern "C" char D_007C7420[];
-extern "C" s32 func_0011AB80(lua_State* L, const char* msg);
+extern "C" s32 sq_throwerror(lua_State* L, const char* msg);
 static inline void RegisterTagsC_0023B6D0(lua_State* L, LObj& o, void* obj) {
     LObj t;
     LObj list;
     func_001F5B10(&t);
-    func_001F4D40(&t, (void*)func_0023B3F0, obj);
-    func_001F4C90(&o, D_007C7710, &t);
+    SqObject_RawSetIntUserPointer(&t, (void*)func_0023B3F0, obj);
+    SqObject_RawSetStringObject(&o, D_007C7710, &t);
     func_001F5340(&list, &o, D_007C7708);
-    s32 n = func_001F4B60(&list);
+    s32 n = SqObject_GetSize(&list);
     if (n > 1) for (s32 i = 0; i < n - 1; i++) {
         LObj e;
-        func_001F5080(&e, &list, i);
-        func_0011AAD0(L, e.o);
+        SquirrelObject_GetValueInt(&e, &list, i);
+        sq_pushobject(L, e.o);
         void* tag;
-        func_00119760(L, -1, &tag);
-        func_001F4D40(&t, tag, obj);
+        sq_gettypetag(L, -1, &tag);
+        SqObject_RawSetIntUserPointer(&t, tag, obj);
         func_00119B70(L);
         func_001F4700(&e, -1);
     }
@@ -87,13 +87,13 @@ extern "C" s32 func_0023B6D0(lua_State* L) {
         a.L = L;
         a.top = func_00119AD0(L);
         LObj o;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         RegisterTagsC_0023B6D0(L, o, obj);
-        func_00119960(L, 1, obj);
-        func_0011B2B0(L, 1, func_0023B8B0);
+        sq_setinstanceup(L, 1, obj);
+        sq_setreleasehook(L, 1, func_0023B8B0);
         func_001F4700(&o, -1);
         return 1;
     }
-    return func_0011AB80(L, D_007C7420);
+    return sq_throwerror(L, D_007C7420);
 }
 #endif

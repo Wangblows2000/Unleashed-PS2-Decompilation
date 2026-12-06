@@ -10,9 +10,9 @@
   "words_total": 39,
   "reasons": [],
   "symbols": {
+    "Matrix4_Multiply": "0x005184C0",
     "func_000D94E0": "0x000D94E0",
     "func_000D9520": "0x000D9520",
-    "func_005184C0": "0x005184C0",
     "func_0051D960": "0x0051D960",
     "func_0051E430": "0x0051E430"
   },
@@ -35,7 +35,7 @@
     {
       "offset": "0x54",
       "type": "R_MIPS_26",
-      "symbol": "func_005184C0"
+      "symbol": "Matrix4_Multiply"
     },
     {
       "offset": "0x74",
@@ -75,13 +75,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2c4990547b628038ddd5e173803ba221072933170b0f2b190001823f56d40229",
     "source": "src/unsorted/w15_func_0016B140.cpp",
-    "source_sha256": "128546d36da34afa7e164767e3075412df26033ae2ee368422589e9f89e5e88f",
+    "source_sha256": "46da79a55a7d641917785f04c7e17746507e8b8ccd195bf334ca830c0febbfd2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "106adcbdd1650eba6c7f4cdc6b29b8287758f69e2bf3322befd47e371568ab54",
+    "object_sha256": "971ad811634a3852e1ea3c76b4a299d0889125f289820ea339b963efdd69e7e5",
     "compiled_function_sha256": "f7624b0d31db503c67ca4ddc8f17835bc3f3e28274726851b319701d23847eb2"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

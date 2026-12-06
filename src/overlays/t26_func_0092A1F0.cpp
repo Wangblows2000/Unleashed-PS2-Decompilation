@@ -18,7 +18,7 @@ extern "C" void func_0029BBE0(void* p, s32 a);
 extern "C" void func_0029BC90(void* p, s32 a);
 extern "C" void func_0029BC70(void* p, s32 a);
 extern "C" void* func_001FE690(Q* q);
-extern "C" void* func_001FE960(Q* q, s32 a);
+extern "C" void* Bitset128_ConstructWithBit(Q* q, s32 a);
 extern "C" s32 func_001FEE70(void* a, void* b);
 extern "C" void* func_00552A30(void* h, s32 a, s32 b);
 extern "C" void* func_0059DE20(void* m, f32 r);
@@ -47,7 +47,7 @@ extern "C" void func_0092A1F0(u8* s) {
     func_0029BC90(s + 0xB00, 3);
     func_0029BC70(s + 0xB00, 3);
     Q q0; void* x = func_001FE690(&q0);
-    Q q1; s32 k = func_001FEE70(x, func_001FE960(&q1, 0x10));
+    Q q1; s32 k = func_001FEE70(x, Bitset128_ConstructWithBit(&q1, 0x10));
     void* m = func_00552A30(D_00872F58, 0x20, 0x26);
     *(u16*)((u8*)m + 4) = 0x20;
     if (m != 0) {

@@ -7,16 +7,16 @@ extern "C" void func_000DCC90(void);
 extern "C" void func_000E1670(void);
 extern "C" void func_000E19A0(void);
 extern "C" void TObject_Construct(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_00100740(void);
 extern "C" void func_00119B60(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void sq_call(void);
 extern "C" void func_001F4550(void);
 extern "C" void func_001F46C0(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4810(void);
+extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5C00(void);
 extern "C" void func_002CB510(void);
@@ -44,7 +44,7 @@ extern "C" void func_003FC1F0(void);
 extern "C" void func_003FC200(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_003FB310(void) {
+extern "C" asm void MovieScript_Update(void) {
     addiu sp, sp, -0xE0
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -265,7 +265,7 @@ L003FB4E4:
     bnez v0, L003FB684
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -306,7 +306,7 @@ L003FB6CC:
     jal func_001F5C00
     sw v0, 0x30(sp)
     daddu a1, v0, zero
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a0, s0, 0x4
     lui a2, 0x7F
     addiu a0, sp, 0x58
@@ -314,17 +314,17 @@ L003FB6CC:
     jal func_001F5340
     addiu a2, a2, 0x5C90
     addiu a0, s0, 0x10
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x58
     addiu a0, sp, 0x58
     jal func_001F4700
     addiu a1, zero, -0x1
     ldr a1, 0x44(sp)
     ldl a1, 0x4B(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, 0x30(sp)
     ld a1, 0x38(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, 0x30(sp)
     lw a0, 0x30(sp)
     addiu a1, zero, 0x1
@@ -377,4 +377,4 @@ L003FB7E0:
     addiu sp, sp, 0xE0
 }
 #pragma schedule on
-
+/* MovieScript_Update was func_003FB310 (address 0x003FB310); evidence: analysis/naming/names.csv */

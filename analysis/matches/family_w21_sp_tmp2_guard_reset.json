@@ -2,7 +2,7 @@
  "template": "src/templates/w21_sp_tmp2_guard_reset.cpp",
  "template_sha256": "98ab9babd2f40a8d1bf398aba240f2956dff9e6e62845b4fd1692f44281c9791",
  "generated_source": "src/families/w21_sp_tmp2_guard_reset.cpp",
- "generated_source_sha256": "cc3047b6de2cbba6d91727a8f65cf8a1bb7c347f60f25ab0a59ec62b0ccfe905",
+ "generated_source_sha256": "d80ed675400b11902124fb0551d645ca5b2696c0529f77308287e277120af9f6",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,8 +24,8 @@
    "symbols": {
     "D_007C2DD0": "0x007C2DD0",
     "D_0093C430": "0x0093C430",
+    "InvokeTargetByIdWithFileLine": "0x0010BBF0",
     "__vt__10C_008621F8": "0x008621F8",
-    "func_0010BBF0": "0x0010BBF0",
     "func_001F9760": "0x001F9760",
     "func_008D2D60": "0x008D2D60"
    },
@@ -45,8 +45,8 @@
    "symbols": {
     "D_007C2DD0": "0x007C2DD0",
     "D_0097E870": "0x0097E870",
+    "InvokeTargetByIdWithFileLine": "0x0010BBF0",
     "__vt__10C_00866548": "0x00866548",
-    "func_0010BBF0": "0x0010BBF0",
     "func_001F9760": "0x001F9760",
     "func_00943E30": "0x00943E30"
    },
@@ -56,5 +56,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

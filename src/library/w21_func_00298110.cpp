@@ -71,14 +71,14 @@ struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 struct W21S { u8 pad[0x20]; u8* unk20; u32 unk24; u8 pad2[0x154 - 0x28]; u8 unk154; };
 extern u8 D_007CBEE0[];
 extern "C" W21SpObj func_0029A260();
-extern "C" bool func_0010BBF0(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
+extern "C" bool InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
 extern "C" void func_00297BE0(W21S* self, u32 a);
 extern "C" void func_00298110(W21S* self) {
     if (self->unk154 == 0) {
         bool r;
         {
             W21SpObj sp = func_0029A260();
-            r = func_0010BBF0(self->unk20 + 0x20, D_007CBEE0, 0x87B, self->unk24, sp);
+            r = InvokeTargetByIdWithFileLine(self->unk20 + 0x20, D_007CBEE0, 0x87B, self->unk24, sp);
         }
         if (r) {
             self->unk154 = 1;

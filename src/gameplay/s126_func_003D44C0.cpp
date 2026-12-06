@@ -14,7 +14,7 @@ extern "C" void func_00215B80(int);
 extern "C" void func_000D2F60(S509*);
 extern "C" void func_000D2F90();
 extern "C" void DisplayerListArray_Create(S509*);
-extern "C" void func_000E4C90(S509*);
+extern "C" void TMainTask_Construct(S509*);
 extern "C" void func_000E4CE0();
 extern "C" void func_000E5300(S509*);
 extern "C" void func_000E52F0(S509*, int);
@@ -34,7 +34,7 @@ extern "C" void func_003D44C0(char* t) {
     DisplayerListArray_Create(D_00872C64);
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(&D_00877120);
+            TMainTask_Construct(&D_00877120);
             func_00539F80(&D_00877120, func_000E4CE0, &D_008913A0);
             D_00872C48 = 1;
         }
@@ -43,7 +43,7 @@ extern "C" void func_003D44C0(char* t) {
     func_000E5300(D_00872CD8);
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(&D_00877120);
+            TMainTask_Construct(&D_00877120);
             func_00539F80(&D_00877120, func_000E4CE0, &D_008913A0);
             D_00872C48 = 1;
         }

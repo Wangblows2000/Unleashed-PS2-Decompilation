@@ -35,7 +35,7 @@ extern "C" void func_00539F80(void* o, void* f, void* d);
 extern "C" s32 func_0010A090(void*, s32);
 extern "C" SP func_001E9100(void*);
 extern "C" s32 func_0010BB70(s32);
-extern "C" void func_0010BBF0(void*, char*, s32, s32, SP);
+extern "C" void InvokeTargetByIdWithFileLine(void*, char*, s32, s32, SP);
 extern "C" char* func_0035E1D0(S35* s, void* a) {
     if (s->w20) {
         if (!D_00872D88) {
@@ -48,7 +48,7 @@ extern "C" char* func_0035E1D0(S35* s, void* a) {
         }
         s32 r = func_0010A090(D_00872D88, s->w40);
         if (r == s->w20) {
-            func_0010BBF0(a, D_007E9EF0, 0xD1, func_0010BB70(s->w20), SP(func_001E9100(s->m30)));
+            InvokeTargetByIdWithFileLine(a, D_007E9EF0, 0xD1, func_0010BB70(s->w20), SP(func_001E9100(s->m30)));
         } else {
             s->w20 = 0;
         }

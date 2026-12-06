@@ -16,7 +16,7 @@ extern "C" void func_00108D70(void* self, s32 a, s32 b);
 extern "C" UnkVirt_00358800* func_00109540(void* self, s32 n);
 extern "C" UnkVirt_00358800* func_001090D0(void* self, s32 n);
 extern "C" void* func_001FE690(void* r);
-extern "C" void* func_001FE960(void* r, s32 a);
+extern "C" void* Bitset128_ConstructWithBit(void* r, s32 a);
 extern "C" void* func_001FEE70(void* a, void* b);
 extern "C" void func_001FE260(void* a, void* b);
 extern "C" void func_00215630(void* a, s32 b);
@@ -29,7 +29,7 @@ extern "C" void func_00358800(char* self) {
     s32 b0 = *(s32*)(N(3, 0) + 0x18);
     func_00109110(self, *(s32*)(N(3, 0) + 0x14), b0);
     UnkVirt_00358800* o = func_00109540(self, 0);
-    o->v3(func_001FEE70(func_001FE690(t1), func_001FE960(t2, 0x10)));
+    o->v3(func_001FEE70(func_001FE690(t1), Bitset128_ConstructWithBit(t2, 0x10)));
     func_001FE260(func_00109540(self, 0), self + 0xC0);
     s32 b1 = *(s32*)(N(3, 1) + 0x18);
     func_00108D70(self, *(s32*)(N(3, 1) + 0x14), b1);

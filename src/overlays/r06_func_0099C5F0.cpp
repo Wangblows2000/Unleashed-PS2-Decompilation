@@ -114,7 +114,7 @@ extern "C" u32 func_002A64D0(void*);
 extern "C" u32 func_002A61B0(void*, const CC_00985B90&);
 extern "C" SPD func_009850D0(const u32&, const C_0086BA78&, const C_0086BA78&);
 extern "C" SPD func_0099CE50(void);
-extern "C" u8 func_0010BBF0(void*, const char*, s32, s32, SPB);
+extern "C" u8 InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, SPB);
 extern "C" s32 func_001ED750(void*, s32, s32);
 extern Idx D_008731D0;
 extern Idx D_008731D4;
@@ -135,13 +135,13 @@ extern "C" void func_0099C5F0(O* s) {
             C_0086BA78 p0(Ref(func_001F9D00(s->m4D0)));
             C_0086BA78 p1(s->v5D0);
             SPD a = func_0099CE50();
-            if (func_0010BBF0(s->u20, D_0099F9F0, 0x6D, func_001ED750(D_00872F48, 0, 0), a)) {
+            if (InvokeTargetByIdWithFileLine(s->u20, D_0099F9F0, 0x6D, func_001ED750(D_00872F48, 0, 0), a)) {
                 func_00984190(p1, D_007C2DD0);
             }
             mask = func_002A64D0(func_002A5FC0(W1(D_008731D0).b));
             mask = func_002A61B0(D_008731B8, W(D_008731D0, D_008731D4).b);
             mask = func_002A61B0((void*)mask, W(Idx(8), D_008731E8).b);
-            func_0010BBF0(s->u20, D_0099F9F0, 0x76, func_001ED750(D_00872F48, 0, 0), func_009850D0(mask, p0, p1));
+            InvokeTargetByIdWithFileLine(s->u20, D_0099F9F0, 0x76, func_001ED750(D_00872F48, 0, 0), func_009850D0(mask, p0, p1));
         }
     }
 }

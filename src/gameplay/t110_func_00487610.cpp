@@ -26,7 +26,7 @@ struct V48 { void* vt; V48() { vt = D_0085AAC0; } };
 class CC_003D7AB0 { public: char pad[0x20]; CC_003D7AB0(); };
 class CC_000DA100 { public: char pad[0x18]; CC_000DA100(); };
 class CC_003D7E60 { public: char pad[0x28]; CC_003D7E60(); };
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" s32 func_000E5540(void*, s32);
@@ -37,7 +37,7 @@ extern "C" s8 D_00872C48;
 static inline void* Mgr() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00898100);
             D_00872C48 = 1;
         }

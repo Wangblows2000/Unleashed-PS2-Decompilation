@@ -3,9 +3,9 @@
 extern "C" void func_000DBBD0(void);
 extern "C" void func_00100740(void);
 extern "C" void func_00116D20(void);
-extern "C" void func_001192E0(void);
+extern "C" void sq_getstring(void);
 extern "C" void func_00119AD0(void);
-extern "C" void func_0011AB80(void);
+extern "C" void sq_throwerror(void);
 #pragma schedule off
 extern "C" asm void func_002A2290(void) {
     addiu sp, sp, -0x50
@@ -46,7 +46,7 @@ L002A2304:
     bnez v0, L002A2324
     sw zero, 0x4C(sp)
     daddu a0, s0, zero
-    jal func_001192E0
+    jal sq_getstring
     addiu a2, sp, 0x4C
 L002A2324:
     lw a1, 0x4C(sp)
@@ -87,7 +87,7 @@ L002A2394:
     addiu v0, zero, 0x1
 L002A23A8:
     daddu a0, s0, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x33A0
 L002A23B4:
     ld ra, 0x30(sp)

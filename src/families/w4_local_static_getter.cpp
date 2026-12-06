@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x000E5950 (88 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: accessor returning a default-constructed function-local static object (constructor
-// func_000E4C90), its destructor func_000E4CE0 registered with
+// TMainTask_Construct), its destructor func_000E4CE0 registered with
 // __register_global_object(obj, dtor, node) on first use. The original is a C++ function-local static
 // (`static T obj; return &obj;`); here the compiler-generated guard byte (small data D_00872C48),
 // object (D_00877120) and 12-byte destructor-chain node (D_0087C558) are written out explicitly with
@@ -12,14 +12,14 @@
 // SYMBOL: func_000E5950
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
-extern "C" void func_000E4C90(void* self);
+extern "C" void TMainTask_Construct(void* self);
 extern "C" void func_000E4CE0(void* self, s32 flags);
 extern u8 D_00877120[];
 extern s8 D_00872C48;
 extern u8 D_0087C558[];
 extern "C" void* func_000E5950(void) {
     if (!D_00872C48) {
-        func_000E4C90(D_00877120);
+        TMainTask_Construct(D_00877120);
         __register_global_object(D_00877120, (void*)func_000E4CE0, D_0087C558);
         D_00872C48 = 1;
     }

@@ -9,30 +9,30 @@ struct T {
     ~T() { func_000D2760(this, -1); }
 };
 extern "C" int func_00119AD0(void*);
-extern "C" void func_001192E0(void*, int, int*);
-extern "C" void func_00119170(void*, int, int*);
+extern "C" void sq_getstring(void*, int, int*);
+extern "C" void sq_getinteger(void*, int, int*);
 extern "C" bool func_00371CD0(void*, T, T, int);
-inline int getA(void* L, int n, int i) { int v = 0; if (n >= i) func_001192E0(L, i, &v); return v; }
-inline int getB(void* L, int n, int i) { int v = 0; if (n >= i) func_00119170(L, i, &v); return v; }
+inline int getA(void* L, int n, int i) { int v = 0; if (n >= i) sq_getstring(L, i, &v); return v; }
+inline int getB(void* L, int n, int i) { int v = 0; if (n >= i) sq_getinteger(L, i, &v); return v; }
 extern "C" int func_00371E60(void* self, void* L) {
     int n = func_00119AD0(L);
     if (n == 4) {
         int a = 0;
-        if (n >= 2) func_001192E0(L, 2, &a);
+        if (n >= 2) sq_getstring(L, 2, &a);
         T t1(a);
         int b = 0;
-        if (n >= 3) func_001192E0(L, 3, &b);
+        if (n >= 3) sq_getstring(L, 3, &b);
         T t2(b);
         int c = 0;
-        if (n >= 4) func_00119170(L, 4, &c);
+        if (n >= 4) sq_getinteger(L, 4, &c);
         int cv = c;
         return func_00371CD0(self, t1, t2, cv);
     } else if (n == 3) {
         int a = 0;
-        if (n >= 2) func_001192E0(L, 2, &a);
+        if (n >= 2) sq_getstring(L, 2, &a);
         T t1(a);
         int b = 0;
-        if (n >= 3) func_001192E0(L, 3, &b);
+        if (n >= 3) sq_getstring(L, 3, &b);
         T t2(b);
         return func_00371CD0(self, t1, t2, 0);
     }

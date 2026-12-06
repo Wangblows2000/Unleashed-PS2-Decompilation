@@ -6,7 +6,7 @@ extern "C" void func_000ED300(void);
 extern "C" void func_00109B10(void);
 extern "C" void func_00109CA0(void);
 extern "C" void func_0010BB70(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_0016F6D0(void);
 extern "C" void func_00192E40(void);
 extern "C" void func_001DA790(void);
@@ -19,7 +19,7 @@ extern "C" void func_001F94C0(void);
 extern "C" void func_001F96E0(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_001FE690(void);
-extern "C" void func_001FE960(void);
+extern "C" void Bitset128_ConstructWithBit(void);
 extern "C" void func_001FEE70(void);
 extern "C" void func_00201C00(void);
 extern "C" void func_00201E80(void);
@@ -114,7 +114,7 @@ L002ACA2C:
     addiu a1, a1, -0x26E0
     addiu a2, zero, 0x76
     daddu a3, s5, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x3C0
     lw s1, 0x3C4(sp)
     beql s1, zero, L002ACA98
@@ -268,7 +268,7 @@ L002ACBDC:
     sw v0, 0x26C(sp)
     daddu s0, v0, zero
     addiu a0, sp, 0x220
-    jal func_001FE960
+    jal Bitset128_ConstructWithBit
     addiu a1, zero, 0x8
     daddu a0, s0, zero
     jal func_001FEE70
@@ -343,7 +343,7 @@ L002ACD9C:
     daddu a0, s2, zero
     addiu a1, a1, -0x26E0
     addiu a2, zero, 0xB0
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x3B8
     lw s0, 0x3BC(sp)
     beql s0, zero, L002ACE08
@@ -395,7 +395,7 @@ L002ACE60:
     daddu a0, s2, zero
     addiu a1, a1, -0x26E0
     addiu a2, zero, 0xBB
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x3B0
     lw s0, 0x3B4(sp)
     beql s0, zero, L002ACECC
@@ -455,7 +455,7 @@ L002ACF40:
     daddu a0, s2, zero
     addiu a1, a1, -0x26E0
     addiu a2, zero, 0xC2
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x3A8
     lw s0, 0x3AC(sp)
     beql s0, zero, L002ACFAC
@@ -528,7 +528,7 @@ L002AD054:
     daddu a0, s2, zero
     addiu a1, a1, -0x26E0
     addiu a2, zero, 0xCE
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x3A0
     lw s0, 0x3A4(sp)
     beql s0, zero, L002AD0C0
@@ -586,7 +586,7 @@ L002AD12C:
     daddu a0, s2, zero
     addiu a1, a1, -0x26E0
     addiu a2, zero, 0xD3
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x398
     lw s0, 0x39C(sp)
     beql s0, zero, L002AD198
@@ -810,7 +810,7 @@ L002AD47C:
     daddu a0, s2, zero
     addiu a1, a1, -0x26E0
     addiu a2, zero, 0xF3
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x390
     lw s0, 0x394(sp)
     beql s0, zero, L002AD4E8

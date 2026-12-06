@@ -156,7 +156,7 @@ s32 func_002AF780(void* e, s32 id, void* m, s32 b, s32 c);
 V func_00212E20(void* p);
 SP9CA0 func_008D9CA0();
 s32 func_001ED750(void* p, s32 a, s32 b);
-void func_0010BBF0(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
+void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
 void func_008D59F0(O* s, void* p);
 void func_008D5D00(O* s, V* p);
 V func_001F9C80(const void* m);
@@ -193,7 +193,7 @@ extern "C" void func_008D8D90(O* s) {
     Q8D8D90 q(s->q530);
     V pos = func_00212E20(s->pA34);
     SP9CA0 sp = func_008D9CA0();
-    func_0010BBF0(s->m20, D_0093CF90, 0x1F1, func_001ED750(D_00872F48, 0, 0), sp);
+    InvokeTargetByIdWithFileLine(s->m20, D_0093CF90, 0x1F1, func_001ED750(D_00872F48, 0, 0), sp);
     func_008D59F0(s, &s->vAC0);
     if (sp.px->b10) {
         ChangeState(s, 2);

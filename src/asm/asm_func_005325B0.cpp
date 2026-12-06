@@ -5,7 +5,7 @@ extern "C" void func_00516C70(void);
 extern "C" void func_005182E0(void);
 extern "C" void func_00518310(void);
 extern "C" void func_00518450(void);
-extern "C" void func_005184C0(void);
+extern "C" void Matrix4_Multiply(void);
 #pragma schedule off
 extern "C" asm void func_005325B0(void) {
     addiu sp, sp, -0xD0
@@ -97,7 +97,7 @@ L005326E8:
     addiu a1, s0, 0x30
     addiu a0, sp, 0x90
     daddu a1, s4, zero
-    jal func_005184C0
+    jal Matrix4_Multiply
     daddu a2, a0, zero
     b L00532738
     nop
@@ -107,7 +107,7 @@ L00532718:
     addiu a1, s0, 0x30
     addiu a0, sp, 0x90
     daddu a1, s4, zero
-    jal func_005184C0
+    jal Matrix4_Multiply
     daddu a2, a0, zero
     nop
 L00532738:

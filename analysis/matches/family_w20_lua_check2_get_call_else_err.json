@@ -2,7 +2,7 @@
  "template": "src/templates/w20_lua_check2_get_call_else_err.cpp",
  "template_sha256": "d27572fde536cc198ba663a1ea74b07b758d38a9942649d44997ae1a551d1ba5",
  "generated_source": "src/families/w20_lua_check2_get_call_else_err.cpp",
- "generated_source_sha256": "92dcc3c8c841eafdb8eb71a85488126a96e7865cf7dacdd9d88f2780f3f72a8d",
+ "generated_source_sha256": "09ead86b52313cb9fdc3f344d8ac4cdda1e61b93bf1cc509cd5967e5e9123216",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,9 +24,9 @@
    "symbols": {
     "D_007F5B20": "0x007F5B20",
     "func_00119AD0": "0x00119AD0",
-    "func_0011AB80": "0x0011AB80",
     "func_0030A710": "0x0030A710",
-    "func_003F4AB0": "0x003F4AB0"
+    "func_003F4AB0": "0x003F4AB0",
+    "sq_throwerror": "0x0011AB80"
    },
    "original_bytes_sha256": "0f8923ed929b809bdc557d3f19b43178d7146349704b5cdf6924d590f505431f",
    "compiled_function_sha256": "f854325e7a1f6a349eb60013772e9f3412d108dc85fa93cbcf75419e75d6147a",
@@ -44,9 +44,9 @@
    "symbols": {
     "D_007F6C40": "0x007F6C40",
     "func_00119AD0": "0x00119AD0",
-    "func_0011AB80": "0x0011AB80",
     "func_0030A710": "0x0030A710",
-    "func_00407B00": "0x00407B00"
+    "func_00407B00": "0x00407B00",
+    "sq_throwerror": "0x0011AB80"
    },
    "original_bytes_sha256": "d990673021e27e1fce3ac3ce9d39033959dd7af8f78553b61f62923ed57090dc",
    "compiled_function_sha256": "f854325e7a1f6a349eb60013772e9f3412d108dc85fa93cbcf75419e75d6147a",
@@ -64,9 +64,9 @@
    "symbols": {
     "D_007F8FA0": "0x007F8FA0",
     "func_00119AD0": "0x00119AD0",
-    "func_0011AB80": "0x0011AB80",
     "func_0030A710": "0x0030A710",
-    "func_0042C320": "0x0042C320"
+    "func_0042C320": "0x0042C320",
+    "sq_throwerror": "0x0011AB80"
    },
    "original_bytes_sha256": "a1eada31c73593f3324eeb40e549be0ba36b647ab60d0a0311d1a2c498080781",
    "compiled_function_sha256": "f854325e7a1f6a349eb60013772e9f3412d108dc85fa93cbcf75419e75d6147a",
@@ -74,5 +74,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

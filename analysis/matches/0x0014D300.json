@@ -10,9 +10,9 @@
   "words_total": 271,
   "reasons": [],
   "symbols": {
+    "SQVM_Push": "0x001576B0",
     "func_001360E0": "0x001360E0",
     "func_001572A0": "0x001572A0",
-    "func_001576B0": "0x001576B0",
     "func_00681890": "0x00681890"
   },
   "relocations": [
@@ -24,12 +24,12 @@
     {
       "offset": "0x1c8",
       "type": "R_MIPS_26",
-      "symbol": "func_001576B0"
+      "symbol": "SQVM_Push"
     },
     {
       "offset": "0x1d4",
       "type": "R_MIPS_26",
-      "symbol": "func_001576B0"
+      "symbol": "SQVM_Push"
     },
     {
       "offset": "0x1ec",
@@ -84,13 +84,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e70ba587e1583d90e27d978dfa58f332d55c37ae63b71f4e0349abdc917f45de",
     "source": "src/gameplay/s12i_func_0014D300.cpp",
-    "source_sha256": "38c37f736483a1160dc069573a78e997d17a4763f131ca44223859bb61c9c938",
+    "source_sha256": "9c7a064b67bd2481d106db6bee1a32e78aaca11d35fb63b136b3d672c91f1b21",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "fc8d9d0821287f8fd69fb75f99b2672a23f3fdd361e8d3cec1669f828e44d261",
+    "object_sha256": "bb09f42f17b80c1f9b90f85c95ed9c33b7e94c248e58422d091e769622774861",
     "compiled_function_sha256": "f7818434b0dc7514a7b294b29066152d1b6f3dc2a40a119194ab3b1230634de6"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

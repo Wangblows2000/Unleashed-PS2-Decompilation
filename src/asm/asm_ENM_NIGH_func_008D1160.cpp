@@ -13,7 +13,7 @@ extern "C" void func_002F7670(void);
 extern "C" void func_00388EA0(void);
 extern "C" void func_0039CC40(void);
 extern "C" void func_00508CC0(void);
-extern "C" void func_005184C0(void);
+extern "C" void Matrix4_Multiply(void);
 extern "C" void func_008D0250(void);
 extern "C" void func_008D16C0(void);
 extern "C" void func_008D16E0(void);
@@ -260,7 +260,7 @@ L008D1444:
     daddu a0, s1, zero
     daddu a1, s2, zero
     daddu a2, v0, zero
-    jal func_005184C0
+    jal Matrix4_Multiply
     addiu a0, s1, 0x550
     daddu a0, s0, zero
     daddu a1, zero, zero

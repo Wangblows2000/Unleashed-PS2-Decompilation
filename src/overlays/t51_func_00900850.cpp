@@ -104,7 +104,7 @@ void func_002F37D0(void* p);
 C_00866548 func_001F93C0(const void* p);
 void func_001F94D0(C_00866548* v, f32 k);
 SP func_008EAE10(const u32& m, const void* p, const C_00866548& v);
-void func_0010BBF0(void* a, void* b, s32 c, s32 d, SP e);
+void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 }
 inline void* GetMgr() {
     if (!D_00873234) {
@@ -126,7 +126,7 @@ extern "C" s32 func_00900850(S* s, s32* prm) {
     u32 mask = getmask(D_00873210, D_0087321C, 0x10);
     {
         SP r = func_008EAE10(mask, s->m520, pos);
-        func_0010BBF0((u8*)s + 0x20, D_00977400, 0x12D, *prm, r);
+        InvokeTargetByIdWithFileLine((u8*)s + 0x20, D_00977400, 0x12D, *prm, r);
     }
     Mtx m(s->v24());
     if (s->f704 == 0) func_002AF780(GetMgr(), 0, &m, 0, 1);

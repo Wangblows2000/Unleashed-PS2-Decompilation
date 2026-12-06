@@ -2,13 +2,13 @@
 #include "common.h"
 extern "C" void func_000D6BE0(void);
 extern "C" void func_00119B70(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_001F4400(void);
 extern "C" void func_001F46C0(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4810(void);
-extern "C" void func_001F4B60(void);
-extern "C" void func_001F5080(void);
+extern "C" void SquirrelObject_OperatorAssign(void);
+extern "C" void SqObject_GetSize(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_00259750(void);
 extern "C" void func_00259BC0(void);
@@ -59,7 +59,7 @@ extern "C" asm void func_00259420(void) {
     jal func_001F5340
     addiu a2, a2, -0x5FE0
     addiu a0, sp, 0x110
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0xE0
     addiu a0, sp, 0xE0
     jal func_001F4700
@@ -78,7 +78,7 @@ extern "C" asm void func_00259420(void) {
     addiu a2, a2, -0x6110
     ldr a1, 0xD4(sp)
     ldl a1, 0xDB(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)
@@ -100,12 +100,12 @@ L0025954C:
     jal func_001F5340
     addiu a2, a2, -0x5FF0
     addiu a0, sp, 0x110
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0xC0
     addiu a0, sp, 0xC0
     jal func_001F4700
     addiu a1, zero, -0x1
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x110
     beqz s0, L002595C0
     daddu s5, v0, zero
@@ -128,10 +128,10 @@ L002595C0:
     daddu s3, zero, zero
 L002595C8:
     addiu a1, sp, 0x110
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s3, zero
     addiu a0, sp, 0x100
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0xB0
     addiu a0, sp, 0xB0
     jal func_001F4700

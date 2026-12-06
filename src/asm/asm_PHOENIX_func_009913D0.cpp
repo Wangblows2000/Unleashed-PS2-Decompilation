@@ -30,7 +30,7 @@ extern "C" void func_0039BCD0(void);
 extern "C" void func_0039C850(void);
 extern "C" void func_0039C910(void);
 extern "C" void func_00417440(void);
-extern "C" void func_00539740(void);
+extern "C" void __construct_array(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_00984190(void);
 extern "C" void func_00985040(void);
@@ -190,7 +190,7 @@ L00991440:
     addiu a1, a1, 0x1C00
     addiu a2, a2, 0x1BA0
     addiu a3, zero, 0x20
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0x6
     lui v0, 0x87
     addiu a0, s0, 0xF30

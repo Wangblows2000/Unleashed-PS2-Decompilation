@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_000DCC90(void* l, int x);
-extern "C" void func_000DCD20(void* self, int x);
+extern "C" void BasicString_AssignCStr(void* self, int x);
 extern "C" int func_000E3FD0(void* a, int b);
 extern "C" int func_000E4140(int a);
 extern "C" int func_00108500(int a);
@@ -12,7 +12,7 @@ extern "C" void func_000D2760(void* a, int f);
 struct L { int flags; int p4; int p8; int pC; L(int x) { func_000DCC90(this, x); } };
 extern "C" void func_000DDB10(char* self, int x) {
     L l(x + 3);
-    func_000DCD20(self, x);
+    BasicString_AssignCStr(self, x);
     void* a = (l.flags & 1) ? (void*)l.p8 : (void*)((char*)&l + 1);
     int s1;
     int s0 = func_000E3FD0(a, 1);

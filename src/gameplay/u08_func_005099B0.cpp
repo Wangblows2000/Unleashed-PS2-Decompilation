@@ -1,6 +1,6 @@
 /* ASM FALLBACK: allocation size constant emitted as daddiu; C variants give addiu */
 #include "common.h"
-extern "C" void func_000D6550();
+extern "C" void Heap_Alloc();
 extern "C" void func_000D6BE0();
 extern "C" void func_00509B70();
 extern "C" void func_00509F70();
@@ -31,7 +31,7 @@ extern "C" asm void func_005099B0(void) {
     daddu a0, v0, zero
     daddu a1, zero, zero
     daddu a2, zero, zero
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a3, zero, zero
     lw v1, 0x20(s1)
     sw v0, 0x0(v1)

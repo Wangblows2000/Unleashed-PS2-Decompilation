@@ -8,8 +8,8 @@ extern W19B D_00897DC0;
 extern S509* D_00872C08;
 extern s8 D_00872C04;
 struct Inst { char pad[0x28]; int mode; };
-extern "C" void func_000D6480(int);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(int);
+extern "C" void HeapStack_Pop();
 extern "C" void func_000D0230(S509*);
 extern "C" void func_000D02D0();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
@@ -34,7 +34,7 @@ static inline Inst* get() {
     return (Inst*)D_00872C08;
 }
 extern "C" void func_004629F0(char* t) {
-    func_000D6480(1);
+    HeapStack_Push(1);
     {
         C_00850390 a(*(char**)(t + 0x50) + 0x38);
         func_00286430(&a, 0);
@@ -51,5 +51,5 @@ extern "C" void func_004629F0(char* t) {
         func_00462F40(*(void**)(t + 0x50));
     }
     func_00463020(*(void**)(t + 0x50), 1);
-    func_000D64A0();
+    HeapStack_Pop();
 }

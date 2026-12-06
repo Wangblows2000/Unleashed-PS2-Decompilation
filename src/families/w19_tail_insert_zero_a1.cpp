@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x000D66E0 (20 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: forwarder `func_000D6550(a, 0, b, c)` as a tail call. Real names unknown.
+// Family template: forwarder `Heap_Alloc(a, 0, b, c)` as a tail call. Real names unknown.
 // SYMBOL: func_000D66E0
 #include "common.h"
-extern "C" void* func_000D6550(void* a, s32 z, void* b, void* c);
+extern "C" void* Heap_Alloc(void* a, s32 z, void* b, void* c);
 extern "C" void* func_000D66E0(void* a, void* b, void* c) {
-    return func_000D6550(a, 0, b, c);
+    return Heap_Alloc(a, 0, b, c);
 }
 #endif

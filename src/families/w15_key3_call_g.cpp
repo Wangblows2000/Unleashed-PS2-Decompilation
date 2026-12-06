@@ -3,20 +3,20 @@
 
 /* PS2ROOT/BIN/ENM_DAY.BIN 0x00907A40 (96 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: func_008F1A40(this, func_001FEE70(func_001FE690(&a), func_001FE960(&b, 16)), D_00942B10[0]) where a and b are
+// Family template: func_008F1A40(this, func_001FEE70(func_001FE690(&a), Bitset128_ConstructWithBit(&b, 16)), D_00942B10[0]) where a and b are
 // 16-byte locals filled by the callees, which return pointers. Seed ENM_DAY 0x00907A40. Types and names UNKNOWN
 // (TENTATIVE: key/handle construction).
 // SYMBOL: func_00907A40
 #include "common.h"
 struct W15T16 { u32 w[4]; };
 extern "C" W15T16* func_001FE690(W15T16* out);
-extern "C" W15T16* func_001FE960(W15T16* out, s32 n);
+extern "C" W15T16* Bitset128_ConstructWithBit(W15T16* out, s32 n);
 extern "C" void* func_001FEE70(W15T16* a, W15T16* b);
 extern "C" void func_008F1A40(void* s, void* k, u32 v);
 extern "C" u32 D_00942B10[];
 extern "C" void func_00907A40(void* s) {
     W15T16 a;
     W15T16 b;
-    func_008F1A40(s, func_001FEE70(func_001FE690(&a), func_001FE960(&b, 16)), D_00942B10[0]);
+    func_008F1A40(s, func_001FEE70(func_001FE690(&a), Bitset128_ConstructWithBit(&b, 16)), D_00942B10[0]);
 }
 #endif

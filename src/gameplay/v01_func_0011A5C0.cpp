@@ -13,7 +13,7 @@ extern "C" void func_0011A890(Val* v, Ent* e);
 extern "C" void func_00118C60(Val* v, Ent* e);
 extern "C" s32 func_00155790(void* self, Op* op, Val* a, Val* b, s32, s32);
 extern "C" void func_001575E0(void* self, s32);
-extern "C" s32 func_0011AB80(void* self, char* msg);
+extern "C" s32 sq_throwerror(void* self, char* msg);
 inline Ent* Resolve(Ent* e) {
     if (e->type != 0x08010000) return e;
     return (Ent*)(e->ptr + 0xC);
@@ -67,9 +67,9 @@ extern "C" s32 func_0011A5C0(void* self, s32 idx) {
     }
     default:
         func_001575E0(self, 1);
-        return func_0011AB80(self, D_007AACF0);
+        return sq_throwerror(self, D_007AACF0);
     }
 err:
     func_001575E0(self, 1);
-    return func_0011AB80(self, D_007AACD0);
+    return sq_throwerror(self, D_007AACD0);
 }

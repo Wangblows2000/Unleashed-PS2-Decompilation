@@ -96,10 +96,32 @@ def orig_bytes(mod: str, addr: int, size: int) -> bytes:
     return mwmatch.original_bytes(REPO / "orig" / mod, addr, size)
 
 
+_NAMES: dict[str, str] | None = None
+
+
+def applied_names() -> dict[str, str]:
+    """func_<ADDR> -> evidence-backed name, from config/symbols.txt entries written by tools/naming/apply.py.
+    The matcher verifies those names at their addresses through the same file, so renaming does not weaken R6."""
+    global _NAMES
+    if _NAMES is None:
+        _NAMES = {}
+        for line in (REPO / "config" / "symbols.txt").read_text().splitlines():
+            m = re.match(r"\s*([A-Za-z_]\w*)\s*=\s*0x([0-9A-Fa-f]{8});.*tools/naming", line)
+            if m:
+                _NAMES[f"func_{m.group(2).upper()}"] = m.group(1)
+    return _NAMES
+
+
+def apply_names(s: str) -> str:
+    names = applied_names()
+    return re.sub(r"\bfunc_[0-9A-F]{8}\b", lambda m: names.get(m.group(0), m.group(0)), s) if names else s
+
+
 def render(tpl: str, self_addr: str, values: dict[int, str], ints: dict[int, int] | None = None) -> str:
     s = tpl.replace("@SELF@", self_addr)
     s = re.sub(r"@A(\d+)@", lambda m: values[int(m.group(1))], s)
-    return re.sub(r"@N(\d+)@", lambda m: str((ints or NDUMMY)[int(m.group(1))]), s)
+    s = re.sub(r"@N(\d+)@", lambda m: str((ints or NDUMMY)[int(m.group(1))]), s)
+    return apply_names(s)       # per-instance name mapping (address names stay where no name is applied)
 
 
 def symbol_line(tpl: str) -> str:

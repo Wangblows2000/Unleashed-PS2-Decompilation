@@ -6,12 +6,12 @@
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
 // SYMBOL: func_002C7F40
 #include "common.h"
-extern "C" void* func_00286620(void*, void*);
+extern "C" void* CsdmRCPtr_Assign(void*, void*);
 extern "C" void* func_000FEAD0(void*, void*);
 extern "C" void* func_002C7F40(void* p0, void* p1) {
     void* t1 = *(void**)((u8*)p1 + 0);
     *(u32*)((u8*)p0 + 0) = (u32)t1;
-    void* r1 = func_00286620((void*)((u8*)p0 + 4), (void*)((u8*)p1 + 4));
+    void* r1 = CsdmRCPtr_Assign((void*)((u8*)p0 + 4), (void*)((u8*)p1 + 4));
     void* r2 = func_000FEAD0((void*)((u8*)p0 + 12), (void*)((u8*)p1 + 12));
     return p0;
 }

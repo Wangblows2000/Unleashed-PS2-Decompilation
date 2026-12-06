@@ -39,9 +39,9 @@ extern char D_00944B30[];
 void func_00926F80(void* self, void* src);
 s32 func_001F5230(void* src, const char* key);
 CD_001F4700 func_001F5340(void* src, const char* key);
-s32 func_001F4B60(const CD_001F4700& t);
-CD_001F4700 func_001F5080(const CD_001F4700& t, s32 i);
-void func_0011AAD0(void* d, T70Y y);
+s32 SqObject_GetSize(const CD_001F4700& t);
+CD_001F4700 SquirrelObject_GetValueInt(const CD_001F4700& t, s32 i);
+void sq_pushobject(void* d, T70Y y);
 s32 func_001F44C0(T70Z c, void* d, s32 n);
 void func_00119B70(void* d);
 void* func_000D6BE0(int n);
@@ -51,7 +51,7 @@ f32 func_002A36E0(void* self, const CD_001F4700& t, const char* k1, const char* 
 s32 func_002A4650(void* self, const CD_001F4700& t, const char* key, s32 def);
 }
 static inline s32 get_int(const CD_001F4700& t) {
-    func_0011AAD0(D_00872F70, t.y);
+    sq_pushobject(D_00872F70, t.y);
     s32 v = func_001F44C0(T70Z(), D_00872F70, -1);
     func_00119B70(D_00872F70);
     return v;
@@ -59,10 +59,10 @@ static inline s32 get_int(const CD_001F4700& t) {
 extern "C" void func_00927100(S_00927100* self, void* src) {
     func_00926F80(self, src);
     if (func_001F5230(src, D_00944A90)) {
-        self->n68 = func_001F4B60(func_001F5340(src, D_00944A90));
+        self->n68 = SqObject_GetSize(func_001F5340(src, D_00944A90));
         self->p64 = (s32*)func_000D6BE0(self->n68 << 2);
         for (s32 i = 0; i < self->n68; i++) {
-            self->p64[i] = get_int(func_001F5080(func_001F5340(src, D_00944A90), i));
+            self->p64[i] = get_int(SquirrelObject_GetValueInt(func_001F5340(src, D_00944A90), i));
         }
     }
     self->i60 = func_002A4170(self, src, D_00944A98, 0);
@@ -86,19 +86,19 @@ extern "C" void func_00927100(S_00927100* self, void* src) {
     }
     if (func_001F5230(src, D_00944B08)) {
         CD_001F4700 t = func_001F5340(src, D_00944B08);
-        self->n10 = func_001F4B60(t);
+        self->n10 = SqObject_GetSize(t);
         if (self->n10 > 0) {
             self->p0C = (E2*)func_000D6BE0(self->n10 << 3);
             func_0067ECC8(self->p0C, 0, self->n10 << 3);
             E2* e2 = self->p0C;
             for (s32 j = 0; j < self->n10; j++, e2++) {
-                e2->n = func_001F4B60(func_001F5080(t, j));
+                e2->n = SqObject_GetSize(SquirrelObject_GetValueInt(t, j));
                 if (e2->n > 0) {
                     e2->p = (E3*)func_000D6BE0(e2->n << 4);
                     func_0067ECC8(e2->p, 0, e2->n << 4);
                     E3* e3 = e2->p;
                     for (s32 k = 0; k < e2->n; k++, e3++) {
-                        CD_001F4700 c = func_001F5080(func_001F5080(t, j), k);
+                        CD_001F4700 c = SquirrelObject_GetValueInt(SquirrelObject_GetValueInt(t, j), k);
                         e3->type = func_002A4650(self, c, D_00944B18, -1);
                         e3->val = (f32)func_002A4650(self, c, D_00944B28, -1);
                         e3->h = func_002A4650(self, c, D_00944B30, e3->type == 5 ? 0xB4 : 0);

@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void* func_000D6BD0(unsigned int n);
 extern "C" void TObject_Construct(void* p, void* a);
-extern "C" void func_00539740(void* p, void* ctor, void* dtor, int size, int n);
+extern "C" void __construct_array(void* p, void* ctor, void* dtor, int size, int n);
 extern "C" void func_00440B80();
 extern "C" void func_004408D0();
 extern "C" u8 D_00859420[];
@@ -28,7 +28,7 @@ extern "C" S_00440CD0* func_00440CD0(void* a) {
         p->p44 = 0;
         p->a34 = 0;
         p->a30 = 0;
-        func_00539740(p->e, (void*)func_00440B80, (void*)func_004408D0, 0x28, 0x10);
+        __construct_array(p->e, (void*)func_00440B80, (void*)func_004408D0, 0x28, 0x10);
         p->vt = D_00872118;
         for (int i = 0; i < 16; i++) {
             char* b = (char*)p + i * 0x28;

@@ -2,15 +2,15 @@
 #include "common.h"
 extern "C" void func_000D2760(void);
 extern "C" void func_000DCC90(void);
-extern "C" void func_000DCD20(void);
+extern "C" void BasicString_AssignCStr(void);
 extern "C" void func_000FEAD0(void);
 extern "C" void func_00100740(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void sq_call(void);
 extern "C" void func_001F46B0(void);
 extern "C" void func_001F46C0(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4810(void);
+extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5C00(void);
 extern "C" void func_002173B0(void);
@@ -140,7 +140,7 @@ L002C8494:
     addiu a1, a1, -0x1858
     sb zero, 0x131(s4)
     sb zero, 0x132(s4)
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     sb zero, 0xEC(s4)
     b L002C84F0
     lw a0, 0x8(s4)
@@ -207,7 +207,7 @@ L002C8588:
     jal func_001F5C00
     sw v0, 0x4D0(sp)
     daddu a1, v0, zero
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a0, s0, 0x4
     lui a2, 0x7D
     addiu a0, sp, 0x518
@@ -215,17 +215,17 @@ L002C8588:
     jal func_001F5340
     addiu a2, a2, -0x1840
     addiu a0, s0, 0x10
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x518
     addiu a0, sp, 0x518
     jal func_001F4700
     addiu a1, zero, -0x1
     ldr a1, 0x4E4(sp)
     ldl a1, 0x4EB(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, 0x4D0(sp)
     ld a1, 0x4D8(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, 0x4D0(sp)
     lw a0, 0x4D0(sp)
     addiu a1, zero, 0x1
@@ -566,7 +566,7 @@ L002C8AA4:
 L002C8ACC:
     addiu a1, a1, -0x17C0
 L002C8AD0:
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a0, s4, 0x118
     addiu v0, zero, -0x1
     b L002C8754
@@ -1340,7 +1340,7 @@ L002C95C8:
 L002C9634:
     addiu a1, a1, -0x17C0
 L002C9638:
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a0, s4, 0x118
     addiu v1, zero, -0x1
     addiu v0, zero, 0x1

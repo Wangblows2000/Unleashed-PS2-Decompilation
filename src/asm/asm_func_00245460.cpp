@@ -57,7 +57,7 @@ extern "C" void func_003EDBC0(void);
 extern "C" void func_0042D110(void);
 extern "C" void func_004E2CF0(void);
 extern "C" void func_004E3C10(void);
-extern "C" void func_00539740(void);
+extern "C" void __construct_array(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
 extern "C" asm void CEvilSonic_Construct(void) {
@@ -124,7 +124,7 @@ extern "C" asm void CEvilSonic_Construct(void) {
     addiu a1, a1, -0x69E0
     addiu a2, a2, -0x6950
     addiu a3, zero, 0x40
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0x2
     lui a1, 0x28
     lui a2, 0x28
@@ -132,7 +132,7 @@ extern "C" asm void CEvilSonic_Construct(void) {
     addiu a1, a1, -0x37E0
     addiu a2, a2, -0x3730
     addiu a3, zero, 0x90
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0x2
     jal func_0025DEB0
     addiu a0, s3, 0x860
@@ -188,7 +188,7 @@ extern "C" asm void CEvilSonic_Construct(void) {
     addiu a1, a1, -0x1040
     addiu a2, a2, -0xFE0
     addiu a3, zero, 0x100
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0x2
     lui v0, 0x85
     addiu a0, s3, 0x1DA0
@@ -225,7 +225,7 @@ extern "C" asm void CEvilSonic_Construct(void) {
     addiu a1, a1, 0x6EB0
     addiu a2, a2, 0x6F40
     addiu a3, zero, 0x90
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0xC
     jal func_002F6EB0
     addiu a0, s3, 0x2520
@@ -268,7 +268,7 @@ extern "C" asm void CEvilSonic_Construct(void) {
     addiu a1, a1, 0x39C0
     addiu a2, a2, 0x5CE0
     addiu a3, zero, 0x20
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0x10
     addiu a0, s3, 0x2DD4
     jal func_003ED590
@@ -320,7 +320,7 @@ L0024581C:
     addiu a2, a2, 0x5C10
     addiu a3, zero, 0x50
     addiu t0, zero, 0x2
-    jal func_00539740
+    jal __construct_array
     sw zero, 0x340C(s3)
     jal func_003ED630
     addiu a0, s3, 0x34B0

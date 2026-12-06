@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x001F9E80 (56 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: build a 0x40-byte temporary with func_001FA1B0(&tmp), then call func_005184C0(this, this, &tmp).
+// Family template: build a 0x40-byte temporary with func_001FA1B0(&tmp), then call Matrix4_Multiply(this, this, &tmp).
 // Real names and types unknown (64-byte temporary, e.g. a 4x4 matrix).
 // SYMBOL: func_001F9E80
 #include "common.h"
@@ -14,17 +14,17 @@ struct W4Mtx44 {
 };
 #endif
 extern "C" void func_001FA1B0(W4Mtx44* out);
-extern "C" void func_005184C0(void* dst, void* src, W4Mtx44* m);
+extern "C" void Matrix4_Multiply(void* dst, void* src, W4Mtx44* m);
 extern "C" void func_001F9E80(void* self) {
     W4Mtx44 tmp;
     func_001FA1B0(&tmp);
-    func_005184C0(self, self, &tmp);
+    Matrix4_Multiply(self, self, &tmp);
 }
 #endif
 
 /* SLUS_218.46 0x001F9EC0 (56 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: build a 0x40-byte temporary with func_001FA230(&tmp), then call func_005184C0(this, this, &tmp).
+// Family template: build a 0x40-byte temporary with func_001FA230(&tmp), then call Matrix4_Multiply(this, this, &tmp).
 // Real names and types unknown (64-byte temporary, e.g. a 4x4 matrix).
 // SYMBOL: func_001F9EC0
 #include "common.h"
@@ -35,17 +35,17 @@ struct W4Mtx44 {
 };
 #endif
 extern "C" void func_001FA230(W4Mtx44* out);
-extern "C" void func_005184C0(void* dst, void* src, W4Mtx44* m);
+extern "C" void Matrix4_Multiply(void* dst, void* src, W4Mtx44* m);
 extern "C" void func_001F9EC0(void* self) {
     W4Mtx44 tmp;
     func_001FA230(&tmp);
-    func_005184C0(self, self, &tmp);
+    Matrix4_Multiply(self, self, &tmp);
 }
 #endif
 
 /* SLUS_218.46 0x001F9F50 (56 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: build a 0x40-byte temporary with func_001FA2C0(&tmp), then call func_005184C0(this, this, &tmp).
+// Family template: build a 0x40-byte temporary with func_001FA2C0(&tmp), then call Matrix4_Multiply(this, this, &tmp).
 // Real names and types unknown (64-byte temporary, e.g. a 4x4 matrix).
 // SYMBOL: func_001F9F50
 #include "common.h"
@@ -56,17 +56,17 @@ struct W4Mtx44 {
 };
 #endif
 extern "C" void func_001FA2C0(W4Mtx44* out);
-extern "C" void func_005184C0(void* dst, void* src, W4Mtx44* m);
+extern "C" void Matrix4_Multiply(void* dst, void* src, W4Mtx44* m);
 extern "C" void func_001F9F50(void* self) {
     W4Mtx44 tmp;
     func_001FA2C0(&tmp);
-    func_005184C0(self, self, &tmp);
+    Matrix4_Multiply(self, self, &tmp);
 }
 #endif
 
 /* SLUS_218.46 0x001F9FE0 (56 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: build a 0x40-byte temporary with func_001FA350(&tmp), then call func_005184C0(this, this, &tmp).
+// Family template: build a 0x40-byte temporary with func_001FA350(&tmp), then call Matrix4_Multiply(this, this, &tmp).
 // Real names and types unknown (64-byte temporary, e.g. a 4x4 matrix).
 // SYMBOL: func_001F9FE0
 #include "common.h"
@@ -77,10 +77,10 @@ struct W4Mtx44 {
 };
 #endif
 extern "C" void func_001FA350(W4Mtx44* out);
-extern "C" void func_005184C0(void* dst, void* src, W4Mtx44* m);
+extern "C" void Matrix4_Multiply(void* dst, void* src, W4Mtx44* m);
 extern "C" void func_001F9FE0(void* self) {
     W4Mtx44 tmp;
     func_001FA350(&tmp);
-    func_005184C0(self, self, &tmp);
+    Matrix4_Multiply(self, self, &tmp);
 }
 #endif

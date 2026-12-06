@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_000D6BF0(void*);
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0();
 extern "C" void func_000E5460(void*);
 extern "C" void func_000E53B0(void*);
@@ -28,7 +28,7 @@ public:
     virtual ~C_0085BC20();
     void operator delete(void* p) { func_000D6BF0(p); }
 };
-#define INITA() if (!D_00872CD8) { if (!D_00872C48) { func_000E4C90(&D_00877120); func_00539F80(&D_00877120, func_000E4CE0, D_008983C0); D_00872C48 = 1; } D_00872CD8 = (UnkS*)&D_00877120; }
+#define INITA() if (!D_00872CD8) { if (!D_00872C48) { TMainTask_Construct(&D_00877120); func_00539F80(&D_00877120, func_000E4CE0, D_008983C0); D_00872C48 = 1; } D_00872CD8 = (UnkS*)&D_00877120; }
 C_0085BC20::~C_0085BC20() {
     INITA()
     D_00872CD8->v3(1.0f);

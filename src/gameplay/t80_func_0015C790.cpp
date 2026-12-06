@@ -10,8 +10,8 @@ extern "C" char D_007ACE00[];
 extern "C" char D_007ACE20[];
 extern "C" char D_007ACE80[];
 extern "C" char D_007ACE58[];
-extern "C" s32 func_001199F0(void* v, s32 idx, void** p, void* tag);
-extern "C" s32 func_0011AB80(void* v, const char* msg);
+extern "C" s32 sq_getinstanceup(void* v, s32 idx, void** p, void* tag);
+extern "C" s32 sq_throwerror(void* v, const char* msg);
 extern "C" s32 func_00158680(void* v, s32 idx, void** p);
 extern "C" s32 func_001586D0(void* v, s32 idx);
 extern "C" void func_00116CB0(void* v, s32 n);
@@ -19,15 +19,15 @@ extern "C" s32 func_0015C790(void* v) {
     void* data;
     s32 size;
     UnkVirt_0015C790* self = 0;
-    if (func_001199F0(v, 1, (void**)&self, (void*)0x80000000) < 0)
-        return func_0011AB80(v, D_007ACE00);
+    if (sq_getinstanceup(v, 1, (void**)&self, (void*)0x80000000) < 0)
+        return sq_throwerror(v, D_007ACE00);
     if (!self->IsValid())
-        return func_0011AB80(v, D_007ACE20);
+        return sq_throwerror(v, D_007ACE20);
     if (func_00158680(v, 2, &data) < 0)
-        return func_0011AB80(v, D_007ACE80);
+        return sq_throwerror(v, D_007ACE80);
     size = func_001586D0(v, 2);
     if (self->Write(data, size) != size)
-        return func_0011AB80(v, D_007ACE58);
+        return sq_throwerror(v, D_007ACE58);
     func_00116CB0(v, size);
     return 1;
 }

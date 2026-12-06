@@ -25,7 +25,7 @@ void func_000D15C0(const C_0084A6A0& e);
 void* func_000D6BD0(unsigned int);
 void func_000E9D30(void* pn, void* p, void* q);
 }
-extern "C" void func_00163E30(void*);
+extern "C" void CStateMachineBase_CStateBase_Construct(void*);
 extern "C" u8 D_00851950[];
 extern "C" u8 D_00851890[];
 struct CC_00163E30 { virtual void v0(); virtual void v1(); virtual void v2(); virtual ~CC_00163E30(); char pad[0x58]; CC_00163E30(); };
@@ -83,7 +83,7 @@ SP func_00163F80(void*, f32, SPD);
 static inline void Spawn(void* a) {
     C_00851890* p;
     if ((p = (C_00851890*)func_000D6BD0(0x5C)) != 0) {
-        func_00163E30(p);
+        CStateMachineBase_CStateBase_Construct(p);
         *(void**)p = D_00851950;
         *(void**)p = D_00851890;
     }

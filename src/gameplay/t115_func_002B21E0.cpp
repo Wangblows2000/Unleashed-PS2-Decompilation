@@ -70,14 +70,14 @@ extern "C" char D_007CDB40[];
 extern "C" char* func_00164070();
 extern "C" SP2 func_002B2760(void* a, void* b, void* c, void* d);
 extern "C" SP2 func_002B25A0(Z* a, void* b, void* c, void* d);
-extern "C" void func_0010BBF0(void* a, char* s, int n, void* v, UnkSharedPtr p);
+extern "C" void InvokeTargetByIdWithFileLine(void* a, char* s, int n, void* v, UnkSharedPtr p);
 extern "C" void func_002B21E0(char* self) {
     char* g = func_00164070();
     void* o = *(void**)(g + 0x344);
     if (*(u8*)(self + 0x60) == 0) {
-        func_0010BBF0(g + 0x20, D_007CDB40, 0x241, o, func_002B2760(self + 0x64, self + 0xC0, self + 0xD0, self + 0xE0));
+        InvokeTargetByIdWithFileLine(g + 0x20, D_007CDB40, 0x241, o, func_002B2760(self + 0x64, self + 0xC0, self + 0xD0, self + 0xE0));
     } else {
         Z z;
-        func_0010BBF0(g + 0x20, D_007CDB40, 0x24E, o, func_002B25A0(&z, self + 0xC0, self + 0xD0, self + 0xE0));
+        InvokeTargetByIdWithFileLine(g + 0x20, D_007CDB40, 0x24E, o, func_002B25A0(&z, self + 0xC0, self + 0xD0, self + 0xE0));
     }
 }

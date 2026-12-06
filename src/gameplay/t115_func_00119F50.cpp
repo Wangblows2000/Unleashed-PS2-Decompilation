@@ -6,7 +6,7 @@ extern "C" E* func_00157770(T* t, int i);
 extern "C" char* func_00149EE0(int k, int n);
 extern "C" s32 func_0014DF20(int f);
 extern "C" void func_00681230(char* b, char* f, s32 v);
-extern "C" s32 func_0011AB80(T* t, char* s);
+extern "C" s32 sq_throwerror(T* t, char* s);
 extern "C" s32 func_0013EF10(void* a, void* b);
 extern "C" void func_00157540(T* t);
 extern "C" char D_007AAA70[];
@@ -14,7 +14,7 @@ extern "C" char D_007AACA8[];
 static inline s32 invalidtype(T* t, int fl) {
     char* b = func_00149EE0(t->k, 0x64);
     func_00681230(b, D_007AAA70, func_0014DF20(fl));
-    return func_0011AB80(t, func_00149EE0(t->k, -1));
+    return sq_throwerror(t, func_00149EE0(t->k, -1));
 }
 extern "C" s32 func_00119F50(T* t, int idx) {
     E* e;
@@ -25,7 +25,7 @@ extern "C" s32 func_00119F50(T* t, int idx) {
     switch (type) {
     case 0xA000020:
         if (mt->type == 0xA000020) {
-            if (!func_0013EF10(e->p, mt->p)) return func_0011AB80(t, D_007AACA8);
+            if (!func_0013EF10(e->p, mt->p)) return sq_throwerror(t, D_007AACA8);
             func_00157540(t);
         } else if (mt->type == 0x1000001) {
             func_0013EF10(e->p, 0);

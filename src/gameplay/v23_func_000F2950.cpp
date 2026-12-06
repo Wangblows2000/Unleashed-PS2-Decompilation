@@ -5,7 +5,7 @@ struct Fn {
     char functor[0x1C];
     ~Fn() { if (vt) { if (vt->manager) vt->manager(functor, functor, 1); vt = 0; } }
 };
-extern "C" void* func_000D6550(int, int, int, int);
+extern "C" void* Heap_Alloc(int, int, int, int);
 extern "C" void* func_000D6BD0(unsigned int);
 class CC_000F3E00 {
 public:
@@ -81,7 +81,7 @@ extern "C" void* D_00754AB8[];
 extern "C" void* D_00754ABC[];
 struct S { char pad[0xA4]; CC_000F3E00** t; };
 extern "C" void func_000F2950(S* s) {
-    s->t = (CC_000F3E00**)func_000D6550(0xB4, 0, 0, 0);
+    s->t = (CC_000F3E00**)Heap_Alloc(0xB4, 0, 0, 0);
     s->t[0] = new CC_000F3E00(D_00754A10[0], func_000F7580());
     s->t[1] = new CC_000F3E00(D_00754A14[0], func_000F7580());
     s->t[2] = new CC_000F3E00(D_00754A18[0], func_000F76F0());

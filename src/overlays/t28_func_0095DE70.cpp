@@ -37,7 +37,7 @@ extern "C" void func_0095F2E0(S* t, s32 n);
 extern "C" void* func_001FE730(B16*, s32);
 extern "C" void* func_001FECE0(B16*, s32, s32, s32, s32, s32);
 extern "C" void* func_001FE690(B16*);
-extern "C" void* func_001FE960(B16*, s32);
+extern "C" void* Bitset128_ConstructWithBit(B16*, s32);
 extern "C" void* func_001FEF90(void*, void*, void*);
 extern "C" Obj* func_0020EFE0(void* o, BB* owner, void* shape, void* pos, void* rot, void* f, void* d);
 extern "C" void func_00213000(void* o, f32 v);
@@ -57,7 +57,7 @@ extern "C" void func_0095DE70(S* t) {
         void* k1b = func_001FECE0(&B16(), 0x26, 0x23, 0x25, 0x1B, 7);
         void* k1 = func_001FEF90(D_00872FAC, k1a, k1b);
         void* k2a = func_001FE690(&B16());
-        void* k2b = func_001FE960(&B16(), 8);
+        void* k2b = Bitset128_ConstructWithBit(&B16(), 8);
         void* k = func_001FEF90(k1, k2a, k2b);
         C_00866548 c(t->v520);
         Obj* o = (Obj*)func_000D6BD0(0x1B0);

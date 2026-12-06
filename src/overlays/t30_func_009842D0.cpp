@@ -8,7 +8,7 @@ extern "C" void* func_00552A30(void*, s32, s32);
 extern "C" void* func_00595780(void*, V4*, V4*, f32);
 extern "C" void* func_0059DE20(void*, f32);
 extern "C" void* func_001FE690(Q*);
-extern "C" void* func_001FE960(Q*, s32);
+extern "C" void* Bitset128_ConstructWithBit(Q*, s32);
 extern "C" void* func_001FEE70(void*, void*);
 extern "C" void func_002F7090(void*, void*, void*, void*);
 extern "C" void func_002F70D0(void*, void*, void*, void*);
@@ -37,7 +37,7 @@ extern "C" void func_009842D0(S* s) {
     a.x = -0.625f; a.y = -0.5f; a.z = 0.0f; a.w = 0.0f;
     b.x = 0.625f; b.y = -0.5f; b.z = 0.0f; b.w = 0.0f;
     void* x = func_001FE690(&qa);
-    void* n = func_001FEE70(x, func_001FE960(&qb, 0x10));
+    void* n = func_001FEE70(x, Bitset128_ConstructWithBit(&qb, 0x10));
     u = alloc(0x40);
     r = u;
     if (u) r = func_00595780(u, &a, &b, 2.0f);

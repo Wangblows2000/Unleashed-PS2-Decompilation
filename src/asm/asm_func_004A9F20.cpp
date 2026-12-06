@@ -14,7 +14,7 @@ extern "C" void func_00218430(void);
 extern "C" void func_00218A10(void);
 extern "C" void func_002194A0(void);
 extern "C" void func_00222FE0(void);
-extern "C" void func_00223130(void);
+extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_00282600(void);
 extern "C" void func_00282660(void);
 extern "C" void func_00286410(void);
@@ -22,7 +22,7 @@ extern "C" void func_00286430(void);
 extern "C" void func_002864C0(void);
 extern "C" void func_00286520(void);
 extern "C" void func_002865A0(void);
-extern "C" void func_00286620(void);
+extern "C" void CsdmRCPtr_Assign(void);
 extern "C" void func_00287870(void);
 extern "C" void func_00287E30(void);
 extern "C" void func_002C0BE0(void);
@@ -129,7 +129,7 @@ L004AA040:
     b L004AAA40
     nop
 L004AA054:
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     addiu a1, s4, 0x18C
     lui a1, 0x80
     addiu a0, s4, 0x128
@@ -360,7 +360,7 @@ L004AA370:
     addiu a0, s4, 0x128
     sw v0, 0x290(s4)
     addiu a1, s4, 0x18C
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     sw v0, 0x294(s4)
     sll v1, s6, 1
     daddu s0, zero, zero
@@ -513,7 +513,7 @@ L004AA4C0:
     jal func_00218A10
     addiu a2, a2, 0x2818
     addiu a0, sp, 0xE0
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0xB0
     lui v0, 0x85
     addiu a0, sp, 0xB0
@@ -533,7 +533,7 @@ L004AA4C0:
     jal func_00287870
     addiu a2, a2, 0x2850
     addiu a0, sp, 0xD8
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0xA8
     lui v0, 0x85
     addiu a0, sp, 0xA8
@@ -573,7 +573,7 @@ L004AA6B4:
     jal func_00287870
     addiu a2, a2, 0x2860
     addiu a0, sp, 0xD8
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0x98
     lui v0, 0x85
     addiu a0, sp, 0x98
@@ -610,7 +610,7 @@ L004AA74C:
     jal func_00218A10
     addiu a2, a2, 0x2830
     addiu a0, sp, 0xE0
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0x88
     lui v0, 0x85
     addiu a0, sp, 0x88
@@ -644,7 +644,7 @@ L004AA7B4:
     jal func_00286430
     sw v0, 0xE0(sp)
     addiu a0, s4, 0x128
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     addiu a1, s4, 0x18C
     lui a1, 0x80
     addiu a0, s4, 0x128

@@ -6,7 +6,7 @@ extern "C" u8 D_00877120[];
 extern "C" u8 D_00886A80[];
 extern "C" u8 D_008549E0[];
 extern "C" u8 D_00854A10[];
-extern "C" void func_000E4C90(void* self);
+extern "C" void TMainTask_Construct(void* self);
 extern "C" void func_000E4CE0(void* self, s32 flags);
 extern "C" s32 func_000E5540(void* self, s32 n);
 extern "C" void func_00108940(void* self, void* src, s32 a);
@@ -19,7 +19,7 @@ extern "C" void func_001F80F0(void* self, void* t);
 extern "C" void* func_003502A0(u8* self, s32* src) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             __register_global_object(D_00877120, (void*)func_000E4CE0, D_00886A80);
             D_00872C48 = 1;
         }

@@ -2,11 +2,11 @@
 #include "common.h"
 extern "C" void func_000D2760(void);
 extern "C" void func_000DCC90(void);
-extern "C" void func_000DCD20(void);
+extern "C" void BasicString_AssignCStr(void);
 extern "C" void func_000F98C0(void);
 extern "C" void func_00100740(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F5080(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5460(void);
 extern "C" void func_001F54F0(void);
 extern "C" void func_001F5580(void);
@@ -197,7 +197,7 @@ L004A2BBC:
     nop
     addiu a0, sp, 0x110
     addiu a1, s4, 0x224
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s3, zero
     lui a1, 0x80
     addiu a0, sp, 0x110
@@ -209,7 +209,7 @@ L004A2BBC:
     addiu a1, zero, -0x1
     addiu a0, sp, 0x100
     addiu a1, s4, 0x224
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s3, zero
     lui a1, 0x80
     addiu a0, sp, 0x100
@@ -223,7 +223,7 @@ L004A2BBC:
     addiu a1, zero, -0x1
     addiu a0, sp, 0xF0
     addiu a1, s4, 0x224
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s3, zero
     lui a1, 0x80
     addiu a0, sp, 0xF0
@@ -259,7 +259,7 @@ L004A2BBC:
     sll v1, v1, 2
     addu v0, v0, v1
     lwc1 $f21, 0x20(v0)
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s3, zero
     lui a1, 0x80
     addiu a0, sp, 0xD0
@@ -272,7 +272,7 @@ L004A2BBC:
     sub.s $f20, $f0, $f1
     addiu a0, sp, 0xC0
     addiu a1, s4, 0x24C
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     lui a1, 0x80
     addiu a0, sp, 0xC0
@@ -308,7 +308,7 @@ L004A2D80:
     addiu a1, zero, -0x1
     addiu a0, sp, 0xB0
     addiu a1, s4, 0x24C
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     lui a1, 0x80
     addiu a0, sp, 0xB0
@@ -354,7 +354,7 @@ L004A2DC8:
     bltz s5, L004A2E50
     nop
     lw a1, 0x0(s7)
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a0, sp, 0x140
     daddu s1, s5, zero
 L004A2E50:

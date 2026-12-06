@@ -2,8 +2,8 @@
 extern "C" void* D_00872F70;
 struct P { int a, b; };
 extern "C" void func_0011AB60(void* p);
-extern "C" void func_0011AAD0(void* g, P p);
-extern "C" void func_00116C00(void* g, int x, int y);
+extern "C" void sq_pushobject(void* g, P p);
+extern "C" void sq_pushstring(void* g, int x, int y);
 extern "C" int func_0011A500(void* g, int x);
 extern "C" void func_0011A930(void* g, int x, P* o);
 extern "C" void func_00116B70(void* g, void* p);
@@ -21,8 +21,8 @@ public:
 struct In { int pad; P p; };
 extern "C" int func_001F5340(C_0084F410* out, In* in, int x) {
     C_0084F410 obj;
-    func_0011AAD0(D_00872F70, in->p);
-    func_00116C00(D_00872F70, x, -1);
+    sq_pushobject(D_00872F70, in->p);
+    sq_pushstring(D_00872F70, x, -1);
     bool ok = func_0011A500(D_00872F70, -2) >= 0;
     if (ok) {
         P t;

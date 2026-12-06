@@ -18,7 +18,7 @@ extern s8 D_00872C4C;
 extern "C" {
 void func_002C2510(SA*);
 void func_002C2570();
-void func_000E4C90(SB*);
+void TMainTask_Construct(SB*);
 void func_000E4CE0();
 void func_00222930(SC*);
 void func_00222940();
@@ -49,7 +49,7 @@ inline SA* instA() {
 inline SB* instB() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(&D_00877120);
+            TMainTask_Construct(&D_00877120);
             func_00539F80(&D_00877120, func_000E4CE0, &D_00877110);
             D_00872C48 = 1;
         }

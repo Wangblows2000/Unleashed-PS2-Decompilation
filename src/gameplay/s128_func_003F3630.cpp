@@ -6,7 +6,7 @@ extern S509 D_00877120;
 extern W19B D_00891580;
 extern S509* D_00872CD8;
 extern s8 D_00872C48;
-extern "C" void func_000E4C90(S509*);
+extern "C" void TMainTask_Construct(S509*);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" int func_000E5540(S509*, int);
@@ -19,7 +19,7 @@ extern "C" void func_00216C70(void*);
 static inline S509* gs() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(&D_00877120);
+            TMainTask_Construct(&D_00877120);
             func_00539F80(&D_00877120, func_000E4CE0, &D_00891580);
             D_00872C48 = 1;
         }

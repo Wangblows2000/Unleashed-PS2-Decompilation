@@ -8,20 +8,20 @@ extern "C" {
 s32 func_00119AD0(lua_State* L);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 void func_001F4700(LObj* self, s32 flags);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_000D6BD0(u32 size);
 void func_001F5B10(LObj* self);
-void func_001F4D40(LObj* self, void* key, void* value);
-void func_001F4C90(LObj* self, const char* name, LObj* value);
-s32 func_001F4B60(LObj* self);
-void func_001F5080(LObj* ret, LObj* self, s32 index);
-void func_0011AAD0(lua_State* L, TObj v);
-void func_00119760(lua_State* L, s32 idx, void** out);
+void SqObject_RawSetIntUserPointer(LObj* self, void* key, void* value);
+void SqObject_RawSetStringObject(LObj* self, const char* name, LObj* value);
+s32 SqObject_GetSize(LObj* self);
+void SquirrelObject_GetValueInt(LObj* ret, LObj* self, s32 index);
+void sq_pushobject(lua_State* L, TObj v);
+void sq_gettypetag(lua_State* L, s32 idx, void** out);
 void func_00119B70(lua_State* L);
-void func_00119960(lua_State* L, s32 idx, void* p);
-void func_0011B2B0(lua_State* L, s32 idx, s32 (*fn)(lua_State*));
+void sq_setinstanceup(lua_State* L, s32 idx, void* p);
+void sq_setreleasehook(lua_State* L, s32 idx, s32 (*fn)(lua_State*));
 }
 struct Args { lua_State* L; s32 top; };
 static inline TObj GetObj(Args& a, s32 idx) {
@@ -58,17 +58,17 @@ static inline void RegisterTags_00219F80(lua_State* L, LObj& o, void* obj) {
     LObj t;
     LObj list;
     func_001F5B10(&t);
-    func_001F4D40(&t, (void*)func_0021A250, obj);
-    func_001F4C90(&o, D_007C5B40, &t);
+    SqObject_RawSetIntUserPointer(&t, (void*)func_0021A250, obj);
+    SqObject_RawSetStringObject(&o, D_007C5B40, &t);
     func_001F5340(&list, &o, D_007C5B38);
-    s32 n = func_001F4B60(&list);
+    s32 n = SqObject_GetSize(&list);
     if (n > 1) for (s32 i = 0; i < n - 1; i++) {
         LObj e;
-        func_001F5080(&e, &list, i);
-        func_0011AAD0(L, e.o);
+        SquirrelObject_GetValueInt(&e, &list, i);
+        sq_pushobject(L, e.o);
         void* tag;
-        func_00119760(L, -1, &tag);
-        func_001F4D40(&t, tag, obj);
+        sq_gettypetag(L, -1, &tag);
+        SqObject_RawSetIntUserPointer(&t, tag, obj);
         func_00119B70(L);
         func_001F4700(&e, -1);
     }
@@ -82,10 +82,10 @@ extern "C" s32 func_00219F80(lua_State* L) {
     a.L = L;
     a.top = func_00119AD0(L);
     LObj o;
-    func_001F47C0(&o, GetObj(a, 1));
+    SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
     RegisterTags_00219F80(L, o, obj);
-    func_00119960(L, 1, obj);
-    func_0011B2B0(L, 1, func_0021A180);
+    sq_setinstanceup(L, 1, obj);
+    sq_setreleasehook(L, 1, func_0021A180);
     func_001F4700(&o, -1);
     return 1;
 }

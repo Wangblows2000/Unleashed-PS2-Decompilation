@@ -3,36 +3,36 @@
 
 /* SLUS_218.46 0x000D6BD0 (16 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: forwarder `return func_000D6550(n, 0, 0, 0);` emitted as a tail call (e.g. operator new
+// Family template: forwarder `return Heap_Alloc(n, 0, 0, 0);` emitted as a tail call (e.g. operator new
 // variants calling the allocator with default arguments). Real names unknown.
 // SYMBOL: func_000D6BD0
 #include "common.h"
-extern "C" void* func_000D6550(u32 n, s32 a, s32 b, s32 c);
+extern "C" void* Heap_Alloc(u32 n, s32 a, s32 b, s32 c);
 extern "C" void* func_000D6BD0(u32 n) {
-    return func_000D6550(n, 0, 0, 0);
+    return Heap_Alloc(n, 0, 0, 0);
 }
 #endif
 
 /* SLUS_218.46 0x000D6BE0 (16 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: forwarder `return func_000D6550(n, 0, 0, 0);` emitted as a tail call (e.g. operator new
+// Family template: forwarder `return Heap_Alloc(n, 0, 0, 0);` emitted as a tail call (e.g. operator new
 // variants calling the allocator with default arguments). Real names unknown.
 // SYMBOL: func_000D6BE0
 #include "common.h"
-extern "C" void* func_000D6550(u32 n, s32 a, s32 b, s32 c);
+extern "C" void* Heap_Alloc(u32 n, s32 a, s32 b, s32 c);
 extern "C" void* func_000D6BE0(u32 n) {
-    return func_000D6550(n, 0, 0, 0);
+    return Heap_Alloc(n, 0, 0, 0);
 }
 #endif
 
 /* SLUS_218.46 0x001F0C30 (16 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: forwarder `return func_000D6550(n, 0, 0, 0);` emitted as a tail call (e.g. operator new
+// Family template: forwarder `return Heap_Alloc(n, 0, 0, 0);` emitted as a tail call (e.g. operator new
 // variants calling the allocator with default arguments). Real names unknown.
 // SYMBOL: func_001F0C30
 #include "common.h"
-extern "C" void* func_000D6550(u32 n, s32 a, s32 b, s32 c);
+extern "C" void* Heap_Alloc(u32 n, s32 a, s32 b, s32 c);
 extern "C" void* func_001F0C30(u32 n) {
-    return func_000D6550(n, 0, 0, 0);
+    return Heap_Alloc(n, 0, 0, 0);
 }
 #endif

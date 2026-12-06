@@ -4,13 +4,13 @@ extern "C" char D_0084BD20[];
 extern "C" char D_0084FD00[];
 extern "C" char D_0084D790[];
 extern "C" char D_0084A2C0[];
-extern "C" void func_00163E30(void*);
+extern "C" void CStateMachineBase_CStateBase_Construct(void*);
 extern "C" void func_001F94C0(void*);
 extern "C" void func_00161C20(void*);
 class Sub { public: virtual void v0(); virtual void v1(); virtual void v2(void* o); };
 struct P { char pad[0xC4]; Sub sub; };
 extern "C" void* func_00207790(char* p) {
-  func_00163E30(p);
+  CStateMachineBase_CStateBase_Construct(p);
   *(void**)p = D_0084B4B0;
   *(void**)p = D_0084BD20;
   *(long long*)(p + 0x60) = 0;

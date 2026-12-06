@@ -1,8 +1,8 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
-extern "C" void func_000D6550(void);
+extern "C" void Heap_Alloc(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4B60(void);
+extern "C" void SqObject_GetSize(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_002A3640(void);
@@ -36,7 +36,7 @@ extern "C" asm void func_004890C0(void) {
     daddu a1, s3, zero
     jal func_001F5340
     daddu a2, s1, zero
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0xA0
     daddu s5, v0, zero
     addiu a0, sp, 0xA0
@@ -48,7 +48,7 @@ extern "C" asm void func_004890C0(void) {
     daddu a2, zero, zero
     sll s0, v0, 3
     daddu a3, zero, zero
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a0, s0, zero
     daddu a2, s0, zero
     sw v0, 0xC(s4)
@@ -162,7 +162,7 @@ L004892D4:
     daddu a1, s3, zero
     jal func_001F5340
     daddu a2, s1, zero
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x90
     daddu s5, v0, zero
     addiu a0, sp, 0x90
@@ -174,7 +174,7 @@ L004892D4:
     daddu a2, zero, zero
     sll s0, v0, 3
     daddu a3, zero, zero
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a0, s0, zero
     daddu a2, s0, zero
     sw v0, 0x10(s4)
@@ -288,7 +288,7 @@ L004894C0:
     daddu a1, s3, zero
     jal func_001F5340
     daddu a2, s1, zero
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x80
     daddu s5, v0, zero
     addiu a0, sp, 0x80
@@ -298,7 +298,7 @@ L004894C0:
     daddu a1, zero, zero
     daddu a0, s0, zero
     daddu a2, zero, zero
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a3, zero, zero
     daddu a2, s0, zero
     sw v0, 0x14(s4)
@@ -620,7 +620,7 @@ L004897A4:
     daddu a1, s3, zero
     jal func_001F5340
     daddu a2, s1, zero
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x70
     daddu s0, v0, zero
     addiu a0, sp, 0x70
@@ -632,7 +632,7 @@ L004897A4:
     daddu a2, zero, zero
     daddu a3, zero, zero
     mult s2, v1, v0
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a0, s2, zero
     daddu a2, s2, zero
     sw v0, 0x5C(s4)

@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4B60(void);
+extern "C" void SqObject_GetSize(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_002A3640(void);
@@ -226,7 +226,7 @@ L004F2A84:
     daddu a1, s0, zero
     jal func_001F5340
     addiu a2, a2, 0x4B28
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x70
     sw v0, 0x54(s1)
     addiu a0, sp, 0x70
@@ -346,7 +346,7 @@ L004F2C54:
     daddu a1, s0, zero
     jal func_001F5340
     addiu a2, a2, 0x4B60
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x60
     sw v0, 0x164(s1)
     addiu a0, sp, 0x60
@@ -519,7 +519,7 @@ L004F2EEC:
     daddu a1, s0, zero
     jal func_001F5340
     addiu a2, a2, 0x4BA0
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x50
     sw v0, 0x258(s1)
     addiu a0, sp, 0x50

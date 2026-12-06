@@ -8,7 +8,7 @@ extern s8 D_00872C48;
 extern "C" u8 D_00854450[];
 extern "C" u8 D_00854480[];
 extern "C" u8 D_007C2DE0[];
-extern "C" void func_000E4C90(W19M* m);
+extern "C" void TMainTask_Construct(W19M* m);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(W19M* m, void (*d)(), W19B* b);
 extern "C" int func_000E5540(W19M* m, int a);
@@ -27,7 +27,7 @@ struct Q { int d[11]; };
 extern "C" void* func_0032BB80(char* t, Q* s) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(&D_00877120);
+            TMainTask_Construct(&D_00877120);
             func_00539F80(&D_00877120, func_000E4CE0, &D_00886920);
             D_00872C48 = 1;
         }

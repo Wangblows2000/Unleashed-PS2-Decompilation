@@ -13,7 +13,7 @@ Slot* func_00193180(void* map, const u32* key);
 Str* func_002E1810(s32 a, s32 b);
 s32 func_002DDEC0(const void* o, const char* k);
 CD_001F4700 func_001F5340(const void* o, const char* k);
-void func_0011AAD0(void* g, S8 b);
+void sq_pushobject(void* g, S8 b);
 f32 func_001F4520(Z f, void* g, s32 n);
 void func_00119B70(void* g);
 }
@@ -25,7 +25,7 @@ static inline void put(void* map, u32 key, f32 v) {
     delete o;
 }
 static inline f32 get_int(const CD_001F4700& t) {
-    func_0011AAD0(D_00872F70, t.b);
+    sq_pushobject(D_00872F70, t.b);
     f32 v = func_001F4520(Z(), D_00872F70, -1);
     func_00119B70(D_00872F70);
     return v;

@@ -6,11 +6,11 @@
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
 // SYMBOL: func_003ED630
 #include "common.h"
-extern "C" void* func_00539740(void*, void*, void*, void*, void*);
+extern "C" void* __construct_array(void*, void*, void*, void*, void*);
 extern u8 D_000DB3D0[];
 extern u8 D_000EBD60[];
 extern "C" void* func_003ED630(void* p0) {
-    void* r1 = func_00539740(p0, (void*)D_000EBD60, (void*)D_000DB3D0, (void*)16, (void*)4);
+    void* r1 = __construct_array(p0, (void*)D_000EBD60, (void*)D_000DB3D0, (void*)16, (void*)4);
     *(u32*)((u8*)p0 + 64) = (u32)(void*)0;
     *(u32*)((u8*)p0 + 68) = (u32)(void*)0;
     *(u32*)((u8*)p0 + 72) = (u32)(void*)0;

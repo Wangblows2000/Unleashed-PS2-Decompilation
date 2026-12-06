@@ -5,7 +5,7 @@ extern "C" char D_007FABB0[];
 extern "C" char D_007FABC0[];
 extern "C" char D_007FABD0[];
 extern "C" char D_007FA978[];
-extern "C" void func_00223130(int a);
+extern "C" void LoadNcpFilesFromArchive(int a);
 extern "C" int func_00222FE0(int a, void* s);
 extern "C" void func_00216E00(void* o, int v);
 extern "C" int func_00216E60(void* o);
@@ -21,7 +21,7 @@ class C_00850390 : public Bs { public: C_00850390(void* s, void* a) : Bs(s, a) {
 struct T { char pad0[0xC]; int c; char pad1[0x2B0]; char o2c0[1]; };
 extern "C" void func_004450E0(T* t, char* a1) {
     if (*(int*)(a1 + 0x18) >= 0x20) {
-        func_00223130(t->c);
+        LoadNcpFilesFromArchive(t->c);
         if (D_0087F7C4[0] == 0) func_00216E00(t->o2c0, func_00222FE0(t->c, D_007FABA0));
         else func_00216E00(t->o2c0, func_00222FE0(t->c, D_007FABB0));
         if (func_00216E60(t->o2c0)) {

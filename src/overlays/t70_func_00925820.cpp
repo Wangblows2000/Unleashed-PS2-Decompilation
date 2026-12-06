@@ -144,7 +144,7 @@ void func_00298C50(void* p, s32 h, s32 a);
 void func_00922790(void* s);
 UnkSharedPtrD func_00927850(const bool& b);
 s32 func_001ED750(void* p, s32 a, s32 b);
-void func_0010BBF0(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
+void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
 }
 inline F3 ToF3(const void* p) { return F3(func_001F9D00(p)); }
 inline void* GetEff() {
@@ -228,7 +228,7 @@ extern "C" void func_00925820(S_00925820* s) {
             }
             func_00922790(s);
             bool on = 1;
-            func_0010BBF0(s->m20, D_009449D0, 0x575, func_001ED750(D_00872F48, 0, 0), func_00927850(on));
+            InvokeTargetByIdWithFileLine(s->m20, D_009449D0, 0x575, func_001ED750(D_00872F48, 0, 0), func_00927850(on));
         }
         break;
     }

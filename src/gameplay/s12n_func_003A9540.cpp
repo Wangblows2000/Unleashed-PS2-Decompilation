@@ -53,7 +53,7 @@ extern "C" void func_00444B30(S12nP003A9540* p, void* e);
 extern "C" void func_00444F40(S12nP003A9540* p, void* e);
 extern "C" void func_004450E0(S12nP003A9540* p, void* e);
 extern "C" s32 func_003ADD20(S12nP003A9540* p);
-extern "C" void func_00223130(void* a, void* e);
+extern "C" void LoadNcpFilesFromArchive(void* a, void* e);
 extern "C" void* func_00222FE0(void* a, char* s);
 extern "C" void func_00216E00(void* a, void* b);
 extern "C" void func_00216F00(void* a);
@@ -72,7 +72,7 @@ extern "C" void func_003A9540(S12nSelf003A9540* self, S12nArg003A9540* x) {
                 S12nEnt003A9540* e = func_000FDA10(x, 0);
                 S12nP003A9540* p = self->p50;
                 if (e->w18 >= 0x20) {
-                    func_00223130(p->wC, e);
+                    LoadNcpFilesFromArchive(p->wC, e);
                     void* s = D_00873468 ? (u8*)p + 0x80C : (u8*)p + 0x824;
                     func_00216E00(s, func_00222FE0(p->wC, D_007F0828));
                     func_00216F00(s);
@@ -85,7 +85,7 @@ extern "C" void func_003A9540(S12nSelf003A9540* self, S12nArg003A9540* x) {
                 S12nEnt003A9540* e = func_000FDA10(x, 1);
                 S12nP003A9540* p = self->p50;
                 if (e->w18 >= 0x20) {
-                    func_00223130(p->wC, e);
+                    LoadNcpFilesFromArchive(p->wC, e);
                     void* s = D_00871C38 ? (u8*)p + 0x80C : (u8*)p + 0x824;
                     func_00216E00(s, func_00222FE0(p->wC, D_007F0848));
                     func_00216F00(s);

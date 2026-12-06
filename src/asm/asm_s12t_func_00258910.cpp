@@ -2,14 +2,14 @@
 #include "common.h"
 extern "C" void func_000D6BE0(void);
 extern "C" void func_00119B70(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_001F4400(void);
 extern "C" void func_001F44F0(void);
 extern "C" void func_001F46C0(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4810(void);
-extern "C" void func_001F4B60(void);
-extern "C" void func_001F5080(void);
+extern "C" void SquirrelObject_OperatorAssign(void);
+extern "C" void SqObject_GetSize(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_00258E50(void);
 extern "C" void func_00259BC0(void);
@@ -61,7 +61,7 @@ extern "C" asm void func_00258910(void) {
     jal func_001F5340
     addiu a2, a2, -0x6050
     addiu a0, sp, 0x168
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x148
     addiu a0, sp, 0x148
     jal func_001F4700
@@ -80,7 +80,7 @@ extern "C" asm void func_00258910(void) {
     addiu a2, a2, -0x6110
     ldr a1, 0x13C(sp)
     ldl a1, 0x143(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)
@@ -110,7 +110,7 @@ L00258A40:
     addiu a2, a2, -0x6100
     ldr a1, 0x12C(sp)
     ldl a1, 0x133(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)
@@ -131,12 +131,12 @@ L00258AB0:
     jal func_001F5340
     addiu a2, a2, -0x6078
     addiu a0, sp, 0x168
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x118
     addiu a0, sp, 0x118
     jal func_001F4700
     addiu a1, zero, -0x1
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x168
     beqz s0, L00258B50
     daddu s5, v0, zero
@@ -170,10 +170,10 @@ L00258B50:
     daddu s3, zero, zero
 L00258B58:
     addiu a1, sp, 0x168
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s3, zero
     addiu a0, sp, 0x158
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x108
     addiu a0, sp, 0x108
     jal func_001F4700

@@ -29,7 +29,7 @@ struct Tbl { u32 n; char pad4[4]; Node* nodes; char padC[4]; void* mem; };
 extern SQObjectPtr D_00872DC0;
 extern "C" void func_0014A8D0(Tbl*);
 extern "C" Node* func_0014A490(Tbl*, u32, SQObjectPtr*);
-extern "C" void func_0013EB70(void*, u32);
+extern "C" void __dla__FPv_thunk(void*, u32);
 inline u32 HashObj(const SQObjectPtr& key) {
     switch (key._type) {
     case 0x08000010: return ((SQString*)key._unVal.pRefCounted)->_hash;
@@ -51,5 +51,5 @@ extern "C" void func_0014A300(Tbl* t) {
         }
         n++;
     }
-    func_0013EB70(old, cnt * 4 + cnt * sizeof(Node));
+    __dla__FPv_thunk(old, cnt * 4 + cnt * sizeof(Node));
 }

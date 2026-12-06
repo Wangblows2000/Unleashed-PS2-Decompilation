@@ -10,8 +10,9 @@
   "words_total": 225,
   "reasons": [],
   "symbols": {
+    "LoadNcpFilesFromArchive": "0x00223130",
+    "TMainTask_Construct": "0x000E4C90",
     "func_000D6BD0": "0x000D6BD0",
-    "func_000E4C90": "0x000E4C90",
     "func_000E5540": "0x000E5540",
     "func_000FD190": "0x000FD190",
     "func_00216E00": "0x00216E00",
@@ -24,7 +25,6 @@
     "func_00218D20": "0x00218D20",
     "func_002194A0": "0x002194A0",
     "func_00222FE0": "0x00222FE0",
-    "func_00223130": "0x00223130",
     "func_00286430": "0x00286430",
     "func_002C2510": "0x002C2510",
     "func_002C4060": "0x002C4060",
@@ -42,12 +42,12 @@
     {
       "offset": "0x20",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x30",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x40",
@@ -177,7 +177,7 @@
     {
       "offset": "0x290",
       "type": "R_MIPS_26",
-      "symbol": "func_000E4C90"
+      "symbol": "TMainTask_Construct"
     },
     {
       "offset": "0x2ac",
@@ -407,13 +407,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c1eccf8c047be4506e27140f60408a32f3be5e7a254c1c9a6b8cf2eb1337ec71",
     "source": "src/asm/asm_func_004B8240.cpp",
-    "source_sha256": "20c44101960fc6bb1635cf408d66295e230552bf847296997a526e4709691cca",
+    "source_sha256": "ca99cd71ac79c93ab5efd3c4679e7a3e34ebe2cfb620a8b9756a7063bcdc757c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "ddbd38e8203b7c0d982168c6c81b4cfe6ed89622bb951bf3bbac66adf55ff044",
+    "object_sha256": "8d4016546cef32b8f21d5b7aaafd16bb3f0a86c871de395b4821c7c2c5610bdf",
     "compiled_function_sha256": "b4591f17036477fea63cebb3ec706fa0096f9a53583cdd5d0b6d66249acfd302"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

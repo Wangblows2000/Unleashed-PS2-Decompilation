@@ -10,10 +10,10 @@
   "words_total": 1242,
   "reasons": [],
   "symbols": {
+    "BasicString_AssignCStr": "0x000DCD20",
     "func_000D2760": "0x000D2760",
     "func_000D6BD0": "0x000D6BD0",
     "func_000DCC90": "0x000DCC90",
-    "func_000DCD20": "0x000DCD20",
     "func_000E1670": "0x000E1670",
     "func_000E19A0": "0x000E19A0",
     "func_00100740": "0x00100740",
@@ -109,7 +109,7 @@
     {
       "offset": "0x190",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0x1a0",
@@ -144,7 +144,7 @@
     {
       "offset": "0x234",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0x260",
@@ -204,7 +204,7 @@
     {
       "offset": "0x384",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0x394",
@@ -244,7 +244,7 @@
     {
       "offset": "0x448",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0x468",
@@ -264,7 +264,7 @@
     {
       "offset": "0x4b0",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0x4c4",
@@ -454,7 +454,7 @@
     {
       "offset": "0x888",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0x8d4",
@@ -509,7 +509,7 @@
     {
       "offset": "0xa50",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0xa88",
@@ -559,7 +559,7 @@
     {
       "offset": "0xb84",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0xb90",
@@ -589,7 +589,7 @@
     {
       "offset": "0xc1c",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0xc2c",
@@ -609,7 +609,7 @@
     {
       "offset": "0xc74",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0xca4",
@@ -629,7 +629,7 @@
     {
       "offset": "0xce4",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0xd24",
@@ -649,7 +649,7 @@
     {
       "offset": "0xd7c",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0xd90",
@@ -674,7 +674,7 @@
     {
       "offset": "0xe34",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0xe5c",
@@ -864,7 +864,7 @@
     {
       "offset": "0x11f0",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0x1200",
@@ -884,7 +884,7 @@
     {
       "offset": "0x1240",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0x1250",
@@ -904,7 +904,7 @@
     {
       "offset": "0x1290",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0x12d0",
@@ -1819,11 +1819,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "525fdb0dbbe2b427dd562f6392ef196d420339add03f5f1414ef8a14857a294d",
     "source": "src/asm/asm_v13_func_0044F100.cpp",
-    "source_sha256": "6db12d1a7f1afef241c453647f68e16efcdbdc2834180db74764155560b55826",
+    "source_sha256": "302eb11774c6493805900750aeb6b4738c32296336573470f3c6d5cfdf6ed38c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "3f88b21aff7a03e3b5f52121c42f7d1a3ef0942969ea3328020b7a48c46f85c6",
+    "object_sha256": "b8c28d69231a8007c51e51da67d11d07fd08577c461bcbb20fdb63acf8de3161",
     "compiled_function_sha256": "854a968bff78f06fe3f94e47986c2e8932881fe63e95ee4400aa2ac5997c943b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -9,7 +9,7 @@ void func_000E1BB0(void*, s32);
 void func_000D2F60(void*);
 void func_000D2F90(void*, s32);
 void DisplayerListArray_Create(void*);
-void func_000E4C90(void*);
+void TMainTask_Construct(void*);
 void func_000E4CE0(void*, s32);
 void func_000E5300(void*);
 void func_000E52F0(void*, s32);
@@ -56,7 +56,7 @@ static inline void* Mgr2() {
 static inline void* Mgr3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             __register_global_object(D_00877120, (void*)func_000E4CE0, D_00886980);
             D_00872C48 = 1;
         }

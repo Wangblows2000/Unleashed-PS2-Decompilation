@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x004357B0 (308 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: sp = func_0032D3C0(); func_0010BBF0(self + 32, D_007F9BB0, 717, func_001ED750(D_00872F48, 0, 0), sp); self->w274 = 0; self->w264 = 2; func_00435A50(self, 0). Roles UNKNOWN (TENTATIVE).
+// Family template: sp = func_0032D3C0(); InvokeTargetByIdWithFileLine(self + 32, D_007F9BB0, 717, func_001ED750(D_00872F48, 0, 0), sp); self->w274 = 0; self->w264 = 2; func_00435A50(self, 0). Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_004357B0
 #include "common.h"
 #ifndef DEF_W8_SP
@@ -80,12 +80,12 @@ extern void* D_00872F48;
 extern "C" void func_00435A50(void* p, s32 a);
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
 extern "C" W21SpObj func_0032D3C0();
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, void* c, W21SpObj sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" void func_004357B0(u8* self) {
     void* o = func_001ED750(D_00872F48, 0, 0);
     {
         W21SpObj sp = func_0032D3C0();
-        func_0010BBF0(self + 32, D_007F9BB0, 717, o, sp);
+        InvokeTargetByIdWithFileLine(self + 32, D_007F9BB0, 717, o, sp);
     }
     *(u32*)(self + 0x274) = 0;
     *(u32*)(self + 0x264) = 2;

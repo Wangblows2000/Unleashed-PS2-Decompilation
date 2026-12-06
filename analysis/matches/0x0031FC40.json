@@ -24,6 +24,7 @@
     "D_00886830": "0x00886830",
     "D_00886840": "0x00886840",
     "DisplayerListArray_Create": "0x000D3030",
+    "TMainTask_Construct": "0x000E4C90",
     "__register_global_object": "0x00539F80",
     "func_000D2F60": "0x000D2F60",
     "func_000D2F90": "0x000D2F90",
@@ -31,7 +32,6 @@
     "func_000E1670": "0x000E1670",
     "func_000E16E0": "0x000E16E0",
     "func_000E1BB0": "0x000E1BB0",
-    "func_000E4C90": "0x000E4C90",
     "func_000E4CE0": "0x000E4CE0",
     "func_000E52E0": "0x000E52E0",
     "func_000E52F0": "0x000E52F0",
@@ -302,7 +302,7 @@
     {
       "offset": "0x144",
       "type": "R_MIPS_26",
-      "symbol": "func_000E4C90"
+      "symbol": "TMainTask_Construct"
     },
     {
       "offset": "0x14c",
@@ -397,7 +397,7 @@
     {
       "offset": "0x1a4",
       "type": "R_MIPS_26",
-      "symbol": "func_000E4C90"
+      "symbol": "TMainTask_Construct"
     },
     {
       "offset": "0x1ac",
@@ -492,7 +492,7 @@
     {
       "offset": "0x204",
       "type": "R_MIPS_26",
-      "symbol": "func_000E4C90"
+      "symbol": "TMainTask_Construct"
     },
     {
       "offset": "0x20c",
@@ -1092,11 +1092,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "34cc2c753958520adf592bc03cd32d2b9ac2cb3649f7b234191436c95d647c8a",
     "source": "src/gameplay/t120_func_0031FC40.cpp",
-    "source_sha256": "334101930cecc65a5030d8354c5ded7a0984b1810f87feffc4536d5ea566c164",
+    "source_sha256": "f54e9763c1762f8078c82b4c9d43999fad1af25e3dc0c31be9a670fa9caa1a54",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "2c851255cf5be52394a1ed42a884003f52a7427ff5e629d4895958c42e50e72c",
+    "object_sha256": "7198ed6b84d6c44fe26a07b0c0671ecb9c3b100c563ae846827912bbd1abcb8d",
     "compiled_function_sha256": "5c0f927e16dba3de111a28eab5680e4e7b6897c6c43bff37f9b08096d1baaf93"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

@@ -64,7 +64,7 @@ extern "C" {
 bool func_0014BEF0(void* t, const OP* k, const OP* v);
 s32 func_0014B650(void* t, const OP* k, void* out);
 void func_00118C60(OP* d, const OP* s);
-void func_001576B0(VM* vm, const OP* o);
+void SQVM_Push(VM* vm, const OP* o);
 s32 func_001572A0(VM* vm, void* d, s32 mt, s32 n, OP* r);
 char* func_0014DF20(u32 t);
 void func_00135B70(VM* vm, const char* f, ...);
@@ -92,18 +92,18 @@ extern "C" bool func_00155F60(VM* vm, const OP& self_, const OP& key_, const OP&
     case 0x0A000080:
         if (((Tbl*)self->u.c)->_delegate) {
             OP t;
-            func_001576B0(vm, self);
-            func_001576B0(vm, key);
-            func_001576B0(vm, val);
+            SQVM_Push(vm, self);
+            SQVM_Push(vm, key);
+            SQVM_Push(vm, val);
             if (func_001572A0(vm, self->u.c, 6, 3, &t)) return true;
         }
         break;
     case 0x0A008000: {
         if (((Inst*)self->u.c)->Set(*key, *val)) return true;
         OP t;
-        func_001576B0(vm, self);
-        func_001576B0(vm, key);
-        func_001576B0(vm, val);
+        SQVM_Push(vm, self);
+        SQVM_Push(vm, key);
+        SQVM_Push(vm, val);
         if (func_001572A0(vm, self->u.c, 6, 3, &t)) return true;
     } break;
     case 0x08000040:

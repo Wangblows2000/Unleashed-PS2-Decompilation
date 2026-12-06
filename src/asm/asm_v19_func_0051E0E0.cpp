@@ -3,7 +3,7 @@
 extern "C" void func_005165D0(void);
 extern "C" void func_00518230(void);
 extern "C" void func_005182E0(void);
-extern "C" void func_005184C0(void);
+extern "C" void Matrix4_Multiply(void);
 extern "C" void func_00518850(void);
 extern "C" void func_00518910(void);
 extern "C" void func_00518AB0(void);
@@ -131,7 +131,7 @@ L0051E28C:
     sll v1, a0, 6
     addiu a1, sp, 0x1C0
     addiu a2, s6, 0x30
-    jal func_005184C0
+    jal Matrix4_Multiply
     addu a0, v0, v1
     lh a0, 0x4(s1)
 L0051E2B4:
@@ -142,7 +142,7 @@ L0051E2B4:
     sll v1, a0, 6
     addiu a1, sp, 0x140
     addiu a2, s1, 0x30
-    jal func_005184C0
+    jal Matrix4_Multiply
     addu a0, v0, v1
     lh a0, 0x4(s0)
 L0051E2DC:
@@ -153,7 +153,7 @@ L0051E2DC:
     sll v1, a0, 6
     addiu a1, sp, 0xC0
     addiu a2, s0, 0x30
-    jal func_005184C0
+    jal Matrix4_Multiply
     addu a0, v0, v1
     lw a0, -0x42FC(gp)
 L0051E304:

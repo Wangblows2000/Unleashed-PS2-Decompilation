@@ -33,7 +33,7 @@ extern "C" C_0084A2C0 func_0016F6D0(f32, const C_0084A2C0&);
 extern "C" SpD func_003FE820(const C_0084A2C0&, const C_0084A2C0&, const f32&, const f32&, const bool&, const bool&, const bool&);
 extern "C" SpE func_0032F340(s32*, s32*, const s32&);
 extern "C" void func_0010BD30(void*, char*, s32, void*, Sp, f32);
-extern "C" void func_0010BBF0(void*, char*, s32, void*, Sp);
+extern "C" void InvokeTargetByIdWithFileLine(void*, char*, s32, void*, Sp);
 extern "C" void func_0042BD70(Self* self) {
     M44 mtx;
     func_001FA1B0(&mtx, self->x260);
@@ -47,5 +47,5 @@ extern "C" void func_0042BD70(Self* self) {
     bool b3 = self->x1B8 != 0;
     func_0010BD30(self->x20, D_007F8E60, 0x49, h, func_003FE820(a, e, f, g, b1, b2, b3), 0.0f);
     s32 m = 2;
-    func_0010BBF0(self->x20, D_007F8E60, 0x4F, h, func_0032F340(&self->x198, &self->x19C, m));
+    InvokeTargetByIdWithFileLine(self->x20, D_007F8E60, 0x4F, h, func_0032F340(&self->x198, &self->x19C, m));
 }

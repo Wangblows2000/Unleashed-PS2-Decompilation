@@ -15,7 +15,7 @@ extern void* D_00872F58;
 extern f32 D_008711E0;
 extern "C" char D_009978E0[];
 extern "C" s32 func_001FE690(const B&);
-extern "C" s32 func_001FE960(const B&, s32);
+extern "C" s32 Bitset128_ConstructWithBit(const B&, s32);
 extern "C" s32 func_001FEE70(s32, s32);
 extern "C" s32 func_0039CCA0(void*, const char*);
 extern "C" Node* func_0039CD50(void*, s32);
@@ -39,7 +39,7 @@ extern "C" void func_009841A0(T* t, const char** names, Blk* b) {
         b->p[i] = p;
         {
             CO_0098D2F0_0098F3A0 s(D_009978E0);
-            b->h[i] = func_0023AD70(t, s, b->p[i], func_001FEE70(func_001FE690(B()), func_001FE960(B(), 0x10)), &m);
+            b->h[i] = func_0023AD70(t, s, b->p[i], func_001FEE70(func_001FE690(B()), Bitset128_ConstructWithBit(B(), 0x10)), &m);
         }
         b->e[i] = -1;
         func_0023B100(t, 0, b->h[i], 0);

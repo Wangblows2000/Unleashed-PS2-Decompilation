@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
-extern "C" void func_0011AB80(void);
-extern "C" void func_001576B0(void);
+extern "C" void sq_throwerror(void);
+extern "C" void SQVM_Push(void);
 extern "C" void func_00157790(void);
 extern "C" void func_00682150(void);
 extern "C" void func_00682FF8(void);
@@ -129,7 +129,7 @@ L0011D884:
     lui v0, 0x500
     addiu a1, sp, 0x68
     ori v0, v0, 0x2
-    jal func_001576B0
+    jal SQVM_Push
     sw v0, 0x68(sp)
     lw v1, 0x68(sp)
     lui v0, 0x800
@@ -181,7 +181,7 @@ L0011D91C:
 L0011D950:
     lui a1, 0x7B
     daddu a0, s1, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x5080
     b L0011DA58
     ld ra, 0x40(sp)
@@ -200,7 +200,7 @@ L0011D984:
     lui v0, 0x500
     addiu a1, sp, 0x60
     ori v0, v0, 0x2
-    jal func_001576B0
+    jal SQVM_Push
     sw v0, 0x60(sp)
     lw v1, 0x60(sp)
     lui v0, 0x800
@@ -226,7 +226,7 @@ L0011D9E4:
     ori v0, v0, 0x2
     sw v0, 0x58(sp)
     sltu v0, zero, v1
-    jal func_001576B0
+    jal SQVM_Push
     sw v0, 0x5C(sp)
     lw v1, 0x58(sp)
     lui v0, 0x800
@@ -246,7 +246,7 @@ L0011D9E4:
     b L0011DA50
     nop
 L0011DA48:
-    jal func_001576B0
+    jal SQVM_Push
     addiu a1, gp, -0x51B0
 L0011DA50:
     addiu v0, zero, 0x1

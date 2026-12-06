@@ -73,12 +73,12 @@ struct W21A { u32 unk0; };
 extern u8 D_007A9A70[];
 extern "C" W21SpObj func_00112470();
 extern "C" void func_0037B450(u32 a);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
 extern "C" s32 func_00111440(W21S* self, W21A* a) {
     if (self->unk9B4 > 0.0f) return 0;
     {
         W21SpObj sp = func_00112470();
-        func_0010BBF0((u8*)self + 0x20, D_007A9A70, 0x82C, a->unk0, sp);
+        InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_007A9A70, 0x82C, a->unk0, sp);
     }
     func_0037B450(a->unk0);
     return 1;

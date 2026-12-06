@@ -39,7 +39,7 @@ extern "C" char D_007F9BC8[];
 extern "C" char D_007F9BB0[];
 extern "C" int func_001ED750(void*, int, int);
 extern "C" SP func_00390160(const char*);
-extern "C" void func_0010BBF0(void*, const char*, int, int, SP);
+extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, int, int, SP);
 extern "C" void func_004358F0(S43* s) {
     if (!s->f274) return;
     int max = *s->p260 - 1;
@@ -48,5 +48,5 @@ extern "C" void func_004358F0(S43* s) {
     s->f27C = max;
     int x = func_001ED750(D_00872F48, 0, 0);
     SP p = func_00390160(D_007F9BC8);
-    func_0010BBF0((char*)s + 0x20, D_007F9BB0, 0x2EB, x, p);
+    InvokeTargetByIdWithFileLine((char*)s + 0x20, D_007F9BB0, 0x2EB, x, p);
 }

@@ -3,7 +3,7 @@
 #pragma schedule off
 extern "C" void func_000D1CA0(void);
 extern "C" void func_000D23E0(void);
-extern "C" void func_000D6550(void);
+extern "C" void Heap_Alloc(void);
 extern "C" void func_000D6700(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DDFB0(void);
@@ -83,7 +83,7 @@ L_000D1E4C:
     daddu a0, s4, zero
     addiu a1, zero, 0x1
     daddu a2, zero, zero
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a3, zero, zero
     daddu s2, v0, zero
     jal func_000D6BD0

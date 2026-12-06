@@ -1,11 +1,11 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
 extern "C" void func_00119B70(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_001F4490(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4B60(void);
-extern "C" void func_001F5080(void);
+extern "C" void SqObject_GetSize(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
 #pragma schedule off
@@ -56,7 +56,7 @@ L00364848:
     addiu a2, sp, 0xC0
     addiu a0, sp, 0x308
     addiu a1, sp, 0x318
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     lui a1, 0x7F
     addiu a0, sp, 0x308
@@ -78,7 +78,7 @@ L00364848:
     addiu a2, sp, 0xC0
     addiu a0, sp, 0x2E8
     addiu a1, sp, 0x2F8
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     lui a2, 0x7F
     addiu a0, sp, 0x2D8
@@ -87,7 +87,7 @@ L00364848:
     addiu a2, a2, -0x5050
     ldr a1, 0x2DC(sp)
     ldl a1, 0x2E3(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)
@@ -118,7 +118,7 @@ L00364848:
     addiu s0, s0, 0x1
     addiu a0, sp, 0x2B8
     addiu a1, sp, 0x2C8
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     lui a1, 0x7F
     addiu a0, sp, 0x2B8
@@ -140,14 +140,14 @@ L00364848:
     addiu a2, sp, 0xC0
     addiu a0, sp, 0x298
     addiu a1, sp, 0x2A8
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     lui a2, 0x7F
     addiu a0, sp, 0x288
     addiu a1, sp, 0x298
     jal func_001F5340
     addiu a2, a2, -0x5048
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x288
     daddu s5, v0, zero
     addiu a0, sp, 0x288
@@ -167,7 +167,7 @@ L00364A00:
     addiu a2, sp, 0xC0
     addiu a0, sp, 0x268
     addiu a1, sp, 0x278
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     lui a2, 0x7F
     addiu a0, sp, 0x258
@@ -176,11 +176,11 @@ L00364A00:
     addiu a2, a2, -0x5048
     addiu a0, sp, 0x248
     addiu a1, sp, 0x258
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s1, zero
     ldr a1, 0x24C(sp)
     ldl a1, 0x253(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)
@@ -225,7 +225,7 @@ L00364ADC:
     addiu a2, sp, 0x80
     addiu a0, sp, 0x228
     addiu a1, sp, 0x238
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, zero, zero
     lui a1, 0x7F
     addiu a0, sp, 0x228
@@ -247,7 +247,7 @@ L00364ADC:
     addiu a2, sp, 0x80
     addiu a0, sp, 0x208
     addiu a1, sp, 0x218
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, zero, zero
     lui a2, 0x7F
     addiu a0, sp, 0x1F8
@@ -256,7 +256,7 @@ L00364ADC:
     addiu a2, a2, -0x5040
     ldr a1, 0x1FC(sp)
     ldl a1, 0x203(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)
@@ -289,7 +289,7 @@ L00364BD8:
     addiu a2, sp, 0x80
     addiu a0, sp, 0x1D8
     addiu a1, sp, 0x1E8
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, zero, zero
     lui a1, 0x7F
     addiu a0, sp, 0x1D8
@@ -311,7 +311,7 @@ L00364BD8:
     addiu a2, sp, 0x80
     addiu a0, sp, 0x1B8
     addiu a1, sp, 0x1C8
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, zero, zero
     lui a2, 0x7F
     addiu a0, sp, 0x1A8
@@ -320,7 +320,7 @@ L00364BD8:
     addiu a2, a2, -0x5038
     ldr a1, 0x1AC(sp)
     ldl a1, 0x1B3(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)
@@ -353,7 +353,7 @@ L00364CD4:
     addiu a2, sp, 0x80
     addiu a0, sp, 0x188
     addiu a1, sp, 0x198
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, zero, zero
     lui a1, 0x7F
     addiu a0, sp, 0x188
@@ -375,7 +375,7 @@ L00364CD4:
     addiu a2, sp, 0x80
     addiu a0, sp, 0x168
     addiu a1, sp, 0x178
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, zero, zero
     lui a2, 0x7F
     addiu a0, sp, 0x158
@@ -384,7 +384,7 @@ L00364CD4:
     addiu a2, a2, -0x5030
     ldr a1, 0x15C(sp)
     ldl a1, 0x163(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)
@@ -417,7 +417,7 @@ L00364DD0:
     addiu a2, sp, 0x80
     addiu a0, sp, 0x138
     addiu a1, sp, 0x148
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, zero, zero
     lui a1, 0x7F
     addiu a0, sp, 0x138
@@ -439,7 +439,7 @@ L00364DD0:
     addiu a2, sp, 0x80
     addiu a0, sp, 0x118
     addiu a1, sp, 0x128
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, zero, zero
     lui a2, 0x7F
     addiu a0, sp, 0x108
@@ -448,7 +448,7 @@ L00364DD0:
     addiu a2, a2, -0x5028
     ldr a1, 0x10C(sp)
     ldl a1, 0x113(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)

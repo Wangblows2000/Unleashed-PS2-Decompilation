@@ -29,7 +29,7 @@ extern u8 D_0084A2C0[];
 extern const C_0084A2C0 D_007C2DD0;
 extern const Q D_007C2DC0;
 extern const char D_007C2DE0[];
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_000E4CE0(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 s32 func_000E5540(void*, int);
@@ -42,7 +42,7 @@ void func_001FA490(void*, const void*);
 static inline void* Mgr() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00881280);
             D_00872C48 = 1;
         }

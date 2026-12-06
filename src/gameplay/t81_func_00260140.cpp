@@ -6,13 +6,13 @@ struct X { u8 p[8]; E8* e; };
 struct O { u8 p0[4]; Info* info; u8 p8[0x24 - 8]; const char* pre; NameTab* tab; u8 p2C[0x7C - 0x2C]; X* x7C; s32* map; };
 extern "C" {
 extern char D_007CA2A8[];
-void* func_000D6550(u32 n, s32 a, s32 b, s32 c);
+void* Heap_Alloc(u32 n, s32 a, s32 b, s32 c);
 void func_00681230(char* d, const char* f, ...);
 s32 func_00681890(const char* a, const char* b);
 }
 extern "C" void func_00260140(O* o) {
     Info* inf = o->info;
-    o->map = (s32*)func_000D6550(inf->n << 2, 0, 0, 0);
+    o->map = (s32*)Heap_Alloc(inf->n << 2, 0, 0, 0);
     for (s32 i = 0; i < inf->n; i++) {
         char buf[128];
         o->map[i] = -1;

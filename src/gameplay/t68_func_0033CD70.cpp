@@ -6,23 +6,23 @@ struct Z { s8 v; };
 extern "C" void* D_00872F70;
 extern "C" char D_007D5600[];
 extern "C" s32 func_001F5C00();
-extern "C" void func_001F4810(void* d, const void* s);
+extern "C" void SquirrelObject_OperatorAssign(void* d, const void* s);
 extern "C" CO func_001F5340(void* a, void* b);
-extern "C" void func_0011AAD0(void* d, P8 y);
+extern "C" void sq_pushobject(void* d, P8 y);
 extern "C" void sq_call(void* d, s32 a, s32 b, s32 c);
 extern "C" s32 func_001F46B0(Z z, void* d, s32 n);
 struct Outer {
     void* L; CO a; CO b;
     Outer() {
         L = D_00872F70;
-        func_001F4810(&a, (void*)func_001F5C00());
-        func_001F4810(&b, &func_001F5340(&a, D_007D5600));
+        SquirrelObject_OperatorAssign(&a, (void*)func_001F5C00());
+        SquirrelObject_OperatorAssign(&b, &func_001F5340(&a, D_007D5600));
     }
 };
 extern "C" void func_0033CD70() {
     Outer o;
-    func_0011AAD0(o.L, o.b.y);
-    func_0011AAD0(o.L, o.a.y);
+    sq_pushobject(o.L, o.b.y);
+    sq_pushobject(o.L, o.a.y);
     sq_call(o.L, 1, 1, 1);
     func_001F46B0(Z(), o.L, -1);
 }

@@ -5,10 +5,10 @@ extern "C" void func_00118980(void);
 extern "C" void func_00118A50(void);
 extern "C" void func_00118C60(void);
 extern "C" void func_00118CF0(void);
-extern "C" void func_0011AB80(void);
+extern "C" void sq_throwerror(void);
 extern "C" void func_0013ED00(void);
 extern "C" void func_00157540(void);
-extern "C" void func_001576B0(void);
+extern "C" void SQVM_Push(void);
 extern "C" void func_00157770(void);
 extern "C" void func_00157790(void);
 #pragma schedule off
@@ -41,7 +41,7 @@ L00118410:
     nop
     lui a1, 0x7B
     daddu a0, s1, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x54B0
     b L00118860
     ld ra, 0x30(sp)
@@ -64,7 +64,7 @@ L0011844C:
     nop
     lui a1, 0x7B
     daddu a0, s1, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x5490
     b L0011885C
     nop
@@ -296,7 +296,7 @@ L001187D0:
     jal func_00157540
     nop
     daddu a0, s1, zero
-    jal func_001576B0
+    jal SQVM_Push
     addiu a1, sp, 0x50
     lw v1, 0x50(sp)
     lui v0, 0x800

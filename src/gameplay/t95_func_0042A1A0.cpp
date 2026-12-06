@@ -13,7 +13,7 @@ extern "C" UnkVirt_0042A1A0* func_00109540(void* a, int n);
 extern "C" void func_002152F0(void* a, void* b);
 extern "C" void func_001FE260(void* a, void* b);
 extern "C" T* func_001FE690(T* o);
-extern "C" T* func_001FE960(T* o, int n);
+extern "C" T* Bitset128_ConstructWithBit(T* o, int n);
 extern "C" void* func_001FEE70(T* a, T* b);
 extern "C" void func_0042A1A0(B* t) {
     char* c = (char*)t;
@@ -27,6 +27,6 @@ extern "C" void func_0042A1A0(B* t) {
     func_00109110(t, func_000FDA10(func_000FDA10(s, 3), 1)->a, b);
     UnkVirt_0042A1A0* o = func_00109540(t, 0);
     T* p = func_001FE690(&t50);
-    o->v3(func_001FEE70(p, func_001FE960(&t40, 0x10)));
+    o->v3(func_001FEE70(p, Bitset128_ConstructWithBit(&t40, 0x10)));
     func_001FE260(func_00109540(t, 0), c + 0xC0);
 }

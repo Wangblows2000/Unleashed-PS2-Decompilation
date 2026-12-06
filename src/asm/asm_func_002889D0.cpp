@@ -3,7 +3,7 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DDCA0(void);
 extern "C" void func_00286410(void);
-extern "C" void func_00286620(void);
+extern "C" void CsdmRCPtr_Assign(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 #pragma schedule off
@@ -60,7 +60,7 @@ L00288A6C:
     addiu a1, s2, 0x4
     addiu v0, v0, 0x390
     daddu a0, s0, zero
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     sw v0, 0x0(s0)
     sw zero, 0x4(s1)
 L00288AA4:

@@ -6,7 +6,7 @@ extern "C" void func_000F6A30(void);
 extern "C" void func_00119AD0(void);
 extern "C" void func_001F46C0(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4810(void);
+extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5460(void);
 extern "C" void func_00304CA0(void);
@@ -183,7 +183,7 @@ L00306F80:
     jal func_001F5340
     addiu a2, a2, 0x2770
     addiu a0, sp, 0x1C8
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x1B0
     addiu a0, sp, 0x1B0
     jal func_001F4700
@@ -226,7 +226,7 @@ L00306F80:
     jal func_001F5340
     addiu a2, a2, 0x2778
     addiu a0, sp, 0x1C8
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x198
     addiu a0, sp, 0x198
     jal func_001F4700

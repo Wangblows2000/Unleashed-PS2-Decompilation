@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void* func_001FE730(void* out, int n);
-extern "C" void* func_001FE960(void* out, int n);
+extern "C" void* Bitset128_ConstructWithBit(void* out, int n);
 extern "C" int func_001FEE70(void* a, void* b);
 extern "C" char* func_000FDA10(void* o, int i);
 extern "C" void func_00108D70(void* t, int a, int b);
@@ -13,7 +13,7 @@ extern "C" void func_0044B440(char* self, char* src) {
     B16 o1;
     B16 o2;
     void* p1 = func_001FE730(&o1, 0xE);
-    int r = func_001FEE70(p1, func_001FE960(&o2, 0xB));
+    int r = func_001FEE70(p1, Bitset128_ConstructWithBit(&o2, 0xB));
     unsigned i = 0;
     goto t1;
 b1:

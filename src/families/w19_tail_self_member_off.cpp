@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x00118F30 (12 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `return func_001576B0(self, *(u8**)(self+128) + 44)` tail call. Real names unknown.
+// Family template: `return SQVM_Push(self, *(u8**)(self+128) + 44)` tail call. Real names unknown.
 // SYMBOL: func_00118F30
 #include "common.h"
-extern "C" void* func_001576B0(void* a, void* b);
+extern "C" void* SQVM_Push(void* a, void* b);
 extern "C" void* func_00118F30(u8* self) {
-    return func_001576B0(self, *(u8**)(self + 128) + 44);
+    return SQVM_Push(self, *(u8**)(self + 128) + 44);
 }
 #endif

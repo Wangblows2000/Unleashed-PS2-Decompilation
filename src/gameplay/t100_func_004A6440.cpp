@@ -10,7 +10,7 @@ extern "C" void func_000DCC90(void* s, char* name);
 extern "C" void func_000D2760(void* s, s32 n);
 extern "C" void* func_001FE690(void* r);
 extern "C" void* func_001FE9D0(void* r, s32 a, s32 b);
-extern "C" void* func_001FE960(void* r, s32 a);
+extern "C" void* Bitset128_ConstructWithBit(void* r, s32 a);
 extern "C" void* func_001FEE70(void* a, void* b);
 extern "C" void* func_0023AD70(void* self, void* s, void* o, void* f, void* x);
 extern "C" void func_0023B0A0(void* self, s32 n);
@@ -63,7 +63,7 @@ extern "C" void func_004A6440(UnkVirt_004A6440* self) {
         v.set(*(f32*)(s + 0x9F0), *(f32*)(s + 0x9F4), *(f32*)(s + 0x9F8));
         *(void**)(s + 0xA8C) = new CC_00594890(0.05f, v);
         func_000DCC90(s2, D_00801F80[0]);
-        f = func_001FEE70(func_001FE690(a2), func_001FE960(b2, 0x10));
+        f = func_001FEE70(func_001FE690(a2), Bitset128_ConstructWithBit(b2, 0x10));
         *(void**)(s + 0xA84) = func_0023AD70(self, s2, *(void**)(s + 0xA8C), f, s + 0xAB0);
         func_000D2760(s2, -1);
     }

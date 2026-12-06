@@ -3,7 +3,7 @@
 extern "C" void func_00117960(void);
 extern "C" void func_001179D0(void);
 extern "C" void func_00119AD0(void);
-extern "C" void func_0011AB80(void);
+extern "C" void sq_throwerror(void);
 extern "C" void func_00157790(void);
 #pragma schedule off
 extern "C" asm void func_0011E440(void) {
@@ -105,7 +105,7 @@ L0011E5A0:
     nop
 L0011E5AC:
     daddu a0, s2, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x4FC0
     lw v1, 0x40(sp)
     daddu s0, v0, zero

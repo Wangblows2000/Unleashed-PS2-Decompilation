@@ -8,14 +8,14 @@ extern S509 D_00877120;
 extern W19B D_00897D30;
 extern S509* D_00872CD8;
 extern s8 D_00872C48;
-extern "C" void func_000E4C90(S509*);
+extern "C" void TMainTask_Construct(S509*);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" int func_000E5540(S509*, int);
 extern "C" void func_00108940(void*, int, int);
 extern "C" void func_003D7AB0();
 extern "C" void func_003D7AE0();
-extern "C" void func_00539740(void* p, void (*a)(), void (*b)(), s32 c, s32 d);
+extern "C" void __construct_array(void* p, void (*a)(), void (*b)(), s32 c, s32 d);
 extern "C" void func_000DA100();
 extern "C" void func_000DA130();
 extern "C" void func_003D7E60(void*);
@@ -37,7 +37,7 @@ public:
 extern "C" void* func_0045E370(char* t, char* s) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(&D_00877120);
+            TMainTask_Construct(&D_00877120);
             func_00539F80(&D_00877120, func_000E4CE0, &D_00897D30);
             D_00872C48 = 1;
         }
@@ -48,8 +48,8 @@ extern "C" void* func_0045E370(char* t, char* s) {
     *(void**)(t + 0x48) = D_00859C80;
     *(u8*)(t + 0x170) = 0;
     *(Cp*)(t + 0x174) = *(Cp*)s;
-    func_00539740(t + 0x1B4, func_003D7AB0, func_003D7AE0, 0x20, 2);
-    func_00539740(t + 0x1F4, func_000DA100, func_000DA130, 0x18, 2);
+    __construct_array(t + 0x1B4, func_003D7AB0, func_003D7AE0, 0x20, 2);
+    __construct_array(t + 0x1F4, func_000DA100, func_000DA130, 0x18, 2);
     func_003D7E60(t + 0x224);
     *(u8*)(t + 0x254) = 0;
     *(u8*)(t + 0x255) = 0;

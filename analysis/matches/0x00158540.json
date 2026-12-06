@@ -11,13 +11,13 @@
   "reasons": [],
   "symbols": {
     "func_00116CB0": "0x00116CB0",
-    "func_00119170": "0x00119170"
+    "sq_getinteger": "0x00119170"
   },
   "relocations": [
     {
       "offset": "0x14",
       "type": "R_MIPS_26",
-      "symbol": "func_00119170"
+      "symbol": "sq_getinteger"
     },
     {
       "offset": "0x30",
@@ -42,13 +42,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "480d4622b8876d01ab5e4988aee0a8317c8f8fd32d5ff32843195c0902e5ddc7",
     "source": "src/gameplay/s4_func_00158540.cpp",
-    "source_sha256": "5f4d733c7f949a045bda216fcddd347779f0b01fe0fe86597c684ef48773f40e",
+    "source_sha256": "51b01b2eed67e6154c2cee36abd69609ee6e81c837fdff4c31ec00a59d8ce0d1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "34c26948e550e698d60c4c0dc6ccc77bf422a990779f08f01c7db70346778c1b",
+    "object_sha256": "599d1a5f127f96ca1647cfa428e5e5ec8da0a3aa20741fa2a893983aa5b3fcee",
     "compiled_function_sha256": "b40ab2013c660ba0a10d61ac85f09852170514b49a34df8df4c39aa5822a7a5b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

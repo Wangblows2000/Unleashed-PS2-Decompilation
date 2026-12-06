@@ -1,6 +1,6 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001ED750(void);
 extern "C" void func_0033C510(void);
 #pragma schedule off
@@ -56,7 +56,7 @@ L00331D30:
     addiu a1, a1, 0x4F90
     addiu a2, zero, 0x3A9
     daddu a3, v0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x28
     lw s0, 0x2C(sp)
     beql s0, zero, L00331DAC

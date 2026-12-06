@@ -61,7 +61,7 @@ void func_001FA490(M40* d, const void* s);
 C_00866548 func_001FA620(const M40* m, const C_00866548& v);
 SPD func_008D6E20(const s32& a, const C_00866548& b, const C_00866548& c);
 SPD func_008D6A30(const s32& a);
-u8 func_0010BBF0(void* a, void* b, s32 c, s32 d, SP e);
+u8 InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 s32 func_0010BB70(void* a);
 }
 static inline bool Eq(s32 a, s32 b) { return b == a; }
@@ -96,13 +96,13 @@ extern "C" s32 func_008D36B0(UnkVirt_008D36B0* o, u8* p) {
         } else {
             func_008D0250(&u, *(C_00866548*)(self + 0xCE0));
         }
-        func_0010BBF0(self + 0x20, D_00972CE0, 0x925, *(s32*)p, func_008D6E20(one, t, u));
+        InvokeTargetByIdWithFileLine(self + 0x20, D_00972CE0, 0x925, *(s32*)p, func_008D6E20(one, t, u));
     } else if (kind == 2) {
         if (Eq(func_0010BB70(self + 0x20), *(s32*)p)) return 1;
         s32 k;
         if (*(f32*)(self + 0xA64) == 10.0f) k = 1;
         else k = 2;
-        u8 ok = func_0010BBF0(self + 0x20, D_00972CE0, 0x934, *(s32*)p, func_008D6A30(k));
+        u8 ok = InvokeTargetByIdWithFileLine(self + 0x20, D_00972CE0, 0x934, *(s32*)p, func_008D6A30(k));
         if (ok && *(s32*)(self + 0xA60) == 0) *(s32*)(self + 0xA60) = 1;
     }
     return 1;

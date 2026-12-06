@@ -5,17 +5,17 @@ extern "C" int D_00872F94;
 extern "C" UnkVirt_003948C0* func_00109970(void* a, int n);
 extern "C" UnkVirt_003948C0* func_00109540(void* a, int n);
 extern "C" T* func_001FE690(T* o);
-extern "C" T* func_001FE960(T* o, int n);
+extern "C" T* Bitset128_ConstructWithBit(T* o, int n);
 extern "C" void* func_001FEE70(T* a, T* b);
 extern "C" void func_003948C0(void* self, int flag) {
     if (flag) {
         T t70, t60, t50, t40;
         UnkVirt_003948C0* s1 = func_00109970(self, 0);
         T* p = func_001FE690(&t70);
-        s1->v3(func_001FEE70(p, func_001FE960(&t60, 0xB)));
+        s1->v3(func_001FEE70(p, Bitset128_ConstructWithBit(&t60, 0xB)));
         s1 = func_00109540(self, 0);
         p = func_001FE690(&t50);
-        s1->v3(func_001FEE70(p, func_001FE960(&t40, 0x13)));
+        s1->v3(func_001FEE70(p, Bitset128_ConstructWithBit(&t40, 0x13)));
     } else {
         func_00109970(self, 0)->v3((void*)D_00872F94);
         func_00109540(self, 0)->v3((void*)D_00872F94);

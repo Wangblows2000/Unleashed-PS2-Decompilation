@@ -5,10 +5,10 @@
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ non-virtual destructor of CD_00139CC0 with a user body that calls virtual slot 1 of the
 // object at +4; member at +52 (inline destructor): if its count at +60 (absolute) is non-zero,
-// func_0013EB70(buffer at +52, count). Deleting path calls operator delete (__dl__FPv). Placeholder names.
+// __dla__FPv_thunk(buffer at +52, count). Deleting path calls operator delete (__dl__FPv). Placeholder names.
 // SYMBOL: __dt__11CD_00139CC0Fv
 #include "common.h"
-extern "C" void func_0013EB70(void* p, u32 n);
+extern "C" void __dla__FPv_thunk(void* p, u32 n);
 struct W7PolyV1 {
     virtual void v0();
     virtual void v1();
@@ -20,7 +20,7 @@ struct W7Buf {
 #endif
     u32 n;
     ~W7Buf() {
-        if (n) func_0013EB70(buf, n);
+        if (n) __dla__FPv_thunk(buf, n);
     }
 };
 struct CD_00139CC0 {

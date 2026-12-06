@@ -4,18 +4,18 @@
 /* SLUS_218.46 0x0014A9D0 (92 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ non-virtual destructor of CD_0014A9D0 with a user body that frees the buffer at +0
-// through func_0013EB70(buffer, count * 4) (count at +4) and clears the buffer pointer.
+// through __dla__FPv_thunk(buffer, count * 4) (count at +4) and clears the buffer pointer.
 // Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11CD_0014A9D0Fv
 #include "common.h"
-extern "C" void func_0013EB70(void* p, u32 size);
+extern "C" void __dla__FPv_thunk(void* p, u32 size);
 struct CD_0014A9D0 {
     void* buf;
     u32 count;
     ~CD_0014A9D0();
 };
 CD_0014A9D0::~CD_0014A9D0() {
-    func_0013EB70(buf, count * 4);
+    __dla__FPv_thunk(buf, count * 4);
     buf = 0;
 }
 #endif

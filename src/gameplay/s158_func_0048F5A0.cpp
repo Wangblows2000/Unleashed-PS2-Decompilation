@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_000E4CE0();
 extern "C" u8 D_00898180[], D_008981D0[];
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_00539F80(void*, void(*)(), void*);
 extern "C" void* func_000E5540(void*, int);
 extern "C" void func_0023ABD0(void*, void*);
@@ -35,7 +35,7 @@ extern "C" void* D_00872FA4;
 static inline void* G() {
     if (!D_008722D8) {
         if (!D_00872248) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, func_000E4CE0, D_00898180);
             D_00872248 = 1;
         }

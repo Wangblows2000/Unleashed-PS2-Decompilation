@@ -14,7 +14,7 @@ extern "C" char D_00802EB8[];
 extern "C" void func_0023B970(void* p);
 extern "C" void func_0023B990();
 extern "C" void func_00539F80(void* p, void (*f)(), void* o);
-extern "C" void func_00223130(void* p, void* a);
+extern "C" void LoadNcpFilesFromArchive(void* p, void* a);
 extern "C" void* func_00222FE0(void* p, void* a);
 extern "C" void func_00216E00(void* p, void* a);
 extern "C" void func_000FD190(void* p);
@@ -49,7 +49,7 @@ static inline char* inst() {
 extern "C" void func_004B9590(char* s) {
     char buf[16];
     char* q = s + 0x18C;
-    func_00223130(q, s + 0x2B8);
+    LoadNcpFilesFromArchive(q, s + 0x2B8);
     func_00216E00(s + 0x2E4, func_00222FE0(q, D_00803140));
     func_000FD190(s + 0x2B8);
     func_00216F00(s + 0x2E4);

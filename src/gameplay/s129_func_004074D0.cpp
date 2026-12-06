@@ -1,12 +1,12 @@
 #include "common.h"
 extern "C" void func_00539F80(void*, void*, void*);
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0();
 extern "C" int func_000E5540(void*, int);
 extern "C" void TObject_Construct(void*, int);
 extern "C" void func_000D2930(void*);
 extern "C" void func_00406110(void*);
-extern "C" void func_000DCD20(void*, void*);
+extern "C" void BasicString_AssignCStr(void*, void*);
 extern "C" void func_001F94C0(void*);
 extern "C" void func_00407600(void*);
 extern "C" char D_00877120[]; extern "C" char D_00891FE0[]; extern "C" char D_007F6AE0[];
@@ -14,7 +14,7 @@ extern "C" u8 D_00857D10[]; extern "C" u8 D_0084A2C0[];
 extern "C" void* D_00872CD8; extern "C" s8 D_00872C48;
 static inline int getv() {
     if (!D_00872CD8) {
-        if (!D_00872C48) { func_000E4C90(D_00877120); func_00539F80(D_00877120, (void*)func_000E4CE0, D_00891FE0); D_00872C48 = 1; }
+        if (!D_00872C48) { TMainTask_Construct(D_00877120); func_00539F80(D_00877120, (void*)func_000E4CE0, D_00891FE0); D_00872C48 = 1; }
         D_00872CD8 = D_00877120;
     }
     return func_000E5540(D_00872CD8, 0x11);
@@ -34,7 +34,7 @@ extern "C" void* func_004074D0(char* self) {
     *(s32*)(s0 + 0xC) = 0;
     *(s32*)(s0 + 0x10) = -1;
     *(s32*)(s0 + 0x14) = 0;
-    func_000DCD20(s0 + 0x18, D_007F6AE0);
+    BasicString_AssignCStr(s0 + 0x18, D_007F6AE0);
     *(u8*)(s0 + 0x24) = 0;
     *(f32*)(self + 0x260) = 1.0f;
     *(s32*)(self + 0x264) = 0;

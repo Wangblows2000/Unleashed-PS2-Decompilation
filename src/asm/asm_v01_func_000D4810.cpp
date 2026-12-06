@@ -1,8 +1,8 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
-extern "C" void func_000D6480(void);
-extern "C" void func_000D64A0(void);
-extern "C" void func_000D6550(void);
+extern "C" void HeapStack_Push(void);
+extern "C" void HeapStack_Pop(void);
+extern "C" void Heap_Alloc(void);
 extern "C" void func_000D6690(void);
 extern "C" void func_000E3FA0(void);
 extern "C" void func_000E3FD0(void);
@@ -86,7 +86,7 @@ L000D48D0:
     lw v1, 0x10(s0)
     bnez v1, L000D4994
     nop
-    jal func_000D6480
+    jal HeapStack_Push
     lw a0, 0xA0(s0)
     lw v0, 0x9C(s0)
     addiu a1, zero, 0x1
@@ -104,11 +104,11 @@ L000D493C:
     sw v0, 0x10(s0)
 L000D4950:
     daddu a2, zero, zero
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a3, zero, zero
     sw v0, 0x10(s0)
 L000D4960:
-    jal func_000D64A0
+    jal HeapStack_Pop
     nop
     lw v1, 0x10(s0)
     bnez v1, L000D4994

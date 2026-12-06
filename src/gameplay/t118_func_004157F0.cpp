@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" {
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_000E4CE0();
 void func_00539F80(void* p, void* a, void* b);
 void* func_000E5540(void* p, int n);
@@ -16,7 +16,7 @@ extern void* D_00872F58;
 static inline void* get1() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00892140);
             D_00872C48 = 1;
         }
@@ -50,7 +50,7 @@ struct S60 { s32 w[12]; f32 f30; f32 f34; s32 w38; };
 class B1 { public: char pad[0x1C]; virtual void u0(); virtual void k1(); virtual void k2(); virtual void k3(); virtual void k4(); virtual void k5(); virtual void k6(); virtual void k7(); virtual void k8(); virtual void k9(); };
 class B2 { public: char pad[0x28]; virtual void w0(); virtual void w1(); virtual void w2(); virtual void w3(); virtual void w4(); virtual void w5(); virtual void w6(); };
 class CC_00108940 : public B1, public B2 { public: char f4C[0x124]; CC_00108940(const S60* p, void* r); };
-extern "C" void func_00539740(void* p, void* c, void* d, int n, int k);
+extern "C" void __construct_array(void* p, void* c, void* d, int n, int k);
 extern "C" void func_003D7AB0();
 extern "C" void func_003D7AE0();
 extern "C" void func_000DA100();
@@ -72,8 +72,8 @@ public:
     C_008580D0(const S60* p);
 };
 C_008580D0::C_008580D0(const S60* p) : CC_00108940(p, func_000E5540(get1(), 8)), f170(0), m174(*p) {
-    func_00539740(m1B0, (void*)func_003D7AB0, (void*)func_003D7AE0, 0x20, 2);
-    func_00539740(m1F0, (void*)func_000DA100, (void*)func_000DA130, 0x18, 2);
+    __construct_array(m1B0, (void*)func_003D7AB0, (void*)func_003D7AE0, 0x20, 2);
+    __construct_array(m1F0, (void*)func_000DA100, (void*)func_000DA130, 0x18, 2);
     f220 = 0; f221 = 0; f224 = 0.0f; f22C = 0; f230 = -1; f234 = -1;
     if (m174.f30 <= 0.0f) m174.f30 = 50.0f;
     if (m174.f34 <= 0.0f) m174.f34 = 5.0f;

@@ -16,11 +16,11 @@ extern "C" void func_000FDEA0(void);
 extern "C" void func_000FE660(void);
 extern "C" void func_000FEAD0(void);
 extern "C" void func_00119B70(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_001F4550(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4B60(void);
-extern "C" void func_001F5080(void);
+extern "C" void SqObject_GetSize(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_00216E00(void);
 extern "C" void func_00217340(void);
@@ -33,7 +33,7 @@ extern "C" void func_002194A0(void);
 extern "C" void func_00220ED0(void);
 extern "C" void func_00222FD0(void);
 extern "C" void func_00222FE0(void);
-extern "C" void func_00223130(void);
+extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_00223330(void);
 extern "C" void func_0027BDD0(void);
 extern "C" void func_0027C0D0(void);
@@ -143,7 +143,7 @@ L0027B178:
     addiu a2, a2, -0x5210
     jal func_000D26F0
     addiu a0, s0, 0x44
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0xE8
     daddu a1, v0, zero
     jal func_00220ED0
@@ -152,11 +152,11 @@ L0027B178:
     daddu s1, zero, zero
 L0027B1C4:
     addiu a1, sp, 0xE8
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s1, zero
     ldr a1, 0xCC(sp)
     ldl a1, 0xD3(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)
@@ -188,7 +188,7 @@ L0027B1C4:
     addiu a1, zero, -0x1
     addiu s1, s1, 0x1
 L0027B254:
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0xE8
     slt v0, s1, v0
     bnel v0, zero, L0027B1C4
@@ -478,7 +478,7 @@ L0027B624:
     jal func_00222FD0
     nop
     lw a1, 0x84(s0)
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     addiu a0, s0, 0x18
     lw a0, 0x64(s0)
     lw v0, 0x60(s0)

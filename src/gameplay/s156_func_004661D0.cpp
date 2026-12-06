@@ -8,7 +8,7 @@ extern "C" u8 D_00859FA0[];
 extern "C" s16 D_007FC742[];
 extern "C" char D_00897E70[];
 extern "C" void func_000E4CE0();
-extern "C" void func_000E4C90(void* a);
+extern "C" void TMainTask_Construct(void* a);
 extern "C" void func_00539F80(void* a, void (*b)(), void* c);
 extern "C" int func_000E5540(void* a, int b);
 extern "C" void func_00108940(void* a, void* b, int c);
@@ -25,7 +25,7 @@ struct S56 { int w[14]; };
 static inline Mgr* get() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(&D_00877120);
+            TMainTask_Construct(&D_00877120);
             func_00539F80(&D_00877120, func_000E4CE0, D_00897E70);
             D_00872C48 = 1;
         }

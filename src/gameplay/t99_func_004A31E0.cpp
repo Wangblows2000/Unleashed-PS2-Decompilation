@@ -20,7 +20,7 @@ struct El {
 };
 struct S4A { char pad[0x264]; El el[1][3]; };
 extern "C" void* func_0051ED40(s32);
-extern "C" void* func_000D6550(void*, s32, s32, s32);
+extern "C" void* Heap_Alloc(void*, s32, s32, s32);
 extern "C" void func_0051ED60(Lst**, s32, void*);
 extern "C" It* func_000FD9C0(void*, s32);
 extern "C" void func_00504520(s32, Ent*, s32, s32, s32, s32, s32);
@@ -34,7 +34,7 @@ extern "C" void func_004A31E0(S4A* s, s32 i, s32 j) {
     if (e.w0 != 1) return;
     s32 k;
     s32 n = e.w24;
-    void* q = func_000D6550(func_0051ED40(n), 0, 0, 0);
+    void* q = Heap_Alloc(func_0051ED40(n), 0, 0, 0);
     e.p38 = q;
     func_0051ED60(&e.w34, n, q);
     for (k = 0; k < n; k++) {

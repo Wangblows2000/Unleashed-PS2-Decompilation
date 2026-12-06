@@ -1,7 +1,7 @@
 #include "common.h"
 struct V { char b[16]; };
 extern "C" s32 func_00119AD0(void* h);
-extern "C" void func_001192E0(void* h, s32 t, s32* out);
+extern "C" void sq_getstring(void* h, s32 t, s32* out);
 extern "C" void func_000DCC90(V* o, s32 v);
 extern "C" void func_000F98C0(V* o, V* s);
 extern "C" void func_00365380(void* self, V* o);
@@ -15,7 +15,7 @@ extern "C" s32 func_00365B40(char* self, void* h) {
     if (t == 2) {
         struct W { V b; char a[12]; s32 n; } w;
         w.n = 0;
-        if (!(t < 2)) func_001192E0(h, 2, &w.n);
+        if (!(t < 2)) sq_getstring(h, 2, &w.n);
         func_000DCC90((V*)w.a, w.n);
         func_000F98C0(&w.b, (V*)w.a);
         func_00365380(self, &w.b);

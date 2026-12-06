@@ -9,7 +9,7 @@ extern "C" char D_007FCB40[];
 extern "C" char D_007FCB48[];
 extern "C" char D_007FCB50[];
 extern "C" u8 D_0087233C;
-extern "C" void func_000DCD20(void* d, char* s);
+extern "C" void BasicString_AssignCStr(void* d, char* s);
 extern "C" void func_00232C20(void* d, char* s);
 extern "C" void func_000F98C0(void* a, void* b);
 extern "C" void func_000D2760(void* a, int b);
@@ -18,8 +18,8 @@ static inline void zr(Str* t) { int* p = t->a; for (unsigned i = 0; i < 3; i++) 
 extern "C" int func_00468130(void* self, char* p) {
     Str s;
     zr(&s);
-    if (D_0087233C) func_000DCD20(&s, D_007FCB08);
-    else func_000DCD20(&s, D_007FCB18);
+    if (D_0087233C) BasicString_AssignCStr(&s, D_007FCB08);
+    else BasicString_AssignCStr(&s, D_007FCB18);
     switch (((u8*)p)[0x2E]) {
     case 0: func_00232C20(&s, D_007FCB20); break;
     case 3: func_00232C20(&s, D_007FCB28); break;

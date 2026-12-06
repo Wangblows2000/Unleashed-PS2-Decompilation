@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: Lua method-call dispatcher (LuaPlus LPCD-style `Call(callee, void (C::*func)(P1*), L, index)`,
 // STRONG HYPOTHESIS from shape): the PMF is passed by value (copied from $a1), the argument is read by an inlined
-// `Get(TypeWrapper<P1*>, L, index)` = func_001199F0(L, index, &p, func_003073C0) with p zero-initialised (the fourth
+// `Get(TypeWrapper<P1*>, L, index)` = sq_getinstanceup(L, index, &p, func_003073C0) with p zero-initialised (the fourth
 // argument is the class type-tag function), then (callee.*func)(p) through __ptmf_scall; returns 0 (void
 // result). Frame evidence: the empty TypeWrapper passed by value reserves 16 bytes of stack. Names TENTATIVE.
 // SYMBOL: func_0030FCD0
@@ -15,13 +15,13 @@
 struct lua_State;
 struct W15LpcdCallee {};
 template <typename T> struct W15TypeWrapper {};
-extern "C" s32 func_001199F0(lua_State* L, s32 idx, void** out, void* tag);
+extern "C" s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, void* tag);
 #endif
 extern "C" s32 func_003073C0(void);
 struct W15UdArg_0030FCD0 {};
 static inline W15UdArg_0030FCD0* W15Get(W15TypeWrapper<W15UdArg_0030FCD0*>, lua_State* L, s32 idx) {
     void* p = 0;
-    func_001199F0(L, idx, &p, (void*)func_003073C0);
+    sq_getinstanceup(L, idx, &p, (void*)func_003073C0);
     return (W15UdArg_0030FCD0*)p;
 }
 extern "C" s32 func_0030FCD0(W15LpcdCallee* callee, void (W15LpcdCallee::*func)(W15UdArg_0030FCD0*), lua_State* L, s32 idx) {
@@ -34,7 +34,7 @@ extern "C" s32 func_0030FCD0(W15LpcdCallee* callee, void (W15LpcdCallee::*func)(
 #if FAMILY_INSTANCE == 1
 // Family template: Lua method-call dispatcher (LuaPlus LPCD-style `Call(callee, void (C::*func)(P1*), L, index)`,
 // STRONG HYPOTHESIS from shape): the PMF is passed by value (copied from $a1), the argument is read by an inlined
-// `Get(TypeWrapper<P1*>, L, index)` = func_001199F0(L, index, &p, func_002A2710) with p zero-initialised (the fourth
+// `Get(TypeWrapper<P1*>, L, index)` = sq_getinstanceup(L, index, &p, func_002A2710) with p zero-initialised (the fourth
 // argument is the class type-tag function), then (callee.*func)(p) through __ptmf_scall; returns 0 (void
 // result). Frame evidence: the empty TypeWrapper passed by value reserves 16 bytes of stack. Names TENTATIVE.
 // SYMBOL: func_0030FD40
@@ -44,13 +44,13 @@ extern "C" s32 func_0030FCD0(W15LpcdCallee* callee, void (W15LpcdCallee::*func)(
 struct lua_State;
 struct W15LpcdCallee {};
 template <typename T> struct W15TypeWrapper {};
-extern "C" s32 func_001199F0(lua_State* L, s32 idx, void** out, void* tag);
+extern "C" s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, void* tag);
 #endif
 extern "C" s32 func_002A2710(void);
 struct W15UdArg_0030FD40 {};
 static inline W15UdArg_0030FD40* W15Get(W15TypeWrapper<W15UdArg_0030FD40*>, lua_State* L, s32 idx) {
     void* p = 0;
-    func_001199F0(L, idx, &p, (void*)func_002A2710);
+    sq_getinstanceup(L, idx, &p, (void*)func_002A2710);
     return (W15UdArg_0030FD40*)p;
 }
 extern "C" s32 func_0030FD40(W15LpcdCallee* callee, void (W15LpcdCallee::*func)(W15UdArg_0030FD40*), lua_State* L, s32 idx) {
@@ -63,7 +63,7 @@ extern "C" s32 func_0030FD40(W15LpcdCallee* callee, void (W15LpcdCallee::*func)(
 #if FAMILY_INSTANCE == 2
 // Family template: Lua method-call dispatcher (LuaPlus LPCD-style `Call(callee, void (C::*func)(P1*), L, index)`,
 // STRONG HYPOTHESIS from shape): the PMF is passed by value (copied from $a1), the argument is read by an inlined
-// `Get(TypeWrapper<P1*>, L, index)` = func_001199F0(L, index, &p, func_002A2710) with p zero-initialised (the fourth
+// `Get(TypeWrapper<P1*>, L, index)` = sq_getinstanceup(L, index, &p, func_002A2710) with p zero-initialised (the fourth
 // argument is the class type-tag function), then (callee.*func)(p) through __ptmf_scall; returns 0 (void
 // result). Frame evidence: the empty TypeWrapper passed by value reserves 16 bytes of stack. Names TENTATIVE.
 // SYMBOL: func_00316C10
@@ -73,13 +73,13 @@ extern "C" s32 func_0030FD40(W15LpcdCallee* callee, void (W15LpcdCallee::*func)(
 struct lua_State;
 struct W15LpcdCallee {};
 template <typename T> struct W15TypeWrapper {};
-extern "C" s32 func_001199F0(lua_State* L, s32 idx, void** out, void* tag);
+extern "C" s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, void* tag);
 #endif
 extern "C" s32 func_002A2710(void);
 struct W15UdArg_00316C10 {};
 static inline W15UdArg_00316C10* W15Get(W15TypeWrapper<W15UdArg_00316C10*>, lua_State* L, s32 idx) {
     void* p = 0;
-    func_001199F0(L, idx, &p, (void*)func_002A2710);
+    sq_getinstanceup(L, idx, &p, (void*)func_002A2710);
     return (W15UdArg_00316C10*)p;
 }
 extern "C" s32 func_00316C10(W15LpcdCallee* callee, void (W15LpcdCallee::*func)(W15UdArg_00316C10*), lua_State* L, s32 idx) {
@@ -92,7 +92,7 @@ extern "C" s32 func_00316C10(W15LpcdCallee* callee, void (W15LpcdCallee::*func)(
 #if FAMILY_INSTANCE == 3
 // Family template: Lua method-call dispatcher (LuaPlus LPCD-style `Call(callee, void (C::*func)(P1*), L, index)`,
 // STRONG HYPOTHESIS from shape): the PMF is passed by value (copied from $a1), the argument is read by an inlined
-// `Get(TypeWrapper<P1*>, L, index)` = func_001199F0(L, index, &p, func_0021FF90) with p zero-initialised (the fourth
+// `Get(TypeWrapper<P1*>, L, index)` = sq_getinstanceup(L, index, &p, func_0021FF90) with p zero-initialised (the fourth
 // argument is the class type-tag function), then (callee.*func)(p) through __ptmf_scall; returns 0 (void
 // result). Frame evidence: the empty TypeWrapper passed by value reserves 16 bytes of stack. Names TENTATIVE.
 // SYMBOL: func_0031B070
@@ -102,13 +102,13 @@ extern "C" s32 func_00316C10(W15LpcdCallee* callee, void (W15LpcdCallee::*func)(
 struct lua_State;
 struct W15LpcdCallee {};
 template <typename T> struct W15TypeWrapper {};
-extern "C" s32 func_001199F0(lua_State* L, s32 idx, void** out, void* tag);
+extern "C" s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, void* tag);
 #endif
 extern "C" s32 func_0021FF90(void);
 struct W15UdArg_0031B070 {};
 static inline W15UdArg_0031B070* W15Get(W15TypeWrapper<W15UdArg_0031B070*>, lua_State* L, s32 idx) {
     void* p = 0;
-    func_001199F0(L, idx, &p, (void*)func_0021FF90);
+    sq_getinstanceup(L, idx, &p, (void*)func_0021FF90);
     return (W15UdArg_0031B070*)p;
 }
 extern "C" s32 func_0031B070(W15LpcdCallee* callee, void (W15LpcdCallee::*func)(W15UdArg_0031B070*), lua_State* L, s32 idx) {

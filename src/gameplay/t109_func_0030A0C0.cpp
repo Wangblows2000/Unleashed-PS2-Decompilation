@@ -6,7 +6,7 @@ extern "C" int func_00119AD0(void* L);
 extern "C" int func_002A2720(void* L, int i);
 extern "C" void* func_00224C90(void* L, int i);
 extern "C" void func_0030A2B0(Sm* r, void* p, void* a, void* b);
-extern "C" void func_0011AAD0(void* L, P8 v);
+extern "C" void sq_pushobject(void* L, P8 v);
 extern "C" void func_001F4700(void* s, int f);
 extern "C" void func_001F46C0(Sm* s);
 extern "C" int func_0030A710(void* out, void* L, int i);
@@ -26,7 +26,7 @@ extern "C" int func_0030A0C0(void* L) {
         if (getp(L, 2, &p, Z())) {
             Sm t;
             func_0030A2B0(&t, p, D_007D2880, 0);
-            func_0011AAD0(L, *(P8*)(t.b + 4));
+            sq_pushobject(L, *(P8*)(t.b + 4));
             func_001F4700(&t, -1);
             return 1;
         }
@@ -36,7 +36,7 @@ extern "C" int func_0030A0C0(void* L) {
         if (getp(L, 2, &p, Z()) && func_0030A710(&v, L, 3)) {
             Sm t;
             func_0030A2B0(&t, p, v, 0);
-            func_0011AAD0(L, *(P8*)(t.b + 4));
+            sq_pushobject(L, *(P8*)(t.b + 4));
             func_001F4700(&t, -1);
             return 1;
         }
@@ -48,7 +48,7 @@ extern "C" int func_0030A0C0(void* L) {
         if (getp(L, 2, &p, Z()) && func_0030A710(&v, L, 3) && func_0030A730(&s, L, 4)) {
             Sm t;
             func_0030A2B0(&t, p, v, &s);
-            func_0011AAD0(L, *(P8*)(t.b + 4));
+            sq_pushobject(L, *(P8*)(t.b + 4));
             func_001F4700(&t, -1);
             func_001F4700(&s, -1);
             return 1;

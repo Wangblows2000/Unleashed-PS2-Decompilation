@@ -16,7 +16,7 @@ struct HH { f32 a; f32 b; };
 extern "C" HH* func_00157790(void*, int);
 extern "C" HH* func_00157770(void*, int);
 extern "C" void* func_0013EB80(void*, int, int);
-extern "C" int func_0011AB80(void*, void*);
+extern "C" int sq_throwerror(void*, void*);
 extern "C" u8 D_007AAAE0[];
 extern "C" int func_00118070(char* self, int idx, int a2) {
     HH* r;
@@ -30,5 +30,5 @@ extern "C" int func_00118070(char* self, int idx, int a2) {
         asg(s0->h, t);
         return 0;
     }
-    return func_0011AB80(self, D_007AAAE0);
+    return sq_throwerror(self, D_007AAAE0);
 }

@@ -6,7 +6,7 @@ extern u32 D_00872C9C;
 extern Pn D_00877280[];
 extern "C" u32 func_000D5460(Pn*, u32, int);
 extern "C" u32 func_000D53D0(Pn*, u32, int);
-extern "C" u32 func_000D6550(u32 size, int b, int c, int d) {
+extern "C" u32 Heap_Alloc(u32 size, int b, int c, int d) {
     int s1 = 0;
     u32 r;
     u32 sz;
@@ -34,3 +34,4 @@ retry:
     }
     return r;
 }
+/* Heap_Alloc was func_000D6550 (address 0x000D6550); evidence: analysis/naming/names.csv */

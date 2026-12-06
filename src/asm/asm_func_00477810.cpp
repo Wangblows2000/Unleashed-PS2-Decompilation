@@ -1,6 +1,6 @@
 /* ASM FALLBACK: no C attempt: user requested the fastest path for the last functions (session 12) */
 #include "common.h"
-extern "C" void func_000DCD20(void);
+extern "C" void BasicString_AssignCStr(void);
 extern "C" void func_00100740(void);
 extern "C" void func_002173B0(void);
 extern "C" void func_002178B0(void);
@@ -56,7 +56,7 @@ extern "C" asm void func_00477810(void) {
     sw v0, 0x78(sp)
     lui a1, 0x80
     addiu a0, s2, 0x28
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x2190
     b L00477A5C
     nop
@@ -78,7 +78,7 @@ L004778D0:
     addiu a1, a1, -0x21A8
     lui a1, 0x80
     addiu a0, s2, 0x28
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x21B0
     b L00477A5C
     nop
@@ -111,7 +111,7 @@ L00477924:
     sw v0, 0x70(sp)
     lui a1, 0x80
     addiu a0, s2, 0x28
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x2190
     lw v1, 0x8C(s2)
     lui v0, 0x80
@@ -145,7 +145,7 @@ L00477A00:
     addiu a1, a1, -0x21A8
     lui a1, 0x80
     addiu a0, s2, 0x28
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x21B0
     b L00477A5C
     nop
@@ -161,7 +161,7 @@ L00477A28:
     addiu a1, a1, -0x21A8
     lui a1, 0x80
     addiu a0, s2, 0x28
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x21B0
 L00477A5C:
     daddu s1, zero, zero
@@ -208,7 +208,7 @@ L00477A64:
     sw v0, 0x68(sp)
     lui a1, 0x80
     daddu a0, s0, zero
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x2190
     b L00477BF4
     nop
@@ -244,7 +244,7 @@ L00477B14:
     addiu a0, s2, 0x10
     lui a1, 0x80
     daddu a0, s0, zero
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x21B0
     b L00477BF4
     nop
@@ -268,7 +268,7 @@ L00477BA0:
     addiu a0, s2, 0x10
     lui a1, 0x80
     daddu a0, s0, zero
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x21B0
 L00477BF4:
     addiu s1, s1, 0x1
@@ -300,7 +300,7 @@ L00477BF8:
     addiu a1, a1, -0x2168
     lui a1, 0x80
     addiu a0, s2, 0x64
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x21B0
     b L00477CA8
     nop
@@ -316,7 +316,7 @@ L00477C74:
     addiu a1, a1, -0x2168
     lui a1, 0x80
     addiu a0, s2, 0x64
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x21B0
 L00477CA8:
     lui a1, 0x80
@@ -343,7 +343,7 @@ L00477CA8:
     addiu a1, a1, -0x2180
     lui a1, 0x80
     addiu a0, s2, 0x70
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x21B0
 L00477D10:
     lui a1, 0x80
@@ -370,7 +370,7 @@ L00477D10:
     addiu a1, a1, -0x2160
     lui a1, 0x80
     addiu a0, s2, 0x7C
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x21B0
 L00477D78:
     ld ra, 0x50(sp)

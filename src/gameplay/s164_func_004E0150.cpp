@@ -26,7 +26,7 @@ extern "C" void* D_00872CD8;
 extern "C" char D_00872C48;
 extern "C" char D_00877120[];
 extern "C" char D_00898850[];
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(void* p, void (*f)(), void* o);
 extern "C" void* func_000E5540(void* p, s32 n);
@@ -47,7 +47,7 @@ extern "C" void* func_0030A4A0(void* p);
 extern "C" Self* func_004E0150(Self* self, s32 a, s32 b, s32 c) {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, func_000E4CE0, D_00898850);
             D_00872C48 = 1;
         }

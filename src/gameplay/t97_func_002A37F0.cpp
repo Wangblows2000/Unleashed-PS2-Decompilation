@@ -5,10 +5,10 @@ struct Z { s8 v; };
 extern "C" {
 s32 func_001F5230(void* a, void* b);
 void func_001F5340(void* r, void* a, void* b);
-s32 func_001F4B60(void* o);
+s32 SqObject_GetSize(void* o);
 void func_001F4700(void* o, s32 f);
-void func_001F5080(void* r, void* a, s32 n);
-void func_0011AAD0(void* d, V v);
+void SquirrelObject_GetValueInt(void* r, void* a, s32 n);
+void sq_pushobject(void* d, V v);
 f32 func_001F4520(Z z, void* d, s32 n);
 void func_00119B70(void* d);
 extern void* D_00872F70;
@@ -21,19 +21,19 @@ f32 func_002A37F0(void* self, void* a, void* b, s32 n, void* k, f32 def) {
     Ob o6;
     if (func_001F5230(a, b)) {
         func_001F5340(&o1, a, b);
-        s32 ok = n < func_001F4B60(&o1);
+        s32 ok = n < SqObject_GetSize(&o1);
         func_001F4700(&o1, -1);
         if (ok) {
             func_001F5340(&o2, a, b);
-            func_001F5080(&o3, &o2, n);
+            SquirrelObject_GetValueInt(&o3, &o2, n);
             s32 ok2 = func_001F5230(&o3, k);
             func_001F4700(&o3, -1);
             func_001F4700(&o2, -1);
             if (ok2) {
                 func_001F5340(&o4, a, b);
-                func_001F5080(&o5, &o4, n);
+                SquirrelObject_GetValueInt(&o5, &o4, n);
                 func_001F5340(&o6, &o5, k);
-                func_0011AAD0(D_00872F70, o6.v);
+                sq_pushobject(D_00872F70, o6.v);
                 def = func_001F4520(Z(), D_00872F70, -1);
                 func_00119B70(D_00872F70);
                 func_001F4700(&o6, -1);

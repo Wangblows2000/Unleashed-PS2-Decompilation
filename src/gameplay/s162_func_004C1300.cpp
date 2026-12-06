@@ -6,7 +6,7 @@ extern "C" char D_00803540[];
 extern "C" char D_00803548[];
 extern "C" char D_00803558[];
 extern "C" char D_00803568[];
-extern "C" void func_00223130(void* p, void* a);
+extern "C" void LoadNcpFilesFromArchive(void* p, void* a);
 extern "C" void* func_00222FE0(void* p, void* a);
 extern "C" void* func_000D6BD0(int n);
 extern "C" void* func_00216C70(void* p);
@@ -25,7 +25,7 @@ extern "C" void func_004C1300(char* self) {
     char* o = *(char**)(self + 4);
     char* a = o + 0xB8;
     void** slot = (void**)(o + 0xCC);
-    func_00223130(a, o + 4);
+    LoadNcpFilesFromArchive(a, o + 4);
     void* p = func_000D6BD0(0x18);
     if (p) p = func_00216C70(p);
     if (*slot != p) {

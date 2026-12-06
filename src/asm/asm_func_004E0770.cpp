@@ -6,13 +6,13 @@ extern "C" void func_000D3110(void);
 extern "C" void func_000D91A0(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_00119B60(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void sq_call(void);
 extern "C" void func_001ED970(void);
 extern "C" void func_001F4550(void);
 extern "C" void func_001F46C0(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4810(void);
+extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5C00(void);
 extern "C" void func_0023B970(void);
@@ -174,7 +174,7 @@ L004E0810:
     jal func_001F5C00
     sw v0, 0x60(sp)
     daddu a1, v0, zero
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a0, s1, 0x4
     lui a2, 0x81
     addiu a0, sp, 0x98
@@ -182,17 +182,17 @@ L004E0810:
     jal func_001F5340
     addiu a2, a2, 0x3E88
     addiu a0, s1, 0x10
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x98
     addiu a0, sp, 0x98
     jal func_001F4700
     addiu a1, zero, -0x1
     ldr a1, 0x74(sp)
     ldl a1, 0x7B(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, 0x60(sp)
     ld a1, 0x68(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, 0x60(sp)
     lw a0, 0x60(sp)
     addiu a1, zero, 0x1
@@ -234,7 +234,7 @@ L004E0A28:
     jal func_001F5C00
     sw v0, 0x40(sp)
     daddu a1, v0, zero
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a0, s1, 0x4
     lui a2, 0x81
     addiu a0, sp, 0x88
@@ -242,17 +242,17 @@ L004E0A28:
     jal func_001F5340
     addiu a2, a2, 0x3E88
     addiu a0, s1, 0x10
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x88
     addiu a0, sp, 0x88
     jal func_001F4700
     addiu a1, zero, -0x1
     ldr a1, 0x54(sp)
     ldl a1, 0x5B(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, 0x40(sp)
     ld a1, 0x48(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, 0x40(sp)
     lw a0, 0x40(sp)
     addiu a1, zero, 0x1

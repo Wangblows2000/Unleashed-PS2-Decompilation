@@ -33,7 +33,7 @@ extern "C" char D_00816AC0[];
 extern "C" int D_00815CA0[];
 extern "C" int D_00873C0C;
 extern "C" int func_0051ED40(int);
-extern "C" void* func_000D6550(int, int, int, int);
+extern "C" void* Heap_Alloc(int, int, int, int);
 extern "C" void func_0051ED60(void*, int, void*);
 extern "C" Str func_00231AE0(const Str&, const char*);
 extern "C" int func_000FE040(void*, const char*);
@@ -44,7 +44,7 @@ extern "C" void func_000D6700(void*);
 struct S51 { char pad[0x84]; char* x84; void* x88; };
 extern "C" void func_00514830(S51* self, void* db) {
     Str names[4] = { D_00816A80, D_00816A90, D_00816AA0, D_00816AB0 };
-    self->x88 = func_000D6550(func_0051ED40(4), 0, 0, 0);
+    self->x88 = Heap_Alloc(func_0051ED40(4), 0, 0, 0);
     func_0051ED60(&self->x84, 4, self->x88);
     for (u32 i = 0; i < 4; i++) {
         Str full = func_00231AE0(names[i], D_00816AC0);

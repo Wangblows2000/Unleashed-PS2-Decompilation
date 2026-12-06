@@ -5,11 +5,11 @@ extern "C" void func_000D2760(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_000FE660(void);
 extern "C" void func_00119B70(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_001F4550(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4B60(void);
-extern "C" void func_001F5080(void);
+extern "C" void SqObject_GetSize(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_00220ED0(void);
 extern "C" void func_002B8D40(void);
 #pragma schedule off
@@ -27,7 +27,7 @@ extern "C" asm void func_002BBD30(void) {
     daddu a0, s1, zero
     sw zero, 0x88(sp)
     sw zero, 0x8C(sp)
-    jal func_001F4B60
+    jal SqObject_GetSize
     sw zero, 0x90(sp)
     daddu a1, v0, zero
     jal func_00220ED0
@@ -36,11 +36,11 @@ extern "C" asm void func_002BBD30(void) {
     daddu s0, zero, zero
 L002BBD80:
     daddu a1, s1, zero
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s0, zero
     ldr a1, 0x7C(sp)
     ldl a1, 0x83(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)
@@ -72,7 +72,7 @@ L002BBD80:
     addiu a1, zero, -0x1
     addiu s0, s0, 0x1
 L002BBE10:
-    jal func_001F4B60
+    jal SqObject_GetSize
     daddu a0, s1, zero
     slt v0, s0, v0
     bnel v0, zero, L002BBD80

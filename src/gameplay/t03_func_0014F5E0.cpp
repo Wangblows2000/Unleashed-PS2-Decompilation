@@ -1,10 +1,10 @@
 #include "common.h"
 extern "C" char D_007AC1C0[];
 extern "C" char D_007AC1F0[];
-extern "C" s32 func_0011AB80(void* o, const char* s);
+extern "C" s32 sq_throwerror(void* o, const char* s);
 struct O { char pad[0x84]; s32 f84; s32 f88; };
 extern "C" s32 func_0014F5E0(O* o) {
-    if (o->f88) return func_0011AB80(o, D_007AC1C0);
-    if (o->f84 != 2) return func_0011AB80(o, D_007AC1F0);
+    if (o->f88) return sq_throwerror(o, D_007AC1C0);
+    if (o->f84 != 2) return sq_throwerror(o, D_007AC1F0);
     return -0x29A;
 }

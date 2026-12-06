@@ -10,6 +10,7 @@
   "words_total": 463,
   "reasons": [],
   "symbols": {
+    "LoadNcpFilesFromArchive": "0x00223130",
     "func_000FDA10": "0x000FDA10",
     "func_0010D300": "0x0010D300",
     "func_0010D340": "0x0010D340",
@@ -19,7 +20,6 @@
     "func_00217140": "0x00217140",
     "func_00217220": "0x00217220",
     "func_00222FE0": "0x00222FE0",
-    "func_00223130": "0x00223130",
     "func_003A9B60": "0x003A9B60",
     "func_003AE6E0": "0x003AE6E0",
     "func_003AE770": "0x003AE770",
@@ -76,7 +76,7 @@
     {
       "offset": "0x104",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x11c",
@@ -136,7 +136,7 @@
     {
       "offset": "0x1e8",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x1f8",
@@ -196,7 +196,7 @@
     {
       "offset": "0x2a8",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x2c0",
@@ -231,7 +231,7 @@
     {
       "offset": "0x310",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x328",
@@ -291,7 +291,7 @@
     {
       "offset": "0x3d4",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x3e4",
@@ -331,7 +331,7 @@
     {
       "offset": "0x460",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x470",
@@ -391,7 +391,7 @@
     {
       "offset": "0x514",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x52c",
@@ -431,7 +431,7 @@
     {
       "offset": "0x5a8",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x5b8",
@@ -496,7 +496,7 @@
     {
       "offset": "0x654",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x664",
@@ -536,7 +536,7 @@
     {
       "offset": "0x6e0",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x6f0",
@@ -1106,13 +1106,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7f69c2a9cafb3de90462d0fa87fced9fb5ee30cd7f89a073eed3aea3f937d859",
     "source": "src/asm/asm_func_003A9EC0.cpp",
-    "source_sha256": "ec1955e583627ab8e9c61ca991e22b6e96ead42b72561db10a0639ff3f50206c",
+    "source_sha256": "085b5c7340b665d608a378ac5ea45d25367fe339202de8d5142c249a29ab2f4b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "88cc071199eb42c83a28b9accc63052c45e1094ce2e7e51151dc54f362adb053",
+    "object_sha256": "823bd0165654487376e1ba7cbf23cf9147a58df997a30069f2b28b687ebb254e",
     "compiled_function_sha256": "d856fe0309f8d0c1b7e6cf30ca0840041c1d0022425ef743b7e9eadb84b3d5f2"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

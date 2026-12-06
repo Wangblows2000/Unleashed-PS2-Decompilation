@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_000E4C90(void* o);
+extern "C" void TMainTask_Construct(void* o);
 extern "C" void func_00539F80(void* o, void* d, void* t);
 extern "C" void* func_000E5540(void* o, int n);
 extern "C" void* func_000D6BD0(unsigned int n);
@@ -14,7 +14,7 @@ extern "C" int D_0087189C;
 static inline void* sobj(int n) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, D_000E4CE0, D_00885E50);
             D_00872C48 = 1;
         }

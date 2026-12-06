@@ -46,7 +46,7 @@ void func_000E1670(Big*);
 void func_000E16E0();
 void func_000D2F60(Big*);
 void func_000D2F90();
-void func_000E4C90(Big*);
+void TMainTask_Construct(Big*);
 void func_000E4CE0();
 void func_00539F80(Big* m, void (*d)(), Node* b);
 void func_000E1BB0(Big*, s32);
@@ -85,7 +85,7 @@ static inline Big* i2() {
 static inline Big* i3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(&D_00877120);
+            TMainTask_Construct(&D_00877120);
             func_00539F80(&D_00877120, func_000E4CE0, &D_008869E0);
             D_00872C48 = 1;
         }

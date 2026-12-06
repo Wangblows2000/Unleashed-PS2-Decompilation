@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x0043C410 (164 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (-O0): Lua-glue argument check (TENTATIVE names): guard{func_00119AD0(L), L}; v != 2 -> return
-// func_0011AB80(L, D_007FA250); then func_0030A700(&tmp, L, 2) failing -> same error; returns 0 on success.
+// sq_throwerror(L, D_007FA250); then func_0030A700(&tmp, L, 2) failing -> same error; returns 0 on success.
 // SYMBOL: func_0043C410
 #include "common.h"
 extern "C" int func_00119AD0(void* L);
-extern "C" int func_0011AB80(void* L, void* s);
+extern "C" int sq_throwerror(void* L, void* s);
 extern "C" int func_0030A700(void* out, void* L, int n);
 extern "C" char D_007FA250[];
 struct W20LuaGuard_0043C410 {
@@ -20,8 +20,8 @@ extern "C" int func_0043C410(void* unused, void* L) {
     int tmp[1];
     W20LuaGuard_0043C410 g(L);
     int t = g.v;
-    if (t != 2) return func_0011AB80(g.L, D_007FA250);
-    if (!func_0030A700(tmp, L, 2)) return func_0011AB80(g.L, D_007FA250);
+    if (t != 2) return sq_throwerror(g.L, D_007FA250);
+    if (!func_0030A700(tmp, L, 2)) return sq_throwerror(g.L, D_007FA250);
     return 0;
 }
 #endif

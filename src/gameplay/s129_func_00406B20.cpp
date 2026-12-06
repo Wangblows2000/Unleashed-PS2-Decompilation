@@ -3,7 +3,7 @@ extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_00509170(void*);
 extern "C" void func_005091C0();
 extern "C" void* func_0051ED40(void*);
-extern "C" void* func_000D6550(void*, int, int, int);
+extern "C" void* Heap_Alloc(void*, int, int, int);
 extern "C" void func_0051ED60(void*, void*, void*);
 extern "C" char* func_000FD9C0(void*, s32);
 extern "C" void func_00504520(void*, void*, int, void*, int, int, int);
@@ -16,7 +16,7 @@ extern "C" void func_00406B20(char* self, char* a) {
     *(char**)self = a;
     *(void**)(self + 0xC) = *(void**)(a + 0x1C);
     void* v = func_0051ED40(*(void**)(self + 0xC));
-    *(void**)(self + 8) = func_000D6550(v, 0, 0, 0);
+    *(void**)(self + 8) = Heap_Alloc(v, 0, 0, 0);
     func_0051ED60(self + 4, *(void**)(self + 0xC), *(void**)(self + 8));
     s32 i = 0;
     goto test;

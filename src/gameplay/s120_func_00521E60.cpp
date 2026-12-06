@@ -6,7 +6,7 @@ extern "C" void func_00517F30(V*, V*);
 extern "C" void func_00517DF0(V*, V*, V*);
 extern "C" void func_00522250(void*, void*, V*, V*, V*);
 extern "C" void func_00520DD0(M*, int);
-extern "C" void func_005184C0(void*, M*, void*);
+extern "C" void Matrix4_Multiply(void*, M*, void*);
 extern "C" void func_00521E60(void* d, S* s) {
     V v90;
     V v80;
@@ -23,5 +23,5 @@ extern "C" void func_00521E60(void* d, S* s) {
     func_00517DF0(&v80, &v70, &v90);
     func_00522250(d, &s->a, &v90, &v80, &v70);
     func_00520DD0(&m, -s->g);
-    func_005184C0(d, &m, d);
+    Matrix4_Multiply(d, &m, d);
 }

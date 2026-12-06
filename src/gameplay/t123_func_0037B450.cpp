@@ -14,10 +14,10 @@ extern "C" void* D_00872F48;
 extern "C" char* D_008733D0;
 extern "C" void* func_001ED750(void* o, s32 a, s32 b);
 extern "C" SP func_00112470();
-extern "C" void func_0010BBF0(void*, char*, int, void*, SP);
+extern "C" void InvokeTargetByIdWithFileLine(void*, char*, int, void*, SP);
 static inline void lg(int line, int i) {
     SP s = func_00112470();
-    func_0010BBF0(D_008733D0 + 0x20, D_007ECCF0, line, func_001ED750(D_00872F48, i, 1), s);
+    InvokeTargetByIdWithFileLine(D_008733D0 + 0x20, D_007ECCF0, line, func_001ED750(D_00872F48, i, 1), s);
 }
 extern "C" void func_0037B450(void* self) {
     if (D_008733D0 == 0) return;

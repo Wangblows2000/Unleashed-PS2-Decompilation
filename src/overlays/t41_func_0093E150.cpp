@@ -39,7 +39,7 @@ extern s8 D_00874138;
 extern u8 D_00983230[];
 extern u8 D_00983920[];
 extern u8 D_00972290[];
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_000E4CE0(void* p, s32 f);
 void func_00109CD0(void* p);
 void func_00109D60(void* p, s32 f);
@@ -57,7 +57,7 @@ extern "C" Q2 func_001F8B90(const void* v);
 static inline void* Reg1() {
     if (!D_00872CD8) {
         if (!D_00874258) {
-            func_000E4C90(D_00983830);
+            TMainTask_Construct(D_00983830);
             func_00539F80(D_00983830, (void*)func_000E4CE0, D_00983910);
             D_00874258 = 1;
         }

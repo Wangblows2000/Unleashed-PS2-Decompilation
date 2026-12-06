@@ -4,7 +4,7 @@ extern "C" s8 D_00872C48;
 extern "C" char D_00877120[];
 extern "C" char D_00897780[];
 extern "C" u8 D_00858B00[];
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0(void* p, int n);
 extern "C" void func_00539F80(void* o, void* d, void* l);
 extern "C" void* func_000E5540(void* p, int n);
@@ -19,7 +19,7 @@ struct CC_00420EC0 {
 static inline void* getPool() {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00897780);
             D_00872C48 = 1;
         }

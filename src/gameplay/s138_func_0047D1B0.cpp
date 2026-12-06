@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" {
 s32 func_00119AD0(void* p);
-s32 func_0011AB80(void* p, void* s);
+s32 sq_throwerror(void* p, void* s);
 s32 func_002A2720(void* p, int n);
 s32 func_00224C90(void* p, int a);
 s32 func_002E2A80(s32 a);
@@ -17,11 +17,11 @@ static inline bool h(void* a, int n, s32& out, Z) {
     return false;
 }
 extern "C" int func_0047D1B0(char* self, void* a) {
-    if (func_00119AD0(a) != 3) return func_0011AB80(a, D_007FE1E0);
+    if (func_00119AD0(a) != 3) return sq_throwerror(a, D_007FE1E0);
     s32 r1;
-    if (!h(a, 2, r1, Z())) return func_0011AB80(a, D_007FE1E0);
+    if (!h(a, 2, r1, Z())) return sq_throwerror(a, D_007FE1E0);
     s32 r2;
-    if (!h(a, 3, r2, Z())) return func_0011AB80(a, D_007FE1E0);
+    if (!h(a, 3, r2, Z())) return sq_throwerror(a, D_007FE1E0);
     s32 x = func_002E2A80(r2);
     s32 y = func_002E2A80(r1);
     func_00406B20(self + 0x220, y);

@@ -4,14 +4,14 @@ extern "C" char D_00885630[];
 extern "C" char D_00885620[];
 extern "C" char D_00885A40[];
 extern "C" char D_00885A30[];
-extern "C" void func_00539740(void*, void (*)(), void (*)(), int, int);
+extern "C" void __construct_array(void*, void (*)(), void (*)(), int, int);
 extern "C" void func_000EBD60();
 extern "C" void func_000DB3D0();
 extern "C" void func_002BDBE0();
 extern "C" void func_001F94C0(void*);
 extern "C" void func_00539F80(void*, void (*)(), void*);
 extern "C" void func_0083C2E0() {
-    func_00539740(D_00885630, func_000EBD60, func_000DB3D0, 0x10, 0x40);
+    __construct_array(D_00885630, func_000EBD60, func_000DB3D0, 0x10, 0x40);
     func_00539F80(0, func_002BDBE0, D_00885620);
     *(void**)(D_00885A40 + 0xC) = D_0084A2C0;
     func_001F94C0(D_00885A40);

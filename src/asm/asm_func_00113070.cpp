@@ -1,6 +1,6 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
-extern "C" void func_000D6550(void);
+extern "C" void Heap_Alloc(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DACB0(void);
 extern "C" void func_000DB830(void);
@@ -158,7 +158,7 @@ L0011324C:
     lw v1, 0x28(v0)
     sll v0, v1, 1
     addu v0, v0, v1
-    jal func_000D6550
+    jal Heap_Alloc
     sll a0, v0, 4
     sw v0, 0x5C(s3)
     daddu a0, v0, zero

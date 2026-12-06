@@ -14,7 +14,7 @@ public:
     s32 n24; E5* a28; s32 n2C; s32 n30;
     s32 n34; H* a38; s32 n3C; H* a40; s32 n44; H* a48; s32 n4C; E4* a50; s32 n54;
 };
-extern "C" void func_0013EB70(T*, s32);
+extern "C" void __dla__FPv_thunk(T*, s32);
 extern "C" void func_00139890(T* self) {
     s32 i;
     for (i = 0; i < self->n34; i++) self->a38[i].~H();
@@ -30,5 +30,5 @@ extern "C" void func_00139890(T* self) {
     sz += self->n44 * 8;
     sz += self->n2C * 8;
     self->~T();
-    func_0013EB70(self, sz);
+    __dla__FPv_thunk(self, sz);
 }

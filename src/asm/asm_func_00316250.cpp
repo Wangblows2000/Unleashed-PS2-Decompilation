@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D6BF0(void);
 extern "C" void func_00119AD0(void);
-extern "C" void func_0011AB80(void);
+extern "C" void sq_throwerror(void);
 extern "C" void func_001F4700(void);
 extern "C" void func_00223900(void);
 extern "C" void func_002A2750(void);
@@ -98,7 +98,7 @@ L00316310:
 L00316388:
     lui a1, 0x7D
     daddu a0, s1, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, 0x3260
 L00316398:
     ld ra, 0x30(sp)

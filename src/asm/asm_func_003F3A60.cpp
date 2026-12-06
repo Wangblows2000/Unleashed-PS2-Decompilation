@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D2760(void);
 extern "C" void func_000DCC90(void);
-extern "C" void func_000DCD20(void);
+extern "C" void BasicString_AssignCStr(void);
 extern "C" void func_000E1670(void);
 extern "C" void func_000E19A0(void);
 extern "C" void func_000ED300(void);
@@ -185,7 +185,7 @@ L003F3AF0:
     addiu a2, zero, 0x1
     lui a1, 0x7F
     addiu a0, s1, 0xF8
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, 0x5840
     lui v0, 0x85
     addiu v0, v0, -0x5D40

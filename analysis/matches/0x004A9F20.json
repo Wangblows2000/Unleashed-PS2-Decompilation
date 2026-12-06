@@ -10,6 +10,8 @@
   "words_total": 722,
   "reasons": [],
   "symbols": {
+    "CsdmRCPtr_Assign": "0x00286620",
+    "LoadNcpFilesFromArchive": "0x00223130",
     "func_000D3160": "0x000D3160",
     "func_000D6BD0": "0x000D6BD0",
     "func_000FD460": "0x000FD460",
@@ -24,7 +26,6 @@
     "func_00218A10": "0x00218A10",
     "func_002194A0": "0x002194A0",
     "func_00222FE0": "0x00222FE0",
-    "func_00223130": "0x00223130",
     "func_00282600": "0x00282600",
     "func_00282660": "0x00282660",
     "func_00286410": "0x00286410",
@@ -32,7 +33,6 @@
     "func_002864C0": "0x002864C0",
     "func_00286520": "0x00286520",
     "func_002865A0": "0x002865A0",
-    "func_00286620": "0x00286620",
     "func_00287870": "0x00287870",
     "func_00287E30": "0x00287E30",
     "func_002C0BE0": "0x002C0BE0",
@@ -93,7 +93,7 @@
     {
       "offset": "0x134",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x144",
@@ -228,7 +228,7 @@
     {
       "offset": "0x484",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x4bc",
@@ -338,7 +338,7 @@
     {
       "offset": "0x6c8",
       "type": "R_MIPS_26",
-      "symbol": "func_00286620"
+      "symbol": "CsdmRCPtr_Assign"
     },
     {
       "offset": "0x6e0",
@@ -363,7 +363,7 @@
     {
       "offset": "0x718",
       "type": "R_MIPS_26",
-      "symbol": "func_00286620"
+      "symbol": "CsdmRCPtr_Assign"
     },
     {
       "offset": "0x730",
@@ -408,7 +408,7 @@
     {
       "offset": "0x7b4",
       "type": "R_MIPS_26",
-      "symbol": "func_00286620"
+      "symbol": "CsdmRCPtr_Assign"
     },
     {
       "offset": "0x7cc",
@@ -448,7 +448,7 @@
     {
       "offset": "0x844",
       "type": "R_MIPS_26",
-      "symbol": "func_00286620"
+      "symbol": "CsdmRCPtr_Assign"
     },
     {
       "offset": "0x85c",
@@ -483,7 +483,7 @@
     {
       "offset": "0x8c8",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x8d8",
@@ -1143,13 +1143,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c839098f6cea93aeea1b86121ceb879f0e405d88a3f6557594df623a3a7c3ff2",
     "source": "src/asm/asm_func_004A9F20.cpp",
-    "source_sha256": "fb06027abd2a2af129b5218b45029b74418849472813aa0756004c312d0c5088",
+    "source_sha256": "caea2a5b61bf94d3f3e47214ca725859c11946fbce9dfad416063c41cfa0a40d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "02c65556fd2b520320cf6df7608137445f472d7d82ec211abacb7863ffac05a3",
+    "object_sha256": "9e23a96846f3e5bac6e82b5a00b270708a11508761b855548eade73daf443403",
     "compiled_function_sha256": "cdbe145998be39907d205ed168c2e07800be3be9045530544b58bf98df1afe76"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

@@ -5,7 +5,7 @@ extern "C" void func_00285F50(void);
 extern "C" void func_00286410(void);
 extern "C" void func_00286430(void);
 extern "C" void func_002864C0(void);
-extern "C" void func_00286620(void);
+extern "C" void CsdmRCPtr_Assign(void);
 extern "C" void func_00286CE0(void);
 extern "C" void func_00288040(void);
 #pragma schedule off
@@ -29,7 +29,7 @@ extern "C" asm void func_00284830(void) {
     daddu a0, s2, zero
     addiu v0, v0, 0x390
     daddu a1, s0, zero
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     sw v0, 0x0(s2)
     lw v0, 0x78(sp)
     addiu s2, sp, 0x6C
@@ -40,7 +40,7 @@ extern "C" asm void func_00284830(void) {
     daddu a0, s2, zero
     addiu v0, v0, 0x390
     addiu a1, sp, 0x7C
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     sw v0, 0x0(s2)
     addiu a0, sp, 0x8C
     addiu a1, s1, 0x10
@@ -70,7 +70,7 @@ extern "C" asm void func_00284830(void) {
     daddu a1, s0, zero
     addiu v0, v0, 0x390
     daddu a0, s2, zero
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     sw v0, 0x0(s2)
     lwc1 $f0, 0x58(sp)
     addiu s0, sp, 0x4C
@@ -81,7 +81,7 @@ extern "C" asm void func_00284830(void) {
     daddu a0, s0, zero
     addiu v0, v0, 0x390
     daddu a1, s2, zero
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     sw v0, 0x0(s0)
     addiu a1, s1, 0x20
     addiu a0, sp, 0x88

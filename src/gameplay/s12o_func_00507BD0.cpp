@@ -10,7 +10,7 @@ extern "C" void func_005345B0(void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void func_00539240(void* d, s32 tw, s32 th, s32 psm, s32 tbp, u16 w, u16 h);
 extern "C" void func_00508250(void* s, void* p);
 extern "C" void func_000D6700(void* p);
-extern "C" void* func_000D6550(u32 n, s32 a, s32 b, s32 c);
+extern "C" void* Heap_Alloc(u32 n, s32 a, s32 b, s32 c);
 extern "C" s32 func_005076B0(void* s, void* p, void* a, void* b, s32 c, s32 d, s32 e, s32 f, s64 g);
 struct Tex {
     char pad0[8];
@@ -62,7 +62,7 @@ static inline void setup(Dst* d, Tex* p) {
 }
 static inline void* alloc(void*& slot, u32 n) {
     if (slot) { func_000D6700(slot); slot = 0; }
-    slot = func_000D6550(n, 0, 0, 0);
+    slot = Heap_Alloc(n, 0, 0, 0);
     return slot;
 }
 extern "C" void func_00507BD0(S507BD0* s) {

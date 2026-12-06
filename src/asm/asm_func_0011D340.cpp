@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
-extern "C" void func_0011AB80(void);
-extern "C" void func_001576B0(void);
+extern "C" void sq_throwerror(void);
+extern "C" void SQVM_Push(void);
 extern "C" void func_00157790(void);
 extern "C" void func_00682150(void);
 extern "C" void func_00682FF8(void);
@@ -129,7 +129,7 @@ L0011D4E0:
     daddu a0, s1, zero
     swc1 $f0, 0x6C(sp)
     addiu a1, sp, 0x68
-    jal func_001576B0
+    jal SQVM_Push
     sw v0, 0x68(sp)
     lw v1, 0x68(sp)
     lui v0, 0x800
@@ -181,7 +181,7 @@ L0011D57C:
 L0011D5B0:
     lui a1, 0x7B
     daddu a0, s1, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x5080
     b L0011D6C8
     ld ra, 0x40(sp)
@@ -200,7 +200,7 @@ L0011D5E0:
     daddu a0, s1, zero
     swc1 $f0, 0x64(sp)
     addiu a1, sp, 0x60
-    jal func_001576B0
+    jal SQVM_Push
     sw v0, 0x60(sp)
     lw v1, 0x60(sp)
     lui v0, 0x800
@@ -230,7 +230,7 @@ L0011D644:
     mtc1 v0, $f0
     nop
     cvt.s.w $f0, $f0
-    jal func_001576B0
+    jal SQVM_Push
     swc1 $f0, 0x5C(sp)
     lw v1, 0x58(sp)
     lui v0, 0x800
@@ -250,7 +250,7 @@ L0011D644:
     b L0011D6C0
     nop
 L0011D6B8:
-    jal func_001576B0
+    jal SQVM_Push
     addiu a1, gp, -0x51B0
 L0011D6C0:
     addiu v0, zero, 0x1

@@ -3,19 +3,19 @@
 
 /* SLUS_218.46 0x003F7360 (140 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: Lua-glue method binding (names TENTATIVE): if (func_00119AD0(L) != 2) return func_0011AB80(L, D_007F5B20);
-// if (!func_0030A710(&tmp, L, 2)) return func_0011AB80(L, D_007F5B20); func_003F4AB0(self, tmp); return 0.
+// Family template: Lua-glue method binding (names TENTATIVE): if (func_00119AD0(L) != 2) return sq_throwerror(L, D_007F5B20);
+// if (!func_0030A710(&tmp, L, 2)) return sq_throwerror(L, D_007F5B20); func_003F4AB0(self, tmp); return 0.
 // SYMBOL: func_003F7360
 #include "common.h"
 extern "C" int func_00119AD0(void* L);
-extern "C" int func_0011AB80(void* L, void* s);
+extern "C" int sq_throwerror(void* L, void* s);
 extern "C" int func_0030A710(void* out, void* L, int n);
 extern "C" void func_003F4AB0(void* self, int v);
 extern "C" u8 D_007F5B20[];
 extern "C" int func_003F7360(void* self, void* L) {
-    if (func_00119AD0(L) != 2) return func_0011AB80(L, D_007F5B20);
+    if (func_00119AD0(L) != 2) return sq_throwerror(L, D_007F5B20);
     int tmp;
-    if (!func_0030A710(&tmp, L, 2)) return func_0011AB80(L, D_007F5B20);
+    if (!func_0030A710(&tmp, L, 2)) return sq_throwerror(L, D_007F5B20);
     func_003F4AB0(self, tmp);
     return 0;
 }
@@ -23,19 +23,19 @@ extern "C" int func_003F7360(void* self, void* L) {
 
 /* SLUS_218.46 0x00409210 (140 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: Lua-glue method binding (names TENTATIVE): if (func_00119AD0(L) != 2) return func_0011AB80(L, D_007F6C40);
-// if (!func_0030A710(&tmp, L, 2)) return func_0011AB80(L, D_007F6C40); func_00407B00(self, tmp); return 0.
+// Family template: Lua-glue method binding (names TENTATIVE): if (func_00119AD0(L) != 2) return sq_throwerror(L, D_007F6C40);
+// if (!func_0030A710(&tmp, L, 2)) return sq_throwerror(L, D_007F6C40); func_00407B00(self, tmp); return 0.
 // SYMBOL: func_00409210
 #include "common.h"
 extern "C" int func_00119AD0(void* L);
-extern "C" int func_0011AB80(void* L, void* s);
+extern "C" int sq_throwerror(void* L, void* s);
 extern "C" int func_0030A710(void* out, void* L, int n);
 extern "C" void func_00407B00(void* self, int v);
 extern "C" u8 D_007F6C40[];
 extern "C" int func_00409210(void* self, void* L) {
-    if (func_00119AD0(L) != 2) return func_0011AB80(L, D_007F6C40);
+    if (func_00119AD0(L) != 2) return sq_throwerror(L, D_007F6C40);
     int tmp;
-    if (!func_0030A710(&tmp, L, 2)) return func_0011AB80(L, D_007F6C40);
+    if (!func_0030A710(&tmp, L, 2)) return sq_throwerror(L, D_007F6C40);
     func_00407B00(self, tmp);
     return 0;
 }
@@ -43,19 +43,19 @@ extern "C" int func_00409210(void* self, void* L) {
 
 /* SLUS_218.46 0x0042CF80 (140 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: Lua-glue method binding (names TENTATIVE): if (func_00119AD0(L) != 2) return func_0011AB80(L, D_007F8FA0);
-// if (!func_0030A710(&tmp, L, 2)) return func_0011AB80(L, D_007F8FA0); func_0042C320(self, tmp); return 0.
+// Family template: Lua-glue method binding (names TENTATIVE): if (func_00119AD0(L) != 2) return sq_throwerror(L, D_007F8FA0);
+// if (!func_0030A710(&tmp, L, 2)) return sq_throwerror(L, D_007F8FA0); func_0042C320(self, tmp); return 0.
 // SYMBOL: func_0042CF80
 #include "common.h"
 extern "C" int func_00119AD0(void* L);
-extern "C" int func_0011AB80(void* L, void* s);
+extern "C" int sq_throwerror(void* L, void* s);
 extern "C" int func_0030A710(void* out, void* L, int n);
 extern "C" void func_0042C320(void* self, int v);
 extern "C" u8 D_007F8FA0[];
 extern "C" int func_0042CF80(void* self, void* L) {
-    if (func_00119AD0(L) != 2) return func_0011AB80(L, D_007F8FA0);
+    if (func_00119AD0(L) != 2) return sq_throwerror(L, D_007F8FA0);
     int tmp;
-    if (!func_0030A710(&tmp, L, 2)) return func_0011AB80(L, D_007F8FA0);
+    if (!func_0030A710(&tmp, L, 2)) return sq_throwerror(L, D_007F8FA0);
     func_0042C320(self, tmp);
     return 0;
 }

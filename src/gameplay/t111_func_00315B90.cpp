@@ -6,7 +6,7 @@ s32 func_0030A710(char** out, void* L, s32 i);
 s32 func_0030A6E0(s32* out, void* L, s32 i);
 void func_001191F0(void* L, s32 i, f32* out);
 void func_00116D90(void* L, f32 v);
-s32 func_0011AB80(void* L, char* m);
+s32 sq_throwerror(void* L, char* m);
 }
 struct Q { f32 x, y, z, w; };
 extern "C" s32 func_00315B90(Q** self, void* L) {
@@ -51,5 +51,5 @@ extern "C" s32 func_00315B90(Q** self, void* L) {
         }
     }
 err:
-    return func_0011AB80(L, D_007D31D0);
+    return sq_throwerror(L, D_007D31D0);
 }

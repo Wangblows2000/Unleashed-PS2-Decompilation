@@ -3,8 +3,8 @@ extern "C" void* func_0013EAD0(u32);
 extern "C" void func_00120E30(void*, void*, void*);
 extern "C" void func_00157540(void*);
 extern "C" struct HH* func_00157770(void*, int);
-extern "C" void func_001576B0(void*, void*);
-extern "C" int func_0011AB80(void*, void*);
+extern "C" void SQVM_Push(void*, void*);
+extern "C" int sq_throwerror(void*, void*);
 extern "C" u8 D_007AAA90[];
 class RC { public: virtual void v0(); virtual void v1(); int rc; };
 struct H {
@@ -16,7 +16,7 @@ extern "C" int func_001173B0(char* self, int n) {
     void* s3 = 0;
     if (n) {
         HH* r = func_00157770(self, -1);
-        if (r->flags != 0x8004000) return func_0011AB80(self, D_007AAA90);
+        if (r->flags != 0x8004000) return sq_throwerror(self, D_007AAA90);
         s3 = r->p;
     }
     char* s2 = *(char**)(self + 0x80);
@@ -26,7 +26,7 @@ extern "C" int func_001173B0(char* self, int n) {
     {
         H h; h.flags = 0x8004000; h.p = (RC*)o;
         if (h.flags & 0x8000000) h.p->rc++;
-        func_001576B0(self, &h);
+        SQVM_Push(self, &h);
     }
     return 0;
 }

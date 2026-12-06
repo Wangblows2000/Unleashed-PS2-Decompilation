@@ -10,7 +10,7 @@
   "words_total": 88,
   "reasons": [],
   "symbols": {
-    "func_001F4810": "0x001F4810",
+    "SquirrelObject_OperatorAssign": "0x001F4810",
     "func_0029F720": "0x0029F720",
     "func_0029F7F0": "0x0029F7F0",
     "func_002C7DC0": "0x002C7DC0",
@@ -38,7 +38,7 @@
     {
       "offset": "0x44",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4810"
+      "symbol": "SquirrelObject_OperatorAssign"
     },
     {
       "offset": "0x84",
@@ -173,13 +173,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b4709045c4697cd805c33b759db5578bad9ead7ae46591602c1dade2ebdcb489",
     "source": "src/gameplay/t93_func_002C7C60.cpp",
-    "source_sha256": "424de986962c23ad8ac32769ececc35d0afa3197049ce4290d1bfe91a53ad3db",
+    "source_sha256": "341abfe0f08b168cf352ccd182e334e79ccac1613f928c3d44e6cb320d210344",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "4f31d90f804a1f2de045e71d54151b872f5ded19cdbae08ba144ec09383ef399",
+    "object_sha256": "e58102beeec9df322785d1fc101c07db500dd7cdbf7bce8c8300b5bdc7c191b2",
     "compiled_function_sha256": "6bd792c9dc28f027267c082dccb2208e1bd1010e3493e29f7fe17a0b5bec944b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

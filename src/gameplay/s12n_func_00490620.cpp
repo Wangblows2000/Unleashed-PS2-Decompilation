@@ -1,7 +1,7 @@
 /*
  * func_00490620 -- SLUS_218.46, 0x00490620, 1164 bytes. Names are placeholders.
- * Loads settings from a parameter tree (func_001F5230 has-key, func_001F5340 child, func_001F5080 child by
- * index, func_001F4B60 count, func_002A4060 float field): a count and a float under key 0x007FF208, then
+ * Loads settings from a parameter tree (func_001F5230 has-key, func_001F5340 child, SquirrelObject_GetValueInt child by
+ * index, SqObject_GetSize count, func_002A4060 float field): a count and a float under key 0x007FF208, then
  * allocates the 0x40-byte object (func_00595780) and count 0x290-byte objects (func_0048F5A0), then two
  * tables of 24-byte and 8-byte float records. Same helper idioms as src/overlays/t70_func_00927100.cpp.
  * TENTATIVE: all field meanings.
@@ -77,9 +77,9 @@ extern char D_007FF2A0[];
 void func_0048FF60(S12nSelf00490620* self);
 s32 func_001F5230(void* src, const char* key);
 CD_001F4700 func_001F5340(const void* src, const char* key);
-CD_001F4700 func_001F5080(const CD_001F4700& t, s32 i);
-s32 func_001F4B60(const CD_001F4700& t);
-void func_0011AAD0(void* d, S12nY00490620 y);
+CD_001F4700 SquirrelObject_GetValueInt(const CD_001F4700& t, s32 i);
+s32 SqObject_GetSize(const CD_001F4700& t);
+void sq_pushobject(void* d, S12nY00490620 y);
 s32 func_001F44C0(S12nZ00490620 c, void* d, s32 n);
 f32 func_001F4520(S12nZ00490620 c, void* d, s32 n);
 void func_00119B70(void* d);
@@ -88,13 +88,13 @@ f32 func_002A4060(S12nSelf00490620* self, const CD_001F4700& t, s32 i, const cha
 }
 
 static inline s32 GetInt(const CD_001F4700& t) {
-    func_0011AAD0(D_00872F70, t.y);
+    sq_pushobject(D_00872F70, t.y);
     s32 v = func_001F44C0(S12nZ00490620(), D_00872F70, -1);
     func_00119B70(D_00872F70);
     return v;
 }
 static inline f32 GetFloat(const CD_001F4700& t) {
-    func_0011AAD0(D_00872F70, t.y);
+    sq_pushobject(D_00872F70, t.y);
     f32 v = func_001F4520(S12nZ00490620(), D_00872F70, -1);
     func_00119B70(D_00872F70);
     return v;
@@ -119,7 +119,7 @@ extern "C" void func_00490620(S12nSelf00490620* self, void* src) {
     }
     if (func_001F5230(src, D_007FF230)) {
         CD_001F4700 t = func_001F5340(src, D_007FF230);
-        self->w1C = func_001F4B60(t);
+        self->w1C = SqObject_GetSize(t);
         self->w18 = (S12nRec00490620*)func_000D6BE0(self->w1C * 24);
         for (u32 j = 0; j < self->w1C; j++) {
             self->w18[j].f0 = func_002A4060(self, t, j, D_007FF240, 0.0f);
@@ -136,8 +136,8 @@ extern "C" void func_00490620(S12nSelf00490620* self, void* src) {
     }
     CD_001F4700 g = func_001F5340(src, D_007FF280);
     for (u32 k = 0; k < self->w1C; k++) {
-        CD_001F4700 h = func_001F5080(g, k);
-        self->w18[k].n14 = func_001F4B60(h);
+        CD_001F4700 h = SquirrelObject_GetValueInt(g, k);
+        self->w18[k].n14 = SqObject_GetSize(h);
         if (self->w18[k].n14 != 0) {
             self->w18[k].p10 = (S12nPair00490620*)func_000D6BE0(self->w18[k].n14 * 8);
             for (u32 m = 0; m < self->w18[k].n14; m++) {

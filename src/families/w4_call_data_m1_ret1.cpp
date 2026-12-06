@@ -3,42 +3,42 @@
 
 /* SLUS_218.46 0x001582C0 (40 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `func_00116C00(a, D_007AC950, -1); return 1;` (D_007AC950: constant data such as a name string).
+// Family template: `sq_pushstring(a, D_007AC950, -1); return 1;` (D_007AC950: constant data such as a name string).
 // Real names unknown.
 // SYMBOL: func_001582C0
 #include "common.h"
-extern "C" void func_00116C00(void* a, const void* data, s32 n);
+extern "C" void sq_pushstring(void* a, const void* data, s32 n);
 extern u8 D_007AC950[];
 extern "C" s32 func_001582C0(void* a) {
-    func_00116C00(a, D_007AC950, -1);
+    sq_pushstring(a, D_007AC950, -1);
     return 1;
 }
 #endif
 
 /* SLUS_218.46 0x00158B70 (40 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: `func_00116C00(a, D_007ACA58, -1); return 1;` (D_007ACA58: constant data such as a name string).
+// Family template: `sq_pushstring(a, D_007ACA58, -1); return 1;` (D_007ACA58: constant data such as a name string).
 // Real names unknown.
 // SYMBOL: func_00158B70
 #include "common.h"
-extern "C" void func_00116C00(void* a, const void* data, s32 n);
+extern "C" void sq_pushstring(void* a, const void* data, s32 n);
 extern u8 D_007ACA58[];
 extern "C" s32 func_00158B70(void* a) {
-    func_00116C00(a, D_007ACA58, -1);
+    sq_pushstring(a, D_007ACA58, -1);
     return 1;
 }
 #endif
 
 /* SLUS_218.46 0x0015E000 (40 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: `func_00116C00(a, D_007AD0A8, -1); return 1;` (D_007AD0A8: constant data such as a name string).
+// Family template: `sq_pushstring(a, D_007AD0A8, -1); return 1;` (D_007AD0A8: constant data such as a name string).
 // Real names unknown.
 // SYMBOL: func_0015E000
 #include "common.h"
-extern "C" void func_00116C00(void* a, const void* data, s32 n);
+extern "C" void sq_pushstring(void* a, const void* data, s32 n);
 extern u8 D_007AD0A8[];
 extern "C" s32 func_0015E000(void* a) {
-    func_00116C00(a, D_007AD0A8, -1);
+    sq_pushstring(a, D_007AD0A8, -1);
     return 1;
 }
 #endif

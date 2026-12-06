@@ -1,7 +1,7 @@
 #include "common.h"
 class RC { public: virtual void v0(); virtual void v1(); int rc; };
 extern "C" void func_00149E70(void*, void*);
-extern "C" void func_00539740(void*, void*, void*, int, int);
+extern "C" void __construct_array(void*, void*, void*, int, int);
 extern "C" void func_00118E10();
 extern "C" void func_001162C0();
 extern "C" u8 D_0084B1E0[], D_0084B0A0[], D_0084B1B0[], D_0084B0C0[];
@@ -14,7 +14,7 @@ extern "C" O* func_00122F60(O* t, char* s2, S* s1, int s0) {
     t->vt = D_0084B0A0;
     t->vt = D_0084B1B0;
     t->vt = D_0084B0C0;
-    func_00539740(t->e, (void*)func_00118E10, (void*)func_001162C0, 8, 1);
+    __construct_array(t->e, (void*)func_00118E10, (void*)func_001162C0, 8, 1);
     t->a28 = s0;
     char* o = (char*)s1->o1C;
     t->a1C = (RC*)o;

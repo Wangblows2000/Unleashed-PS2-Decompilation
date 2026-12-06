@@ -11,7 +11,7 @@ struct O : Bx, By {
     u8 b58, b59;
 };
 extern "C" {
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_000E4CE0(void* p);
 void func_00109CD0(void* p);
 void func_00109D60(void* p);
@@ -38,7 +38,7 @@ extern O* D_0087376C;
 O* func_00462160(O* self) {
     if (D_00872CD8 == 0) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00897D90);
             D_00872C48 = 1;
         }

@@ -11,7 +11,7 @@ extern "C" void func_00217920(void);
 extern "C" void func_00217990(void);
 extern "C" void func_002194A0(void);
 extern "C" void func_00222FE0(void);
-extern "C" void func_00223130(void);
+extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_00286430(void);
 extern "C" void func_00457D10(void);
 #pragma schedule off
@@ -26,7 +26,7 @@ extern "C" asm void func_00457AE0(void) {
     daddu s0, a0, zero
     addiu s1, v0, 0xDC
     addiu a1, v0, 0x58
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     daddu a0, s1, zero
     lw v0, 0x108(s0)
     addiu a0, zero, 0x18

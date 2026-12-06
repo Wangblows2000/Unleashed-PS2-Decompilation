@@ -101,7 +101,7 @@ extern "C" C_0086FC70 func_001F9D00(const M&);
 extern "C" C_0086FC70 func_00984890(void*, const C_0086FC70&);
 extern "C" u32 func_002A61B0(void*, const CC_00992DF0&);
 extern "C" SPD func_00992230(const u32&, const C_0086FC70&, const C_0086FC70&);
-extern "C" void func_0010BBF0(void*, const char*, s32, s32, SPB);
+extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, SPB);
 extern "C" s32 func_001ED750(void*, s32, s32);
 extern Idx D_008731F0;
 extern Idx D_00873200;
@@ -128,7 +128,7 @@ extern "C" void func_0099CB70(O* s) {
                 func_00984890(&p1, s->v630);
                 mask = func_002A61B0(D_008731B8, W(Idx(8), D_008731F0).b);
             }
-            func_0010BBF0((u8*)s + 0x20, D_0099F230, 0x98, func_001ED750(D_00872F48, 0, 0), func_00992230(mask, p0, p1));
+            InvokeTargetByIdWithFileLine((u8*)s + 0x20, D_0099F230, 0x98, func_001ED750(D_00872F48, 0, 0), func_00992230(mask, p0, p1));
             if (s->u5F0 == 0 && s->u654 == 0) {
                 D_008730C4->b381 = 1;
                 s->u654 = 1;

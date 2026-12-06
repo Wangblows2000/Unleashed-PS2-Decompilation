@@ -2,12 +2,12 @@
 #include "common.h"
 extern "C" void func_000D23E0(void);
 extern "C" void func_000FDEA0(void);
-extern "C" void func_00116C00(void);
+extern "C" void sq_pushstring(void);
 extern "C" void func_001174D0(void);
 extern "C" void func_00119AD0(void);
 extern "C" void func_00119B60(void);
-extern "C" void func_0011AAD0(void);
-extern "C" void func_0011AB80(void);
+extern "C" void sq_pushobject(void);
+extern "C" void sq_throwerror(void);
 extern "C" void func_001F4700(void);
 extern "C" void func_001F5B80(void);
 extern "C" void func_0030A710(void);
@@ -67,11 +67,11 @@ L002E4924:
 L002E493C:
     ldr a1, 0x5C(sp)
     ldl a1, 0x63(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     lw a0, -0x5000(gp)
     daddu a1, s2, zero
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     lw a0, -0x5000(gp)
     jal func_001174D0
@@ -98,7 +98,7 @@ L002E4980:
     dsll32 v1, s1, 0
     ldr a1, 0x5C(sp)
     ldl a1, 0x63(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     addiu a0, sp, 0x48
     jal func_000D23E0
@@ -111,7 +111,7 @@ L002E4980:
 L002E49E4:
     lui a1, 0x7D
     daddu a0, s0, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, 0x120
 L002E49F4:
     ld ra, 0x30(sp)

@@ -7,7 +7,7 @@ extern "C" char D_007FAA18[];
 extern "C" char D_007FA890[];
 extern "C" s32 D_0087F7B4[];
 extern "C" u8 D_00850390[];
-extern "C" void func_00223130(void* p);
+extern "C" void LoadNcpFilesFromArchive(void* p);
 extern "C" void* func_00222FE0(void* p, char* s);
 extern "C" void func_00216E00(void* a, void* b);
 extern "C" void func_00216F00(void* a);
@@ -22,7 +22,7 @@ extern "C" void func_00444F40(char* self, char* p) {
     S8 ta;
     S8 tb;
     if (*(s32*)(p + 0x18) < 0x20) return;
-    func_00223130(*(void**)(self + 0xC));
+    LoadNcpFilesFromArchive(*(void**)(self + 0xC));
     func_00216E00(self + 0x824, func_00222FE0(*(void**)(self + 0xC), D_007FAB90));
     func_00216F00(self + 0x824);
     func_00217140(self + 0x824);

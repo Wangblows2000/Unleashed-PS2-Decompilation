@@ -102,7 +102,7 @@ extern "C" s32 func_00995750(void*, s32);
 extern "C" s32 func_002A5FC0(CC_009957F0*);
 extern "C" SpObj func_009911C0(const s32&, const C_0086CAC8&, const C_0086CAC8&);
 extern "C" SpObj func_009955A0(const s32&, const C_0086CAC8&, const C_0086CAC8&);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, u32 c, SpBase sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, SpBase sp);
 extern "C" void func_002AFBD0(UnkMgr_00994D90*, s32);
 extern "C" void func_002AFC50(UnkMgr_00994D90*, s32);
 extern "C" s32 func_00994D90(S* self, Msg* m) {
@@ -120,7 +120,7 @@ extern "C" s32 func_00994D90(S* self, Msg* m) {
         if (self->w658 == 0) {
             Idx i = D_008731FC;
             r1 = func_002A5FC0(&UnkBits_00994D90(i));
-            func_0010BBF0((u8*)self + 0x20, D_009A4300, 0x1B5, m->w0, func_009911C0(r1, b, c));
+            InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_009A4300, 0x1B5, m->w0, func_009911C0(r1, b, c));
             func_002AFBD0(get_mgr(), self->w640);
             self->w640 = -1;
             func_002AFC50(get_mgr(), self->w644);
@@ -130,7 +130,7 @@ extern "C" s32 func_00994D90(S* self, Msg* m) {
     } else if (!func_00995750(m->u10, D_009A42F8[0]) && self->w658 == 1) {
         Idx i = D_008731FC;
         r2 = func_002A5FC0(&UnkBits_00994D90(i));
-        func_0010BBF0((u8*)self + 0x20, D_009A4300, 0x1C5, m->w0, func_009955A0(r2, b, D_007C2DD0));
+        InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_009A4300, 0x1C5, m->w0, func_009955A0(r2, b, D_007C2DD0));
     }
     return 1;
 }

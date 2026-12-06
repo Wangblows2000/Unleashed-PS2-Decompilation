@@ -7,11 +7,11 @@ public:
     CO_00286410_00286430();
     virtual ~CO_00286410_00286430();
 };
-extern "C" void func_00286620(void* d, const void* s);
+extern "C" void CsdmRCPtr_Assign(void* d, const void* s);
 class C_00850390 : public CO_00286410_00286430 {
 public:
     s32 v;
-    C_00850390(const C_00850390& o) { func_00286620(this, &o); }
+    C_00850390(const C_00850390& o) { CsdmRCPtr_Assign(this, &o); }
     virtual ~C_00850390() {}
 };
 typedef C_00850390 SP;

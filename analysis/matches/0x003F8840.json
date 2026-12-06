@@ -17,7 +17,8 @@
     "D_00873C08": "0x00873C08",
     "D_00877240": "0x00877240",
     "D_008915E8": "0x008915E8",
-    "func_000D6550": "0x000D6550",
+    "Heap_Alloc": "0x000D6550",
+    "__construct_array": "0x00539740",
     "func_000DB3D0": "0x000DB3D0",
     "func_000EBD60": "0x000EBD60",
     "func_000EFEF0": "0x000EFEF0",
@@ -35,7 +36,6 @@
     "func_00509280": "0x00509280",
     "func_0051ED40": "0x0051ED40",
     "func_0051ED60": "0x0051ED60",
-    "func_00539740": "0x00539740",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
@@ -62,7 +62,7 @@
     {
       "offset": "0x38",
       "type": "R_MIPS_26",
-      "symbol": "func_00539740"
+      "symbol": "__construct_array"
     },
     {
       "offset": "0x40",
@@ -132,7 +132,7 @@
     {
       "offset": "0x94",
       "type": "R_MIPS_26",
-      "symbol": "func_00539740"
+      "symbol": "__construct_array"
     },
     {
       "offset": "0xac",
@@ -377,7 +377,7 @@
     {
       "offset": "0x324",
       "type": "R_MIPS_26",
-      "symbol": "func_000D6550"
+      "symbol": "Heap_Alloc"
     },
     {
       "offset": "0x338",
@@ -1017,13 +1017,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "100851528204729e38081dacdd74e4ea8e8b674188afdbe7178e7f7eded70dde",
     "source": "src/gameplay/s12m_func_003F8840.cpp",
-    "source_sha256": "b1ce2ca65a461cfedfbf1af64f1bbfd9ecae52b511322808a3c644fc9527c9c3",
+    "source_sha256": "2c63939a4a26c98ce15a6cd3eb1e5914c119f723caab6c80b56966f159dfb171",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "bd0f0c53223de03a76eb98091b1f2cebdce8e8df78c538177bd3dd9aeed993ee",
+    "object_sha256": "de715e0edc80f1f66d7eb5596041f5647da275d1883eada429145e246c3f8bf8",
     "compiled_function_sha256": "587a112f9f175efb957a6d7707adebd80e39b0298aa4b9cdf56450a185f9855f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

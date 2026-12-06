@@ -39,7 +39,7 @@ extern "C" void func_001F8B90(Qt* q, const Mtx* m);
 inline Qt::Qt(const Mtx* m) { func_001F8B90(this, m); }
 extern "C" void func_001F88E0(Qt* q);
 extern "C" void* func_001FE730(B16*, s32);
-extern "C" void* func_001FE960(B16*, s32);
+extern "C" void* Bitset128_ConstructWithBit(B16*, s32);
 extern "C" void* func_001FEF90(void*, void*, void*);
 extern "C" void* func_00552A30(void*, s32, s32);
 extern "C" void* func_00594890(void*, VC, f32);
@@ -58,7 +58,7 @@ extern "C" void func_00913ED0(S* self) {
         Qt q(&m);
         func_001F88E0(&q);
         void* ka = func_001FE730(&B16(), 0x25);
-        void* kb = func_001FE960(&B16(), 0x26);
+        void* kb = Bitset128_ConstructWithBit(&B16(), 0x26);
         void* k = func_001FEF90(D_00872FAC, ka, kb);
         void* p = func_00552A30(D_00872F58, 0x30, 0x26);
         *(u16*)((u8*)p + 4) = 0x30;

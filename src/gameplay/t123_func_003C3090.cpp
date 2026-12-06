@@ -17,7 +17,7 @@ extern "C" void func_00257340(void);
 extern "C" void func_00257390(void);
 extern "C" void func_002577C0(void);
 extern "C" void func_003C3330(void);
-extern "C" void func_005184C0(void);
+extern "C" void Matrix4_Multiply(void);
 extern "C" void func_00520C60(void);
 extern "C" void func_00681230(void);
 #pragma schedule off
@@ -104,7 +104,7 @@ extern "C" asm void func_003C3090(void) {
 @L003C31C4:
     addiu a0, sp, 0x1B0
     addiu a1, s4, 0x1F0
-    jal func_005184C0
+    jal Matrix4_Multiply
     addiu a2, sp, 0x170
     addiu a0, zero, 0x1D0
     daddu s2, zero, zero

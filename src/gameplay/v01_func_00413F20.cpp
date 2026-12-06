@@ -35,11 +35,11 @@ extern "C" f32 func_001F96E0(const C_0084A2C0&, const C_0084A2C0&);
 extern "C" SpE func_0032D540(const s32&);
 extern "C" f32 func_00322830(void*);
 extern "C" void func_0010BD30(void*, char*, s32, void*, Sp, f32);
-extern "C" void func_0010BBF0(void*, char*, s32, void*, Sp);
+extern "C" void InvokeTargetByIdWithFileLine(void*, char*, s32, void*, Sp);
 extern "C" void func_00413F20(Self* self) {
     void* h = func_001ED750(D_00872F48, 0, 0);
     C_0084A2C0 v;
-    func_0010BBF0(self->x20, D_007F75D0, 0x168, h, func_0022FF50(v));
+    InvokeTargetByIdWithFileLine(self->x20, D_007F75D0, 0x168, h, func_0022FF50(v));
     f32 d = func_001F96E0(func_001F9C80(self->x240), v);
     f32 dist = d;
     if (dist < 40.0f) dist = 40.0f;

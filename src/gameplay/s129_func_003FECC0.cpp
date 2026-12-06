@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_00539F80(void*, void*, void*);
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0();
 extern "C" int func_000E5540(void*, int);
 extern "C" void func_003D7AB0(void*);
@@ -18,7 +18,7 @@ extern "C" u8 D_00857A90[];
 extern "C" void* D_00872CD8; extern "C" s8 D_00872C48;
 static inline int getv() {
     if (!D_00872CD8) {
-        if (!D_00872C48) { func_000E4C90(D_00877120); func_00539F80(D_00877120, (void*)func_000E4CE0, D_00891F10); D_00872C48 = 1; }
+        if (!D_00872C48) { TMainTask_Construct(D_00877120); func_00539F80(D_00877120, (void*)func_000E4CE0, D_00891F10); D_00872C48 = 1; }
         D_00872CD8 = D_00877120;
     }
     return func_000E5540(D_00872CD8, 8);

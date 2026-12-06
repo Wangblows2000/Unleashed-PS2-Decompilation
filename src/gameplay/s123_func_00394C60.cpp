@@ -71,14 +71,14 @@ class C_0084A2C0 { public: char pad[0xC]; virtual ~C_0084A2C0() {} };
 extern "C" C_0084A2C0 func_001F9D00(void* a);
 extern "C" int func_001F81F0(const C_0084A2C0& a, f32 f);
 extern "C" UnkSharedPtr func_00395C30(void* a);
-extern "C" void func_0010BBF0(void* a, char* s, int n, char* v, UnkSharedPtr p);
+extern "C" void InvokeTargetByIdWithFileLine(void* a, char* s, int n, char* v, UnkSharedPtr p);
 extern "C" void func_00394C60(char* self) {
     char* o = func_001ED750(D_00872F48, 0, 0);
     if (func_001F81F0(func_001F9D00(self + 0xC0), 1.0f)) {
         func_001F8130(*(void**)(self + 0x1B4), 1);
         {
             UnkSharedPtr p = func_00395C30(self + 0xC0);
-            func_0010BBF0(self + 0x20, D_007EF430, 0x183, o, p);
+            InvokeTargetByIdWithFileLine(self + 0x20, D_007EF430, 0x183, o, p);
         }
         *(u8*)(self + 0x1F8) = 1;
         *(u8*)(self + 0x1F9) = 0;

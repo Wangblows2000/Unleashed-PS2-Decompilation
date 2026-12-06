@@ -6,7 +6,7 @@ extern "C" void func_00286410(void);
 extern "C" void func_00286430(void);
 extern "C" void func_00286560(void);
 extern "C" void func_002865A0(void);
-extern "C" void func_00286620(void);
+extern "C" void CsdmRCPtr_Assign(void);
 extern "C" void func_00288430(void);
 extern "C" void func_002885A0(void);
 extern "C" void func_0028DEE0(void);
@@ -42,7 +42,7 @@ extern "C" asm void func_00287970(void) {
     addiu a1, s3, 0x14
     addiu v0, v0, 0x380
     daddu a0, s2, zero
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     sw v0, 0x0(s2)
     b L00287BB8
     ld ra, 0x60(sp)
@@ -105,7 +105,7 @@ L00287AB0:
     daddu a0, s0, zero
     addiu v0, v0, 0x380
     addiu a1, sp, 0xA0
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     sw v0, 0x0(s0)
     lw v1, 0x80(sp)
     addiu s0, sp, 0x78
@@ -118,7 +118,7 @@ L00287AB0:
     daddu a0, s0, zero
     addiu v0, v0, 0x380
     addiu a1, sp, 0x88
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     sw v0, 0x0(s0)
     addiu a1, s1, 0xD4
     addiu a0, sp, 0x98
@@ -142,7 +142,7 @@ L00287AB0:
     daddu a0, s2, zero
     addiu v0, v0, 0x380
     addiu a1, sp, 0xA0
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     sw v0, 0x0(s2)
     lui v0, 0x85
     addiu a0, sp, 0xA0

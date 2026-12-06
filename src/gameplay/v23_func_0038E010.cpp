@@ -5,7 +5,7 @@ extern "C" s32 func_00681AF0(const char*);
 extern "C" s32 func_001F5230(void*, char*);
 class CD_001F4700 { public: CD_001F4700(const CD_001F4700&); ~CD_001F4700(); char pad[0xC]; };
 extern "C" CD_001F4700 func_001F5340(void*, char*);
-extern "C" s32 func_001F4B60(const CD_001F4700&);
+extern "C" s32 SqObject_GetSize(const CD_001F4700&);
 extern "C" void* func_000D6BE0(unsigned int);
 extern "C" char* func_00539830(void*, void*, void*, s32, s32);
 extern "C" void func_0038DE20();
@@ -112,7 +112,7 @@ extern "C" void func_0038E010(S38* s, void* node) {
     char* type;
     func_00681230(name, D_007EE460, s->name);
     if (!func_001F5230(node, name)) return;
-    s->n = func_001F4B60(func_001F5340(node, name));
+    s->n = SqObject_GetSize(func_001F5340(node, name));
     s32 cnt = s->n + 1;
     s->arr = func_00539830(func_000D6BE0(cnt * 0x60 + 0x10), (void*)func_0038DE20, (void*)func_0038DF60, 0x60, cnt);
     for (i = 0; i < s->n; i++) {

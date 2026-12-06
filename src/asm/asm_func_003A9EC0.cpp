@@ -9,7 +9,7 @@ extern "C" void func_00216F00(void);
 extern "C" void func_00217140(void);
 extern "C" void func_00217220(void);
 extern "C" void func_00222FE0(void);
-extern "C" void func_00223130(void);
+extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_003A9B60(void);
 extern "C" void func_003AE6E0(void);
 extern "C" void func_003AE770(void);
@@ -87,7 +87,7 @@ L003A9FA8:
     slti v0, v0, 0x20
     bnez v0, L003AA01C
     lw s0, 0x50(s3)
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s0)
     bnel s1, zero, L003A9FFC
     lw a0, 0xC(s0)
@@ -147,7 +147,7 @@ L003AA08C:
     slti v1, v1, 0x20
     bnez v1, L003AA5E0
     daddu a1, v0, zero
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s0)
     lw a0, 0xC(s0)
     lui a1, 0x7F
@@ -198,7 +198,7 @@ L003AA14C:
     slti v0, v0, 0x20
     bnez v0, L003AA1B0
     lw s0, 0x50(s3)
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s0)
     bnel s1, zero, L003AA1B4
     daddu a0, s2, zero
@@ -226,7 +226,7 @@ L003AA1B4:
     slti v0, v0, 0x20
     bnez v0, L003AA228
     lw s0, 0x50(s3)
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s0)
     bnel s1, zero, L003AA208
     lw a0, 0xC(s0)
@@ -277,7 +277,7 @@ L003AA228:
     slti v1, v1, 0x20
     bnez v1, L003AA2E0
     daddu a1, v0, zero
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s0)
     lw a0, 0xC(s0)
     lui a1, 0x7F
@@ -314,7 +314,7 @@ L003AA304:
     slti v1, v1, 0x20
     bnez v1, L003AA5E0
     daddu a1, v0, zero
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s0)
     lw a0, 0xC(s0)
     lui a1, 0x7F
@@ -362,7 +362,7 @@ L003AA3B8:
     slti v0, v0, 0x20
     bnez v0, L003AA42C
     lw s0, 0x50(s3)
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s0)
     bnel s1, zero, L003AA40C
     lw a0, 0xC(s0)
@@ -401,7 +401,7 @@ L003AA42C:
     slti v0, v0, 0x20
     bnez v0, L003AA4A4
     lw s0, 0x50(s3)
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s0)
     lw a0, 0xC(s0)
     lui a1, 0x7F
@@ -446,7 +446,7 @@ L003AA4F8:
     slti v1, v1, 0x20
     bnez v1, L003AA560
     daddu a1, v0, zero
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s0)
     lw a0, 0xC(s0)
     lui a1, 0x7F
@@ -483,7 +483,7 @@ L003AA584:
     slti v1, v1, 0x20
     bnez v1, L003AA5E0
     daddu a1, v0, zero
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s0)
     lw a0, 0xC(s0)
     lui a1, 0x7F

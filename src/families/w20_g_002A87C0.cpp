@@ -6,13 +6,13 @@
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
 // SYMBOL: func_002A87C0
 #include "common.h"
-extern "C" void* func_00163E30(void*);
+extern "C" void* CStateMachineBase_CStateBase_Construct(void*);
 extern "C" void* func_00176C80(void*, void*);
 extern u8 D_0084B4B0[];
 extern u8 D_0084BD20[];
 extern u8 D_00852480[];
 extern "C" void* func_002A87C0(void* p0) {
-    void* r1 = func_00163E30(p0);
+    void* r1 = CStateMachineBase_CStateBase_Construct(p0);
     *(u32*)((u8*)p0 + 0) = (u32)(void*)D_0084B4B0;
     *(u32*)((u8*)p0 + 0) = (u32)(void*)D_0084BD20;
     *(u64*)((u8*)p0 + 96) = (u64)(u32)(void*)0;

@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_000DCC90(void*, const char*);
-extern "C" void func_000DCD20(void*, const char*);
+extern "C" void BasicString_AssignCStr(void*, const char*);
 extern "C" void func_000D2760(void*, s32);
 extern "C" void func_00232C20(void*, const char*);
 struct Str {
@@ -28,7 +28,7 @@ extern "C" s32 func_0029F010(char* s, const char* name, u8 a, u8 b, f32 f) {
     s32 r = func_002E2AC0(s + 0x14, Str(k.c_str()));
     if (r < 0) return 0;
     E e;
-    func_000DCD20(&e.name, name);
+    BasicString_AssignCStr(&e.name, name);
     e.a = a;
     e.b = b;
     e.f = f;

@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00121A60 (60 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `p->~T(); func_0013EB70(p, 44);` -- explicit call of the virtual destructor (first virtual,
+// Family template: `p->~T(); __dla__FPv_thunk(p, 44);` -- explicit call of the virtual destructor (first virtual,
 // complete-object flag -1) followed by returning the storage of size 44 to an allocator. Real names unknown.
 // SYMBOL: func_00121A60
 #include "common.h"
@@ -13,16 +13,16 @@ struct W4VDtor0 {
     virtual ~W4VDtor0();
 };
 #endif
-extern "C" void func_0013EB70(void* p, s32 size);
+extern "C" void __dla__FPv_thunk(void* p, s32 size);
 extern "C" void func_00121A60(W4VDtor0* p) {
     p->~W4VDtor0();
-    func_0013EB70(p, 44);
+    __dla__FPv_thunk(p, 44);
 }
 #endif
 
 /* SLUS_218.46 0x00144CC0 (60 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: `p->~T(); func_0013EB70(p, 72);` -- explicit call of the virtual destructor (first virtual,
+// Family template: `p->~T(); __dla__FPv_thunk(p, 72);` -- explicit call of the virtual destructor (first virtual,
 // complete-object flag -1) followed by returning the storage of size 72 to an allocator. Real names unknown.
 // SYMBOL: func_00144CC0
 #include "common.h"
@@ -32,16 +32,16 @@ struct W4VDtor0 {
     virtual ~W4VDtor0();
 };
 #endif
-extern "C" void func_0013EB70(void* p, s32 size);
+extern "C" void __dla__FPv_thunk(void* p, s32 size);
 extern "C" void func_00144CC0(W4VDtor0* p) {
     p->~W4VDtor0();
-    func_0013EB70(p, 72);
+    __dla__FPv_thunk(p, 72);
 }
 #endif
 
 /* SLUS_218.46 0x00144DE0 (60 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: `p->~T(); func_0013EB70(p, 52);` -- explicit call of the virtual destructor (first virtual,
+// Family template: `p->~T(); __dla__FPv_thunk(p, 52);` -- explicit call of the virtual destructor (first virtual,
 // complete-object flag -1) followed by returning the storage of size 52 to an allocator. Real names unknown.
 // SYMBOL: func_00144DE0
 #include "common.h"
@@ -51,16 +51,16 @@ struct W4VDtor0 {
     virtual ~W4VDtor0();
 };
 #endif
-extern "C" void func_0013EB70(void* p, s32 size);
+extern "C" void __dla__FPv_thunk(void* p, s32 size);
 extern "C" void func_00144DE0(W4VDtor0* p) {
     p->~W4VDtor0();
-    func_0013EB70(p, 52);
+    __dla__FPv_thunk(p, 52);
 }
 #endif
 
 /* SLUS_218.46 0x00145350 (60 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: `p->~T(); func_0013EB70(p, 124);` -- explicit call of the virtual destructor (first virtual,
+// Family template: `p->~T(); __dla__FPv_thunk(p, 124);` -- explicit call of the virtual destructor (first virtual,
 // complete-object flag -1) followed by returning the storage of size 124 to an allocator. Real names unknown.
 // SYMBOL: func_00145350
 #include "common.h"
@@ -70,16 +70,16 @@ struct W4VDtor0 {
     virtual ~W4VDtor0();
 };
 #endif
-extern "C" void func_0013EB70(void* p, s32 size);
+extern "C" void __dla__FPv_thunk(void* p, s32 size);
 extern "C" void func_00145350(W4VDtor0* p) {
     p->~W4VDtor0();
-    func_0013EB70(p, 124);
+    __dla__FPv_thunk(p, 124);
 }
 #endif
 
 /* SLUS_218.46 0x00145720 (60 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: `p->~T(); func_0013EB70(p, 36);` -- explicit call of the virtual destructor (first virtual,
+// Family template: `p->~T(); __dla__FPv_thunk(p, 36);` -- explicit call of the virtual destructor (first virtual,
 // complete-object flag -1) followed by returning the storage of size 36 to an allocator. Real names unknown.
 // SYMBOL: func_00145720
 #include "common.h"
@@ -89,16 +89,16 @@ struct W4VDtor0 {
     virtual ~W4VDtor0();
 };
 #endif
-extern "C" void func_0013EB70(void* p, s32 size);
+extern "C" void __dla__FPv_thunk(void* p, s32 size);
 extern "C" void func_00145720(W4VDtor0* p) {
     p->~W4VDtor0();
-    func_0013EB70(p, 36);
+    __dla__FPv_thunk(p, 36);
 }
 #endif
 
 /* SLUS_218.46 0x001577A0 (60 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: `p->~T(); func_0013EB70(p, 156);` -- explicit call of the virtual destructor (first virtual,
+// Family template: `p->~T(); __dla__FPv_thunk(p, 156);` -- explicit call of the virtual destructor (first virtual,
 // complete-object flag -1) followed by returning the storage of size 156 to an allocator. Real names unknown.
 // SYMBOL: func_001577A0
 #include "common.h"
@@ -108,9 +108,9 @@ struct W4VDtor0 {
     virtual ~W4VDtor0();
 };
 #endif
-extern "C" void func_0013EB70(void* p, s32 size);
+extern "C" void __dla__FPv_thunk(void* p, s32 size);
 extern "C" void func_001577A0(W4VDtor0* p) {
     p->~W4VDtor0();
-    func_0013EB70(p, 156);
+    __dla__FPv_thunk(p, 156);
 }
 #endif

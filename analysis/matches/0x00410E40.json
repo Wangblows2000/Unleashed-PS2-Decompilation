@@ -16,10 +16,11 @@
     "D_00872CD8": "0x00872CD8",
     "D_00877120": "0x00877120",
     "D_008920D0": "0x008920D0",
+    "TMainTask_Construct": "0x000E4C90",
+    "__construct_array": "0x00539740",
     "__vt__10C_0084A2C0": "0x0084A2C0",
     "func_000DA100": "0x000DA100",
     "func_000DB3D0": "0x000DB3D0",
-    "func_000E4C90": "0x000E4C90",
     "func_000E4CE0": "0x000E4CE0",
     "func_000E5540": "0x000E5540",
     "func_000EBD60": "0x000EBD60",
@@ -31,7 +32,6 @@
     "func_00411350": "0x00411350",
     "func_00411450": "0x00411450",
     "func_004115D0": "0x004115D0",
-    "func_00539740": "0x00539740",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
@@ -58,7 +58,7 @@
     {
       "offset": "0x30",
       "type": "R_MIPS_26",
-      "symbol": "func_000E4C90"
+      "symbol": "TMainTask_Construct"
     },
     {
       "offset": "0x38",
@@ -188,7 +188,7 @@
     {
       "offset": "0x100",
       "type": "R_MIPS_26",
-      "symbol": "func_00539740"
+      "symbol": "__construct_array"
     },
     {
       "offset": "0x114",
@@ -423,13 +423,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6d415dc1e1622e2b2975cdceffbb4ef03ae99cff2f4671ff23db3db148b445db",
     "source": "src/gameplay/s130_func_00410E40.cpp",
-    "source_sha256": "38a09e29abc267af16173c7ddf02c1f842c6ea136d1bb0967cb3c473d9c9ffd7",
+    "source_sha256": "b91d2ef3f8b9d9e775c0bcf40496e875d7a25ab41750c72aa9b4558a71a5ebfd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "bf29d8f766e6cbe237142b2d4ba4f84dbb215372654092c3732be3ed52198a68",
+    "object_sha256": "1be4d5fb2e0e4b55ef5d2960b68e02d32584fe72187f718d00815e41a25ced00",
     "compiled_function_sha256": "79d61f890ada7128df8a88767cd30205209350c8bc5c716dae8940497e03c995"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

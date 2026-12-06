@@ -12,7 +12,7 @@ extern "C" char D_0085ABC0[];
 extern "C" char D_0084A2C0[];
 extern "C" char D_007C2DE0[];
 extern "C" void* __register_global_object(void*, void*, void*);
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0(void*, int);
 extern "C" void func_00109CD0(void*);
 extern "C" void func_00109D60(void*, int);
@@ -36,7 +36,7 @@ class UnkVirt_00489D50 { public: virtual void v0(); virtual void v1(); virtual v
 static inline char* Inst1() {
     if (D_00872CD8 == 0) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             __register_global_object(D_00877120, (void*)func_000E4CE0, D_00898140);
             D_00872C48 = 1;
         }

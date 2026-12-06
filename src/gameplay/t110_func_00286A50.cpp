@@ -53,10 +53,10 @@ struct S {
     char padD0[0xF4 - 0xD0];
     char* pF4;
 };
-extern "C" void func_00286620(void*, const void*);
+extern "C" void CsdmRCPtr_Assign(void*, const void*);
 extern "C" void func_00286FD0(S*);
 extern "C" void func_00286A50(S* d, const S* s) {
-    func_00286620(d->f4, s->f4);
+    CsdmRCPtr_Assign(d->f4, s->f4);
     d->wC = s->wC;
     if (d->p84) {
         d->p84->~C_00851E90();
@@ -69,7 +69,7 @@ extern "C" void func_00286A50(S* d, const S* s) {
     }
     if (s->p88) d->p88 = new (d->pF4) C_00851F30(s->p88);
     func_00286FD0(d);
-    func_00286620(d->fA4, s->fA4);
+    CsdmRCPtr_Assign(d->fA4, s->fA4);
     d->f90 = s->f90;
     d->f94 = s->f94;
     d->f98 = s->f98;

@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void func_00149EA0(void* a, void* b);
-extern "C" void func_0013EB70(void* p, u32 n);
+extern "C" void __dla__FPv_thunk(void* p, u32 n);
 extern "C" void func_000D6BF0(void* p);
 class RC { public: virtual void v0(); virtual void v1(); s32 rc; };
 struct Entry {
@@ -19,7 +19,7 @@ struct Vec {
     ~Vec() {
         if (cap) {
             for (u32 i = 0; i < count; i++) data[i].~Entry();
-            func_0013EB70(data, cap * 8);
+            __dla__FPv_thunk(data, cap * 8);
         }
     }
 };

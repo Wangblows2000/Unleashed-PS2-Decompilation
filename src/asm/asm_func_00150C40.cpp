@@ -54,7 +54,7 @@ extern "C" void func_00156D70(void);
 extern "C" void func_00157010(void);
 extern "C" void func_001572A0(void);
 extern "C" void func_001575E0(void);
-extern "C" void func_001576B0(void);
+extern "C" void SQVM_Push(void);
 #pragma schedule off
 extern "C" asm void func_00150C40(void) {
     addiu sp, sp, -0x220
@@ -959,7 +959,7 @@ L00151918:
 L0015195C:
     daddu a0, s4, zero
 L00151960:
-    jal func_001576B0
+    jal SQVM_Push
     addiu a1, s4, 0x58
     b L00151994
     daddu s5, zero, zero
@@ -970,7 +970,7 @@ L00151970:
     addu a1, a1, s5
     addu v1, v1, a1
     sll v1, v1, 3
-    jal func_001576B0
+    jal SQVM_Push
     addu a1, v0, v1
     addiu s5, s5, 0x1
 L00151994:
@@ -3754,7 +3754,7 @@ L0015423C:
     lw v1, 0x80(v1)
     beql v1, v0, L001543EC
     lw a2, 0x34(s4)
-    jal func_001576B0
+    jal SQVM_Push
     daddu a0, s4, zero
     lbu a1, 0x6(s0)
     daddu a0, s4, zero
@@ -3762,7 +3762,7 @@ L0015423C:
     lw v0, 0x18(s4)
     addu v1, v1, a1
     sll v1, v1, 3
-    jal func_001576B0
+    jal SQVM_Push
     addu a1, v0, v1
     lbu a1, 0x7(s0)
     daddu a0, s4, zero
@@ -3770,7 +3770,7 @@ L0015423C:
     lw v0, 0x18(s4)
     addu v1, v1, a1
     sll v1, v1, 3
-    jal func_001576B0
+    jal SQVM_Push
     addu a1, v0, v1
     lbu v0, 0x5(s0)
     andi v0, v0, 0x1
@@ -3784,7 +3784,7 @@ L0015423C:
     sll v1, v1, 3
     addu a1, v0, v1
 L00154384:
-    jal func_001576B0
+    jal SQVM_Push
     daddu a0, s4, zero
     lw a3, 0x34(s4)
     daddu a0, s4, zero

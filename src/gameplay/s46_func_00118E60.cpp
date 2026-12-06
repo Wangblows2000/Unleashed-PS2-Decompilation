@@ -6,7 +6,7 @@ extern "C" T* func_00157770(O* o);
 extern "C" void func_00117960(void* p);
 extern "C" void func_001179D0(void* p, s32 a, void* b);
 extern "C" void func_0014C190(void* p);
-extern "C" s32 func_0011AB80(O* o, char* s);
+extern "C" s32 sq_throwerror(O* o, char* s);
 extern s32 D_00872DC0;
 extern char D_007AAB90[];
 extern "C" s32 func_00118E60(O* o, s32 idx) {
@@ -22,7 +22,7 @@ extern "C" s32 func_00118E60(O* o, s32 idx) {
         break;
     }
     default:
-        return func_0011AB80(o, D_007AAB90);
+        return sq_throwerror(o, D_007AAB90);
     }
     return 0;
 }

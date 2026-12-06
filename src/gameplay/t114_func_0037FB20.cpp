@@ -65,7 +65,7 @@ void func_0067B560();
 s32 func_00100740(void*, char*);
 s32 func_002A5FC0(Bits*);
 UnkSharedPtr func_00380F80(s32*, C_0084A2C0*, void*);
-void func_0010BBF0(void* p, char* n, s32 k, s32 id, UnkSharedPtr sp);
+void InvokeTargetByIdWithFileLine(void* p, char* n, s32 k, s32 id, UnkSharedPtr sp);
 }
 inline Bits build(U a0, U a1) {
     U a[2];
@@ -93,7 +93,7 @@ extern "C" s32 func_0037FB20(char* self, char* ev) {
         C_0084A2C0 v(self + 0x520);
         Bits b1(D_00873210, D_00873218, Z());
         s32 u = func_002A5FC0(&b1);
-        func_0010BBF0(self + 0x20, D_007ECEF0, 0x50C, *(s32*)ev, cr(func_00380F80(&u, &v, self + 0xA50)));
+        InvokeTargetByIdWithFileLine(self + 0x20, D_007ECEF0, 0x50C, *(s32*)ev, cr(func_00380F80(&u, &v, self + 0xA50)));
     }
     return 1;
 }

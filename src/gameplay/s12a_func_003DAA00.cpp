@@ -30,7 +30,7 @@ struct S12aFv { f32 v; S12aFv(f32 x) : v(x) {} };
 extern "C" S12aSPD func_003DBB30(const S12aFv&);
 extern "C" S12aSPD func_003C2670(const char*);
 extern "C" u32 func_003DB010(S12aObj*);
-extern "C" void func_0010BBF0(void*, const char*, s32, u32, S12aSP);
+extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, u32, S12aSP);
 extern "C" void func_001F8130(void*, s32);
 extern "C" void func_003DB040(S12aObj*, s32);
 extern "C" s32 func_003DAF80(S12aObj*);
@@ -46,16 +46,16 @@ extern "C" void func_003DAA00(S12aObj* s, f32 dt) {
     f32 t = s->f24C;
     S12aFv tv(t);
     func_003D83D0(s->m220, t);
-    func_0010BBF0(s->m20, D_007F4440, 0x13A, func_003DB010(s), func_003DBB30(tv));
+    InvokeTargetByIdWithFileLine(s->m20, D_007F4440, 0x13A, func_003DB010(s), func_003DBB30(tv));
     if (t >= 1.0f) {
-        func_0010BBF0(s->m20, D_007F4440, 0x13E, func_003DB010(s), func_003C2670(D_007F4458));
+        InvokeTargetByIdWithFileLine(s->m20, D_007F4440, 0x13E, func_003DB010(s), func_003C2670(D_007F4458));
         func_001F8130(s->m1AC, 1);
         s->m270 = 0;
         s->b249++;
         func_003DB040(s, 0);
         func_003DB040(s, 1);
     } else if (t <= 0.0f && func_003DAF80(s)) {
-        func_0010BBF0(s->m20, D_007F4440, 0x14D, func_003DB010(s), func_003C2670(D_007F4460));
+        InvokeTargetByIdWithFileLine(s->m20, D_007F4440, 0x14D, func_003DB010(s), func_003C2670(D_007F4460));
         s->b248 = 0;
         s->b249 = 0;
     }

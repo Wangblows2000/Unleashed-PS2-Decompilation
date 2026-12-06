@@ -10,7 +10,7 @@
   "words_total": 59,
   "reasons": [],
   "symbols": {
-    "func_000D6550": "0x000D6550",
+    "Heap_Alloc": "0x000D6550",
     "func_000D6BE0": "0x000D6BE0",
     "func_00509A40": "0x00509A40",
     "func_00509B70": "0x00509B70",
@@ -42,7 +42,7 @@
     {
       "offset": "0x90",
       "type": "R_MIPS_26",
-      "symbol": "func_000D6550"
+      "symbol": "Heap_Alloc"
     },
     {
       "offset": "0xa0",
@@ -107,13 +107,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "39e4d7a21fc8c0115126deec2c94bbe69623fdb57113967c3ea8f05b974ad7b4",
     "source": "src/asm/asm_func_00509E80.cpp",
-    "source_sha256": "08991915837e71e3e7f1ad00d32e9581fbb1a7f42b09a59c0f6f580e05a79951",
+    "source_sha256": "3974102851030e68bb1eba1834638d8ce335adf2ef4006050e880a1c4f6f79e3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "de19b1998aadc8e7e982d2bfecbf7c9ed28bdb53aa888a1beaae189e57774a01",
+    "object_sha256": "f153ba0911e614af133f0b60f2a23741502dc37b480306b060b176320a05e78a",
     "compiled_function_sha256": "ee46deb5e559bf91a51a2d936c0077912e6f2271e7064698dfef07ea6e7d7ba8"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

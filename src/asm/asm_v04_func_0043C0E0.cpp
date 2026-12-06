@@ -2,20 +2,20 @@
 #include "common.h"
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DB420(void);
-extern "C" void func_00119760(void);
-extern "C" void func_00119960(void);
+extern "C" void sq_gettypetag(void);
+extern "C" void sq_setinstanceup(void);
 extern "C" void func_00119AD0(void);
 extern "C" void func_00119B70(void);
 extern "C" void func_0011A930(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_0011AB60(void);
-extern "C" void func_0011B2B0(void);
+extern "C" void sq_setreleasehook(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F47C0(void);
-extern "C" void func_001F4B60(void);
-extern "C" void func_001F4C90(void);
-extern "C" void func_001F4D40(void);
-extern "C" void func_001F5080(void);
+extern "C" void SquirrelObject_ConstructFromHandle(void);
+extern "C" void SqObject_GetSize(void);
+extern "C" void SqObject_RawSetStringObject(void);
+extern "C" void SqObject_RawSetIntUserPointer(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5B10(void);
 extern "C" void func_001F94C0(void);
@@ -107,7 +107,7 @@ L0043C1FC:
     swc1 $f0, 0x4(v0)
     addiu a0, sp, 0xF0
     ld a1, 0x100(sp)
-    jal func_001F47C0
+    jal SquirrelObject_ConstructFromHandle
     nop
     addiu a0, sp, 0xD0
     jal func_001F5B10
@@ -116,13 +116,13 @@ L0043C1FC:
     addiu a1, a1, -0x4820
     addiu a0, sp, 0xD0
     daddu a2, s4, zero
-    jal func_001F4D40
+    jal SqObject_RawSetIntUserPointer
     nop
     addiu a0, sp, 0xF0
     lui a1, 0x80
     addiu a1, a1, -0x5C30
     addiu a2, sp, 0xD0
-    jal func_001F4C90
+    jal SqObject_RawSetStringObject
     nop
     addiu a0, sp, 0xC0
     addiu a1, sp, 0xF0
@@ -131,7 +131,7 @@ L0043C1FC:
     jal func_001F5340
     nop
     addiu a0, sp, 0xC0
-    jal func_001F4B60
+    jal SqObject_GetSize
     nop
     daddu s2, v0, zero
     slti at, s2, 0x2
@@ -145,22 +145,22 @@ L0043C2B8:
     addiu a0, sp, 0xB0
     addiu a1, sp, 0xC0
     daddu a2, s1, zero
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     nop
     lw a0, 0x120(sp)
     ldr a1, 0xB4(sp)
     ldl a1, 0xBB(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     nop
     lw a0, 0x120(sp)
     addiu a1, zero, -0x1
     addiu a2, sp, 0x118
-    jal func_00119760
+    jal sq_gettypetag
     nop
     lw a1, 0x118(sp)
     addiu a0, sp, 0xD0
     daddu a2, s4, zero
-    jal func_001F4D40
+    jal SqObject_RawSetIntUserPointer
     nop
     lw a0, 0x120(sp)
     jal func_00119B70
@@ -186,13 +186,13 @@ L0043C334:
     lw a0, 0x120(sp)
     addiu a1, zero, 0x1
     daddu a2, s4, zero
-    jal func_00119960
+    jal sq_setinstanceup
     nop
     lw a0, 0x120(sp)
     addiu a1, zero, 0x1
     lui a2, 0x44
     addiu a2, a2, -0x3C20
-    jal func_0011B2B0
+    jal sq_setreleasehook
     nop
     addiu v0, zero, 0x1
     sw v0, 0x11C(sp)

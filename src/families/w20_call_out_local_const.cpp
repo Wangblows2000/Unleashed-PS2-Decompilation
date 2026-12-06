@@ -3,28 +3,28 @@
 
 /* SLUS_218.46 0x00316A90 (52 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: int r = 0; func_001199F0(b, c, &r, func_002A2710); return r;  (A1 = callback address)
+// Family template: int r = 0; sq_getinstanceup(b, c, &r, func_002A2710); return r;  (A1 = callback address)
 // SYMBOL: func_00316A90
 #include "common.h"
 extern "C" void func_002A2710();
-extern "C" void func_001199F0(int a, int b, int* r, void (*k)());
+extern "C" void sq_getinstanceup(int a, int b, int* r, void (*k)());
 extern "C" int func_00316A90(int a, int b, int c) {
     int r = 0;
-    func_001199F0(b, c, &r, func_002A2710);
+    sq_getinstanceup(b, c, &r, func_002A2710);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x00316B90 (52 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: int r = 0; func_001199F0(b, c, &r, func_0021FF90); return r;  (A1 = callback address)
+// Family template: int r = 0; sq_getinstanceup(b, c, &r, func_0021FF90); return r;  (A1 = callback address)
 // SYMBOL: func_00316B90
 #include "common.h"
 extern "C" void func_0021FF90();
-extern "C" void func_001199F0(int a, int b, int* r, void (*k)());
+extern "C" void sq_getinstanceup(int a, int b, int* r, void (*k)());
 extern "C" int func_00316B90(int a, int b, int c) {
     int r = 0;
-    func_001199F0(b, c, &r, func_0021FF90);
+    sq_getinstanceup(b, c, &r, func_0021FF90);
     return r;
 }
 #endif

@@ -73,11 +73,11 @@ extern u8 D_007F4440[];
 extern "C" W21SpObj func_003C2360();
 extern "C" u32 func_003DB010(W21S* self);
 extern "C" void func_003DB040(W21S* self, u32 a);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
 extern "C" void func_003DA8D0(W21S* self) {
     {
         W21SpObj sp = func_003C2360();
-        func_0010BBF0((u8*)self + 0x20, D_007F4440, 0x10A, func_003DB010(self), sp);
+        InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_007F4440, 0x10A, func_003DB010(self), sp);
     }
     func_003DB040(self, 2);
     self->unk24A = 0;

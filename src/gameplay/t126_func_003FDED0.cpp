@@ -33,7 +33,7 @@ extern "C" V func_0016F6D0(const V& v, f32 s);
 extern "C" SP func_003FE820(const V& a, const V& b, const f32& c, const f32& d, const bool& e, const bool& f, const bool& g);
 extern "C" SP func_0032F340(void* a, void* b, const int& c);
 extern "C" void func_0010BD30(f32 f, char* p, char* s, int n, void* h, const SP& sp);
-extern "C" u8 func_0010BBF0(char* p, char* s, int n, void* h, const SP& sp);
+extern "C" u8 InvokeTargetByIdWithFileLine(char* p, char* s, int n, void* h, const SP& sp);
 extern "C" void func_003FDED0(char* self) {
     void* h = func_001ED750(D_00872F48, 0, 0);
     V a = func_001F9D00(self + 0xC0);
@@ -52,6 +52,6 @@ extern "C" void func_003FDED0(char* self) {
         int k = 2;
         SP r = func_0032F340(self + 0x198, self + 0x19C, k);
         SP c = r;
-        func_0010BBF0(self + 0x20, D_007F5F00, 0x15F, h, c);
+        InvokeTargetByIdWithFileLine(self + 0x20, D_007F5F00, 0x15F, h, c);
     }
 }

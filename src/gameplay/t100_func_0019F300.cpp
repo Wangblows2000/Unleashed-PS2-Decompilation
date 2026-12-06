@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void* func_000D6BD0(u32 n);
-extern "C" void func_000D6480(s32 n);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(s32 n);
+extern "C" void HeapStack_Pop();
 extern "C" void func_001F9760(void* d, const void* s);
 class C_0084A2C0 {
 public:
@@ -67,8 +67,8 @@ struct SPT {
     SPT(C_0084CFB8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" SPT func_0019F300(const f32& a, const f32& b, const s32& c) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084CFB8* p = new C_0084CFB8(a, b, c, C_0084A2C0(0.0f, 1.0f, 0.0f));
-    func_000D64A0();
+    HeapStack_Pop();
     return SPT(p);
 }

@@ -102,7 +102,7 @@ UnkVirt_00912E70* func_001ED790(void* p, s32 a, s32 b);
 void* func_001ED750(void* p, s32 a, s32 b);
 UnkSharedPtr func_00917AD0(const P912E70& p, const bool& b);
 UnkSharedPtr func_00917C80(C_008621F8* a, C_008621F8* b, C_008621F8* c, f32* f);
-void func_0010BBF0(void* a, void* b, s32 c, void* d, SpB912E70 e);
+void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, void* d, SpB912E70 e);
 }
 extern "C" s32 func_00912E70(O912E70* s) {
     if (s->iD3C) {
@@ -120,13 +120,13 @@ extern "C" s32 func_00912E70(O912E70* s) {
         p.w6C = 0;
         p.w74 = 0;
         p.w78 = 0;
-        func_0010BBF0(s->sub20, D_00943E30, 0x570, func_001ED750(D_00872F48, 0, 0), func_00917AD0(p, flag));
+        InvokeTargetByIdWithFileLine(s->sub20, D_00943E30, 0x570, func_001ED750(D_00872F48, 0, 0), func_00917AD0(p, flag));
     }
     C_008621F8 a;
     C_008621F8 b;
     C_008621F8 c;
     f32 f;
-    func_0010BBF0(s->sub20, D_00943E30, 0x576, func_001ED750(D_00872F48, 0, 0), func_00917C80(&a, &b, &c, &f));
+    InvokeTargetByIdWithFileLine(s->sub20, D_00943E30, 0x576, func_001ED750(D_00872F48, 0, 0), func_00917C80(&a, &b, &c, &f));
     if (f > 0.0f) s->fBAC = f / 2.0f;
     else s->fBAC = 2.9f;
     return 1;

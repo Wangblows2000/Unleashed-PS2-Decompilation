@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w20_g_0047A4D0.cpp",
  "template_sha256": "7083a5f36b3ae7171c77c9c3d1128e258ab4c4046647eccf1cf2518d85c33885",
  "generated_source": "src/families/w20_g_0047A4D0.cpp",
- "generated_source_sha256": "349997bdf94af16ccab23e287001a1c0a16a7135501493281126c5a39ad53273",
+ "generated_source_sha256": "6fc10b35ccd5009cbade36896d68a4db45c8dd0dc296aa1e55c25d2aaa981749",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,9 +22,9 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "BasicString_AssignCStr": "0x000DCD20",
     "D_007FDE50": "0x007FDE50",
     "D_007FE038": "0x007FE038",
-    "func_000DCD20": "0x000DCD20",
     "func_002178B0": "0x002178B0"
    },
    "original_bytes_sha256": "5030eb943b5fd68f48e82e0e17128c1ef1ad26d57f11dda8efa68437eb4100c9",
@@ -33,5 +33,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

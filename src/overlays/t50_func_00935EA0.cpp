@@ -22,7 +22,7 @@ extern void* D_00872CD8;
 extern s8 D_00874258;
 extern u8 D_00983830[];
 extern u8 D_00983820[];
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_000E4CE0(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void* func_000E5540(void*, s32);
@@ -30,7 +30,7 @@ void func_00108940(u8*, P48*, void*);
 void func_001F94C0(void*);
 void func_003D7AB0(void*);
 void func_000DA100(void*);
-void func_00539740(void*, void*, void*, s32, s32);
+void __construct_array(void*, void*, void*, s32, s32);
 void func_009354B0(void*);
 void func_00935550(void*, s32);
 void func_002F37A0(void*);
@@ -45,7 +45,7 @@ void func_001F80F0(u8*, const C_00866548&);
 inline void* GetMgrX() {
     if (!D_00872CD8) {
         if (!D_00874258) {
-            func_000E4C90(D_00983830);
+            TMainTask_Construct(D_00983830);
             func_00539F80(D_00983830, (void*)func_000E4CE0, D_00983820);
             D_00874258 = 1;
         }
@@ -77,7 +77,7 @@ extern "C" u8* func_00935EA0(u8* p, P48* a, s32* out, f32 fa, f32 fb) {
     *(f32*)(p + 0x240) = fb;
     *(f32*)(p + 0x244) = fa;
     *(s32*)(p + 0x248) = 0;
-    func_00539740(p + 0x250, (void*)func_009354B0, (void*)func_00935550, 0x90, 0x20);
+    __construct_array(p + 0x250, (void*)func_009354B0, (void*)func_00935550, 0x90, 0x20);
     vec(p + 0x1450);
     *(s32*)(p + 0x1460) = 0;
     *(s32*)(p + 0x1464) = -1;

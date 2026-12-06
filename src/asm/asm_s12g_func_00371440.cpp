@@ -3,7 +3,7 @@
 extern "C" void func_000D2760(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_000F98C0(void);
-extern "C" void func_001192E0(void);
+extern "C" void sq_getstring(void);
 extern "C" void func_00119AD0(void);
 extern "C" void func_002C1020(void);
 extern "C" void func_002C1FC0(void);
@@ -33,7 +33,7 @@ extern "C" asm void func_00371440(void) {
     sw zero, 0xD4(sp)
     daddu a0, s2, zero
     addiu a1, zero, 0x2
-    jal func_001192E0
+    jal sq_getstring
     addiu a2, sp, 0xD4
 L00371494:
     lw a1, 0xD4(sp)
@@ -44,7 +44,7 @@ L00371494:
     sw zero, 0xD0(sp)
     daddu a0, s2, zero
     addiu a1, zero, 0x3
-    jal func_001192E0
+    jal sq_getstring
     addiu a2, sp, 0xD0
 L003714BC:
     lw a1, 0xD0(sp)

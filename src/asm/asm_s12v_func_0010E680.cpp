@@ -33,7 +33,7 @@ extern "C" void func_00363880(void);
 extern "C" void func_00363890(void);
 extern "C" void func_00363C60(void);
 extern "C" void func_00389480(void);
-extern "C" void func_00539740(void);
+extern "C" void __construct_array(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
 extern "C" asm void CStageDisplay_Construct(void) {
@@ -65,7 +65,7 @@ extern "C" asm void CStageDisplay_Construct(void) {
     addiu a1, a1, 0x5270
     addiu a2, a2, 0x52C0
     addiu a3, zero, 0x38
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0x3
     jal func_000D2930
     addiu a0, s3, 0x198

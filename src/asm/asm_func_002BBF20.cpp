@@ -3,9 +3,9 @@
 extern "C" void func_00119AD0(void);
 extern "C" void func_001F46C0(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4810(void);
-extern "C" void func_001F4B60(void);
-extern "C" void func_001F5080(void);
+extern "C" void SquirrelObject_OperatorAssign(void);
+extern "C" void SqObject_GetSize(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5460(void);
 extern "C" void func_002BCAC0(void);
 extern "C" void func_002BCE90(void);
@@ -36,7 +36,7 @@ extern "C" asm void func_002BBF20(void) {
     lw v0, 0x4C(s1)
     jal func_002BCFF0
     addiu a0, v0, 0x44
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x70
     daddu a1, v0, zero
     lw v0, 0x4C(s1)
@@ -48,10 +48,10 @@ extern "C" asm void func_002BBF20(void) {
     daddu s0, zero, zero
 L002BBFA4:
     addiu a1, sp, 0x70
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s0, zero
     addiu a0, sp, 0x60
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x50
     addiu a0, sp, 0x50
     jal func_001F4700
@@ -78,7 +78,7 @@ L002BBFA4:
     addu a1, v0, v1
     addiu s0, s0, 0x1
 L002BC01C:
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x70
     slt v0, s0, v0
     bnel v0, zero, L002BBFA4

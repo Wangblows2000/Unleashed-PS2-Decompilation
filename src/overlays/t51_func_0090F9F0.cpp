@@ -53,7 +53,7 @@ void func_009103D0(void* p);
 void func_00910160(void* p);
 void func_009107C0(void* p);
 void func_00910D50(void* p);
-void func_00539740(void* p, void* c, void* d, s32 n, s32 k);
+void __construct_array(void* p, void* c, void* d, s32 n, s32 k);
 void func_002F6EB0(void* p);
 void func_002F6F40(void* p, s32 f);
 void func_0091AF30(void* p);
@@ -90,7 +90,7 @@ extern "C" u8* func_0090F9F0(u8* p, Prm* prm) {
     *(void**)q = D_008685A0;
     func_00388D30(p + 0xA64, 0, 1);
     func_002F36C0(p + 0xA80);
-    func_00539740(p + 0xAB0, (void*)func_002F6EB0, (void*)func_002F6F40, 0x90, 4);
+    __construct_array(p + 0xAB0, (void*)func_002F6EB0, (void*)func_002F6F40, 0x90, 4);
     func_0091AF30(p + 0xCF8);
     func_002F37A0(p + 0xD04);
     func_00406020(p + 0xD08);

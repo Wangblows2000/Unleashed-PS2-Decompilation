@@ -29,7 +29,7 @@ void func_000E1670(void* p);
 void func_000E16E0(void* p, s32 f);
 void func_0023B970(void* p);
 void func_0023B990(void* p, s32 f);
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_000E4CE0(void* p, s32 f);
 void func_000D0230(void* p);
 void func_000D02D0(void* p, s32 f);
@@ -63,7 +63,7 @@ static inline void* Get4() {
 static inline UnkVirt_0025CE60* Get3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00881020);
             D_00872C48 = 1;
         }

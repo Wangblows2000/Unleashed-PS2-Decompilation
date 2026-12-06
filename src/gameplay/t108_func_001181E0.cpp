@@ -1,12 +1,12 @@
 #include "common.h"
 union U { f32 f; void* p; int i; };
 struct VV { u32 type; U u; };
-extern "C" void func_0013EB70(void*, u32);
+extern "C" void __dla__FPv_thunk(void*, u32);
 extern "C" int* func_0013EAE0(void*, u32, u32);
 struct Vec {
     int* data; u32 size; u32 cap;
     Vec() : data(0), size(0), cap(0) {}
-    ~Vec() { if (cap) func_0013EB70(data, cap << 2); }
+    ~Vec() { if (cap) __dla__FPv_thunk(data, cap << 2); }
 };
 inline void* operator new(unsigned int, void* p) { return p; }
 struct Obj { char p0[0x18]; int n18; int* data; u32 size; u32 cap; };
@@ -14,16 +14,16 @@ extern "C" int D_00870A64;
 extern "C" char D_007AAB10[];
 extern "C" char D_007AAB30[];
 extern "C" VV* func_00157770(void*, int);
-extern "C" int func_0011AB80(void*, char*);
+extern "C" int sq_throwerror(void*, char*);
 extern "C" int func_001458A0(Vec*, void*);
 extern "C" int func_001181E0(void* L, int p2, void* p3) {
     VV v = *func_00157770(L, -1);
-    if (v.type != 0x08000200) return func_0011AB80(L, D_007AAB10);
+    if (v.type != 0x08000200) return sq_throwerror(L, D_007AAB10);
     Obj* o = (Obj*)v.u.p;
     o->n18 = p2;
     if (p3) {
         Vec t;
-        if (!func_001458A0(&t, p3)) return func_0011AB80(L, D_007AAB30);
+        if (!func_001458A0(&t, p3)) return sq_throwerror(L, D_007AAB30);
         u32 n = t.size;
         if (o->cap < n) {
             u32 nc = n ? n : 4;

@@ -19,14 +19,14 @@ static inline M* inst() {
     return D_00872C08;
 }
 extern "C" s32 func_00119AD0(void* L);
-extern "C" void func_00119170(void* L, s32 i, u32* v);
+extern "C" void sq_getinteger(void* L, s32 i, u32* v);
 extern "C" s32 func_0036D350(void* s);
 extern "C" void func_0036C240(void* s, s32 a, s32 b);
 extern "C" void* func_003207B0();
 extern "C" void func_00320790(void* p, s32 n);
 static inline u32 getarg(void* L, s32 n, s32 i) {
     u32 t = 0;
-    if (n >= i) func_00119170(L, i, &t);
+    if (n >= i) sq_getinteger(L, i, &t);
     return t;
 }
 extern "C" s32 func_00368760(char* s, void* L) {

@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" s32 func_00680488();
 extern "C" void func_00217220(void*);
-extern "C" void func_000DCD20(void*, void*);
+extern "C" void BasicString_AssignCStr(void*, void*);
 extern "C" void func_00477E60(void*);
 extern "C" void func_00217920(void*, void*);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
@@ -26,14 +26,14 @@ extern "C" void func_0047B4A0(T* s) {
     s->x5b8 = 0; s->x5c0 = 0;
     s->x5c4 = 0;
     func_00217220(s->o524);
-    func_000DCD20(s->o53c, D_007FDE50);
+    BasicString_AssignCStr(s->o53c, D_007FDE50);
     for (int i = 0; i < 3; i++) {
         s->z[i] = 0;
-        int j = i * 12; func_000DCD20((char*)(j + (int)s + 0x554), D_007FDE50);
+        int j = i * 12; BasicString_AssignCStr((char*)(j + (int)s + 0x554), D_007FDE50);
     }
-    func_000DCD20(s->o578, D_007FDE50);
-    func_000DCD20(s->o584, D_007FDE50);
-    func_000DCD20(s->o590, D_007FDE50);
+    BasicString_AssignCStr(s->o578, D_007FDE50);
+    BasicString_AssignCStr(s->o584, D_007FDE50);
+    BasicString_AssignCStr(s->o590, D_007FDE50);
     s->n = 0; s->q = 0; s->f4 = 0;
     s32* t = D_00766560;
     s->z[s->n] = t[s->r0]; s->n = s->n + 1;
@@ -42,5 +42,5 @@ extern "C" void func_0047B4A0(T* s) {
     func_00477E60(s->o514);
     func_00217920(s->o5c8, D_007FE060);
     { C_00850390 a(s->o5c8); func_00286430(&a, 0); }
-    func_000DCD20(s->o5e0, D_007FDE68);
+    BasicString_AssignCStr(s->o5e0, D_007FDE68);
 }

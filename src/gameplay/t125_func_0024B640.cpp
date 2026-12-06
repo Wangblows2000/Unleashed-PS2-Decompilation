@@ -12,8 +12,8 @@ extern "C" void* func_000D6BD0(u32 n);
 extern "C" void func_002A3540(void* a, s32 b);
 extern "C" s32 func_002F31C0();
 extern "C" void func_003D2B80();
-extern "C" void func_000D6480(s32 a);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(s32 a);
+extern "C" void HeapStack_Pop();
 extern "C" Obj* func_000F0130(s32 a, s32 b);
 extern "C" s32 func_00681230(char* d, const char* f, ...);
 extern "C" s32 func_00681DD8(const char* a, const char* b, s32 n);
@@ -41,7 +41,7 @@ extern "C" CC_00245460* func_0024B640(void* p) {
         func_002A3540(*(void**)((char*)o + 0x564), *(s32*)((char*)func_000FDA10(p, 5) + 0x14));
     }
     func_003D2B80();
-    func_000D6480(0xB);
+    HeapStack_Push(0xB);
     Obj* obj = func_000F0130(D_00872CE8, D_0087F7BC[0]);
     s32 n = obj->n;
     for (s32 i = 0; i < n; i++) {
@@ -52,6 +52,6 @@ extern "C" CC_00245460* func_0024B640(void* p) {
             break;
         }
     }
-    func_000D64A0();
+    HeapStack_Pop();
     return o;
 }

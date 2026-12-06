@@ -8,7 +8,7 @@ extern "C" void* func_0054FA20(void*);
 extern "C" void* func_00551EB0(void*, void*, int);
 extern "C" void func_00557B80(void*, void*, void*, int);
 extern "C" void func_001F0C50();
-extern "C" void* func_000D6550(void*, int, int, int);
+extern "C" void* Heap_Alloc(void*, int, int, int);
 struct O { void* a; void* b; void* c; void* d; };
 extern "C" void func_001F0C60(O* o, void* p) {
     void* m = D_008711D8(0xD48, 0x10);
@@ -20,6 +20,6 @@ extern "C" void func_001F0C60(O* o, void* p) {
     func_00557B80(o->b, o->a, (void*)func_001F0C50, 0);
     Rc* r = (Rc*)o->b;
     if (--r->rc == 0) delete r;
-    o->d = func_000D6550(p, 0, 0, 0);
+    o->d = Heap_Alloc(p, 0, 0, 0);
     D_00872F58->v2(o->d, p);
 }

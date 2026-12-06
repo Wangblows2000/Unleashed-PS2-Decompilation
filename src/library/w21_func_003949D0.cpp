@@ -75,13 +75,13 @@ extern u8 D_007EF430[];
 extern "C" bool func_001F8160(void* a);
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
 extern "C" W21SpObj func_00395C30(void* a);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, void* c, W21SpObj sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" void func_003949D0(W21S* self) {
     if (self->unk1B4 != 0 && func_001F8160(self->unk1B4)) {
         void* o = func_001ED750(D_00872F48, 0, 0);
         {
             W21SpObj sp = func_00395C30((u8*)self + 0xC0);
-            func_0010BBF0((u8*)self + 0x20, D_007EF430, 0x15C, o, sp);
+            InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_007EF430, 0x15C, o, sp);
         }
         self->unk1F8 = 1;
         self->unk1F9 = 0;

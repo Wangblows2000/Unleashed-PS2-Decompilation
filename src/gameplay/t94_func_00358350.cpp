@@ -16,7 +16,7 @@ extern "C" char D_00877120[];
 extern "C" char D_00886B00[];
 extern "C" char D_00854B30[];
 extern "C" char D_00854B60[];
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0(void*, int);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" int func_000E5540(void*, int);
@@ -32,7 +32,7 @@ extern "C" void func_001F80F0(void*, const C_0084A2C0&);
 inline char* inst() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00886B00);
             D_00872C48 = 1;
         }

@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w15_ad_00190510.cpp",
  "template_sha256": "74dd3c8959407f1e7af0d3bebd175d425c5a21d608cbb9db13627726ab828ae7",
  "generated_source": "src/families/w15_ad_00190510.cpp",
- "generated_source_sha256": "202bb5a9d33141bcb7838f9d986629b2672818c0c6f21dec7af23c289698305a",
+ "generated_source_sha256": "0b80755923762f321a36b9836343b5414937252b32c2303aead34ef789a41501",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,9 +22,9 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "Bitset128_ConstructWithBit": "0x001FE960",
     "D_00872FAC": "0x00872FAC",
     "func_001FE690": "0x001FE690",
-    "func_001FE960": "0x001FE960",
     "func_001FEF90": "0x001FEF90",
     "func_00201EA0": "0x00201EA0"
    },
@@ -42,9 +42,9 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "Bitset128_ConstructWithBit": "0x001FE960",
     "D_00872FB0": "0x00872FB0",
     "func_001FE690": "0x001FE690",
-    "func_001FE960": "0x001FE960",
     "func_001FEF90": "0x001FEF90",
     "func_00201EA0": "0x00201EA0"
    },
@@ -54,5 +54,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

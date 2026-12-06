@@ -64,7 +64,7 @@ struct X { s32 v; };
 extern "C" C_008621F8 func_001F9D00(void* p);
 extern "C" u32 func_002A61B0(void* a, const CC_008D38C0& b);
 extern "C" SP func_008D2D60(const u32& m, const C_008621F8& a, const C_008621F8& b);
-extern "C" void func_0010BBF0(void* a, void* b, s32 c, s32 d, SP e);
+extern "C" void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 extern "C" s32 func_00926B90(S* s, X* a) {
     if ((s->u4 & 1) || s->u1700 == 1) return 0;
     C_008621F8 p = func_001F9D00(s->u4D0);
@@ -76,6 +76,6 @@ extern "C" s32 func_00926B90(S* s, X* a) {
     mask = func_002A61B0(D_008731BC, m);
     s->uD38 = 1;
     SP q = func_008D2D60(mask, p, z);
-    func_0010BBF0(s->u20, D_009449D0, 0xC10, a->v, q);
+    InvokeTargetByIdWithFileLine(s->u20, D_009449D0, 0xC10, a->v, q);
     return 1;
 }

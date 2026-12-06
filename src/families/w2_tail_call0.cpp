@@ -320,9 +320,9 @@ extern "C" void func_0011C860() {
 // 0013EB70 the callee. Owners unknown; address-based free functions.
 // SYMBOL: func_0011C870
 #include "common.h"
-extern "C" void func_0013EB70();
+extern "C" void __dla__FPv_thunk();
 extern "C" void func_0011C870() {
-    func_0013EB70();
+    __dla__FPv_thunk();
 }
 #endif
 
@@ -344,10 +344,10 @@ extern "C" void func_0013EAD0() {
 // Family template: a forwarding function whose whole body is one call with the arguments unchanged, compiled by
 // MW as a tail jump (`j func; nop`), e.g. inline-wrapper members forwarding to an out-of-line implementation.
 // 000D6C10 the callee. Owners unknown; address-based free functions.
-// SYMBOL: func_0013EB70
+// SYMBOL: __dla__FPv_thunk
 #include "common.h"
 extern "C" void func_000D6C10();
-extern "C" void func_0013EB70() {
+extern "C" void __dla__FPv_thunk() {
     func_000D6C10();
 }
 #endif

@@ -7,7 +7,7 @@ extern "C" void func_0051A0B0(M* m, f32 x, f32 y, f32 z);
 extern "C" void func_00519A10(M* m, s32 a, s32 b, s32 c);
 extern "C" void func_00519BD0(M* m, s32 a, s32 b, s32 c);
 extern "C" void func_00519D90(M* m, s32 a, s32 b, s32 c);
-extern "C" void func_005184C0(M* d, M* a, void* b);
+extern "C" void Matrix4_Multiply(M* d, M* a, void* b);
 extern "C" f32 func_00516C70(M* m);
 extern "C" u32 func_005160C0(S* s, M* m, f32 f);
 extern "C" u32 func_005169E0(S* s, void* p) {
@@ -23,7 +23,7 @@ extern "C" u32 func_005169E0(S* s, void* p) {
         default: func_00519A10(pm, t->a, t->b, t->c); break;
         }
     }
-    if (!(t->flags & 8)) func_005184C0(pm, pm, t->m30);
+    if (!(t->flags & 8)) Matrix4_Multiply(pm, pm, t->m30);
     u32 r;
     f32 sc = s->scale;
     if (0.0f == sc) r = 0;

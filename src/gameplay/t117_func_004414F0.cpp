@@ -10,7 +10,7 @@ extern "C" u8 D_00859510[];
 extern "C" s32 D_008736CC;
 extern "C" void* D_008736C8;
 extern "C" void* D_00872F58;
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0(void*);
 extern "C" void* func_000E5540(void*, s32);
 extern "C" void func_00108940(void*, void*, void*);
@@ -40,7 +40,7 @@ public:
 inline void* instB() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             __register_global_object(D_00877120, (void*)func_000E4CE0, D_00897AB0);
             D_00872C48 = 1;
         }

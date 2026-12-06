@@ -131,7 +131,7 @@ extern "C" s32 func_002A5FC0(const CC_0098D1D0&);
 extern "C" s32 func_002A64D0(s32);
 extern "C" s32 func_002A61B0(s32, const CC_0098D1D0&);
 extern "C" UnkSharedPtr func_00996120(s32*, void*, const C_0086E170&);
-extern "C" void func_0010BBF0(void*, const char*, s32, s32, UnkSharedPtr);
+extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, UnkSharedPtr);
 extern "C" s32 func_001ED750(void*, s32, s32);
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_002AF3C0(void* obj);
@@ -187,7 +187,7 @@ extern "C" s32 func_00995550(S* s, A1* a) {
     x = func_002A61B0(x, Bits(Idx(D_008731D8), Idx(D_008731E8)).m);
     {
         UnkSharedPtr r = func_00996120(&x, s->pE74->u1040, D_007C2DD0);
-        func_0010BBF0(s->u20, D_0099B8A0, 0xB8, a->u0, r);
+        InvokeTargetByIdWithFileLine(s->u20, D_0099B8A0, 0xB8, a->u0, r);
     }
     func_00989590(s->pE74, 0x1624AE, 3, -1, &s->v520);
     s->v38();

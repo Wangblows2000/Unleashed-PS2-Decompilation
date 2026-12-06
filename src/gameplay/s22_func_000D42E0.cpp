@@ -2,11 +2,11 @@
 struct Q { u32 d[4]; };
 extern "C" int func_001F5230(void*, void*);
 extern "C" void func_001F5B10(Q*);
-extern "C" void func_001F4C90(void*, void*, Q*);
+extern "C" void SqObject_RawSetStringObject(void*, void*, Q*);
 extern "C" void func_001F4700(Q*, int);
 extern "C" void func_001F46C0(Q*);
 extern "C" void func_001F5B80(Q*, int);
-extern "C" void func_001F4810(Q*, Q*);
+extern "C" void SquirrelObject_OperatorAssign(Q*, Q*);
 extern "C" void func_001F5340(Q*, void*, void*);
 extern "C" void func_001F4870(Q*, void*);
 extern "C" u8 D_007A64C0[];
@@ -18,18 +18,18 @@ extern "C" void func_000D42E0(void* self) {
     Q q50; Q q40; Q q30; Q q20;
     if (!func_001F5230(self, D_007A64C0)) {
         func_001F5B10(&q50);
-        func_001F4C90(self, D_007A64B8, &q50);
+        SqObject_RawSetStringObject(self, D_007A64B8, &q50);
         func_001F4700(&q50, -1);
     }
     func_001F46C0(&q40);
     if (!func_001F5230(self, D_007A64B0)) {
         func_001F5B80(&q30, 0);
-        func_001F4810(&q40, &q30);
+        SquirrelObject_OperatorAssign(&q40, &q30);
         func_001F4700(&q30, -1);
-        func_001F4C90(self, D_007A64A8, &q40);
+        SqObject_RawSetStringObject(self, D_007A64A8, &q40);
     } else {
         func_001F5340(&q20, self, D_007A64A0);
-        func_001F4810(&q40, &q20);
+        SquirrelObject_OperatorAssign(&q40, &q20);
         func_001F4700(&q20, -1);
     }
     func_001F4870(&q40, self);

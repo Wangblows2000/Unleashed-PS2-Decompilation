@@ -5,12 +5,12 @@
 #include "common.h"
 extern "C" void func_000DBE10(void*);
 extern "C" void func_0029E480(void*, s32);
-extern "C" s32 func_000D6550(s32, s32, s32, s32);
+extern "C" s32 Heap_Alloc(s32, s32, s32, s32);
 extern "C" s32 func_0051CF00(s32, s32);
 extern "C" s32 func_0025EC10(u8* p0, s32 p1) {
     func_000DBE10(p0);
     func_0029E480(p0 + 0x7C, p1);
-    s32 r2 = func_000D6550(((s32)(((s32)*(u32*)((*(u8**)(p0 + 0x4)) + 0x28) << 1) + *(u32*)((*(u8**)(p0 + 0x4)) + 0x28)) << 4), 0, 0, 0);
+    s32 r2 = Heap_Alloc(((s32)(((s32)*(u32*)((*(u8**)(p0 + 0x4)) + 0x28) << 1) + *(u32*)((*(u8**)(p0 + 0x4)) + 0x28)) << 4), 0, 0, 0);
     *(u32*)(p0 + 0x1C) = r2;
     s32 r3 = func_0051CF00(r2, *(u32*)(p0 + 0x4));
     return r3;

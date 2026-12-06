@@ -19,17 +19,17 @@ static inline O8* inst() {
     return D_00873314;
 }
 class CD_001F4700 { public: CD_001F4700(const CD_001F4700&); ~CD_001F4700(); int x0; u32 type; int x8; };
-extern "C" void func_000DCD20(void*, const char*);
-struct Str { char z[0xC]; Str& operator=(const char* s) { func_000DCD20(this, s); return *this; } };
+extern "C" void BasicString_AssignCStr(void*, const char*);
+struct Str { char z[0xC]; Str& operator=(const char* s) { BasicString_AssignCStr(this, s); return *this; } };
 struct Ent { Str a; Str b; Str c; };
 extern "C" char D_007F5858[];
 extern "C" char* func_000FD9C0(int, int);
 extern "C" CD_001F4700 func_00307F60(O8*, int);
 extern "C" CD_001F4700 func_001F5340(CD_001F4700*, const char*);
-extern "C" int func_001F4B60(CD_001F4700*);
-extern "C" CD_001F4700 func_001F5080(CD_001F4700*, int);
+extern "C" int SqObject_GetSize(CD_001F4700*);
+extern "C" CD_001F4700 SquirrelObject_GetValueInt(CD_001F4700*, int);
 extern "C" const char* func_001F51A0(const CD_001F4700&, int);
-extern "C" void func_000DCD20(void*, const char*);
+extern "C" void BasicString_AssignCStr(void*, const char*);
 extern "C" void* func_000D6BE0(unsigned int);
 extern "C" void* func_00539830(void*, void*, void*, int, int);
 extern "C" void func_003F4A40();
@@ -44,13 +44,13 @@ extern "C" void func_003F4800(S3F* self, int a1) {
     bool ok = !nil;
     if (ok) {
         CD_001F4700 arr = func_001F5340(&t, D_007F5858);
-        self->x108 = func_001F4B60(&arr);
+        self->x108 = SqObject_GetSize(&arr);
         int n = self->x108;
         self->x104 = (Ent*)func_00539830(func_000D6BE0(n * sizeof(Ent) + 0x10), (void*)func_003F4A40, (void*)func_003F39B0, 0x24, n);
         for (int i = 0; i < self->x108; i++) {
-            self->x104[i].a = func_001F51A0(func_001F5080(&arr, i), 0);
-            self->x104[i].b = func_001F51A0(func_001F5080(&arr, i), 1);
-            self->x104[i].c = func_001F51A0(func_001F5080(&arr, i), 2);
+            self->x104[i].a = func_001F51A0(SquirrelObject_GetValueInt(&arr, i), 0);
+            self->x104[i].b = func_001F51A0(SquirrelObject_GetValueInt(&arr, i), 1);
+            self->x104[i].c = func_001F51A0(SquirrelObject_GetValueInt(&arr, i), 2);
         }
     }
     func_00307FF0(L);

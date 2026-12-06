@@ -4,9 +4,9 @@ struct S { char pad0[0xC]; void* mC; char pad1[0x6B0 - 0x10]; char m6B0[0x6C8 - 
 extern "C" s32 func_0050A6C0(S* s, void* a);
 extern "C" void* func_00364F90();
 extern "C" s32 func_003653E0(void* p);
-extern "C" void func_000D6480(s32 n);
-extern "C" void func_00223130(void* p, void* a);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(s32 n);
+extern "C" void LoadNcpFilesFromArchive(void* p, void* a);
+extern "C" void HeapStack_Pop();
 extern "C" void* func_00222FE0(void* p, char* n);
 extern "C" void func_00216E00(void* p, void* v);
 extern "C" void func_00216F00(void* p);
@@ -20,11 +20,11 @@ extern "C" void func_000FD190(void* a);
 extern "C" void func_0050A5C0(S* s, void* a) {
     if (func_0050A6C0(s, a)) return;
     if (func_003653E0(func_00364F90()) == 3) {
-        func_000D6480(6);
-        func_00223130(s->mC, a);
-        func_000D64A0();
+        HeapStack_Push(6);
+        LoadNcpFilesFromArchive(s->mC, a);
+        HeapStack_Pop();
     } else {
-        func_00223130(s->mC, a);
+        LoadNcpFilesFromArchive(s->mC, a);
     }
     func_00216E00(s->m6B0, func_00222FE0(s->mC, D_00816588));
     func_00216F00(s->m6B0);

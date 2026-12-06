@@ -33,7 +33,7 @@ struct SP { void* px; SC pn; };
 extern "C" {
 s32 func_001ED750(void* p, s32 a, s32 b);
 SP func_001E9100(C* v);
-void func_0010BBF0(void* p, const char* s, s32 n, s32 h, SP sp);
+void InvokeTargetByIdWithFileLine(void* p, const char* s, s32 n, s32 h, SP sp);
 extern void* D_00872F48;
 extern char D_007ECBD0[];
 C func_00378D00(char* o) {
@@ -41,7 +41,7 @@ C func_00378D00(char* o) {
     s32 h = func_001ED750(D_00872F48, 0, 0);
     {
         SP sp = func_001E9100(&v);
-        func_0010BBF0(o + 0x20, D_007ECBD0, 0x9D, h, sp);
+        InvokeTargetByIdWithFileLine(o + 0x20, D_007ECBD0, 0x9D, h, sp);
     }
     v.y += 0.5f;
     return v;

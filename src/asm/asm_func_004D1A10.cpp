@@ -7,7 +7,7 @@ extern "C" void func_00109540(void);
 extern "C" void func_00109B10(void);
 extern "C" void func_00109CA0(void);
 extern "C" void func_0010BB70(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001DA790(void);
 extern "C" void func_001E9100(void);
 extern "C" void func_001F8840(void);
@@ -206,7 +206,7 @@ L004D1CBC:
     addiu a1, a1, 0x45B0
     addiu a2, zero, 0x4CC
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x2E0
     lw s5, 0x2E4(sp)
     beql s5, zero, L004D1D28
@@ -276,7 +276,7 @@ L004D1DC0:
     addiu a1, a1, 0x45B0
     addiu a2, zero, 0x4D5
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x2D0
     lw s5, 0x2D4(sp)
     beql s5, zero, L004D1E2C
@@ -338,7 +338,7 @@ L004D1EA4:
     addiu a1, a1, 0x45B0
     addiu a2, zero, 0x4D6
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x2C0
     lw s5, 0x2C4(sp)
     beql s5, zero, L004D1F10
@@ -464,7 +464,7 @@ L004D2088:
     addiu a1, a1, 0x45B0
     addiu a2, zero, 0x4E1
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x2B0
     lw s5, 0x2B4(sp)
     beql s5, zero, L004D20F4
@@ -526,7 +526,7 @@ L004D216C:
     addiu a0, s2, 0x20
     addiu a1, a1, 0x45B0
     addiu a2, zero, 0x4E2
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x2A0
     lw s0, 0x2A4(sp)
     beql s0, zero, L004D21D8

@@ -137,7 +137,7 @@ void func_002AEAF0(void* p, const C_00866548& v);
 void func_002AEB30(void* p, void* q);
 void func_002AEB60(void* p);
 void func_008DF5D0(O* o);
-void func_005184C0(void* d, void* a, Mtx& m);
+void Matrix4_Multiply(void* d, void* a, Mtx& m);
 void func_00508CC0(void* g, s32 a, void* b, s32 c, f32* d, s32 e);
 void func_008DFF40(O* o);
 void func_002F72F0(void* p, s32 a, O* o);
@@ -268,7 +268,7 @@ extern "C" void func_008FB0E0(O* o, f32 dt) {
         if (g) {
             f32 col[3] = {0.8f, 1.2f, 0.8f};
             void* x = D_00872CAC->v7();
-            func_005184C0(o->m550, x, o->v24());
+            Matrix4_Multiply(o->m550, x, o->v24());
             func_00508CC0(g, 0, o->m550, 0, col, 0);
         }
     }

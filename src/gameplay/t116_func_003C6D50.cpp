@@ -2,7 +2,7 @@
 extern "C" void func_00539F80(void*, void (*)(), void*);
 extern "C" void func_0023B970(void*);
 extern "C" void func_0023B990();
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0();
 extern "C" void func_000D2F60(void*);
 extern "C" void func_000D2F90();
@@ -39,7 +39,7 @@ class UnkVirt_003C6D50 { public: char pad[0x1C]; virtual void v0(); virtual void
 static inline UnkVirt_003C6D50* instB() {
     if (D_00872CD8 == 0) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, func_000E4CE0, D_00891120);
             D_00872C48 = 1;
         }

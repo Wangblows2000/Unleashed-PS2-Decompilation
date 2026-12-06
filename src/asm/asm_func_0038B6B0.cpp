@@ -1,6 +1,6 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_00299560(void);
 extern "C" void func_0038FB20(void);
 extern "C" void func_0038FCB0(void);
@@ -64,7 +64,7 @@ L0038B76C:
     addiu a0, s1, 0x20
     addiu a1, a1, -0x1C30
     addiu a2, zero, 0x4B9
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x58
     lw s0, 0x5C(sp)
     beql s0, zero, L0038B7D8
@@ -140,7 +140,7 @@ L0038B880:
     daddu a3, s0, zero
     addiu a1, a1, -0x1C30
     addiu a2, zero, 0x4C8
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x48
     lw s0, 0x4C(sp)
     beql s0, zero, L0038B8EC
@@ -209,7 +209,7 @@ L0038B97C:
     addiu a0, s1, 0x20
     addiu a1, a1, -0x1C30
     addiu a2, zero, 0x4D2
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x38
     lw s0, 0x3C(sp)
     beql s0, zero, L0038B9E8

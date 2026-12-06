@@ -44,12 +44,12 @@ extern char D_00979EB0[];
 extern char D_00979EB8[];
 void func_0091A970(void* self);
 s32 func_002A4170(void* self, void* src, const char* key, s32 def);
-void* func_000D6550(u32 n, s32 a, s32 b, s32 c);
+void* Heap_Alloc(u32 n, s32 a, s32 b, s32 c);
 void func_0067ECC8(void* p, s32 v, u32 n);
 void func_00681230(char* buf, const char* fmt, s32 n);
 s32 func_001F5230(void* src, const char* key);
 CD_001F4700 func_001F5340(void* src, const char* key);
-s32 func_001F4B60(const CD_001F4700& t);
+s32 SqObject_GetSize(const CD_001F4700& t);
 f32 func_002A37F0(void* self, void* src, const char* key, s32 i, const char* name, f32 def);
 f32 func_002A3970(void* self, void* src, const char* key, s32 i, const char* name, const char* name2, f32 def);
 s32 func_002A46F0(void* self, void* src, const char* key, s32 i, const char* name, s32 def);
@@ -61,9 +61,9 @@ extern "C" void func_0091AA20(S_0091AA20* self, void* src) {
     func_0091A970(self);
     self->unkC = func_002A4170(self, src, D_00979E20, 0);
     if (func_001F5230(src, D_00979E28)) {
-        self->n = func_001F4B60(func_001F5340(src, D_00979E28));
+        self->n = SqObject_GetSize(func_001F5340(src, D_00979E28));
         u32 n = self->n << 6;
-        self->arr = (E1*)func_000D6550(n, 0, 0, 0);
+        self->arr = (E1*)Heap_Alloc(n, 0, 0, 0);
         func_0067ECC8(self->arr, 0, n);
         for (i = 0; i < self->n; i++) {
             self->arr[i].h0 = func_002A46F0(self, src, D_00979E28, i, D_00979E38, 0);
@@ -76,9 +76,9 @@ extern "C" void func_0091AA20(S_0091AA20* self, void* src) {
         }
     }
     if (func_001F5230(src, D_00979DB8)) {
-        self->nang = func_001F4B60(func_001F5340(src, D_00979DB8));
+        self->nang = SqObject_GetSize(func_001F5340(src, D_00979DB8));
         u32 n = self->nang << 2;
-        self->ang = (s32*)func_000D6550(n, 0, 0, 0);
+        self->ang = (s32*)Heap_Alloc(n, 0, 0, 0);
         func_0067ECC8(self->ang, 0, n);
         for (i = 0; i < self->nang; i++) {
             self->ang[i] = (s32)(32768.0f * (func_002A37F0(self, src, D_00979DB8, i, D_00979E88, 30.0f) / 180.0f));
@@ -88,9 +88,9 @@ extern "C" void func_0091AA20(S_0091AA20* self, void* src) {
         char buf[16];
         func_00681230(buf, D_00979E90, j + 1);
         if (func_001F5230(src, buf)) {
-            self->cnt[j] = func_001F4B60(func_001F5340(src, buf));
+            self->cnt[j] = SqObject_GetSize(func_001F5340(src, buf));
             u32 n = (self->cnt[j] + 1) << 4;
-            self->ent[j] = (E*)func_000D6550(n, 0, 0, 0);
+            self->ent[j] = (E*)Heap_Alloc(n, 0, 0, 0);
             func_0067ECC8(self->ent[j], 0, n);
             for (k = 0; k < self->cnt[j]; k++) {
                 self->ent[j][k].a = func_002A37F0(self, src, buf, k, D_00979EA0, 0.1f);

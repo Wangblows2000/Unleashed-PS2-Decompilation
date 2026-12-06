@@ -131,7 +131,7 @@ extern "C" s32 func_00278A50(void* o);
 extern "C" void func_00278870(void* o, f32 f);
 extern "C" T47Sp00928660 func_008D2790(const s32& n);
 extern "C" T47Sp00928660 func_008FF910(const void* p);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, void* c, T47SpB00928660 sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, T47SpB00928660 sp);
 extern "C" void func_0090E700(void* o);
 extern "C" s32 func_00928660(O00928660* self, u8* p) {
     if (!self->i9A0) return 0;
@@ -140,8 +140,8 @@ extern "C" s32 func_00928660(O00928660* self, u8* p) {
     if (!((UnkVirt_00928660*)self)->v40(*(s32*)(p + 0x10))) return 0;
     func_00278870(self, 1.0f);
     s32 n = 1;
-    func_0010BBF0(self->v20, D_00944EC0, 0x13F, *(void**)p, func_008D2790(n));
-    func_0010BBF0(self->v20, D_00944EC0, 0x142, self->p9B0, func_008FF910(p + 0x30));
+    InvokeTargetByIdWithFileLine(self->v20, D_00944EC0, 0x13F, *(void**)p, func_008D2790(n));
+    InvokeTargetByIdWithFileLine(self->v20, D_00944EC0, 0x142, self->p9B0, func_008FF910(p + 0x30));
     func_0090E700(self);
     return 1;
 }

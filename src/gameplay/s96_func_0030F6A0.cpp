@@ -1,16 +1,16 @@
 #include "common.h"
 extern "C" s32 func_00119AD0(void* L);
 extern "C" void func_00118F20(void* L);
-extern "C" void func_00116C00(void* L, const char* s, s32 n);
+extern "C" void sq_pushstring(void* L, const char* s, s32 n);
 extern "C" s32 func_0011A5C0(void* L, s32 i);
-extern "C" void func_00119AE0(void* L, s32 v);
+extern "C" void sq_settop(void* L, s32 v);
 extern "C" void func_00119B80(void* L, s32 i);
 extern "C" s32 sq_call(void* L, s32 a, s32 b, s32 c);
-extern "C" void func_001199F0(void* L, s32 i, void* out, void* fn);
+extern "C" void sq_getinstanceup(void* L, s32 i, void* out, void* fn);
 extern "C" void func_0011A930(void* L, s32 i, void* out);
-extern "C" void func_001F47C0(void* s, s64 v);
+extern "C" void SquirrelObject_ConstructFromHandle(void* s, s64 v);
 extern "C" void func_00119B70(void* L);
-extern "C" void func_001F4770(void* d, void* s);
+extern "C" void SquirrelObject_CopyConstruct(void* d, void* s);
 extern "C" void func_001F4700(void* s, s32 f);
 extern "C" s32 func_001F46C0(void* s);
 extern "C" void func_003173C0(void* r, void* a);
@@ -19,15 +19,15 @@ extern "C" s32 func_0030F6A0(void* out, void* L, const char* name, void* arg) {
     s32 top = func_00119AD0(L);
     s32 ok;
     func_00118F20(L);
-    func_00116C00(L, name, -1);
+    sq_pushstring(L, name, -1);
     if (func_0011A5C0(L, -2) < 0) {
-        func_00119AE0(L, top);
+        sq_settop(L, top);
         ok = 0;
     } else {
         func_00119B80(L, -2);
         func_00118F20(L);
         if (sq_call(L, 1, 1, 1) < 0) {
-            func_00119AE0(L, top);
+            sq_settop(L, top);
             ok = 0;
         } else {
             func_00119B80(L, -2);
@@ -39,7 +39,7 @@ extern "C" s32 func_0030F6A0(void* out, void* L, const char* name, void* arg) {
         ok2 = 0;
     } else {
         void* r = 0;
-        func_001199F0(L, -1, &r, (void*)func_0021FF90);
+        sq_getinstanceup(L, -1, &r, (void*)func_0021FF90);
         if (!r) {
             ok2 = 0;
         } else {
@@ -51,9 +51,9 @@ extern "C" s32 func_0030F6A0(void* out, void* L, const char* name, void* arg) {
         s64 v;
         char tmp[16];
         func_0011A930(L, -1, &v);
-        func_001F47C0(tmp, v);
+        SquirrelObject_ConstructFromHandle(tmp, v);
         func_00119B70(L);
-        func_001F4770(out, tmp);
+        SquirrelObject_CopyConstruct(out, tmp);
         func_001F4700(tmp, -1);
         return 0;
     }

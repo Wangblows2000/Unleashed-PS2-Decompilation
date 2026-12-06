@@ -1,6 +1,6 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001DA790(void);
 extern "C" void func_001EF220(void);
 extern "C" void func_001F9D70(void);
@@ -89,7 +89,7 @@ L00274018:
     addiu a0, s2, 0x20
     addiu a1, a1, -0x57D0
     addiu a2, zero, 0x1CF3
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0xB0
     lw s1, 0xB4(sp)
     beqz s1, L00274080

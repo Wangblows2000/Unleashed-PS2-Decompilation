@@ -17,7 +17,7 @@ extern "C" void func_001F9760(void);
 extern "C" void func_001F9CF0(void);
 extern "C" void func_001F9D00(void);
 extern "C" void func_001FE690(void);
-extern "C" void func_001FE960(void);
+extern "C" void Bitset128_ConstructWithBit(void);
 extern "C" void func_001FEE70(void);
 extern "C" void func_00201C00(void);
 extern "C" void func_00201FE0(void);
@@ -41,7 +41,7 @@ extern "C" asm void func_00326D20(void) {
     addiu a0, sp, 0x100
     daddu s3, v0, zero
     addiu a0, sp, 0xF0
-    jal func_001FE960
+    jal Bitset128_ConstructWithBit
     addiu a1, zero, 0xF
     daddu a0, s3, zero
     jal func_001FEE70

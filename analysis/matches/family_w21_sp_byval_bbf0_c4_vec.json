@@ -2,7 +2,7 @@
  "template": "src/templates/w21_sp_byval_bbf0_c4_vec.cpp",
  "template_sha256": "56b322d15d5f554291be65ccf4371f5814390943c27d2ec63d0cbc9f6649c3e1",
  "generated_source": "src/families/w21_sp_byval_bbf0_c4_vec.cpp",
- "generated_source_sha256": "20ecf68def968593a08fc2f1b6352b9d9770e4699e78d44d0c0d1cf087aae4f9",
+ "generated_source_sha256": "50ec13f5a47762c9601f5e669a4832c5e1f1ded1b047c65eb5ce74842a11fb17",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,8 +24,8 @@
    "symbols": {
     "D_007EE3D0": "0x007EE3D0",
     "D_00872F48": "0x00872F48",
+    "InvokeTargetByIdWithFileLine": "0x0010BBF0",
     "__vt__10C_0084A2C0": "0x0084A2C0",
-    "func_0010BBF0": "0x0010BBF0",
     "func_001F9C80": "0x001F9C80",
     "func_00390410": "0x00390410"
    },
@@ -35,5 +35,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

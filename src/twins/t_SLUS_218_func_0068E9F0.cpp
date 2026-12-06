@@ -11,7 +11,7 @@ extern "C" {
 void func_000E1670(OA*);
 void func_000E16E0();
 void func_000E1A70(OA*, f32);
-void func_000E4C90(UnkVirt_0068E9F0*);
+void TMainTask_Construct(UnkVirt_0068E9F0*);
 void func_000E4CE0();
 void func_000D0230(OC*);
 void func_000D02D0();
@@ -24,7 +24,7 @@ void func_0068E9F0(void* s) {
     }
     func_000E1A70(D_00872CC0, D_008709A8);
     if (!D_00872CD8) {
-        if (!D_00872C48) { func_000E4C90(&D_00877120); func_00539F80(&D_00877120, func_000E4CE0, &D_008B4030); D_00872C48 = 1; }
+        if (!D_00872C48) { TMainTask_Construct(&D_00877120); func_00539F80(&D_00877120, func_000E4CE0, &D_008B4030); D_00872C48 = 1; }
         D_00872CD8 = &D_00877120;
     }
     D_00872CD8->v3(D_008709A8);

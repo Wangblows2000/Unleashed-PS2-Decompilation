@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void* func_000D6BD0(unsigned int);
-extern "C" void func_00163E30(void*);
+extern "C" void CStateMachineBase_CStateBase_Construct(void*);
 extern "C" u8 D_0085CD70[];
 extern "C" u8 D_0085CC70[];
 class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
@@ -65,7 +65,7 @@ extern "C" void func_004DCA10(O* self) {
     if (near) {
         {
         if ((obj = (C_0085CC70*)func_000D6BD0(0x5C)) != 0) {
-            func_00163E30(obj);
+            CStateMachineBase_CStateBase_Construct(obj);
             *(void**)obj = D_0085CD70;
             *(void**)obj = D_0085CC70;
         }

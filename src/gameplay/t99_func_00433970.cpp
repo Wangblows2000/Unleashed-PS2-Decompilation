@@ -36,15 +36,15 @@ struct C_00859260 : C_0084A720 {
     C_00859260(C_00859278* p) : px_(p) {}
     virtual ~C_00859260();
 };
-extern "C" void func_000D6480(int);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(int);
+extern "C" void HeapStack_Pop();
 extern "C" void func_000D15C0(const C_0084A6A0& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct R { C_00859278* px; C_0084A720* pi; };
 extern "C" void func_00433970(R* t, const M1* a, const M2* b, const M2* c, const M2* d, const M2* e, const f32* g) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00859278* o = new C_00859278(*a, *b, *c, *d, *e, *g);
-    func_000D64A0();
+    HeapStack_Pop();
     t->px = o;
     t->pi = 0;
     t->pi = new C_00859260(o);

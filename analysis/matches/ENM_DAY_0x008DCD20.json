@@ -17,9 +17,10 @@
     "D_00873FAC": "0x00873FAC",
     "D_009484D0": "0x009484D0",
     "D_009485C0": "0x009485C0",
+    "TMainTask_Construct": "0x000E4C90",
+    "__construct_array": "0x00539740",
     "__vt__10C_008621F8": "0x008621F8",
     "func_000DA100": "0x000DA100",
-    "func_000E4C90": "0x000E4C90",
     "func_000E4CE0": "0x000E4CE0",
     "func_000E5540": "0x000E5540",
     "func_00108940": "0x00108940",
@@ -28,7 +29,6 @@
     "func_001F94C0": "0x001F94C0",
     "func_001F9D00": "0x001F9D00",
     "func_003D7AB0": "0x003D7AB0",
-    "func_00539740": "0x00539740",
     "func_00539F80": "0x00539F80",
     "func_008DC4F0": "0x008DC4F0",
     "func_008DC580": "0x008DC580",
@@ -59,7 +59,7 @@
     {
       "offset": "0x48",
       "type": "R_MIPS_26",
-      "symbol": "func_000E4C90"
+      "symbol": "TMainTask_Construct"
     },
     {
       "offset": "0x50",
@@ -184,7 +184,7 @@
     {
       "offset": "0x130",
       "type": "R_MIPS_26",
-      "symbol": "func_00539740"
+      "symbol": "__construct_array"
     },
     {
       "offset": "0x138",
@@ -444,13 +444,13 @@
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "387ac512d5d1ea7da02fb34fb92a08e00d805449c70625372def9c00c6da1bad",
     "source": "src/overlays/t25_func_008DCD20.cpp",
-    "source_sha256": "47d9d7ea2bec90cc414a41be43e9ccd7570d04614e0c1f438a839ec17c18de1a",
+    "source_sha256": "82a85112fb8b5bb79ef6a4f2d3a1df7c0637ac06aa695da2a144d3b6ec17985f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "b07e33b6580fb5887d6916df3b5aedafa0b9ad953b351005287db2673f7724d6",
+    "object_sha256": "6c00668108294abd2fb52e502e04a17a7b9f0cf8dc6afef749cd6103bebc2de9",
     "compiled_function_sha256": "05a8cf56d4ee381d6a97c6740765a6a557533e90859f6d63803f888adae87dae"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

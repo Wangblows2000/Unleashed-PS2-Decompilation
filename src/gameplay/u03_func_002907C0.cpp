@@ -1,7 +1,7 @@
 /* ASM FALLBACK: ldl/ldr scheduling before prologue and byte-struct argument not reproduced in C */
 #include "common.h"
 extern "C" void func_00119B70(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_001F44C0(void);
 #pragma schedule off
 extern "C" asm void func_002907C0(void) {
@@ -11,7 +11,7 @@ extern "C" asm void func_002907C0(void) {
     sd ra, 0x10(sp)
     sq s0, 0x0(sp)
     ldl a1, 0xB(v0)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)

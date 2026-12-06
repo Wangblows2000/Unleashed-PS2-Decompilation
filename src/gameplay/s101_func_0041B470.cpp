@@ -12,7 +12,7 @@ extern "C" u8 D_0084A2C0[];
 extern "C" u8 D_007C2DD0[];
 extern "C" void* func_0041B310(void*, int);
 extern "C" void func_001F9760(void*, void*);
-extern "C" void func_00539740(void*, void*, void*, int, int);
+extern "C" void __construct_array(void*, void*, void*, int, int);
 extern "C" void func_000EBD60();
 extern "C" void func_000DB3D0();
 extern "C" C_0084A2C0 func_001F9D00(void*);
@@ -24,7 +24,7 @@ extern "C" void* func_0041B470(char* t, B72* src) {
     *(B72*)(t + 0x170) = *src;
     *(void**)(t + 0x1CC) = D_0084A2C0;
     func_001F9760(t + 0x1C0, D_007C2DD0);
-    func_00539740(t + 0x1D0, (void*)func_000EBD60, (void*)func_000DB3D0, 0x10, 4);
+    __construct_array(t + 0x1D0, (void*)func_000EBD60, (void*)func_000DB3D0, 0x10, 4);
     ((UnkVirt_0041B470*)t)->s25();
     C_0084A2C0 v = func_001F9D00(t + 0xC0);
     func_001F80F0(t, &v);

@@ -75,7 +75,7 @@ inline u32 getmask(Idx k) {
     m = make(k);
     return func_002A61B0(D_008731BC, m);
 }
-extern "C" void func_0010BBF0(void* a, void* b, s32 c, s32 d, SP e);
+extern "C" void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 extern "C" s32 func_00919620(S* s, X* a) {
     if (s->u4 & 1) return 0;
     C_008621F8 p(func_001F9D00(func_001FA500(s->u230, s->u1F0)));
@@ -83,6 +83,6 @@ extern "C" s32 func_00919620(S* s, X* a) {
     u32 mask = getmask(D_008731DC);
     s->u32C = 1;
     SP q = func_008D2D60(mask, p, z);
-    func_0010BBF0(s->u20, D_009445D0, 0x168, a->v, q);
+    InvokeTargetByIdWithFileLine(s->u20, D_009445D0, 0x168, a->v, q);
     return 1;
 }

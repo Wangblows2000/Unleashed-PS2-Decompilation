@@ -18,8 +18,9 @@
     "D_007F48F0": "0x007F48F0",
     "D_007F48F8": "0x007F48F8",
     "D_007F4908": "0x007F4908",
-    "func_000D6480": "0x000D6480",
-    "func_000D64A0": "0x000D64A0",
+    "HeapStack_Pop": "0x000D64A0",
+    "HeapStack_Push": "0x000D6480",
+    "LoadNcpFilesFromArchive": "0x00223130",
     "func_00216E00": "0x00216E00",
     "func_00216F00": "0x00216F00",
     "func_00217140": "0x00217140",
@@ -27,24 +28,23 @@
     "func_002178B0": "0x002178B0",
     "func_00218350": "0x00218350",
     "func_00222FE0": "0x00222FE0",
-    "func_00223130": "0x00223130",
     "func_00681230": "0x00681230"
   },
   "relocations": [
     {
       "offset": "0x1c",
       "type": "R_MIPS_26",
-      "symbol": "func_000D6480"
+      "symbol": "HeapStack_Push"
     },
     {
       "offset": "0x28",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x30",
       "type": "R_MIPS_26",
-      "symbol": "func_000D64A0"
+      "symbol": "HeapStack_Pop"
     },
     {
       "offset": "0x3c",
@@ -419,13 +419,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "652b4c2aa7fd3b68267d872dce8e4e51ff77fd698353f9e6af125cfdf1343e81",
     "source": "src/gameplay/s126_func_003DD620.cpp",
-    "source_sha256": "df4c1f453aec06b45e2a73f6341a653aef34bd080a00119ee7e24ba721d8fd54",
+    "source_sha256": "d6aa70ccdd9d1be2ee4ae38d69351cd514df3ec72e768c4d30066f34effb9f4c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "ef179b386712da13774900d35fe1ee96395813a91488eb4534b6b03584805579",
+    "object_sha256": "7720e2655e23c70ca926331b3aebf55999a86f93d4e07d795c782c10ac608ee4",
     "compiled_function_sha256": "be356990c85be36e72a2ca3846a1fb363c27b3c7c8efb9aa391dd8633571aa6a"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

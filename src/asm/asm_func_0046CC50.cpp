@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
-extern "C" void func_000D6480(void);
-extern "C" void func_000D64A0(void);
+extern "C" void HeapStack_Push(void);
+extern "C" void HeapStack_Pop(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000D6BF0(void);
 extern "C" void func_000E1670(void);
@@ -21,7 +21,7 @@ extern "C" void func_00218430(void);
 extern "C" void func_00218A10(void);
 extern "C" void func_002194A0(void);
 extern "C" void func_00222FE0(void);
-extern "C" void func_00223130(void);
+extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_002825F0(void);
 extern "C" void func_00286430(void);
 extern "C" void func_002864C0(void);
@@ -43,7 +43,7 @@ extern "C" void func_0046B420(void);
 extern "C" void func_0047D8A0(void);
 extern "C" void func_0047DAA0(void);
 extern "C" void func_005396D0(void);
-extern "C" void func_00539740(void);
+extern "C" void __construct_array(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
 extern "C" asm void func_0046CC50(void) {
@@ -180,7 +180,7 @@ L0046CE20:
     addiu a1, a1, 0x6C70
     addiu a2, a2, 0x6D00
     addiu a3, zero, 0x18
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0x1
     lui a1, 0x10
     lui a2, 0x10
@@ -188,7 +188,7 @@ L0046CE20:
     addiu a1, a1, -0x2F70
     addiu a2, a2, -0x2F40
     addiu a3, zero, 0x2C
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0x2
 L0046CE78:
     sw s0, 0x7C(s3)
@@ -219,12 +219,12 @@ L0046CEB0:
     nop
     lw s0, 0xC(s3)
     lw s1, 0x7C(s3)
-    jal func_000D6480
+    jal HeapStack_Push
     addiu a0, zero, 0x6
     daddu a0, s0, zero
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     daddu a1, s2, zero
-    jal func_000D64A0
+    jal HeapStack_Pop
     nop
     lui a1, 0x80
     daddu a0, s0, zero

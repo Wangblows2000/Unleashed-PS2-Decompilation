@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void* func_000E5540(void*, int);
 extern "C" void TObject_Construct(void*, void*);
@@ -16,7 +16,7 @@ class CC_004E6970 { public: char pad[0x7E0]; CC_004E6970(void* self, void* a, vo
 extern "C" char* func_004F24B0(char* self, void* a, void* b, void* c, void* d) {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00898940);
             D_00872C48 = 1;
         }

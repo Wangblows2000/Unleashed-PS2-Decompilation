@@ -6,7 +6,7 @@ extern "C" void func_000DD560(void);
 extern "C" void func_000DD5C0(void);
 extern "C" void func_000E1670(void);
 extern "C" void func_000E19A0(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000FD090(void);
 extern "C" void func_000FD0C0(void);
@@ -384,7 +384,7 @@ L003B37E0:
     bnez v0, L003B3838
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE

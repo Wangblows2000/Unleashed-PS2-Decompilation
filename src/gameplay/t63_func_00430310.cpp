@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0(void* p, int f);
 extern "C" void* func_000E5540(void* p, int k);
 extern "C" void TObject_Construct(void* p, void* q);
@@ -14,7 +14,7 @@ struct S { char pad[0x1C]; void* vt; int f20; int f24; };
 extern "C" S* func_00430310(S* s) {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             __register_global_object(D_00877120, (void*)func_000E4CE0, D_00897910);
             D_00872C48 = 1;
         }

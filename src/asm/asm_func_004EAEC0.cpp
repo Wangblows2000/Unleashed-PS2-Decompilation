@@ -2,14 +2,14 @@
 #include "common.h"
 extern "C" void func_000D2760(void);
 extern "C" void func_000D2930(void);
-extern "C" void func_000D6480(void);
-extern "C" void func_000D64A0(void);
+extern "C" void HeapStack_Push(void);
+extern "C" void HeapStack_Pop(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_000E1670(void);
 extern "C" void func_000E1900(void);
 extern "C" void TObject_Construct(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000E5580(void);
 extern "C" void func_000FD460(void);
@@ -23,7 +23,7 @@ extern "C" void func_00217220(void);
 extern "C" void func_00218430(void);
 extern "C" void func_00222DC0(void);
 extern "C" void func_00222FE0(void);
-extern "C" void func_00223130(void);
+extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_002B9650(void);
 extern "C" void func_002B9660(void);
 extern "C" void func_002B99D0(void);
@@ -182,12 +182,12 @@ L004EB0B8:
     b L004EB6B8
     addiu v0, zero, 0x1
 L004EB0EC:
-    jal func_000D6480
+    jal HeapStack_Push
     addiu a0, zero, 0x6
     daddu a1, s0, zero
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     daddu a0, s1, zero
-    jal func_000D64A0
+    jal HeapStack_Pop
     nop
     lui a1, 0x81
     daddu a0, s1, zero
@@ -258,12 +258,12 @@ L004EB1CC:
 L004EB200:
     lw s0, 0x694(s4)
 L004EB204:
-    jal func_000D6480
+    jal HeapStack_Push
     addiu a0, zero, 0x6
     daddu a0, s0, zero
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     daddu a1, s3, zero
-    jal func_000D64A0
+    jal HeapStack_Pop
     nop
     sll v0, s1, 3
     lui a1, 0x81
@@ -336,12 +336,12 @@ L004EB2F4:
     b L004EB6B8
     addiu v0, zero, 0x1
 L004EB328:
-    jal func_000D6480
+    jal HeapStack_Push
     addiu a0, zero, 0x6
     daddu a1, s2, zero
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     daddu a0, s0, zero
-    jal func_000D64A0
+    jal HeapStack_Pop
     nop
     lui a1, 0x81
     daddu a0, s0, zero
@@ -433,12 +433,12 @@ L004EB45C:
     b L004EB6B8
     addiu v0, zero, 0x1
 L004EB490:
-    jal func_000D6480
+    jal HeapStack_Push
     addiu a0, zero, 0x6
     daddu a1, s5, zero
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     daddu a0, s0, zero
-    jal func_000D64A0
+    jal HeapStack_Pop
     nop
     lui a1, 0x81
     daddu a0, s0, zero
@@ -490,7 +490,7 @@ L004EB508:
     bnez v0, L004EB598
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE

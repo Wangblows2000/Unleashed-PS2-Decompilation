@@ -3,10 +3,10 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000D6BE0(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4770(void);
-extern "C" void func_001F4810(void);
-extern "C" void func_001F4B60(void);
-extern "C" void func_001F5080(void);
+extern "C" void SquirrelObject_CopyConstruct(void);
+extern "C" void SquirrelObject_OperatorAssign(void);
+extern "C" void SqObject_GetSize(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_002A4060(void);
 extern "C" void func_002A52E0(void);
 extern "C" void func_00539830(void);
@@ -34,10 +34,10 @@ extern "C" asm void func_0048EB00(void) {
     addiu a2, zero, 0x14
     addiu a0, sp, 0xE0
     daddu a1, s4, zero
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, zero, zero
     addiu a0, sp, 0xD0
-    jal func_001F4770
+    jal SquirrelObject_CopyConstruct
     addiu a1, sp, 0xE0
     lw v0, 0x0(s3)
     addiu v1, zero, 0x1
@@ -45,13 +45,13 @@ extern "C" asm void func_0048EB00(void) {
     addiu a1, sp, 0xE0
     daddu a2, zero, zero
     daddu s6, zero, zero
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     sw v1, 0x10(v0)
     addiu a0, sp, 0xB0
     addiu a1, sp, 0xC0
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, zero, zero
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0xB0
     slt s0, zero, v0
     addiu a0, sp, 0xB0
@@ -62,7 +62,7 @@ extern "C" asm void func_0048EB00(void) {
     addiu a1, zero, -0x1
     beql s0, zero, L0048EBDC
     lw v0, 0x0(s3)
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0xE0
     lw v1, 0x0(s3)
     addiu s6, zero, 0x1
@@ -100,10 +100,10 @@ L0048EBF8:
     lw s1, 0x0(v0)
     addiu a0, sp, 0xA0
     addiu a1, sp, 0xE0
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     addiu a0, sp, 0xD0
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0xA0
     addiu a0, sp, 0xA0
     jal func_001F4700
@@ -178,10 +178,10 @@ L0048ED54:
     addiu a1, zero, -0x1
     addiu a0, sp, 0x90
     daddu a1, s4, zero
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     addiu a2, zero, 0x1
     addiu a0, sp, 0xE0
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x90
     addiu a0, sp, 0x90
     jal func_001F4700
@@ -286,22 +286,22 @@ L0048EDB8:
     slti v0, s0, 0x3
     bnez v0, L0048EDB8
     addiu s1, s1, 0x2C
-    jal func_001F4B60
+    jal SqObject_GetSize
     daddu a0, s4, zero
     slti at, v0, 0x3
     bnel at, zero, L0048F044
     addiu a0, sp, 0xE0
     daddu a1, s4, zero
     addiu a0, sp, 0x80
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     addiu a2, zero, 0x2
     addiu a0, sp, 0xE0
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x80
     addiu a0, sp, 0x80
     jal func_001F4700
     addiu a1, zero, -0x1
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0xE0
     lw v1, 0x0(s3)
     sw v0, 0xC(v1)

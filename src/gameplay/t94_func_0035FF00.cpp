@@ -9,7 +9,7 @@ extern "C" void func_002C2510(void*);
 extern "C" void func_002C2570(void*, int);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" int func_00119AD0(L*);
-extern "C" int func_0011AB80(L*, void*);
+extern "C" int sq_throwerror(L*, void*);
 extern "C" int func_0030A710(int*, L*, int);
 extern "C" int func_0035EB50(void*, int);
 extern "C" void func_002C0BE0(void*, int, int);
@@ -25,9 +25,9 @@ inline char* inst() {
     return D_00873264;
 }
 extern "C" int func_0035FF00(void* s, L* l) {
-    if (func_00119AD0(l) != 2) return func_0011AB80(l, D_007EAC80);
+    if (func_00119AD0(l) != 2) return sq_throwerror(l, D_007EAC80);
     int v;
-    if (!func_0030A710(&v, l, 2)) return func_0011AB80(l, D_007EAC80);
+    if (!func_0030A710(&v, l, 2)) return sq_throwerror(l, D_007EAC80);
     int id = func_0035EB50(s, v);
     if (id != -1) {
         if (*(void**)(inst() + 8)) func_002C0BE0(*(void**)(inst() + 8), id, 0);

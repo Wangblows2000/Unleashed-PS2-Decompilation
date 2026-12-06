@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0(void*, s32);
 extern "C" void func_00539F80(void* obj, void* dtor, void* node);
 extern "C" int func_000E5540(void* p, int a);
@@ -15,7 +15,7 @@ extern u8 D_00897CE0[];
 static inline void* inst_00457180() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00897CE0);
             D_00872C48 = 1;
         }

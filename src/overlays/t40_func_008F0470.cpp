@@ -99,7 +99,7 @@ C_00866548 func_008D0250(C_00866548* a, const C_00866548& b);
 void func_001F94D0(C_00866548* v, f32 k);
 SpObj func_008D6E20(const s32& a, const C_00866548& b, const C_00866548& c);
 void* func_001ED750(void* p, s32 a, s32 b);
-void func_0010BBF0(void* p, const void* a, u32 b, void* c, SpObj sp);
+void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, SpObj sp);
 void func_008F1B80(void* p, s32 a);
 }
 extern "C" s32 func_008F0470(UnkVirt_008F0470* self) {
@@ -117,7 +117,7 @@ extern "C" s32 func_008F0470(UnkVirt_008F0470* self) {
         func_001F94D0(&v, 10.0f);
         {
             SpObj t = func_008D6E20(z, pos, v);
-            func_0010BBF0(s + 0x20, D_00975BE0, 0x267, func_001ED750(D_00872F48, 0, 0), t);
+            InvokeTargetByIdWithFileLine(s + 0x20, D_00975BE0, 0x267, func_001ED750(D_00872F48, 0, 0), t);
         }
         if (*(s32*)(s + 0xB0C) == 2) {
             func_008F1B80(self, 0x635AE);

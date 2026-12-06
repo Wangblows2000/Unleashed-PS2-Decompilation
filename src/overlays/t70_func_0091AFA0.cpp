@@ -136,7 +136,7 @@ C_008621F8 func_008CF260(C_008621F8* d, const C_008621F8& v);
 C_008621F8 func_0091AAB0(void* s);
 UnkSharedPtrD func_0091B9C0();
 s32 func_001ED750(void* p, s32 a, s32 b);
-void func_0010BBF0(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
+void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
 Q91AFA0 func_001F90B0(const C_008621F8& a, const C_008621F8& b, const C_008621F8& c);
 M91AFA0 func_001FA1B0(const Q91AFA0& q);
 C_008621F8 func_001FA620(const M91AFA0& m, const C_008621F8& v);
@@ -182,7 +182,7 @@ extern "C" void func_0091AFA0(S_0091AFA0* s) {
             dir.y = 0.0f;
             C_008621F8 t;
             UnkSharedPtrD sp = func_0091B9C0();
-            func_0010BBF0((u8*)s + 0x20, D_009446D0, 0x1CA, func_001ED750(D_00872F48, 0, 0), sp);
+            InvokeTargetByIdWithFileLine((u8*)s + 0x20, D_009446D0, 0x1CA, func_001ED750(D_00872F48, 0, 0), sp);
             Obj91AFA0* o = sp.px;
             if (o->f20 < 0.0f) o->f20 = 0.0f;
             func_008CF260(&t, func_008D0870(s->v640, func_008CF250(dir, 2.5f)));

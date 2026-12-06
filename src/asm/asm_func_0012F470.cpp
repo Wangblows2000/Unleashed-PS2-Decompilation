@@ -36,7 +36,7 @@ extern "C" void func_00138130(void);
 extern "C" void func_00138220(void);
 extern "C" void func_0013C050(void);
 extern "C" void func_0013EAE0(void);
-extern "C" void func_0013EB70(void);
+extern "C" void __dla__FPv_thunk(void);
 #pragma schedule off
 extern "C" asm void func_0012F470(void) {
     addiu sp, sp, -0x120
@@ -851,7 +851,7 @@ L0012FFCC:
     beqz v1, L0012FFFC
     sw a0, 0xBC(a1)
     lw a0, 0x108(sp)
-    jal func_0013EB70
+    jal __dla__FPv_thunk
     sll a1, v1, 3
 L0012FFFC:
     ld ra, 0x90(sp)

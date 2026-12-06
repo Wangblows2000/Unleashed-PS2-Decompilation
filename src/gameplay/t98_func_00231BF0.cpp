@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void* func_000D6BD0(unsigned int);
-extern "C" void func_000D6480(s32);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(s32);
+extern "C" void HeapStack_Pop();
 extern "C" void func_001FA490(void*, const void*);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 class C_0084A720 {
@@ -45,8 +45,8 @@ struct SP {
     }
 };
 extern "C" SP func_00231BF0(const SPC& a, const s32& b, const s32& c, const M& m, const s32& d) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     T* p = new T(a, b, c, m, d);
-    func_000D64A0();
+    HeapStack_Pop();
     return SP(p);
 }

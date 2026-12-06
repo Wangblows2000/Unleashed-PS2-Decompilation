@@ -5,7 +5,7 @@ extern "C" void func_000D2760(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_000E9D30(void);
-extern "C" void func_00163E30(void);
+extern "C" void CStateMachineBase_CStateBase_Construct(void);
 extern "C" void func_00163F80(void);
 extern "C" void func_00164070(void);
 extern "C" void func_0016E760(void);
@@ -105,7 +105,7 @@ L002085F8:
     addiu a0, zero, 0x5C
     beqz v0, L00208674
     daddu s3, v0, zero
-    jal func_00163E30
+    jal CStateMachineBase_CStateBase_Construct
     daddu a0, s3, zero
     lui v1, 0x85
     lui v0, 0x85
@@ -247,7 +247,7 @@ L00208848:
     nop
     beqz v0, L00208878
     daddu s3, v0, zero
-    jal func_00163E30
+    jal CStateMachineBase_CStateBase_Construct
     daddu a0, s3, zero
     lui v1, 0x85
     lui v0, 0x85

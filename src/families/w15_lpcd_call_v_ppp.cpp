@@ -7,7 +7,7 @@
 // STRONG HYPOTHESIS from shape; see w15_lpcd_call_v_ud1). The PMF is passed by value (copied from $a1);
 // arguments (p,p,p) are read with Get(TypeWrapper<P>, L, index + k): out-of-line converters
 // func_@Ak@ (an empty TypeWrapper by value; reserves stack) or, for class pointers, an inlined
-// func_001199F0(L, idx, &p, type-tag function). Result none, returns 0.
+// sq_getinstanceup(L, idx, &p, type-tag function). Result none, returns 0.
 // Argument and result types are inferred from register use (int in $v0, float in $f0; a bool result is masked
 // with andi 0xFF by the caller, so the push helper takes an int). Names TENTATIVE.
 // SYMBOL: func_0030FEF0
@@ -17,15 +17,15 @@
 struct lua_State;
 struct W15LpcdCallee {};
 template <typename T> struct W15TypeWrapper {};
-extern "C" s32 func_001199F0(lua_State* L, s32 idx, void** out, void* tag);
+extern "C" s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, void* tag);
 #endif
 extern "C" s32 func_0021FF90(void);
 struct W15UdArg_0030FEF0 {};
-static inline W15UdArg_0030FEF0* W15GetUd0_0030FEF0(W15TypeWrapper<W15UdArg_0030FEF0*>, lua_State* L, s32 idx) { void* p = 0; func_001199F0(L, idx, &p, (void*)func_0021FF90); return (W15UdArg_0030FEF0*)p; }
+static inline W15UdArg_0030FEF0* W15GetUd0_0030FEF0(W15TypeWrapper<W15UdArg_0030FEF0*>, lua_State* L, s32 idx) { void* p = 0; sq_getinstanceup(L, idx, &p, (void*)func_0021FF90); return (W15UdArg_0030FEF0*)p; }
 extern "C" s32 func_002A2710(void);
-static inline W15UdArg_0030FEF0* W15GetUd1_0030FEF0(W15TypeWrapper<W15UdArg_0030FEF0*>, lua_State* L, s32 idx) { void* p = 0; func_001199F0(L, idx, &p, (void*)func_002A2710); return (W15UdArg_0030FEF0*)p; }
+static inline W15UdArg_0030FEF0* W15GetUd1_0030FEF0(W15TypeWrapper<W15UdArg_0030FEF0*>, lua_State* L, s32 idx) { void* p = 0; sq_getinstanceup(L, idx, &p, (void*)func_002A2710); return (W15UdArg_0030FEF0*)p; }
 extern "C" s32 func_0021FF90(void);
-static inline W15UdArg_0030FEF0* W15GetUd2_0030FEF0(W15TypeWrapper<W15UdArg_0030FEF0*>, lua_State* L, s32 idx) { void* p = 0; func_001199F0(L, idx, &p, (void*)func_0021FF90); return (W15UdArg_0030FEF0*)p; }
+static inline W15UdArg_0030FEF0* W15GetUd2_0030FEF0(W15TypeWrapper<W15UdArg_0030FEF0*>, lua_State* L, s32 idx) { void* p = 0; sq_getinstanceup(L, idx, &p, (void*)func_0021FF90); return (W15UdArg_0030FEF0*)p; }
 extern "C" s32 func_0030FEF0(W15LpcdCallee* callee, void (W15LpcdCallee::*func)(W15UdArg_0030FEF0*, W15UdArg_0030FEF0*, W15UdArg_0030FEF0*), lua_State* L, s32 idx) {
     (callee->*func)(W15GetUd0_0030FEF0(W15TypeWrapper<W15UdArg_0030FEF0*>(), L, idx), W15GetUd1_0030FEF0(W15TypeWrapper<W15UdArg_0030FEF0*>(), L, idx + 1), W15GetUd2_0030FEF0(W15TypeWrapper<W15UdArg_0030FEF0*>(), L, idx + 2));
     return 0;

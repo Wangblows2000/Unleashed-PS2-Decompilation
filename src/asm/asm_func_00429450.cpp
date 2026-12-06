@@ -7,7 +7,7 @@ extern "C" void func_00109540(void);
 extern "C" void func_00109B10(void);
 extern "C" void func_00109CA0(void);
 extern "C" void func_0010BB70(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001DA790(void);
 extern "C" void func_001E9100(void);
 extern "C" void func_001F8840(void);
@@ -176,7 +176,7 @@ L00429684:
     addiu a1, a1, -0x7360
     addiu a2, zero, 0xB5
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x2E0
     lw s5, 0x2E4(sp)
     beql s5, zero, L004296F0
@@ -248,7 +248,7 @@ L00429790:
     addiu a1, a1, -0x7360
     addiu a2, zero, 0xBD
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x2D0
     lw s5, 0x2D4(sp)
     beql s5, zero, L004297FC
@@ -332,7 +332,7 @@ L004298C4:
     addiu a1, a1, -0x7360
     addiu a2, zero, 0xC6
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x2C0
     lw s5, 0x2C4(sp)
     beql s5, zero, L00429930
@@ -394,7 +394,7 @@ L004299A8:
     addiu a1, a1, -0x7360
     addiu a2, zero, 0xC7
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x2B0
     lw s5, 0x2B4(sp)
     beql s5, zero, L00429A14
@@ -520,7 +520,7 @@ L00429B8C:
     addiu a1, a1, -0x7360
     addiu a2, zero, 0xD2
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x2A0
     lw s5, 0x2A4(sp)
     beql s5, zero, L00429BF8
@@ -582,7 +582,7 @@ L00429C70:
     addiu a1, a1, -0x7360
     addiu a2, zero, 0xD3
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x290
     lw s5, 0x294(sp)
     beql s5, zero, L00429CDC
@@ -647,7 +647,7 @@ L00429D64:
     addiu a0, s3, 0x20
     addiu a1, a1, -0x7360
     addiu a2, zero, 0xD7
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x280
     lw s0, 0x284(sp)
     beql s0, zero, L00429DD0

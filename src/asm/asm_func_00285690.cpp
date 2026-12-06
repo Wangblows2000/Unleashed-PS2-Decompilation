@@ -15,7 +15,7 @@ extern "C" void func_00286430(void);
 extern "C" void func_002864C0(void);
 extern "C" void func_00286560(void);
 extern "C" void func_002865A0(void);
-extern "C" void func_00286620(void);
+extern "C" void CsdmRCPtr_Assign(void);
 extern "C" void func_00286C50(void);
 extern "C" void func_00288120(void);
 extern "C" void func_002887F0(void);
@@ -141,7 +141,7 @@ L00285800:
     daddu a0, s5, zero
     addiu v0, v0, 0x390
     addiu a1, sp, 0x80
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     sw v0, 0x0(s5)
     lui v0, 0x85
     addiu a0, sp, 0x80

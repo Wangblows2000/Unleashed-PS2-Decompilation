@@ -22,7 +22,7 @@ extern "C" char D_007AC0F8[];
 extern "C" void* func_00149EE0(void* c, s32 n);
 extern "C" double func_00688688(f32 x);
 extern "C" int func_00681230(void* b, const char* f, ...);
-extern "C" void func_001576B0(Self* s, V* k);
+extern "C" void SQVM_Push(Self* s, V* k);
 extern "C" s32 func_001572A0(Self* s, UnkVirt_0014D9D0* p, s32 a, s32 b, V* o);
 extern "C" s32 func_0014E080(V* k);
 extern "C" UnkVirt_0014D9D0* func_0013EB80(void* c, void* r, s32 n);
@@ -51,7 +51,7 @@ extern "C" void func_0014D9D0(Self* self, V* key, V* out) {
     case 0x0A000080:
     case 0x0A008000:
         if (key->u.p->f18 != 0) {
-            func_001576B0(self, key);
+            SQVM_Push(self, key);
             if (func_001572A0(self, key->u.p, 0xF, 1, out) != 0 && out->type == 0x08000010) return;
         }
     default: {

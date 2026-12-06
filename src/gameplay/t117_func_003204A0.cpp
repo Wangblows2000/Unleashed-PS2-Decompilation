@@ -17,7 +17,7 @@ extern "C" u8 D_008771D0[];
 extern "C" u8 D_00886840[];
 extern "C" u8 D_00886830[];
 extern "C" u8 D_008540F0[];
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0(void*);
 extern "C" void func_000D2F60(void*);
 extern "C" void func_000D2F90(void*);
@@ -34,7 +34,7 @@ extern "C" void func_000D85F0(void*, s32);
 inline UnkVirt_003204A0* instB() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             __register_global_object(D_00877120, (void*)func_000E4CE0, D_00886840);
             D_00872C48 = 1;
         }

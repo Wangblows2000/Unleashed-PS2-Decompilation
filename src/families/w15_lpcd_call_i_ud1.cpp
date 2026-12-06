@@ -7,7 +7,7 @@
 // STRONG HYPOTHESIS from shape; see w15_lpcd_call_v_ud1). The PMF is passed by value (copied from $a1);
 // arguments (p) are read with Get(TypeWrapper<P>, L, index + k): out-of-line converters
 // func_@Ak@ (an empty TypeWrapper by value; reserves stack) or, for class pointers, an inlined
-// func_001199F0(L, idx, &p, type-tag function). Result pushed with func_001F42A0 (type i), returns 1.
+// sq_getinstanceup(L, idx, &p, type-tag function). Result pushed with func_001F42A0 (type i), returns 1.
 // Argument and result types are inferred from register use (int in $v0, float in $f0). Names TENTATIVE.
 // SYMBOL: func_003101C0
 #include "common.h"
@@ -16,11 +16,11 @@
 struct lua_State;
 struct W15LpcdCallee {};
 template <typename T> struct W15TypeWrapper {};
-extern "C" s32 func_001199F0(lua_State* L, s32 idx, void** out, void* tag);
+extern "C" s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, void* tag);
 #endif
 extern "C" s32 func_003073C0(void);
 struct W15UdArg_003101C0 {};
-static inline W15UdArg_003101C0* W15GetUd0_003101C0(W15TypeWrapper<W15UdArg_003101C0*>, lua_State* L, s32 idx) { void* p = 0; func_001199F0(L, idx, &p, (void*)func_003073C0); return (W15UdArg_003101C0*)p; }
+static inline W15UdArg_003101C0* W15GetUd0_003101C0(W15TypeWrapper<W15UdArg_003101C0*>, lua_State* L, s32 idx) { void* p = 0; sq_getinstanceup(L, idx, &p, (void*)func_003073C0); return (W15UdArg_003101C0*)p; }
 extern "C" void func_001F42A0(lua_State* L, s32 v);
 extern "C" s32 func_003101C0(W15LpcdCallee* callee, s32 (W15LpcdCallee::*func)(W15UdArg_003101C0*), lua_State* L, s32 idx) {
     func_001F42A0(L, (callee->*func)(W15GetUd0_003101C0(W15TypeWrapper<W15UdArg_003101C0*>(), L, idx)));
@@ -34,7 +34,7 @@ extern "C" s32 func_003101C0(W15LpcdCallee* callee, s32 (W15LpcdCallee::*func)(W
 // STRONG HYPOTHESIS from shape; see w15_lpcd_call_v_ud1). The PMF is passed by value (copied from $a1);
 // arguments (p) are read with Get(TypeWrapper<P>, L, index + k): out-of-line converters
 // func_@Ak@ (an empty TypeWrapper by value; reserves stack) or, for class pointers, an inlined
-// func_001199F0(L, idx, &p, type-tag function). Result pushed with func_001F42A0 (type i), returns 1.
+// sq_getinstanceup(L, idx, &p, type-tag function). Result pushed with func_001F42A0 (type i), returns 1.
 // Argument and result types are inferred from register use (int in $v0, float in $f0). Names TENTATIVE.
 // SYMBOL: func_00317060
 #include "common.h"
@@ -43,11 +43,11 @@ extern "C" s32 func_003101C0(W15LpcdCallee* callee, s32 (W15LpcdCallee::*func)(W
 struct lua_State;
 struct W15LpcdCallee {};
 template <typename T> struct W15TypeWrapper {};
-extern "C" s32 func_001199F0(lua_State* L, s32 idx, void** out, void* tag);
+extern "C" s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, void* tag);
 #endif
 extern "C" s32 func_002A2710(void);
 struct W15UdArg_00317060 {};
-static inline W15UdArg_00317060* W15GetUd0_00317060(W15TypeWrapper<W15UdArg_00317060*>, lua_State* L, s32 idx) { void* p = 0; func_001199F0(L, idx, &p, (void*)func_002A2710); return (W15UdArg_00317060*)p; }
+static inline W15UdArg_00317060* W15GetUd0_00317060(W15TypeWrapper<W15UdArg_00317060*>, lua_State* L, s32 idx) { void* p = 0; sq_getinstanceup(L, idx, &p, (void*)func_002A2710); return (W15UdArg_00317060*)p; }
 extern "C" void func_001F42A0(lua_State* L, s32 v);
 extern "C" s32 func_00317060(W15LpcdCallee* callee, s32 (W15LpcdCallee::*func)(W15UdArg_00317060*), lua_State* L, s32 idx) {
     func_001F42A0(L, (callee->*func)(W15GetUd0_00317060(W15TypeWrapper<W15UdArg_00317060*>(), L, idx)));
@@ -61,7 +61,7 @@ extern "C" s32 func_00317060(W15LpcdCallee* callee, s32 (W15LpcdCallee::*func)(W
 // STRONG HYPOTHESIS from shape; see w15_lpcd_call_v_ud1). The PMF is passed by value (copied from $a1);
 // arguments (p) are read with Get(TypeWrapper<P>, L, index + k): out-of-line converters
 // func_@Ak@ (an empty TypeWrapper by value; reserves stack) or, for class pointers, an inlined
-// func_001199F0(L, idx, &p, type-tag function). Result pushed with func_001F42A0 (type i), returns 1.
+// sq_getinstanceup(L, idx, &p, type-tag function). Result pushed with func_001F42A0 (type i), returns 1.
 // Argument and result types are inferred from register use (int in $v0, float in $f0). Names TENTATIVE.
 // SYMBOL: func_0031B2F0
 #include "common.h"
@@ -70,11 +70,11 @@ extern "C" s32 func_00317060(W15LpcdCallee* callee, s32 (W15LpcdCallee::*func)(W
 struct lua_State;
 struct W15LpcdCallee {};
 template <typename T> struct W15TypeWrapper {};
-extern "C" s32 func_001199F0(lua_State* L, s32 idx, void** out, void* tag);
+extern "C" s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, void* tag);
 #endif
 extern "C" s32 func_0021FF90(void);
 struct W15UdArg_0031B2F0 {};
-static inline W15UdArg_0031B2F0* W15GetUd0_0031B2F0(W15TypeWrapper<W15UdArg_0031B2F0*>, lua_State* L, s32 idx) { void* p = 0; func_001199F0(L, idx, &p, (void*)func_0021FF90); return (W15UdArg_0031B2F0*)p; }
+static inline W15UdArg_0031B2F0* W15GetUd0_0031B2F0(W15TypeWrapper<W15UdArg_0031B2F0*>, lua_State* L, s32 idx) { void* p = 0; sq_getinstanceup(L, idx, &p, (void*)func_0021FF90); return (W15UdArg_0031B2F0*)p; }
 extern "C" void func_001F42A0(lua_State* L, s32 v);
 extern "C" s32 func_0031B2F0(W15LpcdCallee* callee, s32 (W15LpcdCallee::*func)(W15UdArg_0031B2F0*), lua_State* L, s32 idx) {
     func_001F42A0(L, (callee->*func)(W15GetUd0_0031B2F0(W15TypeWrapper<W15UdArg_0031B2F0*>(), L, idx)));

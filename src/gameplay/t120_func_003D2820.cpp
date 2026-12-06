@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
-extern "C" void* func_00539740(void* p, void* ctor, void* dtor, unsigned int size, unsigned int n);
+extern "C" void* __construct_array(void* p, void* ctor, void* dtor, unsigned int size, unsigned int n);
 struct CO_000FE1A0_000FD0C0 { char pad[0x30]; CO_000FE1A0_000FD0C0(void* p); ~CO_000FE1A0_000FD0C0(); };
 struct Ent { char pad[0x14]; s32 m14; };
 struct S3D2 { s32 m0; u16 h4; char pad[0x16]; void* m1C; char pad2[0x28]; void* m48; char pad3[4]; u8 m50[0x3A00]; u8 m3A50[0x18]; u32 m3A68; char pad4[0x10]; u8 m3A7C[0x2C]; u8 m3AA8[0x18]; u8 b3AC0; };
@@ -19,7 +19,7 @@ extern "C" u8 D_00857070[];
 extern "C" u8 D_008570A0[];
 extern "C" f32 D_00891300[];
 extern "C" {
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_000E4CE0(void* p, s32 n);
 void* func_000E5540(void* p, s32 n);
 void func_0023ABD0(S3D2* s, void* p);
@@ -42,7 +42,7 @@ void func_000DAC00(void* p);
 static inline void* inst3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             __register_global_object(D_00877120, (void*)func_000E4CE0, D_00891350);
             D_00872C48 = 1;
         }
@@ -65,7 +65,7 @@ extern "C" S3D2* func_003D2820(S3D2* s) {
     func_0023ABD0(s, func_000E5540(inst3(), 0xC));
     s->m1C = D_00857070;
     s->m48 = D_008570A0;
-    func_00539740(s->m50, (void*)func_003D3D10, (void*)func_003D3DB0, 0x1D0, 0x20);
+    __construct_array(s->m50, (void*)func_003D3D10, (void*)func_003D3DB0, 0x1D0, 0x20);
     func_000FD090(s->m3A50);
     func_000D2930(s->m3A7C);
     func_000DA100(s->m3AA8);

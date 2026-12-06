@@ -24,7 +24,7 @@ extern "C" {
 extern char D_007AC600[], D_007AC620[], D_007AC660[], D_007AC5C0[];
 void func_00135B70(SQVM* v, const char* fmt, ...);
 s32 func_0014B650(SQTable* t, const SQObjectPtr& key, SQObjectPtr& res);
-void func_001576B0(SQVM* v, const SQObjectPtr& o);
+void SQVM_Push(SQVM* v, const SQObjectPtr& o);
 s32 func_001572A0(SQVM* v, SQTable* t, s32 mm, s32 n, SQObjectPtr& res);
 void func_0014B7D0(SQTable* t, const SQObjectPtr& key, const SQObjectPtr& val);
 s32 func_00122000(SQClass* c, void* ss, const SQObjectPtr& key, const SQObjectPtr& val, bool bstatic);
@@ -42,9 +42,9 @@ extern "C" bool func_00156B10(SQVM* v, const SQObjectPtr& self, const SQObjectPt
         if (self._unVal.pTable->_delegate) {
             SQObjectPtr res;
             if (!func_0014B650(self._unVal.pTable, key, res)) {
-                func_001576B0(v, self);
-                func_001576B0(v, key);
-                func_001576B0(v, val);
+                SQVM_Push(v, self);
+                SQVM_Push(v, key);
+                SQVM_Push(v, val);
                 rawcall = !func_001572A0(v, self._unVal.pTable, 0xD, 3, res);
             }
         }

@@ -18,9 +18,9 @@ extern "C" void func_006A59A8(void (*f)(), int a);
 extern "C" void func_0067ECC8(void* p, int v, int n);
 extern "C" void func_006D7B58(void* p);
 extern "C" s32 func_006D3F08(void* p);
-extern "C" void func_000D6480(int a);
-extern "C" void* func_000D6550(int n, int a, int b, int c);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(int a);
+extern "C" void* Heap_Alloc(int n, int a, int b, int c);
+extern "C" void HeapStack_Pop();
 extern "C" s32 func_006D4F08(void* p);
 extern "C" s32 func_000E0CC0(void* p, void* q);
 extern "C" void func_00240990(void* p);
@@ -88,9 +88,9 @@ extern "C" s32 func_00240650(S* s, int idx, int fmt, int a3, int w, int h, int t
     b.f0 = D_007C77B8[idx];
     b.f1C = func_006D3F08(&b);
     b.f24 = 0;
-    func_000D6480(t3);
-    s->f4 = func_000D6550(b.f1C, 0, 0, 0);
-    func_000D64A0();
+    HeapStack_Push(t3);
+    s->f4 = Heap_Alloc(b.f1C, 0, 0, 0);
+    HeapStack_Pop();
     b.f18 = (s32)s->f4;
     s->f0 = func_006D4F08(&b);
     s->f80 = 0;
@@ -103,8 +103,8 @@ extern "C" s32 func_00240650(S* s, int idx, int fmt, int a3, int w, int h, int t
     }
     int sz = w * h * 4;
     s->f7C = sz;
-    s->f74 = func_000D6550(sz, 0, 0, 0);
-    s->f78 = func_000D6550(s->f7C, 0, 0, 0);
+    s->f74 = Heap_Alloc(sz, 0, 0, 0);
+    s->f78 = Heap_Alloc(s->f7C, 0, 0, 0);
     s32 k = func_00240E80(s, w, h, 0);
     func_00240EA0(s, func_000E1120(s->f10, 0, k), k, w, h, 0, s->f74, s->f5C);
     func_00240EA0(s, func_000E1120(s->f10, 1, k), k, w, h, 0, s->f78, s->f5C);

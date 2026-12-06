@@ -3,7 +3,7 @@
 extern "C" void func_000D94E0(void);
 extern "C" void func_000D9520(void);
 extern "C" void func_000D9530(void);
-extern "C" void func_005184C0(void);
+extern "C" void Matrix4_Multiply(void);
 extern "C" void func_00518E40(void);
 extern "C" void func_005339B0(void);
 #pragma schedule off
@@ -33,7 +33,7 @@ L0041C340:
     addu v0, v0, s0
     addiu a0, sp, 0x1F0
     daddu a1, s3, zero
-    jal func_005184C0
+    jal Matrix4_Multiply
     addu a2, v0, at
     sll v0, s1, 2
     daddu a1, zero, zero
@@ -76,7 +76,7 @@ L0041C3E0:
     addu v0, v0, s0
     addiu a0, sp, 0x1B0
     daddu a1, s3, zero
-    jal func_005184C0
+    jal Matrix4_Multiply
     addu a2, v0, at
     sll v1, s1, 2
     lui v0, 0x1
@@ -122,7 +122,7 @@ L0041C48C:
     addu v0, v0, s0
     addiu a0, sp, 0x170
     daddu a1, s3, zero
-    jal func_005184C0
+    jal Matrix4_Multiply
     addu a2, v0, at
     sll v1, s1, 2
     lui v0, 0x1
@@ -168,7 +168,7 @@ L0041C538:
     addu v0, v0, s0
     addiu a0, sp, 0x130
     daddu a1, s3, zero
-    jal func_005184C0
+    jal Matrix4_Multiply
     addu a2, v0, at
     sll v1, s1, 2
     lui v0, 0x1
@@ -214,7 +214,7 @@ L0041C5E4:
     addu v0, v0, s0
     addiu a0, sp, 0xF0
     daddu a1, s3, zero
-    jal func_005184C0
+    jal Matrix4_Multiply
     addu a2, v0, at
     sll v1, s1, 2
     lui v0, 0x1
@@ -260,7 +260,7 @@ L0041C690:
     addu v0, v0, s0
     addiu a0, sp, 0xB0
     daddu a1, s3, zero
-    jal func_005184C0
+    jal Matrix4_Multiply
     addu a2, v0, at
     sll v1, s1, 2
     lui v0, 0x1
@@ -306,7 +306,7 @@ L0041C73C:
     addu v0, v0, s0
     addiu a0, sp, 0x70
     daddu a1, s3, zero
-    jal func_005184C0
+    jal Matrix4_Multiply
     addu a2, v0, at
     sll v1, s1, 2
     lui v0, 0x1

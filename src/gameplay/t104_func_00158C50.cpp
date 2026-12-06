@@ -4,12 +4,12 @@ extern "C" char D_007ACA60[];
 extern "C" char D_007ACA80[];
 extern "C" char D_007ACA90[];
 extern "C" u32 func_00119080(HSQUIRRELVM v, s32 idx);
-extern "C" s32 func_001192E0(HSQUIRRELVM v, s32 idx, const char** s);
+extern "C" s32 sq_getstring(HSQUIRRELVM v, s32 idx, const char** s);
 extern "C" void* func_00159620(const char* name, const char* mode);
-extern "C" s32 func_0011AB80(HSQUIRRELVM v, const char* err);
+extern "C" s32 sq_throwerror(HSQUIRRELVM v, const char* err);
 extern "C" s32 func_00119840(HSQUIRRELVM v, s32 idx, void** p);
-extern "C" s32 func_00119960(HSQUIRRELVM v, s32 idx, void* p);
-extern "C" void func_0011B2B0(HSQUIRRELVM v, s32 idx, s32 (*hook)(void*, s32));
+extern "C" s32 sq_setinstanceup(HSQUIRRELVM v, s32 idx, void* p);
+extern "C" void sq_setreleasehook(HSQUIRRELVM v, s32 idx, s32 (*hook)(void*, s32));
 extern "C" s32 func_00158BA0(void* p, s32 size);
 extern "C" void* func_000D6BD0(u32 n);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
@@ -47,21 +47,21 @@ extern "C" s32 func_00158C50(HSQUIRRELVM v) {
     C_0084B2A0* f;
     void* newf;
     if (func_00119080(v, 2) == 0x08000010 && func_00119080(v, 3) == 0x08000010) {
-        func_001192E0(v, 2, &filename);
-        func_001192E0(v, 3, &mode);
+        sq_getstring(v, 2, &filename);
+        sq_getstring(v, 3, &mode);
         newf = func_00159620(filename, mode);
-        if (!newf) return func_0011AB80(v, D_007ACA60);
+        if (!newf) return sq_throwerror(v, D_007ACA60);
     } else if (func_00119080(v, 2) == 0x00000800) {
         owns = !(func_00119080(v, 3) == 0x01000001);
         func_00119840(v, 2, &newf);
     } else {
-        return func_0011AB80(v, D_007ACA80);
+        return sq_throwerror(v, D_007ACA80);
     }
     f = new C_0084B2A0(newf, owns);
-    if (func_00119960(v, 1, f) < 0) {
+    if (sq_setinstanceup(v, 1, f) < 0) {
         delete f;
-        return func_0011AB80(v, D_007ACA90);
+        return sq_throwerror(v, D_007ACA90);
     }
-    func_0011B2B0(v, 1, func_00158BA0);
+    sq_setreleasehook(v, 1, func_00158BA0);
     return 0;
 }

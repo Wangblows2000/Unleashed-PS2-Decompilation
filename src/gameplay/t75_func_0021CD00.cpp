@@ -27,10 +27,10 @@ struct Obj {
     }
 };
 extern "C" UnkVirt_0021CD00* func_00222FE0(void* a, void* b);
-extern "C" void func_000DCD20(Str* s, void* b);
+extern "C" void BasicString_AssignCStr(Str* s, void* b);
 extern "C" bool func_0021CD00(Obj* self, void* a, void* b) {
     UnkVirt_0021CD00* n = func_00222FE0(a, b);
     if (!n) return false;
-    func_000DCD20(&self->name, b);
+    BasicString_AssignCStr(&self->name, b);
     return self->attach(n);
 }

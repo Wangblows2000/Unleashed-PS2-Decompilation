@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000FE040(void);
 extern "C" void func_00119AD0(void);
-extern "C" void func_0011AB80(void);
+extern "C" void sq_throwerror(void);
 extern "C" void func_00224C90(void);
 extern "C" void func_002A2720(void);
 extern "C" void func_002E2A80(void);
@@ -24,7 +24,7 @@ extern "C" asm void func_003F6FC0(void) {
     daddu a0, s1, zero
     lui a1, 0x7F
     daddu a0, s1, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, 0x5A60
     b L003F70BC
     ld ra, 0x30(sp)
@@ -43,7 +43,7 @@ L003F702C:
     daddu a0, s0, zero
     lui a1, 0x7F
     daddu a0, s1, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, 0x5A60
     b L003F70B8
     nop

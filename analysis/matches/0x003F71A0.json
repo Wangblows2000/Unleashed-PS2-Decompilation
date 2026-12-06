@@ -12,15 +12,15 @@
   "symbols": {
     "D_007F58B8": "0x007F58B8",
     "D_007F5AC0": "0x007F5AC0",
+    "LoadNcpFilesFromArchive": "0x00223130",
     "func_00119AD0": "0x00119AD0",
-    "func_0011AB80": "0x0011AB80",
     "func_00216E00": "0x00216E00",
     "func_00217220": "0x00217220",
     "func_00222FE0": "0x00222FE0",
-    "func_00223130": "0x00223130",
     "func_00224C90": "0x00224C90",
     "func_002A2720": "0x002A2720",
-    "func_002E2A80": "0x002E2A80"
+    "func_002E2A80": "0x002E2A80",
+    "sq_throwerror": "0x0011AB80"
   },
   "relocations": [
     {
@@ -41,7 +41,7 @@
     {
       "offset": "0x38",
       "type": "R_MIPS_26",
-      "symbol": "func_0011AB80"
+      "symbol": "sq_throwerror"
     },
     {
       "offset": "0x48",
@@ -66,7 +66,7 @@
     {
       "offset": "0x7c",
       "type": "R_MIPS_26",
-      "symbol": "func_0011AB80"
+      "symbol": "sq_throwerror"
     },
     {
       "offset": "0x8c",
@@ -76,7 +76,7 @@
     {
       "offset": "0x98",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0xa0",
@@ -191,13 +191,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "aa1b4e6c795d56d93b00e4f59b18d21918115ff83d4d76631127ba86bce8db90",
     "source": "src/gameplay/t75_func_003F71A0.cpp",
-    "source_sha256": "5c9e272c13d873421c68a3c9f8826d78262785b308f0e8831886f680a7be9fbe",
+    "source_sha256": "fa01ad2874623909ff9da69878075827f794b4c4a893800cc46d0a3c1e06ef0e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9d420909f4112beec7c535949bdca94fae351123211446096dc3a619a9cd4c2f",
+    "object_sha256": "eb8e8af0c79a2c7b347e72d24de37a205f05939315e536941cdd7489db48f33b",
     "compiled_function_sha256": "21b4c9599aa27042ee86d139e6f0ed72aeca4d4c51cbc89f9a5dc014420577cc"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

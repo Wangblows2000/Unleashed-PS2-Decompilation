@@ -48,13 +48,13 @@ extern "C" char D_0099D980[];
 extern "C" SP func_00992490(void*);
 extern "C" s32 func_001ED750(void*, s32, s32);
 extern "C" UnkVirt_00987050* func_001ED790(void*, s32, s32);
-extern "C" void func_0010BBF0(void*, void*, s32, s32, SP);
+extern "C" void InvokeTargetByIdWithFileLine(void*, void*, s32, s32, SP);
 extern "C" C_0086F090 func_009853F0(C_0086F090*, const C_0086F090&);
 extern "C" void func_004C9820(C_0086F090*);
 extern "C" void func_00987050(T* s) {
     {
         SP sp = func_00992490(s->u109C);
-        func_0010BBF0(s->u20, D_0099D980, 0x531, func_001ED750(D_00872F48, 0, 0), sp);
+        InvokeTargetByIdWithFileLine(s->u20, D_0099D980, 0x531, func_001ED750(D_00872F48, 0, 0), sp);
     }
     C_0086F090 v(0.0f, 0.0f, -s->u1084);
     func_009853F0(&s->u9E0, v);

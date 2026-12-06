@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x00439A70 (124 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (-O0): Lua-glue style binding: guard {func_00119AD0(L), L} on the stack; if (guard.v != 1) return
-// func_0011AB80(guard.L, D_007FA100); func_00116CB0(guard.L, 0); return 1. First argument unused. Real names unknown (TENTATIVE).
+// sq_throwerror(guard.L, D_007FA100); func_00116CB0(guard.L, 0); return 1. First argument unused. Real names unknown (TENTATIVE).
 // SYMBOL: func_00439A70
 #include "common.h"
 extern "C" int func_00119AD0(void* L);
-extern "C" int func_0011AB80(void* L, void* s);
+extern "C" int sq_throwerror(void* L, void* s);
 extern "C" void func_00116CB0(void* L, int n);
 extern "C" char D_007FA100[];
 struct W20LuaGuard_00439A70 {
@@ -19,7 +19,7 @@ struct W20LuaGuard_00439A70 {
 extern "C" int func_00439A70(void* unused, void* L) {
     W20LuaGuard_00439A70 g(L);
     int t = g.v;
-    if (t != 1) return func_0011AB80(g.L, D_007FA100);
+    if (t != 1) return sq_throwerror(g.L, D_007FA100);
     func_00116CB0(g.L, 0);
     return 1;
 }

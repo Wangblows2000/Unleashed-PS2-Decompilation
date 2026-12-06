@@ -40,7 +40,7 @@ struct O932180 : B1_932180, B2_932180 {
     void* P530() { return unk530; }
 };
 extern "C" void* func_001FE690(S932180* out);
-extern "C" void* func_001FE960(S932180* out, s32 a);
+extern "C" void* Bitset128_ConstructWithBit(S932180* out, s32 a);
 extern "C" void* func_001FEF90(void* a, void* b, void* c);
 extern "C" void func_00201C50(CC_0020EFE0* p, s32 a, void* b);
 extern "C" void func_00213000(CC_0020EFE0* p, f32 t);
@@ -53,7 +53,7 @@ extern "C" void func_00932180(O932180* self) {
         S932180 t1;
         S932180 t2;
         void* r = func_001FE690(&t1);
-        void* m = func_001FEF90(D_00872FCC, r, func_001FE960(&t2, 0x13));
+        void* m = func_001FEF90(D_00872FCC, r, Bitset128_ConstructWithBit(&t2, 0x13));
         self->unkA74 = new CC_00595780(b, a, 0.8f);
         self->unkA70 = new CC_0020EFE0(self, self->unkA74, self->P520(), self->P530(), m, D_007A7090);
         func_00201C50(self->unkA70, 0x2002, D_008731BC);

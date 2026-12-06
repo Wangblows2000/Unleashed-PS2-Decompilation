@@ -26,8 +26,8 @@ extern "C" void* func_000E77B0();
 extern "C" void func_001ED810(void* p, int n);
 extern "C" void func_0037A700(int n);
 extern "C" int func_000E7D50(void* p);
-extern "C" void func_000D6480(int n);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(int n);
+extern "C" void HeapStack_Pop();
 extern "C" void* func_000FDA10(void* p, int n);
 extern "C" void* func_000E5920();
 extern "C" void* func_000E5540(void* p, int n);
@@ -55,27 +55,27 @@ extern "C" int func_000E80E0(S* s) {
     else b = 1;
     if (func_000E7490(D_0087F7B0) == 0x58) { b = 0; a = 0; }
     if (a) {
-        func_000D6480(3);
+        HeapStack_Push(3);
         s->x10 = s->xC = new CC_001BF2F0;
         void* g = func_000E77B0();
         s->xC->v30(g, func_000FDA10(s->m124, 0), 0);
-        func_000D64A0();
+        HeapStack_Pop();
         func_00417CD0(func_000E5540(func_000E5920(), 0xD));
     }
     if (b) {
-        func_000D6480(3);
+        HeapStack_Push(3);
         s->xC = func_0024B640(func_000FE1A0(func_000FDA10(s->m124, 1)));
         s->x14 = s->xC;
         if (a) func_001ED280(func_000E77B0(), 1, s->xC, 1);
         else func_001ED280(func_000E77B0(), 0, s->xC, 1);
-        func_000D64A0();
+        HeapStack_Pop();
     }
     if (!a && !b) {
-        func_000D6480(3);
+        HeapStack_Push(3);
         s->x10 = s->xC = new CC_0049A2C0;
         void* g = func_000E77B0();
         s->xC->v30(g, func_000FDA10(s->m124, 0), 0);
-        func_000D64A0();
+        HeapStack_Pop();
         func_00417CD0(func_000E5540(func_000E5920(), 0xD));
     }
     return 1;

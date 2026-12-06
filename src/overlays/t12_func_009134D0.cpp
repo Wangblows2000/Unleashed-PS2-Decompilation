@@ -77,7 +77,7 @@ extern "C" u8 D_00880F90[];
 extern "C" u8 D_009790C0[];
 extern "C" T12Mgr009134D0* D_00872F48;
 extern "C" T12SpObj009134D0 func_0090AE30(const f32& a, const f32& b, const s32& c, const void* d, const f32& e);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, void* c, T12SpObj009134D0 sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, T12SpObj009134D0 sp);
 extern "C" void func_009134D0(u8* self, s32 mode) {
     f32 a;
     f32 b;
@@ -95,5 +95,5 @@ extern "C" void func_009134D0(u8* self, s32 mode) {
         e = D_00870788;
     }
     T12SpObj009134D0 sp = func_0090AE30(a, b, c, D_00880F90, e);
-    func_0010BBF0(self + 0x20, D_009790C0, 0x5FA, D_00872F48->unkC4, sp);
+    InvokeTargetByIdWithFileLine(self + 0x20, D_009790C0, 0x5FA, D_00872F48->unkC4, sp);
 }

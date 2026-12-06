@@ -6,7 +6,7 @@ extern "C" void func_00109540(void);
 extern "C" void func_00109B10(void);
 extern "C" void func_00109CA0(void);
 extern "C" void func_0010BB70(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_0010BD30(void);
 extern "C" void func_00192810(void);
 extern "C" void func_00193B70(void);
@@ -142,7 +142,7 @@ L00350914:
     addiu a1, a1, -0x6C70
     addiu a2, zero, 0x11F
     daddu a3, s4, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0xF8
     lw s3, 0xFC(sp)
     beql s3, zero, L00350980

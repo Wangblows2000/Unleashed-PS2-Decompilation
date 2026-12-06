@@ -7,7 +7,7 @@ struct H6T {
 };
 extern "C" void func_00116B70(H6G* a, H6T* b);
 extern "C" void func_00116BB0(H6G* a, void* b);
-extern "C" void* func_001F4810(u8* self, u8* src) {
+extern "C" void* SquirrelObject_OperatorAssign(u8* self, u8* src) {
     H6T t;
     t.i = *(s32*)(src + 4);
     t.f = *(f32*)(src + 8);
@@ -17,3 +17,4 @@ extern "C" void* func_001F4810(u8* self, u8* src) {
     *(f32*)(self + 8) = t.f;
     return self;
 }
+/* SquirrelObject_OperatorAssign was func_001F4810 (address 0x001F4810); evidence: analysis/naming/names.csv */

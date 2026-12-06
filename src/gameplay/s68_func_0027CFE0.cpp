@@ -5,14 +5,14 @@ extern "C" u8 D_00851D50[];
 extern "C" void func_000E4CE0();
 extern void* D_00872CD8;
 extern s8 D_00872C48;
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void* func_000E5540(void*, int);
 extern "C" void TObject_Construct(void*, void*);
 extern "C" char* func_0027CFE0(char* t) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_008812E0);
             D_00872C48 = 1;
         }

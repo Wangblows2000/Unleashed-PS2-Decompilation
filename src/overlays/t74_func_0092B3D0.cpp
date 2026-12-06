@@ -94,7 +94,7 @@ extern u8 D_0097BB98[];
 u8 func_00278A50(void* p);
 Info func_002F36C0();
 SPD func_008D67F0(const Info& i);
-void func_0010BBF0(void* a, void* b, s32 c, s32 d, SP e);
+void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 s32 func_00406070(void* a, s32 b);
 u8 func_009228F0(void* p, f32 f);
 u8 func_00922C40(void* p, f32 f);
@@ -119,7 +119,7 @@ extern "C" s32 func_0092B3D0(u8* self, u8* p) {
     if (*(s32*)(self + 0xDA0) == 0) return 0;
     if (*(s32*)(self + 0x1060) == 3) return 0;
     Info info = func_002F36C0();
-    func_0010BBF0(self + 0x20, D_0097BBF0, 0x324, *(s32*)p, func_008D67F0(info));
+    InvokeTargetByIdWithFileLine(self + 0x20, D_0097BBF0, 0x324, *(s32*)p, func_008D67F0(info));
     if (func_00278A50(self) && *(s32*)(self + 0xD84) == 0 && *(s32*)(self + 0xD9C) != 0 &&
         func_002A6730(0xB, *(s32*)(p + 0x10))) {
         if (*(u8*)(self + 0x10BC) == 0xB) return 0;
@@ -167,7 +167,7 @@ extern "C" s32 func_0092B3D0(u8* self, u8* p) {
         C_00866548 d = func_008D2A00(func_00922820(self), *(C_00866548*)(self + 0x520));
         func_008D0250(&d, &func_008D29B0(func_001F93C0(d), 2.0f));
         C_00866548 q(*(C_00866548*)(self + 0x520));
-        func_0010BBF0(self + 0x20, D_0097BBF0, 0x37E, *(s32*)p, func_008D6E20(&mask, q, d));
+        InvokeTargetByIdWithFileLine(self + 0x20, D_0097BBF0, 0x37E, *(s32*)p, func_008D6E20(&mask, q, d));
         return 1;
     }
     f32 f = (f32)info.h.a8;
@@ -182,6 +182,6 @@ extern "C" s32 func_0092B3D0(u8* self, u8* p) {
     s32 ka = 1;
     s32 kc = 1;
     u8 kb = func_00278A50(self);
-    func_0010BBF0(self + 0x20, D_0097BBF0, 0x39E, *(s32*)p, func_008D6C20(ka, kb, kc));
+    InvokeTargetByIdWithFileLine(self + 0x20, D_0097BBF0, 0x39E, *(s32*)p, func_008D6C20(ka, kb, kc));
     return 1;
 }

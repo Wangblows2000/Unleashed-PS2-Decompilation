@@ -3,7 +3,7 @@ struct Bt { int f0; int f4; char pad[8]; int f10; int f14; int f18; int f1C; };
 struct D { int f0; int f4; int f8; };
 extern D D_0087C190;
 extern char D_0087C1E0[];
-extern "C" void func_005184C0(void*, void*, int);
+extern "C" void Matrix4_Multiply(void*, void*, int);
 extern "C" int func_005169E0(int, void*);
 extern "C" int func_003D7D90(Bt*);
 extern "C" void func_0051E430(int, int, int);
@@ -15,7 +15,7 @@ extern "C" void func_005239A0(int, int, int, int, int);
 extern "C" void func_000D9DD0(int a, Bt* b, int c, int e) {
     char loc[0x40];
     D* g = &D_0087C190;
-    func_005184C0(loc, D_0087C1E0, a);
+    Matrix4_Multiply(loc, D_0087C1E0, a);
     if (func_005169E0(b->f4, loc) != 1) {
         int t = b->f14;
         func_0051E430(t, func_003D7D90(b), 0);

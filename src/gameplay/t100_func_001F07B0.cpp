@@ -1,6 +1,6 @@
 #include "common.h"
-extern "C" void func_000D6480(s32 n);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(s32 n);
+extern "C" void HeapStack_Pop();
 class CC_000F98C0 {
 public:
     u32 f0;
@@ -49,8 +49,8 @@ struct SPT {
     SPT(CC_001F0A30* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" SPT func_001F07B0(const CC_000F98C0& a, const CC_000F98C0& b, void* c) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     CC_001F0A30* p = new CC_001F0A30(a, b, c);
-    func_000D64A0();
+    HeapStack_Pop();
     return SPT(p);
 }

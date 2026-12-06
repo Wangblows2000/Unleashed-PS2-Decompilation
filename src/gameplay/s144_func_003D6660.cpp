@@ -1,6 +1,6 @@
 #include "common.h"
-extern "C" void func_000D6480(int);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(int);
+extern "C" void HeapStack_Pop();
 extern "C" void* func_000D6BD0(unsigned int);
 extern "C" void func_000D15C0(void*);
 extern "C" void func_000E9D30(void*, void*, void*);
@@ -24,9 +24,9 @@ class C_0084A6A0 { public: virtual ~C_0084A6A0() {} };
 class C_0084A6B0 : public C_0084A6A0 { public: virtual ~C_0084A6B0() {} };
 struct SP { C_0084E0C8* px; C_0084E0B0* pn; };
 extern "C" void func_003D6660(SP* out, void* s1, void* s2, f32* pa, f32* pb, u8* x, u8* y, u8* z, s32* pc) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084E0C8* p = new C_0084E0C8(s1, s2, *pa, *pb, *x, *y, *z, *pc);
-    func_000D64A0();
+    HeapStack_Pop();
     out->px = p;
     out->pn = 0;
     out->pn = new C_0084E0B0(p);

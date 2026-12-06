@@ -2,8 +2,8 @@
 #include "common.h"
 extern "C" void func_000D6BE0(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4B60(void);
-extern "C" void func_001F5080(void);
+extern "C" void SqObject_GetSize(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5580(void);
 extern "C" void func_00539830(void);
@@ -41,7 +41,7 @@ extern "C" asm void func_003DBF70(void) {
     addiu a0, sp, 0x1F0
     jal func_001F5340
     addiu a2, a2, 0x4620
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x1F0
     sw v0, 0x4(s1)
     lw v0, 0x0(s1)
@@ -79,7 +79,7 @@ L003DC06C:
     daddu s0, zero, zero
 L003DC074:
     addiu a1, sp, 0x1F0
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s0, zero
     lw v1, 0x1C4(sp)
     lui v0, 0x100
@@ -95,7 +95,7 @@ L003DC074:
     addiu s0, s0, 0x1
     addiu a0, sp, 0x1E0
     addiu a1, sp, 0x1F0
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s0, zero
     lw v0, 0x0(s1)
     bnel v0, zero, L003DC814

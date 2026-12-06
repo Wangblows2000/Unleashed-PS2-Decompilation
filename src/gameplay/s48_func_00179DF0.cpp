@@ -9,14 +9,14 @@ extern "C" void func_0016A210(void*);
 extern "C" void* func_000D6BD0(unsigned int);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 class CC_0017B520 { public: char pad[0x24]; CC_0017B520(void*, void*); };
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(void*, void (*)(), void*);
 extern "C" void* func_000E5540(void*, int);
 inline void* getS() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, func_000E4CE0, D_0087FDC0);
             D_00872C48 = 1;
         }

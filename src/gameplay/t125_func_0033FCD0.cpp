@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts (limit 6) did not reproduce the compiler output */
 #include "common.h"
 #pragma schedule off
-extern "C" void func_000D6550(void);
+extern "C" void Heap_Alloc(void);
 extern "C" void func_000D6700(void);
 extern "C" void func_000FDB80(void);
 extern "C" void func_000FE040(void);
@@ -40,7 +40,7 @@ extern "C" asm void func_0033FCD0(void) {
     daddu a1, zero, zero
     daddu a2, zero, zero
     daddu a3, zero, zero
-    jal func_000D6550
+    jal Heap_Alloc
     nop
     lw v1, 0x140(sp)
     sw v0, 0x5C(v1)

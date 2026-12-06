@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D6BD0(void);
 extern "C" void TObject_Construct(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_002D5010(void);
 extern "C" void func_002D5630(void);
@@ -71,7 +71,7 @@ L002D5AFC:
     bnez v0, L002D5B6C
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -122,7 +122,7 @@ L002D5BB8:
     bnez v0, L002D5C2C
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -383,7 +383,7 @@ L002D5F8C:
     bnez v0, L002D5FFC
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -449,7 +449,7 @@ L002D6084:
     bnez v0, L002D60F4
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -500,7 +500,7 @@ L002D6140:
     bnez v0, L002D61B4
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE

@@ -2,7 +2,7 @@
  "template": "src/templates/w21_sp_byval_bbf0_singleton_ref2.cpp",
  "template_sha256": "b06db0c02044fe161dee97784a84bc22d47d38fdcb58ee0257c6a53afbd710b1",
  "generated_source": "src/families/w21_sp_byval_bbf0_singleton_ref2.cpp",
- "generated_source_sha256": "08a736ae562875dd0051349309bc0500023498cded86d9974a745e527748418b",
+ "generated_source_sha256": "6ff243973ad7ff181a6ecc3313d185447740b4cfeda7b0655311de4759127bf6",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,8 +24,8 @@
    "symbols": {
     "D_007F3120": "0x007F3120",
     "D_00872D68": "0x00872D68",
+    "InvokeTargetByIdWithFileLine": "0x0010BBF0",
     "func_0010BB70": "0x0010BB70",
-    "func_0010BBF0": "0x0010BBF0",
     "func_001F8060": "0x001F8060",
     "func_003D20C0": "0x003D20C0"
    },
@@ -45,8 +45,8 @@
    "symbols": {
     "D_007F7CD0": "0x007F7CD0",
     "D_00872D68": "0x00872D68",
+    "InvokeTargetByIdWithFileLine": "0x0010BBF0",
     "func_0010BB70": "0x0010BB70",
-    "func_0010BBF0": "0x0010BBF0",
     "func_001F8060": "0x001F8060",
     "func_003D20C0": "0x003D20C0"
    },
@@ -66,8 +66,8 @@
    "symbols": {
     "D_007F7CD0": "0x007F7CD0",
     "D_00872D68": "0x00872D68",
+    "InvokeTargetByIdWithFileLine": "0x0010BBF0",
     "func_0010BB70": "0x0010BB70",
-    "func_0010BBF0": "0x0010BBF0",
     "func_001F8060": "0x001F8060",
     "func_003D20C0": "0x003D20C0"
    },
@@ -77,5 +77,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -5,7 +5,7 @@ extern "C" void func_000DCC90(void* d, void* s);
 extern "C" void func_00232C20(void* d, void* s);
 extern "C" void func_000D2760(void* d, s32 f);
 extern "C" s32 func_002E2AC0(void* a, void* b);
-extern "C" void func_000DCD20(void* a, void* b);
+extern "C" void BasicString_AssignCStr(void* a, void* b);
 extern "C" void func_000DBA30(void* a, void* b, u8 c, u8 d, f32 f);
 extern "C" s32 func_0029EF00(char* self, void* name, s32 a, s32 b, f32 f) {
     if (!*(u8*)(self + 6)) return 0;
@@ -20,7 +20,7 @@ extern "C" s32 func_0029EF00(char* self, void* name, s32 a, s32 b, f32 f) {
         func_000D2760(&s, -1);
         return 0;
     }
-    func_000DCD20(self + 0x1F4, name);
+    BasicString_AssignCStr(self + 0x1F4, name);
     func_000DBA30(self + 0x20, (*(void***)(self + 0x1E4))[r], a, b, f);
     func_000D2760(&s, -1);
     return 1;

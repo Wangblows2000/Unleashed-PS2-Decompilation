@@ -128,7 +128,7 @@ extern "C" f32 func_00238420(void* p);
 extern "C" void func_0039C9E0(void* p, s32 a, s32 b, s32 c, f32 t);
 extern "C" T69Sp func_00927850(const u8& t);
 extern "C" s32 func_001ED750(void* p, s32 a, s32 b);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, s32 c, const T69SpB& sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, const T69SpB& sp);
 extern "C" C_008621F8 func_001F9D00(void* p);
 extern "C" s32 func_002C5D30(s32 id, V3* p, s32 a, s32 b, f32 c);
 inline void Start(S925560* s) {
@@ -160,7 +160,7 @@ extern "C" void func_00925560(S925560* s) {
         u8 t = 0;
         T69Sp sp = func_00927850(t);
         T69SpB c(sp);
-        func_0010BBF0(s->u20, D_009449D0, 0x575, func_001ED750(D_00872F48, 0, 0), c);
+        InvokeTargetByIdWithFileLine(s->u20, D_009449D0, 0x575, func_001ED750(D_00872F48, 0, 0), c);
     }
     if (s->u170C < 0) {
         V3 p(func_001F9D00(s->u4D0));

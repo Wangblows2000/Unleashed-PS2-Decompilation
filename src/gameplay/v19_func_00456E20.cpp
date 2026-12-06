@@ -15,7 +15,7 @@ extern s8 D_00872C2C;
 extern u8 D_00874A00[];
 extern u8 D_00897CF0[];
 extern "C" u8 D_008599F0[];
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0(void*, s32);
 extern "C" void func_000D2F60(void*);
 extern "C" void func_000D2F90(void*, s32);
@@ -33,7 +33,7 @@ extern "C" void func_000D6BF0(void*);
 static inline VA* getA() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             __register_global_object(D_00877120, (void*)func_000E4CE0, D_00897CE0);
             D_00872C48 = 1;
         }

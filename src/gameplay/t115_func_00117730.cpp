@@ -25,8 +25,8 @@ extern "C" char* func_00135D70(void*, void*);
 extern "C" int func_0014DF20(int);
 extern "C" void func_00135B70(void*, void*, ...);
 extern "C" int func_00119AD0(void*);
-extern "C" void func_001576B0(void*, H*);
-extern "C" s32 func_0011AB80(void*, char*);
+extern "C" void SQVM_Push(void*, H*);
+extern "C" s32 sq_throwerror(void*, char*);
 extern "C" u8 D_007AAA40[];
 extern "C" u8 D_007AAAB0[];
 extern "C" char D_007AAAD0[];
@@ -49,9 +49,9 @@ extern "C" int func_00117730(char* self, int idx, int pushval) {
     } else ok = 1;
     if (!ok) return -1;
     if (r->p->Size() > 0) {
-        if (pushval) func_001576B0(self, &r->p->v.vals[r->p->v.size - 1]);
+        if (pushval) SQVM_Push(self, &r->p->v.vals[r->p->v.size - 1]);
         r->p->Pop();
         return 0;
     }
-    return func_0011AB80(self, D_007AAAD0);
+    return sq_throwerror(self, D_007AAAD0);
 }

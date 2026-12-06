@@ -4,9 +4,9 @@
 /* SLUS_218.46 0x000D3C60 (344 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_000D3720, the object pointer is re-read from its
 // field named D_007A6460 (func_001F5340 + func_001F4DF0). Finally func_000D4550(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -21,11 +21,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -48,7 +48,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -64,12 +64,12 @@ extern "C" s32 func_000D3C60(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_000D3720) {
             func_001F5340(&f, &o, D_007A6460);
@@ -85,9 +85,9 @@ extern "C" s32 func_000D3C60(lua_State* L) {
 /* SLUS_218.46 0x000D3DC0 (344 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_000D3720, the object pointer is re-read from its
 // field named D_007A6468 (func_001F5340 + func_001F4DF0). Finally func_000D44E0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -102,11 +102,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -129,7 +129,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -145,12 +145,12 @@ extern "C" s32 func_000D3DC0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_000D3720) {
             func_001F5340(&f, &o, D_007A6468);
@@ -166,9 +166,9 @@ extern "C" s32 func_000D3DC0(lua_State* L) {
 /* SLUS_218.46 0x000D3F20 (344 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_000D3720, the object pointer is re-read from its
 // field named D_007A6470 (func_001F5340 + func_001F4DF0). Finally func_000D4490(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -183,11 +183,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -210,7 +210,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -226,12 +226,12 @@ extern "C" s32 func_000D3F20(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_000D3720) {
             func_001F5340(&f, &o, D_007A6470);
@@ -247,9 +247,9 @@ extern "C" s32 func_000D3F20(lua_State* L) {
 /* SLUS_218.46 0x000D4080 (344 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_000D3720, the object pointer is re-read from its
 // field named D_007A6478 (func_001F5340 + func_001F4DF0). Finally func_000D4450(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -264,11 +264,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -291,7 +291,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -307,12 +307,12 @@ extern "C" s32 func_000D4080(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_000D3720) {
             func_001F5340(&f, &o, D_007A6478);
@@ -328,9 +328,9 @@ extern "C" s32 func_000D4080(lua_State* L) {
 /* SLUS_218.46 0x0021B470 (344 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021A250, the object pointer is re-read from its
 // field named D_007C5AB8 (func_001F5340 + func_001F4DF0). Finally func_00220860(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -345,11 +345,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -372,7 +372,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -388,12 +388,12 @@ extern "C" s32 func_0021B470(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021A250) {
             func_001F5340(&f, &o, D_007C5AB8);
@@ -409,9 +409,9 @@ extern "C" s32 func_0021B470(lua_State* L) {
 /* SLUS_218.46 0x0021B5D0 (344 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021A250, the object pointer is re-read from its
 // field named D_007C5AC0 (func_001F5340 + func_001F4DF0). Finally func_00220260(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -426,11 +426,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -453,7 +453,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -469,12 +469,12 @@ extern "C" s32 func_0021B5D0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021A250) {
             func_001F5340(&f, &o, D_007C5AC0);
@@ -490,9 +490,9 @@ extern "C" s32 func_0021B5D0(lua_State* L) {
 /* SLUS_218.46 0x0021B730 (344 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021A250, the object pointer is re-read from its
 // field named D_007C5AC8 (func_001F5340 + func_001F4DF0). Finally func_00220E30(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -507,11 +507,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -534,7 +534,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -550,12 +550,12 @@ extern "C" s32 func_0021B730(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021A250) {
             func_001F5340(&f, &o, D_007C5AC8);
@@ -571,9 +571,9 @@ extern "C" s32 func_0021B730(lua_State* L) {
 /* SLUS_218.46 0x0021B890 (344 bytes) */
 #if FAMILY_INSTANCE == 7
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021A250, the object pointer is re-read from its
 // field named D_007C5AD0 (func_001F5340 + func_001F4DF0). Finally func_002201F0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -588,11 +588,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -615,7 +615,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -631,12 +631,12 @@ extern "C" s32 func_0021B890(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021A250) {
             func_001F5340(&f, &o, D_007C5AD0);
@@ -652,9 +652,9 @@ extern "C" s32 func_0021B890(lua_State* L) {
 /* SLUS_218.46 0x0021B9F0 (344 bytes) */
 #if FAMILY_INSTANCE == 8
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021A250, the object pointer is re-read from its
 // field named D_007C5AD8 (func_001F5340 + func_001F4DF0). Finally func_00220BF0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -669,11 +669,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -696,7 +696,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -712,12 +712,12 @@ extern "C" s32 func_0021B9F0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021A250) {
             func_001F5340(&f, &o, D_007C5AD8);
@@ -733,9 +733,9 @@ extern "C" s32 func_0021B9F0(lua_State* L) {
 /* SLUS_218.46 0x0021BB50 (344 bytes) */
 #if FAMILY_INSTANCE == 9
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021A250, the object pointer is re-read from its
 // field named D_007C5AE0 (func_001F5340 + func_001F4DF0). Finally func_00220B20(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -750,11 +750,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -777,7 +777,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -793,12 +793,12 @@ extern "C" s32 func_0021BB50(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021A250) {
             func_001F5340(&f, &o, D_007C5AE0);
@@ -814,9 +814,9 @@ extern "C" s32 func_0021BB50(lua_State* L) {
 /* SLUS_218.46 0x0021BCB0 (344 bytes) */
 #if FAMILY_INSTANCE == 10
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021A250, the object pointer is re-read from its
 // field named D_007C5AE8 (func_001F5340 + func_001F4DF0). Finally func_002206E0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -831,11 +831,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -858,7 +858,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -874,12 +874,12 @@ extern "C" s32 func_0021BCB0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021A250) {
             func_001F5340(&f, &o, D_007C5AE8);
@@ -895,9 +895,9 @@ extern "C" s32 func_0021BCB0(lua_State* L) {
 /* SLUS_218.46 0x0021BE10 (344 bytes) */
 #if FAMILY_INSTANCE == 11
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021A250, the object pointer is re-read from its
 // field named D_007C5AF0 (func_001F5340 + func_001F4DF0). Finally func_00220A50(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -912,11 +912,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -939,7 +939,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -955,12 +955,12 @@ extern "C" s32 func_0021BE10(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021A250) {
             func_001F5340(&f, &o, D_007C5AF0);
@@ -976,9 +976,9 @@ extern "C" s32 func_0021BE10(lua_State* L) {
 /* SLUS_218.46 0x0021BF70 (344 bytes) */
 #if FAMILY_INSTANCE == 12
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021A250, the object pointer is re-read from its
 // field named D_007C5AF8 (func_001F5340 + func_001F4DF0). Finally func_00220170(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -993,11 +993,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -1020,7 +1020,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -1036,12 +1036,12 @@ extern "C" s32 func_0021BF70(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021A250) {
             func_001F5340(&f, &o, D_007C5AF8);
@@ -1057,9 +1057,9 @@ extern "C" s32 func_0021BF70(lua_State* L) {
 /* SLUS_218.46 0x0021C0D0 (344 bytes) */
 #if FAMILY_INSTANCE == 13
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021A250, the object pointer is re-read from its
 // field named D_007C5B00 (func_001F5340 + func_001F4DF0). Finally func_00220630(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -1074,11 +1074,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -1101,7 +1101,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -1117,12 +1117,12 @@ extern "C" s32 func_0021C0D0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021A250) {
             func_001F5340(&f, &o, D_007C5B00);
@@ -1138,9 +1138,9 @@ extern "C" s32 func_0021C0D0(lua_State* L) {
 /* SLUS_218.46 0x0021C230 (344 bytes) */
 #if FAMILY_INSTANCE == 14
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021A250, the object pointer is re-read from its
 // field named D_007C5B08 (func_001F5340 + func_001F4DF0). Finally func_002200F0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -1155,11 +1155,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -1182,7 +1182,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -1198,12 +1198,12 @@ extern "C" s32 func_0021C230(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021A250) {
             func_001F5340(&f, &o, D_007C5B08);
@@ -1219,9 +1219,9 @@ extern "C" s32 func_0021C230(lua_State* L) {
 /* SLUS_218.46 0x0021C4F0 (344 bytes) */
 #if FAMILY_INSTANCE == 15
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021A250, the object pointer is re-read from its
 // field named D_007C5B20 (func_001F5340 + func_001F4DF0). Finally func_00220080(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -1236,11 +1236,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -1263,7 +1263,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -1279,12 +1279,12 @@ extern "C" s32 func_0021C4F0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021A250) {
             func_001F5340(&f, &o, D_007C5B20);
@@ -1300,9 +1300,9 @@ extern "C" s32 func_0021C4F0(lua_State* L) {
 /* SLUS_218.46 0x0021C650 (344 bytes) */
 #if FAMILY_INSTANCE == 16
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021A250, the object pointer is re-read from its
 // field named D_007C5B28 (func_001F5340 + func_001F4DF0). Finally func_00220000(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -1317,11 +1317,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -1344,7 +1344,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -1360,12 +1360,12 @@ extern "C" s32 func_0021C650(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021A250) {
             func_001F5340(&f, &o, D_007C5B28);
@@ -1381,9 +1381,9 @@ extern "C" s32 func_0021C650(lua_State* L) {
 /* SLUS_218.46 0x0021C7B0 (344 bytes) */
 #if FAMILY_INSTANCE == 17
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021A250, the object pointer is re-read from its
 // field named D_007C5B30 (func_001F5340 + func_001F4DF0). Finally func_00220590(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -1398,11 +1398,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -1425,7 +1425,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -1441,12 +1441,12 @@ extern "C" s32 func_0021C7B0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021A250) {
             func_001F5340(&f, &o, D_007C5B30);
@@ -1462,9 +1462,9 @@ extern "C" s32 func_0021C7B0(lua_State* L) {
 /* SLUS_218.46 0x0021E920 (344 bytes) */
 #if FAMILY_INSTANCE == 18
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021D3C0, the object pointer is re-read from its
 // field named D_007C5A40 (func_001F5340 + func_001F4DF0). Finally func_00220DE0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -1479,11 +1479,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -1506,7 +1506,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -1522,12 +1522,12 @@ extern "C" s32 func_0021E920(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021D3C0) {
             func_001F5340(&f, &o, D_007C5A40);
@@ -1543,9 +1543,9 @@ extern "C" s32 func_0021E920(lua_State* L) {
 /* SLUS_218.46 0x0021EA80 (344 bytes) */
 #if FAMILY_INSTANCE == 19
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021D3C0, the object pointer is re-read from its
 // field named D_007C5A48 (func_001F5340 + func_001F4DF0). Finally func_00220430(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -1560,11 +1560,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -1587,7 +1587,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -1603,12 +1603,12 @@ extern "C" s32 func_0021EA80(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021D3C0) {
             func_001F5340(&f, &o, D_007C5A48);
@@ -1624,9 +1624,9 @@ extern "C" s32 func_0021EA80(lua_State* L) {
 /* SLUS_218.46 0x0021EBE0 (344 bytes) */
 #if FAMILY_INSTANCE == 20
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021D3C0, the object pointer is re-read from its
 // field named D_007C5A50 (func_001F5340 + func_001F4DF0). Finally func_002209B0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -1641,11 +1641,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -1668,7 +1668,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -1684,12 +1684,12 @@ extern "C" s32 func_0021EBE0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021D3C0) {
             func_001F5340(&f, &o, D_007C5A50);
@@ -1705,9 +1705,9 @@ extern "C" s32 func_0021EBE0(lua_State* L) {
 /* SLUS_218.46 0x0021ED40 (344 bytes) */
 #if FAMILY_INSTANCE == 21
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021D3C0, the object pointer is re-read from its
 // field named D_007C5A58 (func_001F5340 + func_001F4DF0). Finally func_00220910(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -1722,11 +1722,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -1749,7 +1749,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -1765,12 +1765,12 @@ extern "C" s32 func_0021ED40(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021D3C0) {
             func_001F5340(&f, &o, D_007C5A58);
@@ -1786,9 +1786,9 @@ extern "C" s32 func_0021ED40(lua_State* L) {
 /* SLUS_218.46 0x0021EEA0 (344 bytes) */
 #if FAMILY_INSTANCE == 22
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021D3C0, the object pointer is re-read from its
 // field named D_007C5A60 (func_001F5340 + func_001F4DF0). Finally func_00220D90(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -1803,11 +1803,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -1830,7 +1830,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -1846,12 +1846,12 @@ extern "C" s32 func_0021EEA0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021D3C0) {
             func_001F5340(&f, &o, D_007C5A60);
@@ -1867,9 +1867,9 @@ extern "C" s32 func_0021EEA0(lua_State* L) {
 /* SLUS_218.46 0x0021F000 (344 bytes) */
 #if FAMILY_INSTANCE == 23
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021D3C0, the object pointer is re-read from its
 // field named D_007C5A68 (func_001F5340 + func_001F4DF0). Finally func_002203C0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -1884,11 +1884,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -1911,7 +1911,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -1927,12 +1927,12 @@ extern "C" s32 func_0021F000(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021D3C0) {
             func_001F5340(&f, &o, D_007C5A68);
@@ -1948,9 +1948,9 @@ extern "C" s32 func_0021F000(lua_State* L) {
 /* SLUS_218.46 0x0021F160 (344 bytes) */
 #if FAMILY_INSTANCE == 24
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021D3C0, the object pointer is re-read from its
 // field named D_007C5A70 (func_001F5340 + func_001F4DF0). Finally func_00220D40(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -1965,11 +1965,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -1992,7 +1992,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -2008,12 +2008,12 @@ extern "C" s32 func_0021F160(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021D3C0) {
             func_001F5340(&f, &o, D_007C5A70);
@@ -2029,9 +2029,9 @@ extern "C" s32 func_0021F160(lua_State* L) {
 /* SLUS_218.46 0x0021F420 (344 bytes) */
 #if FAMILY_INSTANCE == 25
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021D3C0, the object pointer is re-read from its
 // field named D_007C5A88 (func_001F5340 + func_001F4DF0). Finally func_00220CC0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -2046,11 +2046,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -2073,7 +2073,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -2089,12 +2089,12 @@ extern "C" s32 func_0021F420(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021D3C0) {
             func_001F5340(&f, &o, D_007C5A88);
@@ -2110,9 +2110,9 @@ extern "C" s32 func_0021F420(lua_State* L) {
 /* SLUS_218.46 0x0021F580 (344 bytes) */
 #if FAMILY_INSTANCE == 26
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021D3C0, the object pointer is re-read from its
 // field named D_007C5A90 (func_001F5340 + func_001F4DF0). Finally func_00220040(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -2127,11 +2127,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -2154,7 +2154,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -2170,12 +2170,12 @@ extern "C" s32 func_0021F580(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021D3C0) {
             func_001F5340(&f, &o, D_007C5A90);
@@ -2191,9 +2191,9 @@ extern "C" s32 func_0021F580(lua_State* L) {
 /* SLUS_218.46 0x0023DEB0 (344 bytes) */
 #if FAMILY_INSTANCE == 27
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0023C690, the object pointer is re-read from its
 // field named D_007C76C0 (func_001F5340 + func_001F4DF0). Finally func_002402A0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -2208,11 +2208,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -2235,7 +2235,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -2251,12 +2251,12 @@ extern "C" s32 func_0023DEB0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0023C690) {
             func_001F5340(&f, &o, D_007C76C0);
@@ -2272,9 +2272,9 @@ extern "C" s32 func_0023DEB0(lua_State* L) {
 /* SLUS_218.46 0x0023E010 (344 bytes) */
 #if FAMILY_INSTANCE == 28
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0023C690, the object pointer is re-read from its
 // field named D_007C76C8 (func_001F5340 + func_001F4DF0). Finally func_002402F0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -2289,11 +2289,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -2316,7 +2316,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -2332,12 +2332,12 @@ extern "C" s32 func_0023E010(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0023C690) {
             func_001F5340(&f, &o, D_007C76C8);
@@ -2353,9 +2353,9 @@ extern "C" s32 func_0023E010(lua_State* L) {
 /* SLUS_218.46 0x0023E170 (344 bytes) */
 #if FAMILY_INSTANCE == 29
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0023C690, the object pointer is re-read from its
 // field named D_007C76D0 (func_001F5340 + func_001F4DF0). Finally func_002403B0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -2370,11 +2370,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -2397,7 +2397,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -2413,12 +2413,12 @@ extern "C" s32 func_0023E170(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0023C690) {
             func_001F5340(&f, &o, D_007C76D0);
@@ -2434,9 +2434,9 @@ extern "C" s32 func_0023E170(lua_State* L) {
 /* SLUS_218.46 0x0023E2D0 (344 bytes) */
 #if FAMILY_INSTANCE == 30
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0023C690, the object pointer is re-read from its
 // field named D_007C76D8 (func_001F5340 + func_001F4DF0). Finally func_00240360(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -2451,11 +2451,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -2478,7 +2478,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -2494,12 +2494,12 @@ extern "C" s32 func_0023E2D0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0023C690) {
             func_001F5340(&f, &o, D_007C76D8);
@@ -2515,9 +2515,9 @@ extern "C" s32 func_0023E2D0(lua_State* L) {
 /* SLUS_218.46 0x0023E430 (344 bytes) */
 #if FAMILY_INSTANCE == 31
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0023C690, the object pointer is re-read from its
 // field named D_007C76E0 (func_001F5340 + func_001F4DF0). Finally func_00240260(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -2532,11 +2532,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -2559,7 +2559,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -2575,12 +2575,12 @@ extern "C" s32 func_0023E430(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0023C690) {
             func_001F5340(&f, &o, D_007C76E0);
@@ -2596,9 +2596,9 @@ extern "C" s32 func_0023E430(lua_State* L) {
 /* SLUS_218.46 0x002A0B70 (344 bytes) */
 #if FAMILY_INSTANCE == 32
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0029FDF0, the object pointer is re-read from its
 // field named D_007CCD10 (func_001F5340 + func_001F4DF0). Finally func_002A2810(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -2613,11 +2613,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -2640,7 +2640,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -2656,12 +2656,12 @@ extern "C" s32 func_002A0B70(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0029FDF0) {
             func_001F5340(&f, &o, D_007CCD10);
@@ -2677,9 +2677,9 @@ extern "C" s32 func_002A0B70(lua_State* L) {
 /* SLUS_218.46 0x002A0CD0 (344 bytes) */
 #if FAMILY_INSTANCE == 33
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0029FDF0, the object pointer is re-read from its
 // field named D_007CCD18 (func_001F5340 + func_001F4DF0). Finally func_002A2BD0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -2694,11 +2694,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -2721,7 +2721,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -2737,12 +2737,12 @@ extern "C" s32 func_002A0CD0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0029FDF0) {
             func_001F5340(&f, &o, D_007CCD18);
@@ -2758,9 +2758,9 @@ extern "C" s32 func_002A0CD0(lua_State* L) {
 /* SLUS_218.46 0x002A0E30 (344 bytes) */
 #if FAMILY_INSTANCE == 34
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0029FDF0, the object pointer is re-read from its
 // field named D_007CCD20 (func_001F5340 + func_001F4DF0). Finally func_002A2A90(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -2775,11 +2775,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -2802,7 +2802,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -2818,12 +2818,12 @@ extern "C" s32 func_002A0E30(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0029FDF0) {
             func_001F5340(&f, &o, D_007CCD20);
@@ -2839,9 +2839,9 @@ extern "C" s32 func_002A0E30(lua_State* L) {
 /* SLUS_218.46 0x002A0F90 (344 bytes) */
 #if FAMILY_INSTANCE == 35
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0029FDF0, the object pointer is re-read from its
 // field named D_007CCD28 (func_001F5340 + func_001F4DF0). Finally func_002A2950(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -2856,11 +2856,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -2883,7 +2883,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -2899,12 +2899,12 @@ extern "C" s32 func_002A0F90(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0029FDF0) {
             func_001F5340(&f, &o, D_007CCD28);
@@ -2920,9 +2920,9 @@ extern "C" s32 func_002A0F90(lua_State* L) {
 /* SLUS_218.46 0x002A10F0 (344 bytes) */
 #if FAMILY_INSTANCE == 36
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0029FDF0, the object pointer is re-read from its
 // field named D_007CCD30 (func_001F5340 + func_001F4DF0). Finally func_002A27B0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -2937,11 +2937,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -2964,7 +2964,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -2980,12 +2980,12 @@ extern "C" s32 func_002A10F0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0029FDF0) {
             func_001F5340(&f, &o, D_007CCD30);
@@ -3001,9 +3001,9 @@ extern "C" s32 func_002A10F0(lua_State* L) {
 /* SLUS_218.46 0x002A1250 (344 bytes) */
 #if FAMILY_INSTANCE == 37
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0029FDF0, the object pointer is re-read from its
 // field named D_007CCD38 (func_001F5340 + func_001F4DF0). Finally func_002A28D0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -3018,11 +3018,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -3045,7 +3045,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -3061,12 +3061,12 @@ extern "C" s32 func_002A1250(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0029FDF0) {
             func_001F5340(&f, &o, D_007CCD38);
@@ -3082,9 +3082,9 @@ extern "C" s32 func_002A1250(lua_State* L) {
 /* SLUS_218.46 0x002A1510 (344 bytes) */
 #if FAMILY_INSTANCE == 38
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0029FDF0, the object pointer is re-read from its
 // field named D_007CCD50 (func_001F5340 + func_001F4DF0). Finally func_002A2880(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -3099,11 +3099,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -3126,7 +3126,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -3142,12 +3142,12 @@ extern "C" s32 func_002A1510(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0029FDF0) {
             func_001F5340(&f, &o, D_007CCD50);
@@ -3163,9 +3163,9 @@ extern "C" s32 func_002A1510(lua_State* L) {
 /* SLUS_218.46 0x002BABD0 (344 bytes) */
 #if FAMILY_INSTANCE == 39
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002B9BB0, the object pointer is re-read from its
 // field named D_007CE318 (func_001F5340 + func_001F4DF0). Finally func_002BC5B0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -3180,11 +3180,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -3207,7 +3207,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -3223,12 +3223,12 @@ extern "C" s32 func_002BABD0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002B9BB0) {
             func_001F5340(&f, &o, D_007CE318);
@@ -3244,9 +3244,9 @@ extern "C" s32 func_002BABD0(lua_State* L) {
 /* SLUS_218.46 0x002BAD30 (344 bytes) */
 #if FAMILY_INSTANCE == 40
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002B9BB0, the object pointer is re-read from its
 // field named D_007CE320 (func_001F5340 + func_001F4DF0). Finally func_002BC810(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -3261,11 +3261,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -3288,7 +3288,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -3304,12 +3304,12 @@ extern "C" s32 func_002BAD30(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002B9BB0) {
             func_001F5340(&f, &o, D_007CE320);
@@ -3325,9 +3325,9 @@ extern "C" s32 func_002BAD30(lua_State* L) {
 /* SLUS_218.46 0x002BAE90 (344 bytes) */
 #if FAMILY_INSTANCE == 41
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002B9BB0, the object pointer is re-read from its
 // field named D_007CE328 (func_001F5340 + func_001F4DF0). Finally func_002BC550(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -3342,11 +3342,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -3369,7 +3369,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -3385,12 +3385,12 @@ extern "C" s32 func_002BAE90(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002B9BB0) {
             func_001F5340(&f, &o, D_007CE328);
@@ -3406,9 +3406,9 @@ extern "C" s32 func_002BAE90(lua_State* L) {
 /* SLUS_218.46 0x002BAFF0 (344 bytes) */
 #if FAMILY_INSTANCE == 42
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002B9BB0, the object pointer is re-read from its
 // field named D_007CE330 (func_001F5340 + func_001F4DF0). Finally func_002BC6D0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -3423,11 +3423,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -3450,7 +3450,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -3466,12 +3466,12 @@ extern "C" s32 func_002BAFF0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002B9BB0) {
             func_001F5340(&f, &o, D_007CE330);
@@ -3487,9 +3487,9 @@ extern "C" s32 func_002BAFF0(lua_State* L) {
 /* SLUS_218.46 0x002BB150 (344 bytes) */
 #if FAMILY_INSTANCE == 43
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002B9BB0, the object pointer is re-read from its
 // field named D_007CE338 (func_001F5340 + func_001F4DF0). Finally func_002BC680(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -3504,11 +3504,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -3531,7 +3531,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -3547,12 +3547,12 @@ extern "C" s32 func_002BB150(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002B9BB0) {
             func_001F5340(&f, &o, D_007CE338);
@@ -3568,9 +3568,9 @@ extern "C" s32 func_002BB150(lua_State* L) {
 /* SLUS_218.46 0x002BB2B0 (344 bytes) */
 #if FAMILY_INSTANCE == 44
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002B9BB0, the object pointer is re-read from its
 // field named D_007CE340 (func_001F5340 + func_001F4DF0). Finally func_002BC3C0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -3585,11 +3585,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -3612,7 +3612,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -3628,12 +3628,12 @@ extern "C" s32 func_002BB2B0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002B9BB0) {
             func_001F5340(&f, &o, D_007CE340);
@@ -3649,9 +3649,9 @@ extern "C" s32 func_002BB2B0(lua_State* L) {
 /* SLUS_218.46 0x002BB410 (344 bytes) */
 #if FAMILY_INSTANCE == 45
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002B9BB0, the object pointer is re-read from its
 // field named D_007CE348 (func_001F5340 + func_001F4DF0). Finally func_002BC630(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -3666,11 +3666,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -3693,7 +3693,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -3709,12 +3709,12 @@ extern "C" s32 func_002BB410(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002B9BB0) {
             func_001F5340(&f, &o, D_007CE348);
@@ -3730,9 +3730,9 @@ extern "C" s32 func_002BB410(lua_State* L) {
 /* SLUS_218.46 0x002BB570 (344 bytes) */
 #if FAMILY_INSTANCE == 46
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002B9BB0, the object pointer is re-read from its
 // field named D_007CE350 (func_001F5340 + func_001F4DF0). Finally func_002BC4E0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -3747,11 +3747,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -3774,7 +3774,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -3790,12 +3790,12 @@ extern "C" s32 func_002BB570(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002B9BB0) {
             func_001F5340(&f, &o, D_007CE350);
@@ -3811,9 +3811,9 @@ extern "C" s32 func_002BB570(lua_State* L) {
 /* SLUS_218.46 0x002BB6D0 (344 bytes) */
 #if FAMILY_INSTANCE == 47
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002B9BB0, the object pointer is re-read from its
 // field named D_007CE358 (func_001F5340 + func_001F4DF0). Finally func_002BC480(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -3828,11 +3828,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -3855,7 +3855,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -3871,12 +3871,12 @@ extern "C" s32 func_002BB6D0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002B9BB0) {
             func_001F5340(&f, &o, D_007CE358);
@@ -3892,9 +3892,9 @@ extern "C" s32 func_002BB6D0(lua_State* L) {
 /* SLUS_218.46 0x002BB830 (344 bytes) */
 #if FAMILY_INSTANCE == 48
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002B9BB0, the object pointer is re-read from its
 // field named D_007CE360 (func_001F5340 + func_001F4DF0). Finally func_002BC400(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -3909,11 +3909,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -3936,7 +3936,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -3952,12 +3952,12 @@ extern "C" s32 func_002BB830(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002B9BB0) {
             func_001F5340(&f, &o, D_007CE360);
@@ -3973,9 +3973,9 @@ extern "C" s32 func_002BB830(lua_State* L) {
 /* SLUS_218.46 0x002E3600 (344 bytes) */
 #if FAMILY_INSTANCE == 49
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00224C80, the object pointer is re-read from its
 // field named D_007D02B8 (func_001F5340 + func_001F4DF0). Finally func_002E6D60(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -3990,11 +3990,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -4017,7 +4017,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -4033,12 +4033,12 @@ extern "C" s32 func_002E3600(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00224C80) {
             func_001F5340(&f, &o, D_007D02B8);
@@ -4054,9 +4054,9 @@ extern "C" s32 func_002E3600(lua_State* L) {
 /* SLUS_218.46 0x002E3760 (344 bytes) */
 #if FAMILY_INSTANCE == 50
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00224C80, the object pointer is re-read from its
 // field named D_007D02C0 (func_001F5340 + func_001F4DF0). Finally func_002E6D10(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -4071,11 +4071,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -4098,7 +4098,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -4114,12 +4114,12 @@ extern "C" s32 func_002E3760(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00224C80) {
             func_001F5340(&f, &o, D_007D02C0);
@@ -4135,9 +4135,9 @@ extern "C" s32 func_002E3760(lua_State* L) {
 /* SLUS_218.46 0x002E38C0 (344 bytes) */
 #if FAMILY_INSTANCE == 51
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00224C80, the object pointer is re-read from its
 // field named D_007D02C8 (func_001F5340 + func_001F4DF0). Finally func_002E6820(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -4152,11 +4152,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -4179,7 +4179,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -4195,12 +4195,12 @@ extern "C" s32 func_002E38C0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00224C80) {
             func_001F5340(&f, &o, D_007D02C8);
@@ -4216,9 +4216,9 @@ extern "C" s32 func_002E38C0(lua_State* L) {
 /* SLUS_218.46 0x002E3A20 (344 bytes) */
 #if FAMILY_INSTANCE == 52
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00224C80, the object pointer is re-read from its
 // field named D_007D02D0 (func_001F5340 + func_001F4DF0). Finally func_002E6C50(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -4233,11 +4233,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -4260,7 +4260,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -4276,12 +4276,12 @@ extern "C" s32 func_002E3A20(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00224C80) {
             func_001F5340(&f, &o, D_007D02D0);
@@ -4297,9 +4297,9 @@ extern "C" s32 func_002E3A20(lua_State* L) {
 /* SLUS_218.46 0x002E56A0 (344 bytes) */
 #if FAMILY_INSTANCE == 53
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002CB7D0, the object pointer is re-read from its
 // field named D_007D0270 (func_001F5340 + func_001F4DF0). Finally func_002E6BC0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -4314,11 +4314,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -4341,7 +4341,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -4357,12 +4357,12 @@ extern "C" s32 func_002E56A0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002CB7D0) {
             func_001F5340(&f, &o, D_007D0270);
@@ -4378,9 +4378,9 @@ extern "C" s32 func_002E56A0(lua_State* L) {
 /* SLUS_218.46 0x002E5800 (344 bytes) */
 #if FAMILY_INSTANCE == 54
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002CB7D0, the object pointer is re-read from its
 // field named D_007D0278 (func_001F5340 + func_001F4DF0). Finally func_002E68C0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -4395,11 +4395,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -4422,7 +4422,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -4438,12 +4438,12 @@ extern "C" s32 func_002E5800(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002CB7D0) {
             func_001F5340(&f, &o, D_007D0278);
@@ -4459,9 +4459,9 @@ extern "C" s32 func_002E5800(lua_State* L) {
 /* SLUS_218.46 0x002E5960 (344 bytes) */
 #if FAMILY_INSTANCE == 55
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002CB7D0, the object pointer is re-read from its
 // field named D_007D0280 (func_001F5340 + func_001F4DF0). Finally func_002E6870(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -4476,11 +4476,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -4503,7 +4503,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -4519,12 +4519,12 @@ extern "C" s32 func_002E5960(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002CB7D0) {
             func_001F5340(&f, &o, D_007D0280);
@@ -4540,9 +4540,9 @@ extern "C" s32 func_002E5960(lua_State* L) {
 /* SLUS_218.46 0x002E5AC0 (344 bytes) */
 #if FAMILY_INSTANCE == 56
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002CB7D0, the object pointer is re-read from its
 // field named D_007D0288 (func_001F5340 + func_001F4DF0). Finally func_002E6B40(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -4557,11 +4557,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -4584,7 +4584,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -4600,12 +4600,12 @@ extern "C" s32 func_002E5AC0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002CB7D0) {
             func_001F5340(&f, &o, D_007D0288);
@@ -4621,9 +4621,9 @@ extern "C" s32 func_002E5AC0(lua_State* L) {
 /* SLUS_218.46 0x002E5C20 (344 bytes) */
 #if FAMILY_INSTANCE == 57
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002CB7D0, the object pointer is re-read from its
 // field named D_007D0290 (func_001F5340 + func_001F4DF0). Finally func_002E6910(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -4638,11 +4638,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -4665,7 +4665,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -4681,12 +4681,12 @@ extern "C" s32 func_002E5C20(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002CB7D0) {
             func_001F5340(&f, &o, D_007D0290);
@@ -4702,9 +4702,9 @@ extern "C" s32 func_002E5C20(lua_State* L) {
 /* SLUS_218.46 0x003061F0 (344 bytes) */
 #if FAMILY_INSTANCE == 58
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002CB7C0, the object pointer is re-read from its
 // field named D_007D2780 (func_001F5340 + func_001F4DF0). Finally func_00307D70(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -4719,11 +4719,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -4746,7 +4746,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -4762,12 +4762,12 @@ extern "C" s32 func_003061F0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002CB7C0) {
             func_001F5340(&f, &o, D_007D2780);
@@ -4783,9 +4783,9 @@ extern "C" s32 func_003061F0(lua_State* L) {
 /* SLUS_218.46 0x00306350 (344 bytes) */
 #if FAMILY_INSTANCE == 59
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002CB7C0, the object pointer is re-read from its
 // field named D_007D2788 (func_001F5340 + func_001F4DF0). Finally func_00307C30(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -4800,11 +4800,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -4827,7 +4827,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -4843,12 +4843,12 @@ extern "C" s32 func_00306350(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002CB7C0) {
             func_001F5340(&f, &o, D_007D2788);
@@ -4864,9 +4864,9 @@ extern "C" s32 func_00306350(lua_State* L) {
 /* SLUS_218.46 0x003064B0 (344 bytes) */
 #if FAMILY_INSTANCE == 60
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002CB7C0, the object pointer is re-read from its
 // field named D_007D2790 (func_001F5340 + func_001F4DF0). Finally func_00307B60(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -4881,11 +4881,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -4908,7 +4908,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -4924,12 +4924,12 @@ extern "C" s32 func_003064B0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002CB7C0) {
             func_001F5340(&f, &o, D_007D2790);
@@ -4945,9 +4945,9 @@ extern "C" s32 func_003064B0(lua_State* L) {
 /* SLUS_218.46 0x00306770 (344 bytes) */
 #if FAMILY_INSTANCE == 61
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002CB7C0, the object pointer is re-read from its
 // field named D_007D27A0 (func_001F5340 + func_001F4DF0). Finally func_00307BE0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -4962,11 +4962,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -4989,7 +4989,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -5005,12 +5005,12 @@ extern "C" s32 func_00306770(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002CB7C0) {
             func_001F5340(&f, &o, D_007D27A0);
@@ -5026,9 +5026,9 @@ extern "C" s32 func_00306770(lua_State* L) {
 /* SLUS_218.46 0x003068D0 (344 bytes) */
 #if FAMILY_INSTANCE == 62
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002CB7C0, the object pointer is re-read from its
 // field named D_007D27A8 (func_001F5340 + func_001F4DF0). Finally func_00307AF0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -5043,11 +5043,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -5070,7 +5070,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -5086,12 +5086,12 @@ extern "C" s32 func_003068D0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002CB7C0) {
             func_001F5340(&f, &o, D_007D27A8);
@@ -5107,9 +5107,9 @@ extern "C" s32 func_003068D0(lua_State* L) {
 /* SLUS_218.46 0x0030CCD0 (344 bytes) */
 #if FAMILY_INSTANCE == 63
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003073C0, the object pointer is re-read from its
 // field named D_007D2F50 (func_001F5340 + func_001F4DF0). Finally func_0030FEF0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -5124,11 +5124,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -5151,7 +5151,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -5167,12 +5167,12 @@ extern "C" s32 func_0030CCD0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003073C0) {
             func_001F5340(&f, &o, D_007D2F50);
@@ -5188,9 +5188,9 @@ extern "C" s32 func_0030CCD0(lua_State* L) {
 /* SLUS_218.46 0x0030CE30 (344 bytes) */
 #if FAMILY_INSTANCE == 64
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003073C0, the object pointer is re-read from its
 // field named D_007D2F58 (func_001F5340 + func_001F4DF0). Finally func_003103A0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -5205,11 +5205,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -5232,7 +5232,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -5248,12 +5248,12 @@ extern "C" s32 func_0030CE30(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003073C0) {
             func_001F5340(&f, &o, D_007D2F58);
@@ -5269,9 +5269,9 @@ extern "C" s32 func_0030CE30(lua_State* L) {
 /* SLUS_218.46 0x0030CF90 (344 bytes) */
 #if FAMILY_INSTANCE == 65
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003073C0, the object pointer is re-read from its
 // field named D_007D2F60 (func_001F5340 + func_001F4DF0). Finally func_0030FDB0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -5286,11 +5286,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -5313,7 +5313,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -5329,12 +5329,12 @@ extern "C" s32 func_0030CF90(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003073C0) {
             func_001F5340(&f, &o, D_007D2F60);
@@ -5350,9 +5350,9 @@ extern "C" s32 func_0030CF90(lua_State* L) {
 /* SLUS_218.46 0x0030D0F0 (344 bytes) */
 #if FAMILY_INSTANCE == 66
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003073C0, the object pointer is re-read from its
 // field named D_007D2F68 (func_001F5340 + func_001F4DF0). Finally func_0030FD40(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -5367,11 +5367,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -5394,7 +5394,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -5410,12 +5410,12 @@ extern "C" s32 func_0030D0F0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003073C0) {
             func_001F5340(&f, &o, D_007D2F68);
@@ -5431,9 +5431,9 @@ extern "C" s32 func_0030D0F0(lua_State* L) {
 /* SLUS_218.46 0x0030D250 (344 bytes) */
 #if FAMILY_INSTANCE == 67
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003073C0, the object pointer is re-read from its
 // field named D_007D2F70 (func_001F5340 + func_001F4DF0). Finally func_0030FC90(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -5448,11 +5448,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -5475,7 +5475,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -5491,12 +5491,12 @@ extern "C" s32 func_0030D250(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003073C0) {
             func_001F5340(&f, &o, D_007D2F70);
@@ -5512,9 +5512,9 @@ extern "C" s32 func_0030D250(lua_State* L) {
 /* SLUS_218.46 0x0030D3B0 (344 bytes) */
 #if FAMILY_INSTANCE == 68
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003073C0, the object pointer is re-read from its
 // field named D_007D2F78 (func_001F5340 + func_001F4DF0). Finally func_00310080(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -5529,11 +5529,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -5556,7 +5556,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -5572,12 +5572,12 @@ extern "C" s32 func_0030D3B0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003073C0) {
             func_001F5340(&f, &o, D_007D2F78);
@@ -5593,9 +5593,9 @@ extern "C" s32 func_0030D3B0(lua_State* L) {
 /* SLUS_218.46 0x0030D510 (344 bytes) */
 #if FAMILY_INSTANCE == 69
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003073C0, the object pointer is re-read from its
 // field named D_007D2F80 (func_001F5340 + func_001F4DF0). Finally func_00310040(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -5610,11 +5610,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -5637,7 +5637,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -5653,12 +5653,12 @@ extern "C" s32 func_0030D510(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003073C0) {
             func_001F5340(&f, &o, D_007D2F80);
@@ -5674,9 +5674,9 @@ extern "C" s32 func_0030D510(lua_State* L) {
 /* SLUS_218.46 0x0030D670 (344 bytes) */
 #if FAMILY_INSTANCE == 70
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003073C0, the object pointer is re-read from its
 // field named D_007D2F88 (func_001F5340 + func_001F4DF0). Finally func_0030FCD0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -5691,11 +5691,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -5718,7 +5718,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -5734,12 +5734,12 @@ extern "C" s32 func_0030D670(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003073C0) {
             func_001F5340(&f, &o, D_007D2F88);
@@ -5755,9 +5755,9 @@ extern "C" s32 func_0030D670(lua_State* L) {
 /* SLUS_218.46 0x0030D7D0 (344 bytes) */
 #if FAMILY_INSTANCE == 71
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003073C0, the object pointer is re-read from its
 // field named D_007D2F90 (func_001F5340 + func_001F4DF0). Finally func_0030FFC0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -5772,11 +5772,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -5799,7 +5799,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -5815,12 +5815,12 @@ extern "C" s32 func_0030D7D0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003073C0) {
             func_001F5340(&f, &o, D_007D2F90);
@@ -5836,9 +5836,9 @@ extern "C" s32 func_0030D7D0(lua_State* L) {
 /* SLUS_218.46 0x0030D930 (344 bytes) */
 #if FAMILY_INSTANCE == 72
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003073C0, the object pointer is re-read from its
 // field named D_007D2F98 (func_001F5340 + func_001F4DF0). Finally func_00310240(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -5853,11 +5853,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -5880,7 +5880,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -5896,12 +5896,12 @@ extern "C" s32 func_0030D930(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003073C0) {
             func_001F5340(&f, &o, D_007D2F98);
@@ -5917,9 +5917,9 @@ extern "C" s32 func_0030D930(lua_State* L) {
 /* SLUS_218.46 0x0030DA90 (344 bytes) */
 #if FAMILY_INSTANCE == 73
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003073C0, the object pointer is re-read from its
 // field named D_007D2FA0 (func_001F5340 + func_001F4DF0). Finally func_003101C0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -5934,11 +5934,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -5961,7 +5961,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -5977,12 +5977,12 @@ extern "C" s32 func_0030DA90(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003073C0) {
             func_001F5340(&f, &o, D_007D2FA0);
@@ -5998,9 +5998,9 @@ extern "C" s32 func_0030DA90(lua_State* L) {
 /* SLUS_218.46 0x0030DD50 (344 bytes) */
 #if FAMILY_INSTANCE == 74
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003073C0, the object pointer is re-read from its
 // field named D_007D2FB8 (func_001F5340 + func_001F4DF0). Finally func_00310500(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -6015,11 +6015,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -6042,7 +6042,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -6058,12 +6058,12 @@ extern "C" s32 func_0030DD50(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003073C0) {
             func_001F5340(&f, &o, D_007D2FB8);
@@ -6079,9 +6079,9 @@ extern "C" s32 func_0030DD50(lua_State* L) {
 /* SLUS_218.46 0x0030DEB0 (344 bytes) */
 #if FAMILY_INSTANCE == 75
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003073C0, the object pointer is re-read from its
 // field named D_007D2FC0 (func_001F5340 + func_001F4DF0). Finally func_0030FE20(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -6096,11 +6096,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -6123,7 +6123,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -6139,12 +6139,12 @@ extern "C" s32 func_0030DEB0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003073C0) {
             func_001F5340(&f, &o, D_007D2FC0);
@@ -6160,9 +6160,9 @@ extern "C" s32 func_0030DEB0(lua_State* L) {
 /* SLUS_218.46 0x00314290 (344 bytes) */
 #if FAMILY_INSTANCE == 76
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002A2710, the object pointer is re-read from its
 // field named D_007D32C0 (func_001F5340 + func_001F4DF0). Finally func_00316FE0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -6177,11 +6177,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -6204,7 +6204,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -6220,12 +6220,12 @@ extern "C" s32 func_00314290(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002A2710) {
             func_001F5340(&f, &o, D_007D32C0);
@@ -6241,9 +6241,9 @@ extern "C" s32 func_00314290(lua_State* L) {
 /* SLUS_218.46 0x003144D0 (344 bytes) */
 #if FAMILY_INSTANCE == 77
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002A2710, the object pointer is re-read from its
 // field named D_007D32C8 (func_001F5340 + func_001F4DF0). Finally func_00316EA0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -6258,11 +6258,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -6285,7 +6285,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -6301,12 +6301,12 @@ extern "C" s32 func_003144D0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002A2710) {
             func_001F5340(&f, &o, D_007D32C8);
@@ -6322,9 +6322,9 @@ extern "C" s32 func_003144D0(lua_State* L) {
 /* SLUS_218.46 0x00314630 (344 bytes) */
 #if FAMILY_INSTANCE == 78
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002A2710, the object pointer is re-read from its
 // field named D_007D32D0 (func_001F5340 + func_001F4DF0). Finally func_00316C80(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -6339,11 +6339,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -6366,7 +6366,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -6382,12 +6382,12 @@ extern "C" s32 func_00314630(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002A2710) {
             func_001F5340(&f, &o, D_007D32D0);
@@ -6403,9 +6403,9 @@ extern "C" s32 func_00314630(lua_State* L) {
 /* SLUS_218.46 0x00314790 (344 bytes) */
 #if FAMILY_INSTANCE == 79
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002A2710, the object pointer is re-read from its
 // field named D_007D32D8 (func_001F5340 + func_001F4DF0). Finally func_00316E50(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -6420,11 +6420,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -6447,7 +6447,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -6463,12 +6463,12 @@ extern "C" s32 func_00314790(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002A2710) {
             func_001F5340(&f, &o, D_007D32D8);
@@ -6484,9 +6484,9 @@ extern "C" s32 func_00314790(lua_State* L) {
 /* SLUS_218.46 0x003148F0 (344 bytes) */
 #if FAMILY_INSTANCE == 80
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002A2710, the object pointer is re-read from its
 // field named D_007D32E0 (func_001F5340 + func_001F4DF0). Finally func_00317170(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -6501,11 +6501,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -6528,7 +6528,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -6544,12 +6544,12 @@ extern "C" s32 func_003148F0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002A2710) {
             func_001F5340(&f, &o, D_007D32E0);
@@ -6565,9 +6565,9 @@ extern "C" s32 func_003148F0(lua_State* L) {
 /* SLUS_218.46 0x00314A50 (344 bytes) */
 #if FAMILY_INSTANCE == 81
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002A2710, the object pointer is re-read from its
 // field named D_007D32E8 (func_001F5340 + func_001F4DF0). Finally func_00316CF0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -6582,11 +6582,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -6609,7 +6609,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -6625,12 +6625,12 @@ extern "C" s32 func_00314A50(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002A2710) {
             func_001F5340(&f, &o, D_007D32E8);
@@ -6646,9 +6646,9 @@ extern "C" s32 func_00314A50(lua_State* L) {
 /* SLUS_218.46 0x00314BB0 (344 bytes) */
 #if FAMILY_INSTANCE == 82
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002A2710, the object pointer is re-read from its
 // field named D_007D32F0 (func_001F5340 + func_001F4DF0). Finally func_00316BD0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -6663,11 +6663,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -6690,7 +6690,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -6706,12 +6706,12 @@ extern "C" s32 func_00314BB0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002A2710) {
             func_001F5340(&f, &o, D_007D32F0);
@@ -6727,9 +6727,9 @@ extern "C" s32 func_00314BB0(lua_State* L) {
 /* SLUS_218.46 0x00314D10 (344 bytes) */
 #if FAMILY_INSTANCE == 83
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002A2710, the object pointer is re-read from its
 // field named D_007D32F8 (func_001F5340 + func_001F4DF0). Finally func_00316C10(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -6744,11 +6744,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -6771,7 +6771,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -6787,12 +6787,12 @@ extern "C" s32 func_00314D10(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002A2710) {
             func_001F5340(&f, &o, D_007D32F8);
@@ -6808,9 +6808,9 @@ extern "C" s32 func_00314D10(lua_State* L) {
 /* SLUS_218.46 0x00314E70 (344 bytes) */
 #if FAMILY_INSTANCE == 84
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002A2710, the object pointer is re-read from its
 // field named D_007D3300 (func_001F5340 + func_001F4DF0). Finally func_003170E0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -6825,11 +6825,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -6852,7 +6852,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -6868,12 +6868,12 @@ extern "C" s32 func_00314E70(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002A2710) {
             func_001F5340(&f, &o, D_007D3300);
@@ -6889,9 +6889,9 @@ extern "C" s32 func_00314E70(lua_State* L) {
 /* SLUS_218.46 0x00314FD0 (344 bytes) */
 #if FAMILY_INSTANCE == 85
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002A2710, the object pointer is re-read from its
 // field named D_007D3308 (func_001F5340 + func_001F4DF0). Finally func_00317060(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -6906,11 +6906,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -6933,7 +6933,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -6949,12 +6949,12 @@ extern "C" s32 func_00314FD0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002A2710) {
             func_001F5340(&f, &o, D_007D3308);
@@ -6970,9 +6970,9 @@ extern "C" s32 func_00314FD0(lua_State* L) {
 /* SLUS_218.46 0x00318CD0 (344 bytes) */
 #if FAMILY_INSTANCE == 86
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021FF90, the object pointer is re-read from its
 // field named D_007D34D0 (func_001F5340 + func_001F4DF0). Finally func_0031B150(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -6987,11 +6987,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -7014,7 +7014,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -7030,12 +7030,12 @@ extern "C" s32 func_00318CD0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021FF90) {
             func_001F5340(&f, &o, D_007D34D0);
@@ -7051,9 +7051,9 @@ extern "C" s32 func_00318CD0(lua_State* L) {
 /* SLUS_218.46 0x00318E30 (344 bytes) */
 #if FAMILY_INSTANCE == 87
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021FF90, the object pointer is re-read from its
 // field named D_007D34D8 (func_001F5340 + func_001F4DF0). Finally func_0031B0E0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -7068,11 +7068,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -7095,7 +7095,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -7111,12 +7111,12 @@ extern "C" s32 func_00318E30(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021FF90) {
             func_001F5340(&f, &o, D_007D34D8);
@@ -7132,9 +7132,9 @@ extern "C" s32 func_00318E30(lua_State* L) {
 /* SLUS_218.46 0x00318F90 (344 bytes) */
 #if FAMILY_INSTANCE == 88
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021FF90, the object pointer is re-read from its
 // field named D_007D34E0 (func_001F5340 + func_001F4DF0). Finally func_0031AFB0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -7149,11 +7149,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -7176,7 +7176,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -7192,12 +7192,12 @@ extern "C" s32 func_00318F90(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021FF90) {
             func_001F5340(&f, &o, D_007D34E0);
@@ -7213,9 +7213,9 @@ extern "C" s32 func_00318F90(lua_State* L) {
 /* SLUS_218.46 0x003190F0 (344 bytes) */
 #if FAMILY_INSTANCE == 89
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021FF90, the object pointer is re-read from its
 // field named D_007D34E8 (func_001F5340 + func_001F4DF0). Finally func_0031AF60(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -7230,11 +7230,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -7257,7 +7257,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -7273,12 +7273,12 @@ extern "C" s32 func_003190F0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021FF90) {
             func_001F5340(&f, &o, D_007D34E8);
@@ -7294,9 +7294,9 @@ extern "C" s32 func_003190F0(lua_State* L) {
 /* SLUS_218.46 0x00319250 (344 bytes) */
 #if FAMILY_INSTANCE == 90
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021FF90, the object pointer is re-read from its
 // field named D_007D34F0 (func_001F5340 + func_001F4DF0). Finally func_0031B2A0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -7311,11 +7311,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -7338,7 +7338,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -7354,12 +7354,12 @@ extern "C" s32 func_00319250(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021FF90) {
             func_001F5340(&f, &o, D_007D34F0);
@@ -7375,9 +7375,9 @@ extern "C" s32 func_00319250(lua_State* L) {
 /* SLUS_218.46 0x003193B0 (344 bytes) */
 #if FAMILY_INSTANCE == 91
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021FF90, the object pointer is re-read from its
 // field named D_007D34F8 (func_001F5340 + func_001F4DF0). Finally func_0031B490(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -7392,11 +7392,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -7419,7 +7419,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -7435,12 +7435,12 @@ extern "C" s32 func_003193B0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021FF90) {
             func_001F5340(&f, &o, D_007D34F8);
@@ -7456,9 +7456,9 @@ extern "C" s32 func_003193B0(lua_State* L) {
 /* SLUS_218.46 0x00319510 (344 bytes) */
 #if FAMILY_INSTANCE == 92
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021FF90, the object pointer is re-read from its
 // field named D_007D3500 (func_001F5340 + func_001F4DF0). Finally func_0031B070(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -7473,11 +7473,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -7500,7 +7500,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -7516,12 +7516,12 @@ extern "C" s32 func_00319510(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021FF90) {
             func_001F5340(&f, &o, D_007D3500);
@@ -7537,9 +7537,9 @@ extern "C" s32 func_00319510(lua_State* L) {
 /* SLUS_218.46 0x00319670 (344 bytes) */
 #if FAMILY_INSTANCE == 93
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021FF90, the object pointer is re-read from its
 // field named D_007D3508 (func_001F5340 + func_001F4DF0). Finally func_0031B400(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -7554,11 +7554,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -7581,7 +7581,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -7597,12 +7597,12 @@ extern "C" s32 func_00319670(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021FF90) {
             func_001F5340(&f, &o, D_007D3508);
@@ -7618,9 +7618,9 @@ extern "C" s32 func_00319670(lua_State* L) {
 /* SLUS_218.46 0x003197D0 (344 bytes) */
 #if FAMILY_INSTANCE == 94
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021FF90, the object pointer is re-read from its
 // field named D_007D3510 (func_001F5340 + func_001F4DF0). Finally func_0031B370(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -7635,11 +7635,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -7662,7 +7662,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -7678,12 +7678,12 @@ extern "C" s32 func_003197D0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021FF90) {
             func_001F5340(&f, &o, D_007D3510);
@@ -7699,9 +7699,9 @@ extern "C" s32 func_003197D0(lua_State* L) {
 /* SLUS_218.46 0x00319930 (344 bytes) */
 #if FAMILY_INSTANCE == 95
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021FF90, the object pointer is re-read from its
 // field named D_007D3518 (func_001F5340 + func_001F4DF0). Finally func_0031B230(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -7716,11 +7716,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -7743,7 +7743,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -7759,12 +7759,12 @@ extern "C" s32 func_00319930(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021FF90) {
             func_001F5340(&f, &o, D_007D3518);
@@ -7780,9 +7780,9 @@ extern "C" s32 func_00319930(lua_State* L) {
 /* SLUS_218.46 0x00319A90 (344 bytes) */
 #if FAMILY_INSTANCE == 96
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021FF90, the object pointer is re-read from its
 // field named D_007D3520 (func_001F5340 + func_001F4DF0). Finally func_0031B2F0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -7797,11 +7797,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -7824,7 +7824,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -7840,12 +7840,12 @@ extern "C" s32 func_00319A90(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021FF90) {
             func_001F5340(&f, &o, D_007D3520);
@@ -7861,9 +7861,9 @@ extern "C" s32 func_00319A90(lua_State* L) {
 /* SLUS_218.46 0x00319BF0 (344 bytes) */
 #if FAMILY_INSTANCE == 97
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021FF90, the object pointer is re-read from its
 // field named D_007D3528 (func_001F5340 + func_001F4DF0). Finally func_0031AFF0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -7878,11 +7878,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -7905,7 +7905,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -7921,12 +7921,12 @@ extern "C" s32 func_00319BF0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021FF90) {
             func_001F5340(&f, &o, D_007D3528);
@@ -7942,9 +7942,9 @@ extern "C" s32 func_00319BF0(lua_State* L) {
 /* SLUS_218.46 0x00319D50 (344 bytes) */
 #if FAMILY_INSTANCE == 98
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0021FF90, the object pointer is re-read from its
 // field named D_007D3530 (func_001F5340 + func_001F4DF0). Finally func_0031B1B0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -7959,11 +7959,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -7986,7 +7986,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -8002,12 +8002,12 @@ extern "C" s32 func_00319D50(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0021FF90) {
             func_001F5340(&f, &o, D_007D3530);
@@ -8023,9 +8023,9 @@ extern "C" s32 func_00319D50(lua_State* L) {
 /* SLUS_218.46 0x0031C1B0 (344 bytes) */
 #if FAMILY_INSTANCE == 99
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002BC350, the object pointer is re-read from its
 // field named D_007D3690 (func_001F5340 + func_001F4DF0). Finally func_0031C810(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -8040,11 +8040,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -8067,7 +8067,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -8083,12 +8083,12 @@ extern "C" s32 func_0031C1B0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002BC350) {
             func_001F5340(&f, &o, D_007D3690);
@@ -8104,9 +8104,9 @@ extern "C" s32 func_0031C1B0(lua_State* L) {
 /* SLUS_218.46 0x0031C310 (344 bytes) */
 #if FAMILY_INSTANCE == 100
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002BC350, the object pointer is re-read from its
 // field named D_007D3698 (func_001F5340 + func_001F4DF0). Finally func_0031C6D0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -8121,11 +8121,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -8148,7 +8148,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -8164,12 +8164,12 @@ extern "C" s32 func_0031C310(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002BC350) {
             func_001F5340(&f, &o, D_007D3698);
@@ -8185,9 +8185,9 @@ extern "C" s32 func_0031C310(lua_State* L) {
 /* SLUS_218.46 0x0031C470 (344 bytes) */
 #if FAMILY_INSTANCE == 101
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_002BC350, the object pointer is re-read from its
 // field named D_007D36A0 (func_001F5340 + func_001F4DF0). Finally func_0031C860(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -8202,11 +8202,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -8229,7 +8229,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -8245,12 +8245,12 @@ extern "C" s32 func_0031C470(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_002BC350) {
             func_001F5340(&f, &o, D_007D36A0);
@@ -8266,9 +8266,9 @@ extern "C" s32 func_0031C470(lua_State* L) {
 /* SLUS_218.46 0x00320FA0 (344 bytes) */
 #if FAMILY_INSTANCE == 102
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00320B90, the object pointer is re-read from its
 // field named D_007D4340 (func_001F5340 + func_001F4DF0). Finally func_003214F0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -8283,11 +8283,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -8310,7 +8310,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -8326,12 +8326,12 @@ extern "C" s32 func_00320FA0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00320B90) {
             func_001F5340(&f, &o, D_007D4340);
@@ -8347,9 +8347,9 @@ extern "C" s32 func_00320FA0(lua_State* L) {
 /* SLUS_218.46 0x00321100 (344 bytes) */
 #if FAMILY_INSTANCE == 103
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00320B90, the object pointer is re-read from its
 // field named D_007D4348 (func_001F5340 + func_001F4DF0). Finally func_003216A0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -8364,11 +8364,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -8391,7 +8391,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -8407,12 +8407,12 @@ extern "C" s32 func_00321100(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00320B90) {
             func_001F5340(&f, &o, D_007D4348);
@@ -8428,9 +8428,9 @@ extern "C" s32 func_00321100(lua_State* L) {
 /* SLUS_218.46 0x00321260 (344 bytes) */
 #if FAMILY_INSTANCE == 104
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00320B90, the object pointer is re-read from its
 // field named D_007D4350 (func_001F5340 + func_001F4DF0). Finally func_00321560(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -8445,11 +8445,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -8472,7 +8472,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -8488,12 +8488,12 @@ extern "C" s32 func_00321260(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00320B90) {
             func_001F5340(&f, &o, D_007D4350);
@@ -8509,9 +8509,9 @@ extern "C" s32 func_00321260(lua_State* L) {
 /* SLUS_218.46 0x00353BE0 (344 bytes) */
 #if FAMILY_INSTANCE == 105
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E98E0 (func_001F5340 + func_001F4DF0). Finally func_00356D40(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -8526,11 +8526,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -8553,7 +8553,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -8569,12 +8569,12 @@ extern "C" s32 func_00353BE0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E98E0);
@@ -8590,9 +8590,9 @@ extern "C" s32 func_00353BE0(lua_State* L) {
 /* SLUS_218.46 0x00353D40 (344 bytes) */
 #if FAMILY_INSTANCE == 106
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E98E8 (func_001F5340 + func_001F4DF0). Finally func_00356C40(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -8607,11 +8607,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -8634,7 +8634,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -8650,12 +8650,12 @@ extern "C" s32 func_00353D40(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E98E8);
@@ -8671,9 +8671,9 @@ extern "C" s32 func_00353D40(lua_State* L) {
 /* SLUS_218.46 0x00353EA0 (344 bytes) */
 #if FAMILY_INSTANCE == 107
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E98F0 (func_001F5340 + func_001F4DF0). Finally func_00356B50(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -8688,11 +8688,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -8715,7 +8715,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -8731,12 +8731,12 @@ extern "C" s32 func_00353EA0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E98F0);
@@ -8752,9 +8752,9 @@ extern "C" s32 func_00353EA0(lua_State* L) {
 /* SLUS_218.46 0x00354000 (344 bytes) */
 #if FAMILY_INSTANCE == 108
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E98F8 (func_001F5340 + func_001F4DF0). Finally func_00356AB0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -8769,11 +8769,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -8796,7 +8796,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -8812,12 +8812,12 @@ extern "C" s32 func_00354000(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E98F8);
@@ -8833,9 +8833,9 @@ extern "C" s32 func_00354000(lua_State* L) {
 /* SLUS_218.46 0x00354160 (344 bytes) */
 #if FAMILY_INSTANCE == 109
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E9900 (func_001F5340 + func_001F4DF0). Finally func_00356980(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -8850,11 +8850,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -8877,7 +8877,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -8893,12 +8893,12 @@ extern "C" s32 func_00354160(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E9900);
@@ -8914,9 +8914,9 @@ extern "C" s32 func_00354160(lua_State* L) {
 /* SLUS_218.46 0x003542C0 (344 bytes) */
 #if FAMILY_INSTANCE == 110
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E9908 (func_001F5340 + func_001F4DF0). Finally func_00356A00(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -8931,11 +8931,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -8958,7 +8958,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -8974,12 +8974,12 @@ extern "C" s32 func_003542C0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E9908);
@@ -8995,9 +8995,9 @@ extern "C" s32 func_003542C0(lua_State* L) {
 /* SLUS_218.46 0x00354420 (344 bytes) */
 #if FAMILY_INSTANCE == 111
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E9950 (func_001F5340 + func_001F4DF0). Finally func_00356900(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -9012,11 +9012,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -9039,7 +9039,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -9055,12 +9055,12 @@ extern "C" s32 func_00354420(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E9950);
@@ -9076,9 +9076,9 @@ extern "C" s32 func_00354420(lua_State* L) {
 /* SLUS_218.46 0x00354580 (344 bytes) */
 #if FAMILY_INSTANCE == 112
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E9910 (func_001F5340 + func_001F4DF0). Finally func_00356890(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -9093,11 +9093,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -9120,7 +9120,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -9136,12 +9136,12 @@ extern "C" s32 func_00354580(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E9910);
@@ -9157,9 +9157,9 @@ extern "C" s32 func_00354580(lua_State* L) {
 /* SLUS_218.46 0x003546E0 (344 bytes) */
 #if FAMILY_INSTANCE == 113
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E9918 (func_001F5340 + func_001F4DF0). Finally func_00356820(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -9174,11 +9174,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -9201,7 +9201,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -9217,12 +9217,12 @@ extern "C" s32 func_003546E0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E9918);
@@ -9238,9 +9238,9 @@ extern "C" s32 func_003546E0(lua_State* L) {
 /* SLUS_218.46 0x00354840 (344 bytes) */
 #if FAMILY_INSTANCE == 114
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E9920 (func_001F5340 + func_001F4DF0). Finally func_003567B0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -9255,11 +9255,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -9282,7 +9282,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -9298,12 +9298,12 @@ extern "C" s32 func_00354840(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E9920);
@@ -9319,9 +9319,9 @@ extern "C" s32 func_00354840(lua_State* L) {
 /* SLUS_218.46 0x003549A0 (344 bytes) */
 #if FAMILY_INSTANCE == 115
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E9928 (func_001F5340 + func_001F4DF0). Finally func_003566F0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -9336,11 +9336,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -9363,7 +9363,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -9379,12 +9379,12 @@ extern "C" s32 func_003549A0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E9928);
@@ -9400,9 +9400,9 @@ extern "C" s32 func_003549A0(lua_State* L) {
 /* SLUS_218.46 0x00354B00 (344 bytes) */
 #if FAMILY_INSTANCE == 116
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E9930 (func_001F5340 + func_001F4DF0). Finally func_003566A0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -9417,11 +9417,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -9444,7 +9444,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -9460,12 +9460,12 @@ extern "C" s32 func_00354B00(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E9930);
@@ -9481,9 +9481,9 @@ extern "C" s32 func_00354B00(lua_State* L) {
 /* SLUS_218.46 0x00354C60 (344 bytes) */
 #if FAMILY_INSTANCE == 117
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E9938 (func_001F5340 + func_001F4DF0). Finally func_00356650(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -9498,11 +9498,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -9525,7 +9525,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -9541,12 +9541,12 @@ extern "C" s32 func_00354C60(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E9938);
@@ -9562,9 +9562,9 @@ extern "C" s32 func_00354C60(lua_State* L) {
 /* SLUS_218.46 0x00354DC0 (344 bytes) */
 #if FAMILY_INSTANCE == 118
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E9940 (func_001F5340 + func_001F4DF0). Finally func_00356740(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -9579,11 +9579,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -9606,7 +9606,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -9622,12 +9622,12 @@ extern "C" s32 func_00354DC0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E9940);
@@ -9643,9 +9643,9 @@ extern "C" s32 func_00354DC0(lua_State* L) {
 /* SLUS_218.46 0x00354F20 (344 bytes) */
 #if FAMILY_INSTANCE == 119
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00352100, the object pointer is re-read from its
 // field named D_007E9948 (func_001F5340 + func_001F4DF0). Finally func_00356610(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -9660,11 +9660,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -9687,7 +9687,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -9703,12 +9703,12 @@ extern "C" s32 func_00354F20(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00352100) {
             func_001F5340(&f, &o, D_007E9948);
@@ -9724,9 +9724,9 @@ extern "C" s32 func_00354F20(lua_State* L) {
 /* SLUS_218.46 0x003765C0 (344 bytes) */
 #if FAMILY_INSTANCE == 120
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00372AA0, the object pointer is re-read from its
 // field named D_007EC950 (func_001F5340 + func_001F4DF0). Finally func_00377590(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -9741,11 +9741,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -9768,7 +9768,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -9784,12 +9784,12 @@ extern "C" s32 func_003765C0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00372AA0) {
             func_001F5340(&f, &o, D_007EC950);
@@ -9805,9 +9805,9 @@ extern "C" s32 func_003765C0(lua_State* L) {
 /* SLUS_218.46 0x00376720 (344 bytes) */
 #if FAMILY_INSTANCE == 121
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00372AA0, the object pointer is re-read from its
 // field named D_007EC958 (func_001F5340 + func_001F4DF0). Finally func_00377520(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -9822,11 +9822,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -9849,7 +9849,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -9865,12 +9865,12 @@ extern "C" s32 func_00376720(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00372AA0) {
             func_001F5340(&f, &o, D_007EC958);
@@ -9886,9 +9886,9 @@ extern "C" s32 func_00376720(lua_State* L) {
 /* SLUS_218.46 0x00376880 (344 bytes) */
 #if FAMILY_INSTANCE == 122
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00372AA0, the object pointer is re-read from its
 // field named D_007EC960 (func_001F5340 + func_001F4DF0). Finally func_00377460(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -9903,11 +9903,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -9930,7 +9930,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -9946,12 +9946,12 @@ extern "C" s32 func_00376880(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00372AA0) {
             func_001F5340(&f, &o, D_007EC960);
@@ -9967,9 +9967,9 @@ extern "C" s32 func_00376880(lua_State* L) {
 /* SLUS_218.46 0x003769E0 (344 bytes) */
 #if FAMILY_INSTANCE == 123
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00372AA0, the object pointer is re-read from its
 // field named D_007EC968 (func_001F5340 + func_001F4DF0). Finally func_003774A0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -9984,11 +9984,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -10011,7 +10011,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -10027,12 +10027,12 @@ extern "C" s32 func_003769E0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00372AA0) {
             func_001F5340(&f, &o, D_007EC968);
@@ -10048,9 +10048,9 @@ extern "C" s32 func_003769E0(lua_State* L) {
 /* SLUS_218.46 0x00376B40 (344 bytes) */
 #if FAMILY_INSTANCE == 124
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_00372AA0, the object pointer is re-read from its
 // field named D_007EC970 (func_001F5340 + func_001F4DF0). Finally func_00377410(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -10065,11 +10065,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -10092,7 +10092,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -10108,12 +10108,12 @@ extern "C" s32 func_00376B40(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_00372AA0) {
             func_001F5340(&f, &o, D_007EC970);
@@ -10129,9 +10129,9 @@ extern "C" s32 func_00376B40(lua_State* L) {
 /* SLUS_218.46 0x003C86B0 (344 bytes) */
 #if FAMILY_INSTANCE == 125
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003C8360, the object pointer is re-read from its
 // field named D_007F28D0 (func_001F5340 + func_001F4DF0). Finally func_003C8C50(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -10146,11 +10146,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -10173,7 +10173,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -10189,12 +10189,12 @@ extern "C" s32 func_003C86B0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003C8360) {
             func_001F5340(&f, &o, D_007F28D0);
@@ -10210,9 +10210,9 @@ extern "C" s32 func_003C86B0(lua_State* L) {
 /* SLUS_218.46 0x003C91F0 (344 bytes) */
 #if FAMILY_INSTANCE == 126
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003C9060, the object pointer is re-read from its
 // field named D_007F29A0 (func_001F5340 + func_001F4DF0). Finally func_003C9940(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -10227,11 +10227,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -10254,7 +10254,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -10270,12 +10270,12 @@ extern "C" s32 func_003C91F0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003C9060) {
             func_001F5340(&f, &o, D_007F29A0);
@@ -10291,9 +10291,9 @@ extern "C" s32 func_003C91F0(lua_State* L) {
 /* SLUS_218.46 0x003FC7C0 (344 bytes) */
 #if FAMILY_INSTANCE == 127
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003FC490, the object pointer is re-read from its
 // field named D_007F5E58 (func_001F5340 + func_001F4DF0). Finally func_003FD240(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -10308,11 +10308,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -10335,7 +10335,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -10351,12 +10351,12 @@ extern "C" s32 func_003FC7C0(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003FC490) {
             func_001F5340(&f, &o, D_007F5E58);
@@ -10372,9 +10372,9 @@ extern "C" s32 func_003FC7C0(lua_State* L) {
 /* SLUS_218.46 0x003FC920 (344 bytes) */
 #if FAMILY_INSTANCE == 128
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_003FC490, the object pointer is re-read from its
 // field named D_007F5E60 (func_001F5340 + func_001F4DF0). Finally func_003FD1F0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -10389,11 +10389,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -10416,7 +10416,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -10432,12 +10432,12 @@ extern "C" s32 func_003FC920(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_003FC490) {
             func_001F5340(&f, &o, D_007F5E60);
@@ -10453,9 +10453,9 @@ extern "C" s32 func_003FC920(lua_State* L) {
 /* SLUS_218.46 0x0040FB10 (344 bytes) */
 #if FAMILY_INSTANCE == 129
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0040EC00, the object pointer is re-read from its
 // field named D_007F7308 (func_001F5340 + func_001F4DF0). Finally func_004109B0(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -10470,11 +10470,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -10497,7 +10497,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -10513,12 +10513,12 @@ extern "C" s32 func_0040FB10(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0040EC00) {
             func_001F5340(&f, &o, D_007F7308);
@@ -10534,9 +10534,9 @@ extern "C" s32 func_0040FB10(lua_State* L) {
 /* SLUS_218.46 0x0040FC70 (344 bytes) */
 #if FAMILY_INSTANCE == 130
 // Family template: Lua method-dispatch glue (lua_CFunction). Reads the argument count (func_00119AD0, a
-// lua_gettop-like `top - base`), the object pointer from stack slot 1 (func_001199F0), the bound method record
-// from the last stack slot (func_001194F0, accepted only when its type word is 0), and wraps slot 1 in a
-// 12-byte Lua object (vptr + 8-byte value; ctor func_001F47C0, dtor func_001F4700 with -1). If the object's
+// lua_gettop-like `top - base`), the object pointer from stack slot 1 (sq_getinstanceup), the bound method record
+// from the last stack slot (sq_getuserdata, accepted only when its type word is 0), and wraps slot 1 in a
+// 12-byte Lua object (vptr + 8-byte value; ctor SquirrelObject_ConstructFromHandle, dtor func_001F4700 with -1). If the object's
 // type tag (func_001F5720) is not the class tag function func_0040EC00, the object pointer is re-read from its
 // field named D_007F7310 (func_001F5340 + func_001F4DF0). Finally func_00410A00(self, method, L, 2) performs the
 // call. Register/stack evidence: `self` lives in the same aggregate as L and top (Args), the 8-byte value is
@@ -10551,11 +10551,11 @@ struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt
 struct LObj { void* vt; TObj o; };
 extern "C" {
 s32 func_00119AD0(lua_State* L);
-s32 func_001199F0(lua_State* L, s32 idx, void** out, s32 z);
-s32 func_001194F0(lua_State* L, s32 idx, void** out, s32* t);
+s32 sq_getinstanceup(lua_State* L, s32 idx, void** out, s32 z);
+s32 sq_getuserdata(lua_State* L, s32 idx, void** out, s32* t);
 void func_0011AB60(TObj* o);
 s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
-void func_001F47C0(LObj* self, TObj o);
+void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 u8 func_001F5720(LObj* self, void** out);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
 void* func_001F4DF0(LObj* self, void* tag);
@@ -10578,7 +10578,7 @@ static inline TObj GetObj(Args& a, s32 idx) {
 static inline void* GetUD(Args& a, const s32& idx) {
     if (idx > 0 && idx <= a.top) {
         s32 t; void* p;
-        if (func_001194F0(a.L, idx, &p, &t) >= 0) {
+        if (sq_getuserdata(a.L, idx, &p, &t) >= 0) {
             if (t == 0) return p;
         }
     }
@@ -10594,12 +10594,12 @@ extern "C" s32 func_0040FC70(lua_State* L) {
     a.top = func_00119AD0(L);
     void* tag;
     void* tmp;
-    if (func_001199F0(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
+    if (sq_getinstanceup(L, 1, &tmp, 0) < 0) a.self = 0; else a.self = tmp;
     void* fn = GetUD(a, a.top);
     {
         LObj o;
         LObj f;
-        func_001F47C0(&o, GetObj(a, 1));
+        SquirrelObject_ConstructFromHandle(&o, GetObj(a, 1));
         func_001F5720(&o, &tag);
         if (tag != (void*)func_0040EC00) {
             func_001F5340(&f, &o, D_007F7310);

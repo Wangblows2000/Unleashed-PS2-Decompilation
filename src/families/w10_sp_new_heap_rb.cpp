@@ -23,8 +23,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 struct C_0084A630 {
     u32 unk0;
@@ -67,9 +67,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_008520A8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0029A610(const u8& a0) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_008520A8* p = new C_008520A8(a0);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -96,8 +96,8 @@ struct C_0086C510 : C_0086C520 {
 };
 extern "C" {
 void func_000D15C0(const C_0086C520& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 struct C_0086C190 {
     u32 unk0;
@@ -140,9 +140,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0086C498* p) : px(p), pn(p) { func_0098D640(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098DA10(const u8& a0) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0086C498* p = new C_0086C498(a0);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -169,8 +169,8 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 struct C_00862350 {
     u32 unk0;
@@ -213,9 +213,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_00865648* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00927850(const u8& a0) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00865648* p = new C_00865648(a0);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -242,8 +242,8 @@ struct C_0086DFC0 : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 struct C_0086DB50 {
     u32 unk0;
@@ -286,9 +286,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0086DF48* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00994200(const u8& a0) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0086DF48* p = new C_0086DF48(a0);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -315,8 +315,8 @@ struct C_0086DFC0 : C_0086DFD0 {
 };
 extern "C" {
 void func_000D15C0(const C_0086DFD0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 struct C_0086DB50 {
     u32 unk0;
@@ -359,9 +359,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0086DB00* p) : px(p), pn(p) { func_00993E30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00994570(const u8& a0) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0086DB00* p = new C_0086DB00(a0);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -388,8 +388,8 @@ struct C_0086D710 : C_0086D720 {
 };
 extern "C" {
 void func_000D15C0(const C_0086D720& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 struct C_0086D558 {
     u32 unk0;
@@ -432,9 +432,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0086D6F8* p) : px(p), pn(p) { func_0098B880(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0098B920(const u8& a0) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0086D6F8* p = new C_0086D6F8(a0);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif

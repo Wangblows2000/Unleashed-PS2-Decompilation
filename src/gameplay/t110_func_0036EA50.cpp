@@ -13,7 +13,7 @@ extern "C" s32 D_00760540[];
 extern "C" char D_007EBD70[];
 extern "C" G* func_00420340(void);
 extern "C" s32 func_00119AD0(void* o);
-extern "C" void func_001192E0(void* o, s32 i, const char** out);
+extern "C" void sq_getstring(void* o, s32 i, const char** out);
 extern "C" Str func_000F98C0(const Str& s);
 extern "C" void func_0036D590(void* self, const Str& s, s32* out);
 extern "C" s32 func_00100740(const Str& s, const char* t);
@@ -27,10 +27,10 @@ extern "C" s32 func_0036EA50(void* self, void* o) {
     if (n == 3) {
         s32 out;
         const char* v = 0;
-        if (n >= 2) func_001192E0(o, 2, &v);
+        if (n >= 2) sq_getstring(o, 2, &v);
         Str s(v);
         const char* w = 0;
-        if (n >= 3) func_001192E0(o, 3, &w);
+        if (n >= 3) sq_getstring(o, 3, &w);
         Str t(w);
         func_0036D590(self, func_000F98C0(s), &out);
         if (!func_00100740(t, D_007EBD70)) setv(out, 1);

@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" {
-void func_000D6480(s32 n);
-void func_000D64A0();
+void HeapStack_Push(s32 n);
+void HeapStack_Pop();
 void* func_000D6BD0(u32 n);
 void func_000D6BF0(void* p);
 }
@@ -28,9 +28,9 @@ extern "C" void func_000D15C0(const C_0084A6B0& e);
 struct SP { T* px; C_0084A720* pn; };
 extern "C" void func_000E9D30(C_0084A720** pn, T* a, T* b);
 extern "C" void func_002BE640(SP* sp) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     T* p = new T;
-    func_000D64A0();
+    HeapStack_Pop();
     sp->px = p;
     sp->pn = 0;
     sp->pn = new C_00852BF0(p);

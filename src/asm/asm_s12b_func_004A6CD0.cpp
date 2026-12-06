@@ -1,6 +1,6 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original (argument load order around inline singleton getter) */
 #include "common.h"
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_00164070(void);
 extern "C" void func_001FA090(void);
 extern "C" void func_002AF3C0(void);
@@ -223,7 +223,7 @@ L004A6FCC:
     addiu a1, a1, 0x1FC0
     addiu a2, zero, 0x348
     lw a3, 0xC4(v0)
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x50
     lw s0, 0x54(sp)
     beql s0, zero, L004A703C

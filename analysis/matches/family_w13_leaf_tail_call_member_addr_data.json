@@ -2,7 +2,7 @@
  "template": "src/templates/w13_leaf_tail_call_member_addr_data.cpp",
  "template_sha256": "27dbf77c7e3cc6f96a2a8ff6929af981f4fe694760c8568168dcae0eb47c4a5d",
  "generated_source": "src/families/w13_leaf_tail_call_member_addr_data.cpp",
- "generated_source_sha256": "0128023fbbe709272bec9c3c3379bcc7881d80cc7a8aba3e866b7d3e9ecab6f9",
+ "generated_source_sha256": "d01658863770dcaa08c432e904c81cbc473977a1c6549ac597a69216889bb1e1",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -39,8 +39,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "D_007FDE50": "0x007FDE50",
-    "func_000DCD20": "0x000DCD20"
+    "BasicString_AssignCStr": "0x000DCD20",
+    "D_007FDE50": "0x007FDE50"
    },
    "original_bytes_sha256": "9c91ba2d7caef9b2f744790ff3e5697159f7dffa1cf601cd55ad9913aa208ddd",
    "compiled_function_sha256": "4509d0338cf2773ca418a7e94a8377970dfd288d1ac4d899f98604289d66900c",
@@ -56,8 +56,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "D_007FDE50": "0x007FDE50",
-    "func_000DCD20": "0x000DCD20"
+    "BasicString_AssignCStr": "0x000DCD20",
+    "D_007FDE50": "0x007FDE50"
    },
    "original_bytes_sha256": "b1b9dbf2878b504a48c382f0d36471f0e637a8852815c98d77855daec25665db",
    "compiled_function_sha256": "ab454e23c09f8829938e7e6bcddfa7e901034c37a6ba504d88cd07641bfa4555",
@@ -73,8 +73,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "D_007FDE50": "0x007FDE50",
-    "func_000DCD20": "0x000DCD20"
+    "BasicString_AssignCStr": "0x000DCD20",
+    "D_007FDE50": "0x007FDE50"
    },
    "original_bytes_sha256": "2e9764da264f3d2eec75c5aedbf2f05484f92e149961b038bfc9e2649687ff46",
    "compiled_function_sha256": "72ad6358948f68e5e430d6ae60e1008ddbf7460f2b3027a1f79a73d382990115",
@@ -82,5 +82,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

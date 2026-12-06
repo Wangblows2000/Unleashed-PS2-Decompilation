@@ -4,7 +4,7 @@ extern "C" void func_000D2760(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_00119B70(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_00166F20(void);
 extern "C" void func_001670B0(void);
 extern "C" void func_0017FAB0(void);
@@ -3414,7 +3414,7 @@ L001D4EB4:
     addiu a2, a2, -0x35D0
     ldr a1, 0x8E4(sp)
     ldl a1, 0x8EB(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)

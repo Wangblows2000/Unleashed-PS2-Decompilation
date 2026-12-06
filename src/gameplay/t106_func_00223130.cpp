@@ -22,7 +22,7 @@ extern "C" void func_00225060(void*, UnkVirt_00223130*, char*);
 extern "C" void func_006584E0(s32);
 extern "C" void func_000D1CA0();
 extern "C" void func_000D2030(L22*, s32);
-extern "C" void func_00223130(void* self, void* arg) {
+extern "C" void LoadNcpFilesFromArchive(void* self, void* arg) {
     func_000D1D70(arg);
     L22 lst;
     func_000FDEA0(&lst, arg, D_007C5C20);
@@ -52,3 +52,4 @@ extern "C" void func_00223130(void* self, void* arg) {
     func_000D1CA0();
     func_000D2030(&lst, -1);
 }
+/* LoadNcpFilesFromArchive was func_00223130 (address 0x00223130); evidence: analysis/naming/names.csv */

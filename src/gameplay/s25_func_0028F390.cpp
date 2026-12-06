@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_006819D8(char* buf, const char* s);
 extern "C" s32 func_00681AF0(char* s);
-extern "C" void func_000DCD20(void* o, char* s);
+extern "C" void BasicString_AssignCStr(void* o, char* s);
 struct S25P { char pad[4]; char sub[4]; };
 extern S25P* D_00873180;
 extern "C" void func_0028F390(const char* path) {
@@ -17,5 +17,5 @@ extern "C" void func_0028F390(const char* path) {
             break;
         }
     }
-    func_000DCD20(o->sub, buf);
+    BasicString_AssignCStr(o->sub, buf);
 }

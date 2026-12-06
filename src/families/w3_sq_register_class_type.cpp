@@ -17,16 +17,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_000D3720();
 void func_000D3500();
 extern char D_007A6490[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_000D41E0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -34,15 +34,15 @@ extern "C" s32 func_000D41E0(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_000D3720, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_000D3500, D_007A6490, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_000D3500, D_007A6490, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -64,16 +64,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_0021A250();
 void func_00219F80();
 extern char D_007C5B48[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_0021C910(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -81,15 +81,15 @@ extern "C" s32 func_0021C910(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_0021A250, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_00219F80, D_007C5B48, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_00219F80, D_007C5B48, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -111,16 +111,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_0021D3C0();
 void func_0021DD30();
 extern char D_007C5AA8[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_0021F6E0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -128,15 +128,15 @@ extern "C" s32 func_0021F6E0(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_0021D3C0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_0021DD30, D_007C5AA8, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_0021DD30, D_007C5AA8, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -158,16 +158,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_0023B3F0();
 void func_0023B200();
 extern char D_007C7718[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_0023B5D0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -175,15 +175,15 @@ extern "C" s32 func_0023B5D0(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_0023B3F0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_0023B200, D_007C7718, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_0023B200, D_007C7718, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -205,16 +205,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_0023C690();
 void func_0023C490();
 extern char D_007C76F8[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_0023E590(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -222,15 +222,15 @@ extern "C" s32 func_0023E590(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_0023C690, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_0023C490, D_007C76F8, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_0023C490, D_007C76F8, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -252,16 +252,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_0029FDF0();
 void func_0029FE00();
 extern char D_007CCD68[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_002A1670(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -269,15 +269,15 @@ extern "C" s32 func_002A1670(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_0029FDF0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_0029FE00, D_007CCD68, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_0029FE00, D_007CCD68, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -299,16 +299,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_002B9BB0();
 void func_002B9BC0();
 extern char D_007CE378[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_002BB990(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -316,15 +316,15 @@ extern "C" s32 func_002BB990(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_002B9BB0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_002B9BC0, D_007CE378, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_002B9BC0, D_007CE378, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -346,16 +346,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_002C7C60();
 void func_002C76F0();
 extern char D_007CEF00[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_002C8250(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -363,15 +363,15 @@ extern "C" s32 func_002C8250(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_002C7C60, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_002C76F0, D_007CEF00, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_002C76F0, D_007CEF00, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -393,16 +393,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_00224C80();
 void func_002E2B30();
 extern char D_007D02F8[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_002E3CE0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -410,15 +410,15 @@ extern "C" s32 func_002E3CE0(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_00224C80, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_002E2B30, D_007D02F8, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_002E2B30, D_007D02F8, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -440,16 +440,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_002CB7D0();
 void func_002E5040();
 extern char D_007D02A8[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_002E5D80(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -457,15 +457,15 @@ extern "C" s32 func_002E5D80(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_002CB7D0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_002E5040, D_007D02A8, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_002E5040, D_007D02A8, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -487,16 +487,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_003045D0();
 void func_00304380();
 extern char D_007D2800[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_00304770(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -504,15 +504,15 @@ extern "C" s32 func_00304770(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_003045D0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_00304380, D_007D2800, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_00304380, D_007D2800, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -534,16 +534,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_00305140();
 void func_00304EE0();
 extern char D_007D27E0[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_003052C0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -551,15 +551,15 @@ extern "C" s32 func_003052C0(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_00305140, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_00304EE0, D_007D27E0, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_00304EE0, D_007D27E0, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -581,16 +581,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_002CB7C0();
 void func_00305A40();
 extern char D_007D27C0[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_00306A30(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -598,15 +598,15 @@ extern "C" s32 func_00306A30(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_002CB7C0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_00305A40, D_007D27C0, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_00305A40, D_007D27C0, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -628,16 +628,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_003081E0();
 void func_00308010();
 extern char D_007D2968[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_00309CD0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -645,15 +645,15 @@ extern "C" s32 func_00309CD0(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_003081E0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_00308010, D_007D2968, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_00308010, D_007D2968, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -675,16 +675,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_003083E0();
 void func_003081F0();
 extern char D_007D2928[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_0030A3A0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -692,15 +692,15 @@ extern "C" s32 func_0030A3A0(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_003083E0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_003081F0, D_007D2928, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_003081F0, D_007D2928, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -722,16 +722,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_003073C0();
 void func_0030B600();
 extern char D_007D2FD8[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_0030E080(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -739,15 +739,15 @@ extern "C" s32 func_0030E080(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_003073C0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_0030B600, D_007D2FD8, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_0030B600, D_007D2FD8, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -769,16 +769,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_002A2710();
 void func_00312C00();
 extern char D_007D3330[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_00315300(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -786,15 +786,15 @@ extern "C" s32 func_00315300(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_002A2710, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_00312C00, D_007D3330, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_00312C00, D_007D3330, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -816,16 +816,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_0021FF90();
 void func_00317900();
 extern char D_007D3558[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_0031A010(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -833,15 +833,15 @@ extern "C" s32 func_0031A010(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_0021FF90, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_00317900, D_007D3558, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_00317900, D_007D3558, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -863,16 +863,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_002BC350();
 void func_0031BAB0();
 extern char D_007D36B8[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_0031C5D0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -880,15 +880,15 @@ extern "C" s32 func_0031C5D0(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_002BC350, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_0031BAB0, D_007D36B8, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_0031BAB0, D_007D36B8, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -910,16 +910,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_00352100();
 void func_00351EA0();
 extern char D_007E9970[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_003551E0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -927,15 +927,15 @@ extern "C" s32 func_003551E0(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_00352100, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_00351EA0, D_007E9970, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_00351EA0, D_007E9970, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -957,16 +957,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_00359FF0();
 void func_0035A000();
 extern char D_007E9CB8[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_0035AC90(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -974,15 +974,15 @@ extern "C" s32 func_0035AC90(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_00359FF0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_0035A000, D_007E9CB8, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_0035A000, D_007E9CB8, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -1004,16 +1004,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_0035F5C0();
 void func_0035F3C0();
 extern char D_007EACD0[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_0035F9F0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -1021,15 +1021,15 @@ extern "C" s32 func_0035F9F0(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_0035F5C0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_0035F3C0, D_007EACD0, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_0035F3C0, D_007EACD0, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -1051,16 +1051,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_00372AA0();
 void func_003728B0();
 extern char D_007EC988[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_00376CA0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -1068,15 +1068,15 @@ extern "C" s32 func_00376CA0(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_00372AA0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_003728B0, D_007EC988, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_003728B0, D_007EC988, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -1098,16 +1098,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_003C8360();
 void func_003C8190();
 extern char D_007F28E8[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_003C8880(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -1115,15 +1115,15 @@ extern "C" s32 func_003C8880(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_003C8360, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_003C8190, D_007F28E8, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_003C8190, D_007F28E8, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -1145,16 +1145,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_003C9060();
 void func_003C8E90();
 extern char D_007F29B8[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_003C9350(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -1162,15 +1162,15 @@ extern "C" s32 func_003C9350(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_003C9060, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_003C8E90, D_007F29B8, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_003C8E90, D_007F29B8, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -1192,16 +1192,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_003F5CB0();
 void func_003F5AB0();
 extern char D_007F5B80[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_003F6B40(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -1209,15 +1209,15 @@ extern "C" s32 func_003F6B40(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_003F5CB0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_003F5AB0, D_007F5B80, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_003F5AB0, D_007F5B80, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -1239,16 +1239,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_003FC490();
 void func_003FC250();
 extern char D_007F5E78[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_003FCA80(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -1256,15 +1256,15 @@ extern "C" s32 func_003FCA80(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_003FC490, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_003FC250, D_007F5E78, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_003FC250, D_007F5E78, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -1286,16 +1286,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_00407E50();
 void func_00407C50();
 extern char D_007F6D68[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_00408B90(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -1303,15 +1303,15 @@ extern "C" s32 func_00408B90(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_00407E50, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_00407C50, D_007F6D68, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_00407C50, D_007F6D68, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -1333,16 +1333,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_0040EC00();
 void func_0040E9E0();
 extern char D_007F7328[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_0040FDD0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -1350,15 +1350,15 @@ extern "C" s32 func_0040FDD0(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_0040EC00, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_0040E9E0, D_007F7328, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_0040E9E0, D_007F7328, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -1380,16 +1380,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_0042C680();
 void func_0042C490();
 extern char D_007F8FF0[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_0042CBD0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -1397,15 +1397,15 @@ extern "C" s32 func_0042CBD0(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_0042C680, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_0042C490, D_007F8FF0, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_0042C490, D_007F8FF0, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }
@@ -1427,16 +1427,16 @@ struct UnkSqObject { void* vt; u32 _type; void* _unVal; };
 #endif
 extern "C" {
 s32 func_00119AD0(void* v);
-void func_00119AE0(void* v, s32 top);
+void sq_settop(void* v, s32 top);
 void func_0047BBA0();
 void func_0047B9A0();
 extern char D_007FE2A8[];
 void func_000D42E0(UnkSqObject* cls);
 void func_001F46C0(UnkSqObject* self);
-void func_001F4770(UnkSqObject* self, UnkSqObject* src);
+void SquirrelObject_CopyConstruct(UnkSqObject* self, UnkSqObject* src);
 void func_001F4700(UnkSqObject* self, s32 flags);
 s32 func_001F4170(void* v, UnkSqObject* cls, void* tag, const char* name, const char* base);
-void func_001F5D40(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
+void CreateFunction_InObject(UnkSqObject* ret, UnkSqObject* cls, void* fn, const char* name, s32 flags);
 }
 extern "C" s32 func_0047CBA0(UnkSqObject* ret, void* v, const char* name, const char* base) {
     s32 top = func_00119AD0(v);
@@ -1444,15 +1444,15 @@ extern "C" s32 func_0047CBA0(UnkSqObject* ret, void* v, const char* name, const 
     func_001F46C0(&newClass);
     if (func_001F4170(v, &newClass, (void*)func_0047BBA0, name, base)) {
         UnkSqObject f;
-        func_001F5D40(&f, &newClass, (void*)func_0047B9A0, D_007FE2A8, 0);
+        CreateFunction_InObject(&f, &newClass, (void*)func_0047B9A0, D_007FE2A8, 0);
         func_001F4700(&f, -1);
         UnkSqObject c;
-        func_001F4770(&c, &newClass);
+        SquirrelObject_CopyConstruct(&c, &newClass);
         func_000D42E0(&c);
         func_001F4700(&c, -1);
     }
-    func_00119AE0(v, top);
-    func_001F4770(ret, &newClass);
+    sq_settop(v, top);
+    SquirrelObject_CopyConstruct(ret, &newClass);
     func_001F4700(&newClass, -1);
     return 0;
 }

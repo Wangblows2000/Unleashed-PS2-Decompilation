@@ -23,8 +23,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 struct C_0084A630 {
     u32 unk0;
@@ -85,9 +85,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084E0C8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_003FE820(const char* a0, const char* a1, const f32& a2, const f32& a3, const u8& a4, const u8& a5, const u8& a6) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084E0C8* p = new C_0084E0C8(a0, a1, a2, a3, a4, a5, a6);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -114,8 +114,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 struct C_0084A630 {
     u32 unk0;
@@ -176,9 +176,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084E0C8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00417230(const char* a0, const char* a1, const f32& a2, const f32& a3, const u8& a4, const u8& a5, const u8& a6) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084E0C8* p = new C_0084E0C8(a0, a1, a2, a3, a4, a5, a6);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -205,8 +205,8 @@ struct C_00862320 : C_00862330 {
 };
 extern "C" {
 void func_000D15C0(const C_00862330& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 struct C_00862350 {
     u32 unk0;
@@ -267,9 +267,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_00865778* p) : px(p), pn(p) { func_008D2760(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00928B70(const char* a0, const char* a1, const f32& a2, const f32& a3, const u8& a4, const u8& a5, const u8& a6) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00865778* p = new C_00865778(a0, a1, a2, a3, a4, a5, a6);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif

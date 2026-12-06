@@ -5,7 +5,7 @@ extern "C" u8 D_009A6740[];
 extern "C" u8 D_009A6920[];
 extern "C" u8 D_0086D420[];
 extern "C" char* const D_009A5938[];
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0(void* p, s32 f);
 extern "C" void func_00539F80(void* o, void* d, void* m);
 extern "C" void* func_000E5540(void* h, s32 n);
@@ -14,7 +14,7 @@ extern "C" void func_0067ECC8(void* p, s32 v, s32 n);
 static inline void* Heap() {
     if (!D_00872CD8) {
         if (!D_0087436C) {
-            func_000E4C90(D_009A6740);
+            TMainTask_Construct(D_009A6740);
             func_00539F80(D_009A6740, (void*)func_000E4CE0, D_009A6920);
             D_0087436C = 1;
         }

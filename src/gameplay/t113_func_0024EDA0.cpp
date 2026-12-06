@@ -42,7 +42,7 @@ s32 func_0037A6B0(void* self);
 s32 func_0038A820(s32 a);
 void func_002C5C30(s32 id, s32 a, s32 b, s32 c);
 UnkSharedPtr func_00256A50(void* a, void* b);
-void func_0010BBF0(void* p, void* s, s32 a, s32 b, UnkSharedPtr sp);
+void InvokeTargetByIdWithFileLine(void* p, void* s, s32 a, s32 b, UnkSharedPtr sp);
 }
 extern "C" void func_0024EDA0(u8* self) {
     if (self[0xAA5] == 1) return;
@@ -66,5 +66,5 @@ extern "C" void func_0024EDA0(u8* self) {
     self[0x393] = 1;
     *(s32*)(self + 0x2704) = 0;
     UnkSharedPtr t = func_00256A50(D_007C8408, D_007C8410);
-    func_0010BBF0(self + 0x20, D_007C83F0, 0x1A2F, D_00872F48->n17C, t);
+    InvokeTargetByIdWithFileLine(self + 0x20, D_007C83F0, 0x1A2F, D_00872F48->n17C, t);
 }

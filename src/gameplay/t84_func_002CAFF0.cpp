@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void* func_000D6BD0(u32 n);
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0(void*, s32);
 extern void* D_00872CD8;
 extern s8 D_00872C48;
@@ -31,7 +31,7 @@ extern "C" void func_001EC990(void* p, f32 k);
 static inline void* inst() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             __register_global_object(D_00877120, (void*)func_000E4CE0, D_00885AC0);
             D_00872C48 = 1;
         }

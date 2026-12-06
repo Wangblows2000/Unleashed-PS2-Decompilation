@@ -7,7 +7,7 @@ extern "C" void func_00216F00(void);
 extern "C" void func_00217140(void);
 extern "C" void func_00217220(void);
 extern "C" void func_00222FE0(void);
-extern "C" void func_00223130(void);
+extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_00364F90(void);
 extern "C" void func_0036CE50(void);
 extern "C" void func_003A9B60(void);
@@ -43,7 +43,7 @@ extern "C" asm void func_003AA600(void) {
     slti v0, v0, 0x20
     bnez v0, L003AA6D0
     lw s4, 0x50(s3)
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s4)
     lw a0, 0xC(s4)
     lui a1, 0x7F
@@ -81,7 +81,7 @@ L003AA6D4:
     slti v0, v0, 0x20
     bnez v0, L003AA74C
     lw s4, 0x50(s3)
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s4)
     lw a0, 0xC(s4)
     lui a1, 0x7F
@@ -153,7 +153,7 @@ L003AA7DC:
     slti v0, v0, 0x20
     bnez v0, L003AA888
     lw s4, 0x50(s3)
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s4)
     lw a0, 0xC(s4)
     lui a1, 0x7F
@@ -175,7 +175,7 @@ L003AA840:
     slti v0, v0, 0x20
     bnez v0, L003AA888
     lw s4, 0x50(s3)
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s4)
     lw a0, 0xC(s4)
     lui a1, 0x7F
@@ -233,7 +233,7 @@ L003AA918:
     slti v1, v1, 0x20
     bnez v1, L003AA970
     daddu a1, v0, zero
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     lw a0, 0xC(s0)
     lw a0, 0xC(s0)
     lui a1, 0x7F

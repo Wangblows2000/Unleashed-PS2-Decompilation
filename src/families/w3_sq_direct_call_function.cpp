@@ -12,7 +12,7 @@
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -23,7 +23,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -51,7 +51,7 @@ extern "C" s32 func_00308C30(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -62,7 +62,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -90,7 +90,7 @@ extern "C" s32 func_00308D70(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -101,7 +101,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -129,7 +129,7 @@ extern "C" s32 func_00308EB0(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -140,7 +140,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -168,7 +168,7 @@ extern "C" s32 func_00309160(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -179,7 +179,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -207,7 +207,7 @@ extern "C" s32 func_0030E010(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -218,7 +218,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -246,7 +246,7 @@ extern "C" s32 func_003143F0(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -257,7 +257,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -285,7 +285,7 @@ extern "C" s32 func_00314460(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -296,7 +296,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -324,7 +324,7 @@ extern "C" s32 func_00315290(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -335,7 +335,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -363,7 +363,7 @@ extern "C" s32 func_00318BF0(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -374,7 +374,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -402,7 +402,7 @@ extern "C" s32 func_00318C60(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -413,7 +413,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -441,7 +441,7 @@ extern "C" s32 func_00320F30(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -452,7 +452,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -480,7 +480,7 @@ extern "C" s32 func_0035A980(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -491,7 +491,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -519,7 +519,7 @@ extern "C" s32 func_0035A9F0(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -530,7 +530,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -558,7 +558,7 @@ extern "C" s32 func_0035AA60(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -569,7 +569,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -597,7 +597,7 @@ extern "C" s32 func_0035AAD0(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -608,7 +608,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -636,7 +636,7 @@ extern "C" s32 func_0035AB40(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -647,7 +647,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -675,7 +675,7 @@ extern "C" s32 func_0035ABB0(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -686,7 +686,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }
@@ -714,7 +714,7 @@ extern "C" s32 func_0035AC20(void* v) {
 #define DEF_W3_UNKSTACKHANDLER
 extern "C" {
 s32 func_00119AD0(void* v);
-s32 func_001194F0(void* v, s32 idx, void** p, void** tag);
+s32 sq_getuserdata(void* v, s32 idx, void** p, void** tag);
 }
 struct UnkStackHandler {
     s32 _top;
@@ -725,7 +725,7 @@ struct UnkStackHandler {
         if (idx > 0 && idx <= _top) {
             void* otag;
             void* up;
-            if (func_001194F0(v, idx, &up, &otag) >= 0) {
+            if (sq_getuserdata(v, idx, &up, &otag) >= 0) {
                 if (tag == otag) return up;
             }
         }

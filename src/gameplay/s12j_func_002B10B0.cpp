@@ -34,7 +34,7 @@ struct SC { CB* pi; SC(const SC& o) : pi(o.pi) { if (pi) pi->use++; } ~SC() { if
 struct SP { void* px; SC pn; };
 struct Tg { Tg() {} Tg(const Tg&) {} };
 extern "C" SP func_002B25A0(Tg t, void* a, void* b, void* c);
-extern "C" void func_0010BBF0(void* a, void* b, int c, int d, SP p);
+extern "C" void InvokeTargetByIdWithFileLine(void* a, void* b, int c, int d, SP p);
 extern "C" void* func_00164070(void);
 extern "C" void func_002B21E0(void*);
 extern "C" UnkVirt_002B10B0* func_001ED790(void*, int, int);
@@ -74,7 +74,7 @@ extern "C" void func_002B10B0(T* t) {
     func_000DB420(&vb, b.p);
     if (t->info.a) {
         SP p = func_002B25A0(Tg(), t->c0, t->d0, t->e0);
-        func_0010BBF0(s + 0x20, D_007CDB40, 0xE9, k, p);
+        InvokeTargetByIdWithFileLine(s + 0x20, D_007CDB40, 0xE9, k, p);
     }
     func_001F94C0(&t->vA0);
     t->b0 = *(f32*)(s + 0x168);

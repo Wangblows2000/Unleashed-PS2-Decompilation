@@ -2,10 +2,10 @@
 #include "common.h"
 extern "C" void func_0010B540(void);
 extern "C" void func_001171C0(void);
-extern "C" void func_0011AB80(void);
+extern "C" void sq_throwerror(void);
 extern "C" void func_0011CBE0(void);
 extern "C" void func_0013EAD0(void);
-extern "C" void func_001576B0(void);
+extern "C" void SQVM_Push(void);
 #pragma schedule off
 extern "C" asm void func_0011EF10(void) {
     addiu sp, sp, -0x80
@@ -71,7 +71,7 @@ L0011EFE0:
     lw s2, 0x80(s3)
     lui a1, 0x7B
     daddu a0, s3, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x4F88
     lw v1, 0x68(sp)
     daddu s0, v0, zero
@@ -220,7 +220,7 @@ L0011F1E4:
     sw v0, 0x4(s0)
 L0011F218:
     daddu a0, s3, zero
-    jal func_001576B0
+    jal SQVM_Push
     addiu a1, sp, 0x58
     lw v1, 0x58(sp)
     lui v0, 0x800

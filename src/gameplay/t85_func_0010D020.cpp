@@ -3,8 +3,8 @@
 // 256-byte buffer and starts a request on self+0x58; state 1 waits for it (func_000FD610), then installs
 // the results. Returns 1 when finished.
 extern "C" char D_007A94A0[];
-extern "C" void func_000D6480(s32 n);
-extern "C" void func_000D64A0(void);
+extern "C" void HeapStack_Push(s32 n);
+extern "C" void HeapStack_Pop(void);
 extern "C" s32 func_000FD610(void* q);
 extern "C" char* func_000FDA10(void* q, s32 i);
 extern "C" void func_002A3540(void* d, void* s);
@@ -15,7 +15,7 @@ extern "C" void func_00681230(char* d, char* f);
 extern "C" void func_000FD460(void* q, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 func_0010D020(char* self) {
     s32 r = 0;
-    func_000D6480(0xB);
+    HeapStack_Push(0xB);
     switch (*(u8*)(self + 0x84)) {
     case 0: {
         char buf[0x100] = {0};
@@ -39,6 +39,6 @@ extern "C" s32 func_0010D020(char* self) {
         r = 1;
         break;
     }
-    func_000D64A0();
+    HeapStack_Pop();
     return r;
 }

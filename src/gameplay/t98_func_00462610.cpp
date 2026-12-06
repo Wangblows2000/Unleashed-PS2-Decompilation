@@ -9,8 +9,8 @@ extern "C" char D_007FC330[];
 extern "C" void func_002C2510(Sg*);
 extern "C" void func_002C2570();
 extern "C" void func_00539F80(Sg* m, void (*d)(), W19B* b);
-extern "C" void func_000D6480(s32);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(s32);
+extern "C" void HeapStack_Pop();
 extern "C" s32 func_00681230(char*, const char*, ...);
 extern "C" void func_000FD460(void*, s32, s32, s32, s32);
 extern "C" s32 func_000FD610(void*);
@@ -39,7 +39,7 @@ inline Sg* get() {
 }
 extern "C" s32 func_00462610(S* s) {
     s32 r = 0;
-    func_000D6480(0xB);
+    HeapStack_Push(0xB);
     switch (s->b59) {
     case 0: {
         char buf[0x100] = { 0 };
@@ -62,6 +62,6 @@ extern "C" s32 func_00462610(S* s) {
         r = 1;
         break;
     }
-    func_000D64A0();
+    HeapStack_Pop();
     return r;
 }

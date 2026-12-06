@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_00109540(void);
 extern "C" void func_0010BB70(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001F93C0(void);
 extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94D0(void);
@@ -162,7 +162,7 @@ L0099C2AC:
     addiu a0, s1, 0x20
     addiu a1, a1, 0x4E20
     addiu a2, zero, 0x198
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x140
     lw s0, 0x144(sp)
     beql s0, zero, L0099C318

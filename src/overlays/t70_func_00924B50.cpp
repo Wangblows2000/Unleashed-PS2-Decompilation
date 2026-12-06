@@ -163,7 +163,7 @@ V func_001F9D00(const void* m);
 void func_0039CCF0(void* p, const void* name, M924B50* m, void* base);
 void func_0039C9E0(void* p, f32 f, s32 a, s32 b, s32 c);
 s32 func_001ED750(void* p, s32 a, s32 b);
-void func_0010BBF0(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
+void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
 void func_00921910(S_00924B50* s, V a, V b, s32 c, f32 e, s32 d, f32 f);
 void func_0091FE20(S_00924B50* s, f32 f, V v);
 }
@@ -215,7 +215,7 @@ extern "C" void func_00924B50(S_00924B50* s) {
     }
     default: {
         UnkSharedPtr5528 sp(new C_00865528());
-        func_0010BBF0(s->m20, D_009449D0, 0xA94, func_001ED750(D_00872F48, 0, 0), sp);
+        InvokeTargetByIdWithFileLine(s->m20, D_009449D0, 0xA94, func_001ED750(D_00872F48, 0, 0), sp);
         {
             V p(s->v1770);
             V q(s->v1780);

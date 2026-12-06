@@ -13,7 +13,7 @@ struct VM11C3E0 { char pad[0x34]; s32 stackbase; };
 extern "C" Obj11C3E0* func_00157790(VM11C3E0* v, s32 n);
 extern "C" Obj11C3E0* func_00157770(VM11C3E0* v, s32 n);
 extern "C" RC11C3E0* func_0013ED00(RC11C3E0* p, u32 type);
-extern "C" void func_001576B0(VM11C3E0* v, const ObjPtr11C3E0& o);
+extern "C" void SQVM_Push(VM11C3E0* v, const ObjPtr11C3E0& o);
 inline Obj11C3E0* stack_get11C3E0(VM11C3E0* v, s32 idx) {
     if (idx >= 0) return func_00157790(v, idx + v->stackbase - 1);
     return func_00157770(v, idx);
@@ -21,8 +21,8 @@ inline Obj11C3E0* stack_get11C3E0(VM11C3E0* v, s32 idx) {
 extern "C" void func_0011C3E0(VM11C3E0* v, s32 idx) {
     Obj11C3E0* o = stack_get11C3E0(v, idx);
     if (o->type & 0x08000000) {
-        func_001576B0(v, ObjPtr11C3E0(func_0013ED00(o->val.p, o->type)));
+        SQVM_Push(v, ObjPtr11C3E0(func_0013ED00(o->val.p, o->type)));
         return;
     }
-    func_001576B0(v, ObjPtr11C3E0(*o));
+    SQVM_Push(v, ObjPtr11C3E0(*o));
 }

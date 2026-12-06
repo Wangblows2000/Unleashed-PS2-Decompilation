@@ -6,9 +6,9 @@
 extern "C" u8 D_0084AC40[];
 extern "C" u8 D_0084AC70[];
 extern "C" u8 D_00854290[];
-extern "C" void func_00163E30(void*);
+extern "C" void CStateMachineBase_CStateBase_Construct(void*);
 extern "C" u8* func_00324100(u8* p0) {
-    func_00163E30(p0);
+    CStateMachineBase_CStateBase_Construct(p0);
     *(void**)p0 = D_0084AC40;
     *(void**)p0 = D_0084AC70;
     *(void**)p0 = D_00854290;

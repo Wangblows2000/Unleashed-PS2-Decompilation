@@ -12,7 +12,7 @@ extern "C" char D_0087F7B0[];
 extern "C" s32 D_0087F7C4[];
 struct Arg { char pad[0x18]; s32 n18; };
 struct Obj { char pad[0xC]; void* pC; char pad2[0x80C - 0x10]; char m80C[4]; };
-extern "C" void func_00223130(void* p, Arg* a);
+extern "C" void LoadNcpFilesFromArchive(void* p, Arg* a);
 extern "C" s32 func_0010D330(void* m);
 extern "C" s32 func_0010D300(void* m);
 extern "C" s32 func_0010D340(void* m);
@@ -25,7 +25,7 @@ extern "C" void func_00217220(void* p);
 extern "C" void func_00218350(void* p, const char* s, s32 n);
 extern "C" void func_00444C80(Obj* self, Arg* a) {
     if (a->n18 < 0x20) return;
-    func_00223130(self->pC, a);
+    LoadNcpFilesFromArchive(self->pC, a);
     if (func_0010D330(D_0087F7B0)) {
         func_00216E00(self->m80C, func_00222FE0(self->pC, D_007FAA38));
     } else if (func_0010D300(D_0087F7B0)) {

@@ -39,7 +39,7 @@ extern "C" void func_003CA780(void);
 extern "C" void func_003F8840(void);
 extern "C" void func_00417440(void);
 extern "C" void func_00517E30(void);
-extern "C" void func_00539740(void);
+extern "C" void __construct_array(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_00985890(void);
 extern "C" void func_0098B680(void);
@@ -89,7 +89,7 @@ extern "C" asm void func_00987800(void) {
     addiu a1, a1, -0x42A0
     addiu a2, a2, -0x4270
     addiu a3, zero, 0x1C
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0x2
     jal func_000DA100
     addiu a0, s0, 0xB5C
@@ -117,7 +117,7 @@ extern "C" asm void func_00987800(void) {
     addiu a1, a1, -0x7B80
     addiu a2, a2, -0x7BE0
     addiu a3, zero, 0x20
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0x6
     lui v0, 0x87
     sw zero, 0xE74(s0)

@@ -26,7 +26,7 @@ extern "C" void func_00222930(S8* m);
 extern "C" void func_00222940();
 extern "C" void func_00539F80(S8* m, void (*d)(), W* b);
 extern "C" int func_00222AB0(S8* m);
-extern "C" void func_005184C0(M* d, M* a, void* b);
+extern "C" void Matrix4_Multiply(M* d, M* a, void* b);
 extern "C" void* func_003D7D90(void* p);
 extern "C" void func_0051E430(void* a, void* b, int c);
 extern "C" void func_0051D960(void* a, void* b, void* c, void* d, M* m, void* e, int f);
@@ -72,7 +72,7 @@ extern "C" void func_004E54D0(char* self, void* mtx, P* p) {
     a.m[12] = x;
     a.m[13] = y;
     a.m[14] = z;
-    func_005184C0(&m2, &a, mtx);
+    Matrix4_Multiply(&m2, &a, mtx);
     void* n = p->n14;
     func_0051E430(n, func_003D7D90(p), 0);
     func_0051D960(p->n10, p->n14, p->n4, p->n18, &m2, r0, 1);

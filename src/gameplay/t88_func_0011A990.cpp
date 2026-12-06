@@ -14,7 +14,7 @@ struct Proto {
 struct Closure { char pad[0x20]; Obj _function; Obj* _outervalues; };
 struct CI { Instr* _ip; char pad[4]; Obj _closure; char pad2[0x1C - 0x10]; s32 _prevstkbase; char pad3[0x34 - 0x20]; };
 struct VM { char pad[0x34]; s32 _stackbase; char pad2[0x60 - 0x38]; CI* _callsstack; u32 _callsstacksize; };
-extern "C" void func_001576B0(VM* v, Obj* o);
+extern "C" void SQVM_Push(VM* v, Obj* o);
 extern "C" const char* func_0013FB60(Proto* f, VM* v, u32 stackbase, u32 idx, u32 nseq);
 extern "C" const char* func_0011A990(VM* v, u32 level, u32 idx) {
     u32 cstksize = v->_callsstacksize;
@@ -31,7 +31,7 @@ extern "C" const char* func_0011A990(VM* v, u32 level, u32 idx) {
         Closure* c = ci._closure._unVal.pClosure;
         Proto* func = c->_function._unVal.pProto;
         if (func->_noutervalues > (s32)idx) {
-            func_001576B0(v, &c->_outervalues[idx]);
+            SQVM_Push(v, &c->_outervalues[idx]);
             return &func->_outervalues[idx]._name._unVal.pString->_val[0];
         }
         idx -= func->_noutervalues;

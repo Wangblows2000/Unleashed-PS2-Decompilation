@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void* func_000D6BD0(unsigned int n);
-extern "C" s32* func_000D6550(u32 n, s32 a, s32 b, s32 c);
+extern "C" s32* Heap_Alloc(u32 n, s32 a, s32 b, s32 c);
 struct N {
     s32 a0; s32 key; s32 n8; s32 refs; s32 n10; s32* p14; s32* p18; s32* p1C; void* prev; N* next;
     N() { a0 = 1; key = 0; n8 = 0; refs = 0; p18 = 0; p1C = 0; prev = 0; next = 0; p14 = 0; n10 = 0; }
@@ -26,7 +26,7 @@ extern "C" N* func_00440A10(O* o, s32 n, s32 key) {
     }
     if (f) {
         u32 m = (n + 3) & ~3;
-        s32* buf = func_000D6550(m << 3, 0, 0, 0);
+        s32* buf = Heap_Alloc(m << 3, 0, 0, 0);
         f->p14 = buf;
         f->p18 = buf;
         f->p1C = f->p14 + m;

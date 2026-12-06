@@ -3,7 +3,7 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DA100(void);
 extern "C" void TObject_Construct(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_00108940(void);
 extern "C" void func_00192810(void);
@@ -13,7 +13,7 @@ extern "C" void func_001F9760(void);
 extern "C" void func_001FE690(void);
 extern "C" void func_001FE6E0(void);
 extern "C" void func_001FE7A0(void);
-extern "C" void func_001FE960(void);
+extern "C" void Bitset128_ConstructWithBit(void);
 extern "C" void func_001FE9D0(void);
 extern "C" void func_001FEA90(void);
 extern "C" void func_001FEB90(void);
@@ -41,7 +41,7 @@ extern "C" asm void func_004CF120(void) {
     bnez v0, L004CF17C
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -178,7 +178,7 @@ L004CF288:
     addiu a0, sp, 0x70
     daddu s0, v0, zero
     addiu a0, sp, 0x60
-    jal func_001FE960
+    jal Bitset128_ConstructWithBit
     addiu a1, zero, 0x1D
     daddu a0, s0, zero
     jal func_001FEE70
@@ -233,7 +233,7 @@ L004CF3DC:
     bnez v0, L004CF464
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE

@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
 extern "C" void func_000D6BD0(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000FD190(void);
 extern "C" void func_00216E00(void);
@@ -14,7 +14,7 @@ extern "C" void func_00218A70(void);
 extern "C" void func_00218D20(void);
 extern "C" void func_002194A0(void);
 extern "C" void func_00222FE0(void);
-extern "C" void func_00223130(void);
+extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_00286430(void);
 extern "C" void func_002C2510(void);
 extern "C" void func_002C4060(void);
@@ -37,11 +37,11 @@ extern "C" asm void func_004B8240(void) {
     sq s0, 0x0(sp)
     addiu s2, s1, 0x17C
     addiu a1, s1, 0x1A0
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     daddu a0, s2, zero
     addiu s0, s1, 0x18C
     addiu a1, s1, 0x2B8
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     daddu a0, s0, zero
     lui a1, 0x80
     daddu a0, s2, zero
@@ -199,7 +199,7 @@ L004B849C:
     bnez v0, L004B84FC
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE

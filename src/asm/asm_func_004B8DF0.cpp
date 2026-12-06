@@ -10,7 +10,7 @@ extern "C" void func_00218A70(void);
 extern "C" void func_00218D20(void);
 extern "C" void func_002194A0(void);
 extern "C" void func_00222FE0(void);
-extern "C" void func_00223130(void);
+extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_00286430(void);
 extern "C" void func_004B1EA0(void);
 extern "C" void func_004BDD20(void);
@@ -27,11 +27,11 @@ extern "C" asm void func_004B8DF0(void) {
     daddu s0, a0, zero
     addiu s2, s0, 0x17C
     addiu a1, s0, 0x1A0
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     daddu a0, s2, zero
     addiu s1, s0, 0x18C
     addiu a1, s0, 0x2B8
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     daddu a0, s1, zero
     lui a1, 0x80
     daddu a0, s2, zero

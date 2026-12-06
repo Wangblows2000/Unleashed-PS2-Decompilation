@@ -1,6 +1,6 @@
 #include "common.h"
 struct P38 { u32 flags; P38* p4; char pad[0x10]; int n18; };
-extern "C" void func_001576B0(void* a, void* b);
+extern "C" void SQVM_Push(void* a, void* b);
 extern "C" int func_001572A0(void* a, void* b, int c, int d, int e);
 extern "C" int func_0014D000(void* a0, int op, P38* o, void* a3, int t0) {
     int k;
@@ -14,8 +14,8 @@ extern "C" int func_0014D000(void* a0, int op, P38* o, void* a3, int t0) {
     }
     if (o->flags & 0x02000000) {
         if (o->p4->n18) {
-            func_001576B0(a0, o);
-            func_001576B0(a0, a3);
+            SQVM_Push(a0, o);
+            SQVM_Push(a0, a3);
             return func_001572A0(a0, o->p4, k, 2, t0);
         }
     }

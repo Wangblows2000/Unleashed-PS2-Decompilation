@@ -4,7 +4,7 @@ extern "C" int func_0030A6E0(s32*, void*, int);
 extern "C" int func_0030A700(f32*, void*, int);
 extern "C" void func_00116CB0(void*, s32);
 extern "C" void func_00116D90(void*, f32);
-extern "C" int func_0011AB80(void*, void*);
+extern "C" int sq_throwerror(void*, void*);
 extern "C" char D_007D2BF0[];
 template <class T> static inline const T& mx(const T& a, const T& b) { return (a < b) ? b : a; }
 template <class T> static inline const T& mn(const T& a, const T& b) { return (b < a) ? b : a; }
@@ -21,5 +21,5 @@ extern "C" int func_003092B0(void* p) {
             return 1;
         }
     }
-    return func_0011AB80(p, D_007D2BF0);
+    return sq_throwerror(p, D_007D2BF0);
 }

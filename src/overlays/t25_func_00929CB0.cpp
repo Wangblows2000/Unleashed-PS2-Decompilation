@@ -65,7 +65,7 @@ extern "C" C_008621F8 func_001F9D00(void* p);
 extern "C" C_008621F8 func_001F9C80(void* p);
 extern "C" u32 func_002A61B0(void* a, const CC_008D38C0& b);
 extern "C" SP func_008D2D60(const u32& m, const C_008621F8& a, const C_008621F8& b);
-extern "C" void func_0010BBF0(void* a, void* b, s32 c, s32 d, SP e);
+extern "C" void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 static inline u32 GetMask(Idx k) {
     CC_008D38C0 m;
     m = make(k);
@@ -78,6 +78,6 @@ extern "C" s32 func_00929CB0(S* s, X* a) {
     C_008621F8 p = func_001F9D00(s->u4D0);
     C_008621F8 r = func_001F9C80(s->u4D0);
     SP q = func_008D2D60(mask, p, r);
-    func_0010BBF0(s->u20, D_00945190, 0x12D, a->v, q);
+    InvokeTargetByIdWithFileLine(s->u20, D_00945190, 0x12D, a->v, q);
     return 1;
 }

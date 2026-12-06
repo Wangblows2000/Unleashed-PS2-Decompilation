@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_0013EAD0(void);
-extern "C" void func_0013EB70(void);
+extern "C" void __dla__FPv_thunk(void);
 extern "C" void func_0014B7D0(void);
 #pragma schedule off
 extern "C" asm void func_0014B130(void) {
@@ -232,7 +232,7 @@ L0014B450:
     sll v0, s1, 2
     daddu a0, s0, zero
     addu v0, v0, s1
-    jal func_0013EB70
+    jal __dla__FPv_thunk
     sll a1, v0, 2
     ld ra, 0x40(sp)
 L0014B474:

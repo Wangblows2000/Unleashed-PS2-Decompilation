@@ -6,9 +6,9 @@ struct StackInfos { const char* funcname; const char* source; s32 line; };
 extern "C" PrintFn func_0011C840(void*);
 extern "C" s32 func_00135A20(void*, s32, StackInfos*);
 extern "C" s32 func_00119080(void*, s32);
-extern "C" s32 func_00119170(void*, s32, s32*);
+extern "C" s32 sq_getinteger(void*, s32, s32*);
 extern "C" s32 func_001191F0(void*, s32, f32*);
-extern "C" s32 func_001192E0(void*, s32, const char**);
+extern "C" s32 sq_getstring(void*, s32, const char**);
 extern "C" void func_00119B60(void*, s32);
 extern "C" double func_00688688(f32);
 extern "C" const char* func_0011A990(void*, s32, s32);
@@ -45,10 +45,10 @@ extern "C" void func_001577E0(void* v) {
                 seq++;
                 switch (func_00119080(v, -1)) {
                 case 0x01000001: pf(v, D_007AC750, name); break;
-                case 0x05000002: func_00119170(v, -1, &i); pf(v, D_007AC760, name, i); break;
+                case 0x05000002: sq_getinteger(v, -1, &i); pf(v, D_007AC760, name, i); break;
                 case 0x05000004: func_001191F0(v, -1, &f); pf(v, D_007AC770, name, func_00688688(f)); break;
                 case 0x00000800: pf(v, D_007AC780, name); break;
-                case 0x08000010: func_001192E0(v, -1, &s); pf(v, D_007AC798, name, s); break;
+                case 0x08000010: sq_getstring(v, -1, &s); pf(v, D_007AC798, name, s); break;
                 case 0x0A000020: pf(v, D_007AC7A8, name); break;
                 case 0x08000040: pf(v, D_007AC7B8, name); break;
                 case 0x08000100: pf(v, D_007AC7C8, name); break;
@@ -59,7 +59,7 @@ extern "C" void func_001577E0(void* v) {
                 case 0x08004000: pf(v, D_007AC818, name); break;
                 case 0x0A008000: pf(v, D_007AC828, name); break;
                 case 0x08010000: pf(v, D_007AC838, name); break;
-                case 0x01000008: func_00119170(v, -1, &i); pf(v, D_007AC848, name, i ? D_007AC858 : D_007AC860); break;
+                case 0x01000008: sq_getinteger(v, -1, &i); pf(v, D_007AC848, name, i ? D_007AC858 : D_007AC860); break;
                 default: break;
                 }
                 func_00119B60(v, 1);

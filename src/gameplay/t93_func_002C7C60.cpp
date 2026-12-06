@@ -2,7 +2,7 @@
 struct B48 { int w[12]; };
 extern "C" void func_002C7FA0(char* d, char* s);
 extern "C" void func_002C7F90(char* d, char* s);
-extern "C" void func_001F4810(char* d, char* s);
+extern "C" void SquirrelObject_OperatorAssign(char* d, char* s);
 extern "C" void func_002C7F40(char* d, char* s);
 extern "C" void func_0029F7F0(char* d, char* s);
 extern "C" void func_002C7E90(char* d, char* s);
@@ -18,7 +18,7 @@ extern "C" void func_002C7C60(char* d, char* s) {
     func_002C7FA0(d + 4, s + 4);
     *(s16*)(d + 0x3C) = *(s16*)(s + 0x3C);
     func_002C7F90(d + 0x40, s + 0x40);
-    func_001F4810(d + 0x44, s + 0x44);
+    SquirrelObject_OperatorAssign(d + 0x44, s + 0x44);
     *(int*)(d + 0x50) = *(int*)(s + 0x50);
     *(B48*)(d + 0x54) = *(B48*)(s + 0x54);
     func_002C7F40(d + 0x84, s + 0x84);

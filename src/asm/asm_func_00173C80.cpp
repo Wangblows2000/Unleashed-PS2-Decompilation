@@ -4,7 +4,7 @@ extern "C" void func_000D15C0(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000E9D30(void);
 extern "C" void func_00162200(void);
-extern "C" void func_00163E30(void);
+extern "C" void CStateMachineBase_CStateBase_Construct(void);
 extern "C" void func_00167510(void);
 extern "C" void func_00167660(void);
 extern "C" void func_00170A40(void);
@@ -31,7 +31,7 @@ extern "C" asm void func_00173C80(void) {
     addiu a0, zero, 0x5C
     beqz v0, L00173CEC
     daddu s3, v0, zero
-    jal func_00163E30
+    jal CStateMachineBase_CStateBase_Construct
     daddu a0, s3, zero
     lui v1, 0x85
     lui v0, 0x85
@@ -165,7 +165,7 @@ L00173EAC:
     nop
     beqz v0, L00173EDC
     daddu s3, v0, zero
-    jal func_00163E30
+    jal CStateMachineBase_CStateBase_Construct
     daddu a0, s3, zero
     lui v1, 0x85
     lui v0, 0x85

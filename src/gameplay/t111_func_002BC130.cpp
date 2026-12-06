@@ -3,8 +3,8 @@ extern "C" {
 void func_002194A0(void* d, void* s, void* a, s32 b, s32 n);
 void func_00286430(void* p, int f);
 s32 func_00119AD0(void* L);
-void func_001192E0(void* L, s32 i, void* out);
-s32 func_0011AB80(void* L, char* m);
+void sq_getstring(void* L, s32 i, void* out);
+s32 sq_throwerror(void* L, char* m);
 }
 struct S16 { u32 w0; char c[4]; char* p; char* c_str() { return (w0 & 1) ? p : (char*)this + 1; } };
 extern "C" void func_000DCC90(S16*, char*);
@@ -21,7 +21,7 @@ extern "C" s32 func_002BC130(Self* self, void* L) {
     if (top == 3) {
         char* str = 0;
         s32 lt = top < 3;
-        if (!lt) func_001192E0(L, 3, &str);
+        if (!lt) sq_getstring(L, 3, &str);
         S16 s;
         func_000DCC90(&s, str);
         s32 k = 0;
@@ -40,12 +40,12 @@ extern "C" s32 func_002BC130(Self* self, void* L) {
             char* n = (nm->w0 & 1) ? nm->p : (char*)nm + 1;
             s32 v = 0;
             s32 lt2 = top < 2;
-            if (!lt2) func_001192E0(L, 2, &v);
+            if (!lt2) sq_getstring(L, 2, &v);
             C_00850390 a(self->f4C->f10, n, v, k);
             func_00286430(&a, 0);
         }
         func_000D2760(&s, -1);
         return 0;
     }
-    return func_0011AB80(L, D_007CE250);
+    return sq_throwerror(L, D_007CE250);
 }

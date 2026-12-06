@@ -2,7 +2,7 @@
  "template": "src/templates/w15_lpcd_call_b_qi.cpp",
  "template_sha256": "3ce18082c95122d8019b12ad2489e0e24e935534886fcf0114235015ed04a24e",
  "generated_source": "src/families/w15_lpcd_call_b_qi.cpp",
- "generated_source_sha256": "e1d9fc35315530a7db4d8cdf213169aba10864e1b168a9d681846b3259d2d96f",
+ "generated_source_sha256": "cc71facc7c1f5d1f95319cd2e6bef4d1e97b7f2feda7858e7ecd43477f0f9c95",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -33,5 +33,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

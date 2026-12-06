@@ -10,8 +10,8 @@
   "words_total": 22,
   "reasons": [],
   "symbols": {
+    "SquirrelObject_CopyConstruct": "0x001F4770",
     "func_001F4700": "0x001F4700",
-    "func_001F4770": "0x001F4770",
     "func_001F5C00": "0x001F5C00",
     "func_0023FD80": "0x0023FD80"
   },
@@ -24,7 +24,7 @@
     {
       "offset": "0x20",
       "type": "R_MIPS_26",
-      "symbol": "func_001F4770"
+      "symbol": "SquirrelObject_CopyConstruct"
     },
     {
       "offset": "0x30",
@@ -64,13 +64,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6e26a18f8e14aa0c8ae850aabe6ceda45d84ecb8aed4e8ae18dcd12080204c42",
     "source": "src/unsorted/w15_func_0023FA00.cpp",
-    "source_sha256": "c86935b6ae621d36dd40c1393e8eebc418584d9e71e1ff340bcd882cb61e1c85",
+    "source_sha256": "578944742e6a61a70d2c77e2c71c7d929d18eed72cbfb6ede24f74686ae253cb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "1f3e9b4d56d97e1a5244329d2feaa861465f25e25028c3a1cd58eec95d2de0fc",
+    "object_sha256": "bd249f7cdce130a4237b00346304e4350707ac3a5fd7cb2803e7dba741937f03",
     "compiled_function_sha256": "d7c029773edeabfaadf6085c3f986d6ac632e71d362cf838656211c399bf1ffb"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

@@ -111,9 +111,9 @@ extern "C" s32 func_006A3F90() {
 // (`jal f; ...; daddu $v0, $zero, $zero`). 006C1398 the callee.
 // SYMBOL: func_006A7138
 #include "common.h"
-extern "C" void func_006C1398();
+extern "C" void PS2RNA_SetStmHdInfo();
 extern "C" s32 func_006A7138() {
-    func_006C1398();
+    PS2RNA_SetStmHdInfo();
     return 0;
 }
 #endif

@@ -11,13 +11,13 @@
   "reasons": [],
   "symbols": {
     "func_00116D90": "0x00116D90",
-    "func_00119170": "0x00119170"
+    "sq_getinteger": "0x00119170"
   },
   "relocations": [
     {
       "offset": "0x14",
       "type": "R_MIPS_26",
-      "symbol": "func_00119170"
+      "symbol": "sq_getinteger"
     },
     {
       "offset": "0x20",
@@ -42,13 +42,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "15fae41b011a04d12e1db9cd217ce94848d2fcfe374ba56665efcc5082ebc32c",
     "source": "src/unsorted/w15_func_001584C0.cpp",
-    "source_sha256": "2bd6964567691eae787f3086e5dfe3c92b0d85537b7cb841acc77835ac3e1518",
+    "source_sha256": "c0ff6e113c582ebc59e6afee346ea45f2ce9f45f55933d3c266a3607468a6766",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "c90d73295e8156e139cb274c26a0a2e3e6cffe65b67555690dffc483e2644fae",
+    "object_sha256": "1261e3c93e7af6aa2625182656fae9ea8cd12e39ebf5ab36f7922b22c721f8ae",
     "compiled_function_sha256": "06bd19899b2b92178cb6fe5579795a95ad44ec819ab41159e5d0a6c789e1e437"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

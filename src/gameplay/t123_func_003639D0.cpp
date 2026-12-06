@@ -33,14 +33,14 @@ extern "C" char D_007EAE40[];
 extern "C" SP func_00363CC0(const int& id, void* b);
 extern "C" SP func_00363E60(const int& id, void* b);
 extern "C" void* func_0010BB70(void* p);
-extern "C" void func_0010BBF0(void*, char*, int, void*, SP);
+extern "C" void InvokeTargetByIdWithFileLine(void*, char*, int, void*, SP);
 static inline void lgA(S* self, const int& id, const It& n) {
     SP s = func_00363CC0(id, self->b4);
-    func_0010BBF0(self->p0, D_007EAE40, 0x5F, func_0010BB70(n->obj), s);
+    InvokeTargetByIdWithFileLine(self->p0, D_007EAE40, 0x5F, func_0010BB70(n->obj), s);
 }
 static inline void lgB(S* self, const int& id, const It& n) {
     SP s = func_00363E60(id, self->b4);
-    func_0010BBF0(self->p0, D_007EAE40, 0x62, func_0010BB70(n->obj), s);
+    InvokeTargetByIdWithFileLine(self->p0, D_007EAE40, 0x62, func_0010BB70(n->obj), s);
 }
 extern "C" void func_003639D0(S* self, int flag, int id) {
     if (self->p0 == 0) return;

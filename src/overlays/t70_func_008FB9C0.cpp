@@ -90,7 +90,7 @@ s32 func_002A66B0(s32 a, s32 b);
 s32 func_002A6730(s32 a, s32 b);
 UnkSharedPtrD func_008FF910(void* v);
 s32 func_0010BB70(void* p);
-void func_0010BBF0(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
+void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
 void func_008F31C0(void* p, s32 a);
 void func_008F26C0(void* p, s32 a, void* v);
 void func_008F2EB0(void* p, s32 a);
@@ -110,7 +110,7 @@ extern "C" s32 func_008FB9C0(u8* p, Msg8FB9C0* msg) {
     if (func_002A66B0(msg->f10, D_008731BC)) {
         if (*(s32*)(p + 0xAC0) != 0 && *(s32*)(p + 0xC98) != 0) {
             if (*(s32*)(*(u8**)(p + 0xBD0) + 0x9AC) == 0) {
-                func_0010BBF0(p + 0x20, D_00940CD0, 0x194, func_0010BB70(p + 0x20), func_008FF910(msg->v30));
+                InvokeTargetByIdWithFileLine(p + 0x20, D_00940CD0, 0x194, func_0010BB70(p + 0x20), func_008FF910(msg->v30));
             }
             if (func_002A6730(4, msg->f10)) {
                 func_00278870(p, 1.0f);
@@ -122,7 +122,7 @@ extern "C" s32 func_008FB9C0(u8* p, Msg8FB9C0* msg) {
                 func_008F2EB0(p, 2);
                 SetMotion(p, D_0093FB20[0]);
                 s32 one = 1;
-                func_0010BBF0(p + 0x20, D_00940CD0, 0x1A8, msg->f0, func_008D2790(one));
+                InvokeTargetByIdWithFileLine(p + 0x20, D_00940CD0, 0x1A8, msg->f0, func_008D2790(one));
                 return 0;
             }
         } else {
@@ -143,13 +143,13 @@ extern "C" s32 func_008FB9C0(u8* p, Msg8FB9C0* msg) {
         }
         {
             s32 one = 1;
-            func_0010BBF0(p + 0x20, D_00940CD0, 0x1D9, msg->f0, func_008D2790(one));
+            InvokeTargetByIdWithFileLine(p + 0x20, D_00940CD0, 0x1D9, msg->f0, func_008D2790(one));
         }
         if (func_001ED790(D_00872F48, 0, 0)) {
             s32 a = *(s32*)(p + 0x9B8);
             s32 b = *(s32*)(p + 0x9BC);
             s32 c = 1;
-            func_0010BBF0(p + 0x20, D_00940CD0, 0x1E8, msg->f0, func_008D2BA0(a, b, c));
+            InvokeTargetByIdWithFileLine(p + 0x20, D_00940CD0, 0x1E8, msg->f0, func_008D2BA0(a, b, c));
         }
     }
     return 1;

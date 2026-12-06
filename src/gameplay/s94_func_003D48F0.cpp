@@ -2,7 +2,7 @@
 struct S94W { char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(f32 x); };
 struct S94X { char pad[0x24]; s32 f24; };
 extern "C" {
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_000D0230(void* p);
 void func_00539F80(void* p, void* a, void* b);
 void func_000E4CE0();
@@ -20,7 +20,7 @@ extern "C" void func_003D48F0(S94A* self) {
     if (self->fC != self->f8) self->f8 = self->fC;
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_008913A0);
             D_00872C48 = 1;
         }

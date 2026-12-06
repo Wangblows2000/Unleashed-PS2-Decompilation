@@ -171,7 +171,7 @@ extern "C" void func_001FA450(void* self) {
 
 /* SLUS_218.46 0x001FA500 (52 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: build a 0x40-byte temporary with func_005184C0(&tmp), then pass it to func_005182E0(this, &tmp).
+// Family template: build a 0x40-byte temporary with Matrix4_Multiply(&tmp), then pass it to func_005182E0(this, &tmp).
 // Real names and types unknown (64-byte temporary, e.g. a 4x4 matrix).
 // SYMBOL: func_001FA500
 #include "common.h"
@@ -181,11 +181,11 @@ struct W4Mtx44 {
     f32 m[16];
 };
 #endif
-extern "C" void func_005184C0(W4Mtx44* out);
+extern "C" void Matrix4_Multiply(W4Mtx44* out);
 extern "C" void func_005182E0(void* self, W4Mtx44* m);
 extern "C" void func_001FA500(void* self) {
     W4Mtx44 tmp;
-    func_005184C0(&tmp);
+    Matrix4_Multiply(&tmp);
     func_005182E0(self, &tmp);
 }
 #endif

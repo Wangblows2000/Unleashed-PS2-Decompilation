@@ -9,7 +9,7 @@ struct Str {
     ~Str() { func_000D2760(this, -1); }
 };
 extern "C" s32 func_00119AD0(void*);
-extern "C" void func_001192E0(void*, s32, const char**);
+extern "C" void sq_getstring(void*, s32, const char**);
 extern "C" void func_0036D590(void*, Str, s32*);
 extern "C" void func_003692E0(void*, Str, s32*);
 extern "C" char* func_00420340();
@@ -28,10 +28,10 @@ extern "C" s32 func_00369080(void* self, void* args) {
     s32 r1;
     s32 r2;
     const char* a = 0;
-    if (n >= 2) func_001192E0(args, 2, &a);
+    if (n >= 2) sq_getstring(args, 2, &a);
     Str s1(a);
     const char* b = 0;
-    if (n >= 3) func_001192E0(args, 3, &b);
+    if (n >= 3) sq_getstring(args, 3, &b);
     Str s2(b);
     func_0036D590(self, s1, &r1);
     func_003692E0(self, s2, &r2);

@@ -72,14 +72,14 @@ extern "C" s32 D_0087F7BC[];
 extern "C" s32 D_00890D60[];
 extern "C" char D_007EE3D0[];
 extern "C" UnkSharedPtr func_001CF240(s32* k);
-extern "C" void func_0010BBF0(void* p, char* s, s32 n, void* a, UnkSharedPtr sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, char* s, s32 n, void* a, UnkSharedPtr sp);
 extern "C" s32 func_0038C060(Self38C060* self, Arg38C060* a) {
     s32 k = 0;
     switch (a->nC) {
     case 1: {
         void* o = self->arr[a->n10];
         UnkSharedPtr sp = func_001CF240(&k);
-        func_0010BBF0(self->a20, D_007EE3D0, 0x5A2, o, sp);
+        InvokeTargetByIdWithFileLine(self->a20, D_007EE3D0, 0x5A2, o, sp);
         break;
     }
     case 2:

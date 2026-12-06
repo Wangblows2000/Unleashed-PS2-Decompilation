@@ -6,7 +6,7 @@ class C_00850380 : public CO_00286410_00286430 { public: C_00850380() { func_002
 extern "C" {
 C_00850390 func_002843D0(void* o, void* a);
 C_00850380 func_00287870(void* v, void* b);
-void func_00286620(void* d, const void* s);
+void CsdmRCPtr_Assign(void* d, const void* s);
 s32 func_00286520(void* p);
 void* func_002864C0(void* p);
 void func_002827C0(void* v, void* c);
@@ -17,12 +17,12 @@ extern "C" void func_00218A70(void** self, void* a, void* b, void* c) {
     if (*self == 0) return;
     {
         C_00850390 t = func_002843D0(*self, a);
-        func_00286620(&p1, &t);
+        CsdmRCPtr_Assign(&p1, &t);
     }
     if (!func_00286520(&p1)) return;
     {
         C_00850380 t = func_00287870(func_002864C0(&p1), b);
-        func_00286620(&p2, &t);
+        CsdmRCPtr_Assign(&p2, &t);
     }
     if (!func_00286520(&p2)) return;
     func_002827C0(func_002864C0(&p2), c);

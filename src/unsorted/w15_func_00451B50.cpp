@@ -4,7 +4,7 @@
 // roles UNKNOWN.
 #include "common.h"
 extern "C" u8 D_007FB870[];
-extern "C" void func_00223130(s32, s32);
+extern "C" void LoadNcpFilesFromArchive(s32, s32);
 extern "C" s32 func_00222FE0(s32, void*);
 extern "C" void func_00216E00(s32, s32);
 extern "C" void func_000FD190(s32);
@@ -14,7 +14,7 @@ extern "C" void func_00217220(s32);
 extern "C" s32 func_00451BF0(s32);
 extern "C" s32 func_00451B50(u8* p0) {
     u32 t0 = *(u32*)(p0 + 0x4);
-    func_00223130((t0 + 340), (t0 + 48));
+    LoadNcpFilesFromArchive((t0 + 340), (t0 + 48));
     s32 r1 = func_00222FE0((t0 + 340), D_007FB870);
     u32 t3 = *(u32*)(p0 + 0x4);
     func_00216E00((t3 + 292), r1);

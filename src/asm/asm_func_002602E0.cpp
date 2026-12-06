@@ -7,7 +7,7 @@ extern "C" void func_0025E7D0(void);
 extern "C" void func_0025E800(void);
 extern "C" void func_0025EAF0(void);
 extern "C" void func_0025EB40(void);
-extern "C" void func_005184C0(void);
+extern "C" void Matrix4_Multiply(void);
 extern "C" void func_0051D960(void);
 extern "C" void func_0051E430(void);
 extern "C" void func_005239A0(void);
@@ -128,7 +128,7 @@ L00260464:
     nop
     lw a2, 0xB0(sp)
     daddu a1, v0, zero
-    jal func_005184C0
+    jal Matrix4_Multiply
     addiu a0, sp, 0xC0
     lw a0, 0x14(s4)
     lw a1, 0x28(s3)

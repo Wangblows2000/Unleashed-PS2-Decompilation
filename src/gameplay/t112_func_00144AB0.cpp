@@ -9,7 +9,7 @@ struct E144AB0 {
         }
     }
 };
-extern "C" void func_0013EB70(void* p, u32 n);
+extern "C" void __dla__FPv_thunk(void* p, u32 n);
 extern "C" void func_00149EA0(void* a, void* b);
 extern "C" void func_000D6BF0(void* p);
 struct VE144AB0 {
@@ -19,7 +19,7 @@ struct VE144AB0 {
     ~VE144AB0() {
         if (cap) {
             for (u32 i = 0; i < size; i++) (data + i)->~E144AB0();
-            func_0013EB70(data, cap << 3);
+            __dla__FPv_thunk(data, cap << 3);
         }
     }
 };
@@ -28,7 +28,7 @@ struct VP144AB0 {
     u32 size;
     u32 cap;
     ~VP144AB0() {
-        if (cap) func_0013EB70(data, cap << 2);
+        if (cap) __dla__FPv_thunk(data, cap << 2);
     }
 };
 struct P8_144AB0 { char pad[0xC]; u32 c; u32 d; };

@@ -3,8 +3,8 @@
 
 /* SLUS_218.46 0x00223BB0 (144 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: f(h, S8 s /* unused */, a, Vec3 v, x): local copy of v, then func_0011AAD0(h), func_00116C00(h, x, -1),
-// func_00223C40(h, a, copy /* by value */, 0), func_00119B90(h, -3, 0), func_00119B70(h). Callee of w16_fwd_v3_s8_call.
+// Family template: f(h, S8 s /* unused */, a, Vec3 v, x): local copy of v, then sq_pushobject(h), sq_pushstring(h, x, -1),
+// func_00223C40(h, a, copy /* by value */, 0), sq_newslot(h, -3, 0), func_00119B70(h). Callee of w16_fwd_v3_s8_call.
 // Roles TENTATIVE.
 // SYMBOL: func_00223BB0
 #include "common.h"
@@ -17,25 +17,25 @@ struct W16VsS8 {
     u32 a;
     u32 b;
 };
-extern "C" void func_0011AAD0(u32 h);
-extern "C" void func_00116C00(u32 h, u32 x, s32 m);
+extern "C" void sq_pushobject(u32 h);
+extern "C" void sq_pushstring(u32 h, u32 x, s32 m);
 extern "C" void func_00223C40(u32 h, u32 a, W16VsV3 v, u32 z);
-extern "C" void func_00119B90(u32 h, s32 m, u32 z);
+extern "C" void sq_newslot(u32 h, s32 m, u32 z);
 extern "C" void func_00119B70(u32 h);
 extern "C" void func_00223BB0(u32 h, W16VsS8 s, u32 a, const W16VsV3* v, u32 x) {
     W16VsV3 t = *v;
-    func_0011AAD0(h);
-    func_00116C00(h, x, -1);
+    sq_pushobject(h);
+    sq_pushstring(h, x, -1);
     func_00223C40(h, a, t, 0);
-    func_00119B90(h, -3, 0);
+    sq_newslot(h, -3, 0);
     func_00119B70(h);
 }
 #endif
 
 /* SLUS_218.46 0x00223EF0 (144 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: f(h, S8 s /* unused */, a, Vec3 v, x): local copy of v, then func_0011AAD0(h), func_00116C00(h, x, -1),
-// func_00223F80(h, a, copy /* by value */, 0), func_00119B90(h, -3, 0), func_00119B70(h). Callee of w16_fwd_v3_s8_call.
+// Family template: f(h, S8 s /* unused */, a, Vec3 v, x): local copy of v, then sq_pushobject(h), sq_pushstring(h, x, -1),
+// func_00223F80(h, a, copy /* by value */, 0), sq_newslot(h, -3, 0), func_00119B70(h). Callee of w16_fwd_v3_s8_call.
 // Roles TENTATIVE.
 // SYMBOL: func_00223EF0
 #include "common.h"
@@ -48,25 +48,25 @@ struct W16VsS8 {
     u32 a;
     u32 b;
 };
-extern "C" void func_0011AAD0(u32 h);
-extern "C" void func_00116C00(u32 h, u32 x, s32 m);
+extern "C" void sq_pushobject(u32 h);
+extern "C" void sq_pushstring(u32 h, u32 x, s32 m);
 extern "C" void func_00223F80(u32 h, u32 a, W16VsV3 v, u32 z);
-extern "C" void func_00119B90(u32 h, s32 m, u32 z);
+extern "C" void sq_newslot(u32 h, s32 m, u32 z);
 extern "C" void func_00119B70(u32 h);
 extern "C" void func_00223EF0(u32 h, W16VsS8 s, u32 a, const W16VsV3* v, u32 x) {
     W16VsV3 t = *v;
-    func_0011AAD0(h);
-    func_00116C00(h, x, -1);
+    sq_pushobject(h);
+    sq_pushstring(h, x, -1);
     func_00223F80(h, a, t, 0);
-    func_00119B90(h, -3, 0);
+    sq_newslot(h, -3, 0);
     func_00119B70(h);
 }
 #endif
 
 /* SLUS_218.46 0x00224180 (144 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: f(h, S8 s /* unused */, a, Vec3 v, x): local copy of v, then func_0011AAD0(h), func_00116C00(h, x, -1),
-// func_00224210(h, a, copy /* by value */, 0), func_00119B90(h, -3, 0), func_00119B70(h). Callee of w16_fwd_v3_s8_call.
+// Family template: f(h, S8 s /* unused */, a, Vec3 v, x): local copy of v, then sq_pushobject(h), sq_pushstring(h, x, -1),
+// func_00224210(h, a, copy /* by value */, 0), sq_newslot(h, -3, 0), func_00119B70(h). Callee of w16_fwd_v3_s8_call.
 // Roles TENTATIVE.
 // SYMBOL: func_00224180
 #include "common.h"
@@ -79,25 +79,25 @@ struct W16VsS8 {
     u32 a;
     u32 b;
 };
-extern "C" void func_0011AAD0(u32 h);
-extern "C" void func_00116C00(u32 h, u32 x, s32 m);
+extern "C" void sq_pushobject(u32 h);
+extern "C" void sq_pushstring(u32 h, u32 x, s32 m);
 extern "C" void func_00224210(u32 h, u32 a, W16VsV3 v, u32 z);
-extern "C" void func_00119B90(u32 h, s32 m, u32 z);
+extern "C" void sq_newslot(u32 h, s32 m, u32 z);
 extern "C" void func_00119B70(u32 h);
 extern "C" void func_00224180(u32 h, W16VsS8 s, u32 a, const W16VsV3* v, u32 x) {
     W16VsV3 t = *v;
-    func_0011AAD0(h);
-    func_00116C00(h, x, -1);
+    sq_pushobject(h);
+    sq_pushstring(h, x, -1);
     func_00224210(h, a, t, 0);
-    func_00119B90(h, -3, 0);
+    sq_newslot(h, -3, 0);
     func_00119B70(h);
 }
 #endif
 
 /* SLUS_218.46 0x00224410 (144 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: f(h, S8 s /* unused */, a, Vec3 v, x): local copy of v, then func_0011AAD0(h), func_00116C00(h, x, -1),
-// func_002244A0(h, a, copy /* by value */, 0), func_00119B90(h, -3, 0), func_00119B70(h). Callee of w16_fwd_v3_s8_call.
+// Family template: f(h, S8 s /* unused */, a, Vec3 v, x): local copy of v, then sq_pushobject(h), sq_pushstring(h, x, -1),
+// func_002244A0(h, a, copy /* by value */, 0), sq_newslot(h, -3, 0), func_00119B70(h). Callee of w16_fwd_v3_s8_call.
 // Roles TENTATIVE.
 // SYMBOL: func_00224410
 #include "common.h"
@@ -110,17 +110,17 @@ struct W16VsS8 {
     u32 a;
     u32 b;
 };
-extern "C" void func_0011AAD0(u32 h);
-extern "C" void func_00116C00(u32 h, u32 x, s32 m);
+extern "C" void sq_pushobject(u32 h);
+extern "C" void sq_pushstring(u32 h, u32 x, s32 m);
 extern "C" void func_002244A0(u32 h, u32 a, W16VsV3 v, u32 z);
-extern "C" void func_00119B90(u32 h, s32 m, u32 z);
+extern "C" void sq_newslot(u32 h, s32 m, u32 z);
 extern "C" void func_00119B70(u32 h);
 extern "C" void func_00224410(u32 h, W16VsS8 s, u32 a, const W16VsV3* v, u32 x) {
     W16VsV3 t = *v;
-    func_0011AAD0(h);
-    func_00116C00(h, x, -1);
+    sq_pushobject(h);
+    sq_pushstring(h, x, -1);
     func_002244A0(h, a, t, 0);
-    func_00119B90(h, -3, 0);
+    sq_newslot(h, -3, 0);
     func_00119B70(h);
 }
 #endif

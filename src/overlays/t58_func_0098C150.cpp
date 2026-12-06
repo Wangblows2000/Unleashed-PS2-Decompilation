@@ -84,7 +84,7 @@ extern "C" C_0086BA78 D_007C2DD0;
 extern void* D_00872FCC;
 extern "C" s32 func_00680488();
 extern "C" void* func_001FE690(const B16&);
-extern "C" void* func_001FE960(const B16&, s32);
+extern "C" void* Bitset128_ConstructWithBit(const B16&, s32);
 extern "C" void* func_001FEF90(void*, void*, void*);
 extern "C" Cnt func_002F3800(Cnt*, s32);
 extern "C" s32 func_002F37E0(Cnt*);
@@ -110,7 +110,7 @@ extern "C" void func_0098C150(O* s) {
         s->fA84 += 1.0f;
         if (s->fA84 > 2.0f) {
             C_0086BA78 c(s->vB50);
-            x.u58 = func_001FEF90(D_00872FCC, func_001FE690(B16()), func_001FE960(B16(), 0x1B));
+            x.u58 = func_001FEF90(D_00872FCC, func_001FE690(B16()), Bitset128_ConstructWithBit(B16(), 0x1B));
             c.y += 0.5f;
             x.u5C = 100.0f;
             x.u64 = 4;

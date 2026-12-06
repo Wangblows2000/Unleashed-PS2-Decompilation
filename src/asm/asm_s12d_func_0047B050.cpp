@@ -1,6 +1,6 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original */
 #include "common.h"
-extern "C" void func_000DCD20(void);
+extern "C" void BasicString_AssignCStr(void);
 extern "C" void func_000E1670(void);
 extern "C" void func_000E18A0(void);
 extern "C" void func_00100740(void);
@@ -259,7 +259,7 @@ L0047B338:
     sw v0, 0x48(sp)
     lui a1, 0x80
     addiu a0, s2, 0x5E0
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x2190
     b L0047B424
     nop
@@ -275,7 +275,7 @@ L0047B3F0:
     addiu a1, a1, -0x1FA0
     lui a1, 0x80
     addiu a0, s2, 0x5E0
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x21B0
 L0047B424:
     ld ra, 0x30(sp)

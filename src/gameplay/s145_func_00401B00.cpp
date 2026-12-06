@@ -19,7 +19,7 @@ extern int D_008735D8;
 extern char* D_008735D4;
 extern void* D_00872F58;
 extern "C" char D_00857980[], D_008579B0[], D_00857A30[], D_0084A2C0[], D_007C2DD0[];
-extern "C" void func_000E4C90(SB*);
+extern "C" void TMainTask_Construct(SB*);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(void*, void (*)(), W19B*);
 extern "C" int func_000E5540(SB*, int);
@@ -34,7 +34,7 @@ extern "C" char* func_00552A30(void*, int, int);
 extern "C" char* func_0059DE20(char*, f32);
 static inline SB* getB() {
     if (!D_00872CD8) {
-        if (!D_00872C48) { func_000E4C90(&D_00877120); func_00539F80(&D_00877120, func_000E4CE0, &D_00891F30); D_00872C48 = 1; }
+        if (!D_00872C48) { TMainTask_Construct(&D_00877120); func_00539F80(&D_00877120, func_000E4CE0, &D_00891F30); D_00872C48 = 1; }
         D_00872CD8 = &D_00877120;
     }
     return D_00872CD8;

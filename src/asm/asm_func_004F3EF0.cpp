@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000E1670(void);
 extern "C" void func_000E18A0(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001ED750(void);
 extern "C" void func_003C2670(void);
 extern "C" void func_003EC5F0(void);
@@ -78,7 +78,7 @@ L004F3FD4:
     addiu a1, a1, 0x4D40
     addiu a2, zero, 0xEF
     daddu a3, v0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x20
     lw s0, 0x24(sp)
     beql s0, zero, L004F4050

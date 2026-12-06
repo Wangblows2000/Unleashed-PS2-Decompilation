@@ -3,7 +3,7 @@
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x008EA1C0 (368 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: C_00866548 func(self): t (C_00866548, vptr at +0xC) initialised by func_001F94C0; sp = func_008EAC80(t); func_0010BBF0(self + 0x20, D_00975350, 234,
+// Family template: C_00866548 func(self): t (C_00866548, vptr at +0xC) initialised by func_001F94C0; sp = func_008EAC80(t); InvokeTargetByIdWithFileLine(self + 0x20, D_00975350, 234,
 // func_001ED750(D_gp, 0, 0), sp); t.y += 0.5f; return C_00866548(t) (copy constructor body calls func_001F9760(this, &o)). Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_008EA1C0
 #include "common.h"
@@ -88,13 +88,13 @@ extern void* D_00872F48;
 extern "C" void func_001F94C0(C_00866548* p);
 extern "C" W21SpObj func_008EAC80(const C_00866548& a);
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, void* c, W21SpObj sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" C_00866548 func_008EA1C0(u8* self) {
     C_00866548 t;
     func_001F94C0(&t);
     {
         W21SpObj sp = func_008EAC80(t);
-        func_0010BBF0(self + 0x20, D_00975350, 234, func_001ED750(D_00872F48, 0, 0), sp);
+        InvokeTargetByIdWithFileLine(self + 0x20, D_00975350, 234, func_001ED750(D_00872F48, 0, 0), sp);
     }
     t.y += 0.5f;
     return C_00866548(t);
@@ -103,7 +103,7 @@ extern "C" C_00866548 func_008EA1C0(u8* self) {
 
 /* PS2ROOT/BIN/ENM_NIGH.BIN 0x00900440 (368 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: C_00866548 func(self): t (C_00866548, vptr at +0xC) initialised by func_001F94C0; sp = func_008EAC80(t); func_0010BBF0(self + 0x20, D_00977400, 243,
+// Family template: C_00866548 func(self): t (C_00866548, vptr at +0xC) initialised by func_001F94C0; sp = func_008EAC80(t); InvokeTargetByIdWithFileLine(self + 0x20, D_00977400, 243,
 // func_001ED750(D_gp, 0, 0), sp); t.y += 0.5f; return C_00866548(t) (copy constructor body calls func_001F9760(this, &o)). Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_00900440
 #include "common.h"
@@ -188,13 +188,13 @@ extern void* D_00872F48;
 extern "C" void func_001F94C0(C_00866548* p);
 extern "C" W21SpObj func_008EAC80(const C_00866548& a);
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, void* c, W21SpObj sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" C_00866548 func_00900440(u8* self) {
     C_00866548 t;
     func_001F94C0(&t);
     {
         W21SpObj sp = func_008EAC80(t);
-        func_0010BBF0(self + 0x20, D_00977400, 243, func_001ED750(D_00872F48, 0, 0), sp);
+        InvokeTargetByIdWithFileLine(self + 0x20, D_00977400, 243, func_001ED750(D_00872F48, 0, 0), sp);
     }
     t.y += 0.5f;
     return C_00866548(t);

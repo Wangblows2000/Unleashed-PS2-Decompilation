@@ -3,7 +3,7 @@
 extern "C" void func_000DB420(void);
 extern "C" void func_000ED2F0(void);
 extern "C" void func_000ED300(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_0016F6D0(void);
 extern "C" void func_001DA790(void);
 extern "C" void func_001E9100(void);
@@ -69,7 +69,7 @@ L0032E544:
     addiu a1, a1, 0x4C40
     addiu a2, zero, 0x142
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x250
     lw s2, 0x254(sp)
     beql s2, zero, L0032E5B0
@@ -131,7 +131,7 @@ L0032E628:
     addiu a1, a1, 0x4C40
     addiu a2, zero, 0x143
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x240
     lw s2, 0x244(sp)
     beql s2, zero, L0032E694
@@ -193,7 +193,7 @@ L0032E70C:
     addiu a1, a1, 0x4C40
     addiu a2, zero, 0x145
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x230
     lw s2, 0x234(sp)
     beql s2, zero, L0032E778
@@ -337,7 +337,7 @@ L0032E938:
     addiu a1, a1, 0x4C40
     addiu a2, zero, 0x160
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x220
     lw s2, 0x224(sp)
     beql s2, zero, L0032E9A4
@@ -399,7 +399,7 @@ L0032EA1C:
     addiu a1, a1, 0x4C40
     addiu a2, zero, 0x162
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x210
     lw s2, 0x214(sp)
     beql s2, zero, L0032EA88
@@ -512,7 +512,7 @@ L0032EBC8:
     addiu a1, a1, 0x4C40
     addiu a2, zero, 0x17F
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x200
     lw s2, 0x204(sp)
     beql s2, zero, L0032EC34
@@ -578,7 +578,7 @@ L0032ECBC:
     daddu a3, s0, zero
     addiu a1, a1, 0x4C40
     addiu a2, zero, 0x185
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x1F0
     lw s0, 0x1F4(sp)
     beql s0, zero, L0032ED28

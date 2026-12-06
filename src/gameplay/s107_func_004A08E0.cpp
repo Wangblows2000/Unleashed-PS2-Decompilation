@@ -6,7 +6,7 @@ extern S509 D_00877120;
 extern W19B D_00898290;
 extern S509* D_00872CD8;
 extern s8 D_00872C48;
-extern "C" void func_000E4C90(S509*);
+extern "C" void TMainTask_Construct(S509*);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" void* func_000E5540(S509*, int);
@@ -17,7 +17,7 @@ struct S { char p0[0x1C]; void* v1c; char p1[0x48 - 0x20]; void* v48; char p2[0x
 extern "C" S* func_004A08E0(char* self, B56* a1) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(&D_00877120);
+            TMainTask_Construct(&D_00877120);
             func_00539F80(&D_00877120, func_000E4CE0, &D_00898290);
             D_00872C48 = 1;
         }

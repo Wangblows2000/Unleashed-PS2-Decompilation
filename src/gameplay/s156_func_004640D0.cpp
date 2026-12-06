@@ -13,7 +13,7 @@ extern "C" UV* func_00109540(void* a, int b);
 extern "C" V* func_001FE7A0(void* o, int a, int b);
 extern "C" V* func_001FE6E0(void* o);
 extern "C" V* func_001FE690(void* o);
-extern "C" V* func_001FE960(void* o, int a);
+extern "C" V* Bitset128_ConstructWithBit(void* o, int a);
 extern "C" V* func_001FEE70(void* a, void* b);
 extern "C" void func_002152F0(void* a, void* b);
 extern "C" void func_001FE260(void* a, void* b);
@@ -29,6 +29,6 @@ extern "C" void func_004640D0(Ob* self) {
     int t1 = func_000FDA10(func_000FDA10(s3, 3), 1)->b;
     func_00109110(self, func_000FDA10(func_000FDA10(s3, 3), 1)->a, t1);
     UV* s4 = func_00109540(self, 0);
-    s4->v3(func_001FEE70(func_001FE690(&tc), func_001FE960(&td, 0x10)));
+    s4->v3(func_001FEE70(func_001FE690(&tc), Bitset128_ConstructWithBit(&td, 0x10)));
     func_001FE260(func_00109540(self, 0), self->f);
 }

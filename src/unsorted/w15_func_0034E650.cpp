@@ -9,10 +9,10 @@ extern "C" u8 D_0084BC80[];
 extern "C" u8 D_00854970[];
 extern "C" u8 D_0084A2C0[];
 extern "C" u8 D_007C2DD0[];
-extern "C" void func_00163E30(void*);
+extern "C" void CStateMachineBase_CStateBase_Construct(void*);
 extern "C" void func_001F9760(void*, void*);
 extern "C" u8* func_0034E650(u8* p0) {
-    func_00163E30(p0);
+    CStateMachineBase_CStateBase_Construct(p0);
     *(void**)p0 = D_0084B4B0;
     *(void**)p0 = D_0084B470;
     *(void**)p0 = D_0084BC80;

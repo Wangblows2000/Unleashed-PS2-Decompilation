@@ -40,14 +40,14 @@ extern "C" void* D_00872F48;
 extern "C" char D_007D4F90[];
 extern "C" SP func_0033C380(u8*);
 extern "C" void* func_001ED750(void*, s32, s32);
-extern "C" void func_0010BBF0(void*, const char*, s32, void*, SP);
+extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, void*, SP);
 extern "C" u8 func_00331E10(char* s) {
     s32 b = get()->x28 == 0x19;
     if (b) return 1;
     u8 res = 0;
     {
         SP p = func_0033C380(&res);
-        func_0010BBF0(s + 0x20, D_007D4F90, 0x3B4, func_001ED750(D_00872F48, 0, 0), p);
+        InvokeTargetByIdWithFileLine(s + 0x20, D_007D4F90, 0x3B4, func_001ED750(D_00872F48, 0, 0), p);
     }
     return res;
 }

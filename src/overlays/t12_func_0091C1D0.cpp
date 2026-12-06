@@ -29,7 +29,7 @@ void func_0029BBE0(void* p, s32 a);
 void func_0029BC90(void* p, s32 a);
 void func_0029BC70(void* p, s32 a);
 void* func_001FE690(B16*);
-void* func_001FE960(B16*, s32);
+void* Bitset128_ConstructWithBit(B16*, s32);
 s32 func_001FEE70(void*, void*);
 void* func_00552A30(void*, s32, s32);
 void* func_0059DE20(void* p, f32 r);
@@ -41,7 +41,7 @@ inline s32 GetK() {
     B16 t40;
     B16 t30;
     void* a = func_001FE690(&t40);
-    void* b = func_001FE960(&t30, 0x10);
+    void* b = Bitset128_ConstructWithBit(&t30, 0x10);
     return func_001FEE70(a, b);
 }
 inline void* MakeShape() {

@@ -134,7 +134,7 @@ extern "C" s32 func_002A5FC0(const CC_0098D1D0&);
 extern "C" s32 func_002A64D0(s32);
 extern "C" s32 func_002A61B0(s32, const CC_0098D1D0&);
 extern "C" UnkSharedPtr func_00998160(s32*, void*, C_0086E170*);
-extern "C" void func_0010BBF0(void*, const char*, s32, s32, UnkSharedPtr);
+extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, UnkSharedPtr);
 extern "C" s32 func_001ED750(void*, s32, s32);
 struct A1 { s32 u0; };
 struct PE74 { u8 p0[0xBE8]; f32 fBE8; u8 pBEC[0x1040 - 0xBEC]; u8 u1040[4]; };
@@ -164,7 +164,7 @@ extern "C" s32 func_00997750(S* s, A1* a) {
     func_001F94D0(&v, s->pE74->fBE8);
     {
         UnkSharedPtr r = func_00998160(&x, s->pE74->u1040, &v);
-        func_0010BBF0(s->u20, D_0099BCA0, 0xB8, a->u0, r);
+        InvokeTargetByIdWithFileLine(s->u20, D_0099BCA0, 0xB8, a->u0, r);
     }
     if (a->u0 == func_001ED750(D_00872F48, 0, 0)) {
         D_00874438 = 1;

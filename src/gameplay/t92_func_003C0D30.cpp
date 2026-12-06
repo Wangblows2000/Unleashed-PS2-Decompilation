@@ -26,7 +26,7 @@ extern "C" u32 D_00872F48;
 extern "C" char D_007F1FD0[];
 extern "C" void* func_001ED750(u32 a, s32 b, s32 c);
 extern "C" SP func_003C2360();
-extern "C" void func_0010BBF0(void* a, const char* s, s32 n, void* x, SP p);
+extern "C" void InvokeTargetByIdWithFileLine(void* a, const char* s, s32 n, void* x, SP p);
 extern "C" void func_003D83D0(void* a, f32 f);
 extern "C" void func_003C18C0(void* s, s32 n);
 struct Self {
@@ -42,7 +42,7 @@ extern "C" void func_003C0D30(Self* s) {
     {
         void* x = func_001ED750(D_00872F48, 0, 0);
         SP t = func_003C2360();
-        func_0010BBF0(s->f20, D_007F1FD0, 0x147, x, t);
+        InvokeTargetByIdWithFileLine(s->f20, D_007F1FD0, 0x147, x, t);
     }
     s->f212 = 0;
     s->f214 = 0;

@@ -3,18 +3,18 @@
 
 /* SLUS_218.46 0x004101A0 (100 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: Lua-glue setter (names TENTATIVE): n = func_00119AD0(L); if (n != 2) return -1; x = 0; if (n >= 2) func_00119170(L, 2, &x);
+// Family template: Lua-glue setter (names TENTATIVE): n = func_00119AD0(L); if (n != 2) return -1; x = 0; if (n >= 2) sq_getinteger(L, 2, &x);
 // *(int*)(self + 4) = x; return 0.
 // SYMBOL: func_004101A0
 #include "common.h"
 extern "C" int func_00119AD0(void* L);
-extern "C" void func_00119170(void* L, int i, int* out);
+extern "C" void sq_getinteger(void* L, int i, int* out);
 struct W20O_004101A0 { u8 p[4]; int w; };
 extern "C" int func_004101A0(W20O_004101A0* o, void* L) {
     int n = func_00119AD0(L);
     if (n == 2) {
         int x = 0;
-        if (n >= 2) func_00119170(L, 2, &x);
+        if (n >= 2) sq_getinteger(L, 2, &x);
         o->w = x;
         return 0;
     }
@@ -24,18 +24,18 @@ extern "C" int func_004101A0(W20O_004101A0* o, void* L) {
 
 /* SLUS_218.46 0x004102A0 (100 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: Lua-glue setter (names TENTATIVE): n = func_00119AD0(L); if (n != 2) return -1; x = 0; if (n >= 2) func_00119170(L, 2, &x);
+// Family template: Lua-glue setter (names TENTATIVE): n = func_00119AD0(L); if (n != 2) return -1; x = 0; if (n >= 2) sq_getinteger(L, 2, &x);
 // *(int*)(self + 28) = x; return 0.
 // SYMBOL: func_004102A0
 #include "common.h"
 extern "C" int func_00119AD0(void* L);
-extern "C" void func_00119170(void* L, int i, int* out);
+extern "C" void sq_getinteger(void* L, int i, int* out);
 struct W20O_004102A0 { u8 p[28]; int w; };
 extern "C" int func_004102A0(W20O_004102A0* o, void* L) {
     int n = func_00119AD0(L);
     if (n == 2) {
         int x = 0;
-        if (n >= 2) func_00119170(L, 2, &x);
+        if (n >= 2) sq_getinteger(L, 2, &x);
         o->w = x;
         return 0;
     }

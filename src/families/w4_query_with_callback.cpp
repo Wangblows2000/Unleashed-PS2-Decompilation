@@ -3,270 +3,270 @@
 
 /* SLUS_218.46 0x0021FFA0 (44 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_0021FF90); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_0021FF90); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_0021FFA0
 #include "common.h"
 extern "C" void func_0021FF90(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_0021FFA0(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_0021FF90);
+    sq_getinstanceup(a, b, &r, func_0021FF90);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x0021FFD0 (44 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_0021FF90); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_0021FF90); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_0021FFD0
 #include "common.h"
 extern "C" void func_0021FF90(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_0021FFD0(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_0021FF90);
+    sq_getinstanceup(a, b, &r, func_0021FF90);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x00222530 (44 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_00222500); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_00222500); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_00222530
 #include "common.h"
 extern "C" void func_00222500(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_00222530(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_00222500);
+    sq_getinstanceup(a, b, &r, func_00222500);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x0023F9A0 (44 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_0023B3F0); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_0023B3F0); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_0023F9A0
 #include "common.h"
 extern "C" void func_0023B3F0(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_0023F9A0(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_0023B3F0);
+    sq_getinstanceup(a, b, &r, func_0023B3F0);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x0023F9D0 (44 bytes) */
 #if FAMILY_INSTANCE == 4
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_0023B3F0); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_0023B3F0); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_0023F9D0
 #include "common.h"
 extern "C" void func_0023B3F0(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_0023F9D0(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_0023B3F0);
+    sq_getinstanceup(a, b, &r, func_0023B3F0);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x002A2720 (44 bytes) */
 #if FAMILY_INSTANCE == 5
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_00224C80); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_00224C80); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_002A2720
 #include "common.h"
 extern "C" void func_00224C80(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_002A2720(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_00224C80);
+    sq_getinstanceup(a, b, &r, func_00224C80);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x002A2750 (44 bytes) */
 #if FAMILY_INSTANCE == 6
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_002A2710); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_002A2710); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_002A2750
 #include "common.h"
 extern "C" void func_002A2710(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_002A2750(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_002A2710);
+    sq_getinstanceup(a, b, &r, func_002A2710);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x002A2780 (44 bytes) */
 #if FAMILY_INSTANCE == 7
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_002A2710); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_002A2710); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_002A2780
 #include "common.h"
 extern "C" void func_002A2710(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_002A2780(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_002A2710);
+    sq_getinstanceup(a, b, &r, func_002A2710);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x002BC360 (44 bytes) */
 #if FAMILY_INSTANCE == 8
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_002BC350); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_002BC350); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_002BC360
 #include "common.h"
 extern "C" void func_002BC350(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_002BC360(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_002BC350);
+    sq_getinstanceup(a, b, &r, func_002BC350);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x002BC390 (44 bytes) */
 #if FAMILY_INSTANCE == 9
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_002BC350); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_002BC350); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_002BC390
 #include "common.h"
 extern "C" void func_002BC350(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_002BC390(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_002BC350);
+    sq_getinstanceup(a, b, &r, func_002BC350);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x002BD070 (44 bytes) */
 #if FAMILY_INSTANCE == 10
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_0021A250); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_0021A250); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_002BD070
 #include "common.h"
 extern "C" void func_0021A250(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_002BD070(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_0021A250);
+    sq_getinstanceup(a, b, &r, func_0021A250);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x002E67F0 (44 bytes) */
 #if FAMILY_INSTANCE == 11
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_002CB7D0); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_002CB7D0); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_002E67F0
 #include "common.h"
 extern "C" void func_002CB7D0(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_002E67F0(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_002CB7D0);
+    sq_getinstanceup(a, b, &r, func_002CB7D0);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x00307300 (44 bytes) */
 #if FAMILY_INSTANCE == 12
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_00305140); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_00305140); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_00307300
 #include "common.h"
 extern "C" void func_00305140(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_00307300(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_00305140);
+    sq_getinstanceup(a, b, &r, func_00305140);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x00307330 (44 bytes) */
 #if FAMILY_INSTANCE == 13
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_00305140); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_00305140); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_00307330
 #include "common.h"
 extern "C" void func_00305140(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_00307330(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_00305140);
+    sq_getinstanceup(a, b, &r, func_00305140);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x00307360 (44 bytes) */
 #if FAMILY_INSTANCE == 14
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_003045D0); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_003045D0); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_00307360
 #include "common.h"
 extern "C" void func_003045D0(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_00307360(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_003045D0);
+    sq_getinstanceup(a, b, &r, func_003045D0);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x00307390 (44 bytes) */
 #if FAMILY_INSTANCE == 15
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_003045D0); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_003045D0); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_00307390
 #include "common.h"
 extern "C" void func_003045D0(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_00307390(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_003045D0);
+    sq_getinstanceup(a, b, &r, func_003045D0);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x0030FA20 (44 bytes) */
 #if FAMILY_INSTANCE == 16
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_003073C0); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_003073C0); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_0030FA20
 #include "common.h"
 extern "C" void func_003073C0(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_0030FA20(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_003073C0);
+    sq_getinstanceup(a, b, &r, func_003073C0);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x0030FA50 (44 bytes) */
 #if FAMILY_INSTANCE == 17
-// Family template: `s32 r = 0; func_001199F0(a, b, &r, func_003073C0); return r;` -- runs a query/visitor with a
+// Family template: `s32 r = 0; sq_getinstanceup(a, b, &r, func_003073C0); return r;` -- runs a query/visitor with a
 // callback function and returns the 32-bit result the callback wrote. Real names and types unknown.
 // SYMBOL: func_0030FA50
 #include "common.h"
 extern "C" void func_003073C0(void);
-extern "C" void func_001199F0(void* a, void* b, s32* out, void (*cb)(void));
+extern "C" void sq_getinstanceup(void* a, void* b, s32* out, void (*cb)(void));
 extern "C" s32 func_0030FA50(void* a, void* b) {
     s32 r = 0;
-    func_001199F0(a, b, &r, func_003073C0);
+    sq_getinstanceup(a, b, &r, func_003073C0);
     return r;
 }
 #endif

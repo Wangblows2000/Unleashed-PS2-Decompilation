@@ -12,15 +12,15 @@
   "symbols": {
     "D_007FDEE0": "0x007FDEE0",
     "D_007FE210": "0x007FE210",
+    "LoadNcpFilesFromArchive": "0x00223130",
     "func_00119AD0": "0x00119AD0",
-    "func_0011AB80": "0x0011AB80",
     "func_00216E00": "0x00216E00",
     "func_00217220": "0x00217220",
     "func_00222FE0": "0x00222FE0",
-    "func_00223130": "0x00223130",
     "func_00224C90": "0x00224C90",
     "func_002A2720": "0x002A2720",
-    "func_002E2A80": "0x002E2A80"
+    "func_002E2A80": "0x002E2A80",
+    "sq_throwerror": "0x0011AB80"
   },
   "relocations": [
     {
@@ -41,7 +41,7 @@
     {
       "offset": "0x38",
       "type": "R_MIPS_26",
-      "symbol": "func_0011AB80"
+      "symbol": "sq_throwerror"
     },
     {
       "offset": "0x48",
@@ -66,7 +66,7 @@
     {
       "offset": "0x7c",
       "type": "R_MIPS_26",
-      "symbol": "func_0011AB80"
+      "symbol": "sq_throwerror"
     },
     {
       "offset": "0x8c",
@@ -76,7 +76,7 @@
     {
       "offset": "0x98",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0xa0",
@@ -191,13 +191,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c727f97e72babefaa3a764ac3632460d0f563b88abb0779a12ef3b2797816205",
     "source": "src/gameplay/t75_func_0047D310.cpp",
-    "source_sha256": "743cd5b222a38513af24bb1f4971df69836e37b4401e93f1496a30a76a32b3b9",
+    "source_sha256": "3648e88de8ad50aedb9136a1aacf3a55a34737f033a0ef79882d1dc90260e435",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "3f165984df677f592bbb6ed7f63e33710a32dd07f72a7a86f04baecfb4cb548a",
+    "object_sha256": "e4cb8382145b9e3a1e9987fe986608585e9bcd97e2d03b77f503887f8e5b79a0",
     "compiled_function_sha256": "2dc298718220bc6f6cacfc1faf88efe946d8f502c66ebe03d55a7f551382ad67"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

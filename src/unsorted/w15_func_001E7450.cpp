@@ -4,9 +4,9 @@
 // roles UNKNOWN.
 #include "common.h"
 extern "C" void func_001E7490(void*);
-extern "C" s32 func_000D6550(s32, s32, s32, s32);
+extern "C" s32 Heap_Alloc(s32, s32, s32, s32);
 extern "C" void func_001E7450(u8* p0) {
     func_001E7490(p0);
-    s32 r1 = func_000D6550(0x180, 0, 0, 0);
+    s32 r1 = Heap_Alloc(0x180, 0, 0, 0);
     *(u32*)(p0 + 0x12B0) = r1;
 }

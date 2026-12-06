@@ -4,19 +4,19 @@
 /* SLUS_218.46 0x00223DD0 (100 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: u32 f(const Arr* a, s32 i, u32 type): when 0 < i <= a->count and
-// func_001194F0(a->unk4, i, &value, &t) >= 0 and t == type, returns value; otherwise 0. Roles TENTATIVE.
+// sq_getuserdata(a->unk4, i, &value, &t) >= 0 and t == type, returns value; otherwise 0. Roles TENTATIVE.
 // SYMBOL: func_00223DD0
 #include "common.h"
 struct W16AtArr {
     s32 count;
     void* unk4;
 };
-extern "C" s32 func_001194F0(void* h, s32 i, u32* value, u32* type);
+extern "C" s32 sq_getuserdata(void* h, s32 i, u32* value, u32* type);
 extern "C" u32 func_00223DD0(const W16AtArr* a, s32 i, u32 type) {
     u32 t;
     u32 value;
     if (i > 0 && i <= a->count) {
-        if (func_001194F0(a->unk4, i, &value, &t) >= 0 && type == t) return value;
+        if (sq_getuserdata(a->unk4, i, &value, &t) >= 0 && type == t) return value;
     }
     return 0;
 }

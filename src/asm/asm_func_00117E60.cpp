@@ -4,7 +4,7 @@ extern "C" void func_0013EAD0(void);
 extern "C" void func_0013EAE0(void);
 extern "C" void func_00149E70(void);
 extern "C" void func_00157540(void);
-extern "C" void func_001576B0(void);
+extern "C" void SQVM_Push(void);
 extern "C" void func_00157750(void);
 #pragma schedule off
 extern "C" asm void func_00117E60(void) {
@@ -121,7 +121,7 @@ L00117FD0:
     sw v0, 0x4(s2)
 L00118000:
     daddu a0, s0, zero
-    jal func_001576B0
+    jal SQVM_Push
     addiu a1, sp, 0x78
     lw a0, 0x78(sp)
     lui v1, 0x800

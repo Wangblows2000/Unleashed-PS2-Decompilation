@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" char D_007D53E8[], D_007D53F8[], D_007D5070[], D_007D5060[], D_007D51D0[], D_007D5080[], D_007D51E0[];
 extern "C" s32 D_0087F7C4[];
-extern "C" void func_00223130(void*);
+extern "C" void LoadNcpFilesFromArchive(void*);
 extern "C" void* func_00222FE0(void*, void*);
 extern "C" void func_00216E00(void*, void*);
 extern "C" s32 func_00216E60(void*);
@@ -12,7 +12,7 @@ extern "C" void func_00218350(void*, void*, s32);
 extern "C" void func_00332800(void*, void*, s32);
 extern "C" void func_000D2760(void*, s32);
 extern "C" void func_0033BC80(char* self) {
-    func_00223130(self + 0x150);
+    LoadNcpFilesFromArchive(self + 0x150);
     if (D_0087F7C4[0] == 0) func_00216E00(self + 0x1A4, func_00222FE0(self + 0x150, D_007D53E8));
     else func_00216E00(self + 0x1A4, func_00222FE0(self + 0x150, D_007D53F8));
     if (func_00216E60(self + 0x1A4)) {

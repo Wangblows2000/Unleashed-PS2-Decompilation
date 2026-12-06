@@ -3,7 +3,7 @@
 extern "C" void func_000FD0C0(void);
 extern "C" void func_000FDA10(void);
 extern "C" void func_000FE1A0(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001ED790(void);
 extern "C" void func_001ED7D0(void);
 extern "C" void func_001F8840(void);
@@ -176,7 +176,7 @@ L0038B464:
     addiu a0, s2, 0x20
     addiu a1, a1, -0x1C30
     addiu a2, zero, 0x482
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x180
     lw s0, 0x184(sp)
     beql s0, zero, L0038B4D0

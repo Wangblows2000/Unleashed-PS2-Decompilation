@@ -4,7 +4,7 @@ extern "C" char D_00877120[];
 extern "C" char D_00886980[];
 extern "C" char* D_00872CD8;
 extern "C" s8 D_00872C48;
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0(void* p, s32 n);
 extern "C" char D_0087C7C0[];
 extern "C" char D_008869C0[];
@@ -20,7 +20,7 @@ extern "C" void func_0067ECC8(void* p, s32 c, u32 n);
 static inline char* GetTask() {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, func_000E4CE0, D_00886980);
             D_00872C48 = 1;
         }

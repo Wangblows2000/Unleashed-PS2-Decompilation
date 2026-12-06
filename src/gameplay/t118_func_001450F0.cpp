@@ -2,7 +2,7 @@
 extern "C" {
 void func_000D6BF0(void* p);
 void func_00149EA0(void* a, void* b);
-void func_0013EB70(void* p, u32 n);
+void __dla__FPv_thunk(void* p, u32 n);
 }
 struct R { virtual void v0(); virtual void v1(); s32 cnt; };
 struct E8 {
@@ -21,7 +21,7 @@ struct Vec8 {
     ~Vec8() {
         if (cap) {
             for (u32 i = 0; i < size; i++) p[i].~E8();
-            func_0013EB70(p, cap << 3);
+            __dla__FPv_thunk(p, cap << 3);
         }
     }
 };
@@ -30,7 +30,7 @@ struct Vec16 {
     u32 x;
     u32 n;
     ~Vec16() {
-        if (n) func_0013EB70(p, n << 4);
+        if (n) __dla__FPv_thunk(p, n << 4);
     }
 };
 struct Q { char pad[0xC]; u32 fC; u32 f10; };

@@ -16,16 +16,16 @@ extern "C" s32 func_00119AD0(void* L);
 extern "C" void func_0011AB60(S8* t);
 extern "C" void func_0011A930(void* L, s32 n, S8* t);
 struct CO_001F47C0_001F4700 { s32 a; S8 b; CO_001F47C0_001F4700(P t); ~CO_001F47C0_001F4700(); };
-extern "C" void func_001F4D40(CO_001F5B10_001F4700*, void*, void*);
-extern "C" void func_001F4C90(CO_001F47C0_001F4700*, const char*, CO_001F5B10_001F4700*);
+extern "C" void SqObject_RawSetIntUserPointer(CO_001F5B10_001F4700*, void*, void*);
+extern "C" void SqObject_RawSetStringObject(CO_001F47C0_001F4700*, const char*, CO_001F5B10_001F4700*);
 extern "C" CD_001F4700 func_001F5340(CO_001F47C0_001F4700*, const char*);
-extern "C" s32 func_001F4B60(CD_001F4700*);
-extern "C" CD_001F4700 func_001F5080(CD_001F4700*, s32);
-extern "C" void func_0011AAD0(void*, S8);
-extern "C" void func_00119760(void*, s32, void**);
+extern "C" s32 SqObject_GetSize(CD_001F4700*);
+extern "C" CD_001F4700 SquirrelObject_GetValueInt(CD_001F4700*, s32);
+extern "C" void sq_pushobject(void*, S8);
+extern "C" void sq_gettypetag(void*, s32, void**);
 extern "C" void func_00119B70(void*);
-extern "C" void func_00119960(void*, s32, void*);
-extern "C" void func_0011B2B0(void*, s32, void*);
+extern "C" void sq_setinstanceup(void*, s32, void*);
+extern "C" void sq_setreleasehook(void*, s32, void*);
 static inline S8 get(void* L) {
     S8 t;
     if (func_00119AD0(L) > 0) {
@@ -36,16 +36,16 @@ static inline S8 get(void* L) {
 }
 static inline void reg(void* L, CO_001F47C0_001F4700& o, void* p, void*& v) {
     CO_001F5B10_001F4700 a;
-    func_001F4D40(&a, (void*)func_0042C680, p);
-    func_001F4C90(&o, D_007F8FE8, &a);
+    SqObject_RawSetIntUserPointer(&a, (void*)func_0042C680, p);
+    SqObject_RawSetStringObject(&o, D_007F8FE8, &a);
     CD_001F4700 list = func_001F5340(&o, D_007F8FE0);
-    s32 n = func_001F4B60(&list);
+    s32 n = SqObject_GetSize(&list);
     if (n > 1) {
         for (s32 i = 0; i < n - 1; i++) {
-            CD_001F4700 e = func_001F5080(&list, i);
-            func_0011AAD0(L, e.b);
-            func_00119760(L, -1, &v);
-            func_001F4D40(&a, v, p);
+            CD_001F4700 e = SquirrelObject_GetValueInt(&list, i);
+            sq_pushobject(L, e.b);
+            sq_gettypetag(L, -1, &v);
+            SqObject_RawSetIntUserPointer(&a, v, p);
             func_00119B70(L);
         }
     }
@@ -61,8 +61,8 @@ extern "C" s32 func_0042CCD0(void* L) {
     }
     CO_001F47C0_001F4700 o(get(L));
     reg(L, o, p, v);
-    func_00119960(L, 1, p);
-    func_0011B2B0(L, 1, (void*)func_0042CEA0);
+    sq_setinstanceup(L, 1, p);
+    sq_setreleasehook(L, 1, (void*)func_0042CEA0);
     return 1;
     }
     return -1;

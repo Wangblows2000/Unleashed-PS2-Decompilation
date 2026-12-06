@@ -131,7 +131,7 @@ s32 func_002A66B0(s32 a, void* b);
 s32 func_002A6730(s32 a, s32 b);
 UnkSharedPtrD func_008FF910(void* v);
 s32 func_0010BB70(void* p);
-void func_0010BBF0(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
+void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
 void func_008F31C0(void* p, s32 a);
 void func_008F26C0(void* p, s32 a, void* v);
 void func_008F2EB0(void* p, s32 a);
@@ -159,22 +159,22 @@ extern "C" s32 func_00907BB0(u8* p, Msg907BB0* msg) {
         s32 flag;
         if (*(s32*)(p + 0xAC0) != 0) {
             s32 r = 0;
-            func_0010BBF0(p + 0x20, D_00942B40, 0x156, func_008F2460(p), func_0090B960(r));
+            InvokeTargetByIdWithFileLine(p + 0x20, D_00942B40, 0x156, func_008F2460(p), func_0090B960(r));
             if (r != 0) {
                 u32 mask = GetMask();
                 C_008621F8 a = func_001F9D00(p + 0x4D0);
                 C_008621F8 b = func_001F9C80(p + 0x4D0);
-                func_0010BBF0(p + 0x20, D_00942B40, 0x160, msg->f0, func_008D2D60(mask, a, b));
+                InvokeTargetByIdWithFileLine(p + 0x20, D_00942B40, 0x160, msg->f0, func_008D2D60(mask, a, b));
                 SetMotion(p, D_0093FAE0[0]);
                 flag = 0;
             } else {
-                func_0010BBF0(p + 0x20, D_00942B40, 0x168, func_0010BB70(p + 0x20), func_008FF910(msg->v30));
+                InvokeTargetByIdWithFileLine(p + 0x20, D_00942B40, 0x168, func_0010BB70(p + 0x20), func_008FF910(msg->v30));
                 SetMotion(p, dmg);
                 flag = 1;
             }
         } else {
             if (*(s32*)(p + 0xAB8) != 0) {
-                func_0010BBF0(p + 0x20, D_00942B40, 0x171, func_0010BB70(p + 0x20), func_008FF910(msg->v30));
+                InvokeTargetByIdWithFileLine(p + 0x20, D_00942B40, 0x171, func_0010BB70(p + 0x20), func_008FF910(msg->v30));
             }
             func_00278A90(p);
             func_00278870(p, 1.0f);
@@ -195,13 +195,13 @@ extern "C" s32 func_00907BB0(u8* p, Msg907BB0* msg) {
         if (flag) {
         {
             s32 one = 1;
-            func_0010BBF0(p + 0x20, D_00942B40, 0x18F, msg->f0, func_008D2790(one));
+            InvokeTargetByIdWithFileLine(p + 0x20, D_00942B40, 0x18F, msg->f0, func_008D2790(one));
         }
         if (func_001ED790(D_00872F48, 0, 0)) {
             s32 a = *(s32*)(p + 0x9B8);
             s32 b = *(s32*)(p + 0x9BC);
             s32 c = 1;
-            func_0010BBF0(p + 0x20, D_00942B40, 0x19D, msg->f0, func_008D2BA0(a, b, c));
+            InvokeTargetByIdWithFileLine(p + 0x20, D_00942B40, 0x19D, msg->f0, func_008D2BA0(a, b, c));
         }
         return 1;
         }

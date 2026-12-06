@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_00157010(void);
 extern "C" void func_001575E0(void);
-extern "C" void func_001576B0(void);
+extern "C" void SQVM_Push(void);
 extern "C" void func_00157770(void);
 #pragma schedule off
 extern "C" asm void sq_call(void) {
@@ -39,7 +39,7 @@ extern "C" asm void sq_call(void) {
     beql s0, zero, L0011ADD4
     lw v1, 0x58(sp)
     daddu a0, s2, zero
-    jal func_001576B0
+    jal SQVM_Push
     addiu a1, sp, 0x58
     lw v1, 0x58(sp)
     lui v0, 0x800

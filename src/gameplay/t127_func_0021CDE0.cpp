@@ -1,12 +1,12 @@
 #include "common.h"
 extern "C" {
 s32 func_00119AD0(void*);
-void func_001192E0(void*, s32, s32*);
+void sq_getstring(void*, s32, s32*);
 void func_00216FD0(void*, void*, s32, s32);
 void func_002194A0(void*, void*, s32, s32, s32);
 
 s32 func_00100740(void*, const char*);
-s32 func_0011AB80(void*, const char*);
+s32 sq_throwerror(void*, const char*);
 extern char D_007C54D8[]; extern char D_007C54E0[]; extern char D_007C54F0[]; extern char D_007C5500[];
 extern char D_007C5510[]; extern char D_007C5528[]; extern char D_007C5538[]; extern char D_007C5540[];
 extern char D_007C5550[]; extern char D_007C5580[];
@@ -23,7 +23,7 @@ public:
     virtual void v0(); char pad[0x4];
 };
 extern "C" void func_00286430(const C_00850390&, s32);
-static inline s32 arg(void* v, s32 n, s32 i) { s32 r = 0; if (n >= i) func_001192E0(v, i, &r); return r; }
+static inline s32 arg(void* v, s32 n, s32 i) { s32 r = 0; if (n >= i) sq_getstring(v, i, &r); return r; }
 extern "C" s32 func_0021CDE0(void* self, void* v) {
     s32 n = func_00119AD0(v);
     if (n == 2) {
@@ -44,10 +44,10 @@ extern "C" s32 func_0021CDE0(void* self, void* v) {
         else if (!func_00100740(&s, D_007C5528)) k = 6;
         else if (!func_00100740(&s, D_007C5538)) k = 4;
         else if (!func_00100740(&s, D_007C5540)) k = 0;
-        else return func_0011AB80(v, D_007C5550);
+        else return sq_throwerror(v, D_007C5550);
         s32 a = arg(v, n, 2);
         func_00286430(C_00850390(self, a, arg(v, n, 3), k), 0);
         return 0;
     }
-    return func_0011AB80(v, D_007C5580);
+    return sq_throwerror(v, D_007C5580);
 }

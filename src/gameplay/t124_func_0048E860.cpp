@@ -6,7 +6,7 @@ void func_0048CF50(O*);
 s32 func_001F5230(void*, char*);
 void func_001F5340(Str*, void*, char*);
 void func_001F4700(Str*, s32);
-s32 func_001F4B60(Str*);
+s32 SqObject_GetSize(Str*);
 void** func_000D6BE0(u32);
 void* func_000D6BD0(u32);
 s32 func_002A46F0(O*, void*, char*, u32, char*, s32);
@@ -25,7 +25,7 @@ extern "C" void func_0048E860(O* self, void* so) {
     {
         Str t;
         func_001F5340(&t, so, D_007FEED8);
-        self->f10 = func_001F4B60(&t);
+        self->f10 = SqObject_GetSize(&t);
         func_001F4700(&t, -1);
     }
     if (self->f10) {

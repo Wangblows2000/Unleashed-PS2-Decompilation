@@ -19,12 +19,12 @@ extern "C" void* D_00872CD8;
 extern "C" char D_00872C48;
 extern "C" char D_00877120[];
 extern "C" char D_00898830[];
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(void* p, void (*f)(), void* o);
 extern "C" void* func_000E5540(void* p, s32 n);
 extern "C" void func_00108940(void* s, S38* a, void* b);
-extern "C" void func_00539740(void* p, void (*c)(), void (*d)(), s32 sz, s32 n);
+extern "C" void __construct_array(void* p, void (*c)(), void (*d)(), s32 sz, s32 n);
 extern "C" void func_003D7AB0();
 extern "C" void func_003D7AE0();
 extern "C" void func_000DA100();
@@ -38,7 +38,7 @@ extern "C" void func_001F80F0(void* s, const C_0084A2C0& v);
 extern "C" char* func_004DEF70(char* self, S38* a) {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, func_000E4CE0, D_00898830);
             D_00872C48 = 1;
         }
@@ -48,9 +48,9 @@ extern "C" char* func_004DEF70(char* self, S38* a) {
     *(void**)(self + 0x1C) = D_0085CEB0;
     *(void**)(self + 0x48) = D_0085CEE0;
     *(S38*)(self + 0x170) = *a;
-    func_00539740(self + 0x1A8, func_003D7AB0, func_003D7AE0, 0x20, 3);
-    func_00539740(self + 0x208, func_000DA100, func_000DA130, 0x18, 3);
-    func_00539740(self + 0x250, func_003D7E60, func_003D7EA0, 0x28, 2);
+    __construct_array(self + 0x1A8, func_003D7AB0, func_003D7AE0, 0x20, 3);
+    __construct_array(self + 0x208, func_000DA100, func_000DA130, 0x18, 3);
+    __construct_array(self + 0x250, func_003D7E60, func_003D7EA0, 0x28, 2);
     *(u8*)(self + 0x2A0) = 0;
     *(u8*)(self + 0x2A1) = 0;
     if (*(f32*)(self + 0x1A0) < 1.0f) {

@@ -2,13 +2,13 @@
 #include "common.h"
 extern "C" void func_000D2760(void);
 extern "C" void func_000D3160(void);
-extern "C" void func_000D6480(void);
-extern "C" void func_000D64A0(void);
+extern "C" void HeapStack_Push(void);
+extern "C" void HeapStack_Pop(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_000E1670(void);
 extern "C" void func_000E19A0(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000FD460(void);
 extern "C" void func_000FD610(void);
@@ -24,7 +24,7 @@ extern "C" void func_00218430(void);
 extern "C" void func_00218A10(void);
 extern "C" void func_002194A0(void);
 extern "C" void func_00222FE0(void);
-extern "C" void func_00223130(void);
+extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_002825F0(void);
 extern "C" void func_00286430(void);
 extern "C" void func_002864C0(void);
@@ -171,12 +171,12 @@ L004F03FC:
     beql v0, zero, L004F0494
     addiu a0, sp, 0x1E8
     lw s1, 0x694(s0)
-    jal func_000D6480
+    jal HeapStack_Push
     addiu a0, zero, 0x6
     daddu a1, s2, zero
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     daddu a0, s1, zero
-    jal func_000D64A0
+    jal HeapStack_Pop
     nop
     lui a1, 0x81
     daddu a0, s1, zero
@@ -276,7 +276,7 @@ L004F055C:
     bnez v0, L004F05C8
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE

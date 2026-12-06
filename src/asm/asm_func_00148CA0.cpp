@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
 extern "C" void func_000D6BF0(void);
-extern "C" void func_0013EB70(void);
+extern "C" void __dla__FPv_thunk(void);
 extern "C" void func_00149FA0(void);
 extern "C" void func_0014A060(void);
 extern "C" void func_0014A9D0(void);
@@ -593,12 +593,12 @@ L001494DC:
     lw v0, 0x0(s2)
     lw v0, 0x8(s2)
     lw a0, 0x0(s2)
-    jal func_0013EB70
+    jal __dla__FPv_thunk
     sll a1, v0, 3
 L001494FC:
     lw a0, 0x10(s1)
 L00149500:
-    jal func_0013EB70
+    jal __dla__FPv_thunk
     addiu a1, zero, 0xC
     lw s2, 0xC(s1)
     beql s2, zero, L0014959C
@@ -637,12 +637,12 @@ L00149578:
     lw v0, 0x0(s2)
     lw v0, 0x8(s2)
     lw a0, 0x0(s2)
-    jal func_0013EB70
+    jal __dla__FPv_thunk
     sll a1, v0, 3
 L00149598:
     lw a0, 0xC(s1)
 L0014959C:
-    jal func_0013EB70
+    jal __dla__FPv_thunk
     addiu a1, zero, 0xC
     lw s2, 0x0(s1)
     beql s2, zero, L00149638
@@ -681,23 +681,23 @@ L00149614:
     lw v0, 0x0(s2)
     lw v0, 0x8(s2)
     lw a0, 0x0(s2)
-    jal func_0013EB70
+    jal __dla__FPv_thunk
     sll a1, v0, 3
 L00149634:
     lw a0, 0x0(s1)
 L00149638:
-    jal func_0013EB70
+    jal __dla__FPv_thunk
     addiu a1, zero, 0xC
     lw a0, 0x14(s1)
     jal func_0014A9D0
     addiu a1, zero, -0x1
     lw a0, 0x14(s1)
-    jal func_0013EB70
+    jal __dla__FPv_thunk
     addiu a1, zero, 0xC
     lw a0, 0xA4(s1)
     beql a0, zero, L00149670
     addiu v0, s1, 0x90
-    jal func_0013EB70
+    jal __dla__FPv_thunk
     lw a1, 0xA8(s1)
     addiu v0, s1, 0x90
 L00149670:

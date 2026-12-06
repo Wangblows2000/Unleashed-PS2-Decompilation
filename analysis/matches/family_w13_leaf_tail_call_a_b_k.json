@@ -2,7 +2,7 @@
  "template": "src/templates/w13_leaf_tail_call_a_b_k.cpp",
  "template_sha256": "2f46c0818d4c46479d1d84c5ebed731b8d60f8993c4094d4c83647c7e04dc886",
  "generated_source": "src/families/w13_leaf_tail_call_a_b_k.cpp",
- "generated_source_sha256": "b02a0a29dba2a4b3220e2ccdb6dfc7a704f8d5b566c067e083b67c37f3aef780",
+ "generated_source_sha256": "7bbd59b2f3a3ef289d1d301bc42c6854d8e3233ff9034070ef36fee5714e7b2b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": false,
    "symbols": {
-    "func_00116C00": "0x00116C00"
+    "sq_pushstring": "0x00116C00"
    },
    "original_bytes_sha256": "e2ad7454f12e6cfc949dd3787bd493f7af64876e25a855048134bd68120bf777",
    "compiled_function_sha256": "6d0745e3082061f88cca2036f2b8814d26e00ad707eb417f2715bd7d6a007ac0",
@@ -96,5 +96,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

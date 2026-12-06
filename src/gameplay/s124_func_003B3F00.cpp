@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" {
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_000E4CE0();
 void func_00539F80(void* p, void* a, void* b);
 int func_000E5540(void* p, int n);
@@ -25,7 +25,7 @@ struct Obj { char pad[0x12E0]; };
 extern "C" char* func_003B3F00(char* self, void* a) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00890F90);
             D_00872C48 = 1;
         }

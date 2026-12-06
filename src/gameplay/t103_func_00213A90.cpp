@@ -9,8 +9,8 @@ struct C_0084A6A0 { virtual ~C_0084A6A0() {} };
 struct C_0084A6B0 : C_0084A6A0 {};
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 void* func_000D6BD0(unsigned int n);
 void func_001F9760(void* d, const void* s);
 }
@@ -69,8 +69,8 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084EC38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00213A90(const u32& a, const u32& b, const C_0084A2C0& p, const C_0084A2C0& q) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084EC38* o = new C_0084EC38(a, b, p, q);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(o);
 }

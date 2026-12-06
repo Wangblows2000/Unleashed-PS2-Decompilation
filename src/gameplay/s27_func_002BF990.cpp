@@ -3,7 +3,7 @@ extern "C" void func_002BD920(void*);
 extern "C" void func_001F94C0(void*);
 extern "C" void func_002BDA90(void*, f32, f32, f32);
 extern "C" void* func_001FE690(void*);
-extern "C" void* func_001FE960(void*, int);
+extern "C" void* Bitset128_ConstructWithBit(void*, int);
 extern "C" void* func_001FEE70(void*, void*);
 extern "C" void func_002BDB80(void*, void*);
 extern u8 D_00852C18[];
@@ -19,7 +19,7 @@ extern "C" char* func_002BF990(char* self) {
     char b1[16];
     char b2[16];
     void* s = func_001FE690(b1);
-    void* w = func_001FE960(b2, 0x27);
+    void* w = Bitset128_ConstructWithBit(b2, 0x27);
     func_002BDB80(self, func_001FEE70(s, w));
     *(int*)(self + 0x20) = 0;
     return self;

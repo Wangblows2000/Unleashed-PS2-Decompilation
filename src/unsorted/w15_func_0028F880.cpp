@@ -9,7 +9,7 @@ extern "C" u8 D_007C2DD0[];
 extern "C" void func_0028F9C0();
 extern "C" void func_0028F930();
 extern "C" void func_001F9760(void*, void*);
-extern "C" void func_00539740(void*, void*, void*, s32, s32);
+extern "C" void __construct_array(void*, void*, void*, s32, s32);
 extern "C" u8* func_0028F880(u8* p0, s32 p1) {
     *(void**)(p0 + 0xC4) = D_00852040;
     *(u8*)p0 = p1;
@@ -22,7 +22,7 @@ extern "C" u8* func_0028F880(u8* p0, s32 p1) {
     func_001F9760(p0 + 0x20, D_007C2DD0);
     *(void**)(p0 + 0x3C) = D_0084A2C0;
     func_001F9760(p0 + 0x30, D_007C2DD0);
-    func_00539740(p0 + 0x40, (u8*)func_0028F9C0, (u8*)func_0028F930, 0x40, 2);
+    __construct_array(p0 + 0x40, (u8*)func_0028F9C0, (u8*)func_0028F930, 0x40, 2);
     *(u8*)(p0 + 0xC0) = 0;
     return p0;
 }

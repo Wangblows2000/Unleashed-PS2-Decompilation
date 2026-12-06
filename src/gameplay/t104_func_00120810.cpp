@@ -41,10 +41,10 @@ extern "C" char D_007AB250[];
 extern "C" SQObjectPtr& func_00157790(SQVM* v, s32 n);
 extern "C" SQObjectPtr& func_00157770(SQVM* v, s32 n);
 extern "C" s32 func_00119AD0(SQVM* v);
-extern "C" void func_001576B0(SQVM* v, const SQObjectPtr& o);
+extern "C" void SQVM_Push(SQVM* v, const SQObjectPtr& o);
 extern "C" void func_0011C7D0(SQVM* d, SQVM* s, s32 idx);
 extern "C" s32 sq_call(SQVM* v, s32 n, s32 r, s32 e);
-extern "C" s32 func_0011AB80(SQVM* v, const char* err);
+extern "C" s32 sq_throwerror(SQVM* v, const char* err);
 static inline SQObjectPtr& stack_get(SQVM* v, s32 idx) {
     return idx >= 0 ? func_00157790(v, idx + v->_stackbase - 1) : func_00157770(v, idx);
 }
@@ -52,7 +52,7 @@ extern "C" s32 func_00120810(SQVM* v) {
     SQObjectPtr o = stack_get(v, 1);
     if (o._type == 0x08001000) {
         s32 nparams = func_00119AD0(v);
-        func_001576B0((SQVM*)o._unVal.pRefCounted, ((SQVM*)o._unVal.pRefCounted)->_roottable);
+        SQVM_Push((SQVM*)o._unVal.pRefCounted, ((SQVM*)o._unVal.pRefCounted)->_roottable);
         for (s32 i = 2; i < nparams + 1; i++) func_0011C7D0((SQVM*)o._unVal.pRefCounted, v, i);
         if (sq_call((SQVM*)o._unVal.pRefCounted, nparams, 1, 0) >= 0) {
             func_0011C7D0(v, (SQVM*)o._unVal.pRefCounted, -1);
@@ -60,5 +60,5 @@ extern "C" s32 func_00120810(SQVM* v) {
         }
         return -1;
     }
-    return func_0011AB80(v, D_007AB250);
+    return sq_throwerror(v, D_007AB250);
 }

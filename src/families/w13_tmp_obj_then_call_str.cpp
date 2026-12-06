@@ -34,7 +34,7 @@ extern "C" void func_0033A140(u8* self) {
 #if FAMILY_INSTANCE == 1
 // Family template: a by-value temporary returned by func_002194A0(this+464, D_007FE020, D_007FDE68, 1) is destroyed at
 // once (its class C_00850390 has an inline destructor that restores its vtable and calls the out-of-line base
-// destructor CD_00286430 with flag 0), then func_000DCD20(this+488, D_007FDE68). D_007FE020/D_007FDE68/D_007FDE68 are strings
+// destructor CD_00286430 with flag 0), then BasicString_AssignCStr(this+488, D_007FDE68). D_007FE020/D_007FDE68/D_007FDE68 are strings
 // (TENTATIVE). Real names unknown.
 // SYMBOL: func_0047A100
 #include "common.h"
@@ -52,10 +52,10 @@ extern "C" C_00850390 func_002194A0(void* obj, const char* a, const char* b, s32
 extern "C" char D_007FE020[];
 extern "C" char D_007FDE68[];
 extern "C" char D_007FDE68[];
-extern "C" void func_000DCD20(void* obj, const char* a);
+extern "C" void BasicString_AssignCStr(void* obj, const char* a);
 extern "C" void func_0047A100(u8* self) {
     func_002194A0(self + 464, D_007FE020, D_007FDE68, 1);
-    func_000DCD20(self + 488, D_007FDE68);
+    BasicString_AssignCStr(self + 488, D_007FDE68);
 }
 #endif
 
@@ -63,7 +63,7 @@ extern "C" void func_0047A100(u8* self) {
 #if FAMILY_INSTANCE == 2
 // Family template: a by-value temporary returned by func_002194A0(this+464, D_007FE020, D_007FDE78, 1) is destroyed at
 // once (its class C_00850390 has an inline destructor that restores its vtable and calls the out-of-line base
-// destructor CD_00286430 with flag 0), then func_000DCD20(this+488, D_007FDE78). D_007FE020/D_007FDE78/D_007FDE78 are strings
+// destructor CD_00286430 with flag 0), then BasicString_AssignCStr(this+488, D_007FDE78). D_007FE020/D_007FDE78/D_007FDE78 are strings
 // (TENTATIVE). Real names unknown.
 // SYMBOL: func_0047A170
 #include "common.h"
@@ -81,10 +81,10 @@ extern "C" C_00850390 func_002194A0(void* obj, const char* a, const char* b, s32
 extern "C" char D_007FE020[];
 extern "C" char D_007FDE78[];
 extern "C" char D_007FDE78[];
-extern "C" void func_000DCD20(void* obj, const char* a);
+extern "C" void BasicString_AssignCStr(void* obj, const char* a);
 extern "C" void func_0047A170(u8* self) {
     func_002194A0(self + 464, D_007FE020, D_007FDE78, 1);
-    func_000DCD20(self + 488, D_007FDE78);
+    BasicString_AssignCStr(self + 488, D_007FDE78);
 }
 #endif
 
@@ -92,7 +92,7 @@ extern "C" void func_0047A170(u8* self) {
 #if FAMILY_INSTANCE == 3
 // Family template: a by-value temporary returned by func_002194A0(this+500, D_007FE038, D_007FDE68, 1) is destroyed at
 // once (its class C_00850390 has an inline destructor that restores its vtable and calls the out-of-line base
-// destructor CD_00286430 with flag 0), then func_000DCD20(this+524, D_007FDE68). D_007FE038/D_007FDE68/D_007FDE68 are strings
+// destructor CD_00286430 with flag 0), then BasicString_AssignCStr(this+524, D_007FDE68). D_007FE038/D_007FDE68/D_007FDE68 are strings
 // (TENTATIVE). Real names unknown.
 // SYMBOL: func_0047A510
 #include "common.h"
@@ -110,10 +110,10 @@ extern "C" C_00850390 func_002194A0(void* obj, const char* a, const char* b, s32
 extern "C" char D_007FE038[];
 extern "C" char D_007FDE68[];
 extern "C" char D_007FDE68[];
-extern "C" void func_000DCD20(void* obj, const char* a);
+extern "C" void BasicString_AssignCStr(void* obj, const char* a);
 extern "C" void func_0047A510(u8* self) {
     func_002194A0(self + 500, D_007FE038, D_007FDE68, 1);
-    func_000DCD20(self + 524, D_007FDE68);
+    BasicString_AssignCStr(self + 524, D_007FDE68);
 }
 #endif
 
@@ -121,7 +121,7 @@ extern "C" void func_0047A510(u8* self) {
 #if FAMILY_INSTANCE == 4
 // Family template: a by-value temporary returned by func_002194A0(this+500, D_007FE038, D_007FDE78, 1) is destroyed at
 // once (its class C_00850390 has an inline destructor that restores its vtable and calls the out-of-line base
-// destructor CD_00286430 with flag 0), then func_000DCD20(this+524, D_007FDE78). D_007FE038/D_007FDE78/D_007FDE78 are strings
+// destructor CD_00286430 with flag 0), then BasicString_AssignCStr(this+524, D_007FDE78). D_007FE038/D_007FDE78/D_007FDE78 are strings
 // (TENTATIVE). Real names unknown.
 // SYMBOL: func_0047A580
 #include "common.h"
@@ -139,9 +139,9 @@ extern "C" C_00850390 func_002194A0(void* obj, const char* a, const char* b, s32
 extern "C" char D_007FE038[];
 extern "C" char D_007FDE78[];
 extern "C" char D_007FDE78[];
-extern "C" void func_000DCD20(void* obj, const char* a);
+extern "C" void BasicString_AssignCStr(void* obj, const char* a);
 extern "C" void func_0047A580(u8* self) {
     func_002194A0(self + 500, D_007FE038, D_007FDE78, 1);
-    func_000DCD20(self + 524, D_007FDE78);
+    BasicString_AssignCStr(self + 524, D_007FDE78);
 }
 #endif

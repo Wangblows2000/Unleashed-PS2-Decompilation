@@ -4,7 +4,7 @@ extern "C" void* D_00872F58;
 extern "C" u8 D_00980C58[];
 extern "C" u8 D_00980C60[];
 extern "C" void* func_001FE690(void* b);
-extern "C" void* func_001FE960(void* b, s32 n);
+extern "C" void* Bitset128_ConstructWithBit(void* b, s32 n);
 extern "C" void* func_001FEE70(void* a, void* b);
 extern "C" u8* func_00552A30(void* pool, s32 a, s32 b);
 extern "C" void* func_0059DE20(void* p, f32 f);
@@ -15,7 +15,7 @@ extern "C" void func_0095E160(u8* self) {
     u8 b1[16];
     u8 b2[16];
     void* s0 = func_001FE690(b1);
-    s0 = func_001FEE70(s0, func_001FE960(b2, 0x10));
+    s0 = func_001FEE70(s0, Bitset128_ConstructWithBit(b2, 0x10));
     u8* p = func_00552A30(D_00872F58, 0x20, 0x26);
     *(u16*)(p + 4) = 0x20;
     void* r = p;

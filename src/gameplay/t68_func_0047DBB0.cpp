@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void TObject_Construct(void* p, void* a);
-extern "C" void func_00539740(void* p, void* c, void* d, u32 sz, u32 n);
+extern "C" void __construct_array(void* p, void* c, void* d, u32 sz, u32 n);
 extern "C" void func_0047E810();
 extern "C" void func_0047E870();
 extern "C" void func_000FD090(void* p);
@@ -14,7 +14,7 @@ extern "C" f32 D_00898000[];
 extern "C" char* func_0047DBB0(char* self, void* a) {
     TObject_Construct(self, a);
     *(void**)(self + 0x1C) = D_0085A520;
-    func_00539740(self + 0x20, (void*)func_0047E810, (void*)func_0047E870, 0x158, 0x20);
+    __construct_array(self + 0x20, (void*)func_0047E810, (void*)func_0047E870, 0x158, 0x20);
     func_000FD090(self + 0x2B20);
     *(s32*)self = D_00872400;
     D_00873800 = self;

@@ -10,21 +10,21 @@
   "words_total": 27,
   "reasons": [],
   "symbols": {
+    "BasicString_AssignCStr": "0x000DCD20",
     "D_007FB4A8": "0x007FB4A8",
     "D_007FB7C0": "0x007FB7C0",
-    "func_000DCD20": "0x000DCD20",
+    "LoadNcpFilesFromArchive": "0x00223130",
     "func_00216E00": "0x00216E00",
     "func_00216F00": "0x00216F00",
     "func_00217140": "0x00217140",
     "func_00217220": "0x00217220",
-    "func_00222FE0": "0x00222FE0",
-    "func_00223130": "0x00223130"
+    "func_00222FE0": "0x00222FE0"
   },
   "relocations": [
     {
       "offset": "0x10",
       "type": "R_MIPS_26",
-      "symbol": "func_00223130"
+      "symbol": "LoadNcpFilesFromArchive"
     },
     {
       "offset": "0x18",
@@ -74,7 +74,7 @@
     {
       "offset": "0x54",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     }
   ],
   "word_diffs": [
@@ -139,13 +139,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b0315ffae39717d5a916393e022a0666fbfc1486cb8a76faaae04f395337a8b4",
     "source": "src/unsorted/w15_func_004506B0.cpp",
-    "source_sha256": "58e6ac17e97c70b9b518b502776cff42d7bf9466a2ee77e75ae5b39e63061f8b",
+    "source_sha256": "df3442e8ae043884cbbbfd6080d38736498c85148ab5b7f88ac1d2a51f87ac73",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f57bfcdb2fc89fde190e84fa9936de08c11d7142352813e40988fd7df98b7cd0",
+    "object_sha256": "fd3d98763102781f948f68f466df05a828eb079e82bdcaa28abf9bef0d47f2ce",
     "compiled_function_sha256": "aa2a879a2395c5087051211644cd514b82d3c9b3505a4afb95bfbe360575cb14"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

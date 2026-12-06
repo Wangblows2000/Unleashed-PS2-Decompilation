@@ -41,7 +41,7 @@ struct X { char pad[0x10]; SPY sp; };
 struct SPX { X* px; SC pn; };
 struct Out { s32 key; f32 f; SPY sp; };
 extern "C" SPX func_001E8950(void);
-extern "C" u8 func_0010BBF0(void*, const char*, s32, s32, SPX);
+extern "C" u8 InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, SPX);
 extern "C" u8 func_001D7D80(char*, s32*, C_0084A2C0*, f32);
 extern "C" const char D_007BDD00[];
 static inline void assign(Out* o, s32 key, SPX& s) {
@@ -52,7 +52,7 @@ static inline void assign(Out* o, s32 key, SPX& s) {
 }
 extern "C" void func_001E6220(char* self, s32 key, Out* out, f32 f) {
     SPX sp = func_001E8950();
-    if (func_0010BBF0(*(char**)(self + 0xD0) + 0x20, D_007BDD00, 0x225B, key, sp)) {
+    if (InvokeTargetByIdWithFileLine(*(char**)(self + 0xD0) + 0x20, D_007BDD00, 0x225B, key, sp)) {
         assign(out, key, sp);
         out->f = f + *(f32*)(self + 0xDD4);
         out->sp.px->s9(out->f);
@@ -65,7 +65,7 @@ extern "C" void func_001E6220(char* self, s32 key, Out* out, f32 f) {
             C_0084A2C0 v2;
             out->sp.px->s13(n, b, &v0, &v1, &v2);
             if (func_001D7D80(self, &key, &C_0084A2C0(v0), 10.0f)) {
-                if (func_0010BBF0(*(char**)(self + 0xD0) + 0x20, D_007BDD00, 0x2270, key, sp)) {
+                if (InvokeTargetByIdWithFileLine(*(char**)(self + 0xD0) + 0x20, D_007BDD00, 0x2270, key, sp)) {
                     assign(out, key, sp);
                     out->f = sp.px->sp.px->s6(1.0f, &v0);
                     out->sp.px->s9(out->f);

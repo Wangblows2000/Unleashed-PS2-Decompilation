@@ -3,7 +3,7 @@ extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" void func_00109CD0(void* obj);
 extern "C" void func_00109D60(void* obj, s32 flags);
 extern "C" void func_00109ED0(void* mgr, void* p);
-extern "C" void func_000E4C90(void* obj);
+extern "C" void TMainTask_Construct(void* obj);
 extern "C" void func_000E4CE0(void* obj, s32 flags);
 extern "C" s32 func_000E5540(void* mgr, s32 a);
 extern void* D_00872D88;
@@ -28,7 +28,7 @@ static inline void* T24Mgr3() {
 static inline void* T24Mgr4() {
     if (!D_00872CD8) {
         if (!D_00873FAC) {
-            func_000E4C90(D_009484D0);
+            TMainTask_Construct(D_009484D0);
             __register_global_object(D_009484D0, (void*)func_000E4CE0, D_00948580);
             D_00873FAC = 1;
         }

@@ -6,7 +6,7 @@ struct Var {
     int flags;
     union { f32 f; s32 i; R* p; } u;
 };
-extern "C" void func_001576B0(void* self, In* in);
+extern "C" void SQVM_Push(void* self, In* in);
 extern "C" s32 func_001572A0(void*, void*, int, int, Var*);
 extern "C" s32 func_0014E080(In* in);
 extern "C" void func_00135B70(void* self, char* fmt, s32 v);
@@ -30,7 +30,7 @@ extern "C" s32 func_0014D0F0(char* self, Var* out, In* in) {
     }
     case 0x0A000020: case 0x0A000080: case 0x0A008000:
         if (in->u.o->f18 != 0) {
-            func_001576B0(self, in);
+            SQVM_Push(self, in);
             if (func_001572A0(self, in->u.o, 4, 1, (Var*)(self + 0x58))) {
                 Var* src = (Var*)(self + 0x58);
                 f32 of = out->u.f;

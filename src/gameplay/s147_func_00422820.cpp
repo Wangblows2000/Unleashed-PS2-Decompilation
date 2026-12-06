@@ -11,7 +11,7 @@ extern VS* D_00872CD8;
 extern s8 D_00872C48;
 extern S2* D_00872C64;
 extern s8 D_00872C54;
-extern "C" void func_000E4C90(VS*);
+extern "C" void TMainTask_Construct(VS*);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(void* m, void (*d)(), W19B* b);
 extern "C" void func_000E5460(VS*);
@@ -26,7 +26,7 @@ extern "C" void func_000D6BF0(void*);
 static inline VS* inst1() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(&D_00877120);
+            TMainTask_Construct(&D_00877120);
             func_00539F80(&D_00877120, func_000E4CE0, &D_008977B0);
             D_00872C48 = 1;
         }

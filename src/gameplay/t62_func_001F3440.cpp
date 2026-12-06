@@ -5,7 +5,7 @@ extern "C" u8 D_0084F3E0[];
 extern "C" void TObject_Construct(void* p, void* a);
 extern "C" void func_001F35C0();
 extern "C" void func_001F33D0();
-extern "C" void func_00539740(void* p, void (*ctor)(), void (*dtor)(), u32 size, u32 n);
+extern "C" void __construct_array(void* p, void (*ctor)(), void (*dtor)(), u32 size, u32 n);
 struct T62S1F3 {
     s32 w0;
     char pad4[0x18];
@@ -22,7 +22,7 @@ extern "C" void* func_001F3440(void* a, void* b, void* c) {
     if ((p = (T62S1F3*)func_000D6BD0(0x840)) != 0) {
         TObject_Construct(p, a);
         p->vp1C = D_0084F3E0;
-        func_00539740(p->arr, func_001F35C0, func_001F33D0, 0x20, 0x40);
+        __construct_array(p->arr, func_001F35C0, func_001F33D0, 0x20, 0x40);
         p->w0 = D_008711EC;
         p->w20 = b;
         p->w24 = a;

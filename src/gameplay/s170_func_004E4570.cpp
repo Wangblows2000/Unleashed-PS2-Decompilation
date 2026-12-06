@@ -10,7 +10,7 @@ extern char* D_008739A0;
 extern char* D_0087F7BC[];
 extern u8 D_0085D140[];
 extern u8 D_0084A2C0[];
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_000E4CE0(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void* func_000E5540(void* p, int n);
@@ -31,7 +31,7 @@ struct L { char b[0x30]; };
 extern "C" char* func_004E4570(char* p) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_008988D0);
             D_00872C48 = 1;
         }

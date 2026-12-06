@@ -10,7 +10,7 @@
   "words_total": 15,
   "reasons": [],
   "symbols": {
-    "func_000D6550": "0x000D6550",
+    "Heap_Alloc": "0x000D6550",
     "func_001E7490": "0x001E7490"
   },
   "relocations": [
@@ -22,7 +22,7 @@
     {
       "offset": "0x20",
       "type": "R_MIPS_26",
-      "symbol": "func_000D6550"
+      "symbol": "Heap_Alloc"
     }
   ],
   "word_diffs": [
@@ -42,13 +42,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2a7aedce1766e029ec0e241088256d3dbf223538982763ff0a2a51ad35d7478f",
     "source": "src/unsorted/w15_func_001E7450.cpp",
-    "source_sha256": "4ca27a075ecbece72cd5cfc45fd717a21ecec721607b71025dfad177a28a8c2d",
+    "source_sha256": "0db310af06bf2f61e7995aa1fec1312e7ec60ba6e10db15954262883cc566992",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "8c179a9bf0390fb99f660f2663cd5333c56d4337e2a16b31d0eefbcd782e3ff3",
+    "object_sha256": "1ea78d6861b347de53d886480cd6043f9f7794ec781ad5d9cbd9a69526178c2c",
     "compiled_function_sha256": "2a0eeffb52279fe9e208789d6334756f34b35c6056894ee48bd8dc95d200e79f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

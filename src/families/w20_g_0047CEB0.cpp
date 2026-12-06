@@ -7,11 +7,11 @@
 // SYMBOL: func_0047CEB0
 #include "common.h"
 extern "C" void* func_00119AD0(void*, void*);
-extern "C" void* func_00116C00(void*, void*, void*);
+extern "C" void* sq_pushstring(void*, void*, void*);
 extern u8 D_007FDEB0[];
 extern "C" void* func_0047CEB0(void* p0, void* p1) {
     void* r1 = func_00119AD0(p1, p1);
-    void* r2 = func_00116C00(p1, (void*)D_007FDEB0, (void*)(-1));
+    void* r2 = sq_pushstring(p1, (void*)D_007FDEB0, (void*)(-1));
     return (void*)1;
 }
 #endif

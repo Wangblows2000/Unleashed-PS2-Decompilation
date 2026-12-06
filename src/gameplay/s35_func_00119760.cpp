@@ -3,9 +3,9 @@ struct E { int flags; char* p; };
 struct T { char pad[0x34]; int n; };
 extern "C" E* func_00157790(T* t, int i);
 extern "C" E* func_00157770(T* t, int i);
-extern "C" s32 func_0011AB80(T* t, char* s);
+extern "C" s32 sq_throwerror(T* t, char* s);
 extern "C" char D_007AABD0[];
-extern "C" s32 func_00119760(T* t, int idx, s32* out) {
+extern "C" s32 sq_gettypetag(T* t, int idx, s32* out) {
     E* e;
     if (idx >= 0) e = func_00157790(t, idx + t->n - 1);
     else e = func_00157770(t, idx);
@@ -18,6 +18,7 @@ extern "C" s32 func_00119760(T* t, int idx, s32* out) {
     }
     r = 0;
 done:
-    if (r < 0) return func_0011AB80(t, D_007AABD0);
+    if (r < 0) return sq_throwerror(t, D_007AABD0);
     return 0;
 }
+/* sq_gettypetag was func_00119760 (address 0x00119760); evidence: analysis/naming/names.csv */

@@ -16,14 +16,14 @@ struct S { void* vp; u32 f4; char pad8[0x14 - 8]; char* f14; char pad18[0x20 - 0
 extern "C" u8 D_0084B0E0[];
 extern "C" u8 D_0084B0A0[];
 extern "C" void func_00149EA0(char*, void*);
-extern "C" void func_0013EB70(void*, u32);
+extern "C" void __dla__FPv_thunk(void*, u32);
 extern "C" void func_0013ED80(void*, s32);
 extern "C" void func_000D6BF0(void*);
 #define DVEC(name, fn, sz) \
         if (&self->name) { \
             if (self->name.cap) { \
                 for (u32 i = 0; i < self->name.n; i++) fn(&self->name.p[i]); \
-                func_0013EB70(self->name.p, self->name.cap * sz); \
+                __dla__FPv_thunk(self->name.p, self->name.cap * sz); \
             } \
         }
 extern "C" S* func_00121CA0(S* self, s16 flag) {

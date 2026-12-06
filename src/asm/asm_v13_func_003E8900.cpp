@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
-extern "C" void func_000D6480(void);
-extern "C" void func_000D64A0(void);
+extern "C" void HeapStack_Push(void);
+extern "C" void HeapStack_Pop(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000FD190(void);
 extern "C" void func_000FD460(void);
@@ -20,7 +20,7 @@ extern "C" void func_00218C80(void);
 extern "C" void func_00218D20(void);
 extern "C" void func_002194A0(void);
 extern "C" void func_00222FE0(void);
-extern "C" void func_00223130(void);
+extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_00286430(void);
 extern "C" void func_003457F0(void);
 extern "C" void func_00345A40(void);
@@ -231,7 +231,7 @@ L003E8B68:
     beql v0, zero, L003E8B18
     addiu v0, zero, 0x141C
     lw a0, 0xC(s0)
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     addiu a1, s0, 0x3C0
     lw a0, 0xC(s0)
     lui a1, 0x7F
@@ -247,7 +247,7 @@ L003E8B68:
     jal func_00217220
     addiu a0, s0, 0x3EC
     lw a0, 0xC(s0)
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     addiu a1, s0, 0x404
     lw a0, 0xC(s0)
     lui a1, 0x7F
@@ -499,12 +499,12 @@ L003E8F54:
 L003E8F58:
     beql v0, zero, L003E8F08
     addiu v0, zero, 0x145B
-    jal func_000D6480
+    jal HeapStack_Push
     addiu a0, zero, 0x6
     lw a0, 0xC(s0)
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     addiu a1, s0, 0x448
-    jal func_000D64A0
+    jal HeapStack_Pop
     nop
     lw a0, 0xC(s0)
     lui a1, 0x7F
@@ -578,12 +578,12 @@ L003E906C:
 L003E9070:
     beql v0, zero, L003E9020
     addiu v0, zero, 0x1467
-    jal func_000D6480
+    jal HeapStack_Push
     addiu a0, zero, 0x6
     lw a0, 0xC(s0)
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     addiu a1, s0, 0x48C
-    jal func_000D64A0
+    jal HeapStack_Pop
     nop
     lw a0, 0xC(s0)
     lui a1, 0x7F

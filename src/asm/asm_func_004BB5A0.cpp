@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D6500(void);
 extern "C" void func_000D6BD0(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000FD190(void);
 extern "C" void func_000FD460(void);
@@ -21,7 +21,7 @@ extern "C" void func_00218D20(void);
 extern "C" void func_002194A0(void);
 extern "C" void func_00222FD0(void);
 extern "C" void func_00222FE0(void);
-extern "C" void func_00223130(void);
+extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_00223570(void);
 extern "C" void func_00286430(void);
 extern "C" void func_002C0BE0(void);
@@ -416,7 +416,7 @@ L004BBAAC:
     bnez v0, L004BBB10
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -684,7 +684,7 @@ L004BBE84:
     nop
     addiu s0, s1, 0x17C
     addiu a1, s1, 0x1A0
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     daddu a0, s0, zero
     jal func_000FD190
     addiu a0, s1, 0x1A0
@@ -717,7 +717,7 @@ L004BBE84:
     bnez v0, L004BBF6C
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE

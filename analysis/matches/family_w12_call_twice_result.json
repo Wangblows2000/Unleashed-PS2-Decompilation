@@ -2,7 +2,7 @@
  "template": "src/templates/w12_call_twice_result.cpp",
  "template_sha256": "26a180099aba62ae7a7a8b17b95cfaae57f6ae5192470f998ef55ed5433389b8",
  "generated_source": "src/families/w12_call_twice_result.cpp",
- "generated_source_sha256": "904899b818c844dfdb29d924e7a7b5239f9a884be99fdaa5c7ac7aa94639a11f",
+ "generated_source_sha256": "edb1ce386a399f68a2d21a7e9f7791e9a90efcc9695f19f640304e1fcf19a6e0",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "D_00872D78": "0x00872D78",
-    "func_005184C0": "0x005184C0",
+    "Matrix4_Multiply": "0x005184C0",
     "func_0051CD00": "0x0051CD00"
    },
    "original_bytes_sha256": "e94a6d35c98345a59694ce6b4c1db6469b797f86057b44042227397d43b842f8",
@@ -86,5 +86,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

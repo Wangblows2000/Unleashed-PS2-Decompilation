@@ -40,7 +40,7 @@ extern "C" void func_0016E960(void*, const char*, s32, void*, f32, SP39);
 extern "C" void func_000DCC90(S39*, const char*);
 extern "C" void func_0016E5A0(void*, S39*);
 extern "C" void func_000D2760(S39*, s32);
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0(void*, s32);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void* func_000E5540(void*, s32);
@@ -49,7 +49,7 @@ extern "C" void func_001856E0(void*, s32);
 static inline void* mgr() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00890DC0);
             D_00872C48 = 1;
         }

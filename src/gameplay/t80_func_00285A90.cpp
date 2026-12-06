@@ -1,8 +1,8 @@
 #include "common.h"
 extern "C" void func_00286410(void* p);
-extern "C" void func_00286620(void* d, const void* s);
+extern "C" void CsdmRCPtr_Assign(void* d, const void* s);
 struct Bs { Bs() { func_00286410(this); } };
-class C_00850390 : public Bs { public: C_00850390(const C_00850390& o) { func_00286620(this, &o); } virtual void v0(); char pad[0x4]; };
+class C_00850390 : public Bs { public: C_00850390(const C_00850390& o) { CsdmRCPtr_Assign(this, &o); } virtual void v0(); char pad[0x4]; };
 typedef C_00850390 V;
 struct Node { Node* prev; Node* next; V val; };
 struct It { Node* p; };

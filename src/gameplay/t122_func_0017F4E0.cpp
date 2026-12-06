@@ -91,7 +91,7 @@ f32 func_00167660(void* p);
 char* func_00552A30(void* pool, s32 a, s32 b);
 char* func_0059DE20(char* p, f32 f);
 void* func_001FE690(void* p);
-void* func_001FE960(void* p, s32 a);
+void* Bitset128_ConstructWithBit(void* p, s32 a);
 void* func_001FEE70(void* a, void* b);
 void* func_00201EC0(void* p, void* a, void* b, void* c, void* d, void* e);
 void func_001906F0(O* o);
@@ -135,7 +135,7 @@ extern "C" void func_0017F4E0(O* self, s32 a1, s32 a2, void* a3) {
             char b[0x18];
             char a[0x10];
             void* x = func_001FE690(a);
-            r = func_00201EC0(r, g, w, D_007C2DD0, D_007C2DC0, func_001FEE70(x, func_001FE960(b, 0x15)));
+            r = func_00201EC0(r, g, w, D_007C2DD0, D_007C2DC0, func_001FEE70(x, Bitset128_ConstructWithBit(b, 0x15)));
         }
         func_0017F770(CO_0017F7A0_0017E2C0(r), self->m480);
     }

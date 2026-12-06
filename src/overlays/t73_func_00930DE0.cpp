@@ -116,7 +116,7 @@ void func_002AEAF0(void* a, void* b);
 void func_002AEB30(void* a, void* b);
 void func_002AEB60(void* a);
 void func_00921440(UnkVirt_00930DE0* s);
-void func_005184C0(void* a, s32 b, void* c);
+void Matrix4_Multiply(void* a, s32 b, void* c);
 void func_00508CC0(void* a, s32 b, void* c, s32 d, f32* e, s32 f);
 void func_00922920(UnkVirt_00930DE0* s);
 void func_00922870(UnkVirt_00930DE0* s, s32 a, f32 f);
@@ -205,7 +205,7 @@ extern "C" void func_00930DE0(UnkVirt_00930DE0* s, f32 dt) {
         if (o) {
             f32 sc[3] = {0.8f, 1.2f, 0.8f};
             s32 a = D_00872CAC->v7();
-            func_005184C0(s->a550, a, s->v24());
+            Matrix4_Multiply(s->a550, a, s->v24());
             func_00508CC0(o, 0, s->a550, 0, sc, 0);
         }
     }

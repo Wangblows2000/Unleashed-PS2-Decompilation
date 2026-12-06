@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" asm void func_005184C0(void) {
+extern "C" asm void Matrix4_Multiply(void) {
     lqc2 vf1, 0(a1)
     lqc2 vf2, 0x10(a1)
     lqc2 vf3, 0x20(a1)
@@ -30,3 +30,4 @@ extern "C" asm void func_005184C0(void) {
     jr ra
     sqc2 vf13, 0x30(a0)
 }
+/* Matrix4_Multiply was func_005184C0 (address 0x005184C0); evidence: analysis/naming/names.csv */

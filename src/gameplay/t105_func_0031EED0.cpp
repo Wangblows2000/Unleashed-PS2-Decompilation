@@ -80,7 +80,7 @@ extern "C" char D_007D3758[];
 extern "C" char D_007D3730[];
 extern "C" UnkSharedPtr func_0031F5D0(const char* a, const char* b);
 extern "C" void* func_0010BB70(void* p);
-extern "C" void func_0010BBF0(void* a, const char* f, s32 line, void* b, UnkSharedPtr sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* a, const char* f, s32 line, void* b, UnkSharedPtr sp);
 extern "C" C_0084A2C0 func_001F9D00(void* p);
 extern "C" void func_001FA410(M* m, const C_0084A2C0& v);
 struct Self { char p0[0x150]; void* x150; s32 x154; char p158[0x170 - 0x158]; char x170[0x10]; };
@@ -98,7 +98,7 @@ static inline S509* inst() {
 extern "C" void func_0031EED0(Self* self, char* p) {
     if (self->x154) {
         UnkSharedPtr sp = func_0031F5D0(D_007D3748, D_007D3758);
-        func_0010BBF0(self->x150, D_007D3730, 0x253, func_0010BB70(p + 0x20), sp);
+        InvokeTargetByIdWithFileLine(self->x150, D_007D3730, 0x253, func_0010BB70(p + 0x20), sp);
         M m;
         func_001FA410(&m, func_001F9D00(self->x170));
         func_002AF780(inst(), 0x146, &m, p, 1);

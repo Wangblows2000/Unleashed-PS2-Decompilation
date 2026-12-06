@@ -30,7 +30,7 @@ extern "C" TV* func_00157770(S* s, s32 i);
 extern "C" TV* func_00157790(S* s, s32 i);
 extern "C" void func_00157540(S* s);
 extern "C" s32 func_00150C40(S* s, TV* nil, s32 top, s32 a, s32 b, TV* res, s32 c, s32 d);
-extern "C" void func_001576B0(S* s, TV* res);
+extern "C" void SQVM_Push(S* s, TV* res);
 inline void seterr(S* s) { s->v40 = TV(0x08000010, func_0013EB80(s->f80, D_007AAD30, -1)); }
 inline s32 status(S* s) { if (s->f88) return 2; if (s->f64) return 1; return 0; }
 extern "C" s32 func_0011AE90(S* s, s32 a1, s32 a2, s32 a3) {
@@ -53,6 +53,6 @@ extern "C" s32 func_0011AE90(S* s, s32 a1, s32 a2, s32 a3) {
             s->stk[s->top] = D_00872DC0;
         }
     }
-    if (a2) func_001576B0(s, &res);
+    if (a2) SQVM_Push(s, &res);
     return 0;
 }

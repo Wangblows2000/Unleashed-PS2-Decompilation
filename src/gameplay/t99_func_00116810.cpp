@@ -10,7 +10,7 @@ extern "C" s32 func_00135630(T*, s32, s32, s32, H*, s32, u8);
 extern "C" RC* func_0013EAD0(s32);
 extern "C" void* func_0010B540(s32, RC*);
 extern "C" void func_001169A0(void*, S*, RC*);
-extern "C" void func_001576B0(T*, H*);
+extern "C" void SQVM_Push(T*, H*);
 extern "C" s32 func_00116810(T* t, s32 a, s32 b, s32 c, s32 d) {
     H r;
     r.p = 0;
@@ -27,7 +27,7 @@ extern "C" s32 func_00116810(T* t, s32 a, s32 b, s32 c, s32 d) {
         h.p = o;
         h.flags = 0x8000100;
         if (h.flags & 0x8000000) o->rc++;
-        func_001576B0(t, &h);
+        SQVM_Push(t, &h);
         return 0;
     }
     return -1;

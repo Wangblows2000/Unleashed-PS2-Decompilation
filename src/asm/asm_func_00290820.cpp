@@ -2,10 +2,10 @@
 #include "common.h"
 extern "C" void func_000D6BE0(void);
 extern "C" void func_00119B70(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_001F4520(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F5080(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 #pragma schedule off
 extern "C" asm void func_00290820(void) {
@@ -37,7 +37,7 @@ L0029086C:
     daddu s0, zero, zero
 L00290880:
     daddu a1, s3, zero
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s0, zero
     lw v1, 0x74(sp)
     lui v0, 0x100
@@ -53,7 +53,7 @@ L00290880:
     addiu s0, s0, 0x1
     addiu a0, sp, 0x90
     daddu a1, s3, zero
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s0, zero
     lui a2, 0x7D
     addiu a0, sp, 0x80
@@ -62,7 +62,7 @@ L00290880:
     addiu a2, a2, -0x4748
     ldr a1, 0x84(sp)
     ldl a1, 0x8B(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)

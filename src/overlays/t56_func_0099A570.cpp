@@ -177,7 +177,7 @@ extern "C" void* func_002A5FC0(const CC_00994640&);
 extern "C" u32 func_002A64D0(void*);
 extern "C" u32 func_002A61B0(void*, const CC_00994640&);
 extern "C" SPD func_009928C0(const u32&, const s32&, const C_0086F090&, const C_0086F090&, const CO_00992360_00994490&);
-extern "C" void func_0010BBF0(void*, const char*, s32, s32, SPB);
+extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, s32, SPB);
 extern "C" void func_001FA490(M*, const M*);
 extern "C" void func_001FA090(M*, f32, f32, f32);
 extern "C" s32 func_002AF780(void*, s32, M*, s32, s32);
@@ -204,7 +204,7 @@ extern "C" s32 func_0099A570(O* s, Msg* m) {
         u32 mask = 0;
         s32 one = 1;
         CO_00992360_00994490 str(D_0099FA28);
-        func_0010BBF0(s->u20, D_0099FA40, 0x196, m->u0, func_009928C0(mask, one, a, z, str));
+        InvokeTargetByIdWithFileLine(s->u20, D_0099FA40, 0x196, m->u0, func_009928C0(mask, one, a, z, str));
         M q;
         func_001FA490(&q, &s->m4D0);
         func_001FA090(&q, 50.0f, 50.0f, 50.0f);
@@ -250,7 +250,7 @@ extern "C" s32 func_0099A570(O* s, Msg* m) {
         mask = func_002A61B0((void*)mask, W2(D_008731DC, D_008731E8).b);
         s32 one = 1;
         CO_00992360_00994490 str(D_0099F9F0);
-        func_0010BBF0(s->u20, D_0099FA40, 0x1E8, m->u0, func_009928C0(mask, one, a, z, str));
+        InvokeTargetByIdWithFileLine(s->u20, D_0099FA40, 0x1E8, m->u0, func_009928C0(mask, one, a, z, str));
     }
     }
     return 1;

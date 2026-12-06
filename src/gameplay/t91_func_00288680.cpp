@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" u8 D_00850380[];
 extern "C" void func_00286410(void* p);
-extern "C" void func_00286620(void* p, const void* o);
+extern "C" void CsdmRCPtr_Assign(void* p, const void* o);
 struct C { void* vp; s32 x; };
 struct Val { u32 a; u32 b; C c; };
 struct UnkStdio { u32 unk0; u32 unk4; u32 unk8; void* unkC; };
@@ -31,7 +31,7 @@ extern "C" Node* func_00288680(Tree* t, Node* parent, bool comp, bool leftmost, 
         C* pc = &pv->c;
         func_00286410(pc);
         pc->vp = D_00850380;
-        func_00286620(pc, &v.c);
+        CsdmRCPtr_Assign(pc, &v.c);
     }
     n->right = 0;
     n->left = 0;

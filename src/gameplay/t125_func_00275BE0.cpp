@@ -6,7 +6,7 @@ extern "C" void func_000E1670(void*);
 extern "C" void func_000E16E0(void*, s32);
 extern "C" void func_000D2F60(void*);
 extern "C" void func_000D2F90(void*, s32);
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0(void*, s32);
 extern "C" void* D_00872CC0;
 extern s8 D_00872C34;
@@ -45,7 +45,7 @@ static inline void* Mgr2() {
 static inline void* Mgr3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             __register_global_object(D_00877120, (void*)func_000E4CE0, D_00881260);
             D_00872C48 = 1;
         }

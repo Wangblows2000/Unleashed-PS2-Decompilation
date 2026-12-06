@@ -42,7 +42,7 @@ SQString* func_00135D70(SQVM* v, const SQObjectPtr& o);
 const char* func_0014DF20(u32 type);
 s32 func_00122C70(SQClass* c, const SQObjectPtr& key, SQObjectPtr& res);
 void func_00157540(SQVM* v);
-void func_001576B0(SQVM* v, const SQObjectPtr& o);
+void SQVM_Push(SQVM* v, const SQObjectPtr& o);
 SQString* func_0013EB80(SQSharedState* ss, const char* s, s32 len);
 }
 static inline SQObjectPtr& stack_get(SQVM* v, s32 idx) { return (idx >= 0) ? *func_00157790(v, idx + v->_stackbase - 1) : *func_00157770(v, idx); }
@@ -67,11 +67,11 @@ extern "C" s32 func_0011BD50(SQVM* v, s32 idx) {
     if (key._type == OT_NULL) {
         attrs = o->_unVal.pClass->_attributes;
         func_00157540(v);
-        func_001576B0(v, attrs);
+        SQVM_Push(v, attrs);
         return 0;
     } else if (func_00122C70(o->_unVal.pClass, key, attrs)) {
         func_00157540(v);
-        func_001576B0(v, attrs);
+        SQVM_Push(v, attrs);
         return 0;
     }
     return sq_throwerror(v, D_007AAD80);

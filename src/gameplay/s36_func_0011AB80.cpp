@@ -6,7 +6,7 @@ extern "C" RC36* func_0013EB80(s32, s32, s32);
 static inline RC36* P(f32* v) { return *(RC36**)v; }
 static inline void inc(f32* v) { P(v)->rc++; }
 static inline void dec(f32* v) { RC36* p = P(v); if (--p->rc == 0) p->v1(); }
-extern "C" s32 func_0011AB80(S36A* self, s32 a1) {
+extern "C" s32 sq_throwerror(S36A* self, s32 a1) {
     Hd36 t;
     RC36* p = func_0013EB80(self->hnd, a1, -1);
     *(RC36**)&t.val = p;
@@ -21,3 +21,4 @@ extern "C" s32 func_0011AB80(S36A* self, s32 a1) {
     if (t.flags & 0x08000000) dec(&t.val);
     return -1;
 }
+/* sq_throwerror was func_0011AB80 (address 0x0011AB80); evidence: analysis/naming/names.csv */

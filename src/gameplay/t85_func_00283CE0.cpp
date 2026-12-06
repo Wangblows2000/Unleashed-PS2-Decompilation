@@ -9,7 +9,7 @@ public:
     virtual void* v3(u32 n, const char* f, s32 l);
 };
 extern "C" UnkVirt_00283CE0* func_0028DEE0(void);
-extern "C" void func_00286620(void* d, void* s);
+extern "C" void CsdmRCPtr_Assign(void* d, void* s);
 extern "C" void func_002865A0(void* p, s32 n);
 extern "C" void func_00286560(void* p, s32 n);
 extern "C" void func_00286410(void* p);
@@ -32,9 +32,9 @@ struct T85S_00283CE0 {
 extern "C" void func_00283CE0(T85S_00283CE0* self, T85S_00283CE0* src) {
     char* n;
     UnkVirt_00283CE0_O* o;
-    func_00286620(self->a4, src->a4);
+    CsdmRCPtr_Assign(self->a4, src->a4);
     self->xC = src->xC;
-    func_00286620(self->a30, src->a30);
+    CsdmRCPtr_Assign(self->a30, src->a30);
     if (self->p38) {
         delete self->p38;
         self->p38 = 0;

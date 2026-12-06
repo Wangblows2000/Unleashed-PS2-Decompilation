@@ -20,9 +20,9 @@ extern "C" void func_000D0780();
 extern "C" void func_004635A0(void* p);
 extern "C" bool func_0010D020(void* p);
 extern "C" bool func_0010D150(void* p);
-extern "C" void func_000D6480(int n);
+extern "C" void HeapStack_Push(int n);
 extern "C" void func_000D1470(void* self, int n);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Pop();
 extern "C" void func_000D0D10(char* self) {
     *(int*)(self + 4) = 0;
     func_000FE470(func_000FE460());
@@ -45,7 +45,7 @@ extern "C" void func_000D0D10(char* self) {
         func_000D0780();
         func_004635A0(func_00462120());
     }
-    func_000D6480(0xB);
+    HeapStack_Push(0xB);
     func_000D1470(self, 0xC);
-    func_000D64A0();
+    HeapStack_Pop();
 }

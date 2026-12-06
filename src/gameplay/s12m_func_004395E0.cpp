@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" int func_00119AD0(void* L);
-extern "C" int func_0011AB80(void* L, const char* m);
+extern "C" int sq_throwerror(void* L, const char* m);
 extern "C" void* func_0047D8A0();
 extern "C" char func_0047DAA0(void* p);
 extern "C" int func_0030A710(const char** out, void* L, int idx);
@@ -45,12 +45,12 @@ extern "C" int func_004395E0(void*, void* L) {
     LArgs a(L);
     int n = a.n;
     if (n != 2) {
-        return func_0011AB80(a.L, D_007F9F90);
+        return sq_throwerror(a.L, D_007F9F90);
     }
     bool flag = func_0047DAA0(func_0047D8A0()) == 0 ? true : false;
     const char* s;
     if (!func_0030A710(&s, L, 2)) {
-        return func_0011AB80(a.L, D_007F9F90);
+        return sq_throwerror(a.L, D_007F9F90);
     }
     if (!func_00681890(s, D_007F9FC0)) { a.Push(D_008736B0); return 1; }
     if (!func_00681890(s, D_007F9FE0)) { a.Push(D_0087209C); return 1; }

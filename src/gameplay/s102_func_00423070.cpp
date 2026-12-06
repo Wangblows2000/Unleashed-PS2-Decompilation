@@ -2,7 +2,7 @@
 extern "C" void* func_000D6BD0(unsigned int n);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 class CC_00216C70 { public: char pad[0x18]; CC_00216C70(); };
-extern "C" void func_00223130(void* a, void* b);
+extern "C" void LoadNcpFilesFromArchive(void* a, void* b);
 extern "C" void func_00216D00(void* a, int b);
 extern "C" void* func_00222FE0(void* a, void* b);
 extern "C" void func_00216E00(void* a, void* b);
@@ -23,7 +23,7 @@ extern "C" void func_00423070(T* t) {
     char* o = t->o;
     char* s2 = o + 0x58;
     void** s0 = (void**)(o + 0x68);
-    func_00223130(s2, o + 0x2C);
+    LoadNcpFilesFromArchive(s2, o + 0x2C);
     void* n = new CC_00216C70();
     void* r = setp(s0, n);
     if (r) {

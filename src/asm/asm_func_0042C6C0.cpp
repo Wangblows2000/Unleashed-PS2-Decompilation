@@ -1,17 +1,17 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
-extern "C" void func_00116C00(void);
+extern "C" void sq_pushstring(void);
 extern "C" void func_00116E70(void);
 extern "C" void func_00117E60(void);
 extern "C" void func_001181E0(void);
 extern "C" void func_00119B60(void);
 extern "C" void func_00119B70(void);
-extern "C" void func_00119B90(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_newslot(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_001F46C0(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4810(void);
-extern "C" void func_001F5C10(void);
+extern "C" void SquirrelObject_OperatorAssign(void);
+extern "C" void CreateFunction(void);
 extern "C" void func_0042CBD0(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
@@ -36,14 +36,14 @@ extern "C" asm void func_0042C6C0(void) {
     jal func_0042CBD0
     sw zero, 0x104(sp)
     addiu a0, s0, 0x8
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x190
     addiu a0, sp, 0x190
     jal func_001F4700
     addiu a1, zero, -0x1
     ldr a1, 0xFC(sp)
     ldl a1, 0x103(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     lui a1, 0x43
     lui a2, 0x80
@@ -51,7 +51,7 @@ extern "C" asm void func_0042C6C0(void) {
     addiu a0, sp, 0x180
     addiu a1, a1, -0x3330
     addiu a2, a2, -0x70C8
-    jal func_001F5C10
+    jal CreateFunction
     addiu a3, a3, -0x70B8
     addiu a0, sp, 0x180
     jal func_001F4700
@@ -71,12 +71,12 @@ extern "C" asm void func_0042C6C0(void) {
     swc1 $f0, 0x178(sp)
     sw v0, 0x14C(sp)
     ld a1, 0x148(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x80
     daddu a0, s0, zero
     addiu a1, a1, -0x70B0
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x170(sp)
     lwc1 $f0, 0x178(sp)
@@ -120,7 +120,7 @@ L0042C82C:
     daddu a0, s0, zero
 L0042C84C:
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -136,12 +136,12 @@ L0042C84C:
     swc1 $f0, 0x168(sp)
     sw v0, 0x144(sp)
     ld a1, 0x140(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x80
     daddu a0, s0, zero
     addiu a1, a1, -0x70A8
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x160(sp)
     lwc1 $f0, 0x168(sp)
@@ -185,7 +185,7 @@ L0042C924:
     daddu a0, s0, zero
 L0042C944:
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -201,12 +201,12 @@ L0042C944:
     swc1 $f0, 0x158(sp)
     sw v0, 0x13C(sp)
     ld a1, 0x138(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x80
     daddu a0, s0, zero
     addiu a1, a1, -0x70A0
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x150(sp)
     lwc1 $f0, 0x158(sp)
@@ -250,7 +250,7 @@ L0042CA1C:
     daddu a0, s0, zero
 L0042CA3C:
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero

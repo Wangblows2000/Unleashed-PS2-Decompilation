@@ -2,10 +2,10 @@
 extern u8 D_0084B4B0[];
 extern u8 D_0084BD20[];
 extern u8 D_00854CF0[];
-extern "C" void func_00163E30(void*);
+extern "C" void CStateMachineBase_CStateBase_Construct(void*);
 extern "C" void func_00176C80(void*, s32);
 extern "C" void* func_0035D6D0(char* self) {
-    func_00163E30(self);
+    CStateMachineBase_CStateBase_Construct(self);
     *(void**)self = D_0084B4B0;
     *(void**)self = D_0084BD20;
     *(u64*)(self + 0x60) = 0;

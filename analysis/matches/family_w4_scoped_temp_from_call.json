@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_scoped_temp_from_call.cpp",
  "template_sha256": "137d1ba2b52c07b89c515e3d2e4c4dffdc1b5d8e592374aa76273f5e8768cd2c",
  "generated_source": "src/families/w4_scoped_temp_from_call.cpp",
- "generated_source_sha256": "fd97fc005a38b00fef520ecfedc97ec90757ca889d2abe782ca21248a1a90c0b",
+ "generated_source_sha256": "fa86cfeac99ec71e398195a61e0e01eb2fc7acc3c161263327872d30f74c95f5",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,8 +22,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "SquirrelObject_CopyConstruct": "0x001F4770",
     "func_001F4700": "0x001F4700",
-    "func_001F4770": "0x001F4770",
     "func_001F5C00": "0x001F5C00",
     "func_0023FAE0": "0x0023FAE0"
    },
@@ -41,8 +41,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "SquirrelObject_CopyConstruct": "0x001F4770",
     "func_001F4700": "0x001F4700",
-    "func_001F4770": "0x001F4770",
     "func_001F5C00": "0x001F5C00",
     "func_002CB920": "0x002CB920"
    },
@@ -60,8 +60,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "SquirrelObject_CopyConstruct": "0x001F4770",
     "func_001F4700": "0x001F4700",
-    "func_001F4770": "0x001F4770",
     "func_001F5C00": "0x001F5C00",
     "func_002CBBC0": "0x002CBBC0"
    },
@@ -79,8 +79,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "SquirrelObject_CopyConstruct": "0x001F4770",
     "func_001F4700": "0x001F4700",
-    "func_001F4770": "0x001F4770",
     "func_001F5C00": "0x001F5C00",
     "func_002CBE60": "0x002CBE60"
    },
@@ -98,8 +98,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "SquirrelObject_CopyConstruct": "0x001F4770",
     "func_001F4700": "0x001F4700",
-    "func_001F4770": "0x001F4770",
     "func_001F5C00": "0x001F5C00",
     "func_002CC100": "0x002CC100"
    },
@@ -117,8 +117,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "SquirrelObject_CopyConstruct": "0x001F4770",
     "func_001F4700": "0x001F4700",
-    "func_001F4770": "0x001F4770",
     "func_001F5C00": "0x001F5C00",
     "func_002CC3A0": "0x002CC3A0"
    },
@@ -136,8 +136,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "SquirrelObject_CopyConstruct": "0x001F4770",
     "func_001F4700": "0x001F4700",
-    "func_001F4770": "0x001F4770",
     "func_001F5C00": "0x001F5C00",
     "func_002CC640": "0x002CC640"
    },
@@ -155,8 +155,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "SquirrelObject_CopyConstruct": "0x001F4770",
     "func_001F4700": "0x001F4700",
-    "func_001F4770": "0x001F4770",
     "func_001F5C00": "0x001F5C00",
     "func_0033F2F0": "0x0033F2F0"
    },
@@ -174,8 +174,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "SquirrelObject_CopyConstruct": "0x001F4770",
     "func_001F4700": "0x001F4700",
-    "func_001F4770": "0x001F4770",
     "func_001F5C00": "0x001F5C00",
     "func_00377170": "0x00377170"
    },
@@ -193,8 +193,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "SquirrelObject_CopyConstruct": "0x001F4770",
     "func_001F4700": "0x001F4700",
-    "func_001F4770": "0x001F4770",
     "func_001F5C00": "0x001F5C00",
     "func_003C96A0": "0x003C96A0"
    },
@@ -212,8 +212,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "SquirrelObject_CopyConstruct": "0x001F4770",
     "func_001F4700": "0x001F4700",
-    "func_001F4770": "0x001F4770",
     "func_001F5C00": "0x001F5C00",
     "func_003FCF50": "0x003FCF50"
    },
@@ -231,8 +231,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "SquirrelObject_CopyConstruct": "0x001F4770",
     "func_001F4700": "0x001F4700",
-    "func_001F4770": "0x001F4770",
     "func_001F5C00": "0x001F5C00",
     "func_00410710": "0x00410710"
    },
@@ -242,5 +242,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

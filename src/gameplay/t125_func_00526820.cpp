@@ -16,7 +16,7 @@ extern "C" void* func_005371A0(s32 a);
 extern "C" void func_00538270(void* p, s32 i, s32 r, u64 v);
 extern "C" void func_005381A0(void* p, s32 a, s32 n);
 extern "C" void func_005371B0(void* p);
-extern "C" void func_005184C0(B40* t, void* a, void* b);
+extern "C" void Matrix4_Multiply(B40* t, void* a, void* b);
 extern "C" void func_00536A60(s32 a, B40* t);
 extern "C" void func_00536110(u32 a);
 extern "C" void func_005363E0(B20* t, s32 a, s32 b);
@@ -38,7 +38,7 @@ extern "C" void func_00526820(f32* c, s32 mode) {
     func_00538270(p, i++, 0x4E, ((u64*)&D_00768C80)[D_00768C80.idx + 1]);
     func_005381A0(p, -1, i);
     func_005371B0((u64*)p + (i * 2 + 2));
-    func_005184C0(&t, D_0089C6E0, D_0089CC30);
+    Matrix4_Multiply(&t, D_0089C6E0, D_0089CC30);
     func_00536A60(1, &t);
     D_0089CD20[0] = (u32)(255.0f * c[0]);
     D_0089CD20[1] = (u32)(255.0f * c[1]);

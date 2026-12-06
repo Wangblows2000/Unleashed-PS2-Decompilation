@@ -69,14 +69,14 @@ f32 func_00184230(void* p);
 f32 func_00164080(void* p);
 SP func_00163F80(void* self, SP p, f32 f);
 }
-extern "C" void func_00163E30(void*);
+extern "C" void CStateMachineBase_CStateBase_Construct(void*);
 extern "C" u8 D_008534F0[];
 extern "C" u8 D_00853450[];
 extern "C" void func_002DE770(void* self) {
     if (func_00184230(func_00164070(func_00164070(self))) < 0.1f || func_00164080(self) > 2.0f) {
         u8* r;
         if ((r = (u8*)func_000D6BD0(0x5C)) != 0) {
-            func_00163E30(r);
+            CStateMachineBase_CStateBase_Construct(r);
             *(void**)r = D_008534F0;
             *(void**)r = D_00853450;
         }

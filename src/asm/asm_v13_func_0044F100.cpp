@@ -3,7 +3,7 @@
 extern "C" void func_000D2760(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DCC90(void);
-extern "C" void func_000DCD20(void);
+extern "C" void BasicString_AssignCStr(void);
 extern "C" void func_000E1670(void);
 extern "C" void func_000E19A0(void);
 extern "C" void func_00100740(void);
@@ -133,7 +133,7 @@ L0044F1FC:
 L0044F288:
     lui a1, 0x80
     addiu a0, s1, 0xC8
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4AD0
 L0044F298:
     lui a1, 0x80
@@ -177,7 +177,7 @@ L0044F2F8:
 L0044F32C:
     lui a1, 0x80
     addiu a0, s1, 0xEC
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4B20
     addiu v0, zero, 0x1
     b L00450428
@@ -263,7 +263,7 @@ L0044F410:
 L0044F47C:
     lui a1, 0x80
     addiu a0, s1, 0xC8
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4B38
 L0044F48C:
     lui a1, 0x80
@@ -315,7 +315,7 @@ L0044F50C:
 L0044F540:
     lui a1, 0x80
     addiu a0, s1, 0xEC
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4B30
 L0044F550:
     andi v1, s0, 0xFF
@@ -343,7 +343,7 @@ L0044F554:
     sw v0, 0x198(sp)
     lui a1, 0x80
     addiu a0, s1, 0xF8
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4AD0
     lw a0, 0x104(s1)
     beql a0, zero, L0044F898
@@ -600,7 +600,7 @@ L0044F910:
     sw v0, 0x130(sp)
     lui a1, 0x80
     addiu a0, s1, 0xF8
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4B30
 L0044F990:
     lw v0, 0x104(s1)
@@ -724,7 +724,7 @@ L0044FAF0:
     sw v0, 0x128(sp)
     lui a1, 0x80
     addiu a0, s1, 0xF8
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4AB0
     lw v1, 0x10C(s1)
     beql v1, zero, L0044FB70
@@ -805,7 +805,7 @@ L0044FC10:
 L0044FC7C:
     lui a1, 0x80
     addiu a0, s1, 0xC8
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4AB0
     daddu a0, s1, zero
 L0044FC90:
@@ -846,7 +846,7 @@ L0044FCE0:
 L0044FD14:
     lui a1, 0x80
     addiu a0, s1, 0xEC
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4B18
     lui a1, 0x80
     addiu a0, s1, 0xD4
@@ -868,7 +868,7 @@ L0044FD14:
     sw v0, 0xF0(sp)
     lui a1, 0x80
     addiu a0, s1, 0xF8
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4AB0
     lw v1, 0x10C(s1)
     beql v1, zero, L0044FD94
@@ -897,7 +897,7 @@ L0044FD94:
     addiu a1, a1, -0x4838
     lui a1, 0x80
     addiu a0, s1, 0xF8
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4840
 L0044FDEC:
     lw v0, 0x104(s1)
@@ -939,7 +939,7 @@ L0044FE30:
     addiu a1, a1, -0x4838
     lui a1, 0x80
     addiu a0, s1, 0xF8
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4840
     lw a0, 0x104(s1)
 L0044FE88:
@@ -988,7 +988,7 @@ L0044FEB4:
     sw v0, 0xE8(sp)
     lui a1, 0x80
     addiu a0, s1, 0xF8
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4AD0
     lw v0, 0x104(s1)
     beql v0, zero, L00450214
@@ -1237,7 +1237,7 @@ L00450270:
     addiu a1, a1, -0x4AC0
     lui a1, 0x80
     addiu a0, s1, 0xC8
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4840
 L004502F8:
     lui a1, 0x80
@@ -1258,7 +1258,7 @@ L004502F8:
     addiu a1, a1, -0x4B48
     lui a1, 0x80
     addiu a0, s1, 0xEC
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4840
 L00450348:
     lui a1, 0x80
@@ -1279,7 +1279,7 @@ L00450348:
     addiu a1, a1, -0x4838
     lui a1, 0x80
     addiu a0, s1, 0xF8
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a1, a1, -0x4840
 L00450398:
     lw v0, 0x104(s1)

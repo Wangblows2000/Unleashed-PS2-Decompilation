@@ -68,7 +68,7 @@ struct M80 { f32 m[16]; };
 struct XA { s32 v; u8 p4[0xC]; u8 u10[4]; };
 extern "C" u32 func_002A61B0(void* a, const CC_008D38C0& b);
 extern "C" SP func_008D2D60(const u32& m, const C_008621F8& a, const C_008621F8& b);
-extern "C" void func_0010BBF0(void* a, void* b, s32 c, s32 d, SP e);
+extern "C" void InvokeTargetByIdWithFileLine(void* a, void* b, s32 c, s32 d, SP e);
 static inline u32 GetMask(Idx k) {
     CC_008D38C0 m;
     m = make(k);
@@ -82,7 +82,7 @@ extern "C" s32 func_00908580(S* s, XA* a) {
         M80 mtx;
         C_008621F8 p = func_001F9D00(&mtx);
         SP q = func_008D2D60(mask, p, s->uB10);
-        func_0010BBF0(s->u20, D_00942B40, 0x1C0, a->v, q);
+        InvokeTargetByIdWithFileLine(s->u20, D_00942B40, 0x1C0, a->v, q);
     }
     return 1;
 }

@@ -10,7 +10,7 @@ struct CO_000DCC90_000D2760 {
 };
 struct G { char pad[0x369C]; s32 f369C; s32 f36A0; };
 extern "C" s32 func_00119AD0(void*);
-extern "C" void func_001192E0(void*, s32, char**);
+extern "C" void sq_getstring(void*, s32, char**);
 extern "C" void func_0036D590(void*, CO_000DCC90_000D2760, s32*);
 extern "C" void func_0036D7A0(void*, CO_000DCC90_000D2760, s32*);
 extern "C" void func_0036C300(void*, s32, s32);
@@ -21,10 +21,10 @@ extern "C" s32 func_0036DB70(void* o, void* L) {
         s32 x;
         s32 y;
         char* a = 0;
-        if (n >= 2) func_001192E0(L, 2, &a);
+        if (n >= 2) sq_getstring(L, 2, &a);
         CO_000DCC90_000D2760 sa(a);
         char* b = 0;
-        if (n >= 3) func_001192E0(L, 3, &b);
+        if (n >= 3) sq_getstring(L, 3, &b);
         CO_000DCC90_000D2760 sb(b);
         func_0036D590(o, sa, &x);
         func_0036D7A0(o, sb, &y);

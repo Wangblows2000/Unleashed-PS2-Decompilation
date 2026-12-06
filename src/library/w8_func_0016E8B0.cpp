@@ -1,4 +1,4 @@
-// Returns (u8) func_0010BBF0(this->unkD0 + 0x20, a, b, c, sp) with the boost::shared_ptr sp received and passed by value.
+// Returns (u8) InvokeTargetByIdWithFileLine(this->unkD0 + 0x20, a, b, c, sp) with the boost::shared_ptr sp received and passed by value.
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -67,7 +67,7 @@ struct UnkSharedPtr {
     void reset() { UnkSharedPtr().swap(*this); }
 };
 #endif
-extern "C" u8 func_0010BBF0(void* p, u32 a, u32 b, u32 c, UnkSharedPtr sp);
+extern "C" u8 InvokeTargetByIdWithFileLine(void* p, u32 a, u32 b, u32 c, UnkSharedPtr sp);
 extern "C" u8 func_0016E8B0(u8* self, u32 a, u32 b, u32 c, UnkSharedPtr sp) {
-    return func_0010BBF0(*(u8**)(self + 0xD0) + 0x20, a, b, c, sp);
+    return InvokeTargetByIdWithFileLine(*(u8**)(self + 0xD0) + 0x20, a, b, c, sp);
 }

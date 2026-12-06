@@ -4,7 +4,7 @@ extern "C" s8 D_00872C48;
 extern "C" u8 D_00877120[];
 extern "C" u8 D_008B4030[];
 extern "C" u8 D_00861CB0[];
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0(void* p, s32 f);
 extern "C" void func_00539F80(void* obj, void* dtor, void* chain);
 extern "C" int func_000E5540(void* p, int n);
@@ -15,7 +15,7 @@ extern "C" void* func_0068E220(void* p);
 extern "C" void* func_0068EEF0(char* t) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_008B4030);
             D_00872C48 = 1;
         }

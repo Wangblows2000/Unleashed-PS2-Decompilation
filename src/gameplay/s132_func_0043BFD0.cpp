@@ -1,12 +1,12 @@
 #include "common.h"
 extern "C" {
 void* func_00119AD0(void* a);
-void func_00119AE0(void* a, void* b);
+void sq_settop(void* a, void* b);
 void func_001F46C0(void* o);
 void func_001F4700(void* o, int f);
-void func_001F4770(void* d, void* s);
+void SquirrelObject_CopyConstruct(void* d, void* s);
 s32 func_001F4170(void* a, void* o, void* fn, s32 c, s32 d);
-void func_001F5D40(void* o, void* s, void* fn, void* d, s32 z);
+void CreateFunction_InObject(void* o, void* s, void* fn, void* d, s32 z);
 void func_000D42E0(void* o);
 void func_0043B7E0(void);
 void func_0043B4C0(void);
@@ -18,14 +18,14 @@ s32 func_0043BFD0(void* a0, void* a1, s32 a2, s32 a3) {
     char l20[16];
     func_001F46C0(l40);
     if (func_001F4170(a1, l40, (void*)func_0043B7E0, a2, a3)) {
-        func_001F5D40(l30, l40, (void*)func_0043B4C0, D_007FA3D8, 0);
+        CreateFunction_InObject(l30, l40, (void*)func_0043B4C0, D_007FA3D8, 0);
         func_001F4700(l30, -1);
-        func_001F4770(l20, l40);
+        SquirrelObject_CopyConstruct(l20, l40);
         func_000D42E0(l20);
         func_001F4700(l20, -1);
     }
-    func_00119AE0(a1, s0);
-    func_001F4770(a0, l40);
+    sq_settop(a1, s0);
+    SquirrelObject_CopyConstruct(a0, l40);
     func_001F4700(l40, -1);
     return 0;
 }

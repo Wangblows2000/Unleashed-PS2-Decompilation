@@ -114,7 +114,7 @@ extern "C" UnkSharedPtr func_001620C0(void* p, const Name8F5660& n, f32 f);
 extern "C" T69Sp func_008D2790(const s32& a);
 extern "C" T69Sp func_008D2BA0(const s32& a, const s32& b, const s32& c);
 extern "C" s32 func_001ED790(void* p, s32 a, s32 b);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, void* c, T69SpB sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, T69SpB sp);
 inline void Play(Self8F5660* self, void* n) { func_001620C0(self->unkC38, Name8F5660(n), 0.0f); }
 extern "C" s32 func_008F5660(Self8F5660* self, Msg8F5660* msg) {
     {
@@ -138,13 +138,13 @@ extern "C" s32 func_008F5660(Self8F5660* self, Msg8F5660* msg) {
     }
     {
         s32 one = 1;
-        func_0010BBF0(self->sub20, D_0093FE90, 0x164, msg->unk0, func_008D2790(one));
+        InvokeTargetByIdWithFileLine(self->sub20, D_0093FE90, 0x164, msg->unk0, func_008D2790(one));
     }
     if (func_001ED790(D_00872F48, 0, 0)) {
         s32 a = self->unk9B8;
         s32 b = self->unk9BC;
         s32 c = 1;
-        func_0010BBF0(self->sub20, D_0093FE90, 0x173, msg->unk0, func_008D2BA0(a, b, c));
+        InvokeTargetByIdWithFileLine(self->sub20, D_0093FE90, 0x173, msg->unk0, func_008D2BA0(a, b, c));
     }
     }
     return 1;

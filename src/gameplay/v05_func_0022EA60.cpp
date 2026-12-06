@@ -21,7 +21,7 @@ extern "C" char D_00877120[];
 extern "C" char* D_00872CD8;
 extern "C" s8 D_00872C48;
 extern "C" char D_00880D50[];
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0(void* p);
 extern "C" void* __register_global_object(void* o, void* d, void* n);
 extern "C" void* func_000E5540(void* p, int n);
@@ -33,7 +33,7 @@ extern "C" SP func_00237630(void* p, void* a);
 extern "C" S* func_0022EA60(S* s, void* a1, Str* a2, void* a3, s32 t0, u8 t1, u8 t2, f32 f) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             __register_global_object(D_00877120, (void*)func_000E4CE0, D_00880D50);
             D_00872C48 = 1;
         }

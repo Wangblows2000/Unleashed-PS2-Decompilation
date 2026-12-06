@@ -58,8 +58,8 @@ extern "C" void func_000D02D0();
 extern "C" void func_00539F80(void* p, void (*f)(), void* o);
 extern "C" void func_000D07D0();
 extern "C" void func_000D6500(s32 i);
-extern "C" void func_000D6480(s32 i);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(s32 i);
+extern "C" void HeapStack_Pop();
 extern "C" void func_004CA950();
 inline Inst* inst() {
     if (D_00872C08 == 0) {
@@ -84,7 +84,7 @@ extern "C" void func_000D8640(s32 id) {
         }
         for (s32 i = 2; i < 12; i++) func_000D6500(i);
     }
-    func_000D6480(1);
+    HeapStack_Push(1);
     switch (id) {
     case 1:
         D_0087099C = 1;
@@ -207,7 +207,7 @@ extern "C" void func_000D8640(s32 id) {
         D_00872CAC = new CC_006FDB80();
         break;
     }
-    func_000D64A0();
+    HeapStack_Pop();
     D_00872CAC->v0();
     func_004CA950();
     Inst* a = inst();

@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void* func_000D6BD0(unsigned int);
-extern "C" void func_00163E30(void*);
+extern "C" void CStateMachineBase_CStateBase_Construct(void*);
 extern "C" u8 D_008534F0[];
 extern "C" u8 D_00853400[];
 class C_0084A720 {
@@ -54,7 +54,7 @@ extern "C" void func_002DEB70(void* self) {
     if (func_00164080(self) <= 0.5f) return;
     UnkVirt_002DEB70* t;
     if ((t = (UnkVirt_002DEB70*)func_000D6BD0(0x5C)) != 0) {
-        func_00163E30(t);
+        CStateMachineBase_CStateBase_Construct(t);
         *(void**)t = D_008534F0;
         *(void**)t = D_00853400;
     }

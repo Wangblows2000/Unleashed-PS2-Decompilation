@@ -6,7 +6,7 @@ extern u8 D_00877120[];
 extern u8 D_008B40F0[];
 extern u8 D_00861FA0[];
 extern u8 D_00861FD0[];
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_000E4CE0(void* p, s32 f);
 void func_00539F80(void* o, void* d, void* m);
 void* func_000E5540(void* m, s32 n);
@@ -14,7 +14,7 @@ void* func_000E5540(void* m, s32 n);
 static inline void* Mgr() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_008B40F0);
             D_00872C48 = 1;
         }

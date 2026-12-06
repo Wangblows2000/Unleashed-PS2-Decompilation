@@ -3,11 +3,11 @@
 // inferred from register use only (u8* for bases, s32 for integers, f32 for float registers); names and
 // roles UNKNOWN.
 #include "common.h"
-extern "C" void func_00286620(void*, void*);
+extern "C" void CsdmRCPtr_Assign(void*, void*);
 extern "C" s32 func_000FEAD0(void*, void*);
 extern "C" s32 func_0021A250(u8* p0, u8* p1) {
     *(u32*)p0 = *(u32*)p1;
-    func_00286620(p0 + 0x4, p1 + 0x4);
+    CsdmRCPtr_Assign(p0 + 0x4, p1 + 0x4);
     s32 r1 = func_000FEAD0(p0 + 0xC, p1 + 0xC);
     return r1;
 }

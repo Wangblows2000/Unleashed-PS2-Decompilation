@@ -5,14 +5,14 @@ extern "C" void func_000D0890(void);
 extern "C" void func_000D2F60(void);
 extern "C" void DisplayerListArray_Create(void);
 extern "C" void func_000D46D0(void);
-extern "C" void func_000D6480(void);
-extern "C" void func_000D64A0(void);
+extern "C" void HeapStack_Push(void);
+extern "C" void HeapStack_Pop(void);
 extern "C" void func_000D7960(void);
 extern "C" void func_000D9110(void);
 extern "C" void func_000D93F0(void);
 extern "C" void func_000D9450(void);
 extern "C" void func_000DECE0(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E4D50(void);
 extern "C" void func_001EC510(void);
 extern "C" void func_00222930(void);
@@ -34,7 +34,7 @@ extern "C" void func_00539F80(void);
 extern "C" asm void func_000D0EC0(void) {
     addiu sp, sp, -0x10
     sd ra, 0x0(sp)
-    jal func_000D6480
+    jal HeapStack_Push
     addiu a0, zero, 0x1
     lw v0, -0x5368(gp)
     bnel v0, zero, L000D0F28
@@ -91,7 +91,7 @@ L000D0F78:
     bnez v0, L000D0FC8
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -269,7 +269,7 @@ L000D120C:
     daddu a0, v0, zero
     jal func_004632F0
     addiu a1, zero, 0x1
-    jal func_000D64A0
+    jal HeapStack_Pop
     nop
     ld ra, 0x0(sp)
     jr ra

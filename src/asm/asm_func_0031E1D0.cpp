@@ -5,7 +5,7 @@ extern "C" void func_000ED2F0(void);
 extern "C" void func_000ED300(void);
 extern "C" void func_000FEA60(void);
 extern "C" void func_0010BB70(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_0016F6D0(void);
 extern "C" void func_00194480(void);
 extern "C" void func_00194770(void);
@@ -25,7 +25,7 @@ extern "C" void func_001FA450(void);
 extern "C" void func_001FD8A0(void);
 extern "C" void func_001FE260(void);
 extern "C" void func_001FE690(void);
-extern "C" void func_001FE960(void);
+extern "C" void Bitset128_ConstructWithBit(void);
 extern "C" void func_001FEF90(void);
 extern "C" void func_00201C00(void);
 extern "C" void func_002527B0(void);
@@ -69,7 +69,7 @@ L0031E23C:
     addiu a0, s0, 0x20
     addiu a1, a1, 0x3730
     addiu a2, zero, 0x112
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x3A8
     lw s3, 0x3AC(sp)
     beqz s3, L0031E2A4
@@ -452,7 +452,7 @@ L0031E7E4:
     addiu a0, sp, 0xD0
     daddu s2, v0, zero
     addiu a0, sp, 0xC0
-    jal func_001FE960
+    jal Bitset128_ConstructWithBit
     addiu a1, zero, 0x8
     lw a0, -0x4FC4(gp)
     daddu a1, s2, zero
@@ -635,7 +635,7 @@ L0031EA8C:
     addiu a0, s0, 0x20
     addiu a1, a1, 0x3730
     addiu a2, zero, 0x204
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x398
     lw s2, 0x39C(sp)
     beql s2, zero, L0031EAF8

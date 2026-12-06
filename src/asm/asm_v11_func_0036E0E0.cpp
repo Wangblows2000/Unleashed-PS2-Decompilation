@@ -3,7 +3,7 @@
 extern "C" void func_000D2760(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_000F98C0(void);
-extern "C" void func_001192E0(void);
+extern "C" void sq_getstring(void);
 extern "C" void func_00119AD0(void);
 extern "C" void func_0036D590(void);
 extern "C" void func_0036D7A0(void);
@@ -31,7 +31,7 @@ extern "C" asm void func_0036E0E0(void) {
     sw zero, 0x150(sp)
     daddu a0, s1, zero
     addiu a1, zero, 0x2
-    jal func_001192E0
+    jal sq_getstring
     addiu a2, sp, 0x150
 L0036E134:
     lw a1, 0x150(sp)
@@ -42,7 +42,7 @@ L0036E134:
     sw zero, 0x14C(sp)
     daddu a0, s1, zero
     addiu a1, zero, 0x3
-    jal func_001192E0
+    jal sq_getstring
     addiu a2, sp, 0x14C
 L0036E15C:
     lw a1, 0x14C(sp)
@@ -53,7 +53,7 @@ L0036E15C:
     sw zero, 0x148(sp)
     daddu a0, s1, zero
     addiu a1, zero, 0x4
-    jal func_001192E0
+    jal sq_getstring
     addiu a2, sp, 0x148
 L0036E184:
     lw a1, 0x148(sp)
@@ -64,7 +64,7 @@ L0036E184:
     sw zero, 0x144(sp)
     daddu a0, s1, zero
     addiu a1, zero, 0x5
-    jal func_001192E0
+    jal sq_getstring
     addiu a2, sp, 0x144
 L0036E1AC:
     lw a1, 0x144(sp)
@@ -194,7 +194,7 @@ L0036E380:
     sw zero, 0x140(sp)
     daddu a0, s1, zero
     addiu a1, zero, 0x2
-    jal func_001192E0
+    jal sq_getstring
     addiu a2, sp, 0x140
 L0036E3A4:
     lw a1, 0x140(sp)
@@ -205,7 +205,7 @@ L0036E3A4:
     sw zero, 0x13C(sp)
     daddu a0, s1, zero
     addiu a1, zero, 0x3
-    jal func_001192E0
+    jal sq_getstring
     addiu a2, sp, 0x13C
 L0036E3CC:
     lw a1, 0x13C(sp)
@@ -216,7 +216,7 @@ L0036E3CC:
     sw zero, 0x138(sp)
     daddu a0, s1, zero
     addiu a1, zero, 0x4
-    jal func_001192E0
+    jal sq_getstring
     addiu a2, sp, 0x138
 L0036E3F4:
     lw a1, 0x138(sp)

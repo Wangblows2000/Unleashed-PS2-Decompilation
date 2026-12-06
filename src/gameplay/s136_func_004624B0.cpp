@@ -6,7 +6,7 @@ extern "C" int func_00216E60(void*);
 extern "C" int func_000FD610(void*);
 extern "C" int func_000FD720(void*);
 extern "C" int func_000FDA10(void*, int);
-extern "C" void func_00223130(void*, int);
+extern "C" void LoadNcpFilesFromArchive(void*, int);
 extern "C" int func_00222FE0(void*, void*);
 extern "C" void func_00216E00(void*, int);
 extern "C" void func_00216F00(void*);
@@ -28,7 +28,7 @@ extern "C" void func_004624B0(char* self) {
             int f = (*(*(u8**)(self + 0x50) + 4) & 1) != 0;
             int v = func_000FDA10(r, 0);
             char* q = *(char**)(self + 0x50) + 0x50;
-            func_00223130(q, v);
+            LoadNcpFilesFromArchive(q, v);
             int w = func_00222FE0(q, D_007FC310);
             func_00216E00(*(char**)(self + 0x50) + 0x38, w);
             func_00216F00(*(char**)(self + 0x50) + 0x38);

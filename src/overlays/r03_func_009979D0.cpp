@@ -63,7 +63,7 @@ extern "C" C_0086CAC8 func_00212E20(void*);
 extern "C" C_0086CAC8 func_002119F0(void*);
 extern "C" s32 func_002A5FC0(CC_009957F0*);
 extern "C" SpObj func_00998300(const s32&, const C_0086CAC8&, const C_0086CAC8&);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, u32 c, SpObj sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, SpObj sp);
 extern "C" s32 func_009979D0(char* self, u32* p) {
     s32 r;
     C_0086CAC8 a = func_00212E20(func_00109970(self, 0));
@@ -74,6 +74,6 @@ extern "C" s32 func_009979D0(char* self, u32* p) {
     m = makeBits1(i);
     r = func_002A5FC0(&m);
     SpObj sp = func_00998300(r, a, b);
-    func_0010BBF0(self + 0x20, D_009A4680, 0x1BE, *p, sp);
+    InvokeTargetByIdWithFileLine(self + 0x20, D_009A4680, 0x1BE, *p, sp);
     return 1;
 }

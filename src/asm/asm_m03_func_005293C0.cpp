@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempt did not reproduce the original scheduling (no branch-likely) */
 #include "common.h"
 extern "C" void func_005182E0(void);
-extern "C" void func_005184C0(void);
+extern "C" void Matrix4_Multiply(void);
 #pragma schedule off
 extern "C" asm void func_005293C0(void) {
     addiu sp, sp, -0x80
@@ -33,7 +33,7 @@ L00529404:
     sll v0, a0, 6
     daddu a1, s6, zero
     addu a0, s5, v0
-    jal func_005184C0
+    jal Matrix4_Multiply
     daddu a2, s1, zero
     lw v1, 0x0(s0)
     andi v1, v1, 0x8
@@ -43,7 +43,7 @@ L00529404:
     addiu a2, s0, 0x30
     sll v0, v0, 6
     addu a0, s5, v0
-    jal func_005184C0
+    jal Matrix4_Multiply
     daddu a1, a0, zero
     b L005294A8
     nop
@@ -55,7 +55,7 @@ L00529468:
     sll v0, a0, 6
     addiu a2, s0, 0x30
     addu a0, s5, v0
-    jal func_005184C0
+    jal Matrix4_Multiply
     daddu a1, s1, zero
     b L005294A8
     nop

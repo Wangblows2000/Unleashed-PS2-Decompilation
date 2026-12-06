@@ -23,7 +23,7 @@ extern u8 D_009485C0[];
 extern u8 D_008627E0[];
 extern u8 D_00862810[];
 extern u8 D_008621F8[];
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_000E4CE0(void* p, s32 f);
 void func_00539F80(void* o, void* d, void* m);
 void* func_000E5540(void* h, s32 n);
@@ -32,7 +32,7 @@ void func_003D7AB0(void* p);
 void func_000DA100(void* p);
 void func_008DC4F0(void* p);
 void func_008DC580(void* p, s32 f);
-void func_00539740(void* p, void* ctor, void* dtor, u32 size, u32 n);
+void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
 void func_001F94C0(void* p);
 u32 func_0010BB70(void* p);
 void func_008DD300(void* p);
@@ -43,7 +43,7 @@ void func_001F80F0(void* p, const C_008621F8& v);
 static inline void* Heap() {
     if (!D_00872CD8) {
         if (!D_00873FAC) {
-            func_000E4C90(D_009484D0);
+            TMainTask_Construct(D_009484D0);
             func_00539F80(D_009484D0, (void*)func_000E4CE0, D_009485C0);
             D_00873FAC = 1;
         }
@@ -69,7 +69,7 @@ extern "C" u8* func_008DCD20(u8* self, S72* src, u32* out, f32 a, f32 b) {
     *(f32*)(self + 0x20C) = b;
     *(f32*)(self + 0x210) = a;
     *(s32*)(self + 0x214) = 0;
-    func_00539740(self + 0x220, (void*)func_008DC4F0, (void*)func_008DC580, 0x50, 0x30);
+    __construct_array(self + 0x220, (void*)func_008DC4F0, (void*)func_008DC580, 0x50, 0x30);
     *(void**)(self + 0x112C) = D_008621F8;
     func_001F94C0(self + 0x1120);
     *(s32*)(self + 0x1130) = 0;

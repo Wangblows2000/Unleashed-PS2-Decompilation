@@ -16,14 +16,14 @@ extern "C" void func_0017A150(void* self, void* arg) {
 
 /* SLUS_218.46 0x00224810 (52 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: `func_00223130(this, func_002E2030(arg));` -- convert/look up the argument, then pass the
+// Family template: `LoadNcpFilesFromArchive(this, func_002E2030(arg));` -- convert/look up the argument, then pass the
 // result to a member-style call on this. Real names and types unknown.
 // SYMBOL: func_00224810
 #include "common.h"
 extern "C" void* func_002E2030(void* arg);
-extern "C" void func_00223130(void* self, void* v);
+extern "C" void LoadNcpFilesFromArchive(void* self, void* v);
 extern "C" void func_00224810(void* self, void* arg) {
-    func_00223130(self, func_002E2030(arg));
+    LoadNcpFilesFromArchive(self, func_002E2030(arg));
 }
 #endif
 

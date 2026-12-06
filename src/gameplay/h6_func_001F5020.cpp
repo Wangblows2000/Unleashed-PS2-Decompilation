@@ -6,12 +6,12 @@ struct H6Pk {
     s64 v;
 };
 #pragma pack(pop)
-extern "C" void func_0011AAD0(H6G* a, s64 v);
+extern "C" void sq_pushobject(H6G* a, s64 v);
 extern "C" void func_00116CB0(H6G* a, void* b);
 extern "C" s32 func_0011A500(H6G* a, s32 b);
 extern "C" s32 func_001F5020(u8* self, void* a1) {
     s64 val = ((H6Pk*)(self + 4))->v;
-    func_0011AAD0(D_00872F70, val);
+    sq_pushobject(D_00872F70, val);
     func_00116CB0(D_00872F70, a1);
     return func_0011A500(D_00872F70, -2) >= 0;
 }

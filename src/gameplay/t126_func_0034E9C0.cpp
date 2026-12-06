@@ -31,7 +31,7 @@ extern "C" char* func_00175BB0(void* s);
 extern "C" void* func_00188BD0(char* p);
 extern "C" void func_001FA490(M* d, const void* s);
 extern "C" SP func_0034EC90(const M& m);
-extern "C" u8 func_0010BBF0(char* p, char* s, int n, void* h, const SP& sp);
+extern "C" u8 InvokeTargetByIdWithFileLine(char* p, char* s, int n, void* h, const SP& sp);
 extern "C" void func_001F9D70(M* m, void* q);
 extern "C" void func_001F9E70(M* d, M* s);
 extern "C" V func_001F9D00(M* m);
@@ -51,7 +51,7 @@ extern "C" void func_0034E9C0(char* self) {
     {
         SP r = func_0034EC90(m);
         SP c = r;
-        func_0010BBF0(*(char**)(pl + 0xD0) + 0x20, D_007D5970, 0xB4, h, c);
+        InvokeTargetByIdWithFileLine(*(char**)(pl + 0xD0) + 0x20, D_007D5970, 0xB4, h, c);
     }
     M m2;
     func_001FA490(&m2, D_007C2DE0);

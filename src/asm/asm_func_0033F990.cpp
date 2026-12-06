@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
 extern "C" void func_000D2760(void);
-extern "C" void func_000DCD20(void);
+extern "C" void BasicString_AssignCStr(void);
 extern "C" void func_000DCD50(void);
 extern "C" void func_000E5690(void);
 extern "C" void func_000FDA10(void);
@@ -65,7 +65,7 @@ L0033FA18:
     sw v0, 0xF8(sp)
     addiu a0, sp, 0xA0
     lw a1, 0xF8(sp)
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     nop
     lw v0, 0xA0(sp)
     andi v0, v0, 0x1

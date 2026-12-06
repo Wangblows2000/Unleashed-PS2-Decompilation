@@ -2,11 +2,11 @@
 #include "common.h"
 extern "C" void func_000D2760(void);
 extern "C" void func_000D2930(void);
-extern "C" void func_000D6550(void);
+extern "C" void Heap_Alloc(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000E2BC0(void);
 extern "C" void TObject_Construct(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000E5580(void);
 extern "C" void func_00222DC0(void);
@@ -17,7 +17,7 @@ extern "C" void func_003654E0(void);
 extern "C" void func_0036A100(void);
 extern "C" void func_0036A120(void);
 extern "C" void func_00422060(void);
-extern "C" void func_00539740(void);
+extern "C" void __construct_array(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
 extern "C" asm void func_004A9990(void) {
@@ -60,7 +60,7 @@ L004A99DC:
     addiu a1, a1, -0x2F70
     addiu a2, a2, -0x2F40
     addiu a3, zero, 0x2C
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0x3
     lui a1, 0x21
     lui a2, 0x21
@@ -68,7 +68,7 @@ L004A99DC:
     addiu a1, a1, 0x6C70
     addiu a2, a2, 0x6D00
     addiu a3, zero, 0x18
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0x3
     addiu s1, s0, 0x268
     lui a1, 0x4B
@@ -77,7 +77,7 @@ L004A99DC:
     daddu a0, s1, zero
     addiu a2, a2, -0x6320
     addiu a3, zero, 0x30
-    jal func_00539740
+    jal __construct_array
     addiu t0, zero, 0xE
     jal func_000D6BD0
     addiu a0, zero, 0xD0
@@ -90,7 +90,7 @@ L004A99DC:
     bnez v0, L004A9ACC
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -127,7 +127,7 @@ L004A9AF4:
     addiu v0, v0, 0xF
     daddu a2, zero, zero
     sll a0, v0, 1
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a3, zero, zero
     sw v0, 0x2B0(s1)
     lui a0, 0x8A
@@ -193,7 +193,7 @@ L004A9BB4:
     bnez v0, L004A9C58
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE

@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_0013EB80(void);
 extern "C" void func_001403C0(void);
-extern "C" void func_001576B0(void);
+extern "C" void SQVM_Push(void);
 #pragma schedule off
 extern "C" asm void func_0011B5A0(void) {
     addiu sp, sp, -0x70
@@ -215,7 +215,7 @@ L0011B894:
     b L0011B8E8
     nop
 L0011B8A0:
-    jal func_001576B0
+    jal SQVM_Push
     addiu a1, sp, 0x58
     lw v1, 0x58(sp)
     lui v0, 0x800

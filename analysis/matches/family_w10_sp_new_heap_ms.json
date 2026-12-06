@@ -2,7 +2,7 @@
  "template": "src/templates/w10_sp_new_heap_ms.cpp",
  "template_sha256": "ab852e88e60babd12f7fc2089b04c872e70d68917a9bc60f17c4f289500005bd",
  "generated_source": "src/families/w10_sp_new_heap_ms.cpp",
- "generated_source_sha256": "d22e63eede4c7979aebdb4a6b307c9183a9275e098aeaa0c9844ecc80f5d27e0",
+ "generated_source_sha256": "8958833b2b258ac3b8d4d4ea4c21156b630aa7f3a170b34f8f137961bc39b267",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,6 +22,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "HeapStack_Pop": "0x000D64A0",
+    "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0084A2C0": "0x0084A2C0",
     "__vt__10C_0084A600": "0x0084A600",
@@ -32,8 +34,6 @@
     "__vt__10C_0084C620": "0x0084C620",
     "__vt__10C_0084C638": "0x0084C638",
     "func_000D15C0": "0x000D15C0",
-    "func_000D6480": "0x000D6480",
-    "func_000D64A0": "0x000D64A0",
     "func_000E9D30": "0x000E9D30",
     "func_001F9760": "0x001F9760"
    },
@@ -51,6 +51,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "HeapStack_Pop": "0x000D64A0",
+    "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0084A2C0": "0x0084A2C0",
     "__vt__10C_0084A600": "0x0084A600",
@@ -61,8 +63,6 @@
     "__vt__10C_0084C620": "0x0084C620",
     "__vt__10C_0084C638": "0x0084C638",
     "func_000D15C0": "0x000D15C0",
-    "func_000D6480": "0x000D6480",
-    "func_000D64A0": "0x000D64A0",
     "func_000E9D30": "0x000E9D30",
     "func_001F9760": "0x001F9760"
    },
@@ -80,6 +80,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "HeapStack_Pop": "0x000D64A0",
+    "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0084A2C0": "0x0084A2C0",
     "__vt__10C_0084A630": "0x0084A630",
@@ -90,8 +92,6 @@
     "__vt__10C_00856150": "0x00856150",
     "__vt__10C_00856168": "0x00856168",
     "func_000D15C0": "0x000D15C0",
-    "func_000D6480": "0x000D6480",
-    "func_000D64A0": "0x000D64A0",
     "func_000E9D30": "0x000E9D30",
     "func_001F9760": "0x001F9760"
    },
@@ -109,6 +109,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "HeapStack_Pop": "0x000D64A0",
+    "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0084A2C0": "0x0084A2C0",
     "__vt__10C_0084A630": "0x0084A630",
@@ -119,8 +121,6 @@
     "__vt__10C_0084A720": "0x0084A720",
     "__vt__10C_00856F10": "0x00856F10",
     "func_000D15C0": "0x000D15C0",
-    "func_000D6480": "0x000D6480",
-    "func_000D64A0": "0x000D64A0",
     "func_000E9D30": "0x000E9D30",
     "func_001F9760": "0x001F9760"
    },
@@ -138,6 +138,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "HeapStack_Pop": "0x000D64A0",
+    "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0084A2C0": "0x0084A2C0",
     "__vt__10C_0084A630": "0x0084A630",
@@ -148,8 +150,6 @@
     "__vt__10C_00856150": "0x00856150",
     "__vt__10C_00856168": "0x00856168",
     "func_000D15C0": "0x000D15C0",
-    "func_000D6480": "0x000D6480",
-    "func_000D64A0": "0x000D64A0",
     "func_000E9D30": "0x000E9D30",
     "func_001F9760": "0x001F9760"
    },
@@ -167,6 +167,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "HeapStack_Pop": "0x000D64A0",
+    "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0084A2C0": "0x0084A2C0",
     "__vt__10C_0084A630": "0x0084A630",
@@ -177,8 +179,6 @@
     "__vt__10C_00858DC0": "0x00858DC0",
     "__vt__10C_00858DD8": "0x00858DD8",
     "func_000D15C0": "0x000D15C0",
-    "func_000D6480": "0x000D6480",
-    "func_000D64A0": "0x000D64A0",
     "func_000E9D30": "0x000E9D30",
     "func_001F9760": "0x001F9760"
    },
@@ -196,6 +196,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "HeapStack_Pop": "0x000D64A0",
+    "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0084A2C0": "0x0084A2C0",
     "__vt__10C_0084A630": "0x0084A630",
@@ -206,8 +208,6 @@
     "__vt__10C_00858D90": "0x00858D90",
     "__vt__10C_00858DA8": "0x00858DA8",
     "func_000D15C0": "0x000D15C0",
-    "func_000D6480": "0x000D6480",
-    "func_000D64A0": "0x000D64A0",
     "func_000E9D30": "0x000E9D30",
     "func_001F9760": "0x001F9760"
    },
@@ -225,6 +225,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "HeapStack_Pop": "0x000D64A0",
+    "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_0084A2C0": "0x0084A2C0",
     "__vt__10C_0084A630": "0x0084A630",
@@ -235,8 +237,6 @@
     "__vt__10C_0085A810": "0x0085A810",
     "__vt__10C_0085A828": "0x0085A828",
     "func_000D15C0": "0x000D15C0",
-    "func_000D6480": "0x000D6480",
-    "func_000D64A0": "0x000D64A0",
     "func_000E9D30": "0x000E9D30",
     "func_001F9760": "0x001F9760"
    },
@@ -254,6 +254,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "HeapStack_Pop": "0x000D64A0",
+    "HeapStack_Push": "0x000D6480",
     "__nw__FUi": "0x000D6BD0",
     "__vt__10C_008621C0": "0x008621C0",
     "__vt__10C_008621F8": "0x008621F8",
@@ -264,8 +266,6 @@
     "__vt__10C_00864450": "0x00864450",
     "__vt__10C_00864468": "0x00864468",
     "func_000D15C0": "0x000D15C0",
-    "func_000D6480": "0x000D6480",
-    "func_000D64A0": "0x000D64A0",
     "func_001F9760": "0x001F9760",
     "func_008D2760": "0x008D2760"
    },
@@ -275,5 +275,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -71,15 +71,15 @@ extern "C" char D_0082EB00[];
 extern "C" char* D_00872F48;
 extern "C" SP2 func_00692910(const char* a);
 extern "C" SP2 func_00692AA0(const char* a);
-extern "C" void func_0010BBF0(void* a, char* s, int n, void* v, UnkSharedPtr p);
+extern "C" void InvokeTargetByIdWithFileLine(void* a, char* s, int n, void* v, UnkSharedPtr p);
 extern "C" void func_00691EC0(char* self, int flag) {
     void* o = *(void**)(D_00872F48 + 0x17C);
     if (!o) return;
     if (*(u8*)(self + 0x1AF) == flag) return;
     if (flag) {
-        func_0010BBF0(self + 0x20, D_0082EAE0, 0xBD, o, func_00692910(D_0082EAD0));
+        InvokeTargetByIdWithFileLine(self + 0x20, D_0082EAE0, 0xBD, o, func_00692910(D_0082EAD0));
     } else {
-        func_0010BBF0(self + 0x20, D_0082EAE0, 0xC0, o, func_00692AA0(D_0082EB00));
+        InvokeTargetByIdWithFileLine(self + 0x20, D_0082EAE0, 0xC0, o, func_00692AA0(D_0082EB00));
     }
     *(u8*)(self + 0x1AF) = flag;
 }

@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(void* p, void* f, void* g);
 extern "C" s32 func_000E5540(void* p, s32 a);
@@ -14,7 +14,7 @@ struct O5630 { char pad[4]; u16 h4; char p2[0x16]; void* vt1C; s32 w20; char p3[
 extern "C" O5630* func_002D5630(O5630* t, s32 a) {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00885AF0);
             D_00872C48 = 1;
         }

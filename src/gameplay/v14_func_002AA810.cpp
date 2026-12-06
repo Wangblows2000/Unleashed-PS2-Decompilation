@@ -25,7 +25,7 @@ typedef C_00852520 D;
 class C_00852640 : public C_0084A720 { public: D* p; C_00852640(D* q) : p(q) {} virtual void dispose(); };
 class C_0084A6A0 { public: C_0084A6A0() {} virtual ~C_0084A6A0() {} virtual const char* what() const; };
 class C_0084A6B0 : public C_0084A6A0 { public: C_0084A6B0() {} virtual ~C_0084A6B0() {} virtual const char* what() const; };
-extern "C" void func_00163E30(void* p);
+extern "C" void CStateMachineBase_CStateBase_Construct(void* p);
 extern "C" u8 D_00852660[];
 extern "C" u8 D_00852520[];
 extern "C" void func_000D15C0(const C_0084A6A0& e);
@@ -74,7 +74,7 @@ extern "C" void func_002AA810(void* self) {
     if (func_00164080(self) <= D_00871494) return;
     D* p;
     if ((p = (D*)func_000D6BD0(0x5C)) != 0) {
-        func_00163E30(p);
+        CStateMachineBase_CStateBase_Construct(p);
         *(void**)p = D_00852660;
         *(void**)p = D_00852520;
     }

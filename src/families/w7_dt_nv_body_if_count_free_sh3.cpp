@@ -4,10 +4,10 @@
 /* SLUS_218.46 0x0012D420 (100 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: MW C++ non-virtual destructor of CD_0012D420 with a user body: if the count at +8 is non-zero,
-// func_0013EB70(buffer at +0, count * 8). Deleting path calls operator delete (__dl__FPv). Placeholder class names.
+// __dla__FPv_thunk(buffer at +0, count * 8). Deleting path calls operator delete (__dl__FPv). Placeholder class names.
 // SYMBOL: __dt__11CD_0012D420Fv
 #include "common.h"
-extern "C" void func_0013EB70(void* p, u32 size);
+extern "C" void __dla__FPv_thunk(void* p, u32 size);
 struct CD_0012D420 {
     void* buf;
 #if 8 - 4 > 0
@@ -17,6 +17,6 @@ struct CD_0012D420 {
     ~CD_0012D420();
 };
 CD_0012D420::~CD_0012D420() {
-    if (count) func_0013EB70(buf, count * 8);
+    if (count) __dla__FPv_thunk(buf, count * 8);
 }
 #endif

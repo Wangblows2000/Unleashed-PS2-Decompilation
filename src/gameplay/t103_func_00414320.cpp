@@ -43,7 +43,7 @@ extern "C" C_0084A2C0 func_0016F6D0(const C_0084A2C0& v, f32 t);
 extern "C" C_0084A2C0 func_0016FF70(const C_0084A2C0& v);
 extern "C" C_0084A2C0 func_000DB420(void* out, const C_0084A2C0& src);
 extern "C" UnkSharedPtr func_004151B0(const C_0084A2C0& v);
-extern "C" void func_0010BBF0(void* o, const char* f, s32 line, s32 x, UnkSharedPtr p);
+extern "C" void InvokeTargetByIdWithFileLine(void* o, const char* f, s32 line, s32 x, UnkSharedPtr p);
 extern "C" void func_00414320(S* s) {
     s32 k = func_001ED750(D_00872F48, 0, 0);
     M m = func_004145C0(s);
@@ -52,5 +52,5 @@ extern "C" void func_00414320(S* s) {
         func_000DB420(&v, func_0016FF70(v));
     }
     UnkSharedPtr r = func_004151B0(v);
-    func_0010BBF0(s->o20, D_007F75D0, 0x19D, k, r);
+    InvokeTargetByIdWithFileLine(s->o20, D_007F75D0, 0x19D, k, r);
 }

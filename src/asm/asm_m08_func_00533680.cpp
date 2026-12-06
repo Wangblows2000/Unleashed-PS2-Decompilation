@@ -1,6 +1,6 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
-extern "C" void func_005184C0(void);
+extern "C" void Matrix4_Multiply(void);
 extern "C" void func_0051E640(void);
 extern "C" void func_00522D50(void);
 extern "C" void func_00523060(void);
@@ -129,7 +129,7 @@ L00533810:
     lui a1, 0x77
     addiu a0, sp, 0xB0
     addiu a1, a1, -0x7410
-    jal func_005184C0
+    jal Matrix4_Multiply
     daddu a2, s4, zero
     jal func_00523300
     addiu a0, sp, 0xB0
@@ -138,7 +138,7 @@ L00533850:
     lui a1, 0x8A
     addiu a0, sp, 0xF0
     addiu a1, a1, -0x3920
-    jal func_005184C0
+    jal Matrix4_Multiply
     daddu a2, s4, zero
     addiu a0, zero, 0x1
     jal func_00536A60

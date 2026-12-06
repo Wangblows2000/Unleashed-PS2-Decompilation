@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_000D6BF0(void* p);
 extern "C" void func_00149EA0(void* a, void* b);
-extern "C" void func_0013EB70(void* p, u32 n);
+extern "C" void __dla__FPv_thunk(void* p, u32 n);
 struct RB { virtual void v0(); virtual void destroy(); };
 struct RefObj : RB { int ref; };
 struct Val {
@@ -13,7 +13,7 @@ struct Vec {
     ~Vec() {
         if (cap) {
             for (u32 i = 0; i < n; i++) p[i].~Val();
-            func_0013EB70(p, cap * 8);
+            __dla__FPv_thunk(p, cap * 8);
         }
     }
 };

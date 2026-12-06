@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" {
-void func_000D6480(int);
-void func_000D64A0();
+void HeapStack_Push(int);
+void HeapStack_Pop();
 void* func_000D6BD0(unsigned);
 void func_000D15C0(void*);
 void func_00985540(void*, void*, void*);
@@ -16,9 +16,9 @@ class C_0086F000 { public: virtual ~C_0086F000() {} };
 class C_0086EFF0 : public C_0086F000 { public: virtual ~C_0086EFF0() { func_000D15C0(this); } };
 struct SP { C_0086F398* p; C_0086F030* c; };
 extern "C" void func_00992490(SP* s, f32* f) {
-  func_000D6480(2);
+  HeapStack_Push(2);
   C_0086F398* p = new C_0086F398(*f);
-  func_000D64A0();
+  HeapStack_Pop();
   s->p = p;
   s->c = 0;
   s->c = new C_0086F380(p);

@@ -22,7 +22,7 @@ extern s32 D_00763460[];
 extern f32 D_007634A0[];
 extern f32 D_00763480[];
 void TObject_Construct(void*, s32);
-void func_00539740(void*, void*, void*, int, int);
+void __construct_array(void*, void*, void*, int, int);
 void func_003F7E40();
 void func_003F7F30();
 void func_000FD090(void*);
@@ -40,7 +40,7 @@ void func_003F87F0(void*);
 extern "C" S* func_003F7450(S* s, s32 a, void* p, u8* q) {
     TObject_Construct(s, a);
     s->vt1C = D_008578B0;
-    func_00539740(s->e, (void*)func_003F7E40, (void*)func_003F7F30, 0x150, 8);
+    __construct_array(s->e, (void*)func_003F7E40, (void*)func_003F7F30, 0x150, 8);
     func_000FD090(s->oAA0);
     func_000D2930(s->oACC);
     *(void**)((char*)&s->vB00 + 0xC) = D_0084A2C0;

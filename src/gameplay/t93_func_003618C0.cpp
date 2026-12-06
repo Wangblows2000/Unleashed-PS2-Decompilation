@@ -12,7 +12,7 @@ extern "C" void* D_008733B4;
 extern "C" u8 D_00854E30[];
 extern "C" u8 D_00854E60[];
 extern "C" void* func_000D6BD0(unsigned int n);
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0(void* p);
 extern "C" void func_00109CD0(void* p);
 extern "C" void func_00109D60(void* p);
@@ -27,7 +27,7 @@ static inline char* tob(char* p) { char* r = p; if (p) r = p + 0x20; return r; }
 static inline void* mgr1() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, func_000E4CE0, D_00886B60);
             D_00872C48 = 1;
         }

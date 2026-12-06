@@ -56,13 +56,13 @@ extern "C" void func_00993E30(C_0086DC10**, C_0086DA90*, C_0086DA90*);
 extern "C" u8 D_0086D810[];
 extern "C" u8 D_0086DA90[];
 extern "C" u8 D_0086DC28[];
-extern "C" void func_00163E30(void*);
+extern "C" void CStateMachineBase_CStateBase_Construct(void*);
 static inline void initv(u8* q) { *(void**)(q + 0xC) = D_0086DC28; func_001F94C0((C_0086DC28*)q); }
 struct SP { C_0086DA90* px; C_0086DC10* pn; };
 extern "C" void func_00994D50(SP* s) {
     u8* r;
     if ((r = (u8*)func_000D6BD0(0x130)) != 0) {
-        func_00163E30(r);
+        CStateMachineBase_CStateBase_Construct(r);
         *(void**)r = D_0086D810;
         *(void**)r = D_0086DA90;
         initv(r + 0x80);

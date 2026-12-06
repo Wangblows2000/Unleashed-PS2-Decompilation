@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_00539740(void* p, void* ctor, void* dtor, int size, int n);
+extern "C" void __construct_array(void* p, void* ctor, void* dtor, int size, int n);
 extern "C" void func_003F8D40(void* p);
 extern "C" void func_003F8CC0(void* p);
 extern "C" void func_000EBD60(void* p);
@@ -12,7 +12,7 @@ extern "C" void* func_000EFEF0(void* p);
 extern "C" void* func_000FDA10(void* p, int i);
 extern "C" void func_000FE160(void* d, void* s);
 extern "C" int func_0051ED40(int n);
-extern "C" void* func_000D6550(int n, int a, int b, int c);
+extern "C" void* Heap_Alloc(int n, int a, int b, int c);
 extern "C" void func_0051ED60(void* d, int n, void* p);
 extern "C" void func_00504520(void* a, char* b, int c, int d, int e, int f, int g);
 extern "C" void func_00509170(void* p);
@@ -66,14 +66,14 @@ static inline char* Inst() {
 
 extern "C" S3F8840* func_003F8840(S3F8840* self, s32 m, void* src) {
     L3F8840 arr[8];
-    func_00539740(self->a40, func_003F8D40, func_003F8CC0, 0x40, 0x40);
+    __construct_array(self->a40, func_003F8D40, func_003F8CC0, 0x40, 0x40);
     self->v1040.vt = D_0084A2C0;
     func_001F94C0(&self->v1040);
     self->v1050.vt = D_0084A2C0;
     func_001F94C0(&self->v1050);
     self->v1060.vt = D_0084A2C0;
     func_001F94C0(&self->v1060);
-    func_00539740(self->a1070, func_000EBD60, func_000DB3D0, 0x10, 2);
+    __construct_array(self->a1070, func_000EBD60, func_000DB3D0, 0x10, 2);
     self->x0 = 0;
     self->x4 = 0;
     self->x18 = 0;
@@ -115,7 +115,7 @@ extern "C" S3F8840* func_003F8840(S3F8840* self, s32 m, void* src) {
         self->x14 = 1;
         func_000FE160(&arr[0], func_000FDA10(func_000FDA10(src, 1), 5));
     }
-    self->x2C = func_000D6550(func_0051ED40(self->x14), 0, 0, 0);
+    self->x2C = Heap_Alloc(func_0051ED40(self->x14), 0, 0, 0);
     func_0051ED60(&self->x28, self->x14, self->x2C);
     for (s32 i = 0; i < self->x14; i++) {
         func_00504520(arr[i].x14, self->x28->x4 + i * 0x50, 0, 0, 1, 1, 2);

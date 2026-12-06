@@ -4,7 +4,7 @@ extern "C" UnkVirt_00391000* func_00164070();
 extern "C" void func_000DCC90(void* d, int s);
 extern "C" void func_0016E590(void* a, void* b);
 extern "C" void func_000D2760(void* a, int f);
-extern "C" void func_000E4C90(void* a);
+extern "C" void TMainTask_Construct(void* a);
 extern "C" void func_000E4CE0(); extern "C" char D_00890DC0[];
 extern "C" void func_00539F80(void* a, void (*b)(), void* c);
 extern "C" void* func_000E5540(void* a, int n);
@@ -24,7 +24,7 @@ extern "C" void func_00391000() {
     void* s0 = *(void**)((char*)a + 0xD0);
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, func_000E4CE0, D_00890DC0);
             D_00872C48 = 1;
         }

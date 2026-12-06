@@ -50,17 +50,17 @@ struct C_00853550 : C_0084A720 {
     C_00853550(C_00853568* p) : px_(p) {}
     virtual ~C_00853550();
 };
-extern "C" void func_000D6480(int);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(int);
+extern "C" void HeapStack_Pop();
 extern "C" void func_000D15C0(const C_0084A6A0& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct R { C_00853568* px; C_0084A720* pi; };
 inline void T102Throw() { C_0084A6B0 e; func_000D15C0(e); }
 extern "C" void func_002DF3C0(R* t, const SP* a, const f32* b) {
     Tag tag;
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00853568* o = new C_00853568(*a, *b, tag);
-    func_000D64A0();
+    HeapStack_Pop();
     t->px = o;
     t->pi = 0;
     t->pi = new C_00853550(o);

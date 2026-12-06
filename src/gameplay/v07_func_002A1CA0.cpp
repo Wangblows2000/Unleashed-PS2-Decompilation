@@ -10,12 +10,12 @@ struct Lst {
 struct O { char p[0x1E8]; Lst l; };
 struct S { char p[0x110]; O* o; };
 extern "C" s32 func_00119AD0(void*);
-extern "C" void func_001192E0(void*, int, void*);
-extern "C" void func_00119170(void*, int, void*);
+extern "C" void sq_getstring(void*, int, void*);
+extern "C" void sq_getinteger(void*, int, void*);
 extern "C" void func_001191F0(void*, int, void*);
 extern "C" int func_0029EF00(O*, char*, bool, bool, f32);
 extern "C" void func_00116D20(void*, int);
-extern "C" int func_0011AB80(void*, const char*);
+extern "C" int sq_throwerror(void*, const char*);
 extern "C" char D_007CCC00[];
 static inline bool run(S* self, char* a, bool b, bool c, f32 f) {
     if (func_0029EF00(self->o, a, b, c, f)) {
@@ -24,8 +24,8 @@ static inline bool run(S* self, char* a, bool b, bool c, f32 f) {
     }
     return false;
 }
-static inline char* gs(void* L, s32 n, int i) { char* v = 0; if (n >= i) func_001192E0(L, i, &v); return v; }
-static inline s32 gi(void* L, s32 n, int i) { s32 v = 0; if (n >= i) func_00119170(L, i, &v); return v; }
+static inline char* gs(void* L, s32 n, int i) { char* v = 0; if (n >= i) sq_getstring(L, i, &v); return v; }
+static inline s32 gi(void* L, s32 n, int i) { s32 v = 0; if (n >= i) sq_getinteger(L, i, &v); return v; }
 static inline f32 gf(void* L, s32 n, int i) { f32 v = 0.0f; if (n >= i) func_001191F0(L, i, &v); return v; }
 extern "C" int func_002A1CA0(S* self, void* L)
 {
@@ -53,5 +53,5 @@ extern "C" int func_002A1CA0(S* self, void* L)
         func_00116D20(L, run(self, a, b != 0, c != 0, f));
         return 1;
     }
-    return func_0011AB80(L, D_007CCC00);
+    return sq_throwerror(L, D_007CCC00);
 }

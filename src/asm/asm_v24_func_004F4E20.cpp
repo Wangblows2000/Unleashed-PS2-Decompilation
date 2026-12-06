@@ -1,7 +1,7 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original (float compare result materialisation) */
 #include "common.h"
 extern "C" void func_000DB420(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001E9100(void);
 extern "C" void func_001ED750(void);
 extern "C" void func_001ED790(void);
@@ -44,7 +44,7 @@ L004F4E74:
     addiu a0, s0, 0x20
     addiu a1, a1, 0x4D40
     addiu a2, zero, 0x1F3
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x150
     lw s1, 0x154(sp)
     beql s1, zero, L004F4EF0
@@ -110,7 +110,7 @@ L004F4F7C:
     addiu a0, s0, 0x20
     addiu a1, a1, 0x4D40
     addiu a2, zero, 0x1F7
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x140
     lw s1, 0x144(sp)
     beql s1, zero, L004F4FE8

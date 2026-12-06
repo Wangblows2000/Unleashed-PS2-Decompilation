@@ -1,6 +1,6 @@
 #include "common.h"
-extern "C" void func_000D6480(int a);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(int a);
+extern "C" void HeapStack_Pop();
 extern "C" void func_00681230(void* d, void* s);
 extern "C" void func_000FD190(void* p);
 extern "C" void func_000FD460(void* p, int a, int b, int c, int d);
@@ -9,7 +9,7 @@ extern "C" u8 D_007A94C0[];
 extern "C" int func_0010D150(char* self) {
     int r = 0;
     char buf[0x100];
-    func_000D6480(1);
+    HeapStack_Push(1);
     switch (*(u8*)(self + 0x85)) {
     case 0:
         func_00681230(buf, D_007A94C0);
@@ -27,6 +27,6 @@ extern "C" int func_0010D150(char* self) {
         r = 1;
         break;
     }
-    func_000D64A0();
+    HeapStack_Pop();
     return r;
 }

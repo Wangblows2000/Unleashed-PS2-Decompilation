@@ -7,12 +7,12 @@
 // SYMBOL: func_0034DFA0
 #include "common.h"
 extern "C" void* func_0034E0D0(void*);
-extern "C" void* func_00539740(void*, void*, void*, void*, void*);
+extern "C" void* __construct_array(void*, void*, void*, void*, void*);
 extern u8 D_0034DEF0[];
 extern u8 D_0034DFF0[];
 extern "C" void* func_0034DFA0(void* p0) {
     void* r1 = func_0034E0D0(p0);
-    void* r2 = func_00539740((void*)((u8*)p0 + 16), (void*)D_0034DFF0, (void*)D_0034DEF0, (void*)21648, (void*)6);
+    void* r2 = __construct_array((void*)((u8*)p0 + 16), (void*)D_0034DFF0, (void*)D_0034DEF0, (void*)21648, (void*)6);
     return p0;
 }
 #endif

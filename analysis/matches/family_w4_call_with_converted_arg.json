@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_call_with_converted_arg.cpp",
  "template_sha256": "4c373a79a14c7bbc1164c8330e99cdb45b30fd592390b7abf37620e4d5d8953f",
  "generated_source": "src/families/w4_call_with_converted_arg.cpp",
- "generated_source_sha256": "a999c8f94b0948d2cfccbe6b28024848d1f4f8313e8230473215bbdf9f09dbf5",
+ "generated_source_sha256": "28be40d842badd87cf49b66244e2f33b04d383fe504d995861991450288423e7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -39,7 +39,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_00223130": "0x00223130",
+    "LoadNcpFilesFromArchive": "0x00223130",
     "func_002E2030": "0x002E2030"
    },
    "original_bytes_sha256": "78ba32986814e4c893ac1e344889fc93ec75e67e0885edbb518ccc56e4deeb55",
@@ -184,5 +184,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

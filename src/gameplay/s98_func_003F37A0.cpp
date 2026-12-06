@@ -4,7 +4,7 @@ extern "C" void* func_004D5040(void*, void*);
 extern "C" void* func_003457F0(void*, void*);
 extern "C" void func_000E5580(void*, s32);
 extern "C" void func_003F5890(void*);
-extern "C" void func_000DCD20(void*, void*);
+extern "C" void BasicString_AssignCStr(void*, void*);
 extern "C" u8 D_007F5810[];
 extern "C" void func_003F37A0(u8* self, void* a1) {
     void* p = func_000D6BD0(0x570);
@@ -31,7 +31,7 @@ extern "C" void func_003F37A0(u8* self, void* a1) {
     *(s32*)(self + 0xC4) = 0;
     *(s32*)(self + 0xC8) = 0;
     func_003F5890(self);
-    func_000DCD20(self + 0xF8, D_007F5810);
+    BasicString_AssignCStr(self + 0xF8, D_007F5810);
     u8* r = *(u8**)(self + 0x6C);
     *(s32*)(r + 0xC0) = 0;
     r = *(u8**)(self + 0x6C);

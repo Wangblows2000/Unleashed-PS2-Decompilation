@@ -1,15 +1,15 @@
 /* ASM FALLBACK: no C attempt: ldl/ldr unaligned loads */
 #include "common.h"
-extern "C" void func_000D6480(void);
-extern "C" void func_000D64A0(void);
+extern "C" void HeapStack_Push(void);
+extern "C" void HeapStack_Pop(void);
 extern "C" void func_000D6BE0(void);
 extern "C" void func_000D6C10(void);
 extern "C" void func_00119B70(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_001F4430(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4B60(void);
-extern "C" void func_001F5080(void);
+extern "C" void SqObject_GetSize(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_002A36E0(void);
@@ -25,7 +25,7 @@ extern "C" asm void func_0010DEF0(void) {
     daddu s3, a1, zero
     sq s1, 0x10(sp)
     addiu a0, zero, 0xB
-    jal func_000D6480
+    jal HeapStack_Push
     sq s0, 0x0(sp)
     lw a0, 0xC(s4)
     beqz a0, L0010DF40
@@ -48,20 +48,20 @@ L0010DF40:
     daddu a1, s3, zero
     jal func_001F5340
     addiu a2, a2, -0x6818
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x98
     sw v0, 0x10(s4)
     addiu a0, sp, 0x98
     jal func_001F4700
     addiu a1, zero, -0x1
-    jal func_000D6480
+    jal HeapStack_Push
     addiu a0, zero, 0x1
     lw v1, 0x10(s4)
     sll v0, v1, 4
     subu v0, v0, v1
     jal func_000D6BE0
     sll a0, v0, 2
-    jal func_000D64A0
+    jal HeapStack_Pop
     sw v0, 0xC(s4)
     b L0010E2C4
     daddu s2, zero, zero
@@ -72,7 +72,7 @@ L0010DFB0:
     addiu a2, a2, -0x6818
     addiu a0, sp, 0xA8
     addiu a1, sp, 0x88
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     addiu a0, sp, 0x88
     jal func_001F4700
@@ -164,7 +164,7 @@ L0010E0C4:
     addiu a2, a2, -0x6798
     ldr a1, 0x7C(sp)
     ldl a1, 0x83(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)
@@ -197,7 +197,7 @@ L0010E180:
     addiu a2, a2, -0x6788
     ldr a1, 0x6C(sp)
     ldl a1, 0x73(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)
@@ -277,7 +277,7 @@ L0010E2C4:
     bnel v0, zero, L0010DFB0
     lui a2, 0x7B
 L0010E2D4:
-    jal func_000D64A0
+    jal HeapStack_Pop
     nop
     ld ra, 0x50(sp)
     lq s4, 0x40(sp)

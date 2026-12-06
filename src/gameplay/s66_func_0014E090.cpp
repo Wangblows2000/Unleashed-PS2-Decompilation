@@ -7,14 +7,14 @@ struct Var {
     union { f32 f; R* p; } u;
     ~Var() { if (flags & 0x8000000) { if (--u.p->rc == 0) u.p->v1(); } }
 };
-extern "C" void func_001576B0();
+extern "C" void SQVM_Push();
 extern "C" s32 func_001572A0(void*, void*, int, int, Var*);
 extern "C" char* func_0014DF20(int);
 extern "C" R* func_0013EB80(void*, char*, int);
 extern "C" void func_0014E090(char* self, In* in, Var* out) {
     if (in->flags & 0x2000000) {
         if (in->o->f18 != 0) {
-            func_001576B0();
+            SQVM_Push();
             if (func_001572A0(self, in->o, 8, 1, out)) return;
         }
     }

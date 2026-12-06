@@ -3,19 +3,19 @@
 
 /* SLUS_218.46 0x00309B20 (132 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: Lua-glue helper (names TENTATIVE): func_0011AAD0(D_00872F70 (gp lua state), unaligned u64 at self+0xC);
-// func_001F5C10(tmp, a, b, c) builds a 16-byte stack object; func_001F4700(tmp, -1); func_00119B60(D_00872F70, 1); returns self.
+// Family template: Lua-glue helper (names TENTATIVE): sq_pushobject(D_00872F70 (gp lua state), unaligned u64 at self+0xC);
+// CreateFunction(tmp, a, b, c) builds a 16-byte stack object; func_001F4700(tmp, -1); func_00119B60(D_00872F70, 1); returns self.
 // SYMBOL: func_00309B20
 #include "common.h"
 extern "C" void* D_00872F70;
-extern "C" void func_0011AAD0(void* L, u64 v);
-extern "C" void func_001F5C10(void* d, int a, int b, int c);
+extern "C" void sq_pushobject(void* L, u64 v);
+extern "C" void CreateFunction(void* d, int a, int b, int c);
 extern "C" void func_001F4700(void* d, int v);
 extern "C" void func_00119B60(void* L, int v);
 extern "C" u8* func_00309B20(u8* self, int a, int b, int c) {
-    func_0011AAD0(D_00872F70, *(u64*)(self + 0xC));
+    sq_pushobject(D_00872F70, *(u64*)(self + 0xC));
     u8 tmp[16];
-    func_001F5C10(tmp, a, b, c);
+    CreateFunction(tmp, a, b, c);
     func_001F4700(tmp, -1);
     func_00119B60(D_00872F70, 1);
     return self;
@@ -24,19 +24,19 @@ extern "C" u8* func_00309B20(u8* self, int a, int b, int c) {
 
 /* SLUS_218.46 0x0030A030 (132 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: Lua-glue helper (names TENTATIVE): func_0011AAD0(D_00872F70 (gp lua state), unaligned u64 at self+0xC);
-// func_001F5C10(tmp, a, b, c) builds a 16-byte stack object; func_001F4700(tmp, -1); func_00119B60(D_00872F70, 1); returns self.
+// Family template: Lua-glue helper (names TENTATIVE): sq_pushobject(D_00872F70 (gp lua state), unaligned u64 at self+0xC);
+// CreateFunction(tmp, a, b, c) builds a 16-byte stack object; func_001F4700(tmp, -1); func_00119B60(D_00872F70, 1); returns self.
 // SYMBOL: func_0030A030
 #include "common.h"
 extern "C" void* D_00872F70;
-extern "C" void func_0011AAD0(void* L, u64 v);
-extern "C" void func_001F5C10(void* d, int a, int b, int c);
+extern "C" void sq_pushobject(void* L, u64 v);
+extern "C" void CreateFunction(void* d, int a, int b, int c);
 extern "C" void func_001F4700(void* d, int v);
 extern "C" void func_00119B60(void* L, int v);
 extern "C" u8* func_0030A030(u8* self, int a, int b, int c) {
-    func_0011AAD0(D_00872F70, *(u64*)(self + 0xC));
+    sq_pushobject(D_00872F70, *(u64*)(self + 0xC));
     u8 tmp[16];
-    func_001F5C10(tmp, a, b, c);
+    CreateFunction(tmp, a, b, c);
     func_001F4700(tmp, -1);
     func_00119B60(D_00872F70, 1);
     return self;

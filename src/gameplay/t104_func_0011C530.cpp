@@ -45,7 +45,7 @@ extern "C" char D_007AAD90[];
 extern "C" SQObjectPtr& func_00157790(SQVM* v, s32 n);
 extern "C" SQObjectPtr& func_00157770(SQVM* v, s32 n);
 extern "C" SQRefCounted* func_0013EB80(void* ss, const char* s, s32 len);
-extern "C" void func_001576B0(SQVM* v, SQObjectPtr o);
+extern "C" void SQVM_Push(SQVM* v, SQObjectPtr o);
 static inline SQObjectPtr& stack_get(SQVM* v, s32 idx) {
     return idx >= 0 ? func_00157790(v, idx + v->_stackbase - 1) : func_00157770(v, idx);
 }
@@ -58,6 +58,6 @@ extern "C" s32 func_0011C530(SQVM* v, s32 idx) {
     if (o._type != 0x08010000) {
         return sq_throwerror(v, D_007AAD90);
     }
-    func_001576B0(v, ((SQWeakRef*)o._unVal.pRefCounted)->_obj);
+    SQVM_Push(v, ((SQWeakRef*)o._unVal.pRefCounted)->_obj);
     return 0;
 }

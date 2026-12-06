@@ -14,7 +14,7 @@ struct EA { EA() {} };
 extern "C" void func_00286410(void*);
 extern "C" void func_002865A0(void*, int);
 extern "C" void func_00286560(void*, int);
-extern "C" void func_00286620(void*, void*);
+extern "C" void CsdmRCPtr_Assign(void*, void*);
 extern "C" void func_00109CA0(void*);
 extern "C" void func_002835C0(void*, const EC&, const EA&);
 extern "C" void func_002838C0(void*, const EC&, const EA&);
@@ -49,7 +49,7 @@ extern "C" char* func_00281F80(char* self, int a1, void* a2, void* a3, int* a4, 
     func_002838C0(self + 0x54, EC(), EA());
     func_00286560(self + 4, 0);
     *(int*)(self + 0xC) = 0;
-    func_00286620(self + 4, a2);
+    CsdmRCPtr_Assign(self + 4, a2);
     *(int*)(self + 0xC) = a1;
     *(char**)(self + 0x64) = func_0028DEF0(0x30, D_007CB330, 0x34);
     *(char**)(self + 0x34) = func_00280710(a3, *(char**)(self + 0x64), a4);

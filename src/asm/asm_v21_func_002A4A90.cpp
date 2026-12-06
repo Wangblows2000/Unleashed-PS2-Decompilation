@@ -1,11 +1,11 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_00119B70(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_001F44C0(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4B60(void);
-extern "C" void func_001F5080(void);
+extern "C" void SqObject_GetSize(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
 #pragma schedule off
@@ -36,7 +36,7 @@ extern "C" asm void func_002A4A90(void) {
     daddu a1, s4, zero
     jal func_001F5340
     daddu a2, s3, zero
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x1D0
     slt s7, s2, v0
     addiu a0, sp, 0x1D0
@@ -50,7 +50,7 @@ extern "C" asm void func_002A4A90(void) {
     daddu a2, s3, zero
     addiu a0, sp, 0x1B0
     addiu a1, sp, 0x1C0
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     addiu a0, sp, 0x1B0
     jal func_001F5230
@@ -70,13 +70,13 @@ extern "C" asm void func_002A4A90(void) {
     daddu a2, s3, zero
     addiu a0, sp, 0x190
     addiu a1, sp, 0x1A0
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     addiu a0, sp, 0x180
     addiu a1, sp, 0x190
     jal func_001F5340
     daddu a2, s1, zero
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x180
     slt s7, s0, v0
     addiu a0, sp, 0x180
@@ -96,7 +96,7 @@ extern "C" asm void func_002A4A90(void) {
     daddu a2, s3, zero
     addiu a0, sp, 0x160
     addiu a1, sp, 0x170
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     addiu a0, sp, 0x150
     addiu a1, sp, 0x160
@@ -104,7 +104,7 @@ extern "C" asm void func_002A4A90(void) {
     daddu a2, s1, zero
     addiu a0, sp, 0x140
     addiu a1, sp, 0x150
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s0, zero
     addiu a0, sp, 0x140
     jal func_001F5230
@@ -130,7 +130,7 @@ extern "C" asm void func_002A4A90(void) {
     daddu a2, s3, zero
     addiu a0, sp, 0x120
     addiu a1, sp, 0x130
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     addiu a0, sp, 0x110
     addiu a1, sp, 0x120
@@ -138,13 +138,13 @@ extern "C" asm void func_002A4A90(void) {
     daddu a2, s1, zero
     addiu a0, sp, 0x100
     addiu a1, sp, 0x110
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s0, zero
     addiu a0, sp, 0xF0
     addiu a1, sp, 0x100
     jal func_001F5340
     daddu a2, s5, zero
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0xF0
     slt s7, s6, v0
     addiu a0, sp, 0xF0
@@ -170,7 +170,7 @@ extern "C" asm void func_002A4A90(void) {
     addiu a0, sp, 0xE0
     daddu a2, s2, zero
     addiu a0, sp, 0xD0
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     addiu a1, sp, 0xE0
     daddu a2, s1, zero
     addiu a0, sp, 0xC0
@@ -178,7 +178,7 @@ extern "C" asm void func_002A4A90(void) {
     addiu a1, sp, 0xD0
     daddu a2, s0, zero
     addiu a0, sp, 0xB0
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     addiu a1, sp, 0xC0
     daddu a2, s5, zero
     addiu a0, sp, 0xA0
@@ -186,11 +186,11 @@ extern "C" asm void func_002A4A90(void) {
     addiu a1, sp, 0xB0
     daddu a2, s6, zero
     addiu a0, sp, 0x90
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     addiu a1, sp, 0xA0
     ldr a1, 0x94(sp)
     ldl a1, 0x9B(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)

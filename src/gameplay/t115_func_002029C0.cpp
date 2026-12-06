@@ -1,11 +1,11 @@
 #include "common.h"
 struct HO { u32 t; void* p; };
-extern "C" void func_001F47C0(void* d, HO h);
+extern "C" void SquirrelObject_ConstructFromHandle(void* d, HO h);
 extern "C" void func_001F5B10(void* d);
 extern "C" void func_001F4700(void* d, int f);
 struct CD {
     u32 m0; HO o; u32 mC;
-    CD(const HO& h) { func_001F47C0(this, h); }
+    CD(const HO& h) { SquirrelObject_ConstructFromHandle(this, h); }
     CD() { func_001F5B10(this); }
     CD(const CD&);
     ~CD() { func_001F4700(this, -1); }
@@ -15,58 +15,58 @@ extern "C" char D_007C3378[];
 extern "C" void func_00202BF0();
 extern "C" s32 func_00119AD0(void* v);
 extern "C" void func_00118F20(void* v);
-extern "C" void func_00116C00(void* v, const char* s, int n);
+extern "C" void sq_pushstring(void* v, const char* s, int n);
 extern "C" s32 func_0011A5C0(void* v, int i);
 extern "C" s32 func_0011C250(void* v, int i);
-extern "C" void func_00119AE0(void* v, s32 top);
+extern "C" void sq_settop(void* v, s32 top);
 extern "C" void func_0011A930(void* v, int i, HO* o);
-extern "C" void func_001F4D40(CD* c, void* f, void* name);
-extern "C" void func_001F4C90(CD* c, char* key, CD* val);
+extern "C" void SqObject_RawSetIntUserPointer(CD* c, void* f, void* name);
+extern "C" void SqObject_RawSetStringObject(CD* c, char* key, CD* val);
 extern "C" CD func_001F5340(CD* c, char* key);
-extern "C" s32 func_001F4B60(CD* c);
-extern "C" CD func_001F5080(CD* c, int i);
-extern "C" void func_0011AAD0(void* v, HO o);
-extern "C" void func_00119760(void* v, int i, s32* r);
+extern "C" s32 SqObject_GetSize(CD* c);
+extern "C" CD SquirrelObject_GetValueInt(CD* c, int i);
+extern "C" void sq_pushobject(void* v, HO o);
+extern "C" void sq_gettypetag(void* v, int i, s32* r);
 extern "C" void func_00119B70(void* v);
 extern "C" void func_00119B80(void* v, int n);
-extern "C" s32 func_00119960(void* v, int i, void* name);
-extern "C" void func_0011B2B0(void* v, int i, void* p);
+extern "C" s32 sq_setinstanceup(void* v, int i, void* name);
+extern "C" void sq_setreleasehook(void* v, int i, void* p);
 extern "C" bool func_002029C0(void* v, const char* cls, void* name, void* p) {
     s32 r;
     HO obj;
     s32 top = func_00119AD0(v);
     func_00118F20(v);
-    func_00116C00(v, cls, -1);
+    sq_pushstring(v, cls, -1);
     if (func_0011A5C0(v, -2) < 0) {
-        func_00119AE0(v, top);
+        sq_settop(v, top);
         return false;
     }
     if (func_0011C250(v, -1) < 0) {
-        func_00119AE0(v, top);
+        sq_settop(v, top);
         return false;
     }
     func_0011A930(v, -1, &obj);
     CD a(obj);
     {
         CD b;
-        func_001F4D40(&b, (void*)func_00202BF0, name);
-        func_001F4C90(&a, D_007C3378, &b);
+        SqObject_RawSetIntUserPointer(&b, (void*)func_00202BF0, name);
+        SqObject_RawSetStringObject(&a, D_007C3378, &b);
         CD c = func_001F5340(&a, D_007C3370);
-        s32 n = func_001F4B60(&c);
+        s32 n = SqObject_GetSize(&c);
         if (n > 1) for (int i = 0; i < n - 1; i++) {
-            CD d = func_001F5080(&c, i);
-            func_0011AAD0(v, d.o);
-            func_00119760(v, -1, &r);
-            func_001F4D40(&b, (void*)r, name);
+            CD d = SquirrelObject_GetValueInt(&c, i);
+            sq_pushobject(v, d.o);
+            sq_gettypetag(v, -1, &r);
+            SqObject_RawSetIntUserPointer(&b, (void*)r, name);
             func_00119B70(v);
         }
     }
     func_00119B80(v, -3);
     func_00119B80(v, -2);
-    if (func_00119960(v, -1, name) < 0) {
-        func_00119AE0(v, top);
+    if (sq_setinstanceup(v, -1, name) < 0) {
+        sq_settop(v, top);
         return false;
     }
-    func_0011B2B0(v, -1, p);
+    sq_setreleasehook(v, -1, p);
     return true;
 }

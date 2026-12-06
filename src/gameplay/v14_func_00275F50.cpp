@@ -31,7 +31,7 @@ extern s8 D_00872C54;
 extern "C" u8 D_0084A2C0[];
 extern "C" {
 void func_000FC870();
-void func_000E4C90(I3*);
+void TMainTask_Construct(I3*);
 void func_000E4CE0();
 void func_000D2F60(I2*);
 void func_000D2F90();
@@ -49,7 +49,7 @@ void func_000D6BF0(void*);
 static inline I3* i3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(&D_00877120);
+            TMainTask_Construct(&D_00877120);
             func_00539F80(&D_00877120, func_000E4CE0, &D_00881260);
             D_00872C48 = 1;
         }

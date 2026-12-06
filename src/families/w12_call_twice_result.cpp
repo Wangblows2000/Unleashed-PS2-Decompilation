@@ -3,16 +3,16 @@
 
 /* SLUS_218.46 0x000FEE90 (56 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `x = func_0051CD00(D_00872D78); func_005184C0(x, x, arg);` with D_00872D78 a small-data word. Real names
+// Family template: `x = func_0051CD00(D_00872D78); Matrix4_Multiply(x, x, arg);` with D_00872D78 a small-data word. Real names
 // unknown.
 // SYMBOL: func_000FEE90
 #include "common.h"
 extern "C" void* D_00872D78;
 extern "C" void* func_0051CD00(void* p);
-extern "C" void func_005184C0(void* a, void* b, void* c);
+extern "C" void Matrix4_Multiply(void* a, void* b, void* c);
 extern "C" void func_000FEE90(void* arg) {
     void* x = func_0051CD00(D_00872D78);
-    func_005184C0(x, x, arg);
+    Matrix4_Multiply(x, x, arg);
 }
 #endif
 

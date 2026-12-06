@@ -83,7 +83,7 @@ extern "C" void func_00298E00(void* p, s32 id, T11F00922C80 f);
 extern "C" void func_00298C50(void* p, s32 id, s32 n);
 extern "C" T11SpObj00922C80 func_00917640();
 extern "C" void* func_001ED750(void* p, s32 a, s32 b);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, void* c, T11SpObj00922C80 sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, T11SpObj00922C80 sp);
 inline void StopSe(void* p, s32 id) {
     func_00298E00(p, id, T11F00922C80(30.0f, 0));
 }
@@ -98,7 +98,7 @@ extern "C" void func_00922C80(O_00922C80* self) {
     }
     {
         T11SpObj00922C80 sp = func_00917640();
-        func_0010BBF0((u8*)self + 0x20, D_009449D0, 0x748, func_001ED750(D_00872F48, 0, 0), sp);
+        InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_009449D0, 0x748, func_001ED750(D_00872F48, 0, 0), sp);
     }
     self->flags |= 1;
 }

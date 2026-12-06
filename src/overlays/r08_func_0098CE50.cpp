@@ -68,7 +68,7 @@ extern "C" UnkVirt_0098CE50* func_001ED790(void*, s32, s32);
 extern "C" void* func_001ED750(void*, s32, s32);
 extern "C" u8* func_00164070(void*);
 extern "C" SpObj func_00994060(const Prm*);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, void* c, SPB sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, SPB sp);
 extern "C" void func_0098CE50(void* s) {
     C_0086DA80 m;
     func_001ED790(D_00872F48, 0, 0)->v130(&m);
@@ -87,5 +87,5 @@ extern "C" void func_0098CE50(void* s) {
     pr.u18 = 0;
     pr.f28 = 0.0f;
     pr.f2C = 0.0f;
-    func_0010BBF0(q + 0x20, D_0099D460, 0xC89, func_001ED750(D_00872F48, 0, 0), func_00994060(&pr));
+    InvokeTargetByIdWithFileLine(q + 0x20, D_0099D460, 0xC89, func_001ED750(D_00872F48, 0, 0), func_00994060(&pr));
 }

@@ -15,7 +15,7 @@ extern "C" s32 D_0087F7B0[];
 extern "C" char D_007F0878[], D_007F0890[], D_007F08A8[], D_007F08C0[], D_007F08D0[], D_007F08E0[];
 extern "C" char D_007F08F0[], D_007F0900[], D_007F0910[], D_007F0920[], D_007F0930[];
 extern "C" char D_007F0638[], D_007F0658[];
-extern "C" void func_00223130(void*);
+extern "C" void LoadNcpFilesFromArchive(void*);
 extern "C" s32 func_0010D300(void*);
 extern "C" s32 func_0010D330(void*);
 extern "C" s32 func_0010D340(void*);
@@ -28,7 +28,7 @@ extern "C" void func_002178B0(void*, char*);
 
 extern "C" void func_003A9B60(S003A9B60* s, A003A9B60* a, s32 alt) {
     if (a->n >= 0x20) {
-        func_00223130(s->res);
+        LoadNcpFilesFromArchive(s->res);
         if (alt == 0) {
             if (s->mode == 0xB && D_0087F7B0[0] != 0x58 && D_0087F7B0[0] != 0x2E) {
                 if (func_0010D300(D_0087F7B0)) {

@@ -80,7 +80,7 @@ struct P { s32 n0; u8 pad[0x2C]; u8 m30[4]; };
 extern "C" char D_007EF880[];
 extern "C" s16 D_007EF870[];
 extern "C" UnkSharedPtr func_001CF060(s32* k);
-extern "C" void func_0010BBF0(void* p, char* s, s32 n, s32 a, UnkSharedPtr sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, char* s, s32 n, s32 a, UnkSharedPtr sp);
 extern "C" void* func_001F7D20(s32 a);
 extern "C" V func_001F9D00(void* p);
 extern "C" void func_00108F90(S* self);
@@ -88,7 +88,7 @@ extern "C" s32 func_003998C0(S* self, P* p) {
     {
         s32 k = 2;
         UnkSharedPtr sp = func_001CF060(&k);
-        func_0010BBF0(self->a20, D_007EF880, 0xAD, p->n0, sp);
+        InvokeTargetByIdWithFileLine(self->a20, D_007EF880, 0xAD, p->n0, sp);
     }
     void* x = func_001F7D20(D_007EF870[self->x1A0]);
     new CC_00448FB0(x, func_001F9D00(self->mC0), p->m30, 1.0f);

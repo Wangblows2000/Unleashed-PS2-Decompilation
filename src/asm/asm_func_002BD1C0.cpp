@@ -3,7 +3,7 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_001ECFA0(void);
 extern "C" void func_001FE690(void);
-extern "C" void func_001FE960(void);
+extern "C" void Bitset128_ConstructWithBit(void);
 extern "C" void func_001FEE70(void);
 extern "C" void func_00201EC0(void);
 extern "C" void func_002122D0(void);
@@ -104,7 +104,7 @@ L002BD2E0:
     addiu a0, sp, 0x70
     daddu s1, v0, zero
     addiu a0, sp, 0x80
-    jal func_001FE960
+    jal Bitset128_ConstructWithBit
     addiu a1, zero, 0x2E
     daddu a0, s1, zero
     jal func_001FEE70

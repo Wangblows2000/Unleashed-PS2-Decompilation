@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
 extern "C" void func_000DB420(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_0010D300(void);
 extern "C" void func_0010D330(void);
 extern "C" void func_0016F6D0(void);
@@ -315,7 +315,7 @@ L0026F2D8:
     addiu a1, a1, -0x57D0
     addiu a2, zero, 0x1313
     lw a3, 0xC4(v0)
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x1B0
     lw s0, 0x1B4(sp)
     beql s0, zero, L0026F348

@@ -49,7 +49,7 @@ extern "C" void* func_00201C00(void*);
 extern "C" UnkSharedPtr func_00192E40(CV*);
 extern "C" s32 func_0010BB70(void*);
 extern "C" char D_007B1930[];
-extern "C" u8 func_0010BBF0(void*, char*, int, s32, UnkSharedPtr);
+extern "C" u8 InvokeTargetByIdWithFileLine(void*, char*, int, s32, UnkSharedPtr);
 struct S { char p0[0xD0]; char* xD0; char p1[0x114 - 0xD4]; void* x114; char p2[0x480 - 0x118]; void* x480; };
 extern "C" u8 func_00184B90(S* self, s32* out1, f32* out2, const CV* pos, f32 r)
 {
@@ -68,7 +68,7 @@ extern "C" u8 func_00184B90(S* self, s32* out1, f32* out2, const CV* pos, f32 r)
         void* o = func_00201C00(hit.o);
         if (o) {
             UnkSharedPtr sp = func_00192E40(&hit.n);
-            if (func_0010BBF0(self->xD0 + 0x20, D_007B1930, 0x880, func_0010BB70(o), sp)) {
+            if (InvokeTargetByIdWithFileLine(self->xD0 + 0x20, D_007B1930, 0x880, func_0010BB70(o), sp)) {
                 *out2 = sp.px[9];
                 *out1 = func_0010BB70(o);
                 return 1;

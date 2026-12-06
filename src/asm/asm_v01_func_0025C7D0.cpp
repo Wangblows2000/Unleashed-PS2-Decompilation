@@ -8,7 +8,7 @@ extern "C" void func_000D85D0(void);
 extern "C" void func_000D8FB0(void);
 extern "C" void func_000E1670(void);
 extern "C" void func_000E1BB0(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E52F0(void);
 extern "C" void func_000E5300(void);
 extern "C" void func_000FD090(void);
@@ -121,7 +121,7 @@ L0025C924:
     bnez v0, L0025C974
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -147,7 +147,7 @@ L0025C984:
     bnez v0, L0025C9D4
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE

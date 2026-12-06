@@ -6,7 +6,7 @@ extern "C" char D_007AAC58[];
 extern "C" char D_007AAC70[];
 extern "C" TObj* func_00157790(Lst* L, int i);
 extern "C" TObj* func_00157770(Lst* L, int i);
-extern "C" int func_0011AB80(Lst* L, const char* s);
+extern "C" int sq_throwerror(Lst* L, const char* s);
 extern "C" void func_0014B7D0(char* o, TObj* k, TObj* v);
 extern "C" void func_001575E0(Lst* L, int n);
 extern "C" void func_00122000(char* o, void* g, TObj* k, TObj* v, int z);
@@ -31,7 +31,7 @@ extern "C" int func_00119CB0(Lst* L, int idx) {
     TObj* t;
     if (idx >= 0) t = func_00157790(L, idx + L->base - 1);
     else t = func_00157770(L, idx);
-    if (func_00157770(L, -2)->tt == 0x01000001) return func_0011AB80(L, D_007AAC58);
+    if (func_00157770(L, -2)->tt == 0x01000001) return sq_throwerror(L, D_007AAC58);
     switch (t->tt) {
     case 0x0A000020: {
         TObj* k = func_00157770(L, -2);
@@ -60,7 +60,7 @@ extern "C" int func_00119CB0(Lst* L, int idx) {
     }
     default:
         func_001575E0(L, 2);
-        return func_0011AB80(L, D_007AAC70);
+        return sq_throwerror(L, D_007AAC70);
     }
     func_00135EF0(L, func_00157770(L, -2));
     return -1;

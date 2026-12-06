@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_001191F0(void);
 extern "C" void func_00119AD0(void);
-extern "C" void func_0011AB80(void);
+extern "C" void sq_throwerror(void);
 extern "C" void func_0027FEC0(void);
 extern "C" void func_0027FED0(void);
 extern "C" void func_002841E0(void);
@@ -184,7 +184,7 @@ L0021D328:
     daddu v0, zero, zero
 L0021D330:
     daddu a0, s1, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, 0x55B0
 L0021D33C:
     ld ra, 0x40(sp)

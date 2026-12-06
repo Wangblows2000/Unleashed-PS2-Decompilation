@@ -4,7 +4,7 @@
 extern "C" void func_001165E0(void);
 extern "C" void func_00119AD0(void);
 extern "C" void func_00119B60(void);
-extern "C" void func_0011AB80(void);
+extern "C" void sq_throwerror(void);
 extern "C" void func_0011AE90(void);
 extern "C" void func_0011C7D0(void);
 extern "C" void func_00157790(void);
@@ -51,7 +51,7 @@ L_00120A28:
     nop
 L_00120A6C:
     daddu a0, s1, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x4DA0
     lw v1, 0x48(sp)
     daddu s0, v0, zero
@@ -74,7 +74,7 @@ L_00120AB4:
     nop
 L_00120AC0:
     daddu a0, s1, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x4D80
     lw v1, 0x48(sp)
     daddu s0, v0, zero
@@ -170,7 +170,7 @@ L_00120C10:
     nop
 L_00120C1C:
     daddu a0, s1, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x4DB0
     lw v1, 0x48(sp)
     daddu s0, v0, zero

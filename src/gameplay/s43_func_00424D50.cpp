@@ -6,7 +6,7 @@ extern "C" char D_008977B0[];
 extern "C" char D_00897800[];
 extern "C" char D_00858C80[];
 extern "C" void func_000E4CE0();
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void* func_000E5540(void*, int);
 extern "C" void TObject_Construct(void*, void*);
@@ -14,7 +14,7 @@ extern "C" void func_00424E60(void*);
 extern "C" void* func_00424D50(char* self) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00897800);
             D_00872C48 = 1;
         }

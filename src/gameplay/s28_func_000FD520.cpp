@@ -1,9 +1,9 @@
 #include "common.h"
 struct S { s8 b0; s8 b1; char p0[2]; char* p4; };
 extern "C" void* func_000FE410();
-extern "C" void func_000D6480(void* a);
+extern "C" void HeapStack_Push(void* a);
 extern "C" char* func_000D50D0(void* a, s32* out);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Pop();
 extern "C" s32 func_00681890(char* a, const char* b);
 extern char D_007A8E28[];
 extern char D_007A8E30[];
@@ -13,9 +13,9 @@ extern "C" u8 func_000FD520(S* s, s32 a1, void* a2) {
     void* h = func_000FE410();
     s32 x;
     s->b0 = 1;
-    func_000D6480(a2);
+    HeapStack_Push(a2);
     s->p4 = func_000D50D0(h, &x);
-    func_000D64A0();
+    HeapStack_Pop();
     char buf[5];
     buf[0] = s->p4[0];
     buf[1] = s->p4[1];

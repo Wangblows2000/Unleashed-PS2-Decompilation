@@ -2,7 +2,7 @@
  "template": "src/templates/w15_key3n_call_g.cpp",
  "template_sha256": "641ed6ffde7a7a3f252c34297032a86c95165d4d078fe22092e5c34edadd1255",
  "generated_source": "src/families/w15_key3n_call_g.cpp",
- "generated_source_sha256": "6e0a7843b6b2c7f797ff0fbab8f813d9ef590a891132a039cbc17dfe4c2f7f1a",
+ "generated_source_sha256": "3ca8abda5bc47864b62b49389dfc50f5ee7d5a54a392239747702dc5fa665227",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,9 +22,9 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "Bitset128_ConstructWithBit": "0x001FE960",
     "D_00940C68": "0x00940C68",
     "func_001FE730": "0x001FE730",
-    "func_001FE960": "0x001FE960",
     "func_001FEE70": "0x001FEE70",
     "func_008F17C0": "0x008F17C0"
    },
@@ -34,5 +34,6 @@
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

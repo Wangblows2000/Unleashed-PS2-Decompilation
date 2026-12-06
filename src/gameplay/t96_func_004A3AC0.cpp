@@ -4,16 +4,16 @@ extern "C" char D_00801DC0[];
 extern "C" char D_00801DB8[];
 extern "C" char D_00801DE0[];
 extern "C" void func_004A3370(void*, s32, s32);
-extern "C" void func_000DCD20(void*, const char*);
+extern "C" void BasicString_AssignCStr(void*, const char*);
 extern "C" void func_00232C20(void*, const char*);
-extern "C" void func_001F5080(void*, void*, s32);
+extern "C" void SquirrelObject_GetValueInt(void*, void*, s32);
 extern "C" const char* func_001F5580(void*, const char*);
 extern "C" void func_001F4700(void*, s32);
 extern "C" void* func_004DEE60(const char*);
 extern "C" void func_000FD460(void*, void*, s32, s32, s32);
 struct T {
     char b[16];
-    T(void* a, s32 n) { func_001F5080(this, a, n); }
+    T(void* a, s32 n) { SquirrelObject_GetValueInt(this, a, n); }
     ~T() { func_001F4700(this, -1); }
 };
 struct Str { u32 w; u32 pad; char* p; };
@@ -30,7 +30,7 @@ extern "C" void func_004A3AC0(O* s) {
             s32 off = (i % 3) * 64;
             s32* p = (s32*)((s32)s + off + 0x324);
             if (*p == 0) {
-                func_000DCD20(&s->name, D_00801D00);
+                BasicString_AssignCStr(&s->name, D_00801D00);
                 func_00232C20(&s->name, D_00801DC0);
                 {
                     T t(s->f24C, i);

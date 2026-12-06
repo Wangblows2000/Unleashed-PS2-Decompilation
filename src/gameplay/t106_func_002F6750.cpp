@@ -9,7 +9,7 @@ extern "C" char D_007D1898[];
 extern "C" void func_002F6920(void*);
 extern "C" s32 func_001F5230(void*, const char*);
 extern "C" CD_001F4700 func_001F5340(void*, const char*);
-extern "C" s32 func_001F4B60(const CD_001F4700&);
+extern "C" s32 SqObject_GetSize(const CD_001F4700&);
 extern "C" void* func_000D6BE0(u32);
 extern "C" void func_002F6680(void*);
 extern "C" E2F* func_00539830(void*, void*, void*, u32, u32);
@@ -29,7 +29,7 @@ extern "C" void func_002F6750(T2F6750* s, void* o) {
     func_002F6920(s);
     const char* key = D_007D1880;
     if (func_001F5230(o, key)) {
-        s->n = func_001F4B60(func_001F5340(o, key));
+        s->n = SqObject_GetSize(func_001F5340(o, key));
         s32 n = s->n;
         if (n > 0) {
             s->p10 = func_00539830(func_000D6BE0(n * 0xC + 0x10), (void*)func_002F6680, 0, 0xC, n);

@@ -3,42 +3,42 @@
 
 /* SLUS_218.46 0x001F44C0 (40 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `s32 r; func_00119170(a, b, &r); return r;` -- the first argument (this) is unused.
+// Family template: `s32 r; sq_getinteger(a, b, &r); return r;` -- the first argument (this) is unused.
 // Real names and types unknown.
 // SYMBOL: func_001F44C0
 #include "common.h"
-extern "C" void func_00119170(void* a, void* b, s32* out);
+extern "C" void sq_getinteger(void* a, void* b, s32* out);
 extern "C" s32 func_001F44C0(void* self, void* a, void* b) {
     s32 r;
-    func_00119170(a, b, &r);
+    sq_getinteger(a, b, &r);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x001F44F0 (40 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: `s32 r; func_00119170(a, b, &r); return r;` -- the first argument (this) is unused.
+// Family template: `s32 r; sq_getinteger(a, b, &r); return r;` -- the first argument (this) is unused.
 // Real names and types unknown.
 // SYMBOL: func_001F44F0
 #include "common.h"
-extern "C" void func_00119170(void* a, void* b, s32* out);
+extern "C" void sq_getinteger(void* a, void* b, s32* out);
 extern "C" s32 func_001F44F0(void* self, void* a, void* b) {
     s32 r;
-    func_00119170(a, b, &r);
+    sq_getinteger(a, b, &r);
     return r;
 }
 #endif
 
 /* SLUS_218.46 0x001F4550 (40 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: `s32 r; func_001192E0(a, b, &r); return r;` -- the first argument (this) is unused.
+// Family template: `s32 r; sq_getstring(a, b, &r); return r;` -- the first argument (this) is unused.
 // Real names and types unknown.
 // SYMBOL: func_001F4550
 #include "common.h"
-extern "C" void func_001192E0(void* a, void* b, s32* out);
+extern "C" void sq_getstring(void* a, void* b, s32* out);
 extern "C" s32 func_001F4550(void* self, void* a, void* b) {
     s32 r;
-    func_001192E0(a, b, &r);
+    sq_getstring(a, b, &r);
     return r;
 }
 #endif

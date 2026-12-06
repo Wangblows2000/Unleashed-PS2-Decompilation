@@ -1,7 +1,7 @@
 #include "common.h"
 struct P { int c0; int c1; char* c2; };
 struct O { char pad[0xB4]; P* p; };
-extern "C" void* func_000D6550(int, int, int, int);
+extern "C" void* Heap_Alloc(int, int, int, int);
 extern "C" void func_000D6700(void*);
 extern "C" void func_00681F90(char*, const char*, int);
 extern "C" void func_0067ECC8(void*, int, int);
@@ -10,7 +10,7 @@ extern "C" void func_004F9E00(char* self, int n) {
     if (n >= 0) {
         if (o->p->c1 == 0) {
             o->p->c1 = n;
-            if (o->p->c2 == 0) o->p->c2 = (char*)func_000D6550(o->p->c1 * 36, 0, 0, 0);
+            if (o->p->c2 == 0) o->p->c2 = (char*)Heap_Alloc(o->p->c1 * 36, 0, 0, 0);
         } else {
             int i = 0;
             int s2 = o->p->c0;

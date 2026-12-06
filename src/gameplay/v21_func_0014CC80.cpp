@@ -19,14 +19,14 @@ extern "C" u8 D_0084B220[];
 extern "C" u8 D_0084B0A0[];
 extern "C" void func_00149EA0(char*, void*);
 extern "C" void func_0011C870(char*, s32);
-extern "C" void func_0013EB70(void*, u32);
+extern "C" void __dla__FPv_thunk(void*, u32);
 extern "C" void func_0013ED80(void*, s32);
 extern "C" void func_000D6BF0(void*);
 #define DVEC(name, fn, sz) \
         if (&self->name) { \
             if (self->name.cap) { \
                 for (u32 i = 0; i < self->name.n; i++) fn(&self->name.p[i]); \
-                func_0013EB70(self->name.p, self->name.cap * sz); \
+                __dla__FPv_thunk(self->name.p, self->name.cap * sz); \
             } \
         }
 extern "C" S* func_0014CC80(S* self, s16 flag) {
@@ -36,7 +36,7 @@ extern "C" S* func_0014CC80(S* self, s16 flag) {
         func_0011C870(self->p60, self->n68 * 0x34);
         if (!(self->f4 & 0x80000000)) func_00149EA0(self->p80 + 0x3C, self);
         if (&self->v6C) {
-            if (self->v6C.cap) func_0013EB70(self->v6C.p, self->v6C.cap * 16);
+            if (self->v6C.cap) __dla__FPv_thunk(self->v6C.p, self->v6C.cap * 16);
         }
         dVal(&self->v58);
         dVal(&self->v50);

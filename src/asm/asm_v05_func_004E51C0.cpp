@@ -13,7 +13,7 @@ extern "C" void func_00222930(void);
 extern "C" void func_00222AB0(void);
 extern "C" void func_003D7D90(void);
 extern "C" void func_00517E30(void);
-extern "C" void func_005184C0(void);
+extern "C" void Matrix4_Multiply(void);
 extern "C" void func_00518650(void);
 extern "C" void func_005186D0(void);
 extern "C" void func_0051D960(void);
@@ -194,7 +194,7 @@ L004E5430:
     swc1 $f0, 0x178(sp)
     daddu a2, s2, zero
     addiu a0, sp, 0x100
-    jal func_005184C0
+    jal Matrix4_Multiply
     addiu a1, sp, 0x140
     lw s2, 0x14(s1)
     jal func_003D7D90

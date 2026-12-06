@@ -4,14 +4,14 @@ extern "C" void func_000D15C0(void);
 extern "C" void func_000D2760(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DCC90(void);
-extern "C" void func_000DCD20(void);
+extern "C" void BasicString_AssignCStr(void);
 extern "C" void func_000E9D30(void);
 extern "C" void func_000F98C0(void);
 extern "C" void func_00100740(void);
 extern "C" void func_00162200(void);
 extern "C" void func_00162B50(void);
 extern "C" void func_00163B50(void);
-extern "C" void func_00163E30(void);
+extern "C" void CStateMachineBase_CStateBase_Construct(void);
 extern "C" void func_001640C0(void);
 extern "C" void func_00164120(void);
 extern "C" void func_0016B970(void);
@@ -146,7 +146,7 @@ L001C3F48:
     bnez v0, L001C3F80
     nop
     lw a1, -0x6FAC(gp)
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a0, sp, 0x420
 L001C3F80:
     lui v0, 0x85
@@ -205,7 +205,7 @@ L001C3F80:
 L001C4054:
     lw a1, -0x6F60(gp)
 L001C4058:
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a0, sp, 0x420
     b L001C4450
     daddu a0, s2, zero
@@ -250,7 +250,7 @@ L001C4068:
 L001C40FC:
     lw a1, -0x6F5C(gp)
 L001C4100:
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a0, sp, 0x420
     b L001C444C
     nop
@@ -297,7 +297,7 @@ L001C4110:
 L001C41AC:
     lw a1, -0x6FA4(gp)
 L001C41B0:
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a0, sp, 0x420
     b L001C444C
     nop
@@ -342,7 +342,7 @@ L001C41C0:
 L001C4254:
     lw a1, -0x6F58(gp)
 L001C4258:
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a0, sp, 0x420
     b L001C444C
     nop
@@ -387,7 +387,7 @@ L001C4268:
 L001C42FC:
     lw a1, -0x6F54(gp)
 L001C4300:
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a0, sp, 0x420
     b L001C444C
     nop
@@ -432,7 +432,7 @@ L001C4310:
 L001C43A4:
     lw a1, -0x6F50(gp)
 L001C43A8:
-    jal func_000DCD20
+    jal BasicString_AssignCStr
     addiu a0, sp, 0x420
     b L001C444C
     nop
@@ -505,7 +505,7 @@ L001C4450:
     addiu a0, zero, 0x68
     beqz v0, L001C44F0
     daddu s4, v0, zero
-    jal func_00163E30
+    jal CStateMachineBase_CStateBase_Construct
     daddu a0, s4, zero
     lui v0, 0x85
     lui v1, 0x85

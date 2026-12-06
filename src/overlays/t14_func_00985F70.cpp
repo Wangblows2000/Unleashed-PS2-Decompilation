@@ -17,7 +17,7 @@ struct G { u8 p[0xC4]; s32 uC4; };
 extern "C" G* D_00872F48;
 extern "C" u8 D_0099E2F0[];
 extern "C" SP func_009924D0(const f32&, const f32&, const s32&, const C_0086FC70&, const f32&);
-extern "C" void func_0010BBF0(void*, void*, s32, s32, SP);
+extern "C" void InvokeTargetByIdWithFileLine(void*, void*, s32, s32, SP);
 extern "C" void func_00985F70(u8* s, P* p) {
     f32 a = p->a;
     f32 b = p->b;
@@ -25,5 +25,5 @@ extern "C" void func_00985F70(u8* s, P* p) {
     f32 d = p->d;
     C_0086FC70 v(p->v);
     SP t = func_009924D0(a, b, c, v, d);
-    func_0010BBF0(s + 0x20, D_0099E2F0, 0x43E, D_00872F48->uC4, t);
+    InvokeTargetByIdWithFileLine(s + 0x20, D_0099E2F0, 0x43E, D_00872F48->uC4, t);
 }

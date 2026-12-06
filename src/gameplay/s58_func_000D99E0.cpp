@@ -5,7 +5,7 @@ struct Ct { int f0; P* f4; char pad[8]; int f10; int f14; char pad2[0xD8]; int f
 struct D { int f0; int f4; int f8; };
 extern D D_0087C190;
 extern char D_0087C1E0[];
-extern "C" void func_005184C0(void*, void*, int);
+extern "C" void Matrix4_Multiply(void*, void*, int);
 extern "C" void func_0051E430(int, int, int);
 extern "C" int func_0039C490(Bt*, int, Ct*);
 extern "C" void func_005293C0(int, int, int, void*);
@@ -15,7 +15,7 @@ extern "C" void func_005239A0(int, int, int, int, int);
 extern "C" void func_000D99E0(int a, Bt* b, Ct* c, int d, int e, int f) {
     char loc[0x40];
     D* g = &D_0087C190;
-    func_005184C0(loc, D_0087C1E0, a);
+    Matrix4_Multiply(loc, D_0087C1E0, a);
     func_0051E430(c->f14, c->f4->f28, 0);
     if (f) {
         if (func_0039C490(b, g->f8, c)) func_005293C0(c->f10, b->f4, g->f8, loc);

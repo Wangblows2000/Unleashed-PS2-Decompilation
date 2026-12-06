@@ -3,7 +3,7 @@
 extern "C" void func_000D2760(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_000F98C0(void);
-extern "C" void func_001192E0(void);
+extern "C" void sq_getstring(void);
 extern "C" void func_00119AD0(void);
 extern "C" void func_0036D590(void);
 extern "C" void func_00420340(void);
@@ -24,7 +24,7 @@ extern "C" asm void func_0036EE30(void) {
     bnez v0, L0036EE74
     sw zero, 0x58(sp)
     daddu a0, s0, zero
-    jal func_001192E0
+    jal sq_getstring
     addiu a2, sp, 0x58
 L0036EE74:
     lw a1, 0x58(sp)

@@ -15,13 +15,13 @@ extern "C" void func_00217140(void* a);
 extern "C" void func_00217220(void* a);
 extern "C" void func_00218350(void* a, void* b, int c);
 extern "C" void* func_00222FE0(void* a, void* b);
-extern "C" void func_00223130(void* a, int b);
+extern "C" void LoadNcpFilesFromArchive(void* a, int b);
 extern "C" int func_003ADD20(void* a);
 extern "C" void* func_0047D8A0();
 extern "C" s8 func_0047DAA0(void* a);
 extern "C" void func_003AD850(char* self, int arg) {
     if (func_00216E60(self + 0x5E4)) return;
-    func_00223130(*(void**)(self + 0xC), arg);
+    LoadNcpFilesFromArchive(*(void**)(self + 0xC), arg);
     if (func_003ADD20(self)) {
         s8 x = func_0047DAA0(func_0047D8A0());
         switch (x) {

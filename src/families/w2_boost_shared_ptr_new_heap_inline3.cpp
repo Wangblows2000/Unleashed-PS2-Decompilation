@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x00112470 (264 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_0084B028 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 0084B010, long counts = 1,
@@ -28,8 +28,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -69,9 +69,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084B028* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00112470() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084B028* p = new C_0084B028();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -79,7 +79,7 @@ extern "C" UnkSharedPtr func_00112470() {
 /* SLUS_218.46 0x00192AF0 (264 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_0084C698 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 0084C680, long counts = 1,
@@ -103,8 +103,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -144,9 +144,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084C698* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00192AF0() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084C698* p = new C_0084C698();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -154,7 +154,7 @@ extern "C" UnkSharedPtr func_00192AF0() {
 /* SLUS_218.46 0x0019F000 (264 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_0084D018 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 0084D000, long counts = 1,
@@ -178,8 +178,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -219,9 +219,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084D018* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0019F000() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084D018* p = new C_0084D018();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -229,7 +229,7 @@ extern "C" UnkSharedPtr func_0019F000() {
 /* SLUS_218.46 0x0019F180 (264 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_0084CFE8 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 0084CFD0, long counts = 1,
@@ -253,8 +253,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -294,9 +294,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084CFE8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0019F180() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084CFE8* p = new C_0084CFE8();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -304,7 +304,7 @@ extern "C" UnkSharedPtr func_0019F180() {
 /* SLUS_218.46 0x001B36A0 (264 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_0084DE08 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 0084DDF0, long counts = 1,
@@ -328,8 +328,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -369,9 +369,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084DE08* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001B36A0() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084DE08* p = new C_0084DE08();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -379,7 +379,7 @@ extern "C" UnkSharedPtr func_001B36A0() {
 /* SLUS_218.46 0x001B3820 (264 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_0084DDD8 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 0084DDC0, long counts = 1,
@@ -403,8 +403,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -444,9 +444,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084DDD8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001B3820() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084DDD8* p = new C_0084DDD8();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -454,7 +454,7 @@ extern "C" UnkSharedPtr func_001B3820() {
 /* SLUS_218.46 0x001BBBA0 (264 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_0084E298 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 0084E280, long counts = 1,
@@ -478,8 +478,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -519,9 +519,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084E298* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001BBBA0() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084E298* p = new C_0084E298();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -529,7 +529,7 @@ extern "C" UnkSharedPtr func_001BBBA0() {
 /* SLUS_218.46 0x001CEEE0 (264 bytes) */
 #if FAMILY_INSTANCE == 7
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_0084ECF8 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 0084ECE0, long counts = 1,
@@ -553,8 +553,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -594,9 +594,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084ECF8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001CEEE0() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084ECF8* p = new C_0084ECF8();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -604,7 +604,7 @@ extern "C" UnkSharedPtr func_001CEEE0() {
 /* SLUS_218.46 0x001E8CD0 (264 bytes) */
 #if FAMILY_INSTANCE == 8
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_0084EF98 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 0084EF80, long counts = 1,
@@ -628,8 +628,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -669,9 +669,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084EF98* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_001E8CD0() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084EF98* p = new C_0084EF98();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -679,7 +679,7 @@ extern "C" UnkSharedPtr func_001E8CD0() {
 /* SLUS_218.46 0x00209AC0 (264 bytes) */
 #if FAMILY_INSTANCE == 9
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_0084FE08 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 0084FDF0, long counts = 1,
@@ -703,8 +703,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -744,9 +744,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084FE08* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00209AC0() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084FE08* p = new C_0084FE08();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -754,7 +754,7 @@ extern "C" UnkSharedPtr func_00209AC0() {
 /* SLUS_218.46 0x002562A0 (264 bytes) */
 #if FAMILY_INSTANCE == 10
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A600 : C_00851668 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 00851650, long counts = 1,
@@ -778,8 +778,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -819,9 +819,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_00851668* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_002562A0() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00851668* p = new C_00851668();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -829,7 +829,7 @@ extern "C" UnkSharedPtr func_002562A0() {
 /* SLUS_218.46 0x00256420 (264 bytes) */
 #if FAMILY_INSTANCE == 11
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_00851638 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 00851620, long counts = 1,
@@ -853,8 +853,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -894,9 +894,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_00851638* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00256420() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00851638* p = new C_00851638();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -904,7 +904,7 @@ extern "C" UnkSharedPtr func_00256420() {
 /* SLUS_218.46 0x00274F70 (264 bytes) */
 #if FAMILY_INSTANCE == 12
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_00851B78 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 00851B60, long counts = 1,
@@ -928,8 +928,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -969,9 +969,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_00851B78* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00274F70() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00851B78* p = new C_00851B78();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -979,7 +979,7 @@ extern "C" UnkSharedPtr func_00274F70() {
 /* SLUS_218.46 0x00299DE0 (264 bytes) */
 #if FAMILY_INSTANCE == 13
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_008521A8 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 00852190, long counts = 1,
@@ -1003,8 +1003,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -1044,9 +1044,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_008521A8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00299DE0() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_008521A8* p = new C_008521A8();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -1054,7 +1054,7 @@ extern "C" UnkSharedPtr func_00299DE0() {
 /* SLUS_218.46 0x00299F60 (264 bytes) */
 #if FAMILY_INSTANCE == 14
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_00852178 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 00852160, long counts = 1,
@@ -1078,8 +1078,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -1119,9 +1119,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_00852178* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00299F60() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00852178* p = new C_00852178();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -1129,7 +1129,7 @@ extern "C" UnkSharedPtr func_00299F60() {
 /* SLUS_218.46 0x0029A0E0 (264 bytes) */
 #if FAMILY_INSTANCE == 15
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_00852148 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 00852130, long counts = 1,
@@ -1153,8 +1153,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -1194,9 +1194,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_00852148* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0029A0E0() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00852148* p = new C_00852148();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -1204,7 +1204,7 @@ extern "C" UnkSharedPtr func_0029A0E0() {
 /* SLUS_218.46 0x0029A260 (264 bytes) */
 #if FAMILY_INSTANCE == 16
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A600 : C_0084A610 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 00852110, long counts = 1,
@@ -1228,8 +1228,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -1269,9 +1269,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084A610* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0029A260() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084A610* p = new C_0084A610();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -1279,7 +1279,7 @@ extern "C" UnkSharedPtr func_0029A260() {
 /* SLUS_218.46 0x0029D0F0 (264 bytes) */
 #if FAMILY_INSTANCE == 17
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_008522C8 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 008522B0, long counts = 1,
@@ -1303,8 +1303,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -1344,9 +1344,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_008522C8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0029D0F0() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_008522C8* p = new C_008522C8();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -1354,7 +1354,7 @@ extern "C" UnkSharedPtr func_0029D0F0() {
 /* SLUS_218.46 0x002DE130 (264 bytes) */
 #if FAMILY_INSTANCE == 18
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_00853398 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 00853380, long counts = 1,
@@ -1378,8 +1378,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -1419,9 +1419,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_00853398* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_002DE130() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00853398* p = new C_00853398();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -1429,7 +1429,7 @@ extern "C" UnkSharedPtr func_002DE130() {
 /* SLUS_218.46 0x002FB410 (264 bytes) */
 #if FAMILY_INSTANCE == 19
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_00853DA8 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 00853D90, long counts = 1,
@@ -1453,8 +1453,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -1494,9 +1494,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_00853DA8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_002FB410() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00853DA8* p = new C_00853DA8();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -1504,7 +1504,7 @@ extern "C" UnkSharedPtr func_002FB410() {
 /* SLUS_218.46 0x0031F140 (264 bytes) */
 #if FAMILY_INSTANCE == 20
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_008540D8 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 008540C0, long counts = 1,
@@ -1528,8 +1528,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -1569,9 +1569,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_008540D8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0031F140() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_008540D8* p = new C_008540D8();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -1579,7 +1579,7 @@ extern "C" UnkSharedPtr func_0031F140() {
 /* SLUS_218.46 0x0031F2C0 (264 bytes) */
 #if FAMILY_INSTANCE == 21
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_008540A8 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 00854090, long counts = 1,
@@ -1603,8 +1603,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -1644,9 +1644,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_008540A8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0031F2C0() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_008540A8* p = new C_008540A8();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -1654,7 +1654,7 @@ extern "C" UnkSharedPtr func_0031F2C0() {
 /* SLUS_218.46 0x0032D3C0 (264 bytes) */
 #if FAMILY_INSTANCE == 22
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_00854528 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 00854510, long counts = 1,
@@ -1678,8 +1678,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -1719,9 +1719,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_00854528* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0032D3C0() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00854528* p = new C_00854528();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -1729,7 +1729,7 @@ extern "C" UnkSharedPtr func_0032D3C0() {
 /* SLUS_218.46 0x003C2360 (264 bytes) */
 #if FAMILY_INSTANCE == 23
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_00856848 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 00856830, long counts = 1,
@@ -1753,8 +1753,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -1794,9 +1794,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_00856848* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_003C2360() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00856848* p = new C_00856848();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -1804,7 +1804,7 @@ extern "C" UnkSharedPtr func_003C2360() {
 /* SLUS_218.46 0x00400C30 (264 bytes) */
 #if FAMILY_INSTANCE == 24
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_00857B38 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 00857B20, long counts = 1,
@@ -1828,8 +1828,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -1869,9 +1869,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_00857B38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00400C30() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00857B38* p = new C_00857B38();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -1879,7 +1879,7 @@ extern "C" UnkSharedPtr func_00400C30() {
 /* SLUS_218.46 0x0041A0D0 (264 bytes) */
 #if FAMILY_INSTANCE == 25
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_008584F8 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 008584E0, long counts = 1,
@@ -1903,8 +1903,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -1944,9 +1944,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_008584F8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0041A0D0() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_008584F8* p = new C_008584F8();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -1954,7 +1954,7 @@ extern "C" UnkSharedPtr func_0041A0D0() {
 /* SLUS_218.46 0x0041A250 (264 bytes) */
 #if FAMILY_INSTANCE == 26
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_008584C8 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 008584B0, long counts = 1,
@@ -1978,8 +1978,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -2019,9 +2019,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_008584C8* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0041A250() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_008584C8* p = new C_008584C8();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -2029,7 +2029,7 @@ extern "C" UnkSharedPtr func_0041A250() {
 /* SLUS_218.46 0x0041A3D0 (264 bytes) */
 #if FAMILY_INSTANCE == 27
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_00858498 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 00858480, long counts = 1,
@@ -2053,8 +2053,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -2094,9 +2094,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_00858498* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_0041A3D0() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_00858498* p = new C_00858498();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -2104,7 +2104,7 @@ extern "C" UnkSharedPtr func_0041A3D0() {
 /* SLUS_218.46 0x004D2C60 (264 bytes) */
 #if FAMILY_INSTANCE == 28
 // Family template: boost::shared_ptr<T>(new T) returned by value (hidden pointer) where the allocation is bracketed
-// by the game's heap-id push/pop (func_000D6480(2) before, func_000D64A0() after; small-data byte stack) and T's
+// by the game's heap-id push/pop (HeapStack_Push(2) before, HeapStack_Pop() after; small-data byte stack) and T's
 // constructor is inlined: a three-level class chain C_0084A630 : C_0084A640 : C_0085C878 (vtables stored in order at +0xC,
 // the base clears its first word; T has three words before its vptr, size 0x10, virtual destructor first).
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base vtable 0x0084A720, impl vtable 0085C860, long counts = 1,
@@ -2128,8 +2128,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -2169,9 +2169,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0085C878* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_004D2C60() {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0085C878* p = new C_0085C878();
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif

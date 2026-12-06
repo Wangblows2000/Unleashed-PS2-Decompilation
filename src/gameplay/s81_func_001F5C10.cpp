@@ -4,20 +4,20 @@ extern "C" char D_007BFD08[];
 extern "C" char D_007BFD10[];
 extern "C" char D_007BFD40[];
 extern "C" char D_007BFD48[];
-extern "C" void func_00116C00(void* g, int a, int b);
+extern "C" void sq_pushstring(void* g, int a, int b);
 extern "C" void func_00117E60(void* g, int a, int b);
 extern "C" void func_001F46C0(void* p);
 extern "C" void func_001F48E0(void* p, int a);
 extern "C" void func_001F4700(void* p, int a);
-extern "C" void func_001F4770(void* d, void* s);
+extern "C" void SquirrelObject_CopyConstruct(void* d, void* s);
 extern "C" int func_00681140(char* b, int n, const char* f, ...);
 extern "C" void func_00680420(const char* s);
 extern "C" void func_001181E0(void* g, int a, char* s);
-extern "C" void func_00119B90(void* g, int a, int b);
-extern "C" int func_001F5C10(void* out, int a, int b, char* name) {
+extern "C" void sq_newslot(void* g, int a, int b);
+extern "C" int CreateFunction(void* out, int a, int b, char* name) {
     char tmp[16];
     char buf[0x40];
-    func_00116C00(D_00872F70, b, -1);
+    sq_pushstring(D_00872F70, b, -1);
     func_00117E60(D_00872F70, a, 0);
     func_001F46C0(tmp);
     func_001F48E0(tmp, -1);
@@ -36,8 +36,9 @@ extern "C" int func_001F5C10(void* out, int a, int b, char* name) {
         func_00681140(p, 0x40, D_007BFD40, D_007BFD48);
     }
     if (p) func_001181E0(D_00872F70, c, p);
-    func_00119B90(D_00872F70, -3, 0);
-    func_001F4770(out, tmp);
+    sq_newslot(D_00872F70, -3, 0);
+    SquirrelObject_CopyConstruct(out, tmp);
     func_001F4700(tmp, -1);
     return 0;
 }
+/* CreateFunction was func_001F5C10 (address 0x001F5C10); evidence: analysis/naming/names.csv */

@@ -12,7 +12,7 @@ struct Val {
     }
 };
 extern "C" int func_00681890(const char*, const char*);
-extern "C" void func_001576B0(void*, Val*);
+extern "C" void SQVM_Push(void*, Val*);
 extern "C" int func_001572A0(void*, void*, int, int, Val*);
 extern "C" void func_001360E0(void*, Val*, Val*);
 extern "C" int func_0014D300(void* ctx, Val* a, Val* b, s32* out) {
@@ -36,8 +36,8 @@ extern "C" int func_0014D300(void* ctx, Val* a, Val* b, s32* out) {
         case 0x0A000080:
         case 0x0A008000:
             if (*(s32*)(a->c + 0x18)) {
-                func_001576B0(ctx, a);
-                func_001576B0(ctx, b);
+                SQVM_Push(ctx, a);
+                SQVM_Push(ctx, b);
                 if (func_001572A0(ctx, a->p, 0xA, 2, &tmp)) goto found;
             }
         default:

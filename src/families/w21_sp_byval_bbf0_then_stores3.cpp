@@ -3,7 +3,7 @@
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098C220 (328 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: { sp = func_0098D6E0(self + 0xDB0); func_0010BBF0(self + 0x20, D_00997900, 2671, func_001ED750(D_00872F48, 0, 0), sp) } (boost::shared_ptr result copied into the by-value
+// Family template: { sp = func_0098D6E0(self + 0xDB0); InvokeTargetByIdWithFileLine(self + 0x20, D_00997900, 2671, func_001ED750(D_00872F48, 0, 0), sp) } (boost::shared_ptr result copied into the by-value
 // argument and both released); self->unk994->{unkB8,unkBC,unkC0} = {3.0f, 20.0f, 150.0f}; self->unkD6C = 0; self->unkD98 = 0. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_0098C220
 #include "common.h"
@@ -82,11 +82,11 @@ extern u8 D_00997900[];
 extern void* D_00872F48;
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
 extern "C" W21SpObj func_0098D6E0(void* p);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, void* c, W21SpObj sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" void func_0098C220(W21S* self) {
     {
         W21SpObj sp = func_0098D6E0((u8*)self + 0xDB0);
-        func_0010BBF0((u8*)self + 0x20, D_00997900, 2671, func_001ED750(D_00872F48, 0, 0), sp);
+        InvokeTargetByIdWithFileLine((u8*)self + 0x20, D_00997900, 2671, func_001ED750(D_00872F48, 0, 0), sp);
     }
     self->unk994->unkB8 = 3.0f;
     self->unk994->unkBC = 20.0f;

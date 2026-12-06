@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void* func_000D6BD0(u32);
-extern "C" void func_000D6480(s32);
-extern "C" void func_000D64A0(void);
+extern "C" void HeapStack_Push(s32);
+extern "C" void HeapStack_Pop(void);
 class C_0086DB50 {
 public:
     s32 m0; s32 m4; s32 m8;
@@ -43,7 +43,7 @@ extern "C" u8 D_0086DF78[];
 struct Raw { s32 m0; s32 m4; s32 m8; void* vt; s32 m10; u8 m14; u8 m15; };
 struct SP { C_0086DF78* px; C_0086DC10* pn; };
 extern "C" void func_00994060(SP* s, s32 a) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     Raw* r;
     if ((r = (Raw*)func_000D6BD0(0x18)) != 0) {
         r->vt = D_0086DB50;
@@ -55,7 +55,7 @@ extern "C" void func_00994060(SP* s, s32 a) {
         r->m15 = 1;
     }
     C_0086DF78* p = (C_0086DF78*)r;
-    func_000D64A0();
+    HeapStack_Pop();
     s->px = p;
     s->pn = 0;
     C_0086DC10* q = new C_0086DF60(p);

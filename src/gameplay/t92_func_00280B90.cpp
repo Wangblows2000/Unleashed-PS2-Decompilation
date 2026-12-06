@@ -4,7 +4,7 @@ extern "C" void* func_0028DEF0(u32 n, const char* file, s32 line);
 extern "C" void func_00288FD0(void* p);
 extern "C" void func_002865A0(void* h, void* p);
 extern "C" void func_00286560(void* h, s32 f);
-extern "C" void func_00286620(void* h, const void* o);
+extern "C" void CsdmRCPtr_Assign(void* h, const void* o);
 extern "C" void func_00280B50();
 struct FP { void (*f)(); FP(void (*p)()) : f(p) {} };
 struct Fn { FP f; Fn(FP x) : f(x) {} };
@@ -53,6 +53,6 @@ C_00851EF0::C_00851EF0(f32 k) : f14(k), m18(0) {
     C_0084A130 h(p);
     if (h.ptr) func_002863F0(h.ptr, Fn(f));
     Reset();
-    func_00286620(&m4, &h);
+    CsdmRCPtr_Assign(&m4, &h);
     fC = p;
 }

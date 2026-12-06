@@ -12,7 +12,7 @@ void* func_001FECE0(B16*, s32, s32, s32, s32, s32);
 void* func_001FE690(B16*);
 void* func_001FE6E0(B16*);
 void* func_001FE860(B16*, s32, s32, s32);
-void* func_001FE960(B16*, s32);
+void* Bitset128_ConstructWithBit(B16*, s32);
 void* func_001FE730(B16*, s32);
 void* func_001FE9D0(B16*, s32, s32);
 }
@@ -32,7 +32,7 @@ extern "C" void func_00921CA0(S* self, s32 mode) {
         k = func_001FEF90(D_00872FAC, a, func_001FEB90(&B16(), 0x26, 0x23, 0x25, 0x1B));
     } else if (mode == 3) {
         void* a = func_001FE690(&B16());
-        k = func_001FEF90(D_00872FAC, a, func_001FE960(&B16(), 0x1B));
+        k = func_001FEF90(D_00872FAC, a, Bitset128_ConstructWithBit(&B16(), 0x1B));
     } else if (mode == 5) {
         void* a = func_001FE730(&B16(), 0);
         k = func_001FEE70(a, func_001FE9D0(&B16(), 0x1B, 0xB));
@@ -41,6 +41,6 @@ extern "C" void func_00921CA0(S* self, s32 mode) {
         k = func_001FEF90(D_00872FAC, a, func_001FEB90(&B16(), 0x26, 0x23, 0x25, 0x1B));
     }
     void* b = func_001FE690(&B16());
-    k = func_001FEF90(k, b, func_001FE960(&B16(), 8));
+    k = func_001FEF90(k, b, Bitset128_ConstructWithBit(&B16(), 8));
     self->fA3C->v3(k);
 }

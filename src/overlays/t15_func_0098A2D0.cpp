@@ -43,14 +43,14 @@ extern "C" C_0086CAC8 func_001F93C0(const C_0086CAC8*);
 extern "C" C_0086CAC8 func_00984220(C_0086CAC8*, const C_0086CAC8*);
 extern "C" void func_001F94D0(C_0086CAC8*, f32);
 extern "C" void* func_001FE690(Q*);
-extern "C" void* func_001FE960(Q*, s32);
+extern "C" void* Bitset128_ConstructWithBit(Q*, s32);
 extern "C" void* func_001FEF90(void*, void*, void*);
 extern "C" s32 func_0098D780(S*, s32, s32, s32);
 static inline void* mk() {
     Q qa;
     void* x = func_001FE690(&qa);
     Q qb;
-    return func_001FEF90(D_00872F94, x, func_001FE960(&qb, 0x10));
+    return func_001FEF90(D_00872F94, x, Bitset128_ConstructWithBit(&qb, 0x10));
 }
 extern "C" void func_0098A2D0(S* s) {
     func_0098AA70(s);

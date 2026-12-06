@@ -6,10 +6,10 @@
 extern "C" u8 D_0084B4B0[];
 extern "C" u8 D_0084E2B0[];
 extern "C" u8 D_0084A2C0[];
-extern "C" void func_00163E30(void*);
+extern "C" void CStateMachineBase_CStateBase_Construct(void*);
 extern "C" void func_001F94C0(void*);
 extern "C" u8* func_001BBDC0(u8* p0) {
-    func_00163E30(p0);
+    CStateMachineBase_CStateBase_Construct(p0);
     *(void**)p0 = D_0084B4B0;
     *(void**)p0 = D_0084E2B0;
     *(void**)(p0 + 0x6C) = D_0084A2C0;

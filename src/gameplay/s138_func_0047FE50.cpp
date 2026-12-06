@@ -11,7 +11,7 @@ void func_002152F0(void* p, void* q);
 void func_00109110(void* p, int a, int b);
 UnkVirt_0047FE50* func_00109540(void* p, int n);
 void* func_001FE690(void* p);
-void* func_001FE960(void* p, int n);
+void* Bitset128_ConstructWithBit(void* p, int n);
 void* func_001FEE70(void* a, void* b);
 void func_001FE260(void* p, void* q);
 void func_001FA490(void* d, void* s);
@@ -29,7 +29,7 @@ extern "C" void func_0047FE50(char* self) {
     UnkVirt_0047FE50* p = func_00109540(self, 0);
     char b1[16]; char b2[16];
     void* x = func_001FE690(b1);
-    p->s3(func_001FEE70(x, func_001FE960(b2, 0x10)));
+    p->s3(func_001FEE70(x, Bitset128_ConstructWithBit(b2, 0x10)));
     func_001FE260(func_00109540(self, 0), self + 0xC0);
     func_001FA490(self + 0x220, self + 0xC0);
     func_001FA490(self + 0x260, self + 0x220);

@@ -1,13 +1,13 @@
 #include "common.h"
 extern "C" void func_00286410(void* d);
 extern "C" void func_002865A0(void* d, int f);
-extern "C" void func_00286620(void* d, void* s);
+extern "C" void CsdmRCPtr_Assign(void* d, void* s);
 extern "C" int func_00286520(void* p);
 extern "C" void func_00286430(void* p, int f);
 extern "C" void* func_002864C0(void* p);
 extern "C" void func_00287870(void* d, void* s, void* t);
-extern "C" void func_000D6480(int n);
-extern "C" void func_000D64A0(void);
+extern "C" void HeapStack_Push(int n);
+extern "C" void HeapStack_Pop(void);
 extern "C" void func_00282910(void* a, void* b);
 extern "C" u8 D_00850380[];
 struct Loc { void* vp; int p; };
@@ -19,7 +19,7 @@ extern "C" void func_0021DA40(void* self, void* o, void* u) {
     {
         Loc b;
         func_00287870(&b, func_002864C0(self), o);
-        func_00286620(&a, &b);
+        CsdmRCPtr_Assign(&a, &b);
         b.vp = D_00850380;
         func_00286430(&b, 0);
     }
@@ -28,9 +28,9 @@ extern "C" void func_0021DA40(void* self, void* o, void* u) {
         func_00286430(&a, 0);
         return;
     }
-    func_000D6480(4);
+    HeapStack_Push(4);
     func_00282910(func_002864C0(&a), u);
-    func_000D64A0();
+    HeapStack_Pop();
     a.vp = D_00850380;
     func_00286430(&a, 0);
 }

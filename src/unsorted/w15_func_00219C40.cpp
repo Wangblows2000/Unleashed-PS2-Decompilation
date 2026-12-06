@@ -5,10 +5,10 @@
 #include "common.h"
 extern "C" u8 D_00850390[];
 extern "C" void func_00286410(void*);
-extern "C" void func_00286620(void*, s32);
+extern "C" void CsdmRCPtr_Assign(void*, s32);
 extern "C" u8* func_00219C40(u8* p0, s32 p1) {
     func_00286410(p0);
     *(void**)p0 = D_00850390;
-    func_00286620(p0, p1);
+    CsdmRCPtr_Assign(p0, p1);
     return p0;
 }

@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x0014A060 (100 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: MW C++ non-virtual destructor of CD_0014A060 with a user body: func_0013EB70(buffer at +16,
+// Family template: MW C++ non-virtual destructor of CD_0014A060 with a user body: __dla__FPv_thunk(buffer at +16,
 // (count at +0 << 2) + (count << 4)). Deleting path calls operator delete (__dl__FPv). Class names are placeholders.
 // SYMBOL: __dt__11CD_0014A060Fv
 #include "common.h"
-extern "C" void func_0013EB70(void* p, u32 size);
+extern "C" void __dla__FPv_thunk(void* p, u32 size);
 struct CD_0014A060 {
     u32 count;
 #if 16 - 4 > 0
@@ -17,6 +17,6 @@ struct CD_0014A060 {
     ~CD_0014A060();
 };
 CD_0014A060::~CD_0014A060() {
-    func_0013EB70(buf, (count << 2) + (count << 4));
+    __dla__FPv_thunk(buf, (count << 2) + (count << 4));
 }
 #endif

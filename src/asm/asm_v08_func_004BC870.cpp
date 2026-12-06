@@ -1,7 +1,7 @@
 /* ASM FALLBACK: large function (over 1500 bytes); no C attempt made in this session, asm used under the fallback policy */
 #include "common.h"
 extern "C" void func_000D6BD0(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000FD190(void);
 extern "C" void func_000FD460(void);
@@ -12,7 +12,7 @@ extern "C" void func_00217140(void);
 extern "C" void func_00217220(void);
 extern "C" void func_00218A70(void);
 extern "C" void func_00222FE0(void);
-extern "C" void func_00223130(void);
+extern "C" void LoadNcpFilesFromArchive(void);
 extern "C" void func_0033F5D0(void);
 extern "C" void func_00343A90(void);
 extern "C" void func_00345A40(void);
@@ -108,7 +108,7 @@ L004BC934:
     bnez v0, L004BC9B0
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -173,7 +173,7 @@ L004BCA44:
     lw s0, 0x4(s3)
     addiu s2, s0, 0x17C
     addiu a1, s0, 0x214
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     daddu a0, s2, zero
     jal func_000FD190
     addiu a0, s0, 0x214
@@ -248,7 +248,7 @@ L004BCB60:
     lw s2, 0x4(s3)
     addiu s0, s2, 0x17C
     addiu a1, s2, 0x1A0
-    jal func_00223130
+    jal LoadNcpFilesFromArchive
     daddu a0, s0, zero
     jal func_000FD190
     addiu a0, s2, 0x1A0

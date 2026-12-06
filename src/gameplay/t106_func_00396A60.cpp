@@ -42,7 +42,7 @@ extern "C" u8 D_008560B0[];
 extern "C" u8 D_008560E0[];
 extern "C" char D_007C2DE0[];
 extern "C" V4 D_007C2DC0;
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0(void*, s32);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void* func_000E5540(void*, s32);
@@ -57,7 +57,7 @@ extern "C" void func_00397080(void*);
 extern "C" T396A60* func_00396A60(T396A60* s, S60* src) {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00890E90);
             D_00872C48 = 1;
         }

@@ -4,9 +4,9 @@ extern "C" void func_000D2760(void);
 extern "C" void func_000D6BF0(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_00119AD0(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_0011AB60(void);
-extern "C" void func_0011AB80(void);
+extern "C" void sq_throwerror(void);
 extern "C" void func_001F4700(void);
 extern "C" void func_002E2220(void);
 extern "C" void func_002E27B0(void);
@@ -109,7 +109,7 @@ L002E44A4:
     ldr a1, 0x54(sp)
 L002E44B0:
     ldl a1, 0x5B(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     addiu a0, sp, 0x50
     jal func_001F4700
@@ -204,7 +204,7 @@ L002E4608:
     addiu a1, zero, -0x1
     ldr a1, 0x44(sp)
     ldl a1, 0x4B(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     addiu a0, sp, 0x40
     jal func_001F4700
@@ -214,7 +214,7 @@ L002E4608:
 L002E4634:
     lui a1, 0x7D
     daddu a0, s0, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, 0xF0
 L002E4644:
     ld ra, 0x20(sp)

@@ -10,6 +10,7 @@
   "words_total": 338,
   "reasons": [],
   "symbols": {
+    "InvokeTargetByIdWithFileLine": "0x0010BBF0",
     "func_000E5FA0": "0x000E5FA0",
     "func_000E5FD0": "0x000E5FD0",
     "func_000E6010": "0x000E6010",
@@ -28,7 +29,6 @@
     "func_000E6280": "0x000E6280",
     "func_000E6290": "0x000E6290",
     "func_000F6A30": "0x000F6A30",
-    "func_0010BBF0": "0x0010BBF0",
     "func_0028F820": "0x0028F820",
     "func_00296C50": "0x00296C50",
     "func_00296D00": "0x00296D00",
@@ -55,7 +55,7 @@
     {
       "offset": "0xc0",
       "type": "R_MIPS_26",
-      "symbol": "func_0010BBF0"
+      "symbol": "InvokeTargetByIdWithFileLine"
     },
     {
       "offset": "0x174",
@@ -65,7 +65,7 @@
     {
       "offset": "0x1b8",
       "type": "R_MIPS_26",
-      "symbol": "func_0010BBF0"
+      "symbol": "InvokeTargetByIdWithFileLine"
     },
     {
       "offset": "0x26c",
@@ -75,7 +75,7 @@
     {
       "offset": "0x2b0",
       "type": "R_MIPS_26",
-      "symbol": "func_0010BBF0"
+      "symbol": "InvokeTargetByIdWithFileLine"
     },
     {
       "offset": "0x368",
@@ -325,13 +325,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "415b0b85c1b3ed6e2278adf71f69d0a36950909f0e862f15c4c295af284a634c",
     "source": "src/asm/asm_func_00296DC0.cpp",
-    "source_sha256": "818749e8de58d9f8b60e22881b412c7285a4423a627d60a0f438907b6835f001",
+    "source_sha256": "5672ee2ed5278072780eae61d506bbed9a79606cff4ad271be96d525ae226b3b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "fb97c24dd452297f716a29bd807248f1c31845671cc78b091cf9d6f40900ec6f",
+    "object_sha256": "c484d50c414c88bc72e8220cd13bacfe952dce0c1f017918b52f2b290edc20d6",
     "compiled_function_sha256": "9dbac38852abead0f9b0642dbd1a6ef12f15a190a2ce11cbdf2cdf2a4c9d9b63"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

@@ -27,7 +27,7 @@ extern "C" void func_000E1670(S509*);
 extern "C" void func_000E16E0();
 extern "C" void func_000D2F60(S509*);
 extern "C" void func_000D2F90();
-extern "C" void func_000E4C90(S509*);
+extern "C" void TMainTask_Construct(S509*);
 extern "C" void func_000E4CE0();
 extern "C" void func_000E1BB0(S509*, s32);
 extern "C" void func_0029DFE0(void* p, const char* s);
@@ -59,7 +59,7 @@ static inline S509* i2() {
 static inline S509* i3() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(&D_00877120);
+            TMainTask_Construct(&D_00877120);
             func_00539F80(&D_00877120, func_000E4CE0, &D_008B4030);
             D_00872C48 = 1;
         }

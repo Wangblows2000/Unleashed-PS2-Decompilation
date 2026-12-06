@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x002DA830 (424 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: boost::shared_ptr<T>(new T(a, b, c)) returned by value (hidden pointer), allocation bracketed by
-// the heap-id push/pop (func_000D6480(2) / func_000D64A0()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
+// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
 // (same base chain and base layout as w2_boost_shared_ptr_new_heap_inline3), size 0x60: unk10 = a, unk14 = 1,
 // three 0x10-byte sub-objects C_0084A2C0 at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
 // out-of-line three-float copy 001F9760, which does not return this, so it is not a constructor), then a member at
@@ -28,8 +28,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -94,9 +94,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084EC38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_002DA830(const u32& a, const void* b, const void* c) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084EC38* p = new C_0084EC38(a, b, c);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -104,7 +104,7 @@ extern "C" UnkSharedPtr func_002DA830(const u32& a, const void* b, const void* c
 /* SLUS_218.46 0x00328620 (424 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: boost::shared_ptr<T>(new T(a, b, c)) returned by value (hidden pointer), allocation bracketed by
-// the heap-id push/pop (func_000D6480(2) / func_000D64A0()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
+// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
 // (same base chain and base layout as w2_boost_shared_ptr_new_heap_inline3), size 0x60: unk10 = a, unk14 = 1,
 // three 0x10-byte sub-objects C_0084A2C0 at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
 // out-of-line three-float copy 001F9760, which does not return this, so it is not a constructor), then a member at
@@ -128,8 +128,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -194,9 +194,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084EC38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00328620(const u32& a, const void* b, const void* c) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084EC38* p = new C_0084EC38(a, b, c);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -204,7 +204,7 @@ extern "C" UnkSharedPtr func_00328620(const u32& a, const void* b, const void* c
 /* SLUS_218.46 0x003287D0 (424 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: boost::shared_ptr<T>(new T(a, b, c)) returned by value (hidden pointer), allocation bracketed by
-// the heap-id push/pop (func_000D6480(2) / func_000D64A0()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
+// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
 // (same base chain and base layout as w2_boost_shared_ptr_new_heap_inline3), size 0x60: unk10 = a, unk14 = 1,
 // three 0x10-byte sub-objects C_0084A2C0 at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
 // out-of-line three-float copy 001F9760, which does not return this, so it is not a constructor), then a member at
@@ -228,8 +228,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -294,9 +294,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084EC38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_003287D0(const u32& a, const void* b, const void* c) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084EC38* p = new C_0084EC38(a, b, c);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -304,7 +304,7 @@ extern "C" UnkSharedPtr func_003287D0(const u32& a, const void* b, const void* c
 /* SLUS_218.46 0x00359D20 (424 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: boost::shared_ptr<T>(new T(a, b, c)) returned by value (hidden pointer), allocation bracketed by
-// the heap-id push/pop (func_000D6480(2) / func_000D64A0()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
+// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
 // (same base chain and base layout as w2_boost_shared_ptr_new_heap_inline3), size 0x60: unk10 = a, unk14 = 1,
 // three 0x10-byte sub-objects C_0084A2C0 at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
 // out-of-line three-float copy 001F9760, which does not return this, so it is not a constructor), then a member at
@@ -328,8 +328,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -394,9 +394,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084EC38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00359D20(const u32& a, const void* b, const void* c) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084EC38* p = new C_0084EC38(a, b, c);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -404,7 +404,7 @@ extern "C" UnkSharedPtr func_00359D20(const u32& a, const void* b, const void* c
 /* SLUS_218.46 0x00380F80 (424 bytes) */
 #if FAMILY_INSTANCE == 4
 // Family template: boost::shared_ptr<T>(new T(a, b, c)) returned by value (hidden pointer), allocation bracketed by
-// the heap-id push/pop (func_000D6480(2) / func_000D64A0()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
+// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
 // (same base chain and base layout as w2_boost_shared_ptr_new_heap_inline3), size 0x60: unk10 = a, unk14 = 1,
 // three 0x10-byte sub-objects C_0084A2C0 at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
 // out-of-line three-float copy 001F9760, which does not return this, so it is not a constructor), then a member at
@@ -428,8 +428,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -494,9 +494,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084EC38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00380F80(const u32& a, const void* b, const void* c) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084EC38* p = new C_0084EC38(a, b, c);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif
@@ -504,7 +504,7 @@ extern "C" UnkSharedPtr func_00380F80(const u32& a, const void* b, const void* c
 /* SLUS_218.46 0x00395DC0 (424 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: boost::shared_ptr<T>(new T(a, b, c)) returned by value (hidden pointer), allocation bracketed by
-// the heap-id push/pop (func_000D6480(2) / func_000D64A0()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
+// the heap-id push/pop (HeapStack_Push(2) / HeapStack_Pop()), T's constructor inlined: T = C_0084EC38 : C_0084A640 : C_0084A630
 // (same base chain and base layout as w2_boost_shared_ptr_new_heap_inline3), size 0x60: unk10 = a, unk14 = 1,
 // three 0x10-byte sub-objects C_0084A2C0 at 0x20/0x30/0x40 (vptr at 0xC, constructed from b, c, b through the
 // out-of-line three-float copy 001F9760, which does not return this, so it is not a constructor), then a member at
@@ -528,8 +528,8 @@ struct C_0084A6B0 : C_0084A6A0 {
 };
 extern "C" {
 void func_000D15C0(const C_0084A6A0& e);
-void func_000D6480(s32 heap);
-void func_000D64A0();
+void HeapStack_Push(s32 heap);
+void HeapStack_Pop();
 }
 #endif
 struct C_0084A630 {
@@ -594,9 +594,9 @@ struct UnkSharedPtr {
     UnkSharedPtr(C_0084EC38* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
 extern "C" UnkSharedPtr func_00395DC0(const u32& a, const void* b, const void* c) {
-    func_000D6480(2);
+    HeapStack_Push(2);
     C_0084EC38* p = new C_0084EC38(a, b, c);
-    func_000D64A0();
+    HeapStack_Pop();
     return UnkSharedPtr(p);
 }
 #endif

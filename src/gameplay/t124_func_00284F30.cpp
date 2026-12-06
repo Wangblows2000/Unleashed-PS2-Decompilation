@@ -20,7 +20,7 @@ void func_00286560(void*, void*);
 void func_002863D0(void*, s8);
 void func_002863E0(void*, s8);
 void func_00286430(void*, int);
-void func_00286620(void*, void*);
+void CsdmRCPtr_Assign(void*, void*);
 char* func_002864C0(void*);
 Alloc* func_0028DEE0();
 void func_00219E20(void*);
@@ -79,13 +79,13 @@ extern "C" s32 func_00284F30(H* out, Obj* o, const char* str, Src* src, f32 f) {
     } else {
         resetb(&b, Z());
     }
-    func_00286620(func_002864C0(&b) + 0xE8, &a);
+    CsdmRCPtr_Assign(func_002864C0(&b) + 0xE8, &a);
     char* pa = func_002864C0(&a);
     func_00288050(func_002864C0(&b), o, pa, o->f38, f);
     func_00284830(o, &b);
     func_00286410(out);
     out->vt = D_00850390;
-    func_00286620(out, &b);
+    CsdmRCPtr_Assign(out, &b);
     b.vt = D_00850390;
     func_00286430(&b, 0);
     a.vt = D_00850370;

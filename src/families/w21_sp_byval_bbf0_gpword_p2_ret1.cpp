@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x0038B590 (280 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: e = D_00872F48->unk17C; sp = func_003905F0(p, p + 32); func_0010BBF0(self + 32, D_007EE3D0, 1179, e, sp) with the boost::shared_ptr result copied into the
+// Family template: e = D_00872F48->unk17C; sp = func_003905F0(p, p + 32); InvokeTargetByIdWithFileLine(self + 32, D_007EE3D0, 1179, e, sp) with the boost::shared_ptr result copied into the
 // by-value argument and both released; returns 1. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_0038B590
 #include "common.h"
@@ -80,11 +80,11 @@ struct W21G { u8 pad[0x17C]; u32 unk17C; };
 extern W21G* D_00872F48;
 extern u8 D_007EE3D0[];
 extern "C" W21SpObj func_003905F0(void* a, void* b);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, W21SpObj sp);
 extern "C" s32 func_0038B590(u8* self, u8* p) {
     u32 e = D_00872F48->unk17C;
     W21SpObj sp = func_003905F0(p, p + 32);
-    func_0010BBF0(self + 32, D_007EE3D0, 1179, e, sp);
+    InvokeTargetByIdWithFileLine(self + 32, D_007EE3D0, 1179, e, sp);
     return 1;
 }
 #endif

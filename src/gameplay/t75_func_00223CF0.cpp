@@ -2,8 +2,8 @@
 struct F2 { f32 a, b; };
 struct L12 { char pad[12]; };
 extern "C" F2 func_00223880(L12* p, s32 n);
-extern "C" void func_001F47C0(void* self, F2 v);
-class CD_001F4700 { public: char pad[12]; CD_001F4700(L12* s) { func_001F47C0(this, func_00223880(s, 1)); } ~CD_001F4700(); };
+extern "C" void SquirrelObject_ConstructFromHandle(void* self, F2 v);
+class CD_001F4700 { public: char pad[12]; CD_001F4700(L12* s) { SquirrelObject_ConstructFromHandle(this, func_00223880(s, 1)); } ~CD_001F4700(); };
 class CO_001F5340_001F4700 { public: char pad[12]; CO_001F5340_001F4700(const CD_001F4700& s, char* n); ~CO_001F5340_001F4700(); };
 extern "C" char D_007C5CB0[];
 extern "C" void func_00223900(L12* p);

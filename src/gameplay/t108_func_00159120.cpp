@@ -13,7 +13,7 @@ extern "C" int func_00159680(void*, int, int, void*);
 extern "C" void func_00159710(void*, int, int);
 extern "C" void func_001597A0(void*);
 extern "C" int func_0011B5A0(void*, void (*)(), void*);
-extern "C" int func_0011AB80(void*, char*);
+extern "C" int sq_throwerror(void*, char*);
 extern "C" int func_00116810(void*, void (*)(), void*, void*, void*);
 extern "C" int func_00159120(void* a, void* path, void* c) {
     void* fp = func_00159620(path, D_007ACB30);
@@ -39,11 +39,11 @@ extern "C" int func_00159120(void* a, void* path, void* c) {
         case 0xBBEF:
             if (func_00159680(&ch, 1, 1, fp) == 0) {
                 func_001597A0(fp);
-                return func_0011AB80(a, D_007ACB38);
+                return sq_throwerror(a, D_007ACB38);
             }
             if (ch != 0xBF) {
                 func_001597A0(fp);
-                return func_0011AB80(a, D_007ACB50);
+                return sq_throwerror(a, D_007ACB50);
             }
             fn = func_00158F50;
             break;
@@ -59,5 +59,5 @@ extern "C" int func_00159120(void* a, void* path, void* c) {
     func_001597A0(fp);
     return -1;
     }
-    return func_0011AB80(a, D_007ACB70);
+    return sq_throwerror(a, D_007ACB70);
 }

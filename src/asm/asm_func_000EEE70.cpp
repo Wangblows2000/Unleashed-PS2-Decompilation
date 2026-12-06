@@ -33,7 +33,7 @@ extern "C" void func_000F1300(void);
 extern "C" void func_000F1570(void);
 extern "C" void func_000FD720(void);
 extern "C" void func_000FDA10(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_0010D300(void);
 extern "C" void func_0010D330(void);
 extern "C" void func_0010D340(void);
@@ -355,7 +355,7 @@ L000EF274:
     addiu a1, a1, 0x72A0
     addiu a2, zero, 0x13BD
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x58
     addiu a0, sp, 0x58
     jal func_000ECFA0
@@ -378,7 +378,7 @@ L000EF274:
     daddu a3, s0, zero
     addiu a1, a1, 0x72A0
     addiu a2, zero, 0x13C1
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x48
     addiu a0, sp, 0x48
     jal func_000ECFA0

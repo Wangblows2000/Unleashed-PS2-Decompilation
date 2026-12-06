@@ -3,11 +3,11 @@
 
 /* SLUS_218.46 0x001F42D0 (8 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: forwarder `return func_00116C00(a, b, n);` with n = (s16)N0 (e.g. -1) emitted as a tail call. Real names unknown.
+// Family template: forwarder `return sq_pushstring(a, b, n);` with n = (s16)N0 (e.g. -1) emitted as a tail call. Real names unknown.
 // SYMBOL: func_001F42D0
 #include "common.h"
-extern "C" void* func_00116C00(void* a, void* b, s32 c);
+extern "C" void* sq_pushstring(void* a, void* b, s32 c);
 extern "C" void* func_001F42D0(void* a, void* b) {
-    return func_00116C00(a, b, (s16)65535);
+    return sq_pushstring(a, b, (s16)65535);
 }
 #endif

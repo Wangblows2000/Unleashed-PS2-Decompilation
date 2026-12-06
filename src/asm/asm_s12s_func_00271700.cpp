@@ -1,6 +1,6 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original (best 140/319 words; branch polarity in state 3) */
 #include "common.h"
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001EF220(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_0024ADA0(void);
@@ -117,7 +117,7 @@ L00271860:
     addiu a1, a1, -0x57D0
     addiu a2, zero, 0x1854
     lw a3, 0x17C(v0)
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x80
     lw s4, 0x84(sp)
     beql s4, zero, L002718D0

@@ -6,7 +6,7 @@
 extern "C" u32 D_00872F70;
 extern "C" void func_001F46C0(void*);
 extern "C" void func_0030A3A0(void*, s32, s32, s32);
-extern "C" void func_001F4810(void*, void*);
+extern "C" void SquirrelObject_OperatorAssign(void*, void*);
 extern "C" void func_001F4700(void*, s32);
 extern "C" u8* func_0030A320(u8* p0, s32 p1, s32 p2) {
     u32 l30[4];
@@ -15,7 +15,7 @@ extern "C" u8* func_0030A320(u8* p0, s32 p1, s32 p2) {
     func_001F46C0(p0 + 0x8);
     *(u32*)(p0 + 0x14) = p2;
     func_0030A3A0((u8*)&l30, *(u32*)p0, *(u32*)(p0 + 0x4), p2);
-    func_001F4810(p0 + 0x8, (u8*)&l30);
+    SquirrelObject_OperatorAssign(p0 + 0x8, (u8*)&l30);
     func_001F4700((u8*)&l30, -1);
     return p0;
 }

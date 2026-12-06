@@ -1,18 +1,18 @@
 #include "common.h"
-extern "C" void func_0011AAD0(void* p, u64 v);
-extern "C" void func_00116C00(void* p, int v, int w);
+extern "C" void sq_pushobject(void* p, u64 v);
+extern "C" void sq_pushstring(void* p, int v, int w);
 extern "C" int func_0011A500(void* p, int v);
-extern "C" void func_001192E0(void* p, int v, int* r);
+extern "C" void sq_getstring(void* p, int v, int* r);
 extern "C" void func_00119B60(void* p, int v);
 extern void* D_00872F70;
 struct U { int p; u64 b __attribute__((packed)); } __attribute__((packed));
 extern "C" int func_001F5580(U* x, int a) {
     int r = 0;
-    func_0011AAD0(D_00872F70, x->b);
-    func_00116C00(D_00872F70, a, -1);
+    sq_pushobject(D_00872F70, x->b);
+    sq_pushstring(D_00872F70, a, -1);
     int ok = (func_0011A500(D_00872F70, -2) < 0) ^ 1;
     if (ok) {
-        func_001192E0(D_00872F70, -1, &r);
+        sq_getstring(D_00872F70, -1, &r);
         func_00119B60(D_00872F70, 1);
     }
     func_00119B60(D_00872F70, 1);

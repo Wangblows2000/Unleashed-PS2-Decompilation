@@ -3,7 +3,7 @@
 
 /* PS2ROOT/BIN/BEETLE.BIN 0x0098C4E0 (280 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: self->f3700 = f; sp = func_0098D6E0(self + 3632); func_0010BBF0(self + 32, D_00997900, 2706, func_001ED750(D_00872F48, 0, 0), sp) with the
+// Family template: self->f3700 = f; sp = func_0098D6E0(self + 3632); InvokeTargetByIdWithFileLine(self + 32, D_00997900, 2706, func_001ED750(D_00872F48, 0, 0), sp) with the
 // boost::shared_ptr result copied into the by-value argument and both released. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_0098C4E0
 #include "common.h"
@@ -80,10 +80,10 @@ extern u8 D_00997900[];
 extern void* D_00872F48;
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
 extern "C" W21SpObj func_0098D6E0(void* p);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, void* c, W21SpObj sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" void func_0098C4E0(u8* self, f32 f) {
     *(f32*)(self + 3700) = f;
     W21SpObj sp = func_0098D6E0(self + 3632);
-    func_0010BBF0(self + 32, D_00997900, 2706, func_001ED750(D_00872F48, 0, 0), sp);
+    InvokeTargetByIdWithFileLine(self + 32, D_00997900, 2706, func_001ED750(D_00872F48, 0, 0), sp);
 }
 #endif

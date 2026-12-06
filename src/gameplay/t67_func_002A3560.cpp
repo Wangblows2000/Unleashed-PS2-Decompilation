@@ -7,8 +7,8 @@ extern "C" M8* D_00873314;
 extern "C" u8 D_008854D0[];
 extern "C" void func_00307EC0(void*);
 extern "C" void func_00307F00(void*, s32);
-extern "C" void func_000D6480(s32);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(s32);
+extern "C" void HeapStack_Pop();
 extern "C" void func_00307F60(void*, M8*, void*);
 extern "C" void func_00307FF0(M8*);
 extern "C" void func_001F4700(void*, s32);
@@ -26,12 +26,12 @@ static inline M8* mgr() {
 }
 extern "C" void func_002A3560(Obj* self, void* a, s32 b) {
     u8 t[0x10];
-    func_000D6480(0xB);
+    HeapStack_Push(0xB);
     M8* m = mgr();
     func_00307F60(t, m, a);
     self->x0 = b;
     self->v0(t);
     func_00307FF0(m);
-    func_000D64A0();
+    HeapStack_Pop();
     func_001F4700(t, -1);
 }

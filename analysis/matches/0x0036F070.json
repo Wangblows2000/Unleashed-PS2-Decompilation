@@ -10,14 +10,14 @@
   "words_total": 64,
   "reasons": [],
   "symbols": {
+    "BasicString_AssignCStr": "0x000DCD20",
     "func_000D2760": "0x000D2760",
-    "func_000DCD20": "0x000DCD20",
     "func_000F98C0": "0x000F98C0",
-    "func_00119170": "0x00119170",
-    "func_001192E0": "0x001192E0",
     "func_00119AD0": "0x00119AD0",
     "func_0036D1B0": "0x0036D1B0",
-    "func_0036F170": "0x0036F170"
+    "func_0036F170": "0x0036F170",
+    "sq_getinteger": "0x00119170",
+    "sq_getstring": "0x001192E0"
   },
   "relocations": [
     {
@@ -28,17 +28,17 @@
     {
       "offset": "0x6c",
       "type": "R_MIPS_26",
-      "symbol": "func_001192E0"
+      "symbol": "sq_getstring"
     },
     {
       "offset": "0x78",
       "type": "R_MIPS_26",
-      "symbol": "func_000DCD20"
+      "symbol": "BasicString_AssignCStr"
     },
     {
       "offset": "0x94",
       "type": "R_MIPS_26",
-      "symbol": "func_00119170"
+      "symbol": "sq_getinteger"
     },
     {
       "offset": "0xa4",
@@ -118,13 +118,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "47fefc4bd25833c12bcc791e4122b63946f8989f6ac969fc1a20feabac0a01e3",
     "source": "src/gameplay/s85_func_0036F070.cpp",
-    "source_sha256": "7f6e929d94c13f7ba7dbb9d9527dec8d092be98f11c2574f15715b7d9e6cda9f",
+    "source_sha256": "3c1c7bbce6c098e5d89441e9ffaf62d0d46762e31354b7a6e85eaa626d230037",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "423fb1c7d5132f3760c83fe718d966649aa4bfabae0d35c2832276e8795f5d27",
+    "object_sha256": "d71f00909d3a39f4401984f16185d943baf3556a4f2a51037139af03891c7841",
     "compiled_function_sha256": "c734981e0244d6a0eab551670a20bfcceedd678c940fb343f428a746e930f0b3"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

@@ -3,7 +3,7 @@
 extern "C" void func_000D2930(void);
 extern "C" void func_000DA100(void);
 extern "C" void func_000DA520(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000FDA10(void);
 extern "C" void func_00109CD0(void);
@@ -41,7 +41,7 @@ extern "C" asm void func_0048B550(void) {
     bnez v0, L0048B5C4
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE

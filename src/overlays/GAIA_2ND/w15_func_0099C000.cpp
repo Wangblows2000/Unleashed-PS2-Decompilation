@@ -6,10 +6,10 @@
 extern "C" void func_0099C0A0();
 extern "C" void func_009853A0();
 extern "C" u8 D_0086F090[];
-extern "C" void func_00539740(void*, void*, void*, s32, s32);
+extern "C" void __construct_array(void*, void*, void*, s32, s32);
 extern "C" void func_001F94C0(void*);
 extern "C" u8* func_0099C000(u8* p0) {
-    func_00539740(p0, (u8*)func_0099C0A0, (u8*)func_009853A0, 0x10, 0x10);
+    __construct_array(p0, (u8*)func_0099C0A0, (u8*)func_009853A0, 0x10, 0x10);
     *(void**)(p0 + 0x16C) = D_0086F090;
     func_001F94C0(p0 + 0x160);
     *(void**)(p0 + 0x17C) = D_0086F090;

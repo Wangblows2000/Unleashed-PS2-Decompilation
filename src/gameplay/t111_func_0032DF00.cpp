@@ -43,7 +43,7 @@ void func_002119A0(void*, void*);
 void func_0020F470(void*, f32);
 void* func_001FEE70(void* a, void* b);
 void* func_001FE690(B16*);
-void* func_001FE960(B16*, s32);
+void* Bitset128_ConstructWithBit(B16*, s32);
 void func_001FE260(void*, void*);
 }
 extern "C" void func_0032DF00(Self* self) {
@@ -64,6 +64,6 @@ extern "C" void func_0032DF00(Self* self) {
     func_00109110(self, ((E*)func_000FDA10(func_000FDA10(m, 3), 1))->a, b);
     UnkVirt_0032DF00* u = func_00109540(self, 0);
     void* a = func_001FE690(&B16());
-    u->v3(func_001FEE70(a, func_001FE960(&B16(), 0x10)));
+    u->v3(func_001FEE70(a, Bitset128_ConstructWithBit(&B16(), 0x10)));
     func_001FE260(func_00109540(self, 0), self->fC0);
 }

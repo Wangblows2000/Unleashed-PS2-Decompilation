@@ -7,7 +7,7 @@ extern "C" void func_000D0230(void* p);
 extern "C" void func_000D02D0(void* p, int n);
 extern "C" void func_00539F80(void* o, void* d, void* l);
 extern "C" s32 func_00119AD0(void* L);
-extern "C" void func_00119170(void* L, s32 idx, s32* out);
+extern "C" void sq_getinteger(void* L, s32 idx, s32* out);
 extern "C" void* func_003207B0();
 extern "C" void func_00320790(void* p, s32 v);
 static inline void* getInst() {
@@ -21,7 +21,7 @@ static inline void* getInst() {
     }
     return D_00872C08;
 }
-static inline s32 getArg(void* L, s32 n) { s32 v = 0; if (n >= 2) func_00119170(L, 2, &v); return v; }
+static inline s32 getArg(void* L, s32 n) { s32 v = 0; if (n >= 2) sq_getinteger(L, 2, &v); return v; }
 extern "C" s32 func_00368880(void* self, void* L) {
     s32 n = func_00119AD0(L);
     if (n == 2) {

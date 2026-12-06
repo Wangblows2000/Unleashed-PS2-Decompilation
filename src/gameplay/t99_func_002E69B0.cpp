@@ -38,25 +38,25 @@ extern "C" char D_007D0308[];
 extern "C" void func_00224C80();
 extern "C" s32 func_00119AD0(void*);
 extern "C" void func_00118F20(void*);
-extern "C" void func_00116C00(void*, char*, s32);
+extern "C" void sq_pushstring(void*, char*, s32);
 extern "C" s32 func_0011A5C0(void*, s32);
-extern "C" void func_00119AE0(void*, s32);
+extern "C" void sq_settop(void*, s32);
 extern "C" void func_00119B80(void*, s32);
 extern "C" s32 sq_call(void*, s32, s32, s32);
-extern "C" void func_001199F0(void*, s32, T***, void*);
+extern "C" void sq_getinstanceup(void*, s32, T***, void*);
 extern "C" void func_002E69B0(void* L, T** src) {
     s32 top = func_00119AD0(L);
     func_00118F20(L);
-    func_00116C00(L, D_007D0308, -1);
+    sq_pushstring(L, D_007D0308, -1);
     s32 ok;
     if (func_0011A5C0(L, -2) < 0) {
-        func_00119AE0(L, top);
+        sq_settop(L, top);
         ok = 0;
     } else {
         func_00119B80(L, -2);
         func_00118F20(L);
         if (sq_call(L, 1, 1, 1) < 0) {
-            func_00119AE0(L, top);
+            sq_settop(L, top);
             ok = 0;
         } else {
             func_00119B80(L, -2);
@@ -65,6 +65,6 @@ extern "C" void func_002E69B0(void* L, T** src) {
     }
     if (!ok) return;
     T** ud = 0;
-    func_001199F0(L, -1, &ud, (void*)func_00224C80);
+    sq_getinstanceup(L, -1, &ud, (void*)func_00224C80);
     if (ud) **ud = **src;
 }

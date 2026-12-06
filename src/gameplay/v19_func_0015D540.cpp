@@ -1,15 +1,15 @@
 #include "common.h"
 struct L;
-extern "C" s32 func_001192E0(L*, s32, const char**);
+extern "C" s32 sq_getstring(L*, s32, const char**);
 extern "C" s32 func_00119400(L*, s32);
 extern "C" char* func_0011B900(L*, s32);
 extern "C" s32 func_00119AD0(L*);
-extern "C" s32 func_0011AB80(L*, const char*);
+extern "C" s32 sq_throwerror(L*, const char*);
 extern "C" s32 func_0015D370(L*, char*, const char*, s32, s32*);
-extern "C" s32 func_00119170(L*, s32, s32*);
+extern "C" s32 sq_getinteger(L*, s32, s32*);
 extern "C" s32 func_001191F0(L*, s32, f32*);
 extern "C" s32 func_00681230(char*, const char*, ...);
-extern "C" void func_00116C00(L*, char*, s32);
+extern "C" void sq_pushstring(L*, char*, s32);
 extern "C" double func_00688688(f32);
 extern "C" char D_007ACFA0[];
 extern "C" char D_007ACFE0[];
@@ -23,7 +23,7 @@ extern "C" s32 func_0015D540(L* l) {
     s32 n;
     f32 d;
     char spec[0x1C];
-    func_001192E0(l, 2, &fmt);
+    sq_getstring(l, 2, &fmt);
     s32 size = func_00119400(l, 2) + 1;
     char* buf = func_0011B900(l, size);
     w = 0;
@@ -40,29 +40,29 @@ extern "C" s32 func_0015D540(L* l) {
             i += 2;
             out++;
         } else {
-            if (func_00119AD0(l) < arg) return func_0011AB80(l, D_007ACFA0);
+            if (func_00119AD0(l) < arg) return sq_throwerror(l, D_007ACFA0);
             i = func_0015D370(l, spec, fmt, i + 1, &w);
             if (i < 0) return -1;
             s32 t;
             s32 add;
             switch (fmt[i]) {
             case 's':
-                if (func_001192E0(l, arg, &str) < 0) return func_0011AB80(l, D_007ACFE0);
+                if (sq_getstring(l, arg, &str) < 0) return sq_throwerror(l, D_007ACFE0);
                 add = w + 1 + func_00119400(l, arg);
                 t = 's';
                 break;
             case 'i': case 'd': case 'c': case 'o': case 'u': case 'x': case 'X':
-                if (func_00119170(l, arg, &n) < 0) return func_0011AB80(l, D_007AD010);
+                if (sq_getinteger(l, arg, &n) < 0) return sq_throwerror(l, D_007AD010);
                 t = 'i';
                 add = w + 1 + 100u;
                 break;
             case 'f': case 'g': case 'G': case 'e': case 'E':
-                if (func_001191F0(l, arg, &d) < 0) return func_0011AB80(l, D_007AD040);
+                if (func_001191F0(l, arg, &d) < 0) return sq_throwerror(l, D_007AD040);
                 t = 'f';
                 add = w + 1 + 100u;
                 break;
             default:
-                return func_0011AB80(l, D_007AD068);
+                return sq_throwerror(l, D_007AD068);
             }
             size += add;
             i++;
@@ -75,6 +75,6 @@ extern "C" s32 func_0015D540(L* l) {
             arg++;
         }
     }
-    func_00116C00(l, buf, out);
+    sq_pushstring(l, buf, out);
     return 1;
 }

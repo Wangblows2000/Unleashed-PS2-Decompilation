@@ -1,9 +1,9 @@
 /* ASM FALLBACK: 1 C attempt did not reproduce the original (s0/s2 register swap in one loop) */
 #include "common.h"
-extern "C" void func_000D6550(void);
+extern "C" void Heap_Alloc(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4B60(void);
-extern "C" void func_001F5080(void);
+extern "C" void SqObject_GetSize(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_002A36E0(void);
@@ -82,7 +82,7 @@ L002F1C00:
     daddu a1, s3, zero
     jal func_001F5340
     addiu a2, a2, 0x10B0
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x2B0
     sw v0, 0x14(s4)
     addiu a0, sp, 0x2B0
@@ -93,7 +93,7 @@ L002F1C00:
     daddu a2, zero, zero
     daddu a3, zero, zero
     sll s0, v0, 6
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a0, s0, zero
     daddu a2, s0, zero
     sw v0, 0x10(s4)
@@ -122,14 +122,14 @@ L002F1CBC:
     sh v0, 0x0(v1)
     addiu a0, sp, 0x290
     addiu a1, sp, 0x2A0
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s2, zero
     lui a2, 0x7D
     addiu a0, sp, 0x280
     addiu a1, sp, 0x290
     jal func_001F5340
     addiu a2, a2, 0x10A8
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x280
     daddu s0, v0, zero
     addiu a0, sp, 0x280
@@ -297,7 +297,7 @@ L002F1F84:
     daddu a1, s3, zero
     jal func_001F5340
     addiu a2, a2, 0x1118
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x270
     sw v0, 0x1C(s4)
     addiu a0, sp, 0x270
@@ -308,7 +308,7 @@ L002F1F84:
     daddu a2, zero, zero
     daddu a3, zero, zero
     sll s0, v0, 2
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a0, s0, zero
     daddu a2, s0, zero
     sw v0, 0x18(s4)
@@ -359,7 +359,7 @@ L002F2070:
     daddu a1, s3, zero
     jal func_001F5340
     addiu a2, a2, 0x1130
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x260
     sw v0, 0x24(s4)
     addiu a0, sp, 0x260
@@ -372,7 +372,7 @@ L002F2070:
     sll v0, v1, 1
     addu v0, v0, v1
     sll s0, v0, 2
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a0, s0, zero
     daddu a2, s0, zero
     sw v0, 0x20(s4)
@@ -450,7 +450,7 @@ L002F21D0:
     daddu a1, s3, zero
     jal func_001F5340
     addiu a2, a2, 0x1170
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x250
     sw v0, 0x2C(s4)
     addiu a0, sp, 0x250
@@ -461,7 +461,7 @@ L002F21D0:
     daddu a2, zero, zero
     daddu a3, zero, zero
     sll s0, v0, 5
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a0, s0, zero
     daddu a2, s0, zero
     sw v0, 0x28(s4)
@@ -545,7 +545,7 @@ L002F2340:
     daddu a1, s3, zero
     jal func_001F5340
     addiu a2, a2, 0x1188
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x240
     sw v0, 0x34(s4)
     addiu a0, sp, 0x240
@@ -556,7 +556,7 @@ L002F2340:
     daddu a2, zero, zero
     daddu a3, zero, zero
     sll s0, v0, 5
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a0, s0, zero
     daddu a2, s0, zero
     sw v0, 0x30(s4)
@@ -688,7 +688,7 @@ L002F2570:
     daddu a1, s3, zero
     jal func_001F5340
     addiu a2, a2, 0x11E8
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x230
     sw v0, 0x3C(s4)
     addiu a0, sp, 0x230
@@ -699,7 +699,7 @@ L002F2570:
     daddu a2, zero, zero
     daddu a3, zero, zero
     sll s0, v0, 4
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a0, s0, zero
     daddu a2, s0, zero
     sw v0, 0x38(s4)
@@ -776,7 +776,7 @@ L002F26C4:
     daddu a1, s3, zero
     jal func_001F5340
     addiu a2, a2, 0x1220
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x220
     sw v0, 0x44(s4)
     addiu a0, sp, 0x220
@@ -787,7 +787,7 @@ L002F26C4:
     daddu a2, zero, zero
     daddu a3, zero, zero
     sll s0, v0, 3
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a0, s0, zero
     daddu a2, s0, zero
     sw v0, 0x40(s4)
@@ -839,7 +839,7 @@ L002F27B4:
     daddu a1, s3, zero
     jal func_001F5340
     addiu a2, a2, 0x10E8
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x210
     sw v0, 0x4C(s4)
     addiu a0, sp, 0x210
@@ -850,7 +850,7 @@ L002F27B4:
     daddu a2, zero, zero
     daddu a3, zero, zero
     sll s0, v0, 3
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a0, s0, zero
     daddu a2, s0, zero
     sw v0, 0x48(s4)
@@ -914,7 +914,7 @@ L002F28B0:
     addiu a2, sp, 0x130
     addu s0, s4, s0
     addiu a0, sp, 0x200
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu s2, s0, 0xFC
     sw v0, 0x0(s2)
     addiu a0, sp, 0x200
@@ -927,7 +927,7 @@ L002F28B0:
     addiu s5, s0, 0x50
     addiu v0, v0, 0x1
     sll s2, v0, 4
-    jal func_000D6550
+    jal Heap_Alloc
     daddu a0, s2, zero
     sw v0, 0x0(s5)
     daddu a0, v0, zero
@@ -1112,7 +1112,7 @@ L002F2B7C:
     addiu v0, v0, 0x10A8
     jal func_001F5340
     sw v0, 0xF0(sp)
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x1F0
     sw v0, 0xE0(sp)
     addiu a0, sp, 0x1F0
@@ -1134,7 +1134,7 @@ L002F2C40:
     daddu a2, s5, zero
     addiu a0, sp, 0x1D0
     addiu a1, sp, 0x1E0
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s0, zero
     lw a1, 0x120(sp)
     jal func_001F5230
@@ -1165,7 +1165,7 @@ L002F2CB4:
     sb s2, 0x0(s1)
     addiu a0, sp, 0x1B0
     addiu a1, sp, 0x1C0
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s0, zero
     lw a1, 0x110(sp)
     jal func_001F5230
@@ -1196,7 +1196,7 @@ L002F2D2C:
     sb s6, 0x2(s1)
     addiu a0, sp, 0x190
     addiu a1, sp, 0x1A0
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s0, zero
     lw a1, 0x100(sp)
     jal func_001F5230
@@ -1227,7 +1227,7 @@ L002F2DA4:
     sb s7, 0x3(s1)
     addiu a0, sp, 0x170
     addiu a1, sp, 0x180
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, s0, zero
     lw a1, 0xF0(sp)
     jal func_001F5230

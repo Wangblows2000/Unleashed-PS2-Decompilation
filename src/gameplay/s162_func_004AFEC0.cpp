@@ -4,7 +4,7 @@ extern "C" char D_00898430[];
 extern "C" char* D_00872CD8;
 extern "C" char D_00872C48;
 extern "C" s32 D_008738C0;
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(void* p, void (*f)(), void* o);
 extern "C" s32 func_000E5540(void* p, int a);
@@ -21,7 +21,7 @@ extern "C" void func_004B00A0(void* p);
 static inline char* inst() {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, func_000E4CE0, D_00898430);
             D_00872C48 = 1;
         }

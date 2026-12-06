@@ -1,10 +1,10 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_00116CB0(void);
-extern "C" void func_00119170(void);
-extern "C" void func_001199F0(void);
+extern "C" void sq_getinteger(void);
+extern "C" void sq_getinstanceup(void);
 extern "C" void func_00119AD0(void);
-extern "C" void func_0011AB80(void);
+extern "C" void sq_throwerror(void);
 #pragma schedule off
 extern "C" asm void func_0015CB60(void) {
     addiu sp, sp, -0x40
@@ -15,13 +15,13 @@ extern "C" asm void func_0015CB60(void) {
     lui a3, 0x8000
     sq s0, 0x0(sp)
     daddu s1, a0, zero
-    jal func_001199F0
+    jal sq_getinstanceup
     sw zero, 0x3C(sp)
     bgezl v0, L0015CBAC
     lw a0, 0x3C(sp)
     lui a1, 0x7B
     daddu a0, s1, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x3200
     b L0015CCA0
     ld ra, 0x20(sp)
@@ -35,7 +35,7 @@ L0015CBAC:
     addiu s0, zero, 0x2
     lui a1, 0x7B
     daddu a0, s1, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x31E0
     b L0015CC9C
     nop
@@ -43,7 +43,7 @@ L0015CBAC:
 L0015CBE0:
     daddu a0, s1, zero
     daddu a1, s0, zero
-    jal func_00119170
+    jal sq_getinteger
     addiu a2, sp, 0x38
     jal func_00119AD0
     daddu a0, s1, zero
@@ -52,7 +52,7 @@ L0015CBE0:
     lw a0, 0x3C(sp)
     daddu a0, s1, zero
     addiu a1, zero, 0x3
-    jal func_00119170
+    jal sq_getinteger
     addiu a2, sp, 0x34
     lw v1, 0x34(sp)
     addiu v0, zero, 0x65
@@ -75,7 +75,7 @@ L0015CBE0:
 L0015CC5C:
     lui a1, 0x7B
     daddu a0, s1, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x3168
     b L0015CC9C
     nop

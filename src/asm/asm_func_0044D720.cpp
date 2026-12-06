@@ -7,7 +7,7 @@ extern "C" void func_000D8FB0(void);
 extern "C" void func_000E1670(void);
 extern "C" void func_000E1750(void);
 extern "C" void func_000E1BB0(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E52E0(void);
 extern "C" void func_000E52F0(void);
 extern "C" void func_000E5300(void);
@@ -62,7 +62,7 @@ extern "C" asm void func_0044D720(void) {
     bnez v0, L0044D7EC
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -188,7 +188,7 @@ L0044D964:
     bnez v0, L0044D9C0
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -214,7 +214,7 @@ L0044D9D0:
     bnez v0, L0044DA20
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -240,7 +240,7 @@ L0044DA30:
     bnez v0, L0044DA80
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE

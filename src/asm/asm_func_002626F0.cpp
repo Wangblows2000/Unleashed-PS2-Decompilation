@@ -7,7 +7,7 @@ extern "C" void func_000E9D30(void);
 extern "C" void func_000ED2F0(void);
 extern "C" void func_000ED300(void);
 extern "C" void func_00162200(void);
-extern "C" void func_00163E30(void);
+extern "C" void CStateMachineBase_CStateBase_Construct(void);
 extern "C" void func_00167510(void);
 extern "C" void func_00167660(void);
 extern "C" void func_0016DE60(void);
@@ -333,7 +333,7 @@ L00262AF4:
     addiu a0, zero, 0x70
     beqz v0, L00262B6C
     daddu s4, v0, zero
-    jal func_00163E30
+    jal CStateMachineBase_CStateBase_Construct
     daddu a0, s4, zero
     lui v0, 0x85
     lui v1, 0x85

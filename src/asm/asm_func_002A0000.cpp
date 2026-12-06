@@ -1,17 +1,17 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
-extern "C" void func_00116C00(void);
+extern "C" void sq_pushstring(void);
 extern "C" void func_00116E70(void);
 extern "C" void func_00117E60(void);
 extern "C" void func_001181E0(void);
 extern "C" void func_00119B60(void);
 extern "C" void func_00119B70(void);
-extern "C" void func_00119B90(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_newslot(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_001F46C0(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4810(void);
-extern "C" void func_001F5C10(void);
+extern "C" void SquirrelObject_OperatorAssign(void);
+extern "C" void CreateFunction(void);
 extern "C" void func_002A1670(void);
 extern "C" void func_0067EB10(void);
 extern "C" void func_00681140(void);
@@ -36,14 +36,14 @@ extern "C" asm void func_002A0000(void) {
     jal func_002A1670
     sw zero, 0x184(sp)
     addiu a0, s0, 0x8
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0x3D0
     addiu a0, sp, 0x3D0
     jal func_001F4700
     addiu a1, zero, -0x1
     ldr a1, 0x17C(sp)
     ldl a1, 0x183(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     lui a1, 0x2A
     lui a2, 0x7D
@@ -51,7 +51,7 @@ extern "C" asm void func_002A0000(void) {
     addiu a0, sp, 0x3C0
     addiu a1, a1, 0x1770
     addiu a2, a2, -0x3508
-    jal func_001F5C10
+    jal CreateFunction
     addiu a3, a3, -0x34F8
     addiu a0, sp, 0x3C0
     jal func_001F4700
@@ -71,12 +71,12 @@ extern "C" asm void func_002A0000(void) {
     swc1 $f0, 0x3B8(sp)
     sw v0, 0x2DC(sp)
     ld a1, 0x2D8(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x7D
     daddu a0, s0, zero
     addiu a1, a1, -0x34F0
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x3B0(sp)
     lwc1 $f0, 0x3B8(sp)
@@ -96,7 +96,7 @@ extern "C" asm void func_002A0000(void) {
     addiu a2, zero, 0x1
     daddu a0, s0, zero
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -112,12 +112,12 @@ extern "C" asm void func_002A0000(void) {
     swc1 $f0, 0x3A8(sp)
     sw v0, 0x2D4(sp)
     ld a1, 0x2D0(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x7D
     daddu a0, s0, zero
     addiu a1, a1, -0x34E8
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x3A0(sp)
     lwc1 $f0, 0x3A8(sp)
@@ -161,7 +161,7 @@ L002A0210:
     daddu a0, s0, zero
 L002A0230:
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -177,12 +177,12 @@ L002A0230:
     swc1 $f0, 0x398(sp)
     sw v0, 0x2CC(sp)
     ld a1, 0x2C8(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x7D
     daddu a0, s0, zero
     addiu a1, a1, -0x34E0
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x390(sp)
     lwc1 $f0, 0x398(sp)
@@ -226,7 +226,7 @@ L002A0308:
     daddu a0, s0, zero
 L002A0328:
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -242,12 +242,12 @@ L002A0328:
     swc1 $f0, 0x388(sp)
     sw v0, 0x2C4(sp)
     ld a1, 0x2C0(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x7D
     daddu a0, s0, zero
     addiu a1, a1, -0x34D8
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x380(sp)
     lwc1 $f0, 0x388(sp)
@@ -267,7 +267,7 @@ L002A0328:
     addiu a2, zero, 0x1
     daddu a0, s0, zero
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -283,12 +283,12 @@ L002A0328:
     swc1 $f0, 0x378(sp)
     sw v0, 0x2BC(sp)
     ld a1, 0x2B8(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x7D
     daddu a0, s0, zero
     addiu a1, a1, -0x34D0
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x370(sp)
     lwc1 $f0, 0x378(sp)
@@ -332,7 +332,7 @@ L002A04A4:
     daddu a0, s0, zero
 L002A04C4:
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -348,12 +348,12 @@ L002A04C4:
     swc1 $f0, 0x368(sp)
     sw v0, 0x2B4(sp)
     ld a1, 0x2B0(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x7D
     daddu a0, s0, zero
     addiu a1, a1, -0x34C8
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x360(sp)
     lwc1 $f0, 0x368(sp)
@@ -397,7 +397,7 @@ L002A059C:
     daddu a0, s0, zero
 L002A05BC:
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -413,12 +413,12 @@ L002A05BC:
     swc1 $f0, 0x358(sp)
     sw v0, 0x2AC(sp)
     ld a1, 0x2A8(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x7D
     daddu a0, s0, zero
     addiu a1, a1, -0x34B8
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x350(sp)
     lwc1 $f0, 0x358(sp)
@@ -438,7 +438,7 @@ L002A05BC:
     addiu a2, zero, 0x1
     daddu a0, s0, zero
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -454,12 +454,12 @@ L002A05BC:
     swc1 $f0, 0x348(sp)
     sw v0, 0x2A4(sp)
     ld a1, 0x2A0(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x7D
     daddu a0, s0, zero
     addiu a1, a1, -0x34A8
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x340(sp)
     lwc1 $f0, 0x348(sp)
@@ -479,7 +479,7 @@ L002A05BC:
     addiu a2, zero, 0x1
     daddu a0, s0, zero
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -495,12 +495,12 @@ L002A05BC:
     swc1 $f0, 0x338(sp)
     sw v0, 0x29C(sp)
     ld a1, 0x298(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x7D
     daddu a0, s0, zero
     addiu a1, a1, -0x3498
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x330(sp)
     lwc1 $f0, 0x338(sp)
@@ -520,7 +520,7 @@ L002A05BC:
     addiu a2, zero, 0x1
     daddu a0, s0, zero
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -536,12 +536,12 @@ L002A05BC:
     swc1 $f0, 0x328(sp)
     sw v0, 0x294(sp)
     ld a1, 0x290(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x7D
     daddu a0, s0, zero
     addiu a1, a1, -0x3488
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x320(sp)
     lwc1 $f0, 0x328(sp)
@@ -561,7 +561,7 @@ L002A05BC:
     addiu a2, zero, 0x1
     daddu a0, s0, zero
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -577,12 +577,12 @@ L002A05BC:
     swc1 $f0, 0x318(sp)
     sw v0, 0x28C(sp)
     ld a1, 0x288(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x7D
     daddu a0, s0, zero
     addiu a1, a1, -0x3478
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x310(sp)
     lwc1 $f0, 0x318(sp)
@@ -626,7 +626,7 @@ L002A0924:
     daddu a0, s0, zero
 L002A0944:
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -642,12 +642,12 @@ L002A0944:
     swc1 $f0, 0x308(sp)
     sw v0, 0x284(sp)
     ld a1, 0x280(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x7D
     daddu a0, s0, zero
     addiu a1, a1, -0x3468
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x300(sp)
     lwc1 $f0, 0x308(sp)
@@ -667,7 +667,7 @@ L002A0944:
     addiu a2, zero, 0x1
     daddu a0, s0, zero
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -683,12 +683,12 @@ L002A0944:
     swc1 $f0, 0x2F8(sp)
     sw v0, 0x27C(sp)
     ld a1, 0x278(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x7D
     daddu a0, s0, zero
     addiu a1, a1, -0x3458
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x2F0(sp)
     lwc1 $f0, 0x2F8(sp)
@@ -708,7 +708,7 @@ L002A0944:
     addiu a2, zero, 0x1
     daddu a0, s0, zero
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero
@@ -724,12 +724,12 @@ L002A0944:
     swc1 $f0, 0x2E8(sp)
     sw v0, 0x274(sp)
     ld a1, 0x270(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s0, zero
     lui a1, 0x7D
     daddu a0, s0, zero
     addiu a1, a1, -0x3448
-    jal func_00116C00
+    jal sq_pushstring
     addiu a2, zero, -0x1
     ld v0, 0x2E0(sp)
     lwc1 $f0, 0x2E8(sp)
@@ -749,7 +749,7 @@ L002A0944:
     addiu a2, zero, 0x1
     daddu a0, s0, zero
     addiu a1, zero, -0x3
-    jal func_00119B90
+    jal sq_newslot
     daddu a2, zero, zero
     jal func_00119B70
     daddu a0, s0, zero

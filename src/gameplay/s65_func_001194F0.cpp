@@ -11,7 +11,7 @@ struct H {
     u32 flags; RC* p;
     ~H() { if (flags & 0x8000000) { if (--p->rc == 0) p->v1(); } }
 };
-extern "C" int func_001194F0(char* self, int idx, int* out, int* out2) {
+extern "C" int sq_getuserdata(char* self, int idx, int* out, int* out2) {
     HH* r;
     if (idx >= 0) r = func_00157790(self, idx + *(int*)(self + 0x34) - 1);
     else r = func_00157770(self, idx);
@@ -29,3 +29,4 @@ extern "C" int func_001194F0(char* self, int idx, int* out, int* out2) {
     if (out2) *out2 = *(int*)(*(char**)((char*)r + 4) + 0x24);
     return 0;
 }
+/* sq_getuserdata was func_001194F0 (address 0x001194F0); evidence: analysis/naming/names.csv */

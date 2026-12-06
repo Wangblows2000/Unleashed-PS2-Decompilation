@@ -14,11 +14,11 @@ extern "C" s32 func_000E3100(void) {
 
 /* SLUS_218.46 0x006BB1D0 (36 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: returns (s32)func_006BB1F8() where the callee returns a 64-bit long. Real names unknown.
+// Family template: returns (s32)htCiGetFileSize() where the callee returns a 64-bit long. Real names unknown.
 // SYMBOL: func_006BB1D0
 #include "common.h"
-extern "C" long func_006BB1F8(void);
+extern "C" long htCiGetFileSize(void);
 extern "C" s32 func_006BB1D0(void) {
-    return (s32)func_006BB1F8();
+    return (s32)htCiGetFileSize();
 }
 #endif

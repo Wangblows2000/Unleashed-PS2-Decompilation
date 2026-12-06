@@ -5,7 +5,7 @@ extern "C" u8 D_009A6740[];
 extern "C" u8 D_009A6950[];
 extern "C" u8 D_007C2DE0[];
 extern "C" char* const D_009A5F58[];
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0(void* p, s32 f);
 extern "C" void func_00539F80(void* o, void* d, void* m);
 extern "C" void* func_000E5540(void* h, s32 n);
@@ -16,7 +16,7 @@ extern "C" void func_001FA0B0(void* d, const void* s);
 static inline void* Heap() {
     if (!D_00872CD8) {
         if (!D_0087436C) {
-            func_000E4C90(D_009A6740);
+            TMainTask_Construct(D_009A6740);
             func_00539F80(D_009A6740, (void*)func_000E4CE0, D_009A6950);
             D_0087436C = 1;
         }
@@ -34,8 +34,8 @@ struct P { Q q; C_0086CAC8 v; f32 f20; f32 f24; };
 struct P2 { Q q; C_0086CAC8 v; s32 w20; s32 w24; f32 f28; P2(const P& s) : q(s.q), v(s.v), w20(0) { f28 = s.f24; } };
 extern "C" void func_000DBD60(void* p);
 extern "C" void func_000DBD90(void* p, s32 f);
-extern "C" void func_00539740(void* p, void* c, void* d, s32 sz, s32 n);
-struct Arr3 { u8 b[0x54]; Arr3() { func_00539740(this, (void*)func_000DBD60, (void*)func_000DBD90, 0x1C, 3); } };
+extern "C" void __construct_array(void* p, void* c, void* d, s32 sz, s32 n);
+struct Arr3 { u8 b[0x54]; Arr3() { __construct_array(this, (void*)func_000DBD60, (void*)func_000DBD90, 0x1C, 3); } };
 struct CO_000DA100_000DA130 { u8 b[0x18]; CO_000DA100_000DA130(); ~CO_000DA100_000DA130(); };
 struct CC_002F36C0 { u8 b[0x30]; CC_002F36C0(); };
 class B1 { public: u8 pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); };

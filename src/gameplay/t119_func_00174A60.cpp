@@ -72,7 +72,7 @@ f32 func_00184210(void* p);
 void func_00174CC0(void* p, f32 f, s32 n);
 SP func_00163F80(void* self, SP p, f32 f);
 }
-extern "C" void func_00163E30(void*);
+extern "C" void CStateMachineBase_CStateBase_Construct(void*);
 extern "C" u8 D_0084BB70[];
 extern "C" u8 D_0084BB00[];
 extern "C" void func_00174A60(void* self) {
@@ -83,7 +83,7 @@ extern "C" void func_00174A60(void* self) {
     if (func_00184230(q) < D_00870B04) {
         u8* r;
         if ((r = (u8*)func_000D6BD0(0x60)) != 0) {
-            func_00163E30(r);
+            CStateMachineBase_CStateBase_Construct(r);
             *(void**)r = D_0084BB70;
             *(void**)r = D_0084BB00;
         }

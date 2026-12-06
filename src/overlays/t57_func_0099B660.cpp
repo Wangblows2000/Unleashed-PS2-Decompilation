@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0(void*, s32);
 extern "C" void* func_000E5540(void*, s32);
 extern "C" void func_00109CD0(void*);
@@ -17,7 +17,7 @@ extern "C" u8 D_009A00F0[];
 static inline void* Mgr3() {
     if (!D_00872CD8) {
         if (!D_008743DC) {
-            func_000E4C90(D_0099FFF0);
+            TMainTask_Construct(D_0099FFF0);
             __register_global_object(D_0099FFF0, (void*)func_000E4CE0, D_009A00E0);
             D_008743DC = 1;
         }

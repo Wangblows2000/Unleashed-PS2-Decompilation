@@ -30,7 +30,7 @@ extern "C" u8 D_009A5F70[];
 extern "C" R func_002F36C0();
 extern "C" SP2 func_00990E50(const R*);
 extern "C" SP2 func_00990FE0(const s32*);
-extern "C" u8 func_0010BBF0(void*, void*, s32, s32, SP);
+extern "C" u8 InvokeTargetByIdWithFileLine(void*, void*, s32, s32, SP);
 extern "C" void func_001FA490(M*, const void*);
 extern "C" void func_001FA0D0(M*, f32, f32, f32);
 extern "C" void func_001FA090(M*, f32, f32, f32);
@@ -57,7 +57,7 @@ static inline void* inst() {
 extern "C" s32 func_009A2A90(S* s, s32* p) {
     if (s->b290 == 2) return 0;
     R r = func_002F36C0();
-    func_0010BBF0(s->u20, D_009A5F70, 0x118, *p, func_00990E50(&r));
+    InvokeTargetByIdWithFileLine(s->u20, D_009A5F70, 0x118, *p, func_00990E50(&r));
     if (s->r.h.d == r.h.d) return 0;
     s->r.h = r.h;
     func_00984220(&s->r.v, &r.v);
@@ -77,7 +77,7 @@ extern "C" s32 func_009A2A90(S* s, s32* p) {
         s->b290 = 1;
     }
     s32 two = 2;
-    func_0010BBF0(s->u20, D_009A5F70, 0x136, *p, func_00990FE0(&two));
+    InvokeTargetByIdWithFileLine(s->u20, D_009A5F70, 0x136, *p, func_00990FE0(&two));
     if (s->f258 > 0.0f) func_002C5D30(0x221FAE, &V(s->u240), 0, 0, 0.0f);
     return 1;
 }

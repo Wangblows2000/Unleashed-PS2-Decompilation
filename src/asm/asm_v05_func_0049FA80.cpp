@@ -7,14 +7,14 @@ extern "C" void func_001ECFA0(void);
 extern "C" void func_001FA450(void);
 extern "C" void func_001FA490(void);
 extern "C" void func_001FE690(void);
-extern "C" void func_001FE960(void);
+extern "C" void Bitset128_ConstructWithBit(void);
 extern "C" void func_001FEE70(void);
 extern "C" void func_00201EC0(void);
 extern "C" void func_0023A2A0(void);
 extern "C" void func_0023A590(void);
 extern "C" void func_0049FD90(void);
 extern "C" void func_005396D0(void);
-extern "C" void func_00539740(void);
+extern "C" void __construct_array(void);
 extern "C" void func_0067B358(void);
 #pragma schedule off
 extern "C" asm void func_0049FA80(void) {
@@ -55,7 +55,7 @@ extern "C" asm void func_0049FA80(void) {
     mul.s $f1, $f1, $f0
     mul.s $f0, $f2, $f1
     swc1 $f1, 0x140(sp)
-    jal func_00539740
+    jal __construct_array
     swc1 $f0, 0x144(sp)
     lwc1 $f1, 0x150(sp)
     addiu a0, sp, 0x168
@@ -167,7 +167,7 @@ L0049FC7C:
     addiu a0, sp, 0xA0
     daddu s1, v0, zero
     addiu a0, sp, 0xB0
-    jal func_001FE960
+    jal Bitset128_ConstructWithBit
     addiu a1, zero, 0x20
     daddu a0, s1, zero
     jal func_001FEE70

@@ -18,7 +18,7 @@ extern "C" void func_00286410(void);
 extern "C" void func_00286430(void);
 extern "C" void func_002864C0(void);
 extern "C" void func_002865A0(void);
-extern "C" void func_00286620(void);
+extern "C" void CsdmRCPtr_Assign(void);
 extern "C" void func_00287F60(void);
 extern "C" void func_0029DDC0(void);
 extern "C" void func_002B9750(void);
@@ -168,7 +168,7 @@ L004E7C30:
     jal func_00218A10
     addiu a1, s0, 0x58
     addiu a0, sp, 0x218
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0x1F8
     lui v0, 0x85
     addiu a0, sp, 0x1F8
@@ -186,7 +186,7 @@ L004E7C30:
     jal func_00218A10
     addiu a1, s0, 0x58
     addiu a0, sp, 0x218
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0x1F0
     lui v0, 0x85
     addiu a0, sp, 0x1F0
@@ -208,7 +208,7 @@ L004E7C30:
     jal func_00218A10
     addiu a1, s0, 0x58
     addiu a0, sp, 0x218
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0x1E8
     lui v0, 0x85
     addiu a0, sp, 0x1E8
@@ -246,7 +246,7 @@ L004E7E64:
     jal func_00218A10
     addiu a1, s0, 0x58
     addiu a0, sp, 0x210
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0x1E0
     lui v0, 0x85
     addiu a0, sp, 0x1E0
@@ -264,7 +264,7 @@ L004E7E64:
     jal func_00218A10
     addiu a1, s0, 0x58
     addiu a0, sp, 0x210
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0x1D8
     lui v0, 0x85
     addiu a0, sp, 0x1D8
@@ -282,7 +282,7 @@ L004E7E64:
     jal func_00218A10
     addiu a1, s0, 0x58
     addiu a0, sp, 0x210
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0x1D0
     lui v0, 0x85
     addiu a0, sp, 0x1D0
@@ -566,7 +566,7 @@ L004E82FC:
     jal func_00218A10
     addiu a1, s0, 0x58
     addiu a0, sp, 0x208
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0x1C0
     lui v0, 0x85
     addiu a0, sp, 0x1C0
@@ -584,7 +584,7 @@ L004E82FC:
     jal func_00218A10
     addiu a1, s0, 0x58
     addiu a0, sp, 0x208
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0x1B8
     lui v0, 0x85
     addiu a0, sp, 0x1B8
@@ -606,7 +606,7 @@ L004E82FC:
     jal func_00218A10
     addiu a1, s0, 0x58
     addiu a0, sp, 0x208
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0x1B0
     lui v0, 0x85
     addiu a0, sp, 0x1B0
@@ -678,7 +678,7 @@ L004E84AC:
     jal func_00218A10
     addiu a1, s0, 0x58
     addiu a0, sp, 0x200
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0x1A8
     lui v0, 0x85
     addiu a0, sp, 0x1A8
@@ -696,7 +696,7 @@ L004E84AC:
     jal func_00218A10
     addiu a1, s0, 0x58
     addiu a0, sp, 0x200
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0x1A0
     lui v0, 0x85
     addiu a0, sp, 0x1A0
@@ -718,7 +718,7 @@ L004E84AC:
     jal func_00218A10
     addiu a1, s0, 0x58
     addiu a0, sp, 0x200
-    jal func_00286620
+    jal CsdmRCPtr_Assign
     addiu a1, sp, 0x198
     lui v0, 0x85
     addiu a0, sp, 0x198

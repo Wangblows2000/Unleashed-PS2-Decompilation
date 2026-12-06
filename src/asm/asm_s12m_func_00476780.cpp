@@ -1,7 +1,7 @@
 /* ASM FALLBACK: 1 C attempt did not reproduce the original (early-exit block layout and shared_ptr temporaries) */
 #include "common.h"
 extern "C" void func_00100740(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_00192810(void);
 extern "C" void func_00193B70(void);
 extern "C" void func_00193BA0(void);
@@ -262,7 +262,7 @@ L00476B10:
     addiu a0, s1, 0x20
     addiu a1, a1, -0x25D0
     addiu a2, zero, 0x7AF
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0xF0
     lw s0, 0xF4(sp)
     beql s0, zero, L00476B7C

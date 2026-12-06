@@ -4,10 +4,10 @@
 // roles UNKNOWN.
 #include "common.h"
 extern "C" void func_002F8D50();
-extern "C" void func_00539740(void*, void*, void*, s32, s32);
+extern "C" void __construct_array(void*, void*, void*, s32, s32);
 extern "C" void func_002F9F60(void*);
 extern "C" u8* func_002F95B0(u8* p0) {
-    func_00539740(p0 + 0x30, (u8*)func_002F9F60, (u8*)func_002F8D50, 0x20, 0x10);
+    __construct_array(p0 + 0x30, (u8*)func_002F9F60, (u8*)func_002F8D50, 0x20, 0x10);
     func_002F9F60(p0 + 0x230);
     *(u32*)p0 = 2;
     *(u32*)(p0 + 0x4) = 0x40000000;

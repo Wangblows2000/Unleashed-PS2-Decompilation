@@ -2,7 +2,7 @@
 // Names unknown.
 #include "common.h"
 extern "C" int func_00119AD0(void* L);
-extern "C" int func_0011AB80(void* L, void* s);
+extern "C" int sq_throwerror(void* L, void* s);
 extern "C" int func_0030A6E0(void* out, void* L, int n);
 extern "C" int func_0030A710(void* out, void* L, int n);
 extern "C" void* func_0043CDC0();
@@ -19,11 +19,11 @@ extern "C" int func_0043A020(void* unused, void* L) {
     int a, b, c, d;
     G g(L);
     int t = g.v;
-    if (t != 5) return func_0011AB80(g.L, D_007FA1C0);
-    if (!func_0030A6E0(&a, L, 2)) return func_0011AB80(g.L, D_007FA1C0);
-    if (!func_0030A710(&b, L, 3)) return func_0011AB80(g.L, D_007FA1C0);
-    if (!func_0030A710(&c, L, 4)) return func_0011AB80(g.L, D_007FA1C0);
-    if (!func_0030A710(&d, L, 5)) return func_0011AB80(g.L, D_007FA1C0);
+    if (t != 5) return sq_throwerror(g.L, D_007FA1C0);
+    if (!func_0030A6E0(&a, L, 2)) return sq_throwerror(g.L, D_007FA1C0);
+    if (!func_0030A710(&b, L, 3)) return sq_throwerror(g.L, D_007FA1C0);
+    if (!func_0030A710(&c, L, 4)) return sq_throwerror(g.L, D_007FA1C0);
+    if (!func_0030A710(&d, L, 5)) return sq_throwerror(g.L, D_007FA1C0);
     r = func_0043D130(func_0043CDC0(), a, b, c, d);
     func_00116D20(g.L, r);
     return 1;

@@ -167,7 +167,7 @@ void func_00238480(void* p, V* v);
 s32 func_00920030(S_009203E0* s, s32 a, s32 b);
 s32 func_001ED750(void* p, s32 a, s32 b);
 V1ED* func_001ED790(void* p, s32 a, s32 b);
-void func_0010BBF0(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
+void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, s32 c, UnkSharedPtr sp);
 UnkSharedPtrD func_00917640();
 void func_00920F60(S_009203E0* s, s32 a);
 void func_00926350(S_009203E0* s, s32 a);
@@ -191,7 +191,7 @@ extern "C" void func_009203E0(S_009203E0* s) {
     case 0: {
         s32 n = func_00920030(s, 5, (s32)func_00238420(s->pA80));
         if (n < 0) return;
-        func_0010BBF0(s->m20, D_009449D0, 0x4E0, func_001ED750(D_00872F48, 0, 0), func_00917640());
+        InvokeTargetByIdWithFileLine(s->m20, D_009449D0, 0x4E0, func_001ED750(D_00872F48, 0, 0), func_00917640());
         func_00920F60(s, 0);
         if (s->i994 == 4) func_00926350(s, 3);
         E_009203E0* e = GetE(s, n);
@@ -205,7 +205,7 @@ extern "C" void func_009203E0(S_009203E0* s) {
         V a;
         func_00238480(s->pA80, &a);
         if (func_00920F40(s).y - a.y >= 4.0f) {
-            func_0010BBF0(s->m20, D_009449D0, 0x4F8, func_001ED750(D_00872F48, 0, 0), func_00917640());
+            InvokeTargetByIdWithFileLine(s->m20, D_009449D0, 0x4F8, func_001ED750(D_00872F48, 0, 0), func_00917640());
             func_00921BB0(s, 0);
             func_009225B0(s, 1);
             if (s->iC88 != 0) {

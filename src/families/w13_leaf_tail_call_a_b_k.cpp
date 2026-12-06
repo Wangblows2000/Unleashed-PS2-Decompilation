@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x001F42D0 (8 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: tail call func_00116C00(a, b, 65535). Real names unknown.
+// Family template: tail call sq_pushstring(a, b, 65535). Real names unknown.
 // SYMBOL: func_001F42D0
 #include "common.h"
-extern "C" void func_00116C00(void* a, void* b, s32 k);
+extern "C" void sq_pushstring(void* a, void* b, s32 k);
 extern "C" void func_001F42D0(void* a, void* b) {
-    func_00116C00(a, b, 65535);
+    sq_pushstring(a, b, 65535);
 }
 #endif
 

@@ -2,9 +2,9 @@
 extern "C" int func_004BE5E0(void*);
 extern "C" void* func_00364F90();
 extern "C" int func_003653E0(void*);
-extern "C" void func_000D6480(int);
-extern "C" void func_000D64A0();
-extern "C" void func_00223130(void*, void*);
+extern "C" void HeapStack_Push(int);
+extern "C" void HeapStack_Pop();
+extern "C" void LoadNcpFilesFromArchive(void*, void*);
 extern "C" void* func_00222FE0(void*, void*);
 extern "C" void func_00216E00(void*, void*);
 extern "C" void func_00216F00(void*);
@@ -23,11 +23,11 @@ class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : B
 extern "C" void func_004BE470(char* s, void* a) {
     if (func_004BE5E0(s)) return;
     if (func_003653E0(func_00364F90()) == 3) {
-        func_000D6480(6);
-        func_00223130(*(void**)(s + 0xC), a);
-        func_000D64A0();
+        HeapStack_Push(6);
+        LoadNcpFilesFromArchive(*(void**)(s + 0xC), a);
+        HeapStack_Pop();
     } else {
-        func_00223130(*(void**)(s + 0xC), a);
+        LoadNcpFilesFromArchive(*(void**)(s + 0xC), a);
     }
     func_00216E00(s + 0x724, func_00222FE0(*(void**)(s + 0xC), D_00803320));
     func_00216F00(s + 0x724);

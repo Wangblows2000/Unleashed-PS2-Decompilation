@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: user requested the fastest path for the last functions (session 12) */
 #include "common.h"
 extern "C" void func_000D6BD0(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_0016F6D0(void);
 extern "C" void func_001F7D20(void);
 extern "C" void func_001F9D00(void);
@@ -163,7 +163,7 @@ L0044AB20:
     addiu a0, s1, 0x20
     addiu a1, a1, -0x5130
     addiu a2, zero, 0x1D0
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0xB8
     lw s0, 0xBC(sp)
     beql s0, zero, L0044AB8C

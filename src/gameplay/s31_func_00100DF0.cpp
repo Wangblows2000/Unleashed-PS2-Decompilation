@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_000DCD20(void* a, int b);
+extern "C" void BasicString_AssignCStr(void* a, int b);
 extern "C" int func_0051ED40(int n);
 extern "C" int func_00108500(int n);
 extern "C" void func_0067ECC8(int p, int a, int n);
@@ -9,7 +9,7 @@ extern "C" void func_0051EEE0(void* p, void* q, int a, int b, int c, int d, int 
 struct Sub { int f0; u16 f4; };
 struct Hd { int f0; Sub* f4; };
 extern "C" void func_00100DF0(char* self, int a1, char* q) {
-    func_000DCD20(self, a1);
+    BasicString_AssignCStr(self, a1);
     int n = func_0051ED40(1);
     int h = func_00108500(n);
     *(int*)(self + 0xC) = h;

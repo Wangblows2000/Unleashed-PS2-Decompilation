@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D6500(void);
 extern "C" void func_000D6BD0(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000FD190(void);
 extern "C" void func_000FD610(void);
@@ -157,7 +157,7 @@ L004B09C0:
     bnez v0, L004B0AF0
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE

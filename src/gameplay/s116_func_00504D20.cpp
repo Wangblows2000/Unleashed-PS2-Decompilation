@@ -6,7 +6,7 @@ void func_006AA910(int);
 void func_006A6978(int, int);
 int func_00502660(int);
 void func_006A3FB0();
-void* func_000D6550(int, int, int, int);
+void* Heap_Alloc(int, int, int, int);
 void func_006A03A8(int, const char*, int, void*);
 int func_006A0D90(int);
 void func_006A62F8();
@@ -30,7 +30,7 @@ int func_00504D20(S116M* s) {
     func_006A6978(0, 0);
     func_00502660((int)func_00504B30);
     func_006A3FB0();
-    s->w4 = func_000D6550(0x4BDC, 0, 0, 0);
+    s->w4 = Heap_Alloc(0x4BDC, 0, 0, 0);
     func_006A03A8(0, D_00815C90, 0, s->w4);
     for (;;) {
         if (func_006A0D90(0) == 3) break;

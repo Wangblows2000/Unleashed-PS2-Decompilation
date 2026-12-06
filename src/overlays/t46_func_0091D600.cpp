@@ -18,7 +18,7 @@ extern "C" void func_0023AD20(S* s);
 extern "C" void* func_001FE730(B16*, s32);
 extern "C" void* func_001FE6E0(B16*);
 extern "C" void* func_001FE690(B16*);
-extern "C" void* func_001FE960(B16*, s32);
+extern "C" void* Bitset128_ConstructWithBit(B16*, s32);
 extern "C" void* func_001FEE70(void*, void*);
 extern "C" s32 func_0023AD70(S*, CO_008D2510_008D3660*, H*, void*, void*);
 extern "C" void func_0023AF90(S*, s32, s32);
@@ -55,7 +55,7 @@ extern "C" void func_0091D600(S* s) {
             B16 q3;
             void* x = func_001FE690(&q3);
             B16 q4;
-            filt = func_001FEE70(x, func_001FE960(&q4, 0x10));
+            filt = func_001FEE70(x, Bitset128_ConstructWithBit(&q4, 0x10));
             shape = s->uA94;
             flag = 0;
         }

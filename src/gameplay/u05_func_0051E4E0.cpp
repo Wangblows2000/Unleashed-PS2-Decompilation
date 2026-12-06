@@ -1,6 +1,6 @@
 /* ASM FALLBACK: 128-bit lq/sq matrix row copy and sq zero; MW C cannot emit these */
 #include "common.h"
-extern "C" void func_005184C0();
+extern "C" void Matrix4_Multiply();
 extern "C" void func_00536A60();
 extern "C" s32 D_00873C90;
 #pragma schedule off
@@ -19,7 +19,7 @@ extern "C" asm void func_0051E4E0(void) {
     sq t0, 0x0(a1)
     sq t1, 0x10(a1)
     sq t2, 0x20(a1)
-    jal func_005184C0
+    jal Matrix4_Multiply
     addiu a0, sp, 0x60
     lw v0, D_00873C90
     daddu a0, s0, zero

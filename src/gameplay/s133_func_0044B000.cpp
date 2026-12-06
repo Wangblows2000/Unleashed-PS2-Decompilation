@@ -6,7 +6,7 @@ extern "C" char D_00897B80[];
 extern "C" u8 D_00859660[];
 extern "C" u8 D_00859690[];
 extern "C" u8 D_0084A2C0[];
-extern "C" void func_000E4C90(char*);
+extern "C" void TMainTask_Construct(char*);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(char*, void*, char*);
 extern "C" char* func_000E5540(char*, int);
@@ -21,7 +21,7 @@ class UnkVirt_0044B000 { public: char pad[0x1C];
 extern "C" char* func_0044B000(char* self, char* a1, int a2, int a3, float f) {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00897B80);
             D_00872C48 = 1;
         }

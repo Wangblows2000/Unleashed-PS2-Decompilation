@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D6BF0(void);
 extern "C" void func_00119AD0(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_001F4700(void);
 extern "C" void func_0021FFA0(void);
 extern "C" void func_0021FFD0(void);
@@ -58,7 +58,7 @@ L0030F37C:
     daddu a0, s2, zero
     ldr a1, 0x8C(sp)
     ldl a1, 0x93(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s2, zero
     addiu a0, sp, 0x88
     jal func_001F4700
@@ -95,7 +95,7 @@ L0030F408:
     daddu a0, s2, zero
     ldr a1, 0x7C(sp)
     ldl a1, 0x83(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s2, zero
     addiu a0, sp, 0x78
     jal func_001F4700
@@ -131,7 +131,7 @@ L0030F490:
     daddu a0, s2, zero
     ldr a1, 0x6C(sp)
     ldl a1, 0x73(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     daddu a0, s2, zero
     addiu a0, sp, 0x68
     jal func_001F4700

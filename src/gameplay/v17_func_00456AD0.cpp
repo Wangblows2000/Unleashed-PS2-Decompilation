@@ -21,7 +21,7 @@ extern "C" char D_00877120[];
 extern "C" char D_00897CE0[];
 extern "C" char* D_00872CD8;
 extern "C" s8 D_00872C48;
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0(void* p);
 extern "C" void func_00539F80(void* o, void (*d)(void*), void* chain);
 extern "C" void* func_000D6BD0(int n);
@@ -64,7 +64,7 @@ static inline char* instB() {
 static inline char* instC() {
     if (D_00872CD8 == 0) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, func_000E4CE0, D_00897CE0);
             D_00872C48 = 1;
         }

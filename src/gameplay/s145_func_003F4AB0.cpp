@@ -22,7 +22,7 @@ extern "C" void func_003F4660(void*, C_0084A2C0*);
 extern "C" void func_003F5880(void*);
 extern "C" void func_003F58A0(void*, char*, int, f32);
 extern "C" void func_004D5650(void*, int);
-extern "C" void func_000DCD20(void*, char*);
+extern "C" void BasicString_AssignCStr(void*, char*);
 extern "C" void func_00324900(int);
 extern "C" void func_002C51C0(void*);
 extern "C" void func_002C5C30(int, int, int, int);
@@ -74,7 +74,7 @@ t2:
     func_003F58A0(t, D_007F5860, 0, 0.0f);
     func_004D5650(*(void**)(t + 0x88), 1);
     *(u8*)(t + 0xF4) = 1;
-    func_000DCD20(t + 0xF8, D_007F5818);
+    BasicString_AssignCStr(t + 0xF8, D_007F5818);
     if (*(int*)(t + 0xA4) == 0) {
         func_00324900(3);
         func_002C51C0(D_00873270);

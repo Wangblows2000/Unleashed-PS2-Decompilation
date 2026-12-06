@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
 extern "C" void func_000F68B0(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_00168CE0(void);
 extern "C" void func_00168D00(void);
 extern "C" void func_001F93A0(void);
@@ -54,7 +54,7 @@ L003CCBC4:
     addiu a1, a1, 0x2A90
     addiu a2, zero, 0xF8
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0xB0
     lw s3, 0xB4(sp)
     beql s3, zero, L003CCC30
@@ -126,7 +126,7 @@ L003CCCD4:
     addiu a1, a1, 0x2A90
     addiu a2, zero, 0x102
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0xA8
     lw s3, 0xAC(sp)
     beql s3, zero, L003CCD40
@@ -193,7 +193,7 @@ L003CCDCC:
     addiu a1, a1, 0x2A90
     addiu a2, zero, 0x10A
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x98
     lw s3, 0x9C(sp)
     beql s3, zero, L003CCE38
@@ -255,7 +255,7 @@ L003CCEB0:
     addiu a1, a1, 0x2A90
     addiu a2, zero, 0x112
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x90
     lw s3, 0x94(sp)
     beql s3, zero, L003CCF1C
@@ -296,7 +296,7 @@ L003CCF48:
     addiu a1, a1, 0x2A90
     addiu a2, zero, 0x116
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x88
     lw s3, 0x8C(sp)
     beql s3, zero, L003CCFB4
@@ -339,7 +339,7 @@ L003CCFE8:
     addiu a1, a1, 0x2A90
     addiu a2, zero, 0x11B
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x80
     lw s3, 0x84(sp)
     beql s3, zero, L003CD054
@@ -382,7 +382,7 @@ L003CD088:
     addiu a1, a1, 0x2A90
     addiu a2, zero, 0x120
     daddu a3, s0, zero
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x78
     lw s3, 0x7C(sp)
     beql s3, zero, L003CD0F4
@@ -425,7 +425,7 @@ L003CD128:
     addiu a0, s1, 0x20
     addiu a1, a1, 0x2A90
     addiu a2, zero, 0x125
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x70
     lw s0, 0x74(sp)
     beql s0, zero, L003CD194

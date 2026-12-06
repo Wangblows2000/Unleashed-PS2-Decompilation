@@ -3,11 +3,11 @@
 extern "C" void func_000D6BE0(void);
 extern "C" void func_000D6C10(void);
 extern "C" void func_00119B70(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_001F44C0(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4B60(void);
-extern "C" void func_001F5080(void);
+extern "C" void SqObject_GetSize(void);
+extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5230(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_002A4170(void);
@@ -32,11 +32,11 @@ extern "C" asm void func_009170A0(void) {
     addiu s2, s2, 0x3F68
     addiu a0, sp, 0x70
     addiu a1, sp, 0x80
-    jal func_001F5080
+    jal SquirrelObject_GetValueInt
     daddu a2, zero, zero
     ldr a1, 0x74(sp)
     ldl a1, 0x7B(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)
@@ -81,7 +81,7 @@ L00917194:
     daddu a1, s3, zero
     jal func_001F5340
     daddu a2, s2, zero
-    jal func_001F4B60
+    jal SqObject_GetSize
     addiu a0, sp, 0x60
     sw v0, 0x14(s4)
     addiu a0, sp, 0x60

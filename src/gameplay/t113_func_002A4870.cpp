@@ -5,16 +5,16 @@ typedef CD_001F4700 P;
 struct Z { s8 v; };
 extern "C" {
 extern void* D_00872F70;
-void func_0011AAD0(void* g, S8 b);
+void sq_pushobject(void* g, S8 b);
 s32 func_001F44C0(Z f, void* g, s32 n);
 void func_00119B70(void* g);
-s32 func_001F4B60(const P& a);
+s32 SqObject_GetSize(const P& a);
 s32 func_001F5230(const P& a, const char* k);
-P func_001F5080(const P& a, s32 i);
+P SquirrelObject_GetValueInt(const P& a, s32 i);
 P func_001F5340(const P& a, const char* k);
 }
 static inline s32 get_val(const P& t) {
-    func_0011AAD0(D_00872F70, t.b);
+    sq_pushobject(D_00872F70, t.b);
     s32 v = func_001F44C0(Z(), D_00872F70, -1);
     func_00119B70(D_00872F70);
     return v;
@@ -24,24 +24,24 @@ extern "C" s32 func_002A4870(void* self, const P& src, const char* k1, s32 idx, 
         s32 r;
         {
             P t = func_001F5340(src, k1);
-            r = idx < func_001F4B60(t);
+            r = idx < SqObject_GetSize(t);
         }
         if (r) {
             {
                 P t1 = func_001F5340(src, k1);
-                P t2 = func_001F5080(t1, idx);
+                P t2 = SquirrelObject_GetValueInt(t1, idx);
                 r = func_001F5230(t2, k2);
             }
             if (r) {
                 {
                     P t1 = func_001F5340(src, k1);
-                    P t2 = func_001F5080(t1, idx);
+                    P t2 = SquirrelObject_GetValueInt(t1, idx);
                     P t3 = func_001F5340(t2, k2);
                     r = func_001F5230(t3, k3);
                 }
                 if (r) {
                     P t1 = func_001F5340(src, k1);
-                    P t2 = func_001F5080(t1, idx);
+                    P t2 = SquirrelObject_GetValueInt(t1, idx);
                     P t3 = func_001F5340(t2, k2);
                     P t4 = func_001F5340(t3, k3);
                     return get_val(t4);

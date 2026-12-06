@@ -10,12 +10,12 @@ extern "C" It func_00285A50(void*, f32*);
 extern "C" It func_00285A10(void*, f32*);
 extern "C" void* func_002864C0(void*);
 extern "C" void func_000FEA60(It*);
-extern "C" void func_00286620(void*, void*);
+extern "C" void CsdmRCPtr_Assign(void*, void*);
 extern "C" void func_00286560(void*, s32);
 struct CC_00286410 { CC_00286410(); };
 class C_00850390 : public CC_00286410 {
 public:
-    C_00850390(void* v) { func_00286620(this, v); }
+    C_00850390(void* v) { CsdmRCPtr_Assign(this, v); }
     C_00850390(s32 z) { func_00286560(this, z); }
     virtual void v0();
     char pad[4];

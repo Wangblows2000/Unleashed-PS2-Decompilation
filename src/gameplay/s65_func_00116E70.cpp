@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void* func_0013EAD0(u32);
 extern "C" void func_00149E70(void*, void*);
-extern "C" void func_001576B0(void*, void*);
+extern "C" void SQVM_Push(void*, void*);
 extern "C" u8 D_0084B1E0[], D_0084B0A0[], D_0084B1B0[], D_0084B110[];
 class RC { public: virtual void v0(); virtual void v1(); int rc; };
 struct H {
@@ -26,7 +26,7 @@ extern "C" void* func_00116E70(char* self, int n) {
     {
     H h; h.flags = 0xA000080; h.p = (RC*)o;
     if (h.flags & 0x8000000) h.p->rc++;
-    func_001576B0(self, &h);
+    SQVM_Push(self, &h);
     }
     return o + 0x28;
 }

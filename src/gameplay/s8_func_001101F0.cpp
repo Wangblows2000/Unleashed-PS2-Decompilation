@@ -2,7 +2,7 @@
 extern "C" void* func_000D6BD0(int);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 struct CC_0010E680 { CC_0010E680(void*); char pad[0x9B8]; };
-extern "C" void func_000E4C90(void*);
+extern "C" void TMainTask_Construct(void*);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void* func_000E5540(void*, int);
@@ -13,7 +13,7 @@ extern char D_00872C48;
 static inline void* get() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_0087F8E0);
             D_00872C48 = 1;
         }

@@ -8,13 +8,13 @@ public:
     void (*fn)(void*, s32);
     s32 x;
 };
-extern "C" void func_0013EB70(void* p, s32 x);
+extern "C" void __dla__FPv_thunk(void* p, s32 x);
 extern "C" void func_00123370(UnkVirt_00123370* t) {
     t->cnt++;
     if (t->fn) t->fn(t->arg, 0);
     if (--t->cnt == 0) {
         s32 x = t->x;
         t->v0(-1);
-        func_0013EB70(t, x);
+        __dla__FPv_thunk(t, x);
     }
 }

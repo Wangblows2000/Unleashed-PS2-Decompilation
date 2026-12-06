@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" int func_00119AD0(void* p);
-extern "C" void func_001192E0(void* p, int i, int* out);
+extern "C" void sq_getstring(void* p, int i, int* out);
 extern "C" void func_000DCC90(void* s, int v);
 extern "C" void func_000F98C0(void* d, void* s);
 extern "C" void func_000D2760(void* s, int f);
@@ -12,10 +12,10 @@ extern "C" int func_003658F0(char* self, void* p) {
     int n = func_00119AD0(p);
     if (n == 3) {
         a = 0;
-        if (n >= 2) func_001192E0(p, 2, &a);
+        if (n >= 2) sq_getstring(p, 2, &a);
         func_000DCC90(&s1, a);
         b = 0;
-        if (n >= 3) func_001192E0(p, 3, &b);
+        if (n >= 3) sq_getstring(p, 3, &b);
         func_000DCC90(&s2, b);
         func_000F98C0(&t1, &s1);
         func_000F98C0(&t2, &s2);

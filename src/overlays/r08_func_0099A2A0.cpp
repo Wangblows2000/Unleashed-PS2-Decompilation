@@ -82,7 +82,7 @@ extern "C" u32 func_002A61B0(void*, const CC_00996B20&);
 extern "C" s32 func_00680488();
 extern "C" void func_0099ACB0(O*, s32);
 extern "C" SpObj func_00994800(const u32&, const C_0086DC28&, const C_0086DC28&);
-extern "C" void func_0010BBF0(void* p, const void* a, u32 b, u32 c, SPB sp);
+extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, u32 c, SPB sp);
 extern "C" s32 func_0099A2A0(O* s, u32* p) {
     if (s->u4 & 1) return 0;
     if (s->u5CC != 0) {
@@ -91,7 +91,7 @@ extern "C" s32 func_0099A2A0(O* s, u32* p) {
     C_0086DC28 z(0.0f, 0.0f, 0.0f);
     mask = func_002A61B0(D_008731BC, W1(D_008731DC).b);
     func_0099ACB0(s, func_00680488() % 2 ? 4 : 5);
-    func_0010BBF0(s->u20, D_0099F380, 0x1BD, *p, func_00994800(mask, a, z));
+    InvokeTargetByIdWithFileLine(s->u20, D_0099F380, 0x1BD, *p, func_00994800(mask, a, z));
     }
     return 1;
 }

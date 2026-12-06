@@ -8,7 +8,7 @@ extern void* D_00872CD8;
 extern s8 D_00872C48;
 extern u8 D_00877120[];
 extern u8 D_008983B0[];
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_000E4CE0(void* p, s32 f);
 void func_00539F80(void* obj, void* dtor, void* chain);
 void* func_000E5540(void*, s32);
@@ -19,7 +19,7 @@ void func_001F80F0(u8*, const C_0084A2C0&);
 inline void* GetMgr() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_008983B0);
             D_00872C48 = 1;
         }

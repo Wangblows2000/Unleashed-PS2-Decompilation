@@ -7,8 +7,9 @@ struct Ref11A {
     Ref11A(const Ref11A& o);
     ~Ref11A() { if (f & 0x08000000) { if (--p->ref == 0) p->v1(); } }
 };
-extern "C" void func_001576B0(void*, Ref11A*);
-extern "C" void func_0011AAD0(void* a, Raw11A r) {
+extern "C" void SQVM_Push(void*, Ref11A*);
+extern "C" void sq_pushobject(void* a, Raw11A r) {
     Ref11A t(r);
-    func_001576B0(a, &t);
+    SQVM_Push(a, &t);
 }
+/* sq_pushobject was func_0011AAD0 (address 0x0011AAD0); evidence: analysis/naming/names.csv */

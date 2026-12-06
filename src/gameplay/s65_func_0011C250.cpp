@@ -1,6 +1,6 @@
 #include "common.h"
 struct HH { u32 flags; char* p; };
-extern "C" void func_001576B0(void*, void*);
+extern "C" void SQVM_Push(void*, void*);
 extern "C" void* func_00122700(void*);
 extern "C" HH* func_00157790(void*, int);
 extern "C" HH* func_00157770(void*, int);
@@ -32,7 +32,7 @@ extern "C" int func_0011C250(char* self, int idx) {
     if (!ok) return -1;
     t.p = (RC*)func_00122700(r->p); t.flags = 0xA008000;
     if (t.flags & 0x8000000) t.p->rc++;
-    func_001576B0(self, &t);
+    SQVM_Push(self, &t);
     if (t.flags & 0x8000000) { if (--t.p->rc == 0) t.p->v1(); }
     return 0;
 }

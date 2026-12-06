@@ -19,9 +19,9 @@ struct CD_000D2760 {
     const char* c_str() const { return (w0 & 1) ? p8 : (const char*)this + 1; }
 };
 struct Obj { char pad[0xC]; void* pC; char pad2[0x24C - 0x10]; char m24C[4]; };
-extern "C" void func_000D6480(s32 a);
-extern "C" void func_000D64A0();
-extern "C" void func_00223130(void* p, void* a);
+extern "C" void HeapStack_Push(s32 a);
+extern "C" void HeapStack_Pop();
+extern "C" void LoadNcpFilesFromArchive(void* p, void* a);
 extern "C" CD_000D2760 func_00468130(Obj* p);
 extern "C" void* func_00222FE0(void* p, const char* s);
 extern "C" void func_00216E00(void* p, void* a);
@@ -46,9 +46,9 @@ static inline void setFmt(Obj* self, const char* k) {
     set(self, k, buf);
 }
 extern "C" void func_00468C30(Obj* self, void* a) {
-    func_000D6480(6);
-    func_00223130(self->pC, a);
-    func_000D64A0();
+    HeapStack_Push(6);
+    LoadNcpFilesFromArchive(self->pC, a);
+    HeapStack_Pop();
     CD_000D2760 s = func_00468130(self);
     func_00216E00(self->m24C, func_00222FE0(self->pC, s.c_str()));
     func_00216F00(self->m24C);

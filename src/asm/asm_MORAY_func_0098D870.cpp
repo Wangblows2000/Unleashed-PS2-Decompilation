@@ -34,7 +34,7 @@ extern "C" void func_0039CCF0(void);
 extern "C" void func_003CA780(void);
 extern "C" void func_00417440(void);
 extern "C" void func_00517E30(void);
-extern "C" void func_00539740(void);
+extern "C" void __construct_array(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_0067B4B8(void);
 extern "C" void func_0067ECC8(void);
@@ -229,7 +229,7 @@ L0098D8CC:
     sw zero, 0xDE4(s2)
     addiu a3, zero, 0x30
     addiu t0, zero, 0x4
-    jal func_00539740
+    jal __construct_array
     sw zero, 0xDE8(s2)
     addiu a0, s2, 0xED0
     jal func_0039BCD0

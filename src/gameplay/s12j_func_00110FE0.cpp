@@ -23,7 +23,7 @@ extern "C" Tm* func_001FE730(Tm*, int);
 extern "C" Tm* func_001FE7A0(Tm*, int, int);
 extern "C" Tm* func_001FE6E0(Tm*);
 extern "C" Tm* func_001FE690(Tm*);
-extern "C" Tm* func_001FE960(Tm*, int);
+extern "C" Tm* Bitset128_ConstructWithBit(Tm*, int);
 extern "C" Tm* func_001FEA90(Tm*, int, int, int);
 extern "C" int func_001FEF90(void*, Tm*, Tm*);
 extern "C" int func_001FEE70(Tm*, Tm*);
@@ -72,7 +72,7 @@ body:
                 case 2: { Tm a, b; c = func_001FEE70(func_001FE730(&a, 1), func_001FE6E0(&b)); break; }
                 case 3:
                 default: { Tm a, b; c = func_001FEF90(D_00872FA0, func_001FE7A0(&a, 0xC, 0x35), func_001FE6E0(&b)); break; }
-                case 4: { Tm a, b; c = func_001FEE70(func_001FE690(&a), func_001FE960(&b, 0x10)); break; }
+                case 4: { Tm a, b; c = func_001FEE70(func_001FE690(&a), Bitset128_ConstructWithBit(&b, 0x10)); break; }
                 case 5: { Tm a, b; c = func_001FEE70(func_001FE730(&a, 0x1E), func_001FEA90(&b, 0x10, 0x23, 0x1B)); last = 1; break; }
                 }
                 char* base = s;

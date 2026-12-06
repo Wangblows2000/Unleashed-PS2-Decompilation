@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" {
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_000E4CE0();
 void func_000D2F60(void* p);
 void func_000D2F90();
@@ -8,7 +8,7 @@ void func_00539F80(void* p, void* a, void* b);
 void* func_000E5540(void* p, int n);
 void* func_000D3110(void* p, int n);
 void* func_000D6BD0(unsigned int n);
-void* func_000D6550(int n, int a, int b, int c);
+void* Heap_Alloc(int n, int a, int b, int c);
 void func_001F94C0(void* p);
 }
 void* operator new(unsigned int n);
@@ -21,7 +21,7 @@ extern char D_00761B00[];
 static inline void* get1() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00891020);
             D_00872C48 = 1;
         }
@@ -68,12 +68,12 @@ C_008564E0::C_008564E0(s32 a) : C_00853060(func_000E5540(get1(), 0x11), a), f60(
     if (!f70) {
         f70 = new CC_000D27D0(this, func_000D3110(get3(), 5), D_00761B00);
     }
-    f60 = (Q*)func_000D6550(D_00871D14 * 0x30, 0, 0, 0);
-    f64 = (T16*)func_000D6550((D_00871D14 + 1) * D_00871D18 * 16, 0, 0, 0);
+    f60 = (Q*)Heap_Alloc(D_00871D14 * 0x30, 0, 0, 0);
+    f64 = (T16*)Heap_Alloc((D_00871D14 + 1) * D_00871D18 * 16, 0, 0, 0);
     u32 i;
     for (i = 0; i < D_00871D14; i++) {
         f60[i].f24 = f64 + i * D_00871D18;
     }
     f54 = f64 + i * D_00871D18;
-    f68 = func_000D6550(D_008734B0 * 16, 0, 0, 0);
+    f68 = Heap_Alloc(D_008734B0 * 16, 0, 0, 0);
 }

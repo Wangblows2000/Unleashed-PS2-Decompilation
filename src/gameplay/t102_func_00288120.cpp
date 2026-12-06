@@ -7,7 +7,7 @@ extern "C" u8 D_00851F30[];
 extern "C" u8 D_0084A130[];
 extern "C" void func_00286C50(void* self);
 extern "C" void func_00286560(void* p, int v);
-extern "C" void func_00286620(void* p, long v);
+extern "C" void CsdmRCPtr_Assign(void* p, long v);
 extern "C" void func_002865A0(void* p, int v);
 extern "C" void func_00286410(void* p);
 class CC_00280590 { public: virtual ~CC_00280590(); CC_00280590(void* d, int k); };
@@ -22,7 +22,7 @@ extern "C" void func_00288120(T102S* self, T102D* d, long a2, void* a3, void* a4
     func_00286C50(self);
     func_00286560(self->sub, 0);
     self->data = 0;
-    func_00286620(self->sub, a2);
+    CsdmRCPtr_Assign(self->sub, a2);
     self->data = d;
     self->vE4 = a3;
     if (a5) {

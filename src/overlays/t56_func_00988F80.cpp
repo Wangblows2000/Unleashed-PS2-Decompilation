@@ -112,7 +112,7 @@ extern "C" C_0086F090 func_001F9D00(const M&);
 extern "C" u32 func_002A61B0(void*, const CC_00994640&);
 extern "C" SPD func_009928C0(const u32&, const s32&, const C_0086F090&, const C_0086F090&, const CO_00994210_00994490&);
 extern "C" void* func_001ED750(void*, s32, s32);
-extern "C" void func_0010BBF0(void*, const char*, s32, void*, SPB);
+extern "C" void InvokeTargetByIdWithFileLine(void*, const char*, s32, void*, SPB);
 static inline const C_0086F090& Ref(const C_0086F090& v) { return v; }
 extern "C" s32 func_00988F80(O* s, s32 mode) {
     if (s->u4 & 1) return 0;
@@ -129,6 +129,6 @@ extern "C" s32 func_00988F80(O* s, s32 mode) {
     case 3: str.assign(D_0099DA00); break;
     default: str.assign(D_0099D9D0); break;
     }
-    func_0010BBF0(s->u20, D_0099D980, 0x8BB, func_001ED750(D_00872F48, 0, 0), func_009928C0(mask, one, a, b, str));
+    InvokeTargetByIdWithFileLine(s->u20, D_0099D980, 0x8BB, func_001ED750(D_00872F48, 0, 0), func_009928C0(mask, one, a, b, str));
     return 1;
 }

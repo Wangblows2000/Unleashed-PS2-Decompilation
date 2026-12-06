@@ -6,9 +6,9 @@
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
 // SYMBOL: func_003083E0
 #include "common.h"
-extern "C" void* func_001F4810(void*, void*);
+extern "C" void* SquirrelObject_OperatorAssign(void*, void*);
 extern "C" void func_003083E0(void* p0, void* p1) {
-    void* r1 = func_001F4810(p0, p1);
+    void* r1 = SquirrelObject_OperatorAssign(p0, p1);
     u8 t1 = *(u8*)((u8*)p1 + 12);
     *(u8*)((u8*)p0 + 12) = (u8)(u32)(void*)(u32)t1;
     void* t2 = *(void**)((u8*)p1 + 16);

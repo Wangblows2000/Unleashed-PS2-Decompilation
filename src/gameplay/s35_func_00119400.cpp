@@ -6,7 +6,7 @@ extern "C" E* func_00157770(T* t, int i);
 extern "C" char* func_00149EE0(int k, int n);
 extern "C" s32 func_0014DF20(int f);
 extern "C" void func_00681230(char* b, char* f, s32 v);
-extern "C" s32 func_0011AB80(T* t, char* s);
+extern "C" s32 sq_throwerror(T* t, char* s);
 extern "C" char D_007AAA70[];
 extern "C" s32 func_00119400(T* t, int idx) {
     E* e;
@@ -21,5 +21,5 @@ extern "C" s32 func_00119400(T* t, int idx) {
     }
     char* b = func_00149EE0(t->k, 0x64);
     func_00681230(b, D_007AAA70, func_0014DF20(fl));
-    return func_0011AB80(t, func_00149EE0(t->k, -1));
+    return sq_throwerror(t, func_00149EE0(t->k, -1));
 }

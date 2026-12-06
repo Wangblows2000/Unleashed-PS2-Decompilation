@@ -22,7 +22,7 @@ extern "C" void func_000DCD50(Str* s, u32 pos, u32 n, const char* a);
 extern "C" u32 func_000DCDC0(Str* s, const char* a, u32 pos);
 extern "C" void* func_000E3FD0(const char* name, s32 m);
 extern "C" u32 func_000E4140(void* f);
-extern "C" void* func_000D6550(u32 n, s32 a, s32 b, s32 c);
+extern "C" void* Heap_Alloc(u32 n, s32 a, s32 b, s32 c);
 extern "C" u32 func_000E40A0(void* buf, void* f, u32 n);
 extern "C" void func_000D6700(void* p);
 extern "C" void func_000E4060(void* f);
@@ -46,7 +46,7 @@ extern "C" void func_000DC850(UnkVirt_000DC850* self, const char* name) {
     void* f = func_000E3FD0(c_str(&s), 1);
     if (f) {
         u32 sz = func_000E4140(f);
-        void* buf = func_000D6550(sz, 0, 0, 0);
+        void* buf = Heap_Alloc(sz, 0, 0, 0);
         if (buf) {
             if (sz != func_000E40A0(buf, f, sz)) {
                 del(buf);

@@ -22,7 +22,7 @@ extern "C" void func_00139240(void);
 extern "C" void func_00139CA0(void);
 extern "C" void func_00139CC0(void);
 extern "C" void func_00139D40(void);
-extern "C" void func_0013EB70(void);
+extern "C" void __dla__FPv_thunk(void);
 extern "C" void func_0013EB80(void);
 extern "C" void func_00680CC0(void);
 #pragma schedule off
@@ -226,7 +226,7 @@ L00135914:
     beql v0, zero, L00135930
     addiu a0, sp, 0x190
     lw a0, 0x1E4(sp)
-    jal func_0013EB70
+    jal __dla__FPv_thunk
     sll a1, v0, 3
     addiu a0, sp, 0x190
 L00135930:

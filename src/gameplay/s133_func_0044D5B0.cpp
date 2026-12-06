@@ -9,7 +9,7 @@ extern "C" char D_008771D0[];
 extern "C" char D_00897C20[];
 extern "C" char D_00897C30[];
 extern "C" void func_000FC870(void*);
-extern "C" void func_000E4C90(char*);
+extern "C" void TMainTask_Construct(char*);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(char*, void*, char*);
 extern "C" char* func_000E5540(char*, int);
@@ -30,7 +30,7 @@ extern "C" char* func_0044D5B0(char* t, s16 flag) {
         do {
             if (D_00872CD8 == 0) {
                 if (D_00872C48 == 0) {
-                    func_000E4C90(D_00877120);
+                    TMainTask_Construct(D_00877120);
                     func_00539F80(D_00877120, (void*)func_000E4CE0, D_00897C20);
                     D_00872C48 = 1;
                 }

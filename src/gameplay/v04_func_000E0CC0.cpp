@@ -30,7 +30,7 @@ extern "C" void func_00539F80(void* p, void (*d)(void*), void* n);
 extern "C" s32 func_00509420(Mgr* m, s32 sz);
 extern "C" s32 func_0051F1D0(s32 sz);
 extern "C" void* func_0051ED40(s32 n);
-extern "C" void* func_000D6550(void* p, s32 a, s32 b, s32 c);
+extern "C" void* Heap_Alloc(void* p, s32 a, s32 b, s32 c);
 extern "C" void func_0051ED60(Arr** a, s32 n, void* p);
 extern "C" void func_005345B0(Tex* t, s32 addr, s32 a, s32 b, s32 c, s32 d);
 extern "C" void func_00539240(Obj* o, s32 tw, s32 th, s32 psm, s32 tbp, s32 w, s32 h);
@@ -63,7 +63,7 @@ extern "C" s32 func_000E0CC0(Obj* o, Desc* d) {
         o->addr = r;
         if (!o->mem) return 0;
     }
-    o->buf = func_000D6550(func_0051ED40(1), 0, 0, 0);
+    o->buf = Heap_Alloc(func_0051ED40(1), 0, 0, 0);
     func_0051ED60(&o->arr, 1, o->buf);
     Tex* t = o->arr->data;
     t->flags = f->flags;

@@ -82,7 +82,7 @@ extern "C" s64 D_0086FFF0;
 extern "C" s32 func_0038A810();
 extern "C" SPD func_0098B920(const u8&);
 extern "C" void* func_001ED750(void*, s32, s32);
-extern "C" void func_0010BBF0(void*, void*, s32, void*, SP);
+extern "C" void InvokeTargetByIdWithFileLine(void*, void*, s32, void*, SP);
 extern "C" void func_00298E00(void*, s32, F);
 extern "C" void func_00298C50(void*, s32, s32);
 extern "C" void func_00986960(S*);
@@ -191,7 +191,7 @@ extern "C" void func_00987850(S* s) {
     default:
         if (func_0038A810()) {
             u8 tag = 1;
-            func_0010BBF0((u8*)s + 0x20, D_0098D080, 0x402, func_001ED750(D_00872F48, 0, 0), func_0098B920(tag));
+            InvokeTargetByIdWithFileLine((u8*)s + 0x20, D_0098D080, 0x402, func_001ED750(D_00872F48, 0, 0), func_0098B920(tag));
             if (s->wC78 != -1) {
                 void* x = D_00872CE8->p6F8;
                 if (x) {

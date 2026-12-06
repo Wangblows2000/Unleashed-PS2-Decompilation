@@ -1,9 +1,9 @@
 #include "common.h"
 extern "C" u8 D_0084B4B0[]; extern "C" u8 D_0084BD20[]; extern "C" u8 D_0084FE50[];
-extern "C" void func_00163E30(void*);
+extern "C" void CStateMachineBase_CStateBase_Construct(void*);
 extern "C" void func_00176C80(void*, s32);
 extern "C" void* func_00209F30(char* p) {
-    func_00163E30(p);
+    CStateMachineBase_CStateBase_Construct(p);
     *(void**)p = D_0084B4B0;
     *(void**)p = D_0084BD20;
     *(s64*)(p + 0x60) = 0;

@@ -7,7 +7,7 @@ extern "C" void func_00518230(void);
 extern "C" void func_005182D0(void);
 extern "C" void func_005182E0(void);
 extern "C" void func_00518310(void);
-extern "C" void func_005184C0(void);
+extern "C" void Matrix4_Multiply(void);
 extern "C" void func_00518850(void);
 extern "C" void func_005188A0(void);
 extern "C" void func_00518910(void);
@@ -89,7 +89,7 @@ extern "C" asm void func_00529650(void) {
     mov.s $f14, $f21
     daddu a2, s4, zero
     daddu a0, s5, zero
-    jal func_005184C0
+    jal Matrix4_Multiply
     daddu a1, s5, zero
     beql s0, zero, L00529794
     lwc1 $f0, 0x14C(sp)
@@ -135,7 +135,7 @@ L00529804:
     sw zero, 0x34(s2)
     daddu a1, s3, zero
     daddu a2, s2, zero
-    jal func_005184C0
+    jal Matrix4_Multiply
     sw zero, 0x38(s2)
     jal func_00520C30
     addiu a0, sp, 0xB0
@@ -183,7 +183,7 @@ L00529804:
     daddu a0, s1, zero
 L005298CC:
     daddu a1, s1, zero
-    jal func_005184C0
+    jal Matrix4_Multiply
     addiu a2, sp, 0xB0
     lui v0, 0x3F80
     daddu a0, s5, zero

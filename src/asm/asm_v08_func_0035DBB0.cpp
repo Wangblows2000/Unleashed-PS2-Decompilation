@@ -5,7 +5,7 @@ extern "C" void func_000ED2F0(void);
 extern "C" void func_00109B10(void);
 extern "C" void func_00109CA0(void);
 extern "C" void func_0010BB70(void);
-extern "C" void func_0010BBF0(void);
+extern "C" void InvokeTargetByIdWithFileLine(void);
 extern "C" void func_001E9100(void);
 extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
@@ -154,7 +154,7 @@ L0035DD9C:
     daddu a0, s2, zero
     addiu a1, a1, -0x6110
     addiu a2, zero, 0x81
-    jal func_0010BBF0
+    jal InvokeTargetByIdWithFileLine
     addiu t0, sp, 0x160
     lw s5, 0x164(sp)
     beql s5, zero, L0035DE10

@@ -35,7 +35,7 @@ extern "C" void* func_00595780(void* m, const V4& a, const V4& b, f32 r);
 extern "C" void* func_001FE730(Q* q, s32 a);
 extern "C" void* func_001FECE0(Q* q, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void* func_001FE690(Q* q);
-extern "C" void* func_001FE960(Q* q, s32 a);
+extern "C" void* Bitset128_ConstructWithBit(Q* q, s32 a);
 extern "C" void* func_001FEF90(void* a, void* b, void* c);
 extern "C" void func_00201C50(void* b, s32 a, s32 c);
 extern "C" void func_002115A0(void* b, const V& v);
@@ -52,7 +52,7 @@ extern "C" void func_0093F050(S93F050* s, f32 h) {
     Q q0; void* x = func_001FE730(&q0, 0x25);
     Q q1; void* r = func_001FEF90(D_00872FAC, x, func_001FECE0(&q1, 0x26, 0x23, 0x25, 0x1B, 7));
     Q q2; x = func_001FE690(&q2);
-    Q q3; r = func_001FEF90(r, x, func_001FE960(&q3, 8));
+    Q q3; r = func_001FEF90(r, x, Bitset128_ConstructWithBit(&q3, 8));
     s->body = new CC_0020EFE0(s, s->shape, D_007C2DD0, D_007C2DC0, r, D_007A7090);
     func_00201C50(s->body, 0x2002, D_008731BC);
     func_002115A0(s->body, V(0.0f, 0.0f, 0.0f));

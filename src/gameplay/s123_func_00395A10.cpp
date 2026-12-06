@@ -12,7 +12,7 @@ extern "C" void func_001F8130(void* a, int b);
 extern "C" UnkVirt_00395A10* func_00109970(void* a, int b);
 extern "C" UnkVirt_00395A10* func_00109540(void* a, int b);
 extern "C" void* func_001FE690(void* t);
-extern "C" void* func_001FE960(void* t, int i);
+extern "C" void* Bitset128_ConstructWithBit(void* t, int i);
 extern "C" void* func_001FEE70(void* a, void* b);
 extern "C" void func_003957C0(void* a);
 inline void* getS() {
@@ -36,11 +36,11 @@ extern "C" int func_00395A10(char* self, char* p) {
         UnkVirt_00395A10* a = func_00109970(self, 0);
         char t0[16], t1[16];
         void* r0 = func_001FE690(t0 + 0);
-        a->v3(func_001FEE70(r0, func_001FE960(t1, 0xB)));
+        a->v3(func_001FEE70(r0, Bitset128_ConstructWithBit(t1, 0xB)));
         UnkVirt_00395A10* b = func_00109540(self, 0);
         char t2[16], t3[16];
         void* r1 = func_001FE690(t2);
-        b->v3(func_001FEE70(r1, func_001FE960(t3, 0x13)));
+        b->v3(func_001FEE70(r1, Bitset128_ConstructWithBit(t3, 0x13)));
         func_003957C0(self);
     }
     return 1;

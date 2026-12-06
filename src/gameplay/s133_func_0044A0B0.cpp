@@ -6,7 +6,7 @@ extern "C" char D_00897B80[];
 extern "C" u8 D_008596D0[];
 extern "C" u8 D_00859700[];
 extern "C" u8 D_0084A2C0[];
-extern "C" void func_000E4C90(char*);
+extern "C" void TMainTask_Construct(char*);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(char*, void*, char*);
 extern "C" char* func_000E5540(char*, int);
@@ -27,7 +27,7 @@ struct S52 { int w[13]; };
 extern "C" char* func_0044A0B0(char* self, char* src) {
     if (D_00872CD8 == 0) {
         if (D_00872C48 == 0) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_00897B80);
             D_00872C48 = 1;
         }

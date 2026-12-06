@@ -1,8 +1,8 @@
 /* ASM FALLBACK: C attempts did not reproduce the original (saved-register order and beql vs bne+nop) */
 #include "common.h"
-extern "C" void func_0011AB80(void);
+extern "C" void sq_throwerror(void);
 extern "C" void func_0013EAE0(void);
-extern "C" void func_001576B0(void);
+extern "C" void SQVM_Push(void);
 extern "C" void func_00157790(void);
 extern "C" void func_0067EB10(void);
 #pragma schedule off
@@ -29,7 +29,7 @@ extern "C" asm void func_0011E120(void) {
     lui v0, 0x100
     lui a1, 0x7B
     daddu a0, s3, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x4FF8
     b L0011E424
     ld ra, 0x40(sp)
@@ -175,7 +175,7 @@ L0011E364:
 L0011E37C:
     daddu a0, s3, zero
 L0011E380:
-    jal func_001576B0
+    jal SQVM_Push
     addiu a1, sp, 0x50
     lw v1, 0x50(sp)
     lui v0, 0x800
@@ -198,7 +198,7 @@ L0011E3C4:
     nop
 L0011E3D0:
     daddu a0, s3, zero
-    jal func_0011AB80
+    jal sq_throwerror
     addiu a1, a1, -0x4FE0
     lw v1, 0x50(sp)
     daddu s0, v0, zero

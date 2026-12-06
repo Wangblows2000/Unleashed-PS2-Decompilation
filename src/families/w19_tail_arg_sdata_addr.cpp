@@ -3,12 +3,12 @@
 
 /* SLUS_218.46 0x00116BF0 (8 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `func_001576B0(a, &D_00872DC0)` tail call, D_00872DC0 small-data object. Names unknown.
+// Family template: `SQVM_Push(a, &D_00872DC0)` tail call, D_00872DC0 small-data object. Names unknown.
 // SYMBOL: func_00116BF0
 #include "common.h"
 extern "C" s32 D_00872DC0;
-extern "C" void func_001576B0(void* a, void* b);
+extern "C" void SQVM_Push(void* a, void* b);
 extern "C" void func_00116BF0(void* a) {
-    func_001576B0(a, &D_00872DC0);
+    SQVM_Push(a, &D_00872DC0);
 }
 #endif

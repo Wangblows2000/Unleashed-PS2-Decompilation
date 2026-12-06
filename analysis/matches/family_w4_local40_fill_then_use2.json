@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_local40_fill_then_use2.cpp",
  "template_sha256": "583bd1fe1db173a4f296eafd31d8a68c4c16b7398eb218b84c90fc15d5b5fd8b",
  "generated_source": "src/families/w4_local40_fill_then_use2.cpp",
- "generated_source_sha256": "96ddad2fec4f98f12f30c9716d76957d9ad9b157bb8b298f2fdd3fae641c029d",
+ "generated_source_sha256": "7884422e78436160905ecc2b7100adefdf1770f0100c69a7f1fc0e991adf8b8e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,8 +22,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_001FA1B0": "0x001FA1B0",
-    "func_005184C0": "0x005184C0"
+    "Matrix4_Multiply": "0x005184C0",
+    "func_001FA1B0": "0x001FA1B0"
    },
    "original_bytes_sha256": "3bfbece12427b535cd62ff1bd589e231b47be6c173570b057c0acb4c22567111",
    "compiled_function_sha256": "aec9c0eafd22282ccafc9e63ce6488dc671ed3601e339cc731994c55a34db6a0",
@@ -39,8 +39,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_001FA230": "0x001FA230",
-    "func_005184C0": "0x005184C0"
+    "Matrix4_Multiply": "0x005184C0",
+    "func_001FA230": "0x001FA230"
    },
    "original_bytes_sha256": "2218b18dda88662970f72b5779971697f3177f926075fed3bc6d9c5e91ded4fe",
    "compiled_function_sha256": "aec9c0eafd22282ccafc9e63ce6488dc671ed3601e339cc731994c55a34db6a0",
@@ -56,8 +56,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_001FA2C0": "0x001FA2C0",
-    "func_005184C0": "0x005184C0"
+    "Matrix4_Multiply": "0x005184C0",
+    "func_001FA2C0": "0x001FA2C0"
    },
    "original_bytes_sha256": "d46f9bff3e2e377d44cf8677db627e9c4e5de853a9e77d04647afe71dfba090f",
    "compiled_function_sha256": "aec9c0eafd22282ccafc9e63ce6488dc671ed3601e339cc731994c55a34db6a0",
@@ -73,8 +73,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_001FA350": "0x001FA350",
-    "func_005184C0": "0x005184C0"
+    "Matrix4_Multiply": "0x005184C0",
+    "func_001FA350": "0x001FA350"
    },
    "original_bytes_sha256": "8e322f0278184b3a84689524f088f5034cdae120b365e9f4732b34e8afb68029",
    "compiled_function_sha256": "aec9c0eafd22282ccafc9e63ce6488dc671ed3601e339cc731994c55a34db6a0",
@@ -82,5 +82,6 @@
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

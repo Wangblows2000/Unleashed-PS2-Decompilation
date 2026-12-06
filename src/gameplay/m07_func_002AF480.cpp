@@ -22,8 +22,8 @@ extern "C" u32 func_000D63F0(s32 h);
 extern "C" u32 func_000D6420(s32 h);
 extern "C" s32 func_000DD4F0(void* p);
 extern "C" void func_002AFBD0(S* s, void* v);
-extern "C" void func_000D6480(s32 h);
-extern "C" void func_000D64A0(void);
+extern "C" void HeapStack_Push(s32 h);
+extern "C" void HeapStack_Pop(void);
 extern "C" O* func_002B03E0(O* o);
 extern "C" M func_001FA6D0(M* m);
 extern "C" void func_002B0420(O* o, void* a, void* b, M* m, s32 c, s32 d, void* e, u8 f);
@@ -63,7 +63,7 @@ done:
     if (s->n0 < D_008714B4) goto c3;
     return -1;
 c3:
-    func_000D6480(5);
+    HeapStack_Push(5);
     O* o = new O;
     if (o) o = func_002B03E0(o);
     M* mp;
@@ -83,7 +83,7 @@ a3z:
     func_00243730(o->o4, 1);
 c5:
     if (mp) func_002437A0(o->o4, mp);
-    func_000D64A0();
+    HeapStack_Pop();
     func_002B01D0(s, E3(s->n10, o));
     {
         s32 id = s->n10;

@@ -18,7 +18,7 @@ extern "C" void* D_00873234;
 extern "C" s8 D_00873F90;
 extern "C" u8 D_00948170[];
 extern "C" u8 D_009489C0[];
-extern "C" void func_000E4C90(void* p);
+extern "C" void TMainTask_Construct(void* p);
 extern "C" void func_000E4CE0(void* p, s32 a);
 extern "C" void func_00109CD0(void* p);
 extern "C" void func_00109D60(void* p, s32 a);
@@ -37,7 +37,7 @@ extern "C" s32 func_002AF780(void* m, s32 a, void* b, s32 c, s32 d);
 inline void* GetMgr1() {
     if (D_00872CD8 == 0) {
         if (D_00873FAC == 0) {
-            func_000E4C90(D_009484D0);
+            TMainTask_Construct(D_009484D0);
             func_00539F80(D_009484D0, (void*)func_000E4CE0, D_009489A0);
             D_00873FAC = 1;
         }

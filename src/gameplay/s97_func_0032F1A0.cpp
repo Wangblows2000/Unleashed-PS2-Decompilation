@@ -8,8 +8,8 @@ struct C_0084A720 {
 struct C_0084A6A0 { virtual ~C_0084A6A0() {} };
 struct C_0084A6B0 : C_0084A6A0 {};
 extern "C" void func_000D15C0(const C_0084A6A0& e);
-extern "C" void func_000D6480(int a);
-extern "C" void func_000D64A0();
+extern "C" void HeapStack_Push(int a);
+extern "C" void HeapStack_Pop();
 struct C_0084A630 { int z; int pad[2]; C_0084A630() : z(0) {} virtual ~C_0084A630() {} };
 struct C_0084A600 : C_0084A630 { virtual ~C_0084A600() {} };
 struct C_00854628 : C_0084A600 { int b; int c; C_00854628(int q, int r) : b(q), c(r) {} virtual ~C_00854628() {} };
@@ -31,4 +31,4 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(C_00854628* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0032F1A0(int* q, int r) { func_000D6480(2); C_00854628* p = new C_00854628(*q, r); func_000D64A0(); return UnkSharedPtr(p); }
+extern "C" UnkSharedPtr func_0032F1A0(int* q, int r) { HeapStack_Push(2); C_00854628* p = new C_00854628(*q, r); HeapStack_Pop(); return UnkSharedPtr(p); }

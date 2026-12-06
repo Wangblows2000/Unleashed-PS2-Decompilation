@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D6BD0(void);
 extern "C" void func_00119B70(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void func_00193180(void);
 extern "C" void func_00194AE0(void);
 extern "C" void func_001F4520(void);
@@ -124,7 +124,7 @@ L00193A6C:
     addiu a1, sp, 0xB8
     ldr a1, 0xAC(sp)
     ldl a1, 0xB3(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, -0x5000(gp)
     daddu v0, zero, zero
     lw a1, -0x5000(gp)

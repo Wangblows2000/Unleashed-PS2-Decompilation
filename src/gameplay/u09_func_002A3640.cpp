@@ -3,7 +3,7 @@
 extern "C" void* D_00872F70;
 extern "C" s32 func_001F5230(void*, void*);
 extern "C" void func_001F5340(void*, void*, void*);
-extern "C" void func_0011AAD0(void*, ...);
+extern "C" void sq_pushobject(void*, ...);
 extern "C" void func_001F4520(s32, void*, s32);
 extern "C" f32 func_00119B70(void*);
 extern "C" void func_001F4700(void*, s32);
@@ -28,7 +28,7 @@ extern "C" asm f32 func_002A3640(f32 x, void* a, void* b) {
     addiu a0, sp, 0x40
     ldr a1, 0x44(sp)
     ldl a1, 0x4B(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, D_00872F70
     daddu v0, zero, zero
     lw a1, D_00872F70

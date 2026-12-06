@@ -11,7 +11,7 @@ extern "C" void* func_000D6BE0(int);
 extern "C" void* func_000D6BD0(int);
 extern "C" int func_000FD610(void*);
 extern "C" char* func_0033F5D0(char*, void*, int);
-extern "C" void func_00223130(void*, void*);
+extern "C" void LoadNcpFilesFromArchive(void*, void*);
 extern "C" void* func_00222FE0(void*, void*);
 extern "C" void func_00216E00(void*, void*);
 extern "C" void func_002185F0(void*, void*, f32);
@@ -42,7 +42,7 @@ extern "C" int func_004A3F40(char* self) {
     }
     if (!*(u8*)(self + 0x6C)) {
         if ((u8)func_000FD610(self + 0x70) == 1) {
-            func_00223130(self, self + 0x70);
+            LoadNcpFilesFromArchive(self, self + 0x70);
             func_00216E00(self + 0x9C, func_00222FE0(self, D_00801E80));
             func_002185F0(self + 0x9C, D_00801E90, 6.0f);
             func_00217220(self + 0x9C);

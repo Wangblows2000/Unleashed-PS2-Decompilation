@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" {
 void func_000E1670(void* p);
-void func_000E4C90(void* p);
+void TMainTask_Construct(void* p);
 void func_00539F80(void* p, void* a, void* b);
 void func_000E16E0();void func_000E4CE0();
 void func_000E1A70(void* p, f32 v);
@@ -28,7 +28,7 @@ extern "C" s32 func_0027A9E0(void* self) {
     func_000E1A70(D_00872CC0, D_008709A8);
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4C90(D_00877120);
+            TMainTask_Construct(D_00877120);
             func_00539F80(D_00877120, (void*)func_000E4CE0, D_008812B0);
             D_00872C48 = 1;
         }

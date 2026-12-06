@@ -9,9 +9,9 @@ struct VM { char pad[0x80]; void* f80; };
 extern "C" {
 extern char D_007AB078[];
 s32 func_0011CBE0(VM*, s32*, s32*, Var*);
-s32 func_0011AB80(VM*, char*);
+s32 sq_throwerror(VM*, char*);
 Str* func_0013EB80(void*, char*, s32);
-void func_001576B0(VM*, Var*);
+void SQVM_Push(VM*, Var*);
 }
 extern "C" s32 func_0011F300(VM* v) {
     s32 a;
@@ -22,11 +22,11 @@ extern "C" s32 func_0011F300(VM* v) {
     if (func_0011CBE0(v, &a, &b, &o) < 0) return -1;
     if (a < 0) a += o.p->len;
     if (b < 0) b += o.p->len;
-    if (b < a) return func_0011AB80(v, D_007AB078);
+    if (b < a) return sq_throwerror(v, D_007AB078);
     Var t;
     t.p = func_0013EB80(v->f80, o.p->s + a, b - a);
     t.flags = 0x8000010;
     if (t.flags & 0x8000000) t.p->rc++;
-    func_001576B0(v, &t);
+    SQVM_Push(v, &t);
     return 1;
 }

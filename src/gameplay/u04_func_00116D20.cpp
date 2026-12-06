@@ -1,7 +1,7 @@
 /* ASM FALLBACK: store/addiu scheduling before the call not reproducible from C */
 #include "common.h"
 #pragma schedule off
-extern "C" void func_001576B0(void);
+extern "C" void SQVM_Push(void);
 extern "C" asm void func_00116D20(void) {
     addiu sp, sp, -0x20
     lui v0, 0x100
@@ -10,7 +10,7 @@ extern "C" asm void func_00116D20(void) {
     sltu v0, zero, a1
     sw v1, 0x18(sp)
     sw v0, 0x1C(sp)
-    jal func_001576B0
+    jal SQVM_Push
     addiu a1, sp, 0x18
     lw a0, 0x18(sp)
     lui v1, 0x800

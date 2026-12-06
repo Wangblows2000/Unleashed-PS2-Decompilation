@@ -9,7 +9,7 @@ extern "C" u8 D_0084B1B0[];
 extern "C" u8 D_0084B0A0[];
 extern "C" void func_0013EF10(void*, s32);
 extern "C" void func_00149EA0(char*, void*);
-extern "C" void func_0013EB70(void*, s32);
+extern "C" void __dla__FPv_thunk(void*, s32);
 extern "C" void func_0013ED80(void*, s32);
 extern "C" void func_000D6BF0(void*);
 static inline void rel(Obj* o) {
@@ -28,7 +28,7 @@ extern "C" T* func_00121AA0(T* self, s16 flag) {
             Ent* e = &self->f20[i];
             if (e) { rel(&e->val); rel(&e->key); }
         }
-        func_0013EB70(self->f20, self->f24 * sizeof(Ent));
+        __dla__FPv_thunk(self->f20, self->f24 * sizeof(Ent));
         if (self) {
             self->vt = D_0084B1B0;
             if (self) {

@@ -14,7 +14,7 @@ struct SP { void* px; SC pn; };
 struct M64 { f32 m[16]; };
 extern "C" char D_007F1FD0[];
 extern "C" SP func_001E9100(C_0084A2C0*);
-extern "C" void func_0010BBF0(void*, char*, int, int, SP);
+extern "C" void InvokeTargetByIdWithFileLine(void*, char*, int, int, SP);
 extern "C" M64 func_001F9E20(void*);
 extern "C" C_0084A2C0 func_001DA790(const M64&, const C_0084A2C0&);
 extern "C" C_0084A2C0 func_000DB420(C_0084A2C0*, const C_0084A2C0&);
@@ -28,7 +28,7 @@ extern "C" int func_003C1F10(char* self, char* o) {
     int fl = 0;
     {
         SP s = func_001E9100(&v);
-        func_0010BBF0(self + 0x20, D_007F1FD0, 0x26B, *(int*)o, s);
+        InvokeTargetByIdWithFileLine(self + 0x20, D_007F1FD0, 0x26B, *(int*)o, s);
     }
     func_000DB420(&v, func_001DA790(func_001F9E20(self + 0xC0), v));
     if (v.z <= 0.0f && *(u8*)(self + 0x210) == 0) fl = 1;

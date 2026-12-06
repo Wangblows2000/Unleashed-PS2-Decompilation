@@ -8,7 +8,7 @@ extern "C" void func_000DCC90(void);
 extern "C" void func_000E1670(void);
 extern "C" void func_000E19A0(void);
 extern "C" void TObject_Construct(void);
-extern "C" void func_000E4C90(void);
+extern "C" void TMainTask_Construct(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000FD0C0(void);
 extern "C" void func_000FD190(void);
@@ -17,13 +17,13 @@ extern "C" void func_000FD610(void);
 extern "C" void func_000FD720(void);
 extern "C" void func_000FDBD0(void);
 extern "C" void func_000FE1A0(void);
-extern "C" void func_0011AAD0(void);
+extern "C" void sq_pushobject(void);
 extern "C" void sq_call(void);
 extern "C" void func_001ED9C0(void);
 extern "C" void func_001F46B0(void);
 extern "C" void func_001F46C0(void);
 extern "C" void func_001F4700(void);
-extern "C" void func_001F4810(void);
+extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5C00(void);
 extern "C" void func_0029DFE0(void);
@@ -286,7 +286,7 @@ L0033DEEC:
     bnez v0, L0033E014
     nop
     lui a0, 0x87
-    jal func_000E4C90
+    jal TMainTask_Construct
     addiu a0, a0, 0x7120
     lui a0, 0x87
     lui a1, 0xE
@@ -335,7 +335,7 @@ L0033E078:
     jal func_001F5C00
     sw v0, 0x70(sp)
     daddu a1, v0, zero
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a0, s0, 0x4
     lui a2, 0x7D
     addiu a0, sp, 0xC0
@@ -343,17 +343,17 @@ L0033E078:
     jal func_001F5340
     addiu a2, a2, 0x5758
     addiu a0, s0, 0x10
-    jal func_001F4810
+    jal SquirrelObject_OperatorAssign
     addiu a1, sp, 0xC0
     addiu a0, sp, 0xC0
     jal func_001F4700
     addiu a1, zero, -0x1
     ldr a1, 0x84(sp)
     ldl a1, 0x8B(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, 0x70(sp)
     ld a1, 0x78(sp)
-    jal func_0011AAD0
+    jal sq_pushobject
     lw a0, 0x70(sp)
     lw a0, 0x70(sp)
     addiu a1, zero, 0x1

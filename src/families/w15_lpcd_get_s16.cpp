@@ -4,12 +4,12 @@
 /* SLUS_218.46 0x001F4490 (40 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: LuaPlus-style Lua stack helper (TENTATIVE): get_s16 — thin wrapper over the Lua API routine
-// func_00119170 (Get/Push/Match for one C type; empty TypeWrapper tag first where present). Hand-written from the
+// sq_getinteger (Get/Push/Match for one C type; empty TypeWrapper tag first where present). Hand-written from the
 // single 0x001F4490; types inferred from load width / masking. Names TENTATIVE.
 // SYMBOL: func_001F4490
 #include "common.h"
 struct lua_State;
 template <typename T> struct W15TypeWrapper {};
-extern "C" void func_00119170(lua_State* L, s32 idx, s32* out);
-extern "C" s16 func_001F4490(W15TypeWrapper<s16>, lua_State* L, s32 idx) { s32 v; func_00119170(L, idx, &v); return (s16)v; }
+extern "C" void sq_getinteger(lua_State* L, s32 idx, s32* out);
+extern "C" s16 func_001F4490(W15TypeWrapper<s16>, lua_State* L, s32 idx) { s32 v; sq_getinteger(L, idx, &v); return (s16)v; }
 #endif

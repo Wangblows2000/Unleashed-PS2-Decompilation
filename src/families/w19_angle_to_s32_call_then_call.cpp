@@ -8,11 +8,11 @@
 #include "common.h"
 struct W19T_001F9F00 { u8 d[0x40]; };
 extern "C" void func_001FA230(W19T_001F9F00* t, int n);
-extern "C" void func_005184C0(void* a, void* b, W19T_001F9F00* c);
+extern "C" void Matrix4_Multiply(void* a, void* b, W19T_001F9F00* c);
 extern "C" void func_001F9F00(void* self, f32 f) {
     W19T_001F9F00 t;
     func_001FA230(&t, (int)(10430.3779296875f * f));
-    func_005184C0(self, self, &t);
+    Matrix4_Multiply(self, self, &t);
 }
 #endif
 
@@ -23,11 +23,11 @@ extern "C" void func_001F9F00(void* self, f32 f) {
 #include "common.h"
 struct W19T_001F9F90 { u8 d[0x40]; };
 extern "C" void func_001FA2C0(W19T_001F9F90* t, int n);
-extern "C" void func_005184C0(void* a, void* b, W19T_001F9F90* c);
+extern "C" void Matrix4_Multiply(void* a, void* b, W19T_001F9F90* c);
 extern "C" void func_001F9F90(void* self, f32 f) {
     W19T_001F9F90 t;
     func_001FA2C0(&t, (int)(10430.3779296875f * f));
-    func_005184C0(self, self, &t);
+    Matrix4_Multiply(self, self, &t);
 }
 #endif
 
@@ -38,10 +38,10 @@ extern "C" void func_001F9F90(void* self, f32 f) {
 #include "common.h"
 struct W19T_001FA020 { u8 d[0x40]; };
 extern "C" void func_001FA350(W19T_001FA020* t, int n);
-extern "C" void func_005184C0(void* a, void* b, W19T_001FA020* c);
+extern "C" void Matrix4_Multiply(void* a, void* b, W19T_001FA020* c);
 extern "C" void func_001FA020(void* self, f32 f) {
     W19T_001FA020 t;
     func_001FA350(&t, (int)(10430.3779296875f * f));
-    func_005184C0(self, self, &t);
+    Matrix4_Multiply(self, self, &t);
 }
 #endif
