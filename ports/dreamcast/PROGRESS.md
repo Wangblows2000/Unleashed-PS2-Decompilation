@@ -1,17 +1,21 @@
 # Progress
 
 ## Done
-- M1: KOS toolchain at /opt/toolchains verified (sh-elf-gcc 15.3). `build/unleashed.elf` builds and boots in flycast-headless; selftest prints on serial.
-- M2 (first pass): ONEPS2.AFS fully extracted (4,783 entries, 240,883 nested `one.` files, 0 missing). `assets/manifest.csv` (219,983 rows: AFS entries, nested files, ADX/AIX, SFD) + `format_summary.csv`.
+- M1: KOS toolchain, ELF + GDI boot in flycast.
+- M2: ONEPS2.AFS extracted/catalogued (4,783 entries, 240,883 nested files); path->id map; audio/SFD inventories.
+- Platform: ADXF replacement (disc + host backends, DCZ1 inflate), raw HD-area ISO9660 reader, VQ texture upload, ADX streaming (decoder bit-exact vs vgmstream on MENU/EGG), GDI builder.
+- Asset conversion (all deterministic scripts): 9,153 textures 265->101 MB VQ; DC AFS 632 MB raw -> 247 MB stored; audio 530->395 MB; movies 1.57 GB -> 224 MB. Disc 827 MiB.
+
+## Blockers to running the original game (measured)
+1. Decomp C++ was matched for MWCC; GCC's class ABI differs (vptr position: 861+ classes have data before first virtual; vtable header). 3,741 files use virtuals. Needs automated rewrite.
+2. Not decompiled: 1,714 asm functions, Havok 2,857, CRI 3,095 (CRI replaced where used), SDK 803. Havok is required for physics.
+3. Data symbols / code pointers in data not yet symbolised.
+4. PS2 renderer (GS/VU1), IOP sound, threads/syscalls need DC replacements.
+5. Memory: PS2 heaps ~22 MB vs DC 16 MB RAM total.
 
 ## Outstanding
-- DONE: path->AFS id mapping (afs_pathmap.csv, afs_langremap.csv; see assets/README.md). FS plug-in point = PS2Skeleton_vfunc08 callback table.
-- DONE: audio_inventory.csv (258 ADX/AIX, loops) and sfd_inventory.csv (58 MPEG-1 512x360 + ADX).
-- DONE: CRI ADXF replacement (src/platform/cri_adxf_dc.c), host-tested against real AFS.
-- DONE: SH-4 compile survey 9,323/9,355 non-asm sources OK.
-- Parse/verify unknown formats (see assets/README.md).
-- Shared header reconstruction for decomp sources; translate MIPS `asm` fallbacks needed for first milestone.
+- Movie player, AIX playback, Maple input mapping, VMU saves, PS2 button graphics replacement.
+- Unknown formats: som, fco/fte, nep, mop, set, dat, spac.
 
 ## Known issues
-- `unleashedps2/PS2ROOT` disc copy is incomplete; use `~/Desktop/game`.
-- Raw asset size ~2.9 GB vs 700 MB target.
+- `unleashedps2/PS2ROOT` is incomplete; use `~/Desktop/game`.

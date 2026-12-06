@@ -1,19 +1,26 @@
-# Handoff (2026-12-06, session 2)
+# Handoff (2026-12-06, session 3)
 
-Repo: `/home/wobbles/Desktop/unleashedps2/repo` (clone of GitHub, branch `dreamcast-port`, pushed, gh authenticated). The old `Unleashed-PS2-Decompilation-main/` folder is the zip snapshot — ignore it.
-Game data: `~/Desktop/game` (complete). `unleashedps2/PS2ROOT` is incomplete.
-Tools: KOS `/opt/toolchains` (`. ports/dreamcast/env.sh`), flycast-headless `~/Downloads/saturncast-linux-x64/flycast/`, vgmstream-cli `~/src/vgmstream/build/cli/vgmstream-cli`. No ffmpeg.
+Repo: `/home/wobbles/Desktop/unleashedps2/repo`, branch `dreamcast-port` (pushed). Game data: `~/Desktop/game` (complete, read-only).
+Tools: KOS `/opt/toolchains` (`. env.sh`), flycast-headless `~/Downloads/saturncast-linux-x64/flycast/` (`tools/run_flycast.sh <gdi|elf> [fields]`),
+vgmstream-cli `~/src/vgmstream/build/cli/`, pvrtex `~/src/pvrtex/pvrtex`, minimal ffmpeg `~/src/ffmpeg/inst/bin/ffmpeg` (no x86asm, swscale broken -> `assets/tools/yuv_scale.py`).
 
-Done this session: path->AFS id mapping (ELF table 0x00811DA0 + language remap), audio + SFD inventories, CRI ADXF replacement + host test (`make test` ALL OK), SH-4 compile survey (99.7% of non-asm sources). See PROGRESS.md, assets/README.md, docs/COMPATIBILITY.md.
+## State
+- Full asset pipeline done (git-ignored output in `assets/converted/`): textures -> pvrtex VQ `.DT`, AFS rebuilt English-only + DCZ1 deflate (247 MB), ADX 48k->32k (395 MB), movies 320x176 MPEG-1 + 22 kHz ADX (224 MB). Disc tree `assets/converted/disc` = 827 MiB (limit 1 GB GDI).
+- GDI: `python3 tools/make_gdi.py build/unleashed.elf assets/converted/disc build/gdi` boots in flycast. Showcase (`src/showcase.c`, test code only): reads AFS 3479 via ADXF+inflate, uploads 39 VQ textures, renders them, streams `ADX\SYS\MENU.ADX` (audio.wav confirms real output).
+- Original game code: NOT linked yet. See blockers in PROGRESS.md.
 
-Regenerate ignored data (from `ports/dreamcast/assets`):
+## Rebuild data (from `assets/`)
 ```
 python3 -I tools/afs_extract.py ~/Desktop/game/PS2ROOT/ONEPS2.AFS extracted/oneps2
 python3 -I tools/build_manifest.py ~/Desktop/game .
+python3 -I tools/convert_textures.py . --jobs 2
+python3 -I tools/build_dc_afs.py . converted/disc/ONEPS2.AFS
+python3 -I tools/convert_audio.py ~/Desktop/game .
+python3 -I tools/convert_movies.py ~/Desktop/game .
 ```
 
-Next actions:
-1. Link the original FS layer on SH-4: compile `PS2Skeleton_vfunc08` (0x004FF4D0), its callbacks `func_00501F30/00501FC0/00502050/00502080/...`, `func_000E3D60/E3FD0`, request queue `func_000D4AE0/D4BE0/FD260/FD460/FD610`, worker `asm_v01_func_000D4810` (needs C translation), plus `GetFileIdByPath`. Provide `func_006A****` -> ADXF_* aliases (addresses in cri_adxf_dc.h). Test: load `load_etc/adventure.one` through the original path in flycast from a small test AFS on romdisk/CDI.
-2. Shared headers: start with the FS/heap classes (`Heap_Alloc`, `HeapStack_Push/Pop`, `func_000D59A0` heap) since step 1 needs them.
-3. CDI packaging for flycast with a subset AFS (full AFS 1.4 GB exceeds a CD image; GDI allows ~1 GB). Decide asset size reduction plan (movies first).
-4. Identify unknown formats (som, fco/fte, nep, mop, set, dat, spac).
+## Next actions
+1. C++ ABI: MWCC puts vptr at the first-virtual declaration point, vtable header 2 words (slot N at +8+4N). Build a libclang source rewriter (explicit vptr member + slot calls) or emit C from the decomp; prototype on the FS layer classes.
+2. Link original FS layer on SH-4: `PS2Skeleton_vfunc08` 0x004FF4D0 callbacks, request queue `func_000D4AE0/D4BE0/FD260/FD460/FD610`, worker `asm_v01_func_000D4810` (translate), `GetFileIdByPath`; alias `func_006A****` to ADXF_* (cri_adxf_dc.h).
+3. Data symbolisation (D_ symbols, code pointers in data/vtables) from SLUS ELF.
+4. Movie player (MPEG-1 decoder + ADX clock), AIX 2-layer playback, Maple input, VMU.

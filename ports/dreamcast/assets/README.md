@@ -17,8 +17,12 @@ python3 -I tools/build_manifest.py ~/Desktop/game .                             
 ## Open identification work
 `som` (sig `OPT\x01`), `nut` (`fafa5249`), `fco`/`fte` (u32 4), `nep`, `mop`, `set`, `dat` (`ps2_`, `sgnt`), `spac` (134,847 tiny `.bin`), `mmd`, `wap/wcb/wic/wgc`.
 
-## Size budget
-Raw: movies 1.57 GB, textures 0.76 GB, audio 0.53 GB — conversion must reduce well below 700 MB total.
+## Size budget / conversion
+Raw: movies 1.57 GB, textures 0.76 GB, audio 0.53 GB. Converted (limit 1 GB GDI): disc tree 827 MiB.
+- `convert_textures.py`: SVR -> pvrtex VQ `.DT` (`converted/tex/<sha1>.dt`, `converted/textures.csv`). 4 PVR 8bpp palettes max, so VQ instead of palettes.
+- `build_dc_afs.py`: rebuilds `one.` containers with .svr leaves replaced by .dt (same names), English only, DCZ1 = {'DCZ1', u32 raw, u32 zsize, u32 0, raw deflate} when smaller.
+- `convert_audio.py`: 48 kHz ADX -> 32 kHz ADX v4 with loops rescaled; 24 kHz and AIX copied.
+- `convert_movies.py`: SFD demux -> 320x176 MPEG-1 260 kbps GOP 30 no B-frames + 22,050 Hz ADX.
 
 ## How the game addresses AFS entries (from decomp)
 - `OnePs2Afs_InitAndWait` (0x00504D20) loads the CRI ADXF partition `\PS2ROOT\ONEPS2.AFS` as ptid 0; files are then opened by **file id = AFS index**.
