@@ -3,7 +3,7 @@
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and sets the byte at +0x10 to 1. Items: (00850B50, 0075D330, 007B1CD8), (00850B40, 0075D340, 007C6BF8), (00850B30, 0075D350, 007BE578)
 // = (vtable, vector, key address). First argument unused. Names unknown.
-// SYMBOL: func_00232E60
+// SYMBOL: CObjPathBase_BuildMessageTable
 #include "common.h"
 #ifndef DEF_W3_UNKVEC3_ARR
 #define DEF_W3_UNKVEC3_ARR
@@ -63,7 +63,7 @@ extern "C" {
 extern UnkVec3Arr D_0075D350;
 extern u8 D_007BE578[];
 }
-extern "C" void func_00232E60(void* self, void* list) {
+extern "C" void CObjPathBase_BuildMessageTable(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007B1CD8);
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathDistance(D_0075D330));
@@ -77,3 +77,4 @@ extern "C" void func_00232E60(void* self, void* list) {
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_CObjPathBase_Message_MsgGetPathContainerAndIndex(D_0075D350));
     }
 }
+/* CObjPathBase_BuildMessageTable was func_00232E60 (address 0x00232E60); evidence: analysis/naming/names.csv */

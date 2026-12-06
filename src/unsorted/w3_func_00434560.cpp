@@ -1,5 +1,5 @@
 /*
- * func_00434560 -- SLUS_218.46, 0x00434560, 520 bytes. Generated from the w3_register_new_vec3_obj pattern (4 items):
+ * GimSonicIvy_RegisterMessageHandlers -- SLUS_218.46, 0x00434560, 520 bytes. Generated from the w3_register_new_vec3_obj pattern (4 items):
  * per item, func_0010C250(list, key, new C_<vt>(D_<vec>)); key built from an address through a one-word key object
  * (sign-extended to long); C_<vt> derives from CMessageProcess_MessageCallBase (inline empty constructor), takes a 3-float vector by
  * value into x/y/z and clears the byte at +0x10. First argument unused. Names unknown (address-based).
@@ -53,7 +53,7 @@ extern u8 D_007D4A18[];
 extern u8 D_007F9B48[];
 extern u8 D_007F9B98[];
 }
-extern "C" void func_00434560(void* self, void* list) {
+extern "C" void GimSonicIvy_RegisterMessageHandlers(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007D4A18);
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgGetExternalTakeOnInfo(D_00764CD0));
@@ -71,3 +71,4 @@ extern "C" void func_00434560(void* self, void* list) {
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimSonicIvy_Message_MsgExternalTakeGetVelocity(D_00764D00));
     }
 }
+/* GimSonicIvy_RegisterMessageHandlers was func_00434560 (address 0x00434560); evidence: analysis/naming/names.csv */

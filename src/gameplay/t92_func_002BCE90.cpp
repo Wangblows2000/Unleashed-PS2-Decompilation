@@ -25,7 +25,7 @@ struct Vec {
         }
     }
 };
-extern "C" void func_002BCE90(Vec* v, u32 n) {
+extern "C" void StdVector_Reserve_F32Pair(Vec* v, u32 n) {
     if (v->cap < n) {
         if (n > 0x1FFFFFFF) {
             func_0067D008(*(void**)(D_0077F760[0] + 0xC), D_007CE2D0);
@@ -51,3 +51,4 @@ extern "C" void func_002BCE90(Vec* v, u32 n) {
         t.swap(*v);
     }
 }
+/* StdVector_Reserve_F32Pair was func_002BCE90 (address 0x002BCE90); evidence: analysis/naming/names.csv */

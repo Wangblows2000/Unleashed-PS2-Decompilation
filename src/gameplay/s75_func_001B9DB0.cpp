@@ -16,7 +16,7 @@ extern "C" void func_001856D0(void*, s32);
 extern char D_007B7A00[];
 extern f32 D_00872EE4;
 extern s32 D_008731D4;
-extern "C" void func_001B9DB0() {
+extern "C" void CSonicStateStomping_Enter() {
     Unk9DB0* s0 = func_00164070();
     void* q; f32 w; f32 t;
     if (func_00167510(s0->p114, &q, &w, 0x10A)) t = w * func_00167660(q);
@@ -42,3 +42,4 @@ extern "C" void func_001B9DB0() {
     s0->v36(0x1E);
     func_001856D0(s0, 0x1C);
 }
+/* CSonicStateStomping_Enter was func_001B9DB0 (address 0x001B9DB0); evidence: analysis/naming/names.csv */

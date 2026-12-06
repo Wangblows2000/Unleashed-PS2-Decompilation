@@ -16,7 +16,7 @@ static inline void al(int** pd, unsigned n, Z) {
     }
     *pd = p;
 }
-extern "C" void func_0017D9A0(Vec74* self, int* b, int* e) {
+extern "C" void StdVector_AssignRange_Elem4(Vec74* self, int* b, int* e) {
     int n = ((int)e - (int)b) / 4;
     int* d;
     if (self->cap < (unsigned)n) {
@@ -44,3 +44,4 @@ test:
     if (b < e) goto body;
     self->size = n;
 }
+/* StdVector_AssignRange_Elem4 was func_0017D9A0 (address 0x0017D9A0); evidence: analysis/naming/names.csv */

@@ -36,7 +36,7 @@ extern "C" void func_0036D1A0(void);
 extern "C" void func_00372800(void);
 extern "C" void func_004E7600(void);
 extern "C" void func_004E7920(void);
-extern "C" void func_004E9530(void);
+extern "C" void WorldMap_GetFlagPosition(void);
 extern "C" void func_004E9F70(void);
 extern "C" void func_00539F80(void);
 extern "C" void func_0067B488(void);
@@ -331,7 +331,7 @@ L004F1C60:
     addu v0, v0, sp
     daddu a1, s0, zero
     lw a2, 0x130(v0)
-    jal func_004E9530
+    jal WorldMap_GetFlagPosition
     addiu a3, zero, 0x1
     lwc1 $f3, 0x128(sp)
     lwc1 $f2, 0x120(sp)

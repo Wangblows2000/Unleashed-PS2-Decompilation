@@ -1,4 +1,4 @@
-// Builds a boost::shared_ptr temporary with func_002005C0(this->unk0, a, b, c) and returns func_00200CE0(this, tmp).
+// Builds a boost::shared_ptr temporary with CEventCollision_MakeSharedPtr(this->unk0, a, b, c) and returns func_00200CE0(this, tmp).
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -67,8 +67,8 @@ struct UnkSharedPtr {
     void reset() { UnkSharedPtr().swap(*this); }
 };
 #endif
-extern "C" UnkSharedPtr func_002005C0(u32 x, u32 a, u32 b, u32 c);
+extern "C" UnkSharedPtr CEventCollision_MakeSharedPtr(u32 x, u32 a, u32 b, u32 c);
 extern "C" s32 func_00200CE0(void* self, const UnkSharedPtr& sp);
 extern "C" s32 func_00200B60(u32* self, u32 a, u32 b, u32 c) {
-    return func_00200CE0(self, func_002005C0(*self, a, b, c));
+    return func_00200CE0(self, CEventCollision_MakeSharedPtr(*self, a, b, c));
 }

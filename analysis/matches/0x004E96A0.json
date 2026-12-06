@@ -2,7 +2,7 @@
   "function": "0x004E96A0",
   "module": "SLUS_218.46",
   "size": 572,
-  "symbol": "func_004E96A0",
+  "symbol": "WorldControlUi_InitAreaEntries",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -19,12 +19,12 @@
     "D_00814588": "0x00814588",
     "D_00814598": "0x00814598",
     "D_008145A8": "0x008145A8",
+    "WorldMap_GetFlagPosition": "0x004E9530",
     "__vt__7CVector": "0x0084A2C0",
     "func_000DB420": "0x000DB420",
     "func_001F93A0": "0x001F93A0",
     "func_001F94C0": "0x001F94C0",
-    "func_00218A70": "0x00218A70",
-    "func_004E9530": "0x004E9530"
+    "func_00218A70": "0x00218A70"
   },
   "relocations": [
     {
@@ -115,7 +115,7 @@
     {
       "offset": "0x114",
       "type": "R_MIPS_26",
-      "symbol": "func_004E9530"
+      "symbol": "WorldMap_GetFlagPosition"
     },
     {
       "offset": "0x124",
@@ -135,7 +135,7 @@
     {
       "offset": "0x148",
       "type": "R_MIPS_26",
-      "symbol": "func_004E9530"
+      "symbol": "WorldMap_GetFlagPosition"
     },
     {
       "offset": "0x15c",
@@ -375,11 +375,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "040ce4944ee9429953d5d23e1aefb8a19cb2b8a6b52b67f282650255240a017d",
     "source": "src/gameplay/t117_func_004E96A0.cpp",
-    "source_sha256": "806d9535bb496b41889071db36a39cdbfac922816999d28948ae44044263c855",
+    "source_sha256": "ca21ad66fb0cba6ec19a45bd038599b6df0bc9ec1d43748871c98c650dc120bc",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "d69bcfc8497ff88550bc3d1febd18a5d58ba137dda946b02756a168507fe3d56",
+    "object_sha256": "45010f94cf02f7614ac23c7e358616383638a45b5a6aafe71a496b4d32719d70",
     "compiled_function_sha256": "28e667b52c77edc8f46a5c652e96a6d317448172fd19f60a59110e06981cb009"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

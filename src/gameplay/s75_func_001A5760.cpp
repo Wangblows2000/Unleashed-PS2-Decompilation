@@ -41,4 +41,5 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CSonicStateSelectJump* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A5760() { return UnkSharedPtr(new CSonicStateSelectJump()); }
+extern "C" UnkSharedPtr CSonicStateSelectJump_MakeSharedPtr() { return UnkSharedPtr(new CSonicStateSelectJump()); }
+/* CSonicStateSelectJump_MakeSharedPtr was func_001A5760 (address 0x001A5760); evidence: analysis/naming/names.csv */

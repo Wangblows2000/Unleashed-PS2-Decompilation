@@ -1,5 +1,5 @@
 /*
- * func_004D7490 -- SLUS_218.46, 0x004D7490, 760 bytes. Generated from the w3_register_new_vec3_obj pattern (6 items):
+ * EnmDarkGaiaEye_RegisterMessageHandlers -- SLUS_218.46, 0x004D7490, 760 bytes. Generated from the w3_register_new_vec3_obj pattern (6 items):
  * per item, func_0010C250(list, key, new C_<vt>(D_<vec>)); key built from an address through a one-word key object
  * (sign-extended to long); C_<vt> derives from CMessageProcess_MessageCallBase (inline empty constructor), takes a 3-float vector by
  * value into x/y/z and clears the byte at +0x10. First argument unused. Names unknown (address-based).
@@ -71,7 +71,7 @@ extern u8 D_007BC508[];
 extern u8 D_007BDDB8[];
 extern u8 D_007BDE08[];
 }
-extern "C" void func_004D7490(void* self, void* list) {
+extern "C" void EnmDarkGaiaEye_RegisterMessageHandlers(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007A9938);
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgHitEventCollision(D_00767750));
@@ -97,3 +97,4 @@ extern "C" void func_004D7490(void* self, void* list) {
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmDarkGaiaEye_Message_MsgSwitchOn(D_007677A0));
     }
 }
+/* EnmDarkGaiaEye_RegisterMessageHandlers was func_004D7490 (address 0x004D7490); evidence: analysis/naming/names.csv */

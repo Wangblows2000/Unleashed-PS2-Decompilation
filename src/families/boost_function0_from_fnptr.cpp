@@ -1692,7 +1692,7 @@ extern "C" UnkFunction0 CPlayerSpeedPostureInput3DStandard_MakeSharedPtr_MakeFun
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E58 guard byte, 00872E60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001955F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_00195560
+// SYMBOL: CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -1705,7 +1705,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001955F0();
+void* CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -1748,8 +1748,8 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00195560() {
-    return UnkFunction0(func_001955F0);
+extern "C" UnkFunction0 CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr_MakeFunction0() {
+    return UnkFunction0(CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr);
 }
 #endif
 
@@ -1765,7 +1765,7 @@ extern "C" UnkFunction0 func_00195560() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E58 guard byte, 00872E60 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 00195790 the stored function (e.g. Create<T>).
-// SYMBOL: func_00195700
+// SYMBOL: CPlayerSpeedPostureInputOutOfStick_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -1778,7 +1778,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_00195790();
+void* CPlayerSpeedPostureInputOutOfStick_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -1821,8 +1821,8 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_00195700() {
-    return UnkFunction0(func_00195790);
+extern "C" UnkFunction0 CPlayerSpeedPostureInputOutOfStick_MakeSharedPtr_MakeFunction0() {
+    return UnkFunction0(CPlayerSpeedPostureInputOutOfStick_MakeSharedPtr);
 }
 #endif
 
@@ -5853,7 +5853,7 @@ extern "C" UnkFunction0 CSonicStateGrindJumpSide_MakeSharedPtr_MakeFunction0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A5760 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A56D0
+// SYMBOL: CSonicStateSelectJump_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -5866,7 +5866,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A5760();
+void* CSonicStateSelectJump_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -5909,8 +5909,8 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A56D0() {
-    return UnkFunction0(func_001A5760);
+extern "C" UnkFunction0 CSonicStateSelectJump_MakeSharedPtr_MakeFunction0() {
+    return UnkFunction0(CSonicStateSelectJump_MakeSharedPtr);
 }
 #endif
 
@@ -5926,7 +5926,7 @@ extern "C" UnkFunction0 func_001A56D0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A59B0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A5920
+// SYMBOL: CSonicStateJumpSelector_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -5939,7 +5939,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A59B0();
+void* CSonicStateJumpSelector_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -5982,8 +5982,8 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A5920() {
-    return UnkFunction0(func_001A59B0);
+extern "C" UnkFunction0 CSonicStateJumpSelector_MakeSharedPtr_MakeFunction0() {
+    return UnkFunction0(CSonicStateJumpSelector_MakeSharedPtr);
 }
 #endif
 
@@ -6802,7 +6802,7 @@ extern "C" UnkFunction0 CSonicStateStompingLand_MakeSharedPtr_MakeFunction0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A7070 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A6FE0
+// SYMBOL: CSonicStateAirBoost_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -6815,7 +6815,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A7070();
+void* CSonicStateAirBoost_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -6858,8 +6858,8 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A6FE0() {
-    return UnkFunction0(func_001A7070);
+extern "C" UnkFunction0 CSonicStateAirBoost_MakeSharedPtr_MakeFunction0() {
+    return UnkFunction0(CSonicStateAirBoost_MakeSharedPtr);
 }
 #endif
 
@@ -8116,7 +8116,7 @@ extern "C" UnkFunction0 CPlayerSpeedStateGoalAir_MakeSharedPtr_MakeFunction0() {
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001A94F0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001A9460
+// SYMBOL: CPlayerSpeedStateGoal_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -8129,7 +8129,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001A94F0();
+void* CPlayerSpeedStateGoal_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -8172,8 +8172,8 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001A9460() {
-    return UnkFunction0(func_001A94F0);
+extern "C" UnkFunction0 CPlayerSpeedStateGoal_MakeSharedPtr_MakeFunction0() {
+    return UnkFunction0(CPlayerSpeedStateGoal_MakeSharedPtr);
 }
 #endif
 
@@ -10744,7 +10744,7 @@ extern "C" UnkFunction0 CSonicStateBobsleighSpring_MakeSharedPtr_MakeFunction0()
 // the relocations verify. Requires -inline level>=5 or -inline bottomup (the boost chain is 5 deep).
 // 00872E98 guard byte, 00872EA0 static vtable {manager, invoker}, 000F74E0 invoker, 000F74F0 functor_manager<F>::manage,
 // 001ADBD0 the stored function (e.g. Create<T>).
-// SYMBOL: func_001ADB40
+// SYMBOL: CSonicStateBobsleighAirBoost_MakeSharedPtr_MakeFunction0
 #include "common.h"
 typedef void (*UnkFuncPtr)();
 union UnkAnyPointer {
@@ -10757,7 +10757,7 @@ typedef void* (*UnkFactory)();
 extern "C" {
 void func_000F74F0(const UnkAnyPointer& in, UnkAnyPointer& out, s32 op);
 void* func_000F74E0(UnkAnyPointer& functor);
-void* func_001ADBD0();
+void* CSonicStateBobsleighAirBoost_MakeSharedPtr();
 }
 struct UnkFunctionPtrTag {};
 struct UnkVtable {
@@ -10800,8 +10800,8 @@ struct UnkFunction0 {
         else vtable = 0;
     }
 };
-extern "C" UnkFunction0 func_001ADB40() {
-    return UnkFunction0(func_001ADBD0);
+extern "C" UnkFunction0 CSonicStateBobsleighAirBoost_MakeSharedPtr_MakeFunction0() {
+    return UnkFunction0(CSonicStateBobsleighAirBoost_MakeSharedPtr);
 }
 #endif
 

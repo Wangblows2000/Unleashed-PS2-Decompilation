@@ -14,7 +14,7 @@ extern "C" void func_00182E80(void);
 extern "C" void func_00183250(void);
 extern "C" void func_001835D0(void);
 extern "C" void func_001856C0(void);
-extern "C" void func_001E8CD0(void);
+extern "C" void Message_MsgChangeAdsorbRing_MakeSharedPtr(void);
 extern "C" void Message_MsgGetLightSpeedDashPosition_MakeSharedPtr(void);
 extern "C" void func_001F8B20(void);
 extern "C" void func_001F93A0(void);
@@ -351,7 +351,7 @@ L001DF934:
     addiu v0, v0, -0x5D40
     beqz v1, L001DFA28
     sw v0, 0x8C(sp)
-    jal func_001E8CD0
+    jal Message_MsgChangeAdsorbRing_MakeSharedPtr
     addiu a0, sp, 0x278
     lw v1, 0x278(sp)
     lw v0, 0x27C(sp)

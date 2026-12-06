@@ -20,7 +20,7 @@ extern "C" CVector func_001F9D00(void*);
 extern "C" void func_001F80F0(void*, void*);
 class O { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(int, int); };
 extern "C" void func_003CF8E0(void*);
-extern "C" void func_003CF990(void*);
+extern "C" void GimSonicST2Floor_CreateBoxShape(void*);
 extern "C" void func_003CFBE0(void*);
 extern "C" void* GimSonicST2Floor_Construct(char* t, Blk* a) {
     if (!D_00872CD8) {
@@ -44,7 +44,7 @@ extern "C" void* GimSonicST2Floor_Construct(char* t, Blk* a) {
     *(int*)(t + 0x1F0) = -1;
     *(int*)(t + 0x1F4) = -1;
     func_003CF8E0(t);
-    func_003CF990(t);
+    GimSonicST2Floor_CreateBoxShape(t);
     func_003CFBE0(t);
     {
         CVector l = func_001F9D00(t + 0xC0);

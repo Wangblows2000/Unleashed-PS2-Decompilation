@@ -32,7 +32,7 @@ extern "C" void func_002E1CD0(void);
 extern "C" void func_002E2AA0(void);
 extern "C" void func_002E4C90(void);
 extern "C" void func_002E4EB0(void);
-extern "C" void func_004E96A0(void);
+extern "C" void WorldControlUi_InitAreaEntries(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
 extern "C" asm void func_004EAEC0(void) {
@@ -535,7 +535,7 @@ L004EB600:
     sw v1, 0x4C(a0)
     sw v0, 0x50(a0)
 L004EB60C:
-    jal func_004E96A0
+    jal WorldControlUi_InitAreaEntries
     daddu a0, s4, zero
     daddu a1, s6, zero
     jal func_000DCC90

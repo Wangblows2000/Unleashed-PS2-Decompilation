@@ -3,7 +3,7 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_0010C250(void);
 #pragma schedule off
-extern "C" asm void func_000F3FE0(void) {
+extern "C" asm void TObjCamera_BuildMessageTable(void) {
     addiu sp, sp, -0x110
     addiu a0, zero, 0x18
     sd ra, 0x20(sp)
@@ -368,4 +368,4 @@ L000F4538:
     addiu sp, sp, 0x110
 }
 #pragma schedule on
-
+/* TObjCamera_BuildMessageTable was func_000F3FE0 (address 0x000F3FE0); evidence: analysis/naming/names.csv */

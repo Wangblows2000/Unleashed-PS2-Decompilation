@@ -4,7 +4,7 @@ struct P { int a, b; };
 extern "C" void func_0011AB60(void* p);
 extern "C" void sq_pushobject(void* g, P p);
 extern "C" void func_00116CB0(void* g, int x);
-extern "C" int func_0011A500(void* g, int x);
+extern "C" int sq_get(void* g, int x);
 extern "C" void func_0011A930(void* g, int x, P* o);
 extern "C" void func_00116B70(void* g, void* p);
 extern "C" void func_00116BB0(void* g, void* p);
@@ -23,7 +23,7 @@ extern "C" int SquirrelObject_GetValueInt(SquirrelObject* out, In* in, int x) {
     SquirrelObject obj;
     sq_pushobject(D_00872F70, in->p);
     func_00116CB0(D_00872F70, x);
-    bool ok = func_0011A500(D_00872F70, -2) >= 0;
+    bool ok = sq_get(D_00872F70, -2) >= 0;
     if (ok) {
         P t;
         func_0011A930(D_00872F70, -1, &t);

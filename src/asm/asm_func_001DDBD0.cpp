@@ -17,7 +17,7 @@ extern "C" void func_001DE9F0(void);
 extern "C" void func_001DEA50(void);
 extern "C" void func_001E6A50(void);
 extern "C" void func_001E7D50(void);
-extern "C" void func_001E9290(void);
+extern "C" void Message_MsgGetHomingAttackPriority_MakeSharedPtr(void);
 extern "C" void func_001E9430(void);
 extern "C" void func_001E9950(void);
 extern "C" void func_001E9E30(void);
@@ -45,7 +45,7 @@ extern "C" void func_001FA500(void);
 extern "C" void func_00201C00(void);
 extern "C" void func_002021B0(void);
 extern "C" void func_00202230(void);
-extern "C" void func_00539940(void);
+extern "C" void __dynamic_cast(void);
 extern "C" void func_0067B4B8(void);
 #pragma schedule off
 extern "C" asm void func_001DDBD0(void) {
@@ -170,7 +170,7 @@ extern "C" asm void func_001DDBD0(void) {
     addiu a1, sp, 0x5C4
     addiu a2, sp, 0x5CC
     sw zero, 0x5C4(sp)
-    jal func_001E9290
+    jal Message_MsgGetHomingAttackPriority_MakeSharedPtr
     addiu s6, sp, 0x51C
     lw v1, 0x4F8(sp)
     lw v0, 0x4FC(sp)
@@ -262,7 +262,7 @@ L001DDECC:
     addiu a1, zero, 0xC
     addiu a2, a2, -0x2248
     addiu a3, a3, 0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     sw s1, 0x14(v0)
     lui a2, 0x7C
@@ -274,7 +274,7 @@ L001DDECC:
     addiu a1, zero, 0xC
     addiu a2, a2, -0x21F8
     addiu a3, a3, 0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     sw s1, 0x14(v0)
     lw v1, 0x510(sp)
@@ -514,7 +514,7 @@ L001DE2C4:
 L001DE2C8:
     addiu a1, sp, 0x5B0
     addiu a2, sp, 0x5CC
-    jal func_001E9290
+    jal Message_MsgGetHomingAttackPriority_MakeSharedPtr
     sw zero, 0x5B0(sp)
     lw v1, 0x4C8(sp)
     lw v0, 0x4CC(sp)
@@ -711,7 +711,7 @@ L001DE564:
     addiu a1, zero, 0xC
     addiu a2, a2, -0x2248
     addiu a3, a3, 0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     sw s0, 0x14(v0)
     lw v1, 0x500(sp)

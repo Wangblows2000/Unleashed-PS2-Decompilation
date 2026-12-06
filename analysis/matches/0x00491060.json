@@ -10,6 +10,8 @@
   "words_total": 379,
   "reasons": [],
   "symbols": {
+    "CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr_MakeFunction0": "0x00195560",
+    "CPlayerSpeedPostureInputOutOfStick_MakeSharedPtr_MakeFunction0": "0x00195700",
     "CSSonicPostureInput3DFlyAttack_MakeSharedPtr_MakeFunction0": "0x00491A50",
     "CSSonicPostureInput3DFly_MakeSharedPtr_MakeFunction0": "0x004918E0",
     "CSSonicPostureInput3DStandard_MakeSharedPtr_MakeFunction0": "0x00491770",
@@ -20,8 +22,6 @@
     "List_InsertPtr": "0x00109BB0",
     "func_000D6BD0": "0x000D6BD0",
     "func_000F3E00": "0x000F3E00",
-    "func_00195560": "0x00195560",
-    "func_00195700": "0x00195700",
     "func_00491650": "0x00491650"
   },
   "relocations": [
@@ -58,7 +58,7 @@
     {
       "offset": "0xc0",
       "type": "R_MIPS_26",
-      "symbol": "func_00195560"
+      "symbol": "CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xd4",
@@ -78,7 +78,7 @@
     {
       "offset": "0x154",
       "type": "R_MIPS_26",
-      "symbol": "func_00195700"
+      "symbol": "CPlayerSpeedPostureInputOutOfStick_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x168",
@@ -433,11 +433,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "637a10fe9ac878a8187259b0c53ae2432b408f09c9645f3c7a12d7323071108d",
     "source": "src/asm/asm_v08_func_00491060.cpp",
-    "source_sha256": "27e905c6b004cf93ea55b1cd23455a0bce49cd5ffe09feddc167cbc8a8f0b5e8",
+    "source_sha256": "beb76d2edaf5235df7280862fe2a809ce63492e0fc8bda38bbf01198bfd0819f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "041ab3480e5b7968fa14149b874cd3392d17a957549f9b029d3f67c8bfa123ea",
+    "object_sha256": "2bf185058e4b3713b49dc07966be7e56a99e12aa3144608f559cc037dee88055",
     "compiled_function_sha256": "a32799326521a115d1ab6fa7d45915ed5e6778fe91a07f6c00820d330136f80b"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

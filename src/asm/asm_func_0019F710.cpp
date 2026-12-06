@@ -34,8 +34,8 @@ extern "C" void CSonicStateGrindJumpShort_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateGrindJumpBall_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateLandGrindJumpShort_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateGrindJumpSide_MakeSharedPtr_MakeFunction0(void);
-extern "C" void func_001A56D0(void);
-extern "C" void func_001A5920(void);
+extern "C" void CSonicStateSelectJump_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CSonicStateJumpSelector_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateJumpSelectorUp_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateJumpSelectorFront_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateJumpSelectorMiss_MakeSharedPtr_MakeFunction0(void);
@@ -47,7 +47,7 @@ extern "C" void CSonicStateDrift_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateDriftEnd_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateStomping_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateStompingLand_MakeSharedPtr_MakeFunction0(void);
-extern "C" void func_001A6FE0(void);
+extern "C" void CSonicStateAirBoost_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CPlayerSpeedStateReactionJump_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CPlayerSpeedStateReactionLand_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CPlayerSpeedStateReactionAttack_MakeSharedPtr_MakeFunction0(void);
@@ -65,7 +65,7 @@ extern "C" void CPlayerSpeedStateBattery_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateRunDamageMiddle_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateShoesSliding_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CPlayerSpeedStateGoalAir_MakeSharedPtr_MakeFunction0(void);
-extern "C" void func_001A9460(void);
+extern "C" void CPlayerSpeedStateGoal_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CPlayerSpeedStateExternalControl_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CPlayerSpeedStateTrickJumpSuccess_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicContext_CStateStandToSquat_MakeSharedPtr_MakeFunction0(void);
@@ -101,7 +101,7 @@ extern "C" void CSonicStateBobsleighRideOn_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateBobsleigh_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateBobsleighJump_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateBobsleighSpring_MakeSharedPtr_MakeFunction0(void);
-extern "C" void func_001ADB40(void);
+extern "C" void CSonicStateBobsleighAirBoost_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateOnWaterWalk_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CPlayerSpeedStateStop_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicStateForwardAutoRunDamage_MakeSharedPtr_MakeFunction0(void);
@@ -823,7 +823,7 @@ L001A0138:
     daddu s0, v0, zero
     beqz s0, L001A016C
     nop
-    jal func_001A56D0
+    jal CSonicStateSelectJump_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x9B0
     lw a1, -0x7168(gp)
     daddu a0, s0, zero
@@ -848,7 +848,7 @@ L001A0194:
     daddu s0, v0, zero
     beqz s0, L001A01C8
     nop
-    jal func_001A5920
+    jal CSonicStateJumpSelector_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x990
     lw a1, -0x7164(gp)
     daddu a0, s0, zero
@@ -1148,7 +1148,7 @@ L001A05E4:
     daddu s0, v0, zero
     beqz s0, L001A0618
     nop
-    jal func_001A6FE0
+    jal CSonicStateAirBoost_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x810
     lw a1, -0x7134(gp)
     daddu a0, s0, zero
@@ -1598,7 +1598,7 @@ L001A0C5C:
     daddu s0, v0, zero
     beqz s0, L001A0C90
     nop
-    jal func_001A9460
+    jal CPlayerSpeedStateGoal_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x5D0
     lw a1, -0x71BC(gp)
     daddu a0, s0, zero
@@ -2498,7 +2498,7 @@ L001A194C:
     daddu s0, v0, zero
     beqz s0, L001A1980
     nop
-    jal func_001ADB40
+    jal CSonicStateBobsleighAirBoost_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x150
     lw a1, -0x70A8(gp)
     daddu a0, s0, zero

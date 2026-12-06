@@ -10,7 +10,7 @@
 // shared_count(p) as in boost_shared_ptr_new (sp_counted_base 0x0084A720, impl 0084EEF0, BOOST_NO_EXCEPTIONS path with
 // delete p through virtual slot 0, bad_alloc 0x0084A6B0 : exception 0x0084A6A0), sp_enable_shared_from_this
 // 0x000E9D30. Argument types unknown (32-bit words).
-// SYMBOL: func_001E9290
+// SYMBOL: Message_MsgGetHomingAttackPriority_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W13_SP_NEW_HEAP_COMMON
 #define DEF_W13_SP_NEW_HEAP_COMMON
@@ -70,7 +70,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetHomingAttackPriority* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001E9290(u32 a, const u32& b) {
+extern "C" UnkSharedPtr Message_MsgGetHomingAttackPriority_MakeSharedPtr(u32 a, const u32& b) {
     HeapStack_Push(2);
     Message_MsgGetHomingAttackPriority* p = new Message_MsgGetHomingAttackPriority(a, b);
     HeapStack_Pop();

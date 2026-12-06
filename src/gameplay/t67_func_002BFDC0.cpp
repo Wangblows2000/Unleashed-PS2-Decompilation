@@ -10,7 +10,7 @@ struct It {
 struct Map { char pad[4]; char hdr[8]; Node* first; };
 extern "C" void func_000FEA60(It*);
 extern "C" s32 func_002C0000(void*);
-extern "C" void func_002C00C0(void*, f32);
+extern "C" void BoostFunction_InvokeChecked_F32Arg(void*, f32);
 extern "C" void func_002BFE90(Map*, It);
 extern "C" void func_002BFDC0(Map* m, f32* t) {
     It it(m->first);
@@ -19,7 +19,7 @@ extern "C" void func_002BFDC0(Map* m, f32* t) {
         It nx(it);
         func_000FEA60(&nx);
         if (func_002C0000(it.p->x2C)) {
-            func_002C00C0(it.p->x18, *t);
+            BoostFunction_InvokeChecked_F32Arg(it.p->x18, *t);
             if (it.p->x40) {
                 if (--it.p->x40 == 0) func_002BFE90(m, it);
             }

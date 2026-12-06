@@ -17,7 +17,7 @@ extern "C" void func_00188DC0(void*, s32);
 extern s32 D_00870EF0;
 extern s32 D_008731C8;
 extern f32 D_00872EAC;
-extern "C" void func_001B3AE0(void* a) {
+extern "C" void CSonicContext_CStateSliding_Enter(void* a) {
     Unk3AE0* s0 = func_00164070(a);
     void* q; f32 w;
     char tmpb[24];
@@ -39,3 +39,4 @@ extern "C" void func_001B3AE0(void* a) {
     s0->v36(0x1E);
     func_00188DC0(s0, D_008731C8);
 }
+/* CSonicContext_CStateSliding_Enter was func_001B3AE0 (address 0x001B3AE0); evidence: analysis/naming/names.csv */

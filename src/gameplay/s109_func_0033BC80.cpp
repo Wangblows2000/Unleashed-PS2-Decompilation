@@ -11,7 +11,7 @@ extern "C" void func_00217220(void*);
 extern "C" void func_00218350(void*, void*, s32);
 extern "C" void func_00332800(void*, void*, s32);
 extern "C" void func_000D2760(void*, s32);
-extern "C" void func_0033BC80(char* self) {
+extern "C" void ResultUi_LoadProject(char* self) {
     LoadNcpFilesFromArchive(self + 0x150);
     if (D_0087F7C4[0] == 0) func_00216E00(self + 0x1A4, func_00222FE0(self + 0x150, D_007D53E8));
     else func_00216E00(self + 0x1A4, func_00222FE0(self + 0x150, D_007D53F8));
@@ -37,3 +37,4 @@ extern "C" void func_0033BC80(char* self) {
         }
     }
 }
+/* ResultUi_LoadProject was func_0033BC80 (address 0x0033BC80); evidence: analysis/naming/names.csv */

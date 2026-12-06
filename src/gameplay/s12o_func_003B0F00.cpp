@@ -27,7 +27,7 @@ extern "C" void func_003B9EE0(void*); extern "C" void func_003AFD30(void*); exte
 extern "C" void func_003AFBD0(void*); extern "C" void func_0039EB20(void*);
 extern "C" void func_002C5000(void*, s32, s32, s32);
 extern "C" void func_003AEA30(void*, f32);
-extern "C" void func_0039F6C0(void*); extern "C" void func_003A59E0(void*);
+extern "C" void func_0039F6C0(void*); extern "C" void CockpitHud_UpdateQteButton(void*);
 extern "C" void func_003B65B0(void*); extern "C" void func_003B6A00(void*);
 struct Bs { Bs(void* s, const char* a, const char* b) { func_002194A0(this, s, a, b, 1); } };
 class CSDLIB_RCPtr_CSDLIB_CScene : public Bs { public: CSDLIB_RCPtr_CSDLIB_CScene(void* s, const char* a, const char* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
@@ -115,7 +115,7 @@ extern "C" s32 func_003B0F00(S3B0F00* s, f32 f) {
                 func_0039F6C0(s);
             } else if (D_0087F7B0[0] == 0x58) {
                 func_0039F6C0(s);
-                func_003A59E0(s);
+                CockpitHud_UpdateQteButton(s);
             }
             if (func_002173B0(s->p870, D_007F0720) && func_00217440(s->p870, D_007F0720, D_007EFED0)) {
                 func_002178B0(s->p870, D_007F0720);

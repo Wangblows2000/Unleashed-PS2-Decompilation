@@ -23,7 +23,7 @@ extern "C" void func_001F9300(void);
 extern "C" void func_001F93C0(void);
 extern "C" void func_00360F50(void);
 extern "C" void func_00539590(void);
-extern "C" void func_00539940(void);
+extern "C" void __dynamic_cast(void);
 extern "C" void func_00688688(void);
 #pragma schedule off
 extern "C" asm void func_00186E10(void) {
@@ -156,7 +156,7 @@ L00186FC0:
     daddu a1, zero, zero
     addiu a2, a2, -0x17D8
     addiu a3, a3, -0x2818
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     daddu s0, v0, zero
     addiu a0, sp, 0x130

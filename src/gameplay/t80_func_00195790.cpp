@@ -34,7 +34,7 @@ struct boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfStick : boost
 extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct R195790 { CPlayerSpeedPostureInputOutOfStick* px; boost_detail_sp_counted_base* pi; };
-extern "C" void func_00195790(R195790* t) {
+extern "C" void CPlayerSpeedPostureInputOutOfStick_MakeSharedPtr(R195790* t) {
     CPlayerSpeedPostureInputOutOfStick* o = new CPlayerSpeedPostureInputOutOfStick();
     t->px = o;
     t->pi = 0;
@@ -45,3 +45,4 @@ extern "C" void func_00195790(R195790* t) {
     }
     func_000E9D30(&t->pi, o, o);
 }
+/* CPlayerSpeedPostureInputOutOfStick_MakeSharedPtr was func_00195790 (address 0x00195790); evidence: analysis/naming/names.csv */

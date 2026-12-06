@@ -8,7 +8,7 @@ extern "C" s32 func_001090D0(void*, s32);
 extern "C" void func_002152F0(s32, void*);
 extern "C" s32 func_00109540(void*, s32);
 extern "C" void func_001FE260(s32, void*);
-extern "C" void func_00359040(void*);
+extern "C" void GimEvilPendulum_SendDamageToPlayer(void*);
 extern "C" void func_00359560(void*, void*);
 extern "C" s32 func_002F39E0(void*, void*);
 extern "C" s32 func_00358FC0(u8* p0) {
@@ -18,7 +18,7 @@ extern "C" s32 func_00358FC0(u8* p0) {
     func_002152F0(r1, p0 + 0xC0);
     s32 r3 = func_00109540(p0, 0);
     func_001FE260(r3, p0 + 0xC0);
-    func_00359040(p0);
+    GimEvilPendulum_SendDamageToPlayer(p0);
     func_00359560((u8*)&l20, p0);
     s32 r7 = func_002F39E0(p0 + 0x1FC, (u8*)&l20);
     return r7;

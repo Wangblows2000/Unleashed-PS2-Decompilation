@@ -11,7 +11,7 @@ extern "C" void func_001F93A0(void);
 extern "C" void func_001F9D00(void);
 extern "C" void func_001FA490(void);
 extern "C" void func_001FD0F0(void);
-extern "C" void func_003D18A0(void);
+extern "C" void GimSonicST2Wall_SendMsgChangeCamera(void);
 extern "C" void func_003D7DF0(void);
 extern "C" void func_003D8380(void);
 #pragma schedule off
@@ -196,7 +196,7 @@ L003D17D4:
 L003D181C:
     daddu a0, s0, zero
 L003D1820:
-    jal func_003D18A0
+    jal GimSonicST2Wall_SendMsgChangeCamera
     nop
     addiu v0, zero, 0x1
     sw v0, 0x210(s0)

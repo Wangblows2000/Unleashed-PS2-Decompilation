@@ -6,12 +6,12 @@
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
 // SYMBOL: func_003207B0
 #include "common.h"
-extern "C" void* func_00539940(void*, void*, void*, void*, void*);
+extern "C" void* __dynamic_cast(void*, void*, void*, void*, void*);
 extern void* D_00872CAC;
 extern u8 D_007A6960[];
 extern u8 D_007C52A8[];
 extern "C" void* func_003207B0() {
     void* t1 = D_00872CAC;
-    return func_00539940(t1, (void*)0, (void*)D_007C52A8, (void*)D_007A6960, (void*)0);
+    return __dynamic_cast(t1, (void*)0, (void*)D_007C52A8, (void*)D_007A6960, (void*)0);
 }
 #endif

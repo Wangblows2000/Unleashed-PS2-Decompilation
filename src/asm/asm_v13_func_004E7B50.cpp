@@ -27,7 +27,7 @@ extern "C" void func_002B9A80(void);
 extern "C" void CVectorSq_Destruct(void);
 extern "C" void func_00317830(void);
 extern "C" void func_004E8D80(void);
-extern "C" void func_004E9530(void);
+extern "C" void WorldMap_GetFlagPosition(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
 extern "C" asm void func_004E7B50(void) {
@@ -100,7 +100,7 @@ L004E7C30:
     addiu a0, sp, 0xA0
     daddu a1, s4, zero
     daddu a2, s5, zero
-    jal func_004E9530
+    jal WorldMap_GetFlagPosition
     daddu a3, zero, zero
     addiu a0, sp, 0x90
     addiu a1, s0, 0x20

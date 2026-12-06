@@ -2,7 +2,7 @@
   "function": "0x0039E550",
   "module": "SLUS_218.46",
   "size": 1484,
-  "symbol": "func_0039E550",
+  "symbol": "CsdDisp_BuildMessageTable",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -262,13 +262,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "34194814b629a1adb805e589b840b905bca5f0c1807ce66d1c7df4866c2e7fe7",
     "source": "src/asm/asm_func_0039E550.cpp",
-    "source_sha256": "8e4b9930ab787099d445b7704adc4b266c32d4eb59c523fb05db45d51c478dfa",
+    "source_sha256": "4e9e423e208baa8cf34b683bb981d7fa69889a9203aa596ac90ff8058a8043db",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "95af77d085fd96b2928d8d6e2575cc81a09f30035d8c4e84bfdf9bcb22075070",
+    "object_sha256": "75e8e5af72dac2f287f5d2c96bb2246601090b7e869c35992cf28ce3c11f9bc1",
     "compiled_function_sha256": "74133e2a0b4ad3d3b5459d5c2a3fcf4624ee95683efdb4dc76399e12a8f53b04"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

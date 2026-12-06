@@ -40,7 +40,7 @@ struct boost_detail_sp_counted_impl_p_CPlayerSpeedPostureInputOutOfControl : boo
 extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct R { CPlayerSpeedPostureInputOutOfControl* px; boost_detail_sp_counted_base* pi; };
-extern "C" void func_001955F0(R* t) {
+extern "C" void CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr(R* t) {
     CPlayerSpeedPostureInputOutOfControl* o = new CPlayerSpeedPostureInputOutOfControl;
     t->px = o;
     t->pi = 0;
@@ -51,3 +51,4 @@ extern "C" void func_001955F0(R* t) {
     }
     func_000E9D30(&t->pi, o, o);
 }
+/* CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr was func_001955F0 (address 0x001955F0); evidence: analysis/naming/names.csv */

@@ -8,7 +8,7 @@
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (008567C0, 00761B10, 007CAA48), (008567B0, 00761B20, 007CAB88), (008567A0, 00761B30, 007C9DF8)
 // = (vtable, vector, key address). First argument unused. Names unknown.
-// SYMBOL: func_003C0020
+// SYMBOL: GimEvilShutter_BuildMessageTable
 #include "common.h"
 #ifndef DEF_W3_UNKVEC3_ARR
 #define DEF_W3_UNKVEC3_ARR
@@ -68,7 +68,7 @@ extern "C" {
 extern UnkVec3Arr D_00761B30;
 extern u8 D_007C9DF8[];
 }
-extern "C" void func_003C0020(void* self, void* list) {
+extern "C" void GimEvilShutter_BuildMessageTable(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007CAA48);
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilShutter_Message_MsgGetActionInfoEvilAction(D_00761B10));
@@ -91,7 +91,7 @@ extern "C" void func_003C0020(void* self, void* list) {
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (00857390, 00761EC0, 007CAA48), (00857380, 00761ED0, 007CAB88), (00857370, 00761EE0, 007C9DF8)
 // = (vtable, vector, key address). First argument unused. Names unknown.
-// SYMBOL: func_003D9D90
+// SYMBOL: GimEvilLever_BuildMessageTable
 #include "common.h"
 #ifndef DEF_W3_UNKVEC3_ARR
 #define DEF_W3_UNKVEC3_ARR
@@ -151,7 +151,7 @@ extern "C" {
 extern UnkVec3Arr D_00761EE0;
 extern u8 D_007C9DF8[];
 }
-extern "C" void func_003D9D90(void* self, void* list) {
+extern "C" void GimEvilLever_BuildMessageTable(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007CAA48);
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilLever_Message_MsgGetActionInfoEvilAction(D_00761EC0));
@@ -174,7 +174,7 @@ extern "C" void func_003D9D90(void* self, void* list) {
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (00857BF0, 00763720, 007F6318), (00857BE0, 00763730, 007B1D88), (00857BD0, 00763740, 007F6368)
 // = (vtable, vector, key address). First argument unused. Names unknown.
-// SYMBOL: func_004018A0
+// SYMBOL: GimSonicReactionPlate_BuildMessageTable
 #include "common.h"
 #ifndef DEF_W3_UNKVEC3_ARR
 #define DEF_W3_UNKVEC3_ARR
@@ -234,7 +234,7 @@ extern "C" {
 extern UnkVec3Arr D_00763740;
 extern u8 D_007F6368[];
 }
-extern "C" void func_004018A0(void* self, void* list) {
+extern "C" void GimSonicReactionPlate_BuildMessageTable(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007F6318);
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimSonicReactionPlate_Message_MsgDeactivate(D_00763720));
@@ -257,7 +257,7 @@ extern "C" void func_004018A0(void* self, void* list) {
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and clears the byte at +0x10. Items: (00857F40, 00763B88, 007CAA48), (00857F30, 00763B98, 007CAB88), (00857F20, 00763BA8, 007C9DF8)
 // = (vtable, vector, key address). First argument unused. Names unknown.
-// SYMBOL: func_00410C00
+// SYMBOL: GimEvilCrank_BuildMessageTable
 #include "common.h"
 #ifndef DEF_W3_UNKVEC3_ARR
 #define DEF_W3_UNKVEC3_ARR
@@ -317,7 +317,7 @@ extern "C" {
 extern UnkVec3Arr D_00763BA8;
 extern u8 D_007C9DF8[];
 }
-extern "C" void func_00410C00(void* self, void* list) {
+extern "C" void GimEvilCrank_BuildMessageTable(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007CAA48);
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimEvilCrank_Message_MsgGetActionInfoEvilAction(D_00763B88));

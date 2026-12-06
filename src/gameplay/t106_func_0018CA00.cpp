@@ -56,7 +56,7 @@ extern "C" char D_007B19A8[];
 extern "C" char D_007A8FC0[];
 extern "C" CVector func_000DB420(CVector*, const CVector&);
 extern "C" s32 func_0018F4C0(void*, void*);
-extern "C" void* func_00539940(void*, s32, void*, void*, s32);
+extern "C" void* __dynamic_cast(void*, s32, void*, void*, s32);
 extern "C" CVector func_002157E0(void*, CVector*);
 extern "C" s32 func_0018F720(void*, void*, f32*);
 extern "C" void func_00190460(void*);
@@ -67,8 +67,8 @@ extern "C" void func_0018CA00(T18CA00* s, s32 k) {
     s->b240 = s->ent[k].b0;
     func_000DB420(&s->v250, s->ent[k].v10);
     s->i280 = func_0018F4C0(s, s->ent[k].p30);
-    void* d1 = func_00539940(s->ent[k].p30, 0, D_007B1928, D_007A8FC0, 0);
-    void* d2 = func_00539940(s->ent[k].p30, 0, D_007B19A8, D_007A8FC0, 0);
+    void* d1 = __dynamic_cast(s->ent[k].p30, 0, D_007B1928, D_007A8FC0, 0);
+    void* d2 = __dynamic_cast(s->ent[k].p30, 0, D_007B19A8, D_007A8FC0, 0);
     if (d1) {
         f32 out;
         func_000DB420(&s->v260, func_002157E0(d1, &s->ent[k].v20));

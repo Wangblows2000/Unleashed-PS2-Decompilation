@@ -2,7 +2,7 @@
   "function": "0x000F3FE0",
   "module": "SLUS_218.46",
   "size": 1404,
-  "symbol": "func_000F3FE0",
+  "symbol": "TObjCamera_BuildMessageTable",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -242,13 +242,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ca3952da03bb2de83d91053de245c7232c8fd56b063faf9f6428e59aad8ab6c6",
     "source": "src/asm/asm_func_000F3FE0.cpp",
-    "source_sha256": "a55443772c27075b5ac44f8918e64faf3f957da83023fa9b1782b28ba9ce6b75",
+    "source_sha256": "51f9d8bc01699d3943d53f6cdbb2f6100757bafa20a61308beb7b46a6db404cd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "441e1b1288cb7af6d34d6e2f80e191ee7666fd1a43e6cb3db21bd844238be1d9",
+    "object_sha256": "77fcfd0bf307707b6cf7fa4f565807ba84976bc22cd875003b34016eb1d6fedb",
     "compiled_function_sha256": "198edc2204e1155c235524e11c2df3b58d24030c84bab6f8bfc1ed01260f4ded"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

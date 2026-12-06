@@ -128,7 +128,7 @@ extern "C" void func_00185AB0(void* e, f32 f);
 extern "C" void func_00183660(void* e);
 extern "C" void func_001DC470(void* e);
 extern "C" UnkSharedPtr func_00163F10(void* p, const CO_000DCC90_000D2760& a, f32 f);
-extern "C" void func_001B4480(void* self) {
+extern "C" void CSonicContext_CStateStumbleAir_Enter(void* self) {
     W21E* e = func_00164070();
     if (func_00182E50(e)) {
         func_00163F10(self, CO_000DCC90_000D2760(D_00870F0C), 0.0f);
@@ -145,3 +145,4 @@ extern "C" void func_001B4480(void* self) {
         e->unk_v35(CO_000DCC90_000D2760(D_007B6F70));
     }
 }
+/* CSonicContext_CStateStumbleAir_Enter was func_001B4480 (address 0x001B4480); evidence: analysis/naming/names.csv */

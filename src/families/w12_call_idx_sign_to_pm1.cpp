@@ -27,12 +27,12 @@ extern "C" s32 func_00120D70(void* a) {
 
 /* SLUS_218.46 0x00120DA0 (40 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: `if (func_0011C250(a, n) >= 0) return 1; return -1;` with n = (s16)N0 (e.g. -2: a Squirrel stack index). Real names unknown.
-// SYMBOL: func_00120DA0
+// Family template: `if (sq_createinstance(a, n) >= 0) return 1; return -1;` with n = (s16)N0 (e.g. -2: a Squirrel stack index). Real names unknown.
+// SYMBOL: sq_createinstance_ToPlusMinus1
 #include "common.h"
-extern "C" s32 func_0011C250(void* a, s32 n);
-extern "C" s32 func_00120DA0(void* a) {
-    if (func_0011C250(a, (s16)65535) >= 0) return 1;
+extern "C" s32 sq_createinstance(void* a, s32 n);
+extern "C" s32 sq_createinstance_ToPlusMinus1(void* a) {
+    if (sq_createinstance(a, (s16)65535) >= 0) return 1;
     return -1;
 }
 #endif

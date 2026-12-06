@@ -11,6 +11,7 @@
   "reasons": [],
   "symbols": {
     "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
+    "CockpitHud_UpdateQteButton": "0x003A59E0",
     "D_007EFED0": "0x007EFED0",
     "D_007EFED8": "0x007EFED8",
     "D_007EFEE8": "0x007EFEE8",
@@ -50,7 +51,6 @@
     "func_002C5000": "0x002C5000",
     "func_0039EB20": "0x0039EB20",
     "func_0039F6C0": "0x0039F6C0",
-    "func_003A59E0": "0x003A59E0",
     "func_003ABF00": "0x003ABF00",
     "func_003AEA30": "0x003AEA30",
     "func_003AFBD0": "0x003AFBD0",
@@ -575,7 +575,7 @@
     {
       "offset": "0x33c",
       "type": "R_MIPS_26",
-      "symbol": "func_003A59E0"
+      "symbol": "CockpitHud_UpdateQteButton"
     },
     {
       "offset": "0x348",
@@ -1500,11 +1500,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1617503ec713ead1c3f37c364853c8acfc7879ddebc45c6783fa42a801f73401",
     "source": "src/gameplay/s12o_func_003B0F00.cpp",
-    "source_sha256": "aafd692649536823206ea994d09e37caacca682a5ea9e37872e016e737fd80c9",
+    "source_sha256": "1f9e44c14ad52ebf70b67daa2b75e3b99bc0d66268657b43ccd946f8624757d0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "22a4b9c50066091ad87738bba1e08de905d5d54823db2487db5dffa16fcb09c9",
+    "object_sha256": "bdce611871d9245d0280c1775dac37d295a29fab0eff401aa6e924bda0647c39",
     "compiled_function_sha256": "d9d6eac6930c84b326d8c306c6ca5aa7d9036322d2f3d146ec7dbaa8abea0da9"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

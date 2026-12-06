@@ -2,7 +2,7 @@
 extern "C" s32 func_00119AD0(void*);
 extern "C" s32 sq_getstring(void*, s32, void*);
 extern "C" void sq_getinteger(void*, s32, void*);
-extern "C" s32 func_00119400(void*, s32);
+extern "C" s32 sq_getsize(void*, s32);
 extern "C" char* func_00682150(char*, char*);
 extern "C" void func_00116CB0(void*, s32);
 extern "C" s32 sq_throwerror(void*, const char*);
@@ -17,7 +17,7 @@ extern "C" s32 _string_find(void* self) {
             if (sq_getstring(self, 2, &p34) >= 0) {
                 if (n > 2) sq_getinteger(self, 3, &x3c);
                 s32 idx = x3c;
-                if (idx < func_00119400(self, 1)) {
+                if (idx < sq_getsize(self, 1)) {
                     if (idx >= 0) {
                         char* r = func_00682150(p38 + idx, p34);
                         if (r) {

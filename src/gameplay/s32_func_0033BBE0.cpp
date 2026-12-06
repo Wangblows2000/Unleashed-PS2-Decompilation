@@ -11,7 +11,7 @@ extern "C" s32 func_00216E60(void*);
 extern "C" void func_00216F00(void*);
 extern "C" void func_00217140(void*);
 extern "C" void func_00217220(void*);
-extern "C" void func_0033BBE0(O32* self) {
+extern "C" void ResultWindowUi_LoadScene(O32* self) {
     LoadNcpFilesFromArchive(&self->k);
     if (D_0087F7C4[0] == 0) {
         func_00216E00(&self->m, func_00222FE0(&self->k, D_007D53B0));
@@ -24,3 +24,4 @@ extern "C" void func_0033BBE0(O32* self) {
         func_00217220(&self->m);
     }
 }
+/* ResultWindowUi_LoadScene was func_0033BBE0 (address 0x0033BBE0); evidence: analysis/naming/names.csv */

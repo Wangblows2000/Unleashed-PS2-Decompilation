@@ -24,7 +24,7 @@ extern "C" void func_00260100(void);
 extern "C" void func_002676B0(void);
 extern "C" void func_00272480(void);
 extern "C" void func_002745C0(void);
-extern "C" void func_00274F70(void);
+extern "C" void Message_MsgForReadyEvilAction_MakeSharedPtr(void);
 extern "C" void func_003EB6D0(void);
 extern "C" void func_003EC830(void);
 extern "C" void func_003EC8E0(void);
@@ -143,7 +143,7 @@ L00271D68:
 L00271D80:
     sw v0, 0x8(s4)
 L00271D84:
-    jal func_00274F70
+    jal Message_MsgForReadyEvilAction_MakeSharedPtr
     addiu a0, sp, 0x108
     lw v1, 0x108(sp)
     lw v0, 0x10C(sp)

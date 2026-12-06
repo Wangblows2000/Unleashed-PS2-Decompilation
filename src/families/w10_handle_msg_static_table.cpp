@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x0037BB30 (204 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: message handler with a lazily built static table: on first call the table object D_00890CA0 is
-// cleared (func_000FAF80, map clear-like) and filled by func_0037BC60(this, &table), guarded by the byte D_008733D8 ($gp).
+// cleared (func_000FAF80, map clear-like) and filled by EnmBraveHeart_BuildMessageTable(this, &table), guarded by the byte D_008733D8 ($gp).
 // Then the per-object flag at +0x990 is set once (counting objects in D_008733DC). A sub-handler embedded at
 // +3076 gets the message first (virtual slot 0); otherwise func_0010C1A0(&this->m20, msg, &table) dispatches it.
 // Returns 1 if handled, else 0. Names and roles TENTATIVE (layout from the code).
@@ -30,12 +30,12 @@ extern "C" u8 D_008733D8;
 extern "C" W10HmTable D_00890CA0;
 extern "C" s32 D_008733DC;
 extern "C" void func_000FAF80(W10HmTable* t);
-extern "C" void func_0037BC60(W10HmObj_0037BB30* self, W10HmTable* t);
+extern "C" void EnmBraveHeart_BuildMessageTable(W10HmObj_0037BB30* self, W10HmTable* t);
 extern "C" s32 func_0010C1A0(void* m, void* msg, W10HmTable* t);
 extern "C" s32 func_0037BB30(W10HmObj_0037BB30* self, void* msg) {
     if (!D_008733D8) {
         func_000FAF80(&D_00890CA0);
-        func_0037BC60(self, &D_00890CA0);
+        EnmBraveHeart_BuildMessageTable(self, &D_00890CA0);
         D_008733D8 = 1;
     }
     W10HmTable* t = &D_00890CA0;

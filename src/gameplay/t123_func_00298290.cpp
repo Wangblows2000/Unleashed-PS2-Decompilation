@@ -17,7 +17,7 @@ struct S {
 };
 extern "C" char D_007CBEE0[];
 extern "C" void* D_00872F48;
-extern "C" SP func_0029A370();
+extern "C" SP Message_MsgGetRestartInfo_MakeSharedPtr();
 extern "C" SP Message_MsgEnablePlayerPad_MakeSharedPtr(const u8& b);
 extern "C" int* func_001EDBA0(void* o);
 extern "C" void func_001EDBB0(void* o);
@@ -28,7 +28,7 @@ extern "C" void func_00298290(S* self) {
     self->b155 = 0;
     self->i1B0 = 2;
     self->i1B4 = 0;
-    SP sp = func_0029A370();
+    SP sp = Message_MsgGetRestartInfo_MakeSharedPtr();
     lg(self, 0x8B8, sp);
     int* r = func_001EDBA0(D_00872F48);
     if (sp.px[0x10] == 1) {

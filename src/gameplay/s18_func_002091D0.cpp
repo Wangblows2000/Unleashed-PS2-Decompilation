@@ -10,7 +10,7 @@ extern "C" CVector func_00184270(void*);
 extern "C" void func_001859B0(void*, void*);
 extern "C" void func_000DCC90(void*, void*);
 extern "C" void func_000D2760(void*, s32);
-extern "C" void func_002091D0() {
+extern "C" void CPlayerSpeedStateWallJump_Enter() {
     UnkVirt_002091D0* s = func_00164070();
     Str16 l;
     func_0016E2C0(s, 0x40);
@@ -21,3 +21,4 @@ extern "C" void func_002091D0() {
     s->v35(&l);
     func_000D2760(&l, -1);
 }
+/* CPlayerSpeedStateWallJump_Enter was func_002091D0 (address 0x002091D0); evidence: analysis/naming/names.csv */

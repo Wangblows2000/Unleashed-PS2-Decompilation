@@ -10,14 +10,14 @@
   "words_total": 42,
   "reasons": [],
   "symbols": {
-    "func_002007C0": "0x002007C0",
+    "CEventCollision_MakeSharedPtr_2": "0x002007C0",
     "func_00200CE0": "0x00200CE0"
   },
   "relocations": [
     {
       "offset": "0x30",
       "type": "R_MIPS_26",
-      "symbol": "func_002007C0"
+      "symbol": "CEventCollision_MakeSharedPtr_2"
     },
     {
       "offset": "0x3c",
@@ -42,13 +42,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7847eaf7e8dbea6579813ad84e2088b323bc5c6d6ffdcfa5a74e391d54efdb83",
     "source": "src/library/w8_func_00200C00.cpp",
-    "source_sha256": "fcd47326636c20fcb73369a29680d18fe67341de7dbd4ffd4d2355bb8477dd21",
+    "source_sha256": "08efcbabb1b3cd7609f43fc4303dee6eff26bd33394f183ba23b2b8daff11efd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "9e816cb48dbe49206e452d582aa925b532cb808fbf1893571599d337d3c0d0df",
+    "object_sha256": "34d01e7cd697ea99c352c799a6013f64372ea32818096afefc7dbca73e705285",
     "compiled_function_sha256": "4ce196b858469f38086899fc61739593cbcee4dec7e552a810ce62fea18587be"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-25"
+  "date": "2026-12-06"
 }

@@ -63,7 +63,7 @@ s32 func_00167510(void* a, void** p, f32* f, s32 id);
 f32 func_00167660(void* p);
 f32 func_00184230(O* o);
 UnkSharedPtr func_00164410(void* self);
-void* func_00539940(void* p, s32 a, void* b, void* c, s32 d);
+void* __dynamic_cast(void* p, s32 a, void* b, void* c, s32 d);
 s32 func_00176C10(void* a, s32 b);
 void func_0016E2C0(O* o, s32 a);
 s32 func_00191D50(O* o, s32 a);
@@ -86,7 +86,7 @@ extern "C" void func_001B54B0(void* self) {
         func_00163F10(self, UnkStr(D_00870F24), 0.0f);
         return;
     }
-    void* c = func_00539940(func_00164410(self).px, 0, D_007AE7C0, D_007A8CB0, 0);
+    void* c = __dynamic_cast(func_00164410(self).px, 0, D_007AE7C0, D_007A8CB0, 0);
     if (func_00176C10(c, 4)) func_0016E2C0(o, 0xB6);
     else func_0016E2C0(o, 3);
     if (func_00191D50(o, 0xA)) func_00191D70(o);

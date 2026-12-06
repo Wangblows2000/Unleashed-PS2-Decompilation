@@ -55,7 +55,7 @@ extern "C" void func_00360D80(void);
 extern "C" void func_00360DA0(void);
 extern "C" void func_00396730(void);
 extern "C" void func_00396740(void);
-extern "C" void func_00539940(void);
+extern "C" void __dynamic_cast(void);
 #pragma schedule off
 extern "C" asm void func_001C3E20(void) {
     addiu sp, sp, -0x440
@@ -178,7 +178,7 @@ L001C3F80:
     daddu a1, zero, zero
     addiu a2, a2, 0x79E8
     addiu a3, a3, -0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     daddu a0, v0, zero
     jal func_001B9CD0
@@ -223,7 +223,7 @@ L001C4068:
     daddu a1, zero, zero
     addiu a2, a2, 0x76F8
     addiu a3, a3, -0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     daddu a0, v0, zero
     jal func_001B7D00
@@ -268,7 +268,7 @@ L001C4110:
     daddu a1, zero, zero
     addiu a2, a2, -0x17A0
     addiu a3, a3, -0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     lw t9, 0x0(v0)
     daddu a0, v0, zero
@@ -315,7 +315,7 @@ L001C41C0:
     daddu a1, zero, zero
     addiu a2, a2, -0x6670
     addiu a3, a3, -0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     daddu a0, v0, zero
     jal func_00360D80
@@ -360,7 +360,7 @@ L001C4268:
     daddu a1, zero, zero
     addiu a2, a2, -0x6610
     addiu a3, a3, -0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     daddu a0, v0, zero
     jal func_00360590
@@ -405,7 +405,7 @@ L001C4310:
     daddu a1, zero, zero
     addiu a2, a2, -0x65B0
     addiu a3, a3, -0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     daddu a0, v0, zero
     jal func_003608A0
@@ -450,7 +450,7 @@ L001C43B8:
     daddu a1, zero, zero
     addiu a2, a2, -0x6550
     addiu a3, a3, -0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     daddu a0, v0, zero
     jal func_00396730
@@ -694,7 +694,7 @@ L001C4724:
     daddu a1, zero, zero
     addiu a2, a2, 0x79E8
     addiu a3, a3, -0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     daddu a0, v0, zero
     jal func_001B9D40
@@ -743,7 +743,7 @@ L001C47E4:
     daddu a1, zero, zero
     addiu a2, a2, 0x76F8
     addiu a3, a3, -0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     daddu a0, v0, zero
     jal func_001B7DD0
@@ -792,7 +792,7 @@ L001C48A4:
     daddu a1, zero, zero
     addiu a2, a2, -0x17A0
     addiu a3, a3, -0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     lw t9, 0x0(v0)
     daddu a0, v0, zero
@@ -843,7 +843,7 @@ L001C496C:
     daddu a1, zero, zero
     addiu a2, a2, -0x6670
     addiu a3, a3, -0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     daddu a0, v0, zero
     jal func_00360DA0
@@ -892,7 +892,7 @@ L001C4A2C:
     daddu a1, zero, zero
     addiu a2, a2, -0x6610
     addiu a3, a3, -0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     daddu a0, v0, zero
     jal func_003605B0
@@ -941,7 +941,7 @@ L001C4AEC:
     daddu a1, zero, zero
     addiu a2, a2, -0x65B0
     addiu a3, a3, -0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     daddu a0, v0, zero
     jal func_003608C0
@@ -990,7 +990,7 @@ L001C4BAC:
     daddu a1, zero, zero
     addiu a2, a2, -0x6550
     addiu a3, a3, -0x7350
-    jal func_00539940
+    jal __dynamic_cast
     daddu t0, zero, zero
     daddu a0, v0, zero
     jal func_00396740

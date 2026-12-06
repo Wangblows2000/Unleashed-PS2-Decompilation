@@ -52,9 +52,10 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgGetRestartInfo* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0029A370() {
+extern "C" UnkSharedPtr Message_MsgGetRestartInfo_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgGetRestartInfo* p = new Message_MsgGetRestartInfo();
     HeapStack_Pop();
     return UnkSharedPtr(p);
 }
+/* Message_MsgGetRestartInfo_MakeSharedPtr was func_0029A370 (address 0x0029A370); evidence: analysis/naming/names.csv */

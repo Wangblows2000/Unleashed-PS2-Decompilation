@@ -6,7 +6,7 @@
 // Family template: variant of w10_handle_msg_static_table with the flag at +272 and the sub-handler at +376
 // (any order); returns 0 when unhandled.
 // Original description: message handler with a lazily built static table: on first call the table object D_0087FD50 is
-// cleared (func_000FAF80, map clear-like) and filled by func_00169D10(this, &table), guarded by the byte D_00872E0C ($gp).
+// cleared (func_000FAF80, map clear-like) and filled by CPlayer_BuildMessageTable(this, &table), guarded by the byte D_00872E0C ($gp).
 // Then the per-object flag is set once (counting objects in D_00872E10). A sub-handler embedded
 // gets the message first (virtual slot 0); otherwise func_0010C1A0(&this->m20, msg, &table) dispatches it.
 // Returns 1 if handled, else 0. Names and roles TENTATIVE (layout from the code).
@@ -39,12 +39,12 @@ extern "C" u8 D_00872E0C;
 extern "C" W10HmTable D_0087FD50;
 extern "C" s32 D_00872E10;
 extern "C" void func_000FAF80(W10HmTable* t);
-extern "C" void func_00169D10(W10HnObj_00169BE0* self, W10HmTable* t);
+extern "C" void CPlayer_BuildMessageTable(W10HnObj_00169BE0* self, W10HmTable* t);
 extern "C" s32 func_0010C1A0(void* m, void* msg, W10HmTable* t);
 extern "C" s32 func_00169BE0(W10HnObj_00169BE0* self, void* msg) {
     if (!D_00872E0C) {
         func_000FAF80(&D_0087FD50);
-        func_00169D10(self, &D_0087FD50);
+        CPlayer_BuildMessageTable(self, &D_0087FD50);
         D_00872E0C = 1;
     }
     W10HmTable* t = &D_0087FD50;
@@ -122,7 +122,7 @@ extern "C" s32 func_00243950(W10HnObj_00243950* self, void* msg) {
 // Family template: variant of w10_handle_msg_static_table with the flag at +1232 and the sub-handler at +1284
 // (any order); returns 0 when unhandled.
 // Original description: message handler with a lazily built static table: on first call the table object D_00897F20 is
-// cleared (func_000FAF80, map clear-like) and filled by func_00473620(this, &table), guarded by the byte D_008737E8 ($gp).
+// cleared (func_000FAF80, map clear-like) and filled by GimSonicShrineRobo_RegisterMessageHandlers(this, &table), guarded by the byte D_008737E8 ($gp).
 // Then the per-object flag is set once (counting objects in D_008737EC). A sub-handler embedded
 // gets the message first (virtual slot 0); otherwise func_0010C1A0(&this->m20, msg, &table) dispatches it.
 // Returns 1 if handled, else 0. Names and roles TENTATIVE (layout from the code).
@@ -155,12 +155,12 @@ extern "C" u8 D_008737E8;
 extern "C" W10HmTable D_00897F20;
 extern "C" s32 D_008737EC;
 extern "C" void func_000FAF80(W10HmTable* t);
-extern "C" void func_00473620(W10HnObj_004734F0* self, W10HmTable* t);
+extern "C" void GimSonicShrineRobo_RegisterMessageHandlers(W10HnObj_004734F0* self, W10HmTable* t);
 extern "C" s32 func_0010C1A0(void* m, void* msg, W10HmTable* t);
 extern "C" s32 func_004734F0(W10HnObj_004734F0* self, void* msg) {
     if (!D_008737E8) {
         func_000FAF80(&D_00897F20);
-        func_00473620(self, &D_00897F20);
+        GimSonicShrineRobo_RegisterMessageHandlers(self, &D_00897F20);
         D_008737E8 = 1;
     }
     W10HmTable* t = &D_00897F20;
@@ -180,7 +180,7 @@ extern "C" s32 func_004734F0(W10HnObj_004734F0* self, void* msg) {
 // Family template: variant of w10_handle_msg_static_table with the flag at +1424 and the sub-handler at +1512
 // (any order); returns 0 when unhandled.
 // Original description: message handler with a lazily built static table: on first call the table object D_00898790 is
-// cleared (func_000FAF80, map clear-like) and filled by func_004D7490(this, &table), guarded by the byte D_00873968 ($gp).
+// cleared (func_000FAF80, map clear-like) and filled by EnmDarkGaiaEye_RegisterMessageHandlers(this, &table), guarded by the byte D_00873968 ($gp).
 // Then the per-object flag is set once (counting objects in D_0087396C). A sub-handler embedded
 // gets the message first (virtual slot 0); otherwise func_0010C1A0(&this->m20, msg, &table) dispatches it.
 // Returns 1 if handled, else 0. Names and roles TENTATIVE (layout from the code).
@@ -213,12 +213,12 @@ extern "C" u8 D_00873968;
 extern "C" W10HmTable D_00898790;
 extern "C" s32 D_0087396C;
 extern "C" void func_000FAF80(W10HmTable* t);
-extern "C" void func_004D7490(W10HnObj_004D7360* self, W10HmTable* t);
+extern "C" void EnmDarkGaiaEye_RegisterMessageHandlers(W10HnObj_004D7360* self, W10HmTable* t);
 extern "C" s32 func_0010C1A0(void* m, void* msg, W10HmTable* t);
 extern "C" s32 func_004D7360(W10HnObj_004D7360* self, void* msg) {
     if (!D_00873968) {
         func_000FAF80(&D_00898790);
-        func_004D7490(self, &D_00898790);
+        EnmDarkGaiaEye_RegisterMessageHandlers(self, &D_00898790);
         D_00873968 = 1;
     }
     W10HmTable* t = &D_00898790;

@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00239160 (384 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: sp-temp = func_00238C40(self); o = func_00539940(sp.px, 0, D_007C5F68, D_007C5F50, 0) (__dynamic_cast-like runtime call, name unknown); return func_0022C170(a, o, b, self + 16, c, d, f) (boost::shared_ptr returned by hidden pointer). Roles UNKNOWN (TENTATIVE).
+// Family template: sp-temp = func_00238C40(self); o = __dynamic_cast(sp.px, 0, D_007C5F68, D_007C5F50, 0) (__dynamic_cast-like runtime call, name unknown); return CPathPhantomCollision_MakeSharedPtrInit(a, o, b, self + 16, c, d, f) (boost::shared_ptr returned by hidden pointer). Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_00239160
 #include "common.h"
 #ifndef DEF_W8_SP
@@ -76,11 +76,11 @@ struct UnkSharedPtr {
 extern u8 D_007C5F68[];
 extern u8 D_007C5F50[];
 extern "C" UnkSharedPtr func_00238C40(u8* self);
-extern "C" void* func_00539940(void* p, s32 a, void* b, void* c, s32 d);
-extern "C" UnkSharedPtr func_0022C170(u32 a, void* o, u32 b, void* c, u32 d, u32 e, f32 f);
+extern "C" void* __dynamic_cast(void* p, s32 a, void* b, void* c, s32 d);
+extern "C" UnkSharedPtr CPathPhantomCollision_MakeSharedPtrInit(u32 a, void* o, u32 b, void* c, u32 d, u32 e, f32 f);
 extern "C" UnkSharedPtr func_00239160(u8* self, u32 a, u32 b, u32 c, u32 d, f32 f) {
-    void* o = func_00539940(func_00238C40(self).px, 0, D_007C5F68, D_007C5F50, 0);
-    UnkSharedPtr r = func_0022C170(a, o, b, self + 16, c, d, f);
+    void* o = __dynamic_cast(func_00238C40(self).px, 0, D_007C5F68, D_007C5F50, 0);
+    UnkSharedPtr r = CPathPhantomCollision_MakeSharedPtrInit(a, o, b, self + 16, c, d, f);
     return r;
 }
 #endif

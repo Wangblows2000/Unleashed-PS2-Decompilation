@@ -42,7 +42,7 @@ static inline void lgB(S* self, const int& id, const It& n) {
     SP s = Message_MsgYouGoOutFromSwitchID_MakeSharedPtr(id, self->b4);
     InvokeTargetByIdWithFileLine(self->p0, D_007EAE40, 0x62, func_0010BB70(n->obj), s);
 }
-extern "C" void func_003639D0(S* self, int flag, int id) {
+extern "C" void CIdPostOffice_NotifySwitchId(S* self, int flag, int id) {
     if (self->p0 == 0) return;
     for (It it = self->begin(), e = self->end(); it != e; ++it) {
         if (id == it->id) {
@@ -51,3 +51,4 @@ extern "C" void func_003639D0(S* self, int flag, int id) {
         }
     }
 }
+/* CIdPostOffice_NotifySwitchId was func_003639D0 (address 0x003639D0); evidence: analysis/naming/names.csv */

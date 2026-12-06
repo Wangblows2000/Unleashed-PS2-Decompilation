@@ -8,7 +8,7 @@ extern "C" void func_0018A7D0(void);
 extern "C" void func_001B7830(void);
 extern "C" void func_001B7950(void);
 extern "C" void func_001B7B70(void);
-extern "C" void func_001B7F50(void);
+extern "C" void Message_MsgResultJumpSelector_MakeSharedPtr(void);
 extern "C" void func_001F93C0(void);
 #pragma schedule off
 extern "C" asm void CSonicStateJumpSelector_vfunc05(void) {
@@ -85,7 +85,7 @@ L001B735C:
     lw v1, 0xD0(s1)
 L001B737C:
     addiu a1, sp, 0x7C
-    jal func_001B7F50
+    jal Message_MsgResultJumpSelector_MakeSharedPtr
     sw zero, 0x7C(sp)
     lw v1, 0x68(sp)
     lw v0, 0x6C(sp)
@@ -148,7 +148,7 @@ L001B7418:
     nop
 L001B7468:
     addiu a0, sp, 0x58
-    jal func_001B7F50
+    jal Message_MsgResultJumpSelector_MakeSharedPtr
     addiu a1, sp, 0x78
     lw v1, 0x58(sp)
     lw v0, 0x5C(sp)
@@ -211,7 +211,7 @@ L001B7504:
     nop
 L001B7554:
     addiu a1, sp, 0x74
-    jal func_001B7F50
+    jal Message_MsgResultJumpSelector_MakeSharedPtr
     addiu a0, sp, 0x48
     lw v1, 0x48(sp)
     lw v0, 0x4C(sp)

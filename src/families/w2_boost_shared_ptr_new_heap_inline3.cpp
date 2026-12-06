@@ -86,7 +86,7 @@ extern "C" UnkSharedPtr Message_MsgDead_MakeSharedPtr() {
 // px_ at 0x18; BOOST_NO_EXCEPTIONS: delete p; throw_exception(bad_alloc()) 0x000D15C0 with bad_alloc 0x0084A6B0 :
 // exception 0x0084A6A0), then sp_enable_shared_from_this 0x000E9D30. The fixed main-executable addresses are the
 // ones every boost_shared_ptr_new member uses. Whether the push/pop is a guard object or plain calls is unknown.
-// SYMBOL: func_00192AF0
+// SYMBOL: Message_MsgExternalTakeExit_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
@@ -143,7 +143,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgExternalTakeExit* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00192AF0() {
+extern "C" UnkSharedPtr Message_MsgExternalTakeExit_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgExternalTakeExit* p = new Message_MsgExternalTakeExit();
     HeapStack_Pop();
@@ -461,7 +461,7 @@ extern "C" UnkSharedPtr Message_MsgCameraEndQuickStep_MakeSharedPtr() {
 // px_ at 0x18; BOOST_NO_EXCEPTIONS: delete p; throw_exception(bad_alloc()) 0x000D15C0 with bad_alloc 0x0084A6B0 :
 // exception 0x0084A6A0), then sp_enable_shared_from_this 0x000E9D30. The fixed main-executable addresses are the
 // ones every boost_shared_ptr_new member uses. Whether the push/pop is a guard object or plain calls is unknown.
-// SYMBOL: func_001BBBA0
+// SYMBOL: Message_MsgDecideHomingAttackTarget_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
@@ -518,7 +518,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgDecideHomingAttackTarget* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001BBBA0() {
+extern "C" UnkSharedPtr Message_MsgDecideHomingAttackTarget_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgDecideHomingAttackTarget* p = new Message_MsgDecideHomingAttackTarget();
     HeapStack_Pop();
@@ -536,7 +536,7 @@ extern "C" UnkSharedPtr func_001BBBA0() {
 // px_ at 0x18; BOOST_NO_EXCEPTIONS: delete p; throw_exception(bad_alloc()) 0x000D15C0 with bad_alloc 0x0084A6B0 :
 // exception 0x0084A6A0), then sp_enable_shared_from_this 0x000E9D30. The fixed main-executable addresses are the
 // ones every boost_shared_ptr_new member uses. Whether the push/pop is a guard object or plain calls is unknown.
-// SYMBOL: func_001CEEE0
+// SYMBOL: Message_MsgSwitchOn_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
@@ -593,7 +593,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgSwitchOn* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001CEEE0() {
+extern "C" UnkSharedPtr Message_MsgSwitchOn_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgSwitchOn* p = new Message_MsgSwitchOn();
     HeapStack_Pop();
@@ -611,7 +611,7 @@ extern "C" UnkSharedPtr func_001CEEE0() {
 // px_ at 0x18; BOOST_NO_EXCEPTIONS: delete p; throw_exception(bad_alloc()) 0x000D15C0 with bad_alloc 0x0084A6B0 :
 // exception 0x0084A6A0), then sp_enable_shared_from_this 0x000E9D30. The fixed main-executable addresses are the
 // ones every boost_shared_ptr_new member uses. Whether the push/pop is a guard object or plain calls is unknown.
-// SYMBOL: func_001E8CD0
+// SYMBOL: Message_MsgChangeAdsorbRing_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
@@ -668,7 +668,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgChangeAdsorbRing* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001E8CD0() {
+extern "C" UnkSharedPtr Message_MsgChangeAdsorbRing_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgChangeAdsorbRing* p = new Message_MsgChangeAdsorbRing();
     HeapStack_Pop();
@@ -761,7 +761,7 @@ extern "C" UnkSharedPtr Message_MsgStartCrashWall_MakeSharedPtr() {
 // px_ at 0x18; BOOST_NO_EXCEPTIONS: delete p; throw_exception(bad_alloc()) 0x000D15C0 with bad_alloc 0x0084A6B0 :
 // exception 0x0084A6A0), then sp_enable_shared_from_this 0x000E9D30. The fixed main-executable addresses are the
 // ones every boost_shared_ptr_new member uses. Whether the push/pop is a guard object or plain calls is unknown.
-// SYMBOL: func_002562A0
+// SYMBOL: Message_MsgIsFloating_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
@@ -818,7 +818,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgIsFloating* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_002562A0() {
+extern "C" UnkSharedPtr Message_MsgIsFloating_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgIsFloating* p = new Message_MsgIsFloating();
     HeapStack_Pop();
@@ -836,7 +836,7 @@ extern "C" UnkSharedPtr func_002562A0() {
 // px_ at 0x18; BOOST_NO_EXCEPTIONS: delete p; throw_exception(bad_alloc()) 0x000D15C0 with bad_alloc 0x0084A6B0 :
 // exception 0x0084A6A0), then sp_enable_shared_from_this 0x000E9D30. The fixed main-executable addresses are the
 // ones every boost_shared_ptr_new member uses. Whether the push/pop is a guard object or plain calls is unknown.
-// SYMBOL: func_00256420
+// SYMBOL: Message_MsgExitEvilAction_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
@@ -893,7 +893,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgExitEvilAction* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00256420() {
+extern "C" UnkSharedPtr Message_MsgExitEvilAction_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgExitEvilAction* p = new Message_MsgExitEvilAction();
     HeapStack_Pop();
@@ -911,7 +911,7 @@ extern "C" UnkSharedPtr func_00256420() {
 // px_ at 0x18; BOOST_NO_EXCEPTIONS: delete p; throw_exception(bad_alloc()) 0x000D15C0 with bad_alloc 0x0084A6B0 :
 // exception 0x0084A6A0), then sp_enable_shared_from_this 0x000E9D30. The fixed main-executable addresses are the
 // ones every boost_shared_ptr_new member uses. Whether the push/pop is a guard object or plain calls is unknown.
-// SYMBOL: func_00274F70
+// SYMBOL: Message_MsgForReadyEvilAction_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
@@ -968,7 +968,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgForReadyEvilAction* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_00274F70() {
+extern "C" UnkSharedPtr Message_MsgForReadyEvilAction_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgForReadyEvilAction* p = new Message_MsgForReadyEvilAction();
     HeapStack_Pop();
@@ -1211,7 +1211,7 @@ extern "C" UnkSharedPtr Message_MsgChangeForwardMode_MakeSharedPtr() {
 // px_ at 0x18; BOOST_NO_EXCEPTIONS: delete p; throw_exception(bad_alloc()) 0x000D15C0 with bad_alloc 0x0084A6B0 :
 // exception 0x0084A6A0), then sp_enable_shared_from_this 0x000E9D30. The fixed main-executable addresses are the
 // ones every boost_shared_ptr_new member uses. Whether the push/pop is a guard object or plain calls is unknown.
-// SYMBOL: func_0029A260
+// SYMBOL: Message_MsgIsDead_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
@@ -1268,7 +1268,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgIsDead* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_0029A260() {
+extern "C" UnkSharedPtr Message_MsgIsDead_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgIsDead* p = new Message_MsgIsDead();
     HeapStack_Pop();
@@ -1361,7 +1361,7 @@ extern "C" UnkSharedPtr Message_MsgFinishCrashWall_MakeSharedPtr() {
 // px_ at 0x18; BOOST_NO_EXCEPTIONS: delete p; throw_exception(bad_alloc()) 0x000D15C0 with bad_alloc 0x0084A6B0 :
 // exception 0x0084A6A0), then sp_enable_shared_from_this 0x000E9D30. The fixed main-executable addresses are the
 // ones every boost_shared_ptr_new member uses. Whether the push/pop is a guard object or plain calls is unknown.
-// SYMBOL: func_002DE130
+// SYMBOL: Message_MsgExitedExternalControl_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
@@ -1418,7 +1418,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgExitedExternalControl* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_002DE130() {
+extern "C" UnkSharedPtr Message_MsgExitedExternalControl_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgExitedExternalControl* p = new Message_MsgExitedExternalControl();
     HeapStack_Pop();
@@ -1436,7 +1436,7 @@ extern "C" UnkSharedPtr func_002DE130() {
 // px_ at 0x18; BOOST_NO_EXCEPTIONS: delete p; throw_exception(bad_alloc()) 0x000D15C0 with bad_alloc 0x0084A6B0 :
 // exception 0x0084A6A0), then sp_enable_shared_from_this 0x000E9D30. The fixed main-executable addresses are the
 // ones every boost_shared_ptr_new member uses. Whether the push/pop is a guard object or plain calls is unknown.
-// SYMBOL: func_002FB410
+// SYMBOL: Message_MsgCanAttack_MakeSharedPtr
 #include "common.h"
 #ifndef DEF_W2_SP_NEW_HEAP_COMMON
 #define DEF_W2_SP_NEW_HEAP_COMMON
@@ -1493,7 +1493,7 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(Message_MsgCanAttack* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_002FB410() {
+extern "C" UnkSharedPtr Message_MsgCanAttack_MakeSharedPtr() {
     HeapStack_Push(2);
     Message_MsgCanAttack* p = new Message_MsgCanAttack();
     HeapStack_Pop();

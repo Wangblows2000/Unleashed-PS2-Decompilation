@@ -3,7 +3,7 @@
 extern "C" void func_000D6C30(void);
 extern "C" void func_000D71D0(void);
 extern "C" void func_000DF580(void);
-extern "C" void func_000E06B0(void);
+extern "C" void Vector24_InsertFill(void);
 #pragma schedule off
 extern "C" asm void func_000E02E0(void) {
     addiu sp, sp, -0x90
@@ -76,7 +76,7 @@ L000E0370:
     sll v1, a1, 1
     addu v1, v1, a1
     sll v1, v1, 3
-    jal func_000E06B0
+    jal Vector24_InsertFill
     addu a1, v0, v1
     b L000E04DC
     nop
@@ -113,7 +113,7 @@ L000E0400:
     sll v1, a1, 1
     addu v1, v1, a1
     sll v1, v1, 3
-    jal func_000E06B0
+    jal Vector24_InsertFill
     addu a1, v0, v1
     b L000E04DC
     nop

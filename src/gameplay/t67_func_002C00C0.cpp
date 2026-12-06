@@ -17,9 +17,10 @@ struct Fn {
     VT* vt; char data[4];
     bool empty() const { return !(vt != 0); }
 };
-extern "C" void func_002C00C0(Fn* f, f32 x) {
+extern "C" void BoostFunction_InvokeChecked_F32Arg(Fn* f, f32 x) {
     if (f->empty()) {
         func_000D15C0(boost_bad_function_call());
     }
     f->vt->invoke(f->data, x);
 }
+/* BoostFunction_InvokeChecked_F32Arg was func_002C00C0 (address 0x002C00C0); evidence: analysis/naming/names.csv */

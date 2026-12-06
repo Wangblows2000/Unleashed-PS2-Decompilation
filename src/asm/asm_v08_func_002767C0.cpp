@@ -24,7 +24,7 @@ extern "C" void func_002CB3C0(void);
 extern "C" void func_002CB3D0(void);
 extern "C" void func_002CB3E0(void);
 extern "C" void func_002E4BF0(void);
-extern "C" void func_00539940(void);
+extern "C" void __dynamic_cast(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
 extern "C" asm void func_002767C0(void) {
@@ -356,7 +356,7 @@ L00276C6C:
     addiu a1, zero, 0x1C
     addiu a2, a2, -0x5450
     addiu a3, a3, 0x6530
-    jal func_00539940
+    jal __dynamic_cast
     addiu t0, zero, 0x1
     daddu a1, v0, zero
     jal func_002CB3C0
@@ -373,7 +373,7 @@ L00276C6C:
     addiu a1, zero, 0x1C
     addiu a2, a2, -0x5450
     addiu a3, a3, 0x6530
-    jal func_00539940
+    jal __dynamic_cast
     addiu t0, zero, 0x1
     daddu a1, v0, zero
     jal func_002CB3E0
@@ -392,7 +392,7 @@ L00276C6C:
     addiu a2, a2, -0x5450
     lw a0, 0x2C(s1)
     addiu a3, a3, 0x6530
-    jal func_00539940
+    jal __dynamic_cast
     addiu t0, zero, 0x1
     jal func_002CB3A0
     daddu a0, v0, zero
@@ -409,7 +409,7 @@ L00276D38:
     addiu a1, zero, 0x1C
     addiu a2, a2, -0x5450
     addiu a3, a3, 0x6530
-    jal func_00539940
+    jal __dynamic_cast
     addiu t0, zero, 0x1
     jal func_002CB3D0
     daddu a0, v0, zero
@@ -426,7 +426,7 @@ L00276D78:
     addiu a1, zero, 0x1C
     addiu a2, a2, -0x5450
     addiu a3, a3, 0x6530
-    jal func_00539940
+    jal __dynamic_cast
     addiu t0, zero, 0x1
     jal func_002CB3B0
     daddu a0, v0, zero

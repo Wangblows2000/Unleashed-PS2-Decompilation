@@ -184,14 +184,14 @@ extern "C" void CPlayer3DForwardCamera_vfunc01(u8* self, void* arg) {
 /* SLUS_218.46 0x00300470 (136 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: on first use (small-data byte D_00873308 clear) initialise the shared global object D_00885EE0
-// with func_000FAF80 and register it with func_00300560(this, &D_00885EE0), then set D_00873308. If this object's byte flag
+// with func_000FAF80 and register it with CSonicPathCamera_BuildMessageTable(this, &D_00885EE0), then set D_00873308. If this object's byte flag
 // at this+92 is clear, set it and increment the small-data counter D_0087330C. Finally forward
 // (this, arg, &D_00885EE0) to func_00161B80. Variant of w3_acquire_flag_counter that forwards this itself.
 // Real names unknown.
 // SYMBOL: CSonicPathCamera_vfunc01
 #include "common.h"
 extern "C" void func_000FAF80(void* obj);
-extern "C" void func_00300560(void* self, void* obj);
+extern "C" void CSonicPathCamera_BuildMessageTable(void* self, void* obj);
 extern "C" void func_00161B80(void* self, void* arg, void* obj);
 extern s32 D_0087330C;
 extern u8 D_00873308;
@@ -199,7 +199,7 @@ extern u8 D_00885EE0[];
 extern "C" void CSonicPathCamera_vfunc01(u8* self, void* arg) {
     if (!D_00873308) {
         func_000FAF80(D_00885EE0);
-        func_00300560(self, D_00885EE0);
+        CSonicPathCamera_BuildMessageTable(self, D_00885EE0);
         D_00873308 = 1;
     }
     void* obj = D_00885EE0;

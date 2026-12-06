@@ -8,14 +8,14 @@ extern char D_007CB880[];
 extern char D_008813A0[];
 extern void* D_008813B8[];
 extern void* D_008813BC[];
-void func_00166DC0(V70*, int);
+void Vector_Reserve(V70*, int);
 void* func_0028DEF0(int, char*, int);
 void func_0028D5F0(void*);
 void func_000D71D0(V70*, void**, int, void**);
 }
 extern "C" void func_0028D430() {
   D_00873164 = new V70;
-  func_00166DC0(D_00873164, 0x20);
+  Vector_Reserve(D_00873164, 0x20);
   D_008813B8[0] = func_0028DEF0(0x18, D_007CB880, 0x34);
   D_008813BC[0] = func_0028DEF0(0x18, D_007CB880, 0x35);
   func_0028D5F0(D_008813A0);

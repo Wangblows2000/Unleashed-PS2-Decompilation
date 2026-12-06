@@ -13,7 +13,7 @@
     "D_00872D48": "0x00872D48",
     "D_00872D4C": "0x00872D4C",
     "D_0087C790": "0x0087C790",
-    "func_000F3FE0": "0x000F3FE0",
+    "TObjCamera_BuildMessageTable": "0x000F3FE0",
     "func_000FAF80": "0x000FAF80",
     "func_0010C1A0": "0x0010C1A0"
   },
@@ -51,7 +51,7 @@
     {
       "offset": "0x38",
       "type": "R_MIPS_26",
-      "symbol": "func_000F3FE0"
+      "symbol": "TObjCamera_BuildMessageTable"
     },
     {
       "offset": "0x44",
@@ -156,13 +156,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7a3a982abc7d34c1f8351eea9829ec16e5e252f185fb996ebb966ffd1e8fa31d",
     "source": "src/gameplay/s28_func_000F3EA0.cpp",
-    "source_sha256": "f4400aef2d71c2f33786a9bee54f58baad91215b0b12fe931833ea7ffc075a79",
+    "source_sha256": "8204cc941d3822932824196381788a16b11f638ac20ead1b62190c1e462239e4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "3cdc41cd05e6bba3e3c200f85f8f360fcba94c9eb5e34bc71f7fbb5847e1af49",
+    "object_sha256": "95adbcf1c88254db9bcd1f8e2fdd1782c6394bedfeececbc2bbd4244b868a66a",
     "compiled_function_sha256": "88db69303e3a485b41943f4271337b68f02709561e561434901337c0ae501125"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

@@ -29,7 +29,7 @@ extern "C" char D_007A9938[];
 extern "C" char D_007A9978[];
 extern "C" char D_007A99C8[];
 extern "C" void func_0010C250(void* reg, N n, CMessageProcess_MessageCallBase* h);
-extern "C" void func_0010E4E0(void* self, void* reg) {
+extern "C" void CStageDisplay_BuildMessageTable(void* self, void* reg) {
     {
         N n(D_007A9938);
         func_0010C250(reg, n, new CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgHitEventCollision(&O::func_00111440, 0));
@@ -43,3 +43,4 @@ extern "C" void func_0010E4E0(void* self, void* reg) {
         func_0010C250(reg, n, new CMessageProcess_CMessageCallImp_CStageDisplay_Message_MsgYouGoOutFromSwitchID(&O::func_00111780, 1));
     }
 }
+/* CStageDisplay_BuildMessageTable was func_0010E4E0 (address 0x0010E4E0); evidence: analysis/naming/names.csv */

@@ -16,7 +16,7 @@ static inline void al(int** pd, unsigned n) {
     }
     *pd = p;
 }
-extern "C" void func_00166DC0(Vec166DC0* self, unsigned n) {
+extern "C" void Vector_Reserve(Vec166DC0* self, unsigned n) {
     if (self->cap < n) {
         if (0x3FFFFFFFu < n) {
             func_0067D008(D_0077F760[0][3], D_007AD5F0);
@@ -41,3 +41,4 @@ extern "C" void func_00166DC0(Vec166DC0* self, unsigned n) {
         self->cap = n;
     }
 }
+/* Vector_Reserve was func_00166DC0 (address 0x00166DC0); evidence: analysis/naming/names.csv */

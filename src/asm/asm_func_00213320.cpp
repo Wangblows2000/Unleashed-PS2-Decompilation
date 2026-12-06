@@ -8,7 +8,7 @@ extern "C" void func_001F9760(void);
 extern "C" void func_001FF1D0(void);
 extern "C" void func_00201C00(void);
 extern "C" void func_00201D30(void);
-extern "C" void func_002138E0(void);
+extern "C" void Message_MsgIsBrokenForecast_MakeSharedPtr(void);
 extern "C" void func_00213A90(void);
 extern "C" void func_002A66B0(void);
 #pragma schedule off
@@ -154,7 +154,7 @@ L0021352C:
     sb v0, 0xBF(sp)
     addiu a1, sp, 0xBF
     addiu a2, sp, 0xB4
-    jal func_002138E0
+    jal Message_MsgIsBrokenForecast_MakeSharedPtr
     addiu a3, sp, 0xB0
     lw v1, 0x98(sp)
     lw v0, 0x9C(sp)

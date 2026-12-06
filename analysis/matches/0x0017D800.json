@@ -10,13 +10,13 @@
   "words_total": 18,
   "reasons": [],
   "symbols": {
-    "func_0017D9A0": "0x0017D9A0"
+    "StdVector_AssignRange_Elem4": "0x0017D9A0"
   },
   "relocations": [
     {
       "offset": "0x2c",
       "type": "R_MIPS_26",
-      "symbol": "func_0017D9A0"
+      "symbol": "StdVector_AssignRange_Elem4"
     }
   ],
   "word_diffs": [
@@ -31,13 +31,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f34e079524269167d7509e3247023fc619f5ff8073e93cae50ffe5ede61d3a8c",
     "source": "src/gameplay/s2_func_0017D800.cpp",
-    "source_sha256": "109babe77aa134baafe5605faaa2ed8415c512f15bfd4f21623b9b7addab6e24",
+    "source_sha256": "f74603d40cb9c8979f021afb0578b513509bc99ddc2ff3a0d13ca31113f7e288",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "5af48b0283df5c2261c30e443aa563bd45a66b77dd6673d29d7008bc7fd9eb4a",
+    "object_sha256": "e17941c50c358dc0b59d91385aacb5e08532ed0e4b6aa4ea09019d107c191430",
     "compiled_function_sha256": "b19a228a51d8efad8614db1b622c957a9bf4f227733549145076842e42b8edcc"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

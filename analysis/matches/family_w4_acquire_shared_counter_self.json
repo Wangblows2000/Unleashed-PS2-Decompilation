@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_acquire_shared_counter_self.cpp",
  "template_sha256": "a600aeec508b9beb8373512275705fad17a5a25624ff1345a5e32987fffe3485",
  "generated_source": "src/families/w4_acquire_shared_counter_self.cpp",
- "generated_source_sha256": "0303a2d7acb357081eb2f1a3906116860bd999c16efc1e9a5e4f3de8b8a2bffa",
+ "generated_source_sha256": "158d1caec2e2bc68c501d2f67335ef998c0fe05ce41ae1308047b1bd6f5f2b4d",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -31,7 +31,8 @@
    },
    "original_bytes_sha256": "d3382cc2829b25efeb26b387567d094a78daf64d2ede0a207bcdc8e59d0291d7",
    "compiled_function_sha256": "c34add56512ccbee8c34e5f9bd213cfa1cb94188fd399a83c285a309566987ce",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CSonicStateJumpBall_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -52,7 +53,8 @@
    },
    "original_bytes_sha256": "00a59029bfdda19acc29d0ddccea490e830dc68afdd3f372e0c53ed6c2b58139",
    "compiled_function_sha256": "f0d0cd3e1f6dccdaf62c963de301b5be7fb52505ba3ce7fd377f4dccb9aaf970",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CSonicStateJumpSelector_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -73,7 +75,8 @@
    },
    "original_bytes_sha256": "576b6f8bf32c1bfd0a8ca329b143062bf082f1780754ee4bc7c94b8feeb5dd2d",
    "compiled_function_sha256": "f0d0cd3e1f6dccdaf62c963de301b5be7fb52505ba3ce7fd377f4dccb9aaf970",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CSonicStateHomingAttack_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -94,7 +97,8 @@
    },
    "original_bytes_sha256": "2b6ed3f30495bb0ff0fa951d53ab0390427e443664404aa1df3cf8c65a2811f1",
    "compiled_function_sha256": "23da6d49f7394a083a8245ad7c4184f1120206e834466bdc209c9204afd89807",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CPlayer2DNormalCameraNew_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -115,7 +119,8 @@
    },
    "original_bytes_sha256": "396f532c3a863b9f8d5069ac82da708f7cd027927d2ff594da1cd2f83d6023e4",
    "compiled_function_sha256": "23da6d49f7394a083a8245ad7c4184f1120206e834466bdc209c9204afd89807",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CPlayer3DNormalCamera3_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -136,7 +141,8 @@
    },
    "original_bytes_sha256": "299bc79eb957055bf64909732d0eb871cfe8d52f41163fb4139b208cd2974ff7",
    "compiled_function_sha256": "23da6d49f7394a083a8245ad7c4184f1120206e834466bdc209c9204afd89807",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CPlayer3DForwardCamera_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -148,16 +154,17 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CSonicPathCamera_BuildMessageTable": "0x00300560",
     "D_00873308": "0x00873308",
     "D_0087330C": "0x0087330C",
     "D_00885EE0": "0x00885EE0",
     "func_000FAF80": "0x000FAF80",
-    "func_00161B80": "0x00161B80",
-    "func_00300560": "0x00300560"
+    "func_00161B80": "0x00161B80"
    },
    "original_bytes_sha256": "7dbc795d4ffbfee4e7161c532479ff8505538690cdd12387bb55b56fbc798a5c",
    "compiled_function_sha256": "23da6d49f7394a083a8245ad7c4184f1120206e834466bdc209c9204afd89807",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CSonicPathCamera_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -178,7 +185,8 @@
    },
    "original_bytes_sha256": "41a7d118f11b1938c8a826f381b180df79c1734557c1637c37ac59b6050aa5b7",
    "compiled_function_sha256": "c34add56512ccbee8c34e5f9bd213cfa1cb94188fd399a83c285a309566987ce",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CSonicStateHomingAttackDG_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -199,7 +207,8 @@
    },
    "original_bytes_sha256": "dcbd69790d6b2a014610396396bddb660a8ccef0e6368997166a88867cded1b9",
    "compiled_function_sha256": "505c2980c9e08f6f282898db208265cf322deed5134e0058f9ce8f8d417224c3",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CPlayerSpeedStateReactionAttack_vfunc01"
   }
  ],
  "date": "2026-11-25",

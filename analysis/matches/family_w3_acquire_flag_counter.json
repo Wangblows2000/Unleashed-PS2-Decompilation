@@ -2,7 +2,7 @@
  "template": "src/templates/w3_acquire_flag_counter.cpp",
  "template_sha256": "a5546892b30398a41e5dae86c44416c36469d6c492c4e035da4b4affbb026639",
  "generated_source": "src/families/w3_acquire_flag_counter.cpp",
- "generated_source_sha256": "d61b715a2fbb1fccdece12c513052ffd43ad437a8653541042a293bab67802cf",
+ "generated_source_sha256": "efd76035b127bc35672a405de644ea9ed001ad16d526f6e002fefb636f633a8c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,12 +22,12 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CStageDisplay_BuildMessageTable": "0x0010E4E0",
     "D_00872D8C": "0x00872D8C",
     "D_00872D90": "0x00872D90",
     "D_0087F8C0": "0x0087F8C0",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_0010E4E0": "0x0010E4E0"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "503718f87dcb77db0379a7323863442f26bbb91c9a205836ebd3ee8400efe418",
    "compiled_function_sha256": "9539d2f8289f67ad9970cafd5facfa9c4db6decbf899668cf066c516ee1d3fb5",
@@ -44,12 +44,12 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CObjForwardPath_BuildMessageTable": "0x0022E8C0",
     "D_00873088": "0x00873088",
     "D_0087308C": "0x0087308C",
     "D_00880D40": "0x00880D40",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_0022E8C0": "0x0022E8C0"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "ae4d36537f0f0d411f0e4feb4565e40faacb4ae8b148ef97233bc74d80bcd513",
    "compiled_function_sha256": "fe07e505c3c3cf2c62611601b0af24da371ace1e005028d618477d44bd48e0b8",
@@ -66,12 +66,12 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CObj2DPath_BuildMessageTable": "0x00230CC0",
     "D_00873090": "0x00873090",
     "D_00873094": "0x00873094",
     "D_00880D70": "0x00880D70",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_00230CC0": "0x00230CC0"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "878c2a900c7816d433ec0fd4a4841cca0b18d96ca2936282f49e72533cca6a21",
    "compiled_function_sha256": "fe07e505c3c3cf2c62611601b0af24da371ace1e005028d618477d44bd48e0b8",
@@ -88,12 +88,12 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CObjPathBase_BuildMessageTable": "0x00232E60",
     "D_008730A0": "0x008730A0",
     "D_008730A4": "0x008730A4",
     "D_00880DD0": "0x00880DD0",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_00232E60": "0x00232E60"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "5a1a71fc87a02da1af14721657a9c51bd3e8c599d5b8280abc5ca69894e34e34",
    "compiled_function_sha256": "fe07e505c3c3cf2c62611601b0af24da371ace1e005028d618477d44bd48e0b8",
@@ -110,12 +110,12 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CObjHangPath_BuildMessageTable": "0x00233E80",
     "D_008730A8": "0x008730A8",
     "D_008730AC": "0x008730AC",
     "D_00880E00": "0x00880E00",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_00233E80": "0x00233E80"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "05441dc384e3dbdcca1608dd058b68cd94fff1517d6a594d551f10e33d771cbe",
    "compiled_function_sha256": "fe07e505c3c3cf2c62611601b0af24da371ace1e005028d618477d44bd48e0b8",
@@ -396,12 +396,12 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CsdDisp_BuildMessageTable": "0x0039E550",
     "D_00873448": "0x00873448",
     "D_0087344C": "0x0087344C",
     "D_00890F50": "0x00890F50",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_0039E550": "0x0039E550"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "403c408031651915f2b0ea14c3a2e1d417346f13bde558c20fb545aa0a136c7c",
    "compiled_function_sha256": "9539d2f8289f67ad9970cafd5facfa9c4db6decbf899668cf066c516ee1d3fb5",
@@ -421,9 +421,9 @@
     "D_008734C0": "0x008734C0",
     "D_008734C4": "0x008734C4",
     "D_00891060": "0x00891060",
+    "GimEvilShutter_BuildMessageTable": "0x003C0020",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_003C0020": "0x003C0020"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "9f6f868a1de6c3e327096f7e0d1e495735f22e5e95c2a7ab8ceba4aaf6a8bc60",
    "compiled_function_sha256": "f277d3b13d56a4b25ac251db09a1401d4024ff7bf87168706547e4344549cde6",
@@ -465,9 +465,9 @@
     "D_00873554": "0x00873554",
     "D_00873558": "0x00873558",
     "D_00891430": "0x00891430",
+    "GimEvilLever_BuildMessageTable": "0x003D9D90",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_003D9D90": "0x003D9D90"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "914ee701d9048977ba005a12e991c7f4a40e10a04bcbab6c8f4e613a7f011713",
    "compiled_function_sha256": "f277d3b13d56a4b25ac251db09a1401d4024ff7bf87168706547e4344549cde6",
@@ -531,9 +531,9 @@
     "D_008735DC": "0x008735DC",
     "D_008735E0": "0x008735E0",
     "D_00891F60": "0x00891F60",
+    "GimSonicReactionPlate_BuildMessageTable": "0x004018A0",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_004018A0": "0x004018A0"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "7aecb484574ab350f4a5106abb64948060e1a6fadd32da6c1fffe8fb28814104",
    "compiled_function_sha256": "f277d3b13d56a4b25ac251db09a1401d4024ff7bf87168706547e4344549cde6",
@@ -575,9 +575,9 @@
     "D_008735F8": "0x008735F8",
     "D_008735FC": "0x008735FC",
     "D_008920C0": "0x008920C0",
+    "GimEvilCrank_BuildMessageTable": "0x00410C00",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_00410C00": "0x00410C00"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "9cf21f19ced744f9e0140165d9eed2cb3173cdd5fbc009cc654614c58b3f7b5c",
    "compiled_function_sha256": "f277d3b13d56a4b25ac251db09a1401d4024ff7bf87168706547e4344549cde6",
@@ -597,9 +597,9 @@
     "D_00873608": "0x00873608",
     "D_0087360C": "0x0087360C",
     "D_00892120": "0x00892120",
+    "GimSonicPulley_BuildMessageTable": "0x00413200",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_00413200": "0x00413200"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "a7c0d43fbdeaa11c26385be50411dae3a6ef6cbfe2d1bdeac8d4ebc6e5fb6fa8",
    "compiled_function_sha256": "f277d3b13d56a4b25ac251db09a1401d4024ff7bf87168706547e4344549cde6",
@@ -619,9 +619,9 @@
     "D_00873618": "0x00873618",
     "D_0087361C": "0x0087361C",
     "D_00892160": "0x00892160",
+    "GimSonicReel_RegisterMessageHandlers": "0x00415530",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_00415530": "0x00415530"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "bf25d5f7bf8bfd442aa352079bf9e0428d483891addb8b9ef29c28aaa824e65f",
    "compiled_function_sha256": "f277d3b13d56a4b25ac251db09a1401d4024ff7bf87168706547e4344549cde6",
@@ -707,9 +707,9 @@
     "D_008736A0": "0x008736A0",
     "D_008736A4": "0x008736A4",
     "D_00897990": "0x00897990",
+    "GimSonicIvy_RegisterMessageHandlers": "0x00434560",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_00434560": "0x00434560"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "a75641bee45a8228962d047e947099f4c0d4447399b828f2525236a772bb4483",
    "compiled_function_sha256": "f277d3b13d56a4b25ac251db09a1401d4024ff7bf87168706547e4344549cde6",
@@ -729,9 +729,9 @@
     "D_008736D0": "0x008736D0",
     "D_008736D4": "0x008736D4",
     "D_00897AD0": "0x00897AD0",
+    "GimSonicFerrisWheel_RegisterMessageHandlers": "0x00441240",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_00441240": "0x00441240"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "3c93e963a24891008461e6d1c20e381e90b5965ea81288b0b6a5c95504f729a2",
    "compiled_function_sha256": "f277d3b13d56a4b25ac251db09a1401d4024ff7bf87168706547e4344549cde6",
@@ -751,9 +751,9 @@
     "D_008736F4": "0x008736F4",
     "D_008736F8": "0x008736F8",
     "D_00897BA0": "0x00897BA0",
+    "GimSonicBox_RegisterMessageHandlers": "0x00449D90",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_00449D90": "0x00449D90"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "d55e8a388afb3a6ef4cf90a60a501ec161dea22bb85cc0b207cfcfb708c79b33",
    "compiled_function_sha256": "f277d3b13d56a4b25ac251db09a1401d4024ff7bf87168706547e4344549cde6",
@@ -905,9 +905,9 @@
     "D_00873830": "0x00873830",
     "D_00873834": "0x00873834",
     "D_008980F0": "0x008980F0",
+    "GimSonicBar_RegisterMessageHandlers": "0x004863F0",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_004863F0": "0x004863F0"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "943809f2eff1110838b9d7aeedfb758414c1ea646a3b6a5623010c5039f345a9",
    "compiled_function_sha256": "f277d3b13d56a4b25ac251db09a1401d4024ff7bf87168706547e4344549cde6",

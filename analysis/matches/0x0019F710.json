@@ -23,6 +23,7 @@
     "CPlayerSpeedStateExternalControl_MakeSharedPtr_MakeFunction0": "0x001A97D0",
     "CPlayerSpeedStateFallDead_MakeSharedPtr_MakeFunction0": "0x001A7F60",
     "CPlayerSpeedStateGoalAir_MakeSharedPtr_MakeFunction0": "0x001A9260",
+    "CPlayerSpeedStateGoal_MakeSharedPtr_MakeFunction0": "0x001A9460",
     "CPlayerSpeedStatePressDead_MakeSharedPtr_MakeFunction0": "0x001A8160",
     "CPlayerSpeedStateReactionAttack_MakeSharedPtr_MakeFunction0": "0x001A7640",
     "CPlayerSpeedStateReactionJump_MakeSharedPtr_MakeFunction0": "0x001A7220",
@@ -48,6 +49,8 @@
     "CSonicContext_CStateStumbleGround_MakeSharedPtr_MakeFunction0": "0x001A4940",
     "CSonicContext_CStateWalk_MakeSharedPtr_MakeFunction0": "0x001A1EA0",
     "CSonicStateAirBoostLinear_MakeSharedPtr_MakeFunction0": "0x001AE770",
+    "CSonicStateAirBoost_MakeSharedPtr_MakeFunction0": "0x001A6FE0",
+    "CSonicStateBobsleighAirBoost_MakeSharedPtr_MakeFunction0": "0x001ADB40",
     "CSonicStateBobsleighJump_MakeSharedPtr_MakeFunction0": "0x001AD730",
     "CSonicStateBobsleighRideOn_MakeSharedPtr_MakeFunction0": "0x001AD330",
     "CSonicStateBobsleighSpring_MakeSharedPtr_MakeFunction0": "0x001AD930",
@@ -83,6 +86,7 @@
     "CSonicStateJumpSelectorFront_MakeSharedPtr_MakeFunction0": "0x001A5CD0",
     "CSonicStateJumpSelectorMiss_MakeSharedPtr_MakeFunction0": "0x001A5EB0",
     "CSonicStateJumpSelectorUp_MakeSharedPtr_MakeFunction0": "0x001A5AF0",
+    "CSonicStateJumpSelector_MakeSharedPtr_MakeFunction0": "0x001A5920",
     "CSonicStateLandGrindJumpShort_MakeSharedPtr_MakeFunction0": "0x001A52A0",
     "CSonicStateLightSpeedDash_MakeSharedPtr_MakeFunction0": "0x001A8860",
     "CSonicStateOnWaterWalk_MakeSharedPtr_MakeFunction0": "0x001ADD70",
@@ -92,6 +96,7 @@
     "CSonicStateScenarioStageFinishLookat_MakeSharedPtr_MakeFunction0": "0x001ABE80",
     "CSonicStateScenarioStageFinishReaction_MakeSharedPtr_MakeFunction0": "0x001AC060",
     "CSonicStateScenarioStageStart_MakeSharedPtr_MakeFunction0": "0x001ABAC0",
+    "CSonicStateSelectJump_MakeSharedPtr_MakeFunction0": "0x001A56D0",
     "CSonicStateShoesSliding_MakeSharedPtr_MakeFunction0": "0x001A9000",
     "CSonicStateSpinDashGround_MakeSharedPtr_MakeFunction0": "0x001AB160",
     "CSonicStateSpinJumpGround_MakeSharedPtr_MakeFunction0": "0x001AB340",
@@ -114,12 +119,7 @@
     "func_001A2E50": "0x001A2E50",
     "func_001A31D0": "0x001A31D0",
     "func_001A37D0": "0x001A37D0",
-    "func_001A3A90": "0x001A3A90",
-    "func_001A56D0": "0x001A56D0",
-    "func_001A5920": "0x001A5920",
-    "func_001A6FE0": "0x001A6FE0",
-    "func_001A9460": "0x001A9460",
-    "func_001ADB40": "0x001ADB40"
+    "func_001A3A90": "0x001A3A90"
   },
   "relocations": [
     {
@@ -835,7 +835,7 @@
     {
       "offset": "0xa3c",
       "type": "R_MIPS_26",
-      "symbol": "func_001A56D0"
+      "symbol": "CSonicStateSelectJump_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xa50",
@@ -860,7 +860,7 @@
     {
       "offset": "0xa98",
       "type": "R_MIPS_26",
-      "symbol": "func_001A5920"
+      "symbol": "CSonicStateJumpSelector_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xaac",
@@ -1160,7 +1160,7 @@
     {
       "offset": "0xee8",
       "type": "R_MIPS_26",
-      "symbol": "func_001A6FE0"
+      "symbol": "CSonicStateAirBoost_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0xefc",
@@ -1610,7 +1610,7 @@
     {
       "offset": "0x1560",
       "type": "R_MIPS_26",
-      "symbol": "func_001A9460"
+      "symbol": "CPlayerSpeedStateGoal_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x1574",
@@ -2510,7 +2510,7 @@
     {
       "offset": "0x2250",
       "type": "R_MIPS_26",
-      "symbol": "func_001ADB40"
+      "symbol": "CSonicStateBobsleighAirBoost_MakeSharedPtr_MakeFunction0"
     },
     {
       "offset": "0x2264",
@@ -5390,11 +5390,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ad2a51c210c545eeecc0d6c8d1570116e6189e6bb55f608b6ee2e67f4ce2b8bd",
     "source": "src/asm/asm_func_0019F710.cpp",
-    "source_sha256": "dd13c9b7c3b787652e0998498e104053b49c87d8efd48f813dfa49582ba2f8b2",
+    "source_sha256": "9c5307cbf0cf5572123fcd25f25e6ae685d27d43cf690bafd2e7072acb6a6d55",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "bb788e5ef05c16f1d982d649828c898e760929b5052a4162f970ee8cacca257a",
+    "object_sha256": "a266ee729c5f6232a97e3f2ba48b94e9527cb5c674456ae46364c9f4645a48be",
     "compiled_function_sha256": "9549e45ecf252d10e5a2b518c2b03f70c93f4859e61d7804cbbd474ca0fb5b31"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

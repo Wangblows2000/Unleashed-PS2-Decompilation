@@ -42,4 +42,5 @@ struct UnkSharedPtr {
     UnkSharedCount pn;
     UnkSharedPtr(CPlayerSpeedStateGoal* p) : px(p), pn(p) { func_000E9D30(&pn, p, p); }
 };
-extern "C" UnkSharedPtr func_001A94F0() { return UnkSharedPtr(new CPlayerSpeedStateGoal()); }
+extern "C" UnkSharedPtr CPlayerSpeedStateGoal_MakeSharedPtr() { return UnkSharedPtr(new CPlayerSpeedStateGoal()); }
+/* CPlayerSpeedStateGoal_MakeSharedPtr was func_001A94F0 (address 0x001A94F0); evidence: analysis/naming/names.csv */

@@ -2,7 +2,7 @@
  "template": "src/templates/w10_handle_msg_static_table_n.cpp",
  "template_sha256": "443d5b2d0b12ce48a582cd99ceb893b33f2a0fb3f9e8e8394cf2f2942157dbf6",
  "generated_source": "src/families/w10_handle_msg_static_table_n.cpp",
- "generated_source_sha256": "241aa9176af2ff5ab7b74a02e3706f694355730b45e37ac305adf9a8053dff81",
+ "generated_source_sha256": "ad779e6356eccc21af87fb0d5795791af716974e50815e3371cda8d7c2624cfc",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,12 +22,12 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CPlayer_BuildMessageTable": "0x00169D10",
     "D_00872E0C": "0x00872E0C",
     "D_00872E10": "0x00872E10",
     "D_0087FD50": "0x0087FD50",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_00169D10": "0x00169D10"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "dfb00cfee9345481b8b94256665dd6ca2bef07119514a26701c1b7c718e75315",
    "compiled_function_sha256": "50f4f7510c3daefd48ff07a2f8c5ebe43992157f0ea66f6a77a8080f204a472f",
@@ -69,9 +69,9 @@
     "D_008737E8": "0x008737E8",
     "D_008737EC": "0x008737EC",
     "D_00897F20": "0x00897F20",
+    "GimSonicShrineRobo_RegisterMessageHandlers": "0x00473620",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_00473620": "0x00473620"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "169dadf72b44cc76c13709b1876472a09d35f4af432d5c4fd19ac46d33efa65a",
    "compiled_function_sha256": "78b19c3ab214d716aa520aaf06230a76cbd627d4a0743a4bffd1969248a3ea3d",
@@ -91,9 +91,9 @@
     "D_00873968": "0x00873968",
     "D_0087396C": "0x0087396C",
     "D_00898790": "0x00898790",
+    "EnmDarkGaiaEye_RegisterMessageHandlers": "0x004D7490",
     "func_000FAF80": "0x000FAF80",
-    "func_0010C1A0": "0x0010C1A0",
-    "func_004D7490": "0x004D7490"
+    "func_0010C1A0": "0x0010C1A0"
    },
    "original_bytes_sha256": "b20b56bfd69c0b7c5f535427e8107d0fc437d95eb73c2299e2648f16a326ed81",
    "compiled_function_sha256": "364e6cc7271f1c35ee409162313bbeb763555c2c7d76b75001ec84138423ff1e",

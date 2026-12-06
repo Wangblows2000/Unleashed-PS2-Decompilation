@@ -16,7 +16,7 @@ extern char D_007AE7C0[];
 extern char D_007AD7E8[];
 s32 func_0018FD90(O* o, s32 a);
 void* func_0016E830(O* o);
-void* func_00539940(void* p, s32 a, void* b, void* c, s32 d);
+void* __dynamic_cast(void* p, s32 a, void* b, void* c, s32 d);
 s32 func_00176C10(void* a, s32 b);
 s32 func_00178630(void* a, s32 b);
 s32 func_00182E50(O* o);
@@ -36,7 +36,7 @@ inline f32 K(O* o, s32 id) {
 }
 extern "C" bool func_001D8D80(O* self, s32 a1, s32 a2, s32 a3) {
     if (func_0018FD90(self, a1)) return false;
-    void* c = func_00539940(func_0016E830(self), 0, D_007AE7C0, D_007AD7E8, 0);
+    void* c = __dynamic_cast(func_0016E830(self), 0, D_007AE7C0, D_007AD7E8, 0);
     if (func_00176C10(c, 7)) return false;
     if (func_00176C10(c, 8)) return false;
     if (func_00178630(self->m120, 0x10)) return false;

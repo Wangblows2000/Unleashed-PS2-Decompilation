@@ -8,7 +8,7 @@ extern "C" s32 func_0014DF20(int f);
 extern "C" void func_00681230(char* b, char* f, s32 v);
 extern "C" s32 sq_throwerror(T* t, char* s);
 extern "C" char D_007AAA70[];
-extern "C" s32 func_00119400(T* t, int idx) {
+extern "C" s32 sq_getsize(T* t, int idx) {
     E* e;
     if (idx >= 0) e = func_00157790(t, idx + t->n - 1);
     else e = func_00157770(t, idx);
@@ -23,3 +23,4 @@ extern "C" s32 func_00119400(T* t, int idx) {
     func_00681230(b, D_007AAA70, func_0014DF20(fl));
     return sq_throwerror(t, func_00149EE0(t->k, -1));
 }
+/* sq_getsize was func_00119400 (address 0x00119400); evidence: analysis/naming/names.csv */

@@ -6,7 +6,7 @@ extern "C" void* Heap_Alloc(int, int, int, int);
 extern "C" void func_006819D8(void*, void*);
 extern "C" void func_000D6700(void*);
 extern "C" void func_0067EBC0(void*, void*, int);
-extern "C" void func_000DC1F0(T*, void*, int, Loc*);
+extern "C" void Vec3Vector_InsertFill(T*, void*, int, Loc*);
 extern "C" int func_000DC0C0(T* t, void* name, void* data, int n) {
     Loc loc = {0, {0, 0, 0}, 0, 0};
     loc.p = Heap_Alloc(func_00681AF0(name) + 1, 0, 0, 0);
@@ -23,6 +23,6 @@ extern "C" int func_000DC0C0(T* t, void* name, void* data, int n) {
     } else {
         loc.q = data;
     }
-    func_000DC1F0(t, t->f8 + t->f4 * 12, 1, &loc);
+    Vec3Vector_InsertFill(t, t->f8 + t->f4 * 12, 1, &loc);
     return t->f4 - 1;
 }

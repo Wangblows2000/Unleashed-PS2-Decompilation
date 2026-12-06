@@ -2,7 +2,7 @@
  "template": "src/templates/w12_call_idx_sign_to_pm1.cpp",
  "template_sha256": "b01ee1d99577b23ea2928ea84579a9dd9c3b8e2d884147997eec7a7c0c56b12a",
  "generated_source": "src/families/w12_call_idx_sign_to_pm1.cpp",
- "generated_source_sha256": "bc59b277035c2add2c3991abd16ae061488bc4b95221ed5ddb49381f017d5b53",
+ "generated_source_sha256": "70fa16e0582b829a76d21b003b39d89621988b5fb8d8f66b0229270f8864c92b",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -50,13 +50,13 @@
    "module": "SLUS_218.46",
    "function": "0x00120DA0",
    "size": 40,
-   "symbol": "func_00120DA0",
+   "symbol": "sq_createinstance_ToPlusMinus1",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_0011C250": "0x0011C250"
+    "sq_createinstance": "0x0011C250"
    },
    "original_bytes_sha256": "de75b9a3ebdbc80110de75364743cd2dd8389b3c5f6b9fe2239e28fe502e7189",
    "compiled_function_sha256": "5ce30d5c6ff26a426b76a6ae59a41a40907a691d50d7113b669ae73b884af45a",

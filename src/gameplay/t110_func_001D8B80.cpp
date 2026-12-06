@@ -16,7 +16,7 @@ extern s8 D_00872F38;
 extern const char* D_008710AC;
 extern "C" s32 func_00184920(T*);
 extern "C" void* func_0016E830(T*);
-extern "C" void* func_00539940(void*, s32, void*, void*, s32);
+extern "C" void* __dynamic_cast(void*, s32, void*, void*, s32);
 extern "C" s32 func_00176C10(void*, s32);
 extern "C" s32 func_00178630(void*, s32);
 extern "C" s32 func_00167510(void*, s32*, f32*, s32);
@@ -39,7 +39,7 @@ extern "C" s32 func_001D8B80(T* t) {
     u8 flag;
     f32 out;
     if (func_00184920(t)) return 0;
-    void* o = func_00539940(func_0016E830(t), 0, D_007AE7C0, D_007AD7E8, 0);
+    void* o = __dynamic_cast(func_0016E830(t), 0, D_007AE7C0, D_007AD7E8, 0);
     if (func_00176C10(o, 7)) return 0;
     if (func_00176C10(o, 4)) return 0;
     if (func_00178630(t->f120, 0x10)) return 0;

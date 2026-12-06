@@ -3,7 +3,7 @@
 // from an address (one-word key object, sign-extended to long) and C_<vt> (size 0x18) takes a 3-float vector by
 // value into x/y/z and sets the byte at +0x10 to 1. Items: (00850840, 0075D2C0, 007A9938), (00850830, 0075D2D0, 007BE4C8), (00850820, 0075D2E0, 007BE418)
 // = (vtable, vector, key address). First argument unused. Names unknown.
-// SYMBOL: func_0022E8C0
+// SYMBOL: CObjForwardPath_BuildMessageTable
 #include "common.h"
 #ifndef DEF_W3_UNKVEC3_ARR
 #define DEF_W3_UNKVEC3_ARR
@@ -63,7 +63,7 @@ extern "C" {
 extern UnkVec3Arr D_0075D2E0;
 extern u8 D_007BE418[];
 }
-extern "C" void func_0022E8C0(void* self, void* list) {
+extern "C" void CObjForwardPath_BuildMessageTable(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007A9938);
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgHitEventCollision(D_0075D2C0));
@@ -77,3 +77,4 @@ extern "C" void func_0022E8C0(void* self, void* list) {
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_CObjForwardPath_Message_MsgGetForwardPathIsWallWalk(D_0075D2E0));
     }
 }
+/* CObjForwardPath_BuildMessageTable was func_0022E8C0 (address 0x0022E8C0); evidence: analysis/naming/names.csv */

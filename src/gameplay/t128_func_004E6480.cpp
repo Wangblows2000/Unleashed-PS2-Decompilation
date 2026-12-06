@@ -37,7 +37,7 @@ static inline f32 F(int h, int id) {
     if (func_00167510(h, &a, &b, id)) return b * func_00167660(a);
     return D_008739A4;
 }
-extern "C" void func_004E6480(char* self) {
+extern "C" void CSonicStateDamageFreeze_vfunc07(char* self) {
     char* p = func_00164070();
     if (*(u8*)(self + 0x70)) {
         if (*(u8*)(self + 0x68)) {
@@ -75,3 +75,4 @@ extern "C" void func_004E6480(char* self) {
         }
     }
 }
+/* CSonicStateDamageFreeze_vfunc07 was func_004E6480 (address 0x004E6480); evidence: analysis/naming/names.csv */

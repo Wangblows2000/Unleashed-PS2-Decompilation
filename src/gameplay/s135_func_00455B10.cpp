@@ -15,7 +15,7 @@ extern "C" void func_000E1670(void*);
 extern "C" void func_000E16E0();
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_000E1F00(void*, s32, void*, s32);
-extern "C" void func_00455B10(S135Obj* self) {
+extern "C" void OptionMenu_ApplyVibrationSelection(S135Obj* self) {
     u32 j;
     u8 b;
     if (self->f17C >= 0) {
@@ -50,3 +50,4 @@ extern "C" void func_00455B10(S135Obj* self) {
         }
     }
 }
+/* OptionMenu_ApplyVibrationSelection was func_00455B10 (address 0x00455B10); evidence: analysis/naming/names.csv */

@@ -49,7 +49,7 @@ extern "C" CVector func_0016FF70(const CVector&);
 extern "C" SP_00359040 Message_MsgDamage_MakeSharedPtr_3(int*, const CVector&, const CVector&);
 extern "C" void func_0010BD30(void*, void*, int, void*, f32, SP_00359040);
 extern "C" void func_00359650(void*, int);
-extern "C" void func_00359040(char* self) {
+extern "C" void GimEvilPendulum_SendDamageToPlayer(char* self) {
     u8 found;
     int t;
     List_00359040 lst;
@@ -82,3 +82,4 @@ extern "C" void func_00359040(char* self) {
     }
     func_00359650(self, 1);
 }
+/* GimEvilPendulum_SendDamageToPlayer was func_00359040 (address 0x00359040); evidence: analysis/naming/names.csv */

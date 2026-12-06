@@ -106,8 +106,9 @@ struct UnkSharedPtr2 : UnkSharedPtr {
         func_000E9D30(&pn, p, p);
     }
 };
-extern "C" UnkSharedPtr func_0022C170(u32 p0, u32 p1, u32 p2, u32 p3, float f, u32 p4, u32 p5) {
+extern "C" UnkSharedPtr CPathPhantomCollision_MakeSharedPtrInit(u32 p0, u32 p1, u32 p2, u32 p3, float f, u32 p4, u32 p5) {
     UnkSharedPtr2 t(new UnkObj(p0));
     if (func_0022B6E0(&((UnkObj*)t.px)->unk3C, p1, p2, p3, f, p4, p5)) return t;
     return UnkSharedPtr();
 }
+/* CPathPhantomCollision_MakeSharedPtrInit was func_0022C170 (address 0x0022C170); evidence: analysis/naming/names.csv */

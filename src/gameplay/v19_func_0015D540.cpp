@@ -1,7 +1,7 @@
 #include "common.h"
 struct L;
 extern "C" s32 sq_getstring(L*, s32, const char**);
-extern "C" s32 func_00119400(L*, s32);
+extern "C" s32 sq_getsize(L*, s32);
 extern "C" char* func_0011B900(L*, s32);
 extern "C" s32 func_00119AD0(L*);
 extern "C" s32 sq_throwerror(L*, const char*);
@@ -24,7 +24,7 @@ extern "C" s32 sqstd_string_format(L* l) {
     f32 d;
     char spec[0x1C];
     sq_getstring(l, 2, &fmt);
-    s32 size = func_00119400(l, 2) + 1;
+    s32 size = sq_getsize(l, 2) + 1;
     char* buf = func_0011B900(l, size);
     w = 0;
     s32 i = 0;
@@ -48,7 +48,7 @@ extern "C" s32 sqstd_string_format(L* l) {
             switch (fmt[i]) {
             case 's':
                 if (sq_getstring(l, arg, &str) < 0) return sq_throwerror(l, D_007ACFE0);
-                add = w + 1 + func_00119400(l, arg);
+                add = w + 1 + sq_getsize(l, arg);
                 t = 's';
                 break;
             case 'i': case 'd': case 'c': case 'o': case 'u': case 'x': case 'X':

@@ -51,7 +51,7 @@ extern "C" char D_007B75E0[], D_007ADF30[], D_007B75E8[], D_007B75F0[];
 extern "C" P* func_00164070();
 extern "C" CVector func_0016DE60(P*);
 extern "C" SP func_001B80E0(V3*, V3b*, f32*, f32*, void*, bool*, bool*);
-extern "C" void* func_00539940(void*, s32, void*, void*, s32);
+extern "C" void* __dynamic_cast(void*, s32, void*, void*, s32);
 extern "C" R* func_001761D0(void*, Str*);
 extern "C" void func_001C6F00(void*, void*, void*);
 extern "C" void func_001B7950(T* t, void* a, V3b* pos, f32 k) {
@@ -63,7 +63,7 @@ extern "C" void func_001B7950(T* t, void* a, V3b* pos, f32 k) {
     fl.f1 = true;
     fl.f0 = false;
     SP r = func_001B80E0(&b, &c, &k, &k, t->fC4, &fl.f0, &fl.f1);
-    void* q = func_00539940(p->pD0, 0x1C, D_007B75E0, D_007ADF30, 0);
+    void* q = __dynamic_cast(p->pD0, 0x1C, D_007B75E0, D_007ADF30, 0);
     {
         Str s(D_007B75E8);
         H* h = &func_001761D0(t->f28, &s)->h;

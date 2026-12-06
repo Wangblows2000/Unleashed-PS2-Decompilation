@@ -13,7 +13,7 @@ s32 sq_throwerror(VM*, char*);
 Str* func_0013EB80(void*, char*, s32);
 void SQVM_Push(VM*, Var*);
 }
-extern "C" s32 func_0011F300(VM* v) {
+extern "C" s32 _string_slice(VM* v) {
     s32 a;
     s32 b;
     Var o;
@@ -30,3 +30,4 @@ extern "C" s32 func_0011F300(VM* v) {
     SQVM_Push(v, &t);
     return 1;
 }
+/* _string_slice was func_0011F300 (address 0x0011F300); evidence: analysis/naming/names.csv */

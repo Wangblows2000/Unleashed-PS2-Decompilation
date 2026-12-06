@@ -24,8 +24,8 @@ extern "C" s32 func_000FD720(S12aP4*);
 extern "C" void* func_000D6BD0(u32);
 extern "C" S12aObj34* TResult_Construct(void*);
 extern "C" void* func_000FDA10(void*, s32);
-extern "C" void func_0033BC80(S12aObj34*, void*);
-extern "C" void func_0033BBE0(S12aObj34*, void*);
+extern "C" void ResultUi_LoadProject(S12aObj34*, void*);
+extern "C" void ResultWindowUi_LoadScene(S12aObj34*, void*);
 extern "C" void func_0033BAD0(S12aObj34*, void*);
 extern "C" void func_0033A1B0(S12aObj34*);
 extern "C" void func_005332D0(s32, s32, void*);
@@ -71,9 +71,9 @@ extern "C" s32 func_00331030(S12aSelf* self) {
             self->p4->m34 = (S12aObj34*)m;
         }
         if (!func_0010D340(&D_0087F7B0) && !func_0010D300(&D_0087F7B0)) {
-            func_0033BC80(self->p4->m34, func_000FDA10(func_000FDA10(self->p4, 4), 0));
+            ResultUi_LoadProject(self->p4->m34, func_000FDA10(func_000FDA10(self->p4, 4), 0));
         }
-        func_0033BBE0(self->p4->m34, func_000FDA10(func_000FDA10(self->p4, 4), 1));
+        ResultWindowUi_LoadScene(self->p4->m34, func_000FDA10(func_000FDA10(self->p4, 4), 1));
         if (func_0010D340(&D_0087F7B0)) {
             func_0033BAD0(self->p4->m34, func_000FDA10(func_000FDA10(self->p4, 4), 3));
         } else {

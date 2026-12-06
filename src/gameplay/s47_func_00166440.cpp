@@ -13,7 +13,7 @@ void func_00160490(void* p, int f);
 struct L { void* volatile vp; void* m; } __attribute__((aligned(16)));
 static inline bool emp(int* t) { bool r = !*t; return r; }
 typedef void (*VF2)(void*, void*);
-void func_00166440(int* self, int* t) {
+void BoostFunction_InvokeChecked_SelfArg(int* self, int* t) {
     if (emp(t)) {
         L l;
         void** p = &l.m;
@@ -30,3 +30,4 @@ void func_00166440(int* self, int* t) {
     (*(VF2**)t)[1](self, t + 1);
 }
 }
+/* BoostFunction_InvokeChecked_SelfArg was func_00166440 (address 0x00166440); evidence: analysis/naming/names.csv */

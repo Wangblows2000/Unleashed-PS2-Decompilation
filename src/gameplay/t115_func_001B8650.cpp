@@ -94,7 +94,7 @@ static inline void fire(char* self, G* g) {
     func_00163F10(self, CO_000DCC90_000D2760(D_00870F5C), 0.0f);
     g->v48();
 }
-extern "C" void func_001B8650(char* self) {
+extern "C" void CSonicStateLightSpeedDash_Update(char* self) {
     G* g = func_00164070(self);
     if (!func_001E2410(g)) {
         f32 v = *(f32*)(self + 0x68) + func_0017F480(g);
@@ -122,3 +122,4 @@ extern "C" void func_001B8650(char* self) {
         }
     }
 }
+/* CSonicStateLightSpeedDash_Update was func_001B8650 (address 0x001B8650); evidence: analysis/naming/names.csv */

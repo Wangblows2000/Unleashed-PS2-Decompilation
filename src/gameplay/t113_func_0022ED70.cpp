@@ -77,7 +77,7 @@ void func_001ED170(void* a, B2* b);
 void func_00238EC0(void* p, void* a);
 void func_00238FC0(void* p, void* a);
 UnkSharedPtr func_00238C40(void* p);
-void* func_00539940(void* p, s32 a, void* t1, void* t2, s32 b);
+void* __dynamic_cast(void* p, s32 a, void* t1, void* t2, s32 b);
 s32 func_00239670(void* a, void* b, s32* out);
 UnkSharedPtr func_0022C6F0(B2* base, void* x, void* g, void* c, s32 r, s32 t, f32 f);
 }
@@ -86,7 +86,7 @@ extern "C" void func_0022ED70(S* self, void* a, void* b, void* c, void* d) {
     func_001ED170(a, base(self));
     func_00238EC0(self->p120, c);
     func_00238FC0(self->p120, d);
-    void* x = func_00539940(func_00238C40(self->p120).px, 0, D_007C5F68, D_007C5F50, 0);
+    void* x = __dynamic_cast(func_00238C40(self->p120).px, 0, D_007C5F68, D_007C5F50, 0);
     void* g = self->b138 ? D_00872FF4 : D_00872FF0;
     s32 t;
     s32 r = func_00239670(b, self->p11C, &t);

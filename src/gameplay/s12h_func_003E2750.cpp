@@ -24,7 +24,7 @@ extern "C" void func_00681230(char* buf, char* fmt, ...);
 struct S;
 extern "C" void func_003DE680(S* s);
 extern "C" void func_003DE940(S* s);
-extern "C" void func_003E1DB0(S* s);
+extern "C" void WmWindow_UpdatePageInput(S* s);
 extern "C" void func_003DE1D0(S* s);
 extern "C" void func_003E21F0(S* s);
 extern "C" void func_003E2520(S* s);
@@ -60,7 +60,7 @@ extern "C" void func_003E2750(S* s) {
             }
         }
     }
-    func_003E1DB0(s);
+    WmWindow_UpdatePageInput(s);
     func_003DE1D0(s);
     func_003E21F0(s);
     char* b[3] = { D_007F4BA0, D_007F4BB0, 0 };

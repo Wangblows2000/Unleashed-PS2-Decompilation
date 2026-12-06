@@ -16,7 +16,7 @@ extern "C" void func_000DCC90(void*, const char*);
 extern "C" void func_000D2760(void*, s32);
 extern char D_007C2DD0[];
 extern char D_007B7970[];
-extern "C" void func_001B96D0(Obj* a) {
+extern "C" void CSonicStateSelectJump_Enter(Obj* a) {
     Unk96D0* s0 = func_00164070(a);
     if (func_001856C0(s0, 0x20) == 0) {
         func_0016E2C0(s0, 0x83);
@@ -38,3 +38,4 @@ extern "C" void func_001B96D0(Obj* a) {
         a->f80 = 0;
     }
 }
+/* CSonicStateSelectJump_Enter was func_001B96D0 (address 0x001B96D0); evidence: analysis/naming/names.csv */

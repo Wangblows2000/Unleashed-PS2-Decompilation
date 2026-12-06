@@ -6,12 +6,12 @@ extern u8 D_00872D48;
 extern s32 D_00872D4C;
 extern char D_0087C790[];
 extern "C" void func_000FAF80(void* p);
-extern "C" void func_000F3FE0(A* a, void* p);
+extern "C" void TObjCamera_BuildMessageTable(A* a, void* p);
 extern "C" s32 func_0010C1A0(void* a, void* b, void* c);
 extern "C" s32 func_000F3EA0(A* a, void* b) {
     if (!D_00872D48) {
         func_000FAF80(D_0087C790);
-        func_000F3FE0(a, D_0087C790);
+        TObjCamera_BuildMessageTable(a, D_0087C790);
         D_00872D48 = 1;
     }
     void* s0 = D_0087C790;

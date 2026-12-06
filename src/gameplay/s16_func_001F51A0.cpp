@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void sq_pushobject(void* p, u64 v);
 extern "C" void func_00116CB0(void* p, int v);
-extern "C" int func_0011A500(void* p, int v);
+extern "C" int sq_get(void* p, int v);
 extern "C" void sq_getstring(void* p, int v, int* r);
 extern "C" void func_00119B60(void* p, int v);
 extern void* D_00872F70;
@@ -10,7 +10,7 @@ extern "C" int func_001F51A0(U* x, int a) {
     int r = 0;
     sq_pushobject(D_00872F70, x->b);
     func_00116CB0(D_00872F70, a);
-    int ok = (func_0011A500(D_00872F70, -2) < 0) ^ 1;
+    int ok = (sq_get(D_00872F70, -2) < 0) ^ 1;
     if (ok) {
         sq_getstring(D_00872F70, -1, &r);
         func_00119B60(D_00872F70, 1);

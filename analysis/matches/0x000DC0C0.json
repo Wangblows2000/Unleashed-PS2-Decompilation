@@ -11,8 +11,8 @@
   "reasons": [],
   "symbols": {
     "Heap_Alloc": "0x000D6550",
+    "Vec3Vector_InsertFill": "0x000DC1F0",
     "func_000D6700": "0x000D6700",
-    "func_000DC1F0": "0x000DC1F0",
     "func_0067EBC0": "0x0067EBC0",
     "func_006819D8": "0x006819D8",
     "func_00681AF0": "0x00681AF0"
@@ -51,7 +51,7 @@
     {
       "offset": "0xf8",
       "type": "R_MIPS_26",
-      "symbol": "func_000DC1F0"
+      "symbol": "Vec3Vector_InsertFill"
     }
   ],
   "word_diffs": [
@@ -96,11 +96,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "fd8f9f13785b9b2717b57ecd0e2e20ca496bc2024f2e74c51ff0625ebaec2826",
     "source": "src/gameplay/s58_func_000DC0C0.cpp",
-    "source_sha256": "5f2237b5619b1e5f4bc5c9e8bb83740582180cca65cb77a073bd9a51209f7389",
+    "source_sha256": "bea2b315632185bbcc1023a3711424726510bb5706da4f1d0ddd66d82331b6af",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "5fe56faa94e1df19cc327ba98bffcd916eb613bfa16a86157b7f347d0a269c15",
+    "object_sha256": "4721afc459017ceac3d72facbc404ae55534a724439ae4da548adea27dff8f57",
     "compiled_function_sha256": "0c9ac299fde5fcee0446c1179c7db9336610a3a031edcc64753000648e56e1c8"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

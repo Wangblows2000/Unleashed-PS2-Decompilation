@@ -21,7 +21,7 @@ extern "C" void func_001859B0(Q*, CVector*);
 extern "C" void func_000DCC90(void*, char*);
 extern "C" void func_000D2760(void*, int);
 struct Bs { char pad[16]; };
-extern "C" void func_002093F0() {
+extern "C" void CPlayerSpeedStateWallJumpReady_Enter() {
   Bs s;
   Q* q = func_00164070();
   func_0016E2C0(q, 0x3E);
@@ -34,3 +34,4 @@ extern "C" void func_002093F0() {
   q->v35(&s);
   func_000D2760(&s, -1);
 }
+/* CPlayerSpeedStateWallJumpReady_Enter was func_002093F0 (address 0x002093F0); evidence: analysis/naming/names.csv */

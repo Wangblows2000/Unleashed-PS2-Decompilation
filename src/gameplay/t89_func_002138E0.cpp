@@ -31,7 +31,7 @@ extern "C" void HeapStack_Pop();
 extern "C" void func_000D15C0(const std_exception& e);
 extern "C" void func_000E9D30(void* pn, void* p, void* q);
 struct R { Message_MsgIsBrokenForecast* px; boost_detail_sp_counted_base* pi; };
-extern "C" void func_002138E0(R* t, int a, const int* b, const int* c) {
+extern "C" void Message_MsgIsBrokenForecast_MakeSharedPtr(R* t, int a, const int* b, const int* c) {
     HeapStack_Push(2);
     Message_MsgIsBrokenForecast* o = new Message_MsgIsBrokenForecast(a, *b, *c);
     HeapStack_Pop();
@@ -44,3 +44,4 @@ extern "C" void func_002138E0(R* t, int a, const int* b, const int* c) {
     }
     func_000E9D30(&t->pi, o, o);
 }
+/* Message_MsgIsBrokenForecast_MakeSharedPtr was func_002138E0 (address 0x002138E0); evidence: analysis/naming/names.csv */

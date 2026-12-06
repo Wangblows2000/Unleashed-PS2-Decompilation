@@ -34,7 +34,7 @@ extern "C" char D_007EED50[];
 extern "C" char* D_00871B94;
 extern "C" O39* func_00164070(void*);
 extern "C" s32 func_001856C0(void*, s32);
-extern "C" SP39 func_00192AF0();
+extern "C" SP39 Message_MsgExternalTakeExit_MakeSharedPtr();
 extern "C" void* func_00188BD0(void*);
 extern "C" void func_0016E960(void*, const char*, s32, void*, f32, SP39);
 extern "C" void func_000DCC90(S39*, const char*);
@@ -60,7 +60,7 @@ static inline void* mgr() {
 extern "C" void func_003910F0(void* self) {
     O39* o = func_00164070(self);
     if (!func_001856C0(o, 0x20)) {
-        SP39 sp = func_00192AF0();
+        SP39 sp = Message_MsgExternalTakeExit_MakeSharedPtr();
         func_0016E960(o, D_007EED50, 0x4C, func_00188BD0(o), 0.0f, sp);
     }
     S39 str;

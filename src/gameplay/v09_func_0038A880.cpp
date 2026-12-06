@@ -10,7 +10,7 @@ struct S {
 };
 extern "C" s32 func_0038AF60(S*, void*);
 extern "C" s32 func_0038B210(S*, void*);
-extern "C" s32 func_0038B590(S*, void*);
+extern "C" s32 CScenarioPlay_OpPlayCSD(S*, void*);
 extern "C" s32 func_0038B6B0(S*, void*);
 extern "C" s32 func_0038BA60(S*, void*);
 extern "C" s32 func_0038BAB0(S*, void*);
@@ -23,7 +23,7 @@ extern "C" s32 CScenarioPlay_OpSendActorMessage(S*, void*);
 extern "C" s32 func_0038BEC0(S*, void*);
 extern "C" s32 func_0038BEE0(S*, void*);
 extern "C" s32 func_0038BF90(S*, void*);
-extern "C" s32 func_0038C060(S*, void*);
+extern "C" s32 CScenarioPlay_OpCalcVariable(S*, void*);
 extern "C" s32 func_0038C2E0(S*, void*);
 extern "C" s32 func_0038C3F0(S*, void*);
 extern "C" s32 func_0038C570(S*, void*);
@@ -82,7 +82,7 @@ extern "C" void func_0038A880(S* s, f32 dt) {
         switch (s->op->type) {
         case 0: r = func_0038AF60(s, (char*)s->op + 0x10); break;
         case 1: r = func_0038B210(s, (char*)s->op + 0x10); break;
-        case 2: r = func_0038B590(s, (char*)s->op + 0x10); break;
+        case 2: r = CScenarioPlay_OpPlayCSD(s, (char*)s->op + 0x10); break;
         case 3: r = func_0038B6B0(s, (char*)s->op + 0x10); break;
         case 4: r = func_0038BA60(s, (char*)s->op + 0x10); break;
         case 5: r = func_0038BAB0(s, (char*)s->op + 0x10); break;
@@ -101,7 +101,7 @@ extern "C" void func_0038A880(S* s, f32 dt) {
         case 19: func_0038C270(s, (char*)s->op + 0x10); break;
         case 14: r = 1; break;
         case 15: r = 0; break;
-        case 16: r = func_0038C060(s, (char*)s->op + 0x10); break;
+        case 16: r = CScenarioPlay_OpCalcVariable(s, (char*)s->op + 0x10); break;
         case 17: r = func_0038C2E0(s, (char*)s->op + 0x10); break;
         case 18: r = func_0038C3F0(s, (char*)s->op + 0x10); break;
         case 20: r = func_0038C570(s, (char*)s->op + 0x10); break;

@@ -6,7 +6,7 @@ extern "C" void sq_pushobject(void* g, P p);
 extern "C" int func_00119AD0(void* g);
 extern "C" void sq_getdelegate(void* g, int x);
 extern "C" void sq_settop(void* g, int x);
-extern "C" int func_0011A500(void* g, int x);
+extern "C" int sq_get(void* g, int x);
 extern "C" void func_0011A930(void* g, int x, P* o);
 extern "C" void func_00116B70(void* g, void* p);
 extern "C" void func_00116BB0(void* g, void* p);

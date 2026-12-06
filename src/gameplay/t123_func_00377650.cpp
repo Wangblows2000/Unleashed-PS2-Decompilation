@@ -43,7 +43,7 @@ static inline f32 lim(void* p) {
     if (func_00167510(p, &a, &b, 0x6C)) return b * func_00167660(a);
     return D_008733C0;
 }
-extern "C" void func_00377650(S* self) {
+extern "C" void CSonicStateBoostBlunder_vfunc06(S* self) {
     O* o = func_00164070(self);
     if (!func_00182E50(o)) {
         T60 t(D_00871B60);
@@ -73,3 +73,4 @@ extern "C" void func_00377650(S* self) {
     o->v36(0x21);
     func_00176D50(self);
 }
+/* CSonicStateBoostBlunder_vfunc06 was func_00377650 (address 0x00377650); evidence: analysis/naming/names.csv */

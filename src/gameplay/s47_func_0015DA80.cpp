@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" {
 void sq_getstring(void* a, int b, void* c);
-int func_00119400(void* a, int b);
+int sq_getsize(void* a, int b);
 int sq_throwerror(void* a, void* b);
 void* func_0011B900(void* a, int b);
 void func_0067EB10(void* a, int b, int c);
@@ -16,10 +16,10 @@ int _string_split(void* a) {
     int n, s;
     sq_getstring(a, 2, &x);
     sq_getstring(a, 3, &y);
-    if (func_00119400(a, 3) == 0) {
+    if (sq_getsize(a, 3) == 0) {
         return sq_throwerror(a, D_007AD080);
     }
-    n = func_00119400(a, 2) + 1;
+    n = sq_getsize(a, 2) + 1;
     t = func_0011B900(a, n);
     func_0067EB10(t, x, n);
     s = func_00683058(t, y);

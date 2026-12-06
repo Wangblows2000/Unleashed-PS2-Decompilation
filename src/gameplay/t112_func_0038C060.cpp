@@ -73,7 +73,7 @@ extern "C" s32 D_00890D60[];
 extern "C" char D_007EE3D0[];
 extern "C" UnkSharedPtr Message_MsgGetVariable_MakeSharedPtr(s32* k);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, char* s, s32 n, void* a, UnkSharedPtr sp);
-extern "C" s32 func_0038C060(Self38C060* self, Arg38C060* a) {
+extern "C" s32 CScenarioPlay_OpCalcVariable(Self38C060* self, Arg38C060* a) {
     s32 k = 0;
     switch (a->nC) {
     case 1: {
@@ -109,3 +109,4 @@ extern "C" s32 func_0038C060(Self38C060* self, Arg38C060* a) {
     }
     return 1;
 }
+/* CScenarioPlay_OpCalcVariable was func_0038C060 (address 0x0038C060); evidence: analysis/naming/names.csv */

@@ -1,4 +1,4 @@
-// Map lookup returning a boost::shared_ptr by value: it = func_00165C60(&this->map, key); if (it != end) { t = func_00166440(&it->second) (likely weak_ptr::lock); if (t) func_001643F0(t.get(), key); return t; } return an empty shared_ptr.
+// Map lookup returning a boost::shared_ptr by value: it = func_00165C60(&this->map, key); if (it != end) { t = BoostFunction_InvokeChecked_SelfArg(&it->second) (likely weak_ptr::lock); if (t) func_001643F0(t.get(), key); return t; } return an empty shared_ptr.
 #include "common.h"
 #ifndef DEF_W8_SP
 #define DEF_W8_SP
@@ -82,12 +82,12 @@ struct W8Self {
     u8 header[4];
 };
 extern "C" W8MapIt func_00165C60(void* map, u32 key);
-extern "C" UnkSharedPtr func_00166440(void* weak);
+extern "C" UnkSharedPtr BoostFunction_InvokeChecked_SelfArg(void* weak);
 extern "C" void func_001643F0(void* p, u32 key);
 extern "C" UnkSharedPtr func_00163D40(W8Self* self, u32 key) {
     W8MapIt it = func_00165C60(self->map, key);
     if (it.node != (W8MapNode*)self->header) {
-        UnkSharedPtr t = func_00166440(it.node->weak);
+        UnkSharedPtr t = BoostFunction_InvokeChecked_SelfArg(it.node->weak);
         if (t.px) func_001643F0(t.px, key);
         return t;
     }

@@ -1,5 +1,5 @@
 /*
- * func_00413200 -- SLUS_218.46, 0x00413200, 640 bytes. Generated from the w3_register_new_vec3_obj pattern (5 items):
+ * GimSonicPulley_BuildMessageTable -- SLUS_218.46, 0x00413200, 640 bytes. Generated from the w3_register_new_vec3_obj pattern (5 items):
  * per item, func_0010C250(list, key, new C_<vt>(D_<vec>)); key built from an address through a one-word key object
  * (sign-extended to long); C_<vt> derives from CMessageProcess_MessageCallBase (inline empty constructor), takes a 3-float vector by
  * value into x/y/z and clears the byte at +0x10. First argument unused. Names unknown (address-based).
@@ -62,7 +62,7 @@ extern u8 D_007BDE08[];
 extern u8 D_007D4A18[];
 extern u8 D_007F6318[];
 }
-extern "C" void func_00413200(void* self, void* list) {
+extern "C" void GimSonicPulley_BuildMessageTable(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007D4A18);
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetExternalTakeOnInfo(D_00763BB8));
@@ -84,3 +84,4 @@ extern "C" void func_00413200(void* self, void* list) {
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimSonicPulley_Message_MsgGetHomingAttackPosition(D_00763BF8));
     }
 }
+/* GimSonicPulley_BuildMessageTable was func_00413200 (address 0x00413200); evidence: analysis/naming/names.csv */

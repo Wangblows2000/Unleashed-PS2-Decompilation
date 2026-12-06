@@ -23,7 +23,7 @@ extern "C" void func_00216F00(void* p);
 extern "C" void func_00217140(void* p);
 extern "C" void func_00217220(void* p);
 extern "C" void func_00218350(void* p, const char* s, s32 n);
-extern "C" void func_00444C80(Obj* self, Arg* a) {
+extern "C" void StageStartUi_LoadProject(Obj* self, Arg* a) {
     if (a->n18 < 0x20) return;
     LoadNcpFilesFromArchive(self->pC, a);
     if (func_0010D330(D_0087F7B0)) {
@@ -58,3 +58,4 @@ extern "C" void func_00444C80(Obj* self, Arg* a) {
         }
     }
 }
+/* StageStartUi_LoadProject was func_00444C80 (address 0x00444C80); evidence: analysis/naming/names.csv */

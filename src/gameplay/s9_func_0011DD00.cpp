@@ -6,7 +6,7 @@ extern char D_007AAFF0[];
 extern "C" E* func_00157790(T* t, s32 i);
 extern "C" void SQVM_Push(T* t, void* a);
 extern "C" s32 sq_throwerror(T* t, void* s);
-extern "C" s32 func_0011DD00(T* t) {
+extern "C" s32 _array_top(T* t) {
     P* p = func_00157790(t, t->i)->p;
     if (p->n > 0) {
         SQVM_Push(t, p->arr + (p->n - 1) * 8);
@@ -14,3 +14,4 @@ extern "C" s32 func_0011DD00(T* t) {
     }
     return sq_throwerror(t, D_007AAFF0);
 }
+/* _array_top was func_0011DD00 (address 0x0011DD00); evidence: analysis/naming/names.csv */

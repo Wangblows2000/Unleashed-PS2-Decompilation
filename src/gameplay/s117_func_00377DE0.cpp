@@ -17,7 +17,7 @@ extern "C" u8 D_007C2DD0[];
 extern "C" void* D_00871B70;
 extern "C" f32 D_008701CC;
 struct S117W { char pad[0x78]; u8 flag; };
-extern "C" void func_00377DE0(S117W* self) {
+extern "C" void CPlayerSpeedStateCrashWallSlight_Update(S117W* self) {
     Str16 s;
     void* h = func_00164070();
     func_0020A3C0(self);
@@ -43,3 +43,4 @@ extern "C" void func_00377DE0(S117W* self) {
         func_000D2760(&s, -1);
     }
 }
+/* CPlayerSpeedStateCrashWallSlight_Update was func_00377DE0 (address 0x00377DE0); evidence: analysis/naming/names.csv */

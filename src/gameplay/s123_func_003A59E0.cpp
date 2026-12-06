@@ -13,7 +13,7 @@ class UnkVirt_003A59E0 { public: char pad[0x1C]; virtual void s0(); virtual void
 extern "C" UnkVirt_003A59E0* func_001ED790(void* a, int b, int c);
 extern "C" int func_00217440(void* a, void* b, void* c);
 extern "C" void func_003A2060(void* a, void* b);
-extern "C" void func_003A59E0(char* self) {
+extern "C" void CockpitHud_UpdateQteButton(char* self) {
     UnkVirt_003A59E0* o = func_001ED790(D_00872F48, 0, 0);
     if (o) {
         Message_MsgSSoIsAtkData x;
@@ -29,3 +29,4 @@ extern "C" void func_003A59E0(char* self) {
         }
     }
 }
+/* CockpitHud_UpdateQteButton was func_003A59E0 (address 0x003A59E0); evidence: analysis/naming/names.csv */

@@ -48,8 +48,8 @@ extern "C" s32 func_0010D330(void* s);
 extern "C" s32 func_0010D300(void* s);
 extern "C" s32 func_0010D340(void* s);
 extern "C" S12nEnt003A9540* func_000FDA10(S12nArg003A9540* x, s32 i);
-extern "C" void func_00444C80(S12nP003A9540* p, void* e);
-extern "C" void func_00444B30(S12nP003A9540* p, void* e);
+extern "C" void StageStartUi_LoadProject(S12nP003A9540* p, void* e);
+extern "C" void Hud_LoadSonicCountdownScenes(S12nP003A9540* p, void* e);
 extern "C" void func_00444F40(S12nP003A9540* p, void* e);
 extern "C" void func_004450E0(S12nP003A9540* p, void* e);
 extern "C" s32 func_003ADD20(S12nP003A9540* p);
@@ -65,7 +65,7 @@ extern "C" void func_0033F5A0(CC_003457F0* o);
 
 extern "C" void func_003A9540(S12nSelf003A9540* self, S12nArg003A9540* x) {
     if (func_0010D330(D_0087F7B0)) {
-        func_00444C80(self->p50, x);
+        StageStartUi_LoadProject(self->p50, x);
     } else if (func_0010D300(D_0087F7B0)) {
         if (D_0087F7B0[0] == 0x2E) {
             if (D_00871C3C) {
@@ -102,15 +102,15 @@ extern "C" void func_003A9540(S12nSelf003A9540* self, S12nArg003A9540* x) {
                 func_0033F5A0(self->p50->w264);
             }
         } else {
-            func_00444C80(self->p50, func_000FDA10(x, 2));
+            StageStartUi_LoadProject(self->p50, func_000FDA10(x, 2));
         }
     } else if (func_0010D340(D_0087F7B0)) {
-        func_00444C80(self->p50, func_000FDA10(x, 1));
+        StageStartUi_LoadProject(self->p50, func_000FDA10(x, 1));
         if (D_0087F7C4[0] == 0) {
-            func_00444B30(self->p50, func_000FDA10(x, 0));
+            Hud_LoadSonicCountdownScenes(self->p50, func_000FDA10(x, 0));
         }
     } else {
-        func_00444C80(self->p50, func_000FDA10(x, 0));
+        StageStartUi_LoadProject(self->p50, func_000FDA10(x, 0));
         if (D_0087F7C4[0] == 0) {
             func_00444F40(self->p50, func_000FDA10(x, 3));
             if (func_003ADD20(self->p50)) {

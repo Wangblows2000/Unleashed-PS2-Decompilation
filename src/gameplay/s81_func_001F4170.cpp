@@ -2,7 +2,7 @@
 extern "C" int func_00119AD0();
 extern "C" void func_00118F20(void* s);
 extern "C" void sq_pushstring(void* s, int a, int b);
-extern "C" int func_0011A500(void* s, int a);
+extern "C" int sq_get(void* s, int a);
 extern "C" void sq_settop(void* s, int a);
 extern "C" int func_001173B0(void* s, int a);
 extern "C" void func_001F48E0(void* s, int a);
@@ -15,7 +15,7 @@ extern "C" int func_001F4170(void* s, void* x, int y, int z, int w) {
     sq_pushstring(s, z, -1);
     if (w) {
         sq_pushstring(s, w, -1);
-        if (func_0011A500(s, -3) < 0) {
+        if (sq_get(s, -3) < 0) {
             sq_settop(s, r);
             return 0;
         }

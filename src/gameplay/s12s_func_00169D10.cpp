@@ -30,7 +30,7 @@ DERIVED(CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRestartInfo)
 struct Key { void* p; Key(void* q) : p(q) {} };
 extern "C" char D_007AD858[], D_007AD898[], D_007A7458[], D_007AD8D8[], D_007AD928[], D_007AD978[], D_007A7738[], D_007A77E8[], D_007AD9B8[], D_007AD9F8[];
 extern "C" void func_0010C250(void* r, Key k, CMessageProcess_MessageCallBase* h);
-extern "C" void func_00169D10(void* self, void* r) {
+extern "C" void CPlayer_BuildMessageTable(void* self, void* r) {
     { Key k(D_007AD858); func_0010C250(r, k, new CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetPosition(&O::func_0016B490)); }
     { Key k(D_007AD898); func_0010C250(r, k, new CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRotation(&O::func_0016B4A0)); }
     { Key k(D_007A7458); func_0010C250(r, k, new CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetPosition(&O::func_0016C0E0)); }
@@ -42,3 +42,4 @@ extern "C" void func_00169D10(void* self, void* r) {
     { Key k(D_007AD9B8); func_0010C250(r, k, new CMessageProcess_CMessageCallImp_CPlayer_Message_MsgSetRestartInfo(&O::func_0016C1E0)); }
     { Key k(D_007AD9F8); func_0010C250(r, k, new CMessageProcess_CMessageCallImp_CPlayer_Message_MsgGetRestartInfo(&O::func_0016C1F0)); }
 }
+/* CPlayer_BuildMessageTable was func_00169D10 (address 0x00169D10); evidence: analysis/naming/names.csv */

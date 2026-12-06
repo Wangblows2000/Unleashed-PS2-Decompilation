@@ -8,7 +8,7 @@ extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5460(void);
 extern "C" void func_002BCAC0(void);
-extern "C" void func_002BCE90(void);
+extern "C" void StdVector_Reserve_F32Pair(void);
 extern "C" void func_002BCFF0(void);
 extern "C" void func_0030A730(void);
 #pragma schedule off
@@ -40,7 +40,7 @@ extern "C" asm void func_002BBF20(void) {
     addiu a0, sp, 0x70
     daddu a1, v0, zero
     lw v0, 0x4C(s1)
-    jal func_002BCE90
+    jal StdVector_Reserve_F32Pair
     addiu a0, v0, 0x44
     jal SquirrelObject_Construct
     addiu a0, sp, 0x60

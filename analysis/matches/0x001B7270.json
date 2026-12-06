@@ -10,6 +10,7 @@
   "words_total": 347,
   "reasons": [],
   "symbols": {
+    "Message_MsgResultJumpSelector_MakeSharedPtr": "0x001B7F50",
     "func_00164070": "0x00164070",
     "func_00164080": "0x00164080",
     "func_0016E8B0": "0x0016E8B0",
@@ -18,7 +19,6 @@
     "func_001B7830": "0x001B7830",
     "func_001B7950": "0x001B7950",
     "func_001B7B70": "0x001B7B70",
-    "func_001B7F50": "0x001B7F50",
     "func_001F93C0": "0x001F93C0"
   },
   "relocations": [
@@ -55,7 +55,7 @@
     {
       "offset": "0x110",
       "type": "R_MIPS_26",
-      "symbol": "func_001B7F50"
+      "symbol": "Message_MsgResultJumpSelector_MakeSharedPtr"
     },
     {
       "offset": "0x150",
@@ -65,7 +65,7 @@
     {
       "offset": "0x1fc",
       "type": "R_MIPS_26",
-      "symbol": "func_001B7F50"
+      "symbol": "Message_MsgResultJumpSelector_MakeSharedPtr"
     },
     {
       "offset": "0x23c",
@@ -75,7 +75,7 @@
     {
       "offset": "0x2e8",
       "type": "R_MIPS_26",
-      "symbol": "func_001B7F50"
+      "symbol": "Message_MsgResultJumpSelector_MakeSharedPtr"
     },
     {
       "offset": "0x328",
@@ -280,11 +280,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b5eceb4d49f9afb3d7d33ebadd37fcabeb57e4d48a40298c7f6ea9e37412babc",
     "source": "src/asm/asm_func_001B7270.cpp",
-    "source_sha256": "a6a81a01ea6d5885321eb82a3cde62c7e3c90629610d00cd5fbc64fb492a014b",
+    "source_sha256": "2cba3003d3254b355f8dc32eb9ba68bb6ae01125b0e0b72ef1447e8678093a5c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "2aa1fa144e5b6cd24d7015ee54f2361d6f73d65f3d120eb312a5f45b9e82b0f7",
+    "object_sha256": "53e4a63c415de46e18d113d63d07b133652277a29144323f65483c2afa8ce038",
     "compiled_function_sha256": "b668b32097116f75f3879010ea6674df1187f2fb1b05667a5d4dd028318ef355"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

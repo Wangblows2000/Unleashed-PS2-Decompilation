@@ -14,6 +14,7 @@
     "CSDLIB_RCPtrAbs_Construct2": "0x00286430",
     "CVectorSq_Destruct": "0x003171F0",
     "CsdmRCPtr_Assign": "0x00286620",
+    "WorldMap_GetFlagPosition": "0x004E9530",
     "func_000DB420": "0x000DB420",
     "func_000E1670": "0x000E1670",
     "func_000E19A0": "0x000E19A0",
@@ -37,7 +38,6 @@
     "func_002B9A80": "0x002B9A80",
     "func_00317830": "0x00317830",
     "func_004E8D80": "0x004E8D80",
-    "func_004E9530": "0x004E9530",
     "func_00539F80": "0x00539F80"
   },
   "relocations": [
@@ -59,7 +59,7 @@
     {
       "offset": "0x108",
       "type": "R_MIPS_26",
-      "symbol": "func_004E9530"
+      "symbol": "WorldMap_GetFlagPosition"
     },
     {
       "offset": "0x118",
@@ -1409,11 +1409,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9762a1353e39e33217d88280ac481f55a47b124eb48889d8af7044573b37cc02",
     "source": "src/asm/asm_v13_func_004E7B50.cpp",
-    "source_sha256": "1ea33e0d4605bc629ef5c8c06ed5d92f1973b391d8d6bd060e7f26fa1f859d8b",
+    "source_sha256": "87375f39d7dfc79f8a695b4e80475a802bdc552b3602d38f38213c186350ce2e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "376894a79a7b02d5eb6c4fc35964ca4ef9950870cf8705737a513871786e2d67",
+    "object_sha256": "41f1cb8491c42cddf8b97e14a1523a9e1752f6c2d1529335e86ad218ed04cdaa",
     "compiled_function_sha256": "ce5a1b4440219cc6007c07e008e15869504c2a2e38d91aa8a82abfa55ac72476"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

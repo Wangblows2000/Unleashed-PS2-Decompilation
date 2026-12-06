@@ -6,7 +6,7 @@
 extern "C" u32 D_008719A8;
 extern "C" u32 D_008719A4;
 extern "C" u8* func_00164070(s32);
-extern "C" void func_002093F0(s32);
+extern "C" void CPlayerSpeedStateWallJumpReady_Enter(s32);
 extern "C" void func_000DCC90(void*, s32);
 extern "C" void func_0016E5D0(void*, void*, f32);
 extern "C" void func_000D2760(void*, s32);
@@ -17,7 +17,7 @@ extern "C" void func_003216F0(s32 p0) {
     u32 l40[4];
     u32 l30[4];
     u8* r0 = func_00164070(p0);
-    func_002093F0(p0);
+    CPlayerSpeedStateWallJumpReady_Enter(p0);
     func_000DCC90((u8*)&l40, D_008719A8);
     func_0016E5D0(r0, (u8*)&l40, 0.0f);
     func_000D2760((u8*)&l40, -1);

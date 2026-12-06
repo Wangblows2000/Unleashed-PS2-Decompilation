@@ -5,7 +5,7 @@ extern "C" void func_000D6BF0(void);
 extern "C" void func_0067B560(void);
 extern "C" void func_0067D008(void);
 #pragma schedule off
-extern "C" asm void func_000DC1F0(void) {
+extern "C" asm void Vec3Vector_InsertFill(void) {
     addiu sp, sp, -0x80
     sd ra, 0x60(sp)
     sq s5, 0x50(sp)
@@ -314,4 +314,4 @@ L000DC608:
     addiu sp, sp, 0x80
 }
 #pragma schedule on
-
+/* Vec3Vector_InsertFill was func_000DC1F0 (address 0x000DC1F0); evidence: analysis/naming/names.csv */

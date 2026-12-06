@@ -52,7 +52,7 @@ static inline void apply(O* o) {
     o->f8EC = o->f90C;
     func_0067EB10(o->m9A8, o->m930, 0x78);
 }
-extern "C" void func_003E1DB0(O* self) {
+extern "C" void WmWindow_UpdatePageInput(O* self) {
     char* tab[3] = {D_007F4BA0, D_007F4BB0, 0};
     for (int i = 0; tab[i] != 0; i++) {
         if (func_00217440(self->m4FC, tab[i], 0)) return;
@@ -84,3 +84,4 @@ extern "C" void func_003E1DB0(O* self) {
         func_003E17C0(self, 1);
     }
 }
+/* WmWindow_UpdatePageInput was func_003E1DB0 (address 0x003E1DB0); evidence: analysis/naming/names.csv */

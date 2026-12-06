@@ -1165,7 +1165,7 @@ extern "C" void func_004DF210(UnkVptr1CFloat* self) {
 #if FAMILY_INSTANCE == 58
 // Family template: calls func(this, this->virtual_1()) where virtual_1 returns a float; the object's vptr is
 // at +0x1C (vtable +0xC = second virtual). Real class and function names unknown.
-// SYMBOL: func_004F5C40
+// SYMBOL: GimCommonRestartCollision_CheckSendRestartPoint_WithVSlot1Float
 #include "common.h"
 #ifndef DEF_W3_CALL_WITH_VSLOT1_FLOAT
 #define DEF_W3_CALL_WITH_VSLOT1_FLOAT
@@ -1175,9 +1175,9 @@ struct UnkVptr1CFloat {
     virtual f32 unk_v1();
 };
 #endif
-extern "C" void func_004F5C80(UnkVptr1CFloat* self, f32 v);
-extern "C" void func_004F5C40(UnkVptr1CFloat* self) {
-    func_004F5C80(self, self->unk_v1());
+extern "C" void GimCommonRestartCollision_CheckSendRestartPoint(UnkVptr1CFloat* self, f32 v);
+extern "C" void GimCommonRestartCollision_CheckSendRestartPoint_WithVSlot1Float(UnkVptr1CFloat* self) {
+    GimCommonRestartCollision_CheckSendRestartPoint(self, self->unk_v1());
 }
 #endif
 

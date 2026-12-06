@@ -35,7 +35,7 @@ extern "C" int func_001F8300(CVector* v, void* p);
 extern "C" SP Message_MsgSetRestartPoint_MakeSharedPtr(void* p);
 extern "C" void func_0010BEE0(void* a, const char* n, int b, int c, SP sp);
 extern "C" char D_00815010[];
-extern "C" void func_004F5C80(T* t) {
+extern "C" void GimCommonRestartCollision_CheckSendRestartPoint(T* t) {
     CVector v(t->f19C, t->f1A0, t->f1A4);
     if (func_001F8300(&v, t->fC0)) {
         if (t->f1AC == 0) {
@@ -47,3 +47,4 @@ extern "C" void func_004F5C80(T* t) {
         t->f1AC = 0;
     }
 }
+/* GimCommonRestartCollision_CheckSendRestartPoint was func_004F5C80 (address 0x004F5C80); evidence: analysis/naming/names.csv */

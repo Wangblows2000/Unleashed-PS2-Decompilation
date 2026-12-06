@@ -2,7 +2,7 @@
  "template": "src/templates/w21_sp_dyncast_call_ret.cpp",
  "template_sha256": "9fa6378ee1050a97d4346296e93266258c969d9a3a0d7aefb12edbabeb528717",
  "generated_source": "src/families/w21_sp_dyncast_call_ret.cpp",
- "generated_source_sha256": "64866364c07ada8c7719f93c42c681a81a8c84dd89252094fac6756ba55cd6ae",
+ "generated_source_sha256": "cd87f19b851c334f175b46f2cc7d9fd71421ecc5f66895a194f0d742bb9dd3f8",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,17 +22,19 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
+    "CPathPhantomCollision_MakeSharedPtrInit": "0x0022C170",
     "D_007C5F50": "0x007C5F50",
     "D_007C5F68": "0x007C5F68",
-    "func_0022C170": "0x0022C170",
-    "func_00238C40": "0x00238C40",
-    "func_00539940": "0x00539940"
+    "__dynamic_cast": "0x00539940",
+    "func_00238C40": "0x00238C40"
    },
    "original_bytes_sha256": "96ae207a7e451e75f7e98efe625da66d02016716d5f846f047c6dd3897bc5199",
    "compiled_function_sha256": "29bb616b4e764a7326fa2c069f2e99874619c85b2d3925c6bfb7878bc52d7fab",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00239160"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

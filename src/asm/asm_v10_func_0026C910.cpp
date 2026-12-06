@@ -39,7 +39,7 @@ extern "C" void func_00274520(void);
 extern "C" void func_00274EA0(void);
 extern "C" void func_00274F20(void);
 extern "C" void func_00274F30(void);
-extern "C" void func_00275410(void);
+extern "C" void Message_MsgCatchBarStatus_MakeSharedPtr(void);
 extern "C" void func_002AF160(void);
 extern "C" void func_002AF2C0(void);
 extern "C" void func_002AF310(void);
@@ -894,7 +894,7 @@ L0026D570:
 L0026D59C:
     addiu a0, sp, 0x450
 L0026D5A0:
-    jal func_00275410
+    jal Message_MsgCatchBarStatus_MakeSharedPtr
     addiu a1, sp, 0x45C
     lw v1, 0x450(sp)
     lw v0, 0x454(sp)

@@ -25,7 +25,7 @@ extern "C" UnkVirt_003CF990* func_00109540(void*, int);
 extern "C" void func_001091E0(void*, CC_hkpBoxShape*);
 extern "C" int func_001FEE70(const CC_001FE690&, const CC_001FE960&);
 extern "C" void func_003CFB80(void*, void*);
-extern "C" void func_003CF990(char* s) {
+extern "C" void GimSonicST2Floor_CreateBoxShape(char* s) {
     void* r = func_001F7D20(D_007F2FB0[0]);
     CVector v = func_003CF420();
     *(CC_hkpBoxShape**)(s + 0x1E0) = new (D_00872F58, 0x26) CC_hkpBoxShape(V43(v), D_008711E0);
@@ -36,3 +36,4 @@ extern "C" void func_003CF990(char* s) {
     func_00109540(s, 0)->v3(func_001FEE70(CC_001FE690(), CC_001FE960(0x10)));
     func_003CFB80(s, s + 0xC0);
 }
+/* GimSonicST2Floor_CreateBoxShape was func_003CF990 (address 0x003CF990); evidence: analysis/naming/names.csv */

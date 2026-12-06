@@ -67,7 +67,7 @@ extern "C" void func_000D2760(void* s, int f);
 extern "C" void* D_00871B64;
 extern "C" void* D_00871B68;
 extern "C" f32 D_00871B6C;
-extern "C" void func_00377AF0(void* self) {
+extern "C" void CPlayerSpeedPosture3DVerticalAir_Update(void* self) {
     Str16 s, t;
     UnkVirt_00377AF0* h = func_00170A40();
     func_001873A0(h, func_0017F480(h), 0.0f);
@@ -88,3 +88,4 @@ extern "C" void func_00377AF0(void* self) {
         h->v48();
     }
 }
+/* CPlayerSpeedPosture3DVerticalAir_Update was func_00377AF0 (address 0x00377AF0); evidence: analysis/naming/names.csv */

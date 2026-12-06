@@ -2,7 +2,7 @@
 extern "C" s32 func_00119AD0(void* a);
 extern "C" void func_00118F30(void* a);
 extern "C" void sq_pushstring(void* a, void* b, s32 c);
-extern "C" s32 func_0011A500(void* a, s32 b);
+extern "C" s32 sq_get(void* a, s32 b);
 extern "C" void func_00119B80(void* a, s32 b);
 extern "C" void func_00119030(void* a, s32 b);
 extern "C" void func_00116CB0(void* a, s32 b);
@@ -14,7 +14,7 @@ extern "C" s32 sqstd_createblob(void* a, s32 arg) {
     s32 s0 = func_00119AD0(a);
     func_00118F30(a);
     sq_pushstring(a, D_007ACA10, -1);
-    if (func_0011A500(a, -2) >= 0) {
+    if (sq_get(a, -2) >= 0) {
         func_00119B80(a, -2);
         func_00119030(a, 1);
         func_00116CB0(a, arg);

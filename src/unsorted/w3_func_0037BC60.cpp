@@ -1,5 +1,5 @@
 /*
- * func_0037BC60 -- SLUS_218.46, 0x0037BC60, 1240 bytes. Generated from the w3_register_new_vec3_obj pattern (10 items):
+ * EnmBraveHeart_BuildMessageTable -- SLUS_218.46, 0x0037BC60, 1240 bytes. Generated from the w3_register_new_vec3_obj pattern (10 items):
  * per item, func_0010C250(list, key, new C_<vt>(D_<vec>)); key built from an address through a one-word key object
  * (sign-extended to long); C_<vt> derives from CMessageProcess_MessageCallBase (inline empty constructor), takes a 3-float vector by
  * value into x/y/z and clears the byte at +0x10. First argument unused. Names unknown (address-based).
@@ -107,7 +107,7 @@ extern u8 D_007D38C8[];
 extern u8 D_007D3A08[];
 extern u8 D_007ECDF8[];
 }
-extern "C" void func_0037BC60(void* self, void* list) {
+extern "C" void EnmBraveHeart_BuildMessageTable(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007AD858);
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgGetPosition(D_00761000));
@@ -149,3 +149,4 @@ extern "C" void func_0037BC60(void* self, void* list) {
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_EnmBraveHeart_Message_MsgNightMareEliteOrder(D_00761090));
     }
 }
+/* EnmBraveHeart_BuildMessageTable was func_0037BC60 (address 0x0037BC60); evidence: analysis/naming/names.csv */

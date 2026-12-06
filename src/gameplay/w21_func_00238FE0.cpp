@@ -69,10 +69,10 @@ struct UnkSharedPtr {
 extern u8 D_007C5F68[];
 extern u8 D_007C5F50[];
 extern "C" UnkSharedPtr func_00238C40(u8* self);
-extern "C" void* func_00539940(void* p, s32 a, void* b, void* c, s32 d);
+extern "C" void* __dynamic_cast(void* p, s32 a, void* b, void* c, s32 d);
 extern "C" UnkSharedPtr func_0022C6F0(u32 a, void* o, u32 b, void* c, u32 d, u32 e, f32 f);
 extern "C" UnkSharedPtr func_00238FE0(u8* self, u32 a, u32 b, u32 c, u32 d, f32 f) {
-    void* o = func_00539940(func_00238C40(self).px, 0, D_007C5F68, D_007C5F50, 0);
+    void* o = __dynamic_cast(func_00238C40(self).px, 0, D_007C5F68, D_007C5F50, 0);
     UnkSharedPtr r = func_0022C6F0(a, o, b, self + 0x10, c, d, f);
     return r;
 }

@@ -29,7 +29,7 @@ struct E {
 };
 struct S { char pad0[0x34]; E e[8]; char pad3B4[0x68C - 0x3B4]; f32 m68C; };
 extern "C" void func_00218A70(void*, char*, char*, s32);
-extern "C" CVector func_004E9530(S*, s32, s32);
+extern "C" CVector WorldMap_GetFlagPosition(S*, s32, s32);
 extern "C" CVector func_000DB420(void*, const CVector&);
 extern "C" f32 func_001F93A0(void*);
 inline void reg(void* o, char** a, char** b, s32 v) {
@@ -37,7 +37,7 @@ inline void reg(void* o, char** a, char** b, s32 v) {
     func_00218A70(o, *a, D_00814598, v);
     func_00218A70(o, *b, D_008145A8, v);
 }
-extern "C" void func_004E96A0(S* self) {
+extern "C" void WorldControlUi_InitAreaEntries(S* self) {
     s32 tab[8] = { 0, 3, 4, 1, 2, 5, 6, 7 };
     char* n1 = D_00814340[0];
     char* n2 = D_00814350[0];
@@ -49,8 +49,8 @@ extern "C" void func_004E96A0(S* self) {
         self->e[i].n3 = n3;
         s32 v = tab[i];
         reg(self->e[i].m88, &self->e[i].n1, &self->e[i].n2, v);
-        func_000DB420(self->e[i].m40, func_004E9530(self, i, 1));
-        func_000DB420(self->e[i].m50, func_004E9530(self, i, 0));
+        func_000DB420(self->e[i].m40, WorldMap_GetFlagPosition(self, i, 1));
+        func_000DB420(self->e[i].m50, WorldMap_GetFlagPosition(self, i, 0));
         func_000DB420(self->e[i].m60, CVector());
         func_000DB420(self->e[i].m70, CVector());
         self->e[i].m80 = 0;
@@ -62,3 +62,4 @@ extern "C" void func_004E96A0(S* self) {
     }
     self->m68C = mx;
 }
+/* WorldControlUi_InitAreaEntries was func_004E96A0 (address 0x004E96A0); evidence: analysis/naming/names.csv */

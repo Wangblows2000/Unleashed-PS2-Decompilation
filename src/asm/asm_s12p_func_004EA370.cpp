@@ -20,7 +20,7 @@ extern "C" void func_002E4C90(void);
 extern "C" void func_002E4EB0(void);
 extern "C" void func_00364F90(void);
 extern "C" void func_003689C0(void);
-extern "C" void func_004E9530(void);
+extern "C" void WorldMap_GetFlagPosition(void);
 #pragma schedule off
 extern "C" asm void func_004EA370(void) {
     addiu sp, sp, -0x120
@@ -212,12 +212,12 @@ L004EA610:
     daddu a2, v0, zero
     addiu a0, sp, 0xB0
     daddu a1, s5, zero
-    jal func_004E9530
+    jal WorldMap_GetFlagPosition
     daddu a3, zero, zero
     lw a2, 0x478(s5)
     addiu a0, sp, 0xA0
     daddu a1, s5, zero
-    jal func_004E9530
+    jal WorldMap_GetFlagPosition
     daddu a3, zero, zero
     addiu a0, sp, 0x90
     addiu a1, sp, 0xB0

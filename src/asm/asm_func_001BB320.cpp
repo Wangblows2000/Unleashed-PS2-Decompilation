@@ -20,7 +20,7 @@ extern "C" void func_001859B0(void);
 extern "C" void func_00185AB0(void);
 extern "C" void func_001871A0(void);
 extern "C" void func_00188DC0(void);
-extern "C" void func_001BBBA0(void);
+extern "C" void Message_MsgDecideHomingAttackTarget_MakeSharedPtr(void);
 extern "C" void func_001E81E0(void);
 extern "C" void func_001E81F0(void);
 extern "C" void func_001E8200(void);
@@ -89,7 +89,7 @@ L001BB3D8:
     sw v0, 0xCC(sp)
     sw v0, 0xDC(sp)
     sw v0, 0xEC(sp)
-    jal func_001BBBA0
+    jal Message_MsgDecideHomingAttackTarget_MakeSharedPtr
     sw v0, 0xFC(sp)
     lw v1, 0x130(sp)
     lw v0, 0x134(sp)

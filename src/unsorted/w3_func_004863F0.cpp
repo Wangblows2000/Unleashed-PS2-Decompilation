@@ -1,5 +1,5 @@
 /*
- * func_004863F0 -- SLUS_218.46, 0x004863F0, 520 bytes. Generated from the w3_register_new_vec3_obj pattern (4 items):
+ * GimSonicBar_RegisterMessageHandlers -- SLUS_218.46, 0x004863F0, 520 bytes. Generated from the w3_register_new_vec3_obj pattern (4 items):
  * per item, func_0010C250(list, key, new C_<vt>(D_<vec>)); key built from an address through a one-word key object
  * (sign-extended to long); C_<vt> derives from CMessageProcess_MessageCallBase (inline empty constructor), takes a 3-float vector by
  * value into x/y/z and clears the byte at +0x10. First argument unused. Names unknown (address-based).
@@ -53,7 +53,7 @@ extern u8 D_007BDDB8[];
 extern u8 D_007BDE08[];
 extern u8 D_007D4A18[];
 }
-extern "C" void func_004863F0(void* self, void* list) {
+extern "C" void GimSonicBar_RegisterMessageHandlers(void* self, void* list) {
     {
         UnkKeyFromAddr k(D_007BDDB8);
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgGetHomingAttackPriority(D_007666C0));
@@ -71,3 +71,4 @@ extern "C" void func_004863F0(void* self, void* list) {
         func_0010C250(list, k.v, new CMessageProcess_CMessageCallImp_GimSonicBar_Message_MsgExternalTakeExit(D_007666F0));
     }
 }
+/* GimSonicBar_RegisterMessageHandlers was func_004863F0 (address 0x004863F0); evidence: analysis/naming/names.csv */

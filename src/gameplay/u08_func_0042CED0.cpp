@@ -4,7 +4,7 @@ extern "C" s32 func_00119AD0(void*);
 extern "C" s32 sq_throwerror(void*, const void*, ...);
 extern "C" s32 func_0030A700(f32*, void*);
 extern "C" void func_0042C0D0(void*, f32);
-extern "C" s32 func_0042CED0(void* s, void* a) {
+extern "C" s32 clNPCScreenEffect_SQ_Exec(void* s, void* a) {
     s32 n = 2;
     if (func_00119AD0(a) != n) return sq_throwerror(a, D_007F8F70, n);
     f32 v;
@@ -12,3 +12,4 @@ extern "C" s32 func_0042CED0(void* s, void* a) {
     func_0042C0D0(s, v);
     return 0;
 }
+/* clNPCScreenEffect_SQ_Exec was func_0042CED0 (address 0x0042CED0); evidence: analysis/naming/names.csv */

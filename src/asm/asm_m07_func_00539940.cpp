@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_0053B540(void);
 #pragma schedule off
-extern "C" asm void func_00539940(void) {
+extern "C" asm void __dynamic_cast(void) {
     addiu sp, sp, -0x30
     sd ra, 0x10(sp)
     sq fp, 0x0(sp)
@@ -174,4 +174,4 @@ L00539B6C:
     addiu sp, sp, 0x30
 }
 #pragma schedule on
-
+/* __dynamic_cast was func_00539940 (address 0x00539940); evidence: analysis/naming/names.csv */

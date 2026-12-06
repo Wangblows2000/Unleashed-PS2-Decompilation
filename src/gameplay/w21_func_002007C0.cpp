@@ -104,7 +104,8 @@ struct UnkSharedPtr2 : UnkSharedPtr {
         func_000E9D30(&pn, p, p);
     }
 };
-extern "C" UnkSharedPtr func_002007C0(u32 a, u32 b, u32 c, u32 d, u32 e) {
+extern "C" UnkSharedPtr CEventCollision_MakeSharedPtr_2(u32 a, u32 b, u32 c, u32 d, u32 e) {
     UnkSharedPtr2 t(new UnkObj(a, b, c, d, e));
     return t;
 }
+/* CEventCollision_MakeSharedPtr_2 was func_002007C0 (address 0x002007C0); evidence: analysis/naming/names.csv */

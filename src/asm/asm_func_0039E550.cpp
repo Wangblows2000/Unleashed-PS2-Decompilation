@@ -3,7 +3,7 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_0010C250(void);
 #pragma schedule off
-extern "C" asm void func_0039E550(void) {
+extern "C" asm void CsdDisp_BuildMessageTable(void) {
     addiu sp, sp, -0x120
     addiu a0, zero, 0x18
     sd ra, 0x20(sp)
@@ -389,4 +389,4 @@ L0039EAF8:
     addiu sp, sp, 0x120
 }
 #pragma schedule on
-
+/* CsdDisp_BuildMessageTable was func_0039E550 (address 0x0039E550); evidence: analysis/naming/names.csv */

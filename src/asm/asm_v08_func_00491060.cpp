@@ -3,8 +3,8 @@
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000F3E00(void);
 extern "C" void List_InsertPtr(void);
-extern "C" void func_00195560(void);
-extern "C" void func_00195700(void);
+extern "C" void CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr_MakeFunction0(void);
+extern "C" void CPlayerSpeedPostureInputOutOfStick_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicPostureInput3DKeepRunning_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicPostureInputPathKeepRun_MakeSharedPtr_MakeFunction0(void);
 extern "C" void CSonicPostureInputWallJumpReady_MakeSharedPtr_MakeFunction0(void);
@@ -66,7 +66,7 @@ L0049110C:
     daddu s0, v0, zero
     beqz s0, L00491140
     nop
-    jal func_00195560
+    jal CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x130
     lw a1, -0x5B54(gp)
     daddu a0, s0, zero
@@ -106,7 +106,7 @@ L004911A0:
     daddu s0, v0, zero
     beqz s0, L004911D4
     nop
-    jal func_00195700
+    jal CPlayerSpeedPostureInputOutOfStick_MakeSharedPtr_MakeFunction0
     addiu a0, sp, 0x110
     lw a1, -0x5B50(gp)
     daddu a0, s0, zero

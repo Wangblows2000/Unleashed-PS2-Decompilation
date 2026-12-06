@@ -27,7 +27,7 @@ DERIVED(CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgFinishCrashW
 struct Key { void* p; Key(void* q) : p(q) {} };
 extern "C" char D_007B6DD8[], D_007B6D28[], D_007B3D68[], D_007B3CC8[], D_007C4888[], D_007CCAB8[];
 extern "C" void func_0010C250(void* r, Key k, CMessageProcess_MessageCallBase* h);
-extern "C" void func_00300560(void* self, void* r) {
+extern "C" void CSonicPathCamera_BuildMessageTable(void* self, void* r) {
     { Key k(D_007B6DD8); func_0010C250(r, k, new CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraBeginQuickStep(&O::func_00300870)); }
     { Key k(D_007B6D28); func_0010C250(r, k, new CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgCameraEndQuickStep(&O::func_00300880)); }
     { Key k(D_007B3D68); func_0010C250(r, k, new CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgBeginBoost(&O::func_00300890)); }
@@ -35,3 +35,4 @@ extern "C" void func_00300560(void* self, void* r) {
     { Key k(D_007C4888); func_0010C250(r, k, new CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgStartCrashWall(&O::func_003008B0)); }
     { Key k(D_007CCAB8); func_0010C250(r, k, new CMessageProcess_CMessageCallImp_CSonicPathCamera_Message_MsgFinishCrashWall(&O::func_003008C0)); }
 }
+/* CSonicPathCamera_BuildMessageTable was func_00300560 (address 0x00300560); evidence: analysis/naming/names.csv */

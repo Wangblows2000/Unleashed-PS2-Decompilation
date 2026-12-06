@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00279210 (280 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: sp = func_002793E0(const s32& a) ; InvokeTargetByIdWithFileLine(self + 32, D_007CAC30, 717, func_001ED750(D_00872F48, 0, 0), sp) with the
+// Family template: sp = Message_MsgSetOutOfControl_MakeSharedPtr_2(const s32& a) ; InvokeTargetByIdWithFileLine(self + 32, D_007CAC30, 717, func_001ED750(D_00872F48, 0, 0), sp) with the
 // boost::shared_ptr result copied into the by-value argument and both released. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_00279210
 #include "common.h"
@@ -79,17 +79,17 @@ struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern u8 D_007CAC30[];
 extern void* D_00872F48;
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
-extern "C" W21SpObj func_002793E0(const s32& n);
+extern "C" W21SpObj Message_MsgSetOutOfControl_MakeSharedPtr_2(const s32& n);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" void func_00279210(u8* self, s32 a) {
-    W21SpObj sp = func_002793E0(a);
+    W21SpObj sp = Message_MsgSetOutOfControl_MakeSharedPtr_2(a);
     InvokeTargetByIdWithFileLine(self + 32, D_007CAC30, 717, func_001ED750(D_00872F48, 0, 0), sp);
 }
 #endif
 
 /* SLUS_218.46 0x004C6BD0 (280 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: sp = func_002793E0(const s32& a) ; InvokeTargetByIdWithFileLine(self + 32, D_008038F0, 320, func_001ED750(D_00872F48, 0, 0), sp) with the
+// Family template: sp = Message_MsgSetOutOfControl_MakeSharedPtr_2(const s32& a) ; InvokeTargetByIdWithFileLine(self + 32, D_008038F0, 320, func_001ED750(D_00872F48, 0, 0), sp) with the
 // boost::shared_ptr result copied into the by-value argument and both released. Roles UNKNOWN (TENTATIVE).
 // SYMBOL: func_004C6BD0
 #include "common.h"
@@ -165,10 +165,10 @@ struct W21SpObj { W21Obj* px; UnkSharedCount pn; };
 extern u8 D_008038F0[];
 extern void* D_00872F48;
 extern "C" void* func_001ED750(void* a, s32 b, s32 c);
-extern "C" W21SpObj func_002793E0(const s32& n);
+extern "C" W21SpObj Message_MsgSetOutOfControl_MakeSharedPtr_2(const s32& n);
 extern "C" void InvokeTargetByIdWithFileLine(void* p, const void* a, u32 b, void* c, W21SpObj sp);
 extern "C" void func_004C6BD0(u8* self, s32 a) {
-    W21SpObj sp = func_002793E0(a);
+    W21SpObj sp = Message_MsgSetOutOfControl_MakeSharedPtr_2(a);
     InvokeTargetByIdWithFileLine(self + 32, D_008038F0, 320, func_001ED750(D_00872F48, 0, 0), sp);
 }
 #endif

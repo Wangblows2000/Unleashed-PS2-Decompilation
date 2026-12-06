@@ -2,7 +2,7 @@
  "template": "src/templates/w3_call_with_vslot1_float.cpp",
  "template_sha256": "925e9edfb49bb0aeb7db58a459cb3e902b931ba6ddc079d957cacc459b4c03df",
  "generated_source": "src/families/w3_call_with_vslot1_float.cpp",
- "generated_source_sha256": "22ffb520b869d2447e835401be8af51113371aa8a7f183c50d7b14011ec3c5e1",
+ "generated_source_sha256": "f77e7a7985f746f5e5a1c29ca1b6e60aac27341141ecb918291389fcc2c00e9c",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -1002,13 +1002,13 @@
    "module": "SLUS_218.46",
    "function": "0x004F5C40",
    "size": 56,
-   "symbol": "func_004F5C40",
+   "symbol": "GimCommonRestartCollision_CheckSendRestartPoint_WithVSlot1Float",
    "instance": 58,
    "category": "NORMALIZED",
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_004F5C80": "0x004F5C80"
+    "GimCommonRestartCollision_CheckSendRestartPoint": "0x004F5C80"
    },
    "original_bytes_sha256": "9c90cbd8c456245fe32e22628c8317d5802035160f3d36d7d8cc5b3be2922095",
    "compiled_function_sha256": "e74c49a35952072213ec242fd5abf9b4c405297bd9c7fde25592d9d9e61d9fb0",

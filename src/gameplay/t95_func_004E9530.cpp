@@ -23,7 +23,7 @@ extern "C" Q4* func_001EF2D0(void* p);
 extern "C" void func_0029FDC0(void* p, const Q4* q);
 extern "C" CVector func_0029FDE0(void* p, const char* n);
 extern "C" CVector func_000DB420(CVector& a, const CVector& b);
-extern "C" CVector func_004E9530(X* x, s32 idx, s32 flag) {
+extern "C" CVector WorldMap_GetFlagPosition(X* x, s32 idx, s32 flag) {
     CVector r(0.0f, 0.0f, 0.0f);
     if (x->p10) {
         char* tbl[8] = { D_008144F0, D_00814510, D_00814520, D_00814530, D_00814540, D_00814550, D_00814560, D_00814570 };
@@ -39,3 +39,4 @@ extern "C" CVector func_004E9530(X* x, s32 idx, s32 flag) {
     }
     return r;
 }
+/* WorldMap_GetFlagPosition was func_004E9530 (address 0x004E9530); evidence: analysis/naming/names.csv */
