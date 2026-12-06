@@ -1,4 +1,4 @@
-// near miss: 61/68 words, collected from session-12 Phase 4 worker drafts
+// near miss: 64/68 words, two float stores to out swapped (load order vs store order)
 #include "common.h"
 class UnkVirt_001386C0 {
 public:
@@ -36,7 +36,7 @@ extern "C" s32 func_001386C0(F2_1386C0* out, S_1386C0* s, s32 a, s32 b) {
     }
     f32 fa = ((F2_1386C0*)&v)->a;
     f32 fb = ((F2_1386C0*)&v)->b;
-    out->a = fa;
     out->b = fb;
+    out->a = fa;
     return 0;
 }

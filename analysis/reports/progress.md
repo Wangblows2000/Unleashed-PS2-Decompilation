@@ -4,18 +4,18 @@ Only functions with an evidence file in `analysis/matches/` that counts as a mat
 
 | scope | functions | matched | % fn | bytes | matched bytes | % bytes | EXACT | NORMALIZED | hand | family |
 |---|---|---|---|---|---|---|---|---|---|---|
-| all: all | 31476 | 25100 | 79.74 | 7785213 | 6099014 | 78.34 | 3935 | 21165 | 11061 | 14039 |
+| all: all | 31476 | 25100 | 79.74 | 7785213 | 6099014 | 78.34 | 3933 | 21167 | 11061 | 14039 |
 | category: CRI | 3095 | 156 | 5.04 | 382076 | 1684 | 0.44 | 136 | 20 | 0 | 156 |
-| category: GAME | 24509 | 24509 | 100.00 | 6041374 | 6041374 | 100.00 | 3727 | 20782 | 10954 | 13555 |
+| category: GAME | 24509 | 24509 | 100.00 | 6041374 | 6041374 | 100.00 | 3725 | 20784 | 10954 | 13555 |
 | category: HAVOK | 2857 | 319 | 11.17 | 1127807 | 45308 | 4.02 | 68 | 251 | 84 | 235 |
 | category: SDK | 803 | 13 | 1.62 | 208436 | 180 | 0.09 | 3 | 10 | 0 | 13 |
 | category: STATIC_INIT | 102 | 102 | 100.00 | 10436 | 10436 | 100.00 | 0 | 102 | 22 | 80 |
 | category: UNKNOWN | 110 | 1 | 0.91 | 15084 | 32 | 0.21 | 1 | 0 | 1 | 0 |
 | kind: compiler-boilerplate | 4648 | 4648 | 100.00 | 499256 | 499256 | 100.00 | 811 | 3837 | 85 | 4563 |
 | kind: engine | 1180 | 1180 | 100.00 | 104268 | 104268 | 100.00 | 35 | 1145 | 0 | 1180 |
-| kind: gameplay | 11030 | 11030 | 100.00 | 2974714 | 2974714 | 100.00 | 915 | 10115 | 8416 | 2614 |
+| kind: gameplay | 11066 | 11066 | 100.00 | 2984834 | 2984834 | 100.00 | 920 | 10146 | 8452 | 2614 |
 | kind: library-template | 1517 | 1517 | 100.00 | 281404 | 281404 | 100.00 | 227 | 1290 | 95 | 1422 |
-| kind: unknown | 6725 | 6725 | 100.00 | 2239372 | 2239372 | 100.00 | 1947 | 4778 | 2465 | 4260 |
+| kind: unknown | 6689 | 6689 | 100.00 | 2229252 | 2229252 | 100.00 | 1940 | 4749 | 2429 | 4260 |
 | module: PS2ROOT/BIN/BEETLE.BIN | 287 | 287 | 100.00 | 67364 | 67364 | 100.00 | 50 | 237 | 64 | 223 |
 | module: PS2ROOT/BIN/DRAGOON.BIN | 322 | 322 | 100.00 | 73928 | 73928 | 100.00 | 63 | 259 | 96 | 226 |
 | module: PS2ROOT/BIN/ENM_DAY.BIN | 1675 | 1675 | 100.00 | 385160 | 385160 | 100.00 | 196 | 1479 | 430 | 1245 |
@@ -27,16 +27,16 @@ Only functions with an evidence file in `analysis/matches/` that counts as a mat
 | module: PS2ROOT/BIN/MORAY.BIN | 446 | 446 | 100.00 | 104872 | 104872 | 100.00 | 74 | 372 | 206 | 240 |
 | module: PS2ROOT/BIN/PHOENIX.BIN | 259 | 259 | 100.00 | 86752 | 86752 | 100.00 | 39 | 220 | 129 | 130 |
 | module: PS2ROOT/BIN/RAYBIRD.BIN | 96 | 96 | 100.00 | 33864 | 33864 | 100.00 | 13 | 83 | 38 | 58 |
-| module: SLUS_218.46 | 25043 | 18667 | 74.54 | 6168269 | 4482070 | 72.66 | 3042 | 15625 | 9033 | 9634 |
+| module: SLUS_218.46 | 25043 | 18667 | 74.54 | 6168269 | 4482070 | 72.66 | 3040 | 15627 | 9033 | 9634 |
 | scope: excluded-library | 6755 | 488 | 7.22 | 1718319 | 47172 | 2.75 | 207 | 281 | 84 | 404 |
-| scope: in-scope | 24611 | 24611 | 100.00 | 6051810 | 6051810 | 100.00 | 3727 | 20884 | 10976 | 13635 |
+| scope: in-scope | 24611 | 24611 | 100.00 | 6051810 | 6051810 | 100.00 | 3725 | 20886 | 10976 | 13635 |
 | scope: unclassified | 110 | 1 | 0.91 | 15084 | 32 | 0.21 | 1 | 0 | 1 | 0 |
 
 ## Headline metrics
 
 - Total inventoried functions: 31476
-- Verified matches: 25100 (EXACT 3935, NORMALIZED 21165)
-- By kind: compiler-boilerplate 4648, engine 1180, gameplay 11030, library-template 1517, unknown 6725
+- Verified matches: 25100 (EXACT 3933, NORMALIZED 21167)
+- By kind: compiler-boilerplate 4648, engine 1180, gameplay 11066, library-template 1517, unknown 6689
 - SDK/middleware/Havok matches (excluded scope): 488
 - Unclassified functions: 110
 - In-scope denominator (categories ['GAME', 'STATIC_INIT']): 24611 functions, 6051810 bytes

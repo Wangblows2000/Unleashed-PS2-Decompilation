@@ -1,4 +1,4 @@
-// near miss: 61/72 words, collected from session-12 Phase 4 worker drafts
+// near miss: 61/72, bool merge: andi before bnez instead of andi in bnel slots
 #include "common.h"
 struct P_272790 {
     char pad0[0x37C];
