@@ -5,10 +5,10 @@
 #if FAMILY_INSTANCE == 0
 // Family template: `s32 r; sq_getinteger(a, b, &r); return r;` -- the first argument (this) is unused.
 // Real names and types unknown.
-// SYMBOL: func_001F44C0
+// SYMBOL: sq_getinteger_Wrapper4
 #include "common.h"
 extern "C" void sq_getinteger(void* a, void* b, s32* out);
-extern "C" s32 func_001F44C0(void* self, void* a, void* b) {
+extern "C" s32 sq_getinteger_Wrapper4(void* self, void* a, void* b) {
     s32 r;
     sq_getinteger(a, b, &r);
     return r;
@@ -19,10 +19,10 @@ extern "C" s32 func_001F44C0(void* self, void* a, void* b) {
 #if FAMILY_INSTANCE == 1
 // Family template: `s32 r; sq_getinteger(a, b, &r); return r;` -- the first argument (this) is unused.
 // Real names and types unknown.
-// SYMBOL: func_001F44F0
+// SYMBOL: sq_getinteger_Wrapper5
 #include "common.h"
 extern "C" void sq_getinteger(void* a, void* b, s32* out);
-extern "C" s32 func_001F44F0(void* self, void* a, void* b) {
+extern "C" s32 sq_getinteger_Wrapper5(void* self, void* a, void* b) {
     s32 r;
     sq_getinteger(a, b, &r);
     return r;
@@ -33,10 +33,10 @@ extern "C" s32 func_001F44F0(void* self, void* a, void* b) {
 #if FAMILY_INSTANCE == 2
 // Family template: `s32 r; sq_getstring(a, b, &r); return r;` -- the first argument (this) is unused.
 // Real names and types unknown.
-// SYMBOL: func_001F4550
+// SYMBOL: sq_getstring_Wrapper
 #include "common.h"
 extern "C" void sq_getstring(void* a, void* b, s32* out);
-extern "C" s32 func_001F4550(void* self, void* a, void* b) {
+extern "C" s32 sq_getstring_Wrapper(void* self, void* a, void* b) {
     s32 r;
     sq_getstring(a, b, &r);
     return r;

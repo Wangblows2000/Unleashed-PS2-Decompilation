@@ -1,14 +1,14 @@
 /* ASM FALLBACK: MW keeps the constant 2 in $v1, original in $a1; C below matches otherwise (4+ C attempts) */
 #include "common.h"
 extern "C" s32 func_00119AD0(void*);
-extern "C" s32 func_002BC360(void*);
-extern "C" s32 func_002BC390(void*, s32);
+extern "C" s32 sq_getinstanceup_Wrapper9(void*);
+extern "C" s32 sq_getinstanceup_Wrapper10(void*, s32);
 /* C equivalent (differs only in that register):
 struct T { char p0[0xC]; s32 xC; };
 struct Self { char p0[0x4C]; T* x4C; };
 struct Z {};
 static inline bool get(void* o, s32* out, Z) {
-    if (func_002BC360(o)) { *out = func_002BC390(o, 2); return true; }
+    if (sq_getinstanceup_Wrapper9(o)) { *out = sq_getinstanceup_Wrapper10(o, 2); return true; }
     return false;
 }
 extern "C" s32 func_002BBE80(Self* self, void* o) {
@@ -39,12 +39,12 @@ extern "C" asm s32 func_002BBE80(void* self, void* o) {
 @L40:
     bnel v0, a1, @out
     addiu v0, zero, -0x1
-    jal func_002BC360
+    jal sq_getinstanceup_Wrapper9
     daddu a0, s1, zero
     beql v0, zero, @L6C
     daddu v0, zero, zero
     daddu a0, s1, zero
-    jal func_002BC390
+    jal sq_getinstanceup_Wrapper10
     addiu a1, zero, 0x2
     daddu s0, v0, zero
     daddiu v0, zero, 0x1

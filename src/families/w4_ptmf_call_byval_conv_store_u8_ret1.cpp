@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x002200F0 (124 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: invoke a by-value pointer-to-member function (12-byte MW PMF, copied to the stack) on obj
-// with one argument produced by func_001F4550(tag, vm, b) (tag: empty object passed by value), hand its s32
+// with one argument produced by sq_getstring_Wrapper(tag, vm, b) (tag: empty object passed by value), hand its s32
 // result to func_001F42F0(vm, (u8) value); return 1. Real names unknown.
 // SYMBOL: func_002200F0
 #include "common.h"
@@ -14,10 +14,10 @@ struct W4Tag {};
 struct W4PmfObjARu { s32 Run(void* v); };
 typedef s32 (W4PmfObjARu::*W4PmfArgRetU)(void*);
 #endif
-extern "C" void* func_001F4550(W4Tag t, void* a, void* b);
+extern "C" void* sq_getstring_Wrapper(W4Tag t, void* a, void* b);
 extern "C" void func_001F42F0(void* a, u8 v);
 extern "C" s32 func_002200F0(W4PmfObjARu* obj, W4PmfArgRetU pmf, void* vm, void* b) {
-    func_001F42F0(vm, (obj->*pmf)(func_001F4550(W4Tag(), vm, b)));
+    func_001F42F0(vm, (obj->*pmf)(sq_getstring_Wrapper(W4Tag(), vm, b)));
     return 1;
 }
 #endif

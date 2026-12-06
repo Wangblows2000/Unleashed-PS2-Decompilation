@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x002A27B0 (88 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: method binder thunk. Takes a pointer to member function by value (MW passes the 12-byte PMF
-// by address and the callee copies it to its frame), converts the two remaining arguments with func_0021FFD0 and
+// by address and the callee copies it to its frame), converts the two remaining arguments with sq_getinstanceup_Wrapper2 and
 // calls (self->*m)(converted) through __ptmf_scall; returns 0. Register evidence: self in $a0 kept in $s0, PMF
 // copied from $a1 with three lwc1/swc1, $a2/$a3 forwarded, result passed as the member's first argument.
 // Roles TENTATIVE (looks like a script/message binding helper); names UNKNOWN.
@@ -15,9 +15,9 @@
 struct W15BindObj {};
 typedef void (W15BindObj::*W15BindMethod)(s32);
 #endif
-extern "C" s32 func_0021FFD0(void* a, void* b);
+extern "C" s32 sq_getinstanceup_Wrapper2(void* a, void* b);
 extern "C" s32 func_002A27B0(W15BindObj* self, W15BindMethod m, void* a, void* b) {
-    (self->*m)(func_0021FFD0(a, b));
+    (self->*m)(sq_getinstanceup_Wrapper2(a, b));
     return 0;
 }
 #endif
@@ -25,7 +25,7 @@ extern "C" s32 func_002A27B0(W15BindObj* self, W15BindMethod m, void* a, void* b
 /* SLUS_218.46 0x002BC480 (88 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: method binder thunk. Takes a pointer to member function by value (MW passes the 12-byte PMF
-// by address and the callee copies it to its frame), converts the two remaining arguments with func_002BD070 and
+// by address and the callee copies it to its frame), converts the two remaining arguments with sq_getinstanceup_Wrapper11 and
 // calls (self->*m)(converted) through __ptmf_scall; returns 0. Register evidence: self in $a0 kept in $s0, PMF
 // copied from $a1 with three lwc1/swc1, $a2/$a3 forwarded, result passed as the member's first argument.
 // Roles TENTATIVE (looks like a script/message binding helper); names UNKNOWN.
@@ -36,9 +36,9 @@ extern "C" s32 func_002A27B0(W15BindObj* self, W15BindMethod m, void* a, void* b
 struct W15BindObj {};
 typedef void (W15BindObj::*W15BindMethod)(s32);
 #endif
-extern "C" s32 func_002BD070(void* a, void* b);
+extern "C" s32 sq_getinstanceup_Wrapper11(void* a, void* b);
 extern "C" s32 func_002BC480(W15BindObj* self, W15BindMethod m, void* a, void* b) {
-    (self->*m)(func_002BD070(a, b));
+    (self->*m)(sq_getinstanceup_Wrapper11(a, b));
     return 0;
 }
 #endif
@@ -46,7 +46,7 @@ extern "C" s32 func_002BC480(W15BindObj* self, W15BindMethod m, void* a, void* b
 /* SLUS_218.46 0x002BC550 (88 bytes) */
 #if FAMILY_INSTANCE == 2
 // Family template: method binder thunk. Takes a pointer to member function by value (MW passes the 12-byte PMF
-// by address and the callee copies it to its frame), converts the two remaining arguments with func_0021FFD0 and
+// by address and the callee copies it to its frame), converts the two remaining arguments with sq_getinstanceup_Wrapper2 and
 // calls (self->*m)(converted) through __ptmf_scall; returns 0. Register evidence: self in $a0 kept in $s0, PMF
 // copied from $a1 with three lwc1/swc1, $a2/$a3 forwarded, result passed as the member's first argument.
 // Roles TENTATIVE (looks like a script/message binding helper); names UNKNOWN.
@@ -57,9 +57,9 @@ extern "C" s32 func_002BC480(W15BindObj* self, W15BindMethod m, void* a, void* b
 struct W15BindObj {};
 typedef void (W15BindObj::*W15BindMethod)(s32);
 #endif
-extern "C" s32 func_0021FFD0(void* a, void* b);
+extern "C" s32 sq_getinstanceup_Wrapper2(void* a, void* b);
 extern "C" s32 func_002BC550(W15BindObj* self, W15BindMethod m, void* a, void* b) {
-    (self->*m)(func_0021FFD0(a, b));
+    (self->*m)(sq_getinstanceup_Wrapper2(a, b));
     return 0;
 }
 #endif
@@ -67,7 +67,7 @@ extern "C" s32 func_002BC550(W15BindObj* self, W15BindMethod m, void* a, void* b
 /* SLUS_218.46 0x0031B150 (88 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: method binder thunk. Takes a pointer to member function by value (MW passes the 12-byte PMF
-// by address and the callee copies it to its frame), converts the two remaining arguments with func_0030FA20 and
+// by address and the callee copies it to its frame), converts the two remaining arguments with sq_getinstanceup_Wrapper17 and
 // calls (self->*m)(converted) through __ptmf_scall; returns 0. Register evidence: self in $a0 kept in $s0, PMF
 // copied from $a1 with three lwc1/swc1, $a2/$a3 forwarded, result passed as the member's first argument.
 // Roles TENTATIVE (looks like a script/message binding helper); names UNKNOWN.
@@ -78,9 +78,9 @@ extern "C" s32 func_002BC550(W15BindObj* self, W15BindMethod m, void* a, void* b
 struct W15BindObj {};
 typedef void (W15BindObj::*W15BindMethod)(s32);
 #endif
-extern "C" s32 func_0030FA20(void* a, void* b);
+extern "C" s32 sq_getinstanceup_Wrapper17(void* a, void* b);
 extern "C" s32 func_0031B150(W15BindObj* self, W15BindMethod m, void* a, void* b) {
-    (self->*m)(func_0030FA20(a, b));
+    (self->*m)(sq_getinstanceup_Wrapper17(a, b));
     return 0;
 }
 #endif

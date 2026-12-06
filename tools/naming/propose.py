@@ -9,6 +9,7 @@ Sources of evidence (nothing else is used; no model guesses):
   S4 qualified a string that is exactly `Class::Method` (TENTATIVE only: may be a table entry, not the function).
   S5 thunk     a function whose whole body is `j X; nop` (X_thunk) or a this-adjusting `addiu a0,a0,K` + `j X`
                (X_thunk_thisp<K>/thism<K>), where X has a CONFIRMED/STRONG name from any other source.
+  S5b wrapper  straight-line body (<=12 instructions) whose only call is to named X -> X_Wrapper[n].
   S7 rtti      RTTI propagation (tools/naming/rtti_funcs.py): vtable entries, constructors, destructors.
   S8 template  reviewed per-template naming patterns applied to family instances (tools/naming/template_names.py).
   S6 model     Phase 3 worker proposals (analysis/naming/model_names.csv), each with cited evidence; never
@@ -192,6 +193,33 @@ def main():
                 continue
             rows.append(('MAIN', a, nm, 'S5 body is %s`j 0x%08X` (%s)' % (
                 'this += %d; ' % k if k else '', t, n[2]), n[4], 'thunk'))
+    # S5b single-call wrappers of named functions: straight-line body (no branches), exactly one `jal X`, no other
+    # call or jump except `jr ra`, at most 12 instructions -> X_Wrapper (inherits X's confidence)
+    named = {r[1]: r for r in rows if r[0] == 'MAIN' and r[4] in ('CONFIRMED', 'STRONG HYPOTHESIS')}
+    named_names = {r[2] for r in rows}
+    wcount = defaultdict(int)
+    for f in funcs:
+        a, size = int(f[0], 16), int(f[1])
+        if a in named or size > 48 or size < 12:
+            continue
+        ws = [word(a + 4 * i) for i in range(size // 4)]
+        if None in ws:
+            continue
+        jals = [w for w in ws if w >> 26 == 3]
+        other = [w for w in ws if (w >> 26 in (1, 2, 4, 5, 6, 7, 0x14, 0x15, 0x16, 0x17)) or
+                 (w >> 26 == 0 and (w & 0x3F) == 9) or (w >> 26 == 0 and (w & 0x3F) == 8 and w != 0x03E00008)]
+        if len(jals) != 1 or other or 0x03E00008 not in ws:
+            continue
+        t = (jals[0] & 0x3FFFFFF) << 2
+        if t not in named:
+            continue
+        n = named[t]
+        base = n[2] + '_Wrapper'
+        wcount[base] += 1
+        nm = base if wcount[base] == 1 else '%s%d' % (base, wcount[base])
+        if nm in named_names:
+            continue
+        rows.append(('MAIN', a, nm, 'S5b straight-line body whose only call is `jal 0x%08X` (%s)' % (t, n[2]), n[4], 'thunk'))
     rows.sort(key=lambda r: (r[0] != 'MAIN', r[0], r[1], r[2]))
     out = R / 'analysis/naming/names.csv'
     with open(out, 'w', newline='') as fh:

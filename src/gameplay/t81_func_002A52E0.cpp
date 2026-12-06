@@ -6,7 +6,7 @@ struct Z { s8 v; };
 extern "C" {
 extern void* D_00872F70;
 void sq_pushobject(void* g, S8 b);
-s32 func_001F44C0(Z f, void* g, s32 n);
+s32 sq_getinteger_Wrapper4(Z f, void* g, s32 n);
 void func_00119B70(void* g);
 }
 extern "C" s32 SqObject_GetSize(const P& a);
@@ -24,7 +24,7 @@ extern "C" s32 func_002A52E0(void* self, const P& a, s32 i, const P& c, s32 def)
             P t1 = SquirrelObject_GetValueInt(a, i);
             P t2 = func_001F5340(t1, c);
             sq_pushobject(D_00872F70, t2.b);
-            s32 v = func_001F44C0(Z(), D_00872F70, -1);
+            s32 v = sq_getinteger_Wrapper4(Z(), D_00872F70, -1);
             func_00119B70(D_00872F70);
             return v;
         }

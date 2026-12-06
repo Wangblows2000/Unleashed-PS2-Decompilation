@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_call_data_m1_ret1.cpp",
  "template_sha256": "78f1792361017e1784589b08e351aec4530727142c1fe6281bae91fb54e65c57",
  "generated_source": "src/families/w4_call_data_m1_ret1.cpp",
- "generated_source_sha256": "e9846da31fb97c0bdaaa5e77eaf1f7bdebfebc148d1741ecda1be5c2e9120b8a",
+ "generated_source_sha256": "8c5bb0c84d1e4a6f26c2630a33130449292941d26c00cf4367887e1342b7b9ce",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x001582C0",
    "size": 40,
-   "symbol": "func_001582C0",
+   "symbol": "sq_pushstring_Wrapper",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -27,13 +27,14 @@
    },
    "original_bytes_sha256": "fc7e8c1e7e2847aaa6ee6cbc8e180e2a40be7fa340e60803ef089f2a03efcc14",
    "compiled_function_sha256": "03df39c494db2de192462ba26847e8b0519bb608c9dd4dd43f88279351eff95b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001582C0"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00158B70",
    "size": 40,
-   "symbol": "func_00158B70",
+   "symbol": "sq_pushstring_Wrapper2",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -44,13 +45,14 @@
    },
    "original_bytes_sha256": "499234001fe7908d554a8df4a79d3d931c52eb8bf9ceb75b4046429531658e16",
    "compiled_function_sha256": "03df39c494db2de192462ba26847e8b0519bb608c9dd4dd43f88279351eff95b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00158B70"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x0015E000",
    "size": 40,
-   "symbol": "func_0015E000",
+   "symbol": "sq_pushstring_Wrapper3",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -61,7 +63,8 @@
    },
    "original_bytes_sha256": "89b6456e1a312ecc7f8a1a59e22c4d3ff163ed7ccfdc2c62d8d6567980467d2f",
    "compiled_function_sha256": "03df39c494db2de192462ba26847e8b0519bb608c9dd4dd43f88279351eff95b",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0015E000"
   }
  ],
  "date": "2026-11-25",

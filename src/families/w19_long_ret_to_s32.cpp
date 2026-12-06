@@ -15,10 +15,10 @@ extern "C" s32 func_000E3100(void) {
 /* SLUS_218.46 0x006BB1D0 (36 bytes) */
 #if FAMILY_INSTANCE == 1
 // Family template: returns (s32)htCiGetFileSize() where the callee returns a 64-bit long. Real names unknown.
-// SYMBOL: func_006BB1D0
+// SYMBOL: htCiGetFileSize_Wrapper
 #include "common.h"
 extern "C" long htCiGetFileSize(void);
-extern "C" s32 func_006BB1D0(void) {
+extern "C" s32 htCiGetFileSize_Wrapper(void) {
     return (s32)htCiGetFileSize();
 }
 #endif

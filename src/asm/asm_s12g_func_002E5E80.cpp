@@ -18,7 +18,7 @@ extern "C" void SqObject_RawSetIntUserPointer(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5B10(void);
-extern "C" void func_002E67F0(void);
+extern "C" void sq_getinstanceup_Wrapper12(void);
 extern "C" void func_002E74E0(void);
 extern "C" void func_002E75A0(void);
 #pragma schedule off
@@ -170,7 +170,7 @@ L002E6074:
     jal sq_pushobject
     lw a0, -0x5000(gp)
     lw a0, -0x5000(gp)
-    jal func_002E67F0
+    jal sq_getinstanceup_Wrapper12
     addiu a1, zero, -0x1
     lw a0, -0x5000(gp)
     jal func_00119B70

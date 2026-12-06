@@ -80,7 +80,7 @@ CD_SquirrelObject func_001F5340(const void* src, const char* key);
 CD_SquirrelObject SquirrelObject_GetValueInt(const CD_SquirrelObject& t, s32 i);
 s32 SqObject_GetSize(const CD_SquirrelObject& t);
 void sq_pushobject(void* d, S12nY00490620 y);
-s32 func_001F44C0(S12nZ00490620 c, void* d, s32 n);
+s32 sq_getinteger_Wrapper4(S12nZ00490620 c, void* d, s32 n);
 f32 func_001F4520(S12nZ00490620 c, void* d, s32 n);
 void func_00119B70(void* d);
 void* func_000D6BE0(int n);
@@ -89,7 +89,7 @@ f32 func_002A4060(S12nSelf00490620* self, const CD_SquirrelObject& t, s32 i, con
 
 static inline s32 GetInt(const CD_SquirrelObject& t) {
     sq_pushobject(D_00872F70, t.y);
-    s32 v = func_001F44C0(S12nZ00490620(), D_00872F70, -1);
+    s32 v = sq_getinteger_Wrapper4(S12nZ00490620(), D_00872F70, -1);
     func_00119B70(D_00872F70);
     return v;
 }

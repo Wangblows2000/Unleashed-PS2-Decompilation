@@ -2,7 +2,7 @@
  "template": "src/templates/w15_sqplus_fcall_v_uui.cpp",
  "template_sha256": "a0ad63912917c3ae4ddedcb65c3a4bf91fa64385d73dd4ff3879d049990eb66e",
  "generated_source": "src/families/w15_sqplus_fcall_v_uui.cpp",
- "generated_source_sha256": "7c1bf741410257e9ccc4a64c04d4ded7a755ea2380f7c9ca97dfbaa760f33f39",
+ "generated_source_sha256": "31c0145a61a20477bc7d727a8c9d9cfbdb8f5660a0b3813665e66d6889ad9c23",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,8 +22,8 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_001F44C0": "0x001F44C0",
-    "func_001F4550": "0x001F4550"
+    "sq_getinteger_Wrapper4": "0x001F44C0",
+    "sq_getstring_Wrapper": "0x001F4550"
    },
    "original_bytes_sha256": "de8c24ee8f8bd844fe9d3a8db3d3b5146081b45f5c1c05f95ce167e65b827b16",
    "compiled_function_sha256": "de3b0bb17f10b199530b2906401a890b13e3570fb9b3b2ee284f22382eab3ffc",
@@ -41,7 +41,7 @@
    "counts_as_match": true,
    "symbols": {
     "func_001F4400": "0x001F4400",
-    "func_001F44C0": "0x001F44C0"
+    "sq_getinteger_Wrapper4": "0x001F44C0"
    },
    "original_bytes_sha256": "57c369cf97968002b85e89e9c8e1808c0ecc1a6f55dd964c8d771b02f07366be",
    "compiled_function_sha256": "de3b0bb17f10b199530b2906401a890b13e3570fb9b3b2ee284f22382eab3ffc",

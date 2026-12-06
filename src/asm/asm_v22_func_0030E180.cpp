@@ -18,8 +18,8 @@ extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5B10(void);
 extern "C" void func_001FA490(void);
-extern "C" void func_0030FA20(void);
-extern "C" void func_0030FA50(void);
+extern "C" void sq_getinstanceup_Wrapper17(void);
+extern "C" void sq_getinstanceup_Wrapper18(void);
 #pragma schedule off
 extern "C" asm void CMatrix_SqCtor(void) {
     addiu sp, sp, -0x100
@@ -137,12 +137,12 @@ L0030E2E0:
 L0030E32C:
     bnel v0, a1, L0030E4F0
     addiu v0, zero, -0x1
-    jal func_0030FA50
+    jal sq_getinstanceup_Wrapper18
     daddu a0, s1, zero
     beql v0, zero, L0030E358
     daddu v0, zero, zero
     daddu a0, s1, zero
-    jal func_0030FA20
+    jal sq_getinstanceup_Wrapper17
     addiu a1, zero, 0x2
     daddu s2, v0, zero
     daddiu v0, zero, 0x1

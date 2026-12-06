@@ -5,11 +5,11 @@
 #if FAMILY_INSTANCE == 0
 // Family template: `sq_pushstring(a, D_007AC950, -1); return 1;` (D_007AC950: constant data such as a name string).
 // Real names unknown.
-// SYMBOL: func_001582C0
+// SYMBOL: sq_pushstring_Wrapper
 #include "common.h"
 extern "C" void sq_pushstring(void* a, const void* data, s32 n);
 extern u8 D_007AC950[];
-extern "C" s32 func_001582C0(void* a) {
+extern "C" s32 sq_pushstring_Wrapper(void* a) {
     sq_pushstring(a, D_007AC950, -1);
     return 1;
 }
@@ -19,11 +19,11 @@ extern "C" s32 func_001582C0(void* a) {
 #if FAMILY_INSTANCE == 1
 // Family template: `sq_pushstring(a, D_007ACA58, -1); return 1;` (D_007ACA58: constant data such as a name string).
 // Real names unknown.
-// SYMBOL: func_00158B70
+// SYMBOL: sq_pushstring_Wrapper2
 #include "common.h"
 extern "C" void sq_pushstring(void* a, const void* data, s32 n);
 extern u8 D_007ACA58[];
-extern "C" s32 func_00158B70(void* a) {
+extern "C" s32 sq_pushstring_Wrapper2(void* a) {
     sq_pushstring(a, D_007ACA58, -1);
     return 1;
 }
@@ -33,11 +33,11 @@ extern "C" s32 func_00158B70(void* a) {
 #if FAMILY_INSTANCE == 2
 // Family template: `sq_pushstring(a, D_007AD0A8, -1); return 1;` (D_007AD0A8: constant data such as a name string).
 // Real names unknown.
-// SYMBOL: func_0015E000
+// SYMBOL: sq_pushstring_Wrapper3
 #include "common.h"
 extern "C" void sq_pushstring(void* a, const void* data, s32 n);
 extern u8 D_007AD0A8[];
-extern "C" s32 func_0015E000(void* a) {
+extern "C" s32 sq_pushstring_Wrapper3(void* a) {
     sq_pushstring(a, D_007AD0A8, -1);
     return 1;
 }

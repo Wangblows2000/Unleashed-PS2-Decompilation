@@ -2,7 +2,7 @@
  "template": "src/templates/w19_long_ret_to_s32.cpp",
  "template_sha256": "700c00014b6fb3355ab34b1f26e5970d5e40dd88ead9ada509512903bc4339bf",
  "generated_source": "src/families/w19_long_ret_to_s32.cpp",
- "generated_source_sha256": "30301798bfab93cb3c5eac619475582abaf0c4e1b8418ee725c120362a0663e5",
+ "generated_source_sha256": "6391b07f27c4f08e8073008decaf015983d17538c0f3bbceef8c02d261089182",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -26,13 +26,14 @@
    },
    "original_bytes_sha256": "33cf9ab30f8e9ed42d7e321fc2bf815864634463b70fd995e02bbf63f8d35560",
    "compiled_function_sha256": "1822e574dcd2b2b32a7dd94e42b9e0a3d67423b5ea9b308279ba5d0a717b882f",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_000E3100"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x006BB1D0",
    "size": 36,
-   "symbol": "func_006BB1D0",
+   "symbol": "htCiGetFileSize_Wrapper",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -42,7 +43,8 @@
    },
    "original_bytes_sha256": "92028819fa90b797ddfc56e019c366ff996faf730c8d082a1726457b8698a3ee",
    "compiled_function_sha256": "1822e574dcd2b2b32a7dd94e42b9e0a3d67423b5ea9b308279ba5d0a717b882f",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_006BB1D0"
   }
  ],
  "date": "2026-11-28",

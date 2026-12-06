@@ -2,7 +2,7 @@
 extern "C" char D_007FE240[];
 extern "C" s32 func_00119AD0(void* L);
 extern "C" s32 sq_throwerror(void* L, char* m);
-extern "C" s32 func_002A2720(void* L, s32 n);
+extern "C" s32 sq_getinstanceup_Wrapper6(void* L, s32 n);
 extern "C" void* func_00224C90(void* L, s32 i);
 extern "C" void* func_002E2A80(void* o);
 extern "C" char D_007FE078[];
@@ -12,7 +12,7 @@ extern "C" void func_00216E00(void* a, void* b);
 extern "C" void func_00217220(void* a);
 struct Z {};
 inline bool get(void* p, void*& v, Z) {
-    if (func_002A2720(p, 2)) {
+    if (sq_getinstanceup_Wrapper6(p, 2)) {
         v = func_00224C90(p, 2);
         return true;
     }

@@ -4,17 +4,17 @@ extern "C" void func_000D6BF0(void);
 extern "C" void func_00119AD0(void);
 extern "C" void sq_throwerror(void);
 extern "C" void SquirrelObject_Destruct(void);
-extern "C" void func_0021FFA0(void);
-extern "C" void func_0021FFD0(void);
+extern "C" void sq_getinstanceup_Wrapper(void);
+extern "C" void sq_getinstanceup_Wrapper2(void);
 extern "C" void func_00223900(void);
 extern "C" void func_0030A700(void);
-extern "C" void func_0030FA20(void);
-extern "C" void func_0030FA50(void);
+extern "C" void sq_getinstanceup_Wrapper17(void);
+extern "C" void sq_getinstanceup_Wrapper18(void);
 extern "C" void func_00312990(void);
 extern "C" void func_003129E0(void);
 extern "C" void func_00312A20(void);
 extern "C" void func_00312A80(void);
-extern "C" void func_00316070(void);
+extern "C" void sq_pushobject_Wrapper(void);
 extern "C" void func_003160A0(void);
 extern "C" void func_00316240(void);
 #pragma schedule off
@@ -30,12 +30,12 @@ extern "C" asm void CQuaternionSq_SqRotation(void) {
     addiu a1, zero, 0x2
     bnel v0, a1, L00316468
     addiu v1, zero, 0x3
-    jal func_0030FA50
+    jal sq_getinstanceup_Wrapper18
     daddu a0, s3, zero
     beql v0, zero, L00316400
     daddu v0, zero, zero
     daddu a0, s3, zero
-    jal func_0030FA20
+    jal sq_getinstanceup_Wrapper17
     addiu a1, zero, 0x2
     daddu s0, v0, zero
     daddiu v0, zero, 0x1
@@ -56,7 +56,7 @@ L00316400:
     jal func_00223900
     addiu a0, sp, 0xA0
     daddu a0, v0, zero
-    jal func_00316070
+    jal sq_pushobject_Wrapper
     addiu a1, sp, 0xA8
     daddu s0, v0, zero
     addiu a0, sp, 0xA8
@@ -69,12 +69,12 @@ L00316400:
 L00316468:
     bnel v0, v1, L003165DC
     addiu v1, zero, 0x4
-    jal func_0021FFA0
+    jal sq_getinstanceup_Wrapper
     daddu a0, s3, zero
     beql v0, zero, L00316494
     daddu v0, zero, zero
     daddu a0, s3, zero
-    jal func_0021FFD0
+    jal sq_getinstanceup_Wrapper2
     addiu a1, zero, 0x2
     daddu s1, v0, zero
     daddiu v0, zero, 0x1
@@ -102,7 +102,7 @@ L00316494:
     jal func_00223900
     addiu a0, sp, 0x88
     daddu a0, v0, zero
-    jal func_00316070
+    jal sq_pushobject_Wrapper
     addiu a1, sp, 0x90
     daddu s0, v0, zero
     addiu a0, sp, 0x90
@@ -115,12 +115,12 @@ L00316494:
 L00316518:
     daddu a0, s3, zero
 L0031651C:
-    jal func_0021FFA0
+    jal sq_getinstanceup_Wrapper
     addiu a1, zero, 0x2
     beql v0, zero, L00316540
     daddu v0, zero, zero
     daddu a0, s3, zero
-    jal func_0021FFD0
+    jal sq_getinstanceup_Wrapper2
     addiu a1, zero, 0x2
     daddu s1, v0, zero
     daddiu v0, zero, 0x1
@@ -128,12 +128,12 @@ L00316540:
     beqz v0, L003166D8
     nop
     daddu a0, s3, zero
-    jal func_0021FFA0
+    jal sq_getinstanceup_Wrapper
     addiu a1, zero, 0x3
     beql v0, zero, L00316570
     daddu v0, zero, zero
     daddu a0, s3, zero
-    jal func_0021FFD0
+    jal sq_getinstanceup_Wrapper2
     addiu a1, zero, 0x3
     daddu s0, v0, zero
     daddiu v0, zero, 0x1
@@ -155,7 +155,7 @@ L00316570:
     jal func_00223900
     addiu a0, sp, 0x70
     daddu a0, v0, zero
-    jal func_00316070
+    jal sq_pushobject_Wrapper
     addiu a1, sp, 0x78
     daddu s0, v0, zero
     addiu a0, sp, 0x78
@@ -168,12 +168,12 @@ L00316570:
 L003165DC:
     bne v0, v1, L003166D8
     nop
-    jal func_0021FFA0
+    jal sq_getinstanceup_Wrapper
     daddu a0, s3, zero
     beql v0, zero, L00316608
     daddu v0, zero, zero
     daddu a0, s3, zero
-    jal func_0021FFD0
+    jal sq_getinstanceup_Wrapper2
     addiu a1, zero, 0x2
     daddu s2, v0, zero
     daddiu v0, zero, 0x1
@@ -181,12 +181,12 @@ L00316608:
     beqz v0, L003166D8
     nop
     daddu a0, s3, zero
-    jal func_0021FFA0
+    jal sq_getinstanceup_Wrapper
     addiu a1, zero, 0x3
     beql v0, zero, L00316638
     daddu v0, zero, zero
     daddu a0, s3, zero
-    jal func_0021FFD0
+    jal sq_getinstanceup_Wrapper2
     addiu a1, zero, 0x3
     daddu s1, v0, zero
     daddiu v0, zero, 0x1
@@ -194,12 +194,12 @@ L00316638:
     beqz v0, L003166D8
     nop
     daddu a0, s3, zero
-    jal func_0021FFA0
+    jal sq_getinstanceup_Wrapper
     addiu a1, zero, 0x4
     beql v0, zero, L00316668
     daddu v0, zero, zero
     daddu a0, s3, zero
-    jal func_0021FFD0
+    jal sq_getinstanceup_Wrapper2
     addiu a1, zero, 0x4
     daddu s0, v0, zero
     daddiu v0, zero, 0x1
@@ -222,7 +222,7 @@ L00316668:
     jal func_00223900
     addiu a0, sp, 0x58
     daddu a0, v0, zero
-    jal func_00316070
+    jal sq_pushobject_Wrapper
     addiu a1, sp, 0x60
     daddu s0, v0, zero
     addiu a0, sp, 0x60

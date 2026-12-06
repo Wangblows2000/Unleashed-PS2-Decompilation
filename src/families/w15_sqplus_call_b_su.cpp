@@ -32,10 +32,10 @@ struct W15LpcdStr {
 };
 #endif
 extern "C" W15LpcdStr func_001F4670(W15TypeWrapper<W15LpcdStr>, SQVM* L, s32 idx);
-extern "C" u32 func_001F44F0(W15TypeWrapper<u32>, SQVM* L, s32 idx);
+extern "C" u32 sq_getinteger_Wrapper5(W15TypeWrapper<u32>, SQVM* L, s32 idx);
 extern "C" void func_001F42F0(SQVM* L, bool v);
 extern "C" s32 func_002E6C50(W15LpcdCallee* callee, bool (W15LpcdCallee::*func)(const W15LpcdStr&, u32), SQVM* L, s32 idx) {
-    bool r = (callee->*func)(func_001F4670(W15TypeWrapper<W15LpcdStr>(), L, idx), func_001F44F0(W15TypeWrapper<u32>(), L, idx + 1));
+    bool r = (callee->*func)(func_001F4670(W15TypeWrapper<W15LpcdStr>(), L, idx), sq_getinteger_Wrapper5(W15TypeWrapper<u32>(), L, idx + 1));
     func_001F42F0(L, r);
     return 1;
 }

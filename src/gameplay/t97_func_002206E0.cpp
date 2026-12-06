@@ -5,7 +5,7 @@ extern "C" void CVectorSq_Destruct(void*, int);
 struct R { char b[8]; ~R() { CVectorSq_Destruct(this, -1); } };
 typedef R (O::*PM)(s32, s32);
 extern "C" {
-s32 func_001F4550(Z k, void* c, s32 d);
+s32 sq_getstring_Wrapper(Z k, void* c, s32 d);
 s32 func_00119AD0(void* L);
 void func_00118F20(void* L);
 void sq_pushstring(void* L, const char* s, s32 n);
@@ -44,8 +44,8 @@ inline void rest(void* L, const R& r) {
 }
 extern "C" s32 func_002206E0(O* o, PM* pm, void* L, s32 idx) {
     PM f = *pm;
-    s32 x = func_001F4550(Z(), L, idx);
-    s32 y = func_001F4550(Z(), L, idx + 1);
+    s32 x = sq_getstring_Wrapper(Z(), L, idx);
+    s32 y = sq_getstring_Wrapper(Z(), L, idx + 1);
     rest(L, (o->*f)(x, y));
     return 1;
 }

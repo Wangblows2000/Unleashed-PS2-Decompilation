@@ -10,7 +10,7 @@ extern "C" void func_000FDA60(void);
 extern "C" void func_000FE660(void);
 extern "C" void func_00119B70(void);
 extern "C" void sq_pushobject(void);
-extern "C" void func_001F4550(void);
+extern "C" void sq_getstring_Wrapper(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
@@ -158,7 +158,7 @@ L0025D85C:
     lw a1, -0x5000(gp)
     dsll32 a0, v0, 24
     addiu a2, zero, -0x1
-    jal func_001F4550
+    jal sq_getstring_Wrapper
     dsra32 a0, a0, 24
     lw a0, -0x5000(gp)
     jal func_00119B70

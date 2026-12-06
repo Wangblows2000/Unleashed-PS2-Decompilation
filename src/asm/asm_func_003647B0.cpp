@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_00119B70(void);
 extern "C" void sq_pushobject(void);
-extern "C" void func_001F4490(void);
+extern "C" void sq_getinteger_Wrapper3(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SqObject_GetSize(void);
 extern "C" void SquirrelObject_GetValueInt(void);
@@ -93,7 +93,7 @@ L00364848:
     lw a1, -0x5000(gp)
     dsll32 a0, v0, 24
     addiu a2, zero, -0x1
-    jal func_001F4490
+    jal sq_getinteger_Wrapper3
     dsra32 a0, a0, 24
     lw a0, -0x5000(gp)
     dsll32 s1, v0, 16
@@ -186,7 +186,7 @@ L00364A00:
     lw a1, -0x5000(gp)
     dsll32 a0, v0, 24
     addiu a2, zero, -0x1
-    jal func_001F4490
+    jal sq_getinteger_Wrapper3
     dsra32 a0, a0, 24
     lw a0, -0x5000(gp)
     dsll32 s6, v0, 16
@@ -262,7 +262,7 @@ L00364ADC:
     lw a1, -0x5000(gp)
     dsll32 a0, v0, 24
     addiu a2, zero, -0x1
-    jal func_001F4490
+    jal sq_getinteger_Wrapper3
     dsra32 a0, a0, 24
     lw a0, -0x5000(gp)
     dsll32 s0, v0, 16
@@ -326,7 +326,7 @@ L00364BD8:
     lw a1, -0x5000(gp)
     dsll32 a0, v0, 24
     addiu a2, zero, -0x1
-    jal func_001F4490
+    jal sq_getinteger_Wrapper3
     dsra32 a0, a0, 24
     lw a0, -0x5000(gp)
     dsll32 s0, v0, 16
@@ -390,7 +390,7 @@ L00364CD4:
     lw a1, -0x5000(gp)
     dsll32 a0, v0, 24
     addiu a2, zero, -0x1
-    jal func_001F4490
+    jal sq_getinteger_Wrapper3
     dsra32 a0, a0, 24
     lw a0, -0x5000(gp)
     dsll32 s0, v0, 16
@@ -454,7 +454,7 @@ L00364DD0:
     lw a1, -0x5000(gp)
     dsll32 a0, v0, 24
     addiu a2, zero, -0x1
-    jal func_001F4490
+    jal sq_getinteger_Wrapper3
     dsra32 a0, a0, 24
     lw a0, -0x5000(gp)
     dsll32 s0, v0, 16

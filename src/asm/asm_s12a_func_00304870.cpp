@@ -17,8 +17,8 @@ extern "C" void SqObject_RawSetIntUserPointer(void);
 extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5B10(void);
-extern "C" void func_00307360(void);
-extern "C" void func_00307390(void);
+extern "C" void sq_getinstanceup_Wrapper15(void);
+extern "C" void sq_getinstanceup_Wrapper16(void);
 extern "C" void CVectorSq_Construct2(void);
 extern "C" void CVectorSq_Construct3(void);
 #pragma schedule off
@@ -152,12 +152,12 @@ L00304A08:
 L00304A54:
     bnel v0, a1, L00304C24
     addiu v0, zero, -0x1
-    jal func_00307390
+    jal sq_getinstanceup_Wrapper16
     daddu a0, s1, zero
     beql v0, zero, L00304A80
     daddu v0, zero, zero
     daddu a0, s1, zero
-    jal func_00307360
+    jal sq_getinstanceup_Wrapper15
     addiu a1, zero, 0x2
     daddu s2, v0, zero
     daddiu v0, zero, 0x1

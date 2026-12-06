@@ -7,7 +7,7 @@ typedef CSDLIB_RCPtr_CSDLIB_CScene (O::*PM)(void*);
 struct T1 {};
 extern "C" void func_0021D3C0();
 extern "C" char D_007C5B58[];
-extern "C" void* func_001F4550(T1 t, L* l, int i);
+extern "C" void* sq_getstring_Wrapper(T1 t, L* l, int i);
 extern "C" void sq_getinstanceup(L* l, int i, void* out, void (*f)());
 extern "C" int func_00119AD0(L* l);
 extern "C" int func_00118F20(L* l);
@@ -35,7 +35,7 @@ static inline int push(L* l) {
 }
 extern "C" int SqPlus_CallMethodReturningCAnim2dScene(O* o, PM* pm, L* l, int idx) {
     PM f = *pm;
-    CSDLIB_RCPtr_CSDLIB_CScene r = (o->*f)(func_001F4550(T1(), l, idx));
+    CSDLIB_RCPtr_CSDLIB_CScene r = (o->*f)(sq_getstring_Wrapper(T1(), l, idx));
     if (push(l)) {
         void* b = get(l, -1);
         if (b) CsdmRCPtr_Assign(b, &r);

@@ -4,7 +4,7 @@
 /* SLUS_218.46 0x00220080 (100 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: invoke a by-value pointer-to-member function (12-byte MW PMF, copied to the stack) on obj
-// with one argument produced by func_001F4550(tag, a, b), where tag is an empty object passed by value (a
+// with one argument produced by sq_getstring_Wrapper(tag, a, b), where tag is an empty object passed by value (a
 // sign-extended zero byte in $a0); return 0. Real names unknown.
 // SYMBOL: func_00220080
 #include "common.h"
@@ -14,9 +14,9 @@ struct W4Tag {};
 struct W4PmfObjA { void Run(void* v); };
 typedef void (W4PmfObjA::*W4PmfArg)(void*);
 #endif
-extern "C" void* func_001F4550(W4Tag t, void* a, void* b);
+extern "C" void* sq_getstring_Wrapper(W4Tag t, void* a, void* b);
 extern "C" s32 func_00220080(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
-    (obj->*pmf)(func_001F4550(W4Tag(), a, b));
+    (obj->*pmf)(sq_getstring_Wrapper(W4Tag(), a, b));
     return 0;
 }
 #endif
@@ -64,7 +64,7 @@ extern "C" s32 func_00224A20(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
 /* SLUS_218.46 0x002402F0 (100 bytes) */
 #if FAMILY_INSTANCE == 3
 // Family template: invoke a by-value pointer-to-member function (12-byte MW PMF, copied to the stack) on obj
-// with one argument produced by func_001F4550(tag, a, b), where tag is an empty object passed by value (a
+// with one argument produced by sq_getstring_Wrapper(tag, a, b), where tag is an empty object passed by value (a
 // sign-extended zero byte in $a0); return 0. Real names unknown.
 // SYMBOL: func_002402F0
 #include "common.h"
@@ -74,9 +74,9 @@ struct W4Tag {};
 struct W4PmfObjA { void Run(void* v); };
 typedef void (W4PmfObjA::*W4PmfArg)(void*);
 #endif
-extern "C" void* func_001F4550(W4Tag t, void* a, void* b);
+extern "C" void* sq_getstring_Wrapper(W4Tag t, void* a, void* b);
 extern "C" s32 func_002402F0(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
-    (obj->*pmf)(func_001F4550(W4Tag(), a, b));
+    (obj->*pmf)(sq_getstring_Wrapper(W4Tag(), a, b));
     return 0;
 }
 #endif
@@ -104,7 +104,7 @@ extern "C" s32 func_002A2810(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
 /* SLUS_218.46 0x002BC4E0 (100 bytes) */
 #if FAMILY_INSTANCE == 5
 // Family template: invoke a by-value pointer-to-member function (12-byte MW PMF, copied to the stack) on obj
-// with one argument produced by func_001F4550(tag, a, b), where tag is an empty object passed by value (a
+// with one argument produced by sq_getstring_Wrapper(tag, a, b), where tag is an empty object passed by value (a
 // sign-extended zero byte in $a0); return 0. Real names unknown.
 // SYMBOL: func_002BC4E0
 #include "common.h"
@@ -114,9 +114,9 @@ struct W4Tag {};
 struct W4PmfObjA { void Run(void* v); };
 typedef void (W4PmfObjA::*W4PmfArg)(void*);
 #endif
-extern "C" void* func_001F4550(W4Tag t, void* a, void* b);
+extern "C" void* sq_getstring_Wrapper(W4Tag t, void* a, void* b);
 extern "C" s32 func_002BC4E0(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
-    (obj->*pmf)(func_001F4550(W4Tag(), a, b));
+    (obj->*pmf)(sq_getstring_Wrapper(W4Tag(), a, b));
     return 0;
 }
 #endif
@@ -124,7 +124,7 @@ extern "C" s32 func_002BC4E0(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
 /* SLUS_218.46 0x00307AF0 (100 bytes) */
 #if FAMILY_INSTANCE == 6
 // Family template: invoke a by-value pointer-to-member function (12-byte MW PMF, copied to the stack) on obj
-// with one argument produced by func_001F44C0(tag, a, b), where tag is an empty object passed by value (a
+// with one argument produced by sq_getinteger_Wrapper4(tag, a, b), where tag is an empty object passed by value (a
 // sign-extended zero byte in $a0); return 0. Real names unknown.
 // SYMBOL: func_00307AF0
 #include "common.h"
@@ -134,9 +134,9 @@ struct W4Tag {};
 struct W4PmfObjA { void Run(void* v); };
 typedef void (W4PmfObjA::*W4PmfArg)(void*);
 #endif
-extern "C" void* func_001F44C0(W4Tag t, void* a, void* b);
+extern "C" void* sq_getinteger_Wrapper4(W4Tag t, void* a, void* b);
 extern "C" s32 func_00307AF0(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
-    (obj->*pmf)(func_001F44C0(W4Tag(), a, b));
+    (obj->*pmf)(sq_getinteger_Wrapper4(W4Tag(), a, b));
     return 0;
 }
 #endif
@@ -144,7 +144,7 @@ extern "C" s32 func_00307AF0(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
 /* SLUS_218.46 0x003214F0 (100 bytes) */
 #if FAMILY_INSTANCE == 7
 // Family template: invoke a by-value pointer-to-member function (12-byte MW PMF, copied to the stack) on obj
-// with one argument produced by func_001F44C0(tag, a, b), where tag is an empty object passed by value (a
+// with one argument produced by sq_getinteger_Wrapper4(tag, a, b), where tag is an empty object passed by value (a
 // sign-extended zero byte in $a0); return 0. Real names unknown.
 // SYMBOL: func_003214F0
 #include "common.h"
@@ -154,9 +154,9 @@ struct W4Tag {};
 struct W4PmfObjA { void Run(void* v); };
 typedef void (W4PmfObjA::*W4PmfArg)(void*);
 #endif
-extern "C" void* func_001F44C0(W4Tag t, void* a, void* b);
+extern "C" void* sq_getinteger_Wrapper4(W4Tag t, void* a, void* b);
 extern "C" s32 func_003214F0(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
-    (obj->*pmf)(func_001F44C0(W4Tag(), a, b));
+    (obj->*pmf)(sq_getinteger_Wrapper4(W4Tag(), a, b));
     return 0;
 }
 #endif
@@ -164,7 +164,7 @@ extern "C" s32 func_003214F0(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
 /* SLUS_218.46 0x00356740 (100 bytes) */
 #if FAMILY_INSTANCE == 8
 // Family template: invoke a by-value pointer-to-member function (12-byte MW PMF, copied to the stack) on obj
-// with one argument produced by func_001F44C0(tag, a, b), where tag is an empty object passed by value (a
+// with one argument produced by sq_getinteger_Wrapper4(tag, a, b), where tag is an empty object passed by value (a
 // sign-extended zero byte in $a0); return 0. Real names unknown.
 // SYMBOL: func_00356740
 #include "common.h"
@@ -174,9 +174,9 @@ struct W4Tag {};
 struct W4PmfObjA { void Run(void* v); };
 typedef void (W4PmfObjA::*W4PmfArg)(void*);
 #endif
-extern "C" void* func_001F44C0(W4Tag t, void* a, void* b);
+extern "C" void* sq_getinteger_Wrapper4(W4Tag t, void* a, void* b);
 extern "C" s32 func_00356740(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
-    (obj->*pmf)(func_001F44C0(W4Tag(), a, b));
+    (obj->*pmf)(sq_getinteger_Wrapper4(W4Tag(), a, b));
     return 0;
 }
 #endif
@@ -184,7 +184,7 @@ extern "C" s32 func_00356740(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
 /* SLUS_218.46 0x003567B0 (100 bytes) */
 #if FAMILY_INSTANCE == 9
 // Family template: invoke a by-value pointer-to-member function (12-byte MW PMF, copied to the stack) on obj
-// with one argument produced by func_001F44F0(tag, a, b), where tag is an empty object passed by value (a
+// with one argument produced by sq_getinteger_Wrapper5(tag, a, b), where tag is an empty object passed by value (a
 // sign-extended zero byte in $a0); return 0. Real names unknown.
 // SYMBOL: func_003567B0
 #include "common.h"
@@ -194,9 +194,9 @@ struct W4Tag {};
 struct W4PmfObjA { void Run(void* v); };
 typedef void (W4PmfObjA::*W4PmfArg)(void*);
 #endif
-extern "C" void* func_001F44F0(W4Tag t, void* a, void* b);
+extern "C" void* sq_getinteger_Wrapper5(W4Tag t, void* a, void* b);
 extern "C" s32 func_003567B0(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
-    (obj->*pmf)(func_001F44F0(W4Tag(), a, b));
+    (obj->*pmf)(sq_getinteger_Wrapper5(W4Tag(), a, b));
     return 0;
 }
 #endif
@@ -224,7 +224,7 @@ extern "C" s32 func_00356820(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
 /* SLUS_218.46 0x00377520 (100 bytes) */
 #if FAMILY_INSTANCE == 11
 // Family template: invoke a by-value pointer-to-member function (12-byte MW PMF, copied to the stack) on obj
-// with one argument produced by func_001F44C0(tag, a, b), where tag is an empty object passed by value (a
+// with one argument produced by sq_getinteger_Wrapper4(tag, a, b), where tag is an empty object passed by value (a
 // sign-extended zero byte in $a0); return 0. Real names unknown.
 // SYMBOL: func_00377520
 #include "common.h"
@@ -234,9 +234,9 @@ struct W4Tag {};
 struct W4PmfObjA { void Run(void* v); };
 typedef void (W4PmfObjA::*W4PmfArg)(void*);
 #endif
-extern "C" void* func_001F44C0(W4Tag t, void* a, void* b);
+extern "C" void* sq_getinteger_Wrapper4(W4Tag t, void* a, void* b);
 extern "C" s32 func_00377520(W4PmfObjA* obj, W4PmfArg pmf, void* a, void* b) {
-    (obj->*pmf)(func_001F44C0(W4Tag(), a, b));
+    (obj->*pmf)(sq_getinteger_Wrapper4(W4Tag(), a, b));
     return 0;
 }
 #endif

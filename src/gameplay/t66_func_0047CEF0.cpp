@@ -2,14 +2,14 @@
 extern "C" char D_007FE150[];
 extern "C" s32 func_00119AD0(void* L);
 extern "C" s32 sq_throwerror(void* L, const char* s);
-extern "C" s32 func_002A2720(void* L, s32 i);
+extern "C" s32 sq_getinstanceup_Wrapper6(void* L, s32 i);
 extern "C" void* func_00224C90(void* L, s32 i);
 extern "C" void* func_002E2A80(void* p);
 extern "C" void func_00345A40(void* a, void* b);
 extern "C" void func_003432D0(void* a);
 struct Z47CEF0 {};
 static inline bool get47CEF0(void* L, s32 i, void** out, Z47CEF0) {
-    if (func_002A2720(L, i)) {
+    if (sq_getinstanceup_Wrapper6(L, i)) {
         *out = func_00224C90(L, i);
         return true;
     }

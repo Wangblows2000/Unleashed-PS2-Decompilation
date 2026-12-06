@@ -2,7 +2,7 @@
 extern "C" {
 s32 func_00119AD0(void* p);
 s32 sq_throwerror(void* p, void* s);
-s32 func_002A2720(void* p, int n);
+s32 sq_getinstanceup_Wrapper6(void* p, int n);
 s32 func_00224C90(void* p, int a);
 s32 func_002E2A80(s32 a);
 void func_00406B20(void* p, s32 a);
@@ -13,7 +13,7 @@ extern char D_007FE1E0[];
 extern "C" s32 D_00766530[];
 struct Z {};
 static inline bool h(void* a, int n, s32& out, Z) {
-    if (func_002A2720(a, n)) { out = func_00224C90(a, n); return true; }
+    if (sq_getinstanceup_Wrapper6(a, n)) { out = func_00224C90(a, n); return true; }
     return false;
 }
 extern "C" int func_0047D1B0(char* self, void* a) {

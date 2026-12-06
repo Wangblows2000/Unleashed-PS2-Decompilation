@@ -19,7 +19,7 @@ extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5B10(void);
 extern "C" void func_00224C90(void);
-extern "C" void func_002A2720(void);
+extern "C" void sq_getinstanceup_Wrapper6(void);
 extern "C" void func_002E1E10(void);
 #pragma schedule off
 extern "C" asm void clOneFileSp_SqCtor(void) {
@@ -141,7 +141,7 @@ L002E3F94:
     bne v0, a1, L002E41EC
     nop
     daddu a0, s0, zero
-    jal func_002A2720
+    jal sq_getinstanceup_Wrapper6
     daddu s1, zero, zero
     beql v0, zero, L002E3FC4
     daddu v0, zero, zero

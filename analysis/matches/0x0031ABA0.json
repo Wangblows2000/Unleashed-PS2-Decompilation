@@ -15,14 +15,14 @@
     "func_00116D90": "0x00116D90",
     "func_00119AD0": "0x00119AD0",
     "func_001F96E0": "0x001F96E0",
-    "func_0021FFA0": "0x0021FFA0",
-    "func_0021FFD0": "0x0021FFD0",
     "func_00223900": "0x00223900",
     "func_0030A700": "0x0030A700",
     "func_0030F6A0": "0x0030F6A0",
-    "func_00316070": "0x00316070",
     "func_00317550": "0x00317550",
-    "func_0031ACE0": "0x0031ACE0"
+    "func_0031ACE0": "0x0031ACE0",
+    "sq_getinstanceup_Wrapper": "0x0021FFA0",
+    "sq_getinstanceup_Wrapper2": "0x0021FFD0",
+    "sq_pushobject_Wrapper": "0x00316070"
   },
   "relocations": [
     {
@@ -58,7 +58,7 @@
     {
       "offset": "0x80",
       "type": "R_MIPS_26",
-      "symbol": "func_00316070"
+      "symbol": "sq_pushobject_Wrapper"
     },
     {
       "offset": "0x90",
@@ -73,12 +73,12 @@
     {
       "offset": "0xd0",
       "type": "R_MIPS_26",
-      "symbol": "func_0021FFA0"
+      "symbol": "sq_getinstanceup_Wrapper"
     },
     {
       "offset": "0xe4",
       "type": "R_MIPS_26",
-      "symbol": "func_0021FFD0"
+      "symbol": "sq_getinstanceup_Wrapper2"
     },
     {
       "offset": "0x100",
@@ -163,11 +163,11 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3876526f1e12f7d68c2497a5d9585ca0a6ab32a66265085decae321fceab0a0e",
     "source": "src/asm/asm_func_0031ABA0.cpp",
-    "source_sha256": "b06e0f1350dfeb9adc7e1b97bdbebac9dc010f953e03ca94117f305315180ce3",
+    "source_sha256": "3f1d34c9efe7a0a11e923aff989e77eccb2a0c4308f735a09e3b92ade5c86bf2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "cd3ee8c5f75f79312e4137c23ef462f0b418d9f97ff12f0799a4c3852d14381b",
+    "object_sha256": "0bfa41e151fa60306256a58ff1bb5ef08d70d5bcf8a92c313f686060e2f1aaf5",
     "compiled_function_sha256": "d425d62d5358fbb2baa172747476ad9f141c1751531689012c91fa074568dd6f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",

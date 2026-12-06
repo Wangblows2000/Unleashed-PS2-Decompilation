@@ -14,7 +14,7 @@ Str* func_002E1810(s32 a, s32 b);
 s32 func_002DDEC0(const void* o, const char* k);
 CD_SquirrelObject func_001F5340(const void* o, const char* k);
 void sq_pushobject(void* g, S8 b);
-s32 func_001F44F0(Z f, void* g, s32 n);
+s32 sq_getinteger_Wrapper5(Z f, void* g, s32 n);
 void func_00119B70(void* g);
 }
 static inline void put(void* map, u32 key, s32 v) {
@@ -26,7 +26,7 @@ static inline void put(void* map, u32 key, s32 v) {
 }
 static inline s32 get_int(const CD_SquirrelObject& t) {
     sq_pushobject(D_00872F70, t.b);
-    s32 v = func_001F44F0(Z(), D_00872F70, -1);
+    s32 v = sq_getinteger_Wrapper5(Z(), D_00872F70, -1);
     func_00119B70(D_00872F70);
     return v;
 }

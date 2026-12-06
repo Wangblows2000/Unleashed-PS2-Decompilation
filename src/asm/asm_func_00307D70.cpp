@@ -8,7 +8,7 @@ extern "C" void sq_settop(void);
 extern "C" void func_00119B80(void);
 extern "C" void func_0011A5C0(void);
 extern "C" void sq_call(void);
-extern "C" void func_0021FFD0(void);
+extern "C" void sq_getinstanceup_Wrapper2(void);
 extern "C" void CVectorSq_Destruct(void);
 extern "C" void func_003173C0(void);
 extern "C" void func_0053A070(void);
@@ -27,7 +27,7 @@ extern "C" asm void func_00307D70(void) {
     swc1 $f2, 0x38(sp)
     daddu a1, a3, zero
     swc1 $f1, 0x3C(sp)
-    jal func_0021FFD0
+    jal sq_getinstanceup_Wrapper2
     swc1 $f0, 0x40(sp)
     daddu a1, s0, zero
     daddu a2, v0, zero

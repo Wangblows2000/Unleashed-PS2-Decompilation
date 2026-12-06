@@ -5,15 +5,15 @@ struct Z {};
 extern "C" int func_00119AD0(void* L);
 extern "C" int func_0030A6E0(int* out, void* L, int i);
 extern "C" int func_0030A700(f32* out, void* L, int i);
-extern "C" int func_00307330(void* L, int i);
-extern "C" void* func_00307300(void* L, int i);
+extern "C" int sq_getinstanceup_Wrapper14(void* L, int i);
+extern "C" void* sq_getinstanceup_Wrapper13(void* L, int i);
 extern "C" int func_000F6A30(void* m, int id, f32 f, void* v, int z);
 extern "C" void func_00116CB0(void* L, int v);
 extern "C" V30 func_00304CA0(void* p);
 struct O06 { void** m; };
 static inline bool getp(void* L, int i, void** out, Z) {
-    if (func_00307330(L, i)) {
-        *out = func_00307300(L, i);
+    if (sq_getinstanceup_Wrapper14(L, i)) {
+        *out = sq_getinstanceup_Wrapper13(L, i);
         return true;
     }
     return false;

@@ -2,7 +2,7 @@
  "template": "src/templates/w15_sqplus_call_v_uuuu.cpp",
  "template_sha256": "d0a5fa5e8d3e0d7527ccd0fd4a4dc6adc9b9a80072bd841f75382b9449f08720",
  "generated_source": "src/families/w15_sqplus_call_v_uuuu.cpp",
- "generated_source_sha256": "d6b9416ab529d027f22f5b65ab787de4b7af859bd4e97518677f8ed9f6ba2ee0",
+ "generated_source_sha256": "980fab694fdf49dc779d4de197585d7855c661cd2e9bf9c2a2083067c0d4632e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -23,7 +23,7 @@
    "counts_as_match": true,
    "symbols": {
     "__ptmf_scall": "0x0053A030",
-    "func_001F44C0": "0x001F44C0"
+    "sq_getinteger_Wrapper4": "0x001F44C0"
    },
    "original_bytes_sha256": "cc79ec6ce386db1584a40c2ae4b9e11a0b072da35affc30e70cc7e88ff6cd556",
    "compiled_function_sha256": "3bd54b94f8e3b2152c7410ca41f518db5147fe730c502984ab602c58280065df",
@@ -41,7 +41,7 @@
    "counts_as_match": true,
    "symbols": {
     "__ptmf_scall": "0x0053A030",
-    "func_001F44F0": "0x001F44F0"
+    "sq_getinteger_Wrapper5": "0x001F44F0"
    },
    "original_bytes_sha256": "1bfe9a3ff7cd20b20c0a6b3881579d6e39604b24c0eb9fc699d379cacb7a8e11",
    "compiled_function_sha256": "3bd54b94f8e3b2152c7410ca41f518db5147fe730c502984ab602c58280065df",

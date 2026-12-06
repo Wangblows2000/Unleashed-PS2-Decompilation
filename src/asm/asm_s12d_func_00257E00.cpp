@@ -4,7 +4,7 @@ extern "C" void func_000D6BE0(void);
 extern "C" void func_00119B70(void);
 extern "C" void sq_pushobject(void);
 extern "C" void func_001F4400(void);
-extern "C" void func_001F44F0(void);
+extern "C" void sq_getinteger_Wrapper5(void);
 extern "C" void SquirrelObject_Construct(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
@@ -116,7 +116,7 @@ L00257F30:
     lw a1, -0x5000(gp)
     dsll32 a0, v0, 24
     addiu a2, zero, -0x1
-    jal func_001F44F0
+    jal sq_getinteger_Wrapper5
     dsra32 a0, a0, 24
     lw a0, -0x5000(gp)
     jal func_00119B70

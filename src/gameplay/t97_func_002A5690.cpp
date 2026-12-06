@@ -9,7 +9,7 @@ s32 SqObject_GetSize(void* o);
 void SquirrelObject_Destruct(void* o, s32 f);
 void SquirrelObject_GetValueInt(void* r, void* a, s32 n);
 void sq_pushobject(void* d, V v);
-s32 func_001F4550(Z z, void* d, s32 n);
+s32 sq_getstring_Wrapper(Z z, void* d, s32 n);
 void func_00119B70(void* d);
 extern void* D_00872F70;
 s32 func_002A5690(void* self, void* a, void* b, s32 n, void* k, s32 def) {
@@ -34,7 +34,7 @@ s32 func_002A5690(void* self, void* a, void* b, s32 n, void* k, s32 def) {
                 SquirrelObject_GetValueInt(&o5, &o4, n);
                 func_001F5340(&o6, &o5, k);
                 sq_pushobject(D_00872F70, o6.v);
-                s32 r = func_001F4550(Z(), D_00872F70, -1);
+                s32 r = sq_getstring_Wrapper(Z(), D_00872F70, -1);
                 func_00119B70(D_00872F70);
                 SquirrelObject_Destruct(&o6, -1);
                 SquirrelObject_Destruct(&o5, -1);

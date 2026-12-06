@@ -4,10 +4,10 @@
 /* SLUS_218.46 0x0011C8D0 (32 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: SQVM_Push(self, self + 56); return 1. Real names unknown.
-// SYMBOL: func_0011C8D0
+// SYMBOL: SQVM_Push_Wrapper
 #include "common.h"
 extern "C" void SQVM_Push(void* a, void* b);
-extern "C" s32 func_0011C8D0(u8* self) {
+extern "C" s32 SQVM_Push_Wrapper(u8* self) {
     SQVM_Push(self, self + 56);
     return 1;
 }

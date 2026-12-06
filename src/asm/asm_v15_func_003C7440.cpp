@@ -18,7 +18,7 @@ extern "C" void func_00100740(void);
 extern "C" void func_00119B60(void);
 extern "C" void sq_pushobject(void);
 extern "C" void sq_call(void);
-extern "C" void func_001F4550(void);
+extern "C" void sq_getstring_Wrapper(void);
 extern "C" void SquirrelObject_Construct(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void SquirrelObject_OperatorAssign(void);
@@ -452,7 +452,7 @@ L003C7994:
     lw a1, 0x60(sp)
     dsll32 a0, v0, 24
     addiu a2, zero, -0x1
-    jal func_001F4550
+    jal sq_getstring_Wrapper
     dsra32 a0, a0, 24
     lw a0, 0x60(sp)
     daddu s0, v0, zero

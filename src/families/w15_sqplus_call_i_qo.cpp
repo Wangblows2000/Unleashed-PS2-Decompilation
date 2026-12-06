@@ -19,8 +19,8 @@ struct W15LpcdCallee {};
 template <typename T> struct W15TypeWrapper {};
 extern "C" s32 sq_getinstanceup(SQVM* L, s32 idx, void** out, void* tag);
 #endif
-extern "C" void* func_002BD070(SQVM* L, s32 idx);
-static inline void* W15GetQ0_002BC810(W15TypeWrapper<void*>, SQVM* L, s32 idx) { return func_002BD070(L, idx); }
+extern "C" void* sq_getinstanceup_Wrapper11(SQVM* L, s32 idx);
+static inline void* W15GetQ0_002BC810(W15TypeWrapper<void*>, SQVM* L, s32 idx) { return sq_getinstanceup_Wrapper11(L, idx); }
 #ifndef DEF_W15_LPCD_OBJ
 #define DEF_W15_LPCD_OBJ
 struct CD_SquirrelObject {

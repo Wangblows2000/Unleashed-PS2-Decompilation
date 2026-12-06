@@ -2,7 +2,7 @@
  "template": "src/templates/w15_sqplus_call_b_qi.cpp",
  "template_sha256": "a5a5f797aabdc57254a8a852acf5ef9db1899a49952b1fdc8d2cc78b8facc4f1",
  "generated_source": "src/families/w15_sqplus_call_b_qi.cpp",
- "generated_source_sha256": "4cd8983829b604ba69e884cc0ba9661f3fb71f52c18aef712c0ab8889debb44e",
+ "generated_source_sha256": "611e73e55da361aeb48e82a05e4a5abed8e7f877e588658b0c3f58d7a64f7439",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -24,8 +24,8 @@
    "symbols": {
     "__ptmf_scall": "0x0053A030",
     "func_001F42F0": "0x001F42F0",
-    "func_001F4550": "0x001F4550",
-    "func_00222530": "0x00222530"
+    "sq_getinstanceup_Wrapper3": "0x00222530",
+    "sq_getstring_Wrapper": "0x001F4550"
    },
    "original_bytes_sha256": "65c8797a3aa24a2da8f9b65cf490e396ab66ba7d3c5fc48a3b647dad5fe29094",
    "compiled_function_sha256": "afce17a636246e857861936a7944ac6045b2da603c14580061e1da68ffb4355f",

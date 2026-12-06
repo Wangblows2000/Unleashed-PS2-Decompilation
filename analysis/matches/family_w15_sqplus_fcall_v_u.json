@@ -2,7 +2,7 @@
  "template": "src/templates/w15_sqplus_fcall_v_u.cpp",
  "template_sha256": "7ba74bae06714ee6b63b9a346dda7b0116cbcce5020b77cd8182cd4d02bcc1db",
  "generated_source": "src/families/w15_sqplus_fcall_v_u.cpp",
- "generated_source_sha256": "d6537b721e57745187d1a65ae850c536267783951ee5a3b16d4c7516a5562969",
+ "generated_source_sha256": "0e74a3c74c64f3808595bb4f7951c4db668411142e2dd8b10630cb0bfdd5ceb7",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -22,7 +22,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_001F44C0": "0x001F44C0"
+    "sq_getinteger_Wrapper4": "0x001F44C0"
    },
    "original_bytes_sha256": "ecb813a5983bb15dd174c32daa22df17a556e3e35896ac6ed23104b1a4cf4e81",
    "compiled_function_sha256": "34ac62e0714d5691cd9fe4b7e0d111e2a8b8a98bdcfdf8d69f74069511d8fb29",
@@ -39,7 +39,7 @@
    "symbols_verified": true,
    "counts_as_match": true,
    "symbols": {
-    "func_001F44F0": "0x001F44F0"
+    "sq_getinteger_Wrapper5": "0x001F44F0"
    },
    "original_bytes_sha256": "e42f4370b7538f2b3724265a0f5faa8d65fda963422302d7d95de7613f0b25df",
    "compiled_function_sha256": "34ac62e0714d5691cd9fe4b7e0d111e2a8b8a98bdcfdf8d69f74069511d8fb29",

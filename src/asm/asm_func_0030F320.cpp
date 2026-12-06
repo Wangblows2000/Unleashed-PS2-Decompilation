@@ -4,17 +4,17 @@ extern "C" void func_000D6BF0(void);
 extern "C" void func_00119AD0(void);
 extern "C" void sq_pushobject(void);
 extern "C" void SquirrelObject_Destruct(void);
-extern "C" void func_0021FFA0(void);
-extern "C" void func_0021FFD0(void);
-extern "C" void func_002A2750(void);
-extern "C" void func_002A2780(void);
+extern "C" void sq_getinstanceup_Wrapper(void);
+extern "C" void sq_getinstanceup_Wrapper2(void);
+extern "C" void sq_getinstanceup_Wrapper7(void);
+extern "C" void sq_getinstanceup_Wrapper8(void);
 extern "C" void func_0030B220(void);
 extern "C" void func_0030B280(void);
-extern "C" void func_0030B2E0(void);
+extern "C" void __nw__FUi_Wrapper(void);
 extern "C" void func_0030F520(void);
 extern "C" void func_0030F6A0(void);
-extern "C" void func_0030FA20(void);
-extern "C" void func_0030FA50(void);
+extern "C" void sq_getinstanceup_Wrapper17(void);
+extern "C" void sq_getinstanceup_Wrapper18(void);
 extern "C" void CVectorSq_Destruct(void);
 #pragma schedule off
 extern "C" asm void func_0030F320(void) {
@@ -32,12 +32,12 @@ extern "C" asm void func_0030F320(void) {
     addiu a1, zero, 0x2
     bnel v0, a1, L0030F4F8
     addiu v0, zero, -0x1
-    jal func_0021FFA0
+    jal sq_getinstanceup_Wrapper
     daddu a0, s2, zero
     beql v0, zero, L0030F37C
     daddu v0, zero, zero
     daddu a0, s2, zero
-    jal func_0021FFD0
+    jal sq_getinstanceup_Wrapper2
     addiu a1, zero, 0x2
     daddu s4, v0, zero
     daddiu v0, zero, 0x1
@@ -69,12 +69,12 @@ L0030F37C:
     b L0030F4F8
     addiu v0, zero, 0x1
 L0030F3E4:
-    jal func_0030FA50
+    jal sq_getinstanceup_Wrapper18
     addiu a1, zero, 0x2
     beql v0, zero, L0030F408
     daddu v0, zero, zero
     daddu a0, s2, zero
-    jal func_0030FA20
+    jal sq_getinstanceup_Wrapper17
     addiu a1, zero, 0x2
     daddu s1, v0, zero
     daddiu v0, zero, 0x1
@@ -105,12 +105,12 @@ L0030F408:
     b L0030F4F8
     addiu v0, zero, 0x1
 L0030F46C:
-    jal func_002A2750
+    jal sq_getinstanceup_Wrapper7
     addiu a1, zero, 0x2
     beql v0, zero, L0030F490
     daddu v0, zero, zero
     daddu a0, s2, zero
-    jal func_002A2780
+    jal sq_getinstanceup_Wrapper8
     addiu a1, zero, 0x2
     daddu s0, v0, zero
     daddiu v0, zero, 0x1
@@ -119,7 +119,7 @@ L0030F490:
     nop
     daddu a1, s3, zero
     daddu a2, s0, zero
-    jal func_0030B2E0
+    jal __nw__FUi_Wrapper
     addiu a0, sp, 0xB8
     lui a2, 0x7D
     addiu a0, sp, 0x68

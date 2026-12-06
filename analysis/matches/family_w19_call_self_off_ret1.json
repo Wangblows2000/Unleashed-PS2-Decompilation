@@ -2,7 +2,7 @@
  "template": "src/templates/w19_call_self_off_ret1.cpp",
  "template_sha256": "51c85c345af23e0035ca798446134d84c3e9e4b4b743c80e108e39ee434c1cc2",
  "generated_source": "src/families/w19_call_self_off_ret1.cpp",
- "generated_source_sha256": "c485fa3a54c79fbace8a149b10d9428de78f479113f7472503f16fc7b187160f",
+ "generated_source_sha256": "fc2800d006a66878a9a019b81a1b3aad54925d602c46cc199d4ccd05aeca9a87",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x0011C8D0",
    "size": 32,
-   "symbol": "func_0011C8D0",
+   "symbol": "SQVM_Push_Wrapper",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -26,7 +26,8 @@
    },
    "original_bytes_sha256": "1464750d243b8acc5184bb2054a1a8d1d8753ca7987cfc2978570dcd9655360e",
    "compiled_function_sha256": "510898add3975f47d71193a32626327fbc3877547486c184bf05110a6061dbe5",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0011C8D0"
   }
  ],
  "date": "2026-11-28",

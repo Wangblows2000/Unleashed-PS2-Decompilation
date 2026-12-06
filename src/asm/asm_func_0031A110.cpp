@@ -19,8 +19,8 @@ extern "C" void func_001F5340(void);
 extern "C" void func_001F5B10(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9760(void);
-extern "C" void func_0021FFA0(void);
-extern "C" void func_0021FFD0(void);
+extern "C" void sq_getinstanceup_Wrapper(void);
+extern "C" void sq_getinstanceup_Wrapper2(void);
 extern "C" void func_0030A700(void);
 #pragma schedule off
 extern "C" asm void func_0031A110(void) {
@@ -152,12 +152,12 @@ L0031A2E8:
     bnel v0, a2, L0031A4C4
     addiu v1, zero, 0x4
     daddu a1, a2, zero
-    jal func_0021FFA0
+    jal sq_getinstanceup_Wrapper
     daddu a0, s2, zero
     beql v0, zero, L0031A318
     daddu v0, zero, zero
     daddu a0, s2, zero
-    jal func_0021FFD0
+    jal sq_getinstanceup_Wrapper2
     addiu a1, zero, 0x2
     daddu s1, v0, zero
     daddiu v0, zero, 0x1

@@ -9,7 +9,7 @@
 // __ptmf_scall ($t9 = &ptmf, $a0 = bound pointer at +0xC). boost's bind_t::operator()() builds an empty list0 and
 // passes a type<void> tag by value (l_(type<void>(), f_, a, 0)); these give the 0x20 frame and prevent MW's tail
 // call. Classes are placeholders.
-// SYMBOL: func_0015E220
+// SYMBOL: __ptmf_scall_Wrapper
 #include "common.h"
 struct UnkBoundClass;
 struct UnkMf0 {
@@ -36,7 +36,7 @@ union UnkFunctionBuffer {
     void* obj_ptr;
     u8 data[16];
 };
-extern "C" void func_0015E220(UnkFunctionBuffer& buf) {
+extern "C" void __ptmf_scall_Wrapper(UnkFunctionBuffer& buf) {
     UnkBindMf0* f = reinterpret_cast<UnkBindMf0*>(&buf.data);
     (*f)();
 }
@@ -50,7 +50,7 @@ extern "C" void func_0015E220(UnkFunctionBuffer& buf) {
 // __ptmf_scall ($t9 = &ptmf, $a0 = bound pointer at +0xC). boost's bind_t::operator()() builds an empty list0 and
 // passes a type<void> tag by value (l_(type<void>(), f_, a, 0)); these give the 0x20 frame and prevent MW's tail
 // call. Classes are placeholders.
-// SYMBOL: func_0015E2F0
+// SYMBOL: __ptmf_scall_Wrapper2
 #include "common.h"
 struct UnkBoundClass;
 struct UnkMf0 {
@@ -77,7 +77,7 @@ union UnkFunctionBuffer {
     void* obj_ptr;
     u8 data[16];
 };
-extern "C" void func_0015E2F0(UnkFunctionBuffer& buf) {
+extern "C" void __ptmf_scall_Wrapper2(UnkFunctionBuffer& buf) {
     UnkBindMf0* f = reinterpret_cast<UnkBindMf0*>(&buf.data);
     (*f)();
 }

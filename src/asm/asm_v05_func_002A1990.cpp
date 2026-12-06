@@ -5,7 +5,7 @@ extern "C" void func_00119AD0(void);
 extern "C" void sq_throwerror(void);
 extern "C" void func_00224C90(void);
 extern "C" void func_0029E830(void);
-extern "C" void func_002A2720(void);
+extern "C" void sq_getinstanceup_Wrapper6(void);
 extern "C" void func_002E1F60(void);
 extern "C" void func_002E20B0(void);
 #pragma schedule off
@@ -24,7 +24,7 @@ extern "C" asm void func_002A1990(void) {
     addiu a1, zero, 0x2
     bnel v0, a1, L002A1A74
     addiu v1, zero, 0x3
-    jal func_002A2720
+    jal sq_getinstanceup_Wrapper6
     daddu a0, s3, zero
     beql v0, zero, L002A19EC
     daddu v0, zero, zero
@@ -74,7 +74,7 @@ L002A1A64:
 L002A1A74:
     bnel v0, v1, L002A1B58
     addiu v1, zero, 0x4
-    jal func_002A2720
+    jal sq_getinstanceup_Wrapper6
     daddu a0, s3, zero
     beql v0, zero, L002A1AA0
     daddu v0, zero, zero
@@ -87,7 +87,7 @@ L002A1AA0:
     beqz v0, L002A1C6C
     nop
     daddu a0, s3, zero
-    jal func_002A2720
+    jal sq_getinstanceup_Wrapper6
     addiu a1, zero, 0x3
     beql v0, zero, L002A1AD0
     daddu v0, zero, zero
@@ -137,7 +137,7 @@ L002A1B48:
 L002A1B58:
     bne v0, v1, L002A1C6C
     nop
-    jal func_002A2720
+    jal sq_getinstanceup_Wrapper6
     daddu a0, s3, zero
     beql v0, zero, L002A1B84
     daddu v0, zero, zero
@@ -150,7 +150,7 @@ L002A1B84:
     beqz v0, L002A1C6C
     nop
     daddu a0, s3, zero
-    jal func_002A2720
+    jal sq_getinstanceup_Wrapper6
     addiu a1, zero, 0x3
     beql v0, zero, L002A1BB4
     daddu v0, zero, zero
@@ -163,7 +163,7 @@ L002A1BB4:
     beqz v0, L002A1C6C
     nop
     daddu a0, s3, zero
-    jal func_002A2720
+    jal sq_getinstanceup_Wrapper6
     addiu a1, zero, 0x4
     beql v0, zero, L002A1BE4
     daddu v0, zero, zero

@@ -10,8 +10,8 @@ extern "C" void SquirrelObject_OperatorAssign(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5460(void);
 extern "C" void func_00304CA0(void);
-extern "C" void func_00307300(void);
-extern "C" void func_00307330(void);
+extern "C" void sq_getinstanceup_Wrapper13(void);
+extern "C" void sq_getinstanceup_Wrapper14(void);
 extern "C" void func_0030A730(void);
 extern "C" void CVectorSq_Destruct(void);
 extern "C" void CVectorSq_Construct3(void);
@@ -33,12 +33,12 @@ extern "C" asm void func_00306E00(void) {
     addiu a1, zero, 0x2
     bnel v0, a1, L003072D8
     addiu v0, zero, -0x1
-    jal func_00307330
+    jal sq_getinstanceup_Wrapper14
     daddu a0, s2, zero
     beql v0, zero, L00306E5C
     daddu v0, zero, zero
     daddu a0, s2, zero
-    jal func_00307300
+    jal sq_getinstanceup_Wrapper13
     addiu a1, zero, 0x2
     daddu s1, v0, zero
     daddiu v0, zero, 0x1

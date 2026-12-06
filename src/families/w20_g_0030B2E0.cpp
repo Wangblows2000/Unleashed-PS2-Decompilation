@@ -4,10 +4,10 @@
 /* SLUS_218.46 0x0030B2E0 (44 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template (auto-derived from the instruction sequence; roles and types UNKNOWN).
-// SYMBOL: func_0030B2E0
+// SYMBOL: __nw__FUi_Wrapper
 #include "common.h"
 extern "C" void* func_000D6BD0(void*);
-extern "C" void func_0030B2E0(void* p0) {
+extern "C" void __nw__FUi_Wrapper(void* p0) {
     void* r1 = func_000D6BD0((void*)64);
     *(u32*)((u8*)p0 + 0) = (u32)r1;
 }

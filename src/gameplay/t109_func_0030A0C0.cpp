@@ -3,7 +3,7 @@ struct P8 { int a, b; };
 struct Sm { char b[16]; };
 extern "C" char D_007D2880[];
 extern "C" int func_00119AD0(void* L);
-extern "C" int func_002A2720(void* L, int i);
+extern "C" int sq_getinstanceup_Wrapper6(void* L, int i);
 extern "C" void* func_00224C90(void* L, int i);
 extern "C" void func_0030A2B0(Sm* r, void* p, void* a, void* b);
 extern "C" void sq_pushobject(void* L, P8 v);
@@ -13,7 +13,7 @@ extern "C" int func_0030A710(void* out, void* L, int i);
 extern "C" int func_0030A730(void* out, void* L, int i);
 struct Z {};
 static inline bool getp(void* L, int i, void** out, Z) {
-    if (func_002A2720(L, i)) {
+    if (sq_getinstanceup_Wrapper6(L, i)) {
         *out = func_00224C90(L, i);
         return true;
     }

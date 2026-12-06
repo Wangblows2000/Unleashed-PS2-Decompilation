@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_out_param_call_ret.cpp",
  "template_sha256": "3baad1ae4c9eb42e3faead5392e9f19c841f9a60e0dc7ca5cd1e9ee0137ea354",
  "generated_source": "src/families/w4_out_param_call_ret.cpp",
- "generated_source_sha256": "cde2b0e8d7031e4433a4c5762fd389ae402900a1b63c65ba25500f518958cb89",
+ "generated_source_sha256": "3640614b5e9b967ce801bea941e711a86cba146a313e8976fdfd058188da7705",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x001F44C0",
    "size": 40,
-   "symbol": "func_001F44C0",
+   "symbol": "sq_getinteger_Wrapper4",
    "instance": 0,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -26,13 +26,14 @@
    },
    "original_bytes_sha256": "e968c14f4b80693ee18acdd0d9b694cf16898908a91c66a8cdeedb558e3da23f",
    "compiled_function_sha256": "ae16261bc5c286e2835bc1eb98b439020b09d6e3e36c03f137d52a54ec74eb32",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001F44C0"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x001F44F0",
    "size": 40,
-   "symbol": "func_001F44F0",
+   "symbol": "sq_getinteger_Wrapper5",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -42,13 +43,14 @@
    },
    "original_bytes_sha256": "e968c14f4b80693ee18acdd0d9b694cf16898908a91c66a8cdeedb558e3da23f",
    "compiled_function_sha256": "ae16261bc5c286e2835bc1eb98b439020b09d6e3e36c03f137d52a54ec74eb32",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001F44F0"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x001F4550",
    "size": 40,
-   "symbol": "func_001F4550",
+   "symbol": "sq_getstring_Wrapper",
    "instance": 2,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -58,7 +60,8 @@
    },
    "original_bytes_sha256": "cb69408c86ff274ed1c3baf53cd83caec30b65e29e91bf7cd285116d5f82a69c",
    "compiled_function_sha256": "ae16261bc5c286e2835bc1eb98b439020b09d6e3e36c03f137d52a54ec74eb32",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001F4550"
   },
   {
    "module": "SLUS_218.46",
@@ -74,7 +77,8 @@
    },
    "original_bytes_sha256": "7cccf4c9e1bfed82aa5e6d46d9123cfa8318a434cd199c6203e0f17dd1c5ef7e",
    "compiled_function_sha256": "ae16261bc5c286e2835bc1eb98b439020b09d6e3e36c03f137d52a54ec74eb32",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_001F4580"
   }
  ],
  "date": "2026-11-25",

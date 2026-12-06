@@ -2,7 +2,7 @@
 extern "C" {
 s32 func_00119AD0(void* p);
 s32 sq_throwerror(void* p, void* s);
-s32 func_002A2720(void* p, int n);
+s32 sq_getinstanceup_Wrapper6(void* p, int n);
 s32 func_00224C90(void* p, int a);
 void* func_002E2A80(s32 r);
 void LoadNcpFilesFromArchive(void* p, void* q);
@@ -13,7 +13,7 @@ void func_00217220(void* p);
 extern char D_007FE1B0[]; extern char D_007FE010[];
 struct Z {};
 static inline bool h(void* a, int n, s32& out, Z) {
-    if (func_002A2720(a, n)) { out = func_00224C90(a, n); return true; }
+    if (sq_getinstanceup_Wrapper6(a, n)) { out = func_00224C90(a, n); return true; }
     return false;
 }
 extern "C" int func_0047D080(char* self, void* a) {

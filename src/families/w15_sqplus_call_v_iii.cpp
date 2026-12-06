@@ -18,11 +18,11 @@ struct W15LpcdCallee {};
 template <typename T> struct W15TypeWrapper {};
 extern "C" s32 sq_getinstanceup(SQVM* L, s32 idx, void** out, void* tag);
 #endif
-extern "C" s32 func_001F4550(W15TypeWrapper<s32>, SQVM* L, s32 idx);
-extern "C" s32 func_001F4550(W15TypeWrapper<s32>, SQVM* L, s32 idx);
-extern "C" s32 func_001F4550(W15TypeWrapper<s32>, SQVM* L, s32 idx);
+extern "C" s32 sq_getstring_Wrapper(W15TypeWrapper<s32>, SQVM* L, s32 idx);
+extern "C" s32 sq_getstring_Wrapper(W15TypeWrapper<s32>, SQVM* L, s32 idx);
+extern "C" s32 sq_getstring_Wrapper(W15TypeWrapper<s32>, SQVM* L, s32 idx);
 extern "C" s32 func_00220B20(W15LpcdCallee* callee, void (W15LpcdCallee::*func)(s32, s32, s32), SQVM* L, s32 idx) {
-    (callee->*func)(func_001F4550(W15TypeWrapper<s32>(), L, idx), func_001F4550(W15TypeWrapper<s32>(), L, idx + 1), func_001F4550(W15TypeWrapper<s32>(), L, idx + 2));
+    (callee->*func)(sq_getstring_Wrapper(W15TypeWrapper<s32>(), L, idx), sq_getstring_Wrapper(W15TypeWrapper<s32>(), L, idx + 1), sq_getstring_Wrapper(W15TypeWrapper<s32>(), L, idx + 2));
     return 0;
 }
 #endif
@@ -44,11 +44,11 @@ struct W15LpcdCallee {};
 template <typename T> struct W15TypeWrapper {};
 extern "C" s32 sq_getinstanceup(SQVM* L, s32 idx, void** out, void* tag);
 #endif
-extern "C" s32 func_001F4550(W15TypeWrapper<s32>, SQVM* L, s32 idx);
-extern "C" s32 func_001F4550(W15TypeWrapper<s32>, SQVM* L, s32 idx);
-extern "C" s32 func_001F44C0(W15TypeWrapper<s32>, SQVM* L, s32 idx);
+extern "C" s32 sq_getstring_Wrapper(W15TypeWrapper<s32>, SQVM* L, s32 idx);
+extern "C" s32 sq_getstring_Wrapper(W15TypeWrapper<s32>, SQVM* L, s32 idx);
+extern "C" s32 sq_getinteger_Wrapper4(W15TypeWrapper<s32>, SQVM* L, s32 idx);
 extern "C" s32 func_00220BF0(W15LpcdCallee* callee, void (W15LpcdCallee::*func)(s32, s32, s32), SQVM* L, s32 idx) {
-    (callee->*func)(func_001F4550(W15TypeWrapper<s32>(), L, idx), func_001F4550(W15TypeWrapper<s32>(), L, idx + 1), func_001F44C0(W15TypeWrapper<s32>(), L, idx + 2));
+    (callee->*func)(sq_getstring_Wrapper(W15TypeWrapper<s32>(), L, idx), sq_getstring_Wrapper(W15TypeWrapper<s32>(), L, idx + 1), sq_getinteger_Wrapper4(W15TypeWrapper<s32>(), L, idx + 2));
     return 0;
 }
 #endif
@@ -70,11 +70,11 @@ struct W15LpcdCallee {};
 template <typename T> struct W15TypeWrapper {};
 extern "C" s32 sq_getinstanceup(SQVM* L, s32 idx, void** out, void* tag);
 #endif
-extern "C" s32 func_001F44C0(W15TypeWrapper<s32>, SQVM* L, s32 idx);
-extern "C" s32 func_001F4550(W15TypeWrapper<s32>, SQVM* L, s32 idx);
-extern "C" s32 func_001F44C0(W15TypeWrapper<s32>, SQVM* L, s32 idx);
+extern "C" s32 sq_getinteger_Wrapper4(W15TypeWrapper<s32>, SQVM* L, s32 idx);
+extern "C" s32 sq_getstring_Wrapper(W15TypeWrapper<s32>, SQVM* L, s32 idx);
+extern "C" s32 sq_getinteger_Wrapper4(W15TypeWrapper<s32>, SQVM* L, s32 idx);
 extern "C" s32 func_003C9940(W15LpcdCallee* callee, void (W15LpcdCallee::*func)(s32, s32, s32), SQVM* L, s32 idx) {
-    (callee->*func)(func_001F44C0(W15TypeWrapper<s32>(), L, idx), func_001F4550(W15TypeWrapper<s32>(), L, idx + 1), func_001F44C0(W15TypeWrapper<s32>(), L, idx + 2));
+    (callee->*func)(sq_getinteger_Wrapper4(W15TypeWrapper<s32>(), L, idx), sq_getstring_Wrapper(W15TypeWrapper<s32>(), L, idx + 1), sq_getinteger_Wrapper4(W15TypeWrapper<s32>(), L, idx + 2));
     return 0;
 }
 #endif

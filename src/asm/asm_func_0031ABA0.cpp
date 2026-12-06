@@ -5,12 +5,12 @@ extern "C" void func_00116D90(void);
 extern "C" void func_00119AD0(void);
 extern "C" void SquirrelObject_Destruct(void);
 extern "C" void func_001F96E0(void);
-extern "C" void func_0021FFA0(void);
-extern "C" void func_0021FFD0(void);
+extern "C" void sq_getinstanceup_Wrapper(void);
+extern "C" void sq_getinstanceup_Wrapper2(void);
 extern "C" void func_00223900(void);
 extern "C" void func_0030A700(void);
 extern "C" void func_0030F6A0(void);
-extern "C" void func_00316070(void);
+extern "C" void sq_pushobject_Wrapper(void);
 extern "C" void func_00317550(void);
 extern "C" void func_0031ACE0(void);
 #pragma schedule off
@@ -47,7 +47,7 @@ extern "C" asm void CVector_Destruct59(void) {
     jal func_00223900
     addiu a0, sp, 0x40
     daddu a0, v0, zero
-    jal func_00316070
+    jal sq_pushobject_Wrapper
     addiu a1, sp, 0x48
     daddu s0, v0, zero
     addiu a0, sp, 0x48
@@ -70,12 +70,12 @@ L0031AC68:
     b L0031ACC0
     daddu v0, s0, zero
 L0031AC70:
-    jal func_0021FFA0
+    jal sq_getinstanceup_Wrapper
     addiu a1, zero, 0x2
     beql v0, zero, L0031AC94
     daddu v0, zero, zero
     daddu a0, s1, zero
-    jal func_0021FFD0
+    jal sq_getinstanceup_Wrapper2
     addiu a1, zero, 0x2
     daddu s0, v0, zero
     daddiu v0, zero, 0x1

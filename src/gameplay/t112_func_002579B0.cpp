@@ -22,7 +22,7 @@ void func_00307FF0(void*);
 void func_00539F80(void*, void (*)(), void*);
 P func_00307F60(SgA* g, s32 n);
 void sq_pushobject(void* g, S8 b);
-u32 func_001F4550(Z f, void* g, s32 n);
+u32 sq_getstring_Wrapper(Z f, void* g, s32 n);
 void func_00119B70(void* g);
 P func_001F5340(const P& a, const char* k);
 void func_006819D8(M2579B0* d, const M2579B0* s);
@@ -38,7 +38,7 @@ void func_00259420(S2579B0* s, void* a, P* b, M2579B0* m, M4_2579B0* c, O2579B0*
 }
 static inline u32 get_val(const P& t) {
     sq_pushobject(D_00872F70, t.b);
-    u32 v = func_001F4550(Z(), D_00872F70, -1);
+    u32 v = sq_getstring_Wrapper(Z(), D_00872F70, -1);
     func_00119B70(D_00872F70);
     return v;
 }

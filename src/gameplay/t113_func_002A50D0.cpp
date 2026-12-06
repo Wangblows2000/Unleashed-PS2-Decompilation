@@ -6,7 +6,7 @@ struct Z { s8 v; };
 extern "C" {
 extern void* D_00872F70;
 void sq_pushobject(void* g, S8 b);
-s32 func_001F44C0(Z f, void* g, s32 n);
+s32 sq_getinteger_Wrapper4(Z f, void* g, s32 n);
 void func_00119B70(void* g);
 s32 SqObject_GetSize(const P& a);
 s32 func_001F5230(const P& a, const char* k);
@@ -15,7 +15,7 @@ P func_001F5340(const P& a, const char* k);
 }
 static inline s32 get_val(const P& t) {
     sq_pushobject(D_00872F70, t.b);
-    s32 v = func_001F44C0(Z(), D_00872F70, -1);
+    s32 v = sq_getinteger_Wrapper4(Z(), D_00872F70, -1);
     func_00119B70(D_00872F70);
     return v;
 }

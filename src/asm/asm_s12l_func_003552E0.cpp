@@ -20,7 +20,7 @@ extern "C" void SquirrelObject_GetValueInt(void);
 extern "C" void func_001F5340(void);
 extern "C" void func_001F5B10(void);
 extern "C" void func_00224C90(void);
-extern "C" void func_002A2720(void);
+extern "C" void sq_getinstanceup_Wrapper6(void);
 extern "C" void func_002E2A80(void);
 extern "C" void func_0030A720(void);
 extern "C" void func_0033F5D0(void);
@@ -38,7 +38,7 @@ extern "C" asm void CConverseSq_SqCtor(void) {
     addiu a1, zero, 0x2
     bnel v0, a1, L00355730
     addiu v0, zero, -0x1
-    jal func_002A2720
+    jal sq_getinstanceup_Wrapper6
     daddu a0, s2, zero
     beql v0, zero, L00355330
     daddu v0, zero, zero

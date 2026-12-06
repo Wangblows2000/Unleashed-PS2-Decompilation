@@ -3,7 +3,7 @@ extern "C" char D_007C5B68[];
 extern "C" void CVectorSq_Destruct(void*, int);
 extern "C" void func_003173C0(void* ud, void* r);
 struct Tag {};
-extern "C" void* func_001F4550(Tag t, void* L, void* x);
+extern "C" void* sq_getstring_Wrapper(Tag t, void* L, void* x);
 extern "C" s32 func_00119AD0(void* L);
 extern "C" void func_00118F20(void* L);
 extern "C" void sq_pushstring(void* L, const char* s, s32 i);
@@ -43,6 +43,6 @@ static inline void Rest(void* L, const R& r) {
 }
 extern "C" s32 func_00220430(O* o, PM* pm, void* L, void* x) {
     PM f = *pm;
-    Rest(L, (o->*f)(func_001F4550(Tag(), L, x)));
+    Rest(L, (o->*f)(sq_getstring_Wrapper(Tag(), L, x)));
     return 1;
 }

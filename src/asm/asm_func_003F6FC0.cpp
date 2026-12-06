@@ -4,7 +4,7 @@ extern "C" void func_000FE040(void);
 extern "C" void func_00119AD0(void);
 extern "C" void sq_throwerror(void);
 extern "C" void func_00224C90(void);
-extern "C" void func_002A2720(void);
+extern "C" void sq_getinstanceup_Wrapper6(void);
 extern "C" void func_002E2A80(void);
 extern "C" void func_003432D0(void);
 extern "C" void func_00345A40(void);
@@ -29,7 +29,7 @@ extern "C" asm void func_003F6FC0(void) {
     b L003F70BC
     ld ra, 0x30(sp)
 L003F7008:
-    jal func_002A2720
+    jal sq_getinstanceup_Wrapper6
     nop
     beql v0, zero, L003F702C
     daddu v0, zero, zero

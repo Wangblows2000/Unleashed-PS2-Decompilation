@@ -8,7 +8,7 @@ extern "C" int SqObject_GetSize(Str* s);
 extern "C" void SquirrelObject_GetValueInt(Str* r, Str* s, int i);
 extern "C" void sq_pushobject(void* o, P8 p);
 struct Tg {};
-extern "C" int func_001F44C0(Tg t, void* o, int i);
+extern "C" int sq_getinteger_Wrapper4(Tg t, void* o, int i);
 extern "C" void func_00119B70(void* o);
 extern "C" void SquirrelObject_Destruct(void* s, int f);
 extern "C" int func_002A4E10(void* self, void* o, void* k1, int i1, void* k2, int i2, void* k3, int def) {
@@ -30,7 +30,7 @@ extern "C" int func_002A4E10(void* self, void* o, void* k1, int i1, void* k2, in
                         Str a, b, d, e, f; func_001F5340(&a, o, k1); SquirrelObject_GetValueInt(&b, &a, i1); func_001F5340(&d, &b, k2);
                         SquirrelObject_GetValueInt(&e, &d, i2); func_001F5340(&f, &e, k3);
                         sq_pushobject(D_00872F70, *(P8*)(f.b + 4));
-                        int r = func_001F44C0(Tg(), D_00872F70, -1);
+                        int r = sq_getinteger_Wrapper4(Tg(), D_00872F70, -1);
                         func_00119B70(D_00872F70);
                         SquirrelObject_Destruct(&f, -1); SquirrelObject_Destruct(&e, -1); SquirrelObject_Destruct(&d, -1); SquirrelObject_Destruct(&b, -1); SquirrelObject_Destruct(&a, -1);
                         return r;
