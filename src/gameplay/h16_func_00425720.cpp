@@ -37,6 +37,7 @@ public:
     virtual void v32();
     virtual void v33(f32 x);
 };
-extern "C" void func_00425720(B16_5720* self) {
+extern "C" void GimCommonFloor_vfunc03(B16_5720* self) {
     self->v33(self->v1());
 }
+/* GimCommonFloor_vfunc03 was func_00425720 (address 0x00425720); evidence: analysis/naming/names.csv */

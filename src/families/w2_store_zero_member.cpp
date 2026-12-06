@@ -5,9 +5,9 @@
 #if FAMILY_INSTANCE == 0
 // Family template: a setter clearing the 32-bit member at offset 0 of `this` (`jr $ra; sw $zero, N($a0)`),
 // e.g. reset()/clear() of a pointer member. Owners unknown; the member is addressed by offset.
-// SYMBOL: func_000D3450
+// SYMBOL: FadeAdaptor_vfunc04
 #include "common.h"
-extern "C" void func_000D3450(u8* self) {
+extern "C" void FadeAdaptor_vfunc04(u8* self) {
     *(u32*)(self + 0) = 0;
 }
 #endif

@@ -385,7 +385,7 @@ extern "C" void func_003F06A0(UnkVptr1CFloat* self) {
 #if FAMILY_INSTANCE == 19
 // Family template: calls func(this, this->virtual_1()) where virtual_1 returns a float; the object's vptr is
 // at +0x1C (vtable +0xC = second virtual). Real class and function names unknown.
-// SYMBOL: func_003FDAC0
+// SYMBOL: GimSonicSpring_vfunc03
 #include "common.h"
 #ifndef DEF_W3_CALL_WITH_VSLOT1_FLOAT
 #define DEF_W3_CALL_WITH_VSLOT1_FLOAT
@@ -396,7 +396,7 @@ struct UnkVptr1CFloat {
 };
 #endif
 extern "C" void func_003FDE20(UnkVptr1CFloat* self, f32 v);
-extern "C" void func_003FDAC0(UnkVptr1CFloat* self) {
+extern "C" void GimSonicSpring_vfunc03(UnkVptr1CFloat* self) {
     func_003FDE20(self, self->unk_v1());
 }
 #endif

@@ -15,7 +15,7 @@ extern "C" void func_00536CE0(void);
 extern "C" void func_005380D0(void);
 extern "C" void func_00538510(void);
 #pragma schedule off
-extern "C" asm void func_000FFD80(void) {
+extern "C" asm void NeParticle_Model_vfunc06(void) {
     addiu sp, sp, -0x70
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -157,4 +157,4 @@ L000FFF5C:
     addiu sp, sp, 0x70
 }
 #pragma schedule on
-
+/* NeParticle_Model_vfunc06 was func_000FFD80 (address 0x000FFD80); evidence: analysis/naming/names.csv */

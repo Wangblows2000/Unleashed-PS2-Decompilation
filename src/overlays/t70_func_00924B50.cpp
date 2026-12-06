@@ -151,7 +151,7 @@ extern void* D_00872F48;
 extern u8 D_009449D0[];
 extern u8 D_009449C0[];
 s32 func_00920220(S_00924B50* s, s32 a);
-f32 func_001F7DF0(S_00924B50* s);
+f32 SetObjectCharacter_vfunc01(S_00924B50* s);
 f32 func_001EC500(f32 f);
 f32 func_001EC4E0(f32 f);
 V func_008CF260(V* d, const V& v);
@@ -170,7 +170,7 @@ void func_0091FE20(S_00924B50* s, f32 f, V v);
 extern "C" void func_00924B50(S_00924B50* s) {
     if (func_00920220(s, 1)) return;
     f32 old = s->f9D0;
-    s->f9D0 += func_001F7DF0(s);
+    s->f9D0 += SetObjectCharacter_vfunc01(s);
     V unused;
     switch (s->i9A8) {
     case 0: {
@@ -220,10 +220,10 @@ extern "C" void func_00924B50(S_00924B50* s) {
             V p(s->v1770);
             V q(s->v1780);
             p.z += s->vCC0.z - -15.0f;
-            func_00921910(s, p, q, 0, (f32)s->iA00 * func_001F7DF0(s), 0, 1.0f);
+            func_00921910(s, p, q, 0, (f32)s->iA00 * SetObjectCharacter_vfunc01(s), 0, 1.0f);
             if (s->iA00 > 0) {
                 s->iA00--;
-                s->f16E8 += func_001F7DF0(s);
+                s->f16E8 += SetObjectCharacter_vfunc01(s);
             }
         }
         if (s->iD2C != 0) {
@@ -236,7 +236,7 @@ extern "C" void func_00924B50(S_00924B50* s) {
             func_008CF260(&s->vCC0, s->v9C0);
         } else {
             s->iC94 = 0;
-            s->fA0C += func_001F7DF0(s);
+            s->fA0C += SetObjectCharacter_vfunc01(s);
             if (s->fA0C >= s->fA10) {
                 s->iD2C = 1;
                 s->fA0C = 0.0f;

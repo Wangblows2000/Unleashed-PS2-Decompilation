@@ -1,7 +1,7 @@
 /* ASM FALLBACK: 1 C attempt did not reproduce the original */
 #include "common.h"
 extern "C" void func_000D0230(void);
-extern "C" void func_000D3380(void);
+extern "C" void FadeAdaptor_vfunc02(void);
 extern "C" void func_000D34A0(void);
 extern "C" void func_002173B0(void);
 extern "C" void func_00218990(void);
@@ -241,7 +241,7 @@ L0046E3E4:
     beqz v0, L0046E424
     nop
     lui a0, 0x89
-    jal func_000D3380
+    jal FadeAdaptor_vfunc02
     addiu a0, a0, 0x7ED0
     beqz v0, L0046E424
     nop

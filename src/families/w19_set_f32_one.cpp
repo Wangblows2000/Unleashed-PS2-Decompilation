@@ -4,9 +4,9 @@
 /* SLUS_218.46 0x000D3460 (12 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: stores 1.0f at +0. Real names unknown.
-// SYMBOL: func_000D3460
+// SYMBOL: FadeAdaptor_vfunc05
 #include "common.h"
-extern "C" void func_000D3460(u8* self) {
+extern "C" void FadeAdaptor_vfunc05(u8* self) {
     *(f32*)(self + 0) = 1.0f;
 }
 #endif

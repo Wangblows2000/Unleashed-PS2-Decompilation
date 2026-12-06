@@ -4,10 +4,10 @@
 /* SLUS_218.46 0x000D3380 (92 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: self[3] = 2; r = func_000D7910(self[0], 0.0f, self[1]); self[0] = r; if (r <= 0) { self[3] = 0; return 1; } return 0. Names unknown.
-// SYMBOL: func_000D3380
+// SYMBOL: FadeAdaptor_vfunc02
 #include "common.h"
 extern "C" f32 func_000D7910(f32 x, f32 lo, f32 range);
-extern "C" s32 func_000D3380(f32* self) {
+extern "C" s32 FadeAdaptor_vfunc02(f32* self) {
     f32 r;
     *(s32*)(self + 3) = 2;
     r = func_000D7910(self[0], 0.0f, self[1]);

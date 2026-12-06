@@ -50,7 +50,7 @@ def main():
     # S1
     for l in open(R / 'config/symbols.txt'):
         m = re.match(r'\s*(\S+)\s*=\s*0x([0-9A-Fa-f]+);\s*//\s*(.*)', l)
-        if m and 'tools/naming' not in m.group(3) and 'RTTI class map' not in m.group(3):   # apply.py / classes.py output is not new evidence
+        if m and 'tools/naming' not in m.group(3) and 'RTTI class map' not in m.group(3) and 'overlay naming' not in m.group(3):   # apply.py / classes.py output is not new evidence
             conf = 'STRONG HYPOTHESIS' if 'STRONG HYPOTHESIS' in m.group(3) else ('CONFIRMED' if 'CONFIRMED' in m.group(3) else 'TENTATIVE')
             rows.append(('MAIN', int(m.group(2), 16), m.group(1), 'S1 config/symbols.txt: ' + m.group(3)[:160], conf, 'symbols'))
     # S2-S4
@@ -99,6 +99,11 @@ def main():
             if conf != 'TENTATIVE' and (('MAIN', a) in have_addr or m['proposed_name'] in have_name):
                 conf, ev = 'TENTATIVE', ev + ' | CONFLICT: address or name already named by S1-S5 evidence'
             rows.append(('MAIN', a, m['proposed_name'], 'S7 ' + ev, conf, 'rtti'))
+    # S7 for overlays (tools/naming/rtti_overlays.py; module-qualified names, applied by apply_overlays.py)
+    op = R / 'analysis/naming/rtti_overlay_names.csv'
+    if op.exists():
+        for m in csv.DictReader(open(op)):
+            rows.append((m['module'], int(m['addr'], 16), m['proposed_name'], 'S7 ' + m['evidence'], m['confidence'], 'rtti'))
     # S6 model-assisted proposals (Phase 3): analysis/naming/model_names.csv, same columns. They never override a
     # script name: an address or name already claimed by S1-S5 demotes the model row to TENTATIVE.
     mp = R / 'analysis/naming/model_names.csv'

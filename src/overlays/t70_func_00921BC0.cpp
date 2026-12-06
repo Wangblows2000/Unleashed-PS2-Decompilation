@@ -57,7 +57,7 @@ f32 func_001F93A0(const C_008621F8* v);
 Q921BC0 func_001F8AC0(const C_008621F8& v, s32 a);
 M921BC0 func_001FA1B0(const Q921BC0& q);
 C_008621F8 func_001FA620(const M921BC0& m, const C_008621F8& v);
-f32 func_001F7DF0(void* s);
+f32 SetObjectCharacter_vfunc01(void* s);
 void func_001F92E0(C_008621F8* v, const C_008621F8& w);
 void func_001F97A0(V3* out, const C_008621F8* v);
 
@@ -126,7 +126,7 @@ extern "C" void func_00921BC0(S_00921BC0* s) {
         }
         func_008CF260(&p0, func_008D0870(p1, dv));
     }
-    s->f16E8 = s->f16E8 + func_001F7DF0(s);
+    s->f16E8 = s->f16E8 + SetObjectCharacter_vfunc01(s);
     func_008CF260(&s->v1660, p0);
     func_008CF260(&s->v1670, p1);
     func_008CF260(&s->v1680, b);

@@ -11,10 +11,11 @@ struct G2 { Obj* o; G2(Src* a) { Obj* q = a->o; o = q; if (q) { func_0054A410(q-
 struct T { char pad[4]; Src* s; char pad2[0x24-8]; int v; };
 extern "C" void func_00201BF0(T*, int);
 extern "C" void func_005F1070(Obj*, int);
-extern "C" void func_001FADB0(T* t, Src* a) {
+extern "C" void CAabbAndCastUnit_vfunc02(T* t, Src* a) {
   G1 g1(a);
   G2 g2(a);
   func_00201BF0(t, 0);
   func_005F1070(a->o, t->v);
   t->s = 0;
 }
+/* CAabbAndCastUnit_vfunc02 was func_001FADB0 (address 0x001FADB0); evidence: analysis/naming/names.csv */

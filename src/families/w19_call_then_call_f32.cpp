@@ -4,11 +4,11 @@
 /* SLUS_218.46 0x001F7DF0 (36 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: return func_001EC4E0(func_001F7E20()) with f32 chain. Real names unknown.
-// SYMBOL: func_001F7DF0
+// SYMBOL: SetObjectCharacter_vfunc01
 #include "common.h"
 extern "C" f32 func_001F7E20(void);
 extern "C" f32 func_001EC4E0(f32 x);
-extern "C" f32 func_001F7DF0(void) {
+extern "C" f32 SetObjectCharacter_vfunc01(void) {
     return func_001EC4E0(func_001F7E20());
 }
 #endif

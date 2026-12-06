@@ -2,7 +2,7 @@
 extern "C" char D_00897ED0[];
 extern int D_00872F48;
 extern u8 D_00872394;
-extern "C" int func_000D33E0(void*);
+extern "C" int FadeAdaptor_vfunc03(void*);
 extern "C" void func_004691A0(void*);
 extern "C" int func_001ED9C0(int);
 extern "C" void func_00463370(int, int);
@@ -18,7 +18,7 @@ struct Obj {
     int cnt;
 };
 extern "C" void func_0046C630(Obj* t) {
-    if (func_000D33E0(D_00897ED0)) {
+    if (FadeAdaptor_vfunc03(D_00897ED0)) {
         if (t->h3) {
             if (--t->cnt <= 0) {
                 t->h2 = 0;

@@ -14,7 +14,7 @@ struct B_001FBC00 {
 };
 struct C_001FBC00h { char* p; C_001FBC00h(char* x) : p(x) { if (p) func_005F4410(p); } ~C_001FBC00h() { if (p) func_0054A4D0(p + 0x68); } };
 struct S_001FBC00 { char pad[4]; char** p4; char pad2[0x20 - 8]; char* p20; char pad3[4]; int p28; };
-extern "C" void func_001FBC00(S_001FBC00* self, char** h) {
+extern "C" void CPhantomUnit_vfunc01(S_001FBC00* self, char** h) {
     {
         A_001FBC00 a(*h);
         B_001FBC00 b(*h);
@@ -27,3 +27,4 @@ extern "C" void func_001FBC00(S_001FBC00* self, char** h) {
     }
     self->p4 = h;
 }
+/* CPhantomUnit_vfunc01 was func_001FBC00 (address 0x001FBC00); evidence: analysis/naming/names.csv */

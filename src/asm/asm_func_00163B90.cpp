@@ -5,7 +5,7 @@ extern "C" void func_00165FA0(void);
 extern "C" void func_001660D0(void);
 extern "C" void func_001660F0(void);
 #pragma schedule off
-extern "C" asm void func_00163B90(void) {
+extern "C" asm void CStateMachineBase_vfunc00(void) {
     addiu sp, sp, -0xA0
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -121,4 +121,4 @@ L00163D14:
     addiu sp, sp, 0xA0
 }
 #pragma schedule on
-
+/* CStateMachineBase_vfunc00 was func_00163B90 (address 0x00163B90); evidence: analysis/naming/names.csv */

@@ -42,7 +42,7 @@ struct O925E20 {
 extern "C" C_008621F8 func_008CF260(C_008621F8* a, const C_008621F8& b);
 extern "C" void func_0039C9E0(void* p, s32 a, s32 b, s32 c, f32 t);
 extern "C" f32 func_0039C0D0(void* p);
-extern "C" f32 func_001F7DF0(O925E20* self);
+extern "C" f32 SetObjectCharacter_vfunc01(O925E20* self);
 extern "C" void func_00921910(O925E20* self, f32 k, const C_008621F8& a, f32 s, const C_008621F8& b, s32 c, s32 d);
 extern "C" void func_00925E20(O925E20* self) {
     self->unkD2C = 0;
@@ -58,7 +58,7 @@ extern "C" void func_00925E20(O925E20* self) {
     self->unk9C4 = 0.0f;
     self->unk9C8 = z;
     self->unkA28 = self->unkA24 = (s32)(func_0039C0D0(self->unk594) - 10.0f);
-    f32 k = 30.0f * func_001F7DF0(self);
+    f32 k = 30.0f * SetObjectCharacter_vfunc01(self);
     func_00921910(self, k, C_008621F8(&self->unk1770), 1.0f, C_008621F8(&self->unk1780), 0, 0);
     self->unk16F8 = self->unk16F4;
     self->unk16F4 = 1;

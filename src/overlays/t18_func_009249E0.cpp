@@ -40,7 +40,7 @@ struct O9249E0 {
 extern "C" C_008621F8 func_008CF260(C_008621F8* a, const C_008621F8& b);
 extern "C" f32 func_001EC4E0(f32 r);
 extern "C" void func_0039C9E0(void* p, s32 a, s32 b, s32 c, f32 t);
-extern "C" f32 func_001F7DF0(O9249E0* self);
+extern "C" f32 SetObjectCharacter_vfunc01(O9249E0* self);
 extern "C" void func_0091FE20(O9249E0* self, const C_008621F8& v, f32 s);
 extern "C" void func_009249E0(O9249E0* self) {
     self->unk9A8 = 0;
@@ -57,7 +57,7 @@ extern "C" void func_009249E0(O9249E0* self) {
     }
     if (self->unk15D4 == 1) {
         self->unk9A8 = 1;
-        self->unk9D0 = self->unk9D4 - 4.0f * func_001F7DF0(self);
+        self->unk9D0 = self->unk9D4 - 4.0f * SetObjectCharacter_vfunc01(self);
         func_0091FE20(self, C_008621F8(&self->unkCA0), 180.0f);
         self->unkC84 = 1;
     }

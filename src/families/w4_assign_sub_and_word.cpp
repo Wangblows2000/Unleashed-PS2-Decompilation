@@ -57,10 +57,10 @@ extern "C" void CSDLIB_CResourceBase_CSDLIB_MotionPattern_vfunc01(u8* self, cons
 #if FAMILY_INSTANCE == 4
 // Family template: member-wise assignment: CsdmRCPtr_Assign(this+4, &other+4) (sub-object assignment), then
 // copy the 32-bit member at +12. Real names and types unknown.
-// SYMBOL: func_00280A00
+// SYMBOL: CSDLIB_CResourceBase_CSDLIB_MotionPalette_vfunc01
 #include "common.h"
 extern "C" void CsdmRCPtr_Assign(void* dst, const void* src);
-extern "C" void func_00280A00(u8* self, const u8* other) {
+extern "C" void CSDLIB_CResourceBase_CSDLIB_MotionPalette_vfunc01(u8* self, const u8* other) {
     CsdmRCPtr_Assign(self + 4, other + 4);
     *(s32*)(self + 12) = *(const s32*)(other + 12);
 }
@@ -70,10 +70,10 @@ extern "C" void func_00280A00(u8* self, const u8* other) {
 #if FAMILY_INSTANCE == 5
 // Family template: member-wise assignment: CsdmRCPtr_Assign(this+4, &other+4) (sub-object assignment), then
 // copy the 32-bit member at +12. Real names and types unknown.
-// SYMBOL: func_002822C0
+// SYMBOL: CSDLIB_CResourceBase_CSDLIB_FontList_vfunc01
 #include "common.h"
 extern "C" void CsdmRCPtr_Assign(void* dst, const void* src);
-extern "C" void func_002822C0(u8* self, const u8* other) {
+extern "C" void CSDLIB_CResourceBase_CSDLIB_FontList_vfunc01(u8* self, const u8* other) {
     CsdmRCPtr_Assign(self + 4, other + 4);
     *(s32*)(self + 12) = *(const s32*)(other + 12);
 }
@@ -83,10 +83,10 @@ extern "C" void func_002822C0(u8* self, const u8* other) {
 #if FAMILY_INSTANCE == 6
 // Family template: member-wise assignment: CsdmRCPtr_Assign(this+4, &other+4) (sub-object assignment), then
 // copy the 32-bit member at +12. Real names and types unknown.
-// SYMBOL: func_00283140
+// SYMBOL: CSDLIB_CResourceBase_CSDLIB_Node_vfunc01
 #include "common.h"
 extern "C" void CsdmRCPtr_Assign(void* dst, const void* src);
-extern "C" void func_00283140(u8* self, const u8* other) {
+extern "C" void CSDLIB_CResourceBase_CSDLIB_Node_vfunc01(u8* self, const u8* other) {
     CsdmRCPtr_Assign(self + 4, other + 4);
     *(s32*)(self + 12) = *(const s32*)(other + 12);
 }

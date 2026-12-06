@@ -6,7 +6,7 @@
 // Family template: func_003EA140(self); func_003EA270(self); self->v25(); a 16-byte stack temporary (vptr D_0084A2C0 stored at
 // +0xC after use) is filled by func_001F9D00(tmp, self + 192) and passed to func_001F80F0(self, tmp); self->v19(2, 2000).
 // Names UNKNOWN (TENTATIVE).
-// SYMBOL: func_003E9F80
+// SYMBOL: GimEvilColumn2_vfunc02
 #include "common.h"
 extern "C" u8 D_0084A2C0[];
 extern "C" void func_003EA140(void* o);
@@ -15,7 +15,7 @@ extern "C" void func_001F9D00(void* d, void* s);
 extern "C" void func_001F80F0(void* o, void* t);
 struct W20O_003E9F80 { u8 pad[0x1C]; };
 struct W20V_003E9F80 : W20O_003E9F80 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(int a, int b); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); };
-extern "C" void func_003E9F80(W20V_003E9F80* self) {
+extern "C" void GimEvilColumn2_vfunc02(W20V_003E9F80* self) {
     func_003EA140(self);
     func_003EA270(self);
     self->v25();
@@ -32,7 +32,7 @@ extern "C" void func_003E9F80(W20V_003E9F80* self) {
 // Family template: func_003FDB60(self); func_003FDC60(self); self->v25(); a 16-byte stack temporary (vptr D_0084A2C0 stored at
 // +0xC after use) is filled by func_001F9D00(tmp, self + 192) and passed to func_001F80F0(self, tmp); self->v19(2, 2000).
 // Names UNKNOWN (TENTATIVE).
-// SYMBOL: func_003FDA40
+// SYMBOL: GimSonicSpring_vfunc02
 #include "common.h"
 extern "C" u8 D_0084A2C0[];
 extern "C" void func_003FDB60(void* o);
@@ -41,7 +41,7 @@ extern "C" void func_001F9D00(void* d, void* s);
 extern "C" void func_001F80F0(void* o, void* t);
 struct W20O_003FDA40 { u8 pad[0x1C]; };
 struct W20V_003FDA40 : W20O_003FDA40 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(int a, int b); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); };
-extern "C" void func_003FDA40(W20V_003FDA40* self) {
+extern "C" void GimSonicSpring_vfunc02(W20V_003FDA40* self) {
     func_003FDB60(self);
     func_003FDC60(self);
     self->v25();
@@ -58,7 +58,7 @@ extern "C" void func_003FDA40(W20V_003FDA40* self) {
 // Family template: func_00415F90(self); func_00416090(self); self->v25(); a 16-byte stack temporary (vptr D_0084A2C0 stored at
 // +0xC after use) is filled by func_001F9D00(tmp, self + 192) and passed to func_001F80F0(self, tmp); self->v19(2, 2000).
 // Names UNKNOWN (TENTATIVE).
-// SYMBOL: func_00415C70
+// SYMBOL: GimSonicReel_vfunc02
 #include "common.h"
 extern "C" u8 D_0084A2C0[];
 extern "C" void func_00415F90(void* o);
@@ -67,7 +67,7 @@ extern "C" void func_001F9D00(void* d, void* s);
 extern "C" void func_001F80F0(void* o, void* t);
 struct W20O_00415C70 { u8 pad[0x1C]; };
 struct W20V_00415C70 : W20O_00415C70 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(int a, int b); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); };
-extern "C" void func_00415C70(W20V_00415C70* self) {
+extern "C" void GimSonicReel_vfunc02(W20V_00415C70* self) {
     func_00415F90(self);
     func_00416090(self);
     self->v25();

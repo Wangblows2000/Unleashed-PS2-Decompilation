@@ -174,7 +174,7 @@ void func_00926350(S_009203E0* s, s32 a);
 V func_00920F40(S_009203E0* s);
 void func_00921BB0(S_009203E0* s, s32 a);
 void func_009225B0(S_009203E0* s, s32 a);
-f32 func_001F7DF0(S_009203E0* s);
+f32 SetObjectCharacter_vfunc01(S_009203E0* s);
 void func_00921B10(S_009203E0* s, f32 f);
 void func_00921910(S_009203E0* s, V a, V b, s32 c, f32 e, s32 d, f32 f);
 V func_0091F990(S_009203E0* s, V a, V b);
@@ -209,10 +209,10 @@ extern "C" void func_009203E0(S_009203E0* s) {
             func_00921BB0(s, 0);
             func_009225B0(s, 1);
             if (s->iC88 != 0) {
-                func_00921B10(s, 20.0f * func_001F7DF0(s));
+                func_00921B10(s, 20.0f * SetObjectCharacter_vfunc01(s));
                 s->i1700 = 4;
             } else {
-                func_00921910(s, V(0.0f, 1.0f, -2.0f), V(0.0f, 0.0f, 0.0f), 0, (f32)(u32)s->h15D8 * func_001F7DF0(s) / 5.0f, 0, 1.0f);
+                func_00921910(s, V(0.0f, 1.0f, -2.0f), V(0.0f, 0.0f, 0.0f), 0, (f32)(u32)s->h15D8 * SetObjectCharacter_vfunc01(s) / 5.0f, 0, 1.0f);
                 if (s->i994 == 3 || s->i994 == 4) {
                     s->i15D4 = 0;
                     func_00926350(s, 8);
@@ -232,7 +232,7 @@ extern "C" void func_009203E0(S_009203E0* s) {
             V a;
             func_00238480(s->pA80, &a);
             V dir = func_0091F990(s, func_008D0AE0(func_00920F40(s), a), V(0.0f, 1.0f, 0.0f));
-            func_00921910(s, V(0.0f, 1.0f, -4.0f), V(0.0f, 0.0f, 0.0f), 0xE38, (f32)(u32)s->h15D8 * func_001F7DF0(s) / 5.0f,
+            func_00921910(s, V(0.0f, 1.0f, -4.0f), V(0.0f, 0.0f, 0.0f), 0xE38, (f32)(u32)s->h15D8 * SetObjectCharacter_vfunc01(s) / 5.0f,
                           DegToAng(dir.x > 0.0f ? -179.0f : 179.0f),
                           func_001F93A0(V(0.0f, 1.0f, -4.0f)) / func_001F93A0(func_008D0AE0(s->v1660, s->v1670)));
             s->i1700++;
@@ -269,7 +269,7 @@ extern "C" void func_009203E0(S_009203E0* s) {
         func_00238480(s->pA80, &a);
         if (func_00920F40(s).y - a.y <= 3.0f) {
             if (s->iC88 == 0) {
-                func_00921910(s, s->v1660, s->v1670, -0x71C, 30.0f * func_001F7DF0(s), 0, 1.0f);
+                func_00921910(s, s->v1660, s->v1670, -0x71C, 30.0f * SetObjectCharacter_vfunc01(s), 0, 1.0f);
             }
             func_00920F60(s, 1);
             s->i16FC = 1;
@@ -282,7 +282,7 @@ extern "C" void func_009203E0(S_009203E0* s) {
         func_001ED790(D_00872F48, 0, 0)->v50(&ev);
         if (ev.b) {
             func_009225B0(s, 0);
-            func_00921B10(s, 20.0f * func_001F7DF0(s));
+            func_00921B10(s, 20.0f * SetObjectCharacter_vfunc01(s));
             s->i1700 = 0;
         }
         break;

@@ -25,7 +25,7 @@ struct O923F30 {
     s32 unkD34;
 };
 extern "C" s32 func_00920220(O923F30* self, s32 a);
-extern "C" f32 func_001F7DF0(O923F30* self);
+extern "C" f32 SetObjectCharacter_vfunc01(O923F30* self);
 extern "C" s32 func_00680488(void);
 extern "C" void func_00926350(O923F30* self, s32 a);
 extern "C" C_008621F8 func_00920F40(O923F30* self);
@@ -35,7 +35,7 @@ extern "C" void func_00923F30(O923F30* self) {
     if (!func_00920220(self, 1)) {
         s32 done = 0;
         if (self->unkA64 > 0.0f) {
-            self->unk9E0 += func_001F7DF0(self);
+            self->unk9E0 += SetObjectCharacter_vfunc01(self);
             if (self->unk9E0 >= self->unkA64) {
                 self->unkD34 = func_00680488() % 2;
                 func_00926350(self, 4);

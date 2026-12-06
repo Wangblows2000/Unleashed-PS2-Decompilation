@@ -2,7 +2,7 @@
   "function": "0x0041D870",
   "module": "SLUS_218.46",
   "size": 64,
-  "symbol": "func_0041D870",
+  "symbol": "GimRing_vfunc03",
   "category": "EXACT",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -17,13 +17,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "64652bd83205e343bda25bc68cf42ae86f79cbcf810b83a46bb1928a59652139",
     "source": "src/gameplay/h16_func_0041D870.cpp",
-    "source_sha256": "4f71c3cfcdfe464d5f8362e58232b0f0912ca853e7e27d9546ea2d20dc48f9ec",
+    "source_sha256": "05c3025981568f43680e2b4a830959e8d0f1b4fcd9c138428ddf3b80ee1a5cb9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "fd9ad55a41f4efb1d188f73cf2d6d754346da96a55bd2dd1adbaabdcf56c6a91",
+    "object_sha256": "6c9be73b5d1899ea0e79ba33c91dc73d5674821e76978e9d4afa4a63bca2bf70",
     "compiled_function_sha256": "64652bd83205e343bda25bc68cf42ae86f79cbcf810b83a46bb1928a59652139"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

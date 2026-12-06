@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w15_ad_000DB530.cpp",
  "template_sha256": "c1b04bd94af262a4578355799b0187813ec467601f62ef31a4c4f05c73909401",
  "generated_source": "src/families/w15_ad_000DB530.cpp",
- "generated_source_sha256": "40f33eb8c1419f3a43cfb9209931144a3f5f2916037af90d50392f8306321ad4",
+ "generated_source_sha256": "cd0bd2778e8d794031978eb67362f58198c11a993b58f99fd31cdc7f2fd93fa3",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -28,13 +28,14 @@
    },
    "original_bytes_sha256": "3ffc894884837a73567638e133a5e00a5b3903180873a3991ad48dca4ceb5631",
    "compiled_function_sha256": "51ca7e06c61b9b72b9bad7e5f0022475334598cb7a1b9446d7f7e5e3cdff4165",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "NNMotionObject_vfunc02"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x0039C550",
    "size": 168,
-   "symbol": "func_0039C550",
+   "symbol": "NNOptMotionObject_vfunc02",
    "instance": 1,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -46,7 +47,8 @@
    },
    "original_bytes_sha256": "3ffc894884837a73567638e133a5e00a5b3903180873a3991ad48dca4ceb5631",
    "compiled_function_sha256": "51ca7e06c61b9b72b9bad7e5f0022475334598cb7a1b9446d7f7e5e3cdff4165",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_0039C550"
   }
  ],
  "date": "2026-11-28",

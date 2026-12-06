@@ -39,7 +39,7 @@ struct O9237A0 {
     f32 fD14;
     f32 fD18;
 };
-extern "C" f32 func_001F7DF0();
+extern "C" f32 SetObjectCharacter_vfunc01();
 extern "C" void func_00238480(void* p, C_008621F8* v);
 extern "C" C_008621F8 func_0091FAB0(O9237A0* self, C_008621F8 a, C_008621F8 b);
 extern "C" C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
@@ -56,7 +56,7 @@ extern "C" void func_0091D600(O9237A0* self);
 extern "C" void func_00926350(O9237A0* self, s32 s);
 extern "C" s32 func_009237A0(O9237A0* self) {
     f32 prev = self->t9D0;
-    self->t9D0 += func_001F7DF0();
+    self->t9D0 += SetObjectCharacter_vfunc01();
     switch (self->i9A8) {
     case 0:
         if (!(self->t9D0 < self->t9D4)) {

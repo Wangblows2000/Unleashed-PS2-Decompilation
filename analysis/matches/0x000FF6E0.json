@@ -2,7 +2,7 @@
   "function": "0x000FF6E0",
   "module": "SLUS_218.46",
   "size": 1100,
-  "symbol": "func_000FF6E0",
+  "symbol": "NeParticle_Model_vfunc05",
   "category": "NORMALIZED",
   "symbols_verified": true,
   "counts_as_match": true,
@@ -146,13 +146,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b5c7bc0008ff6c0efe3f20c1b257cdb6261d18ff5cc415704494704132ff2320",
     "source": "src/asm/asm_s12j_func_000FF6E0.cpp",
-    "source_sha256": "9af1e6a6a115b0612f1f3634d3994c3e63c313a8fee0fe5d00f6011b71803c77",
+    "source_sha256": "6f5282234debdc6f0e147dd3aaabbb52e9cb302096aadeff41dd9ef9910a84c6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "f16e17cc23136b4231bcb1bac78c9ed93a239fae58c664d621bb214b20dcc60e",
+    "object_sha256": "567c22fd5519aaa6e51f148cc65a3ef19076cf5da44b1a8255b64f3116b12a17",
     "compiled_function_sha256": "f0e16b6cbf12ddf19a07766e2a2415be03d109f7213dc3f1ccb27cf530c4aab3"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

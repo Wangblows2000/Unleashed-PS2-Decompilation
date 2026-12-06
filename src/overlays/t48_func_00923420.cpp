@@ -51,7 +51,7 @@ extern "C" void func_00922C80(O923420* self);
 extern "C" void func_00921A40(O923420* self, f32 f);
 extern "C" void func_00926350(O923420* self, s32 n);
 extern "C" void func_00921550(O923420* self);
-extern "C" f32 func_001F7DF0(O923420* self);
+extern "C" f32 SetObjectCharacter_vfunc01(O923420* self);
 extern "C" void func_0091D600(O923420* self);
 extern "C" s32 func_00927080(void* p);
 extern "C" s32 func_00927040(void* p);
@@ -107,7 +107,7 @@ extern "C" void func_00923420(O923420* self) {
                 *(s32*)GetEnt(self, self->unk9A0) = 0;
             } else {
                 func_00921550(self);
-                func_00921A40(self, 30.0f * func_001F7DF0(self));
+                func_00921A40(self, 30.0f * SetObjectCharacter_vfunc01(self));
                 func_0091D600(self);
                 self->unkCC4 = 60.0f;
                 func_00926350(self, 7);

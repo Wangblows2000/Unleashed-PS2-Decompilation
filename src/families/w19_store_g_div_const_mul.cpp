@@ -4,10 +4,10 @@
 /* SLUS_218.46 0x000D3470 (40 bytes) */
 #if FAMILY_INSTANCE == 0
 // Family template: *(f32*)(self+N0) = G / (60.0f * f). G is a $gp float global. Names unknown.
-// SYMBOL: func_000D3470
+// SYMBOL: FadeAdaptor_vfunc06
 #include "common.h"
 extern f32 D_008709B0;
-extern "C" void func_000D3470(u8* self, f32 f) {
+extern "C" void FadeAdaptor_vfunc06(u8* self, f32 f) {
     *(f32*)(self + 4) = D_008709B0 / (60.0f * f);
 }
 #endif

@@ -6,6 +6,8 @@ main ELF is found by scanning the data segments for words that point at a type_i
 Relationships established from the original bytes only:
   R1 virtual method  function F is entry k of exactly one named class's vtable (words from vtable+8; slot
                      k = index from 0) and of no other vtable -> <Class>_vfunc<kk>.  STRONG HYPOTHESIS.
+  R1b inherited      F is entry k of several vtables and exactly one of those classes is an ancestor of all the
+                     others (type_info word 1 -> flattened base list) -> <ancestor>_vfunc<kk>.  STRONG HYPOTHESIS.
   R2 destructor      F stores vtable V to 0(this) (this = $a0 or a copy of it) and calls operator delete
                      (0x000D6BF0) or starts with the MW dtor null test (`beqz a0` in the first 4 instructions)
                      -> <Class(V)>_Destruct (V = last vtable stored at the lowest offset).  STRONG HYPOTHESIS.
@@ -122,12 +124,38 @@ def decode(addr, size):
     return stores, nulltest, calls_delete, ret_this
 
 
+def ancestors(ti):
+    """MW type_info: word 0 name, word 1 -> flattened base list of (type_info, offset) pairs ending with 0."""
+    out, b = set(), word(ti + 4) if ti else None
+    for i in range(64):
+        if not b:
+            break
+        t = word(b + 8 * i)
+        if not t:
+            break
+        out.add(t)
+    return out
+
+
 props = defaultdict(list)           # func -> [(name_base, rule, evidence)]
 for f, lst in slots.items():
+    tis = {word(vt): (vt, cls, k) for vt, cls, k in lst}
     if len(lst) == 1:
         vt, cls, k = lst[0]
         props[f].append(('%s_vfunc%02d' % (ident(cls), k), 'R1',
                          'R1 entry %d of vtable 0x%08X; RTTI class "%s" (type_info 0x%08X)' % (k, vt, cls, word(vt))))
+        continue
+    # R1b inherited virtual: the one class in the set that is an ancestor (RTTI base list) of every other class,
+    # with the same slot everywhere -> the defining class
+    if len(tis) != len(lst) or len({x[2] for x in lst}) != 1:
+        continue
+    anc = {t: ancestors(t) for t in tis}
+    roots = [t for t in tis if all(t in anc[o] for o in tis if o != t)]
+    if len(roots) == 1:
+        vt, cls, k = tis[roots[0]]
+        props[f].append(('%s_vfunc%02d' % (ident(cls), k), 'R1',
+                         'R1b entry %d of vtable 0x%08X (RTTI "%s"), inherited unchanged by %d derived classes (RTTI base lists)'
+                         % (k, vt, cls, len(lst) - 1)))
 for f, size in funcs.items():
     stores, nulltest, dele, ret = decode(f, size)
     st0 = [s for s in stores if s[0] == min(x[0] for x in stores)] if stores else []

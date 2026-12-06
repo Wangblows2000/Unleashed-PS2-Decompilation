@@ -2,7 +2,7 @@
  "template": "src/templates/w19_set_f32_one.cpp",
  "template_sha256": "0ed74f77c8e83d6aee378f41ee920e72da64f3d95f563e1aa4cae0532f6b15ae",
  "generated_source": "src/families/w19_set_f32_one.cpp",
- "generated_source_sha256": "2b42720f019b795374bcaee34d117f5f45c68db0ca7f4fae22687444020cb9c9",
+ "generated_source_sha256": "e3c9856b56211a3c3572f2f1ebb5ed4ccb2750334ba5f88dc73d1a2ed0c1bd11",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x000D3460",
    "size": 12,
-   "symbol": "func_000D3460",
+   "symbol": "FadeAdaptor_vfunc05",
    "instance": 0,
    "category": "EXACT",
    "symbols_verified": true,
@@ -24,9 +24,11 @@
    "symbols": {},
    "original_bytes_sha256": "d230b9638c3c8d020179e5607d8e149e604143d2f5c2873c71ee774dfa352fc3",
    "compiled_function_sha256": "d230b9638c3c8d020179e5607d8e149e604143d2f5c2873c71ee774dfa352fc3",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_000D3460"
   }
  ],
  "date": "2026-11-28",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

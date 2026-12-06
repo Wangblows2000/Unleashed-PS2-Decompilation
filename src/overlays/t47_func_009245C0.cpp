@@ -50,7 +50,7 @@ struct O9245C0 : UnkVirt_009245C0 {
 };
 extern "C" {
 extern u32 D_0093C050[];
-f32 func_001F7DF0(void* o);
+f32 SetObjectCharacter_vfunc01(void* o);
 void func_0039CCF0(void* p, u32 a, M9245C0* m, s32 b);
 void func_0039C9E0(void* p, s32 a, s32 b, s32 c, f32 f);
 s32 func_009270E0(void* q);
@@ -71,7 +71,7 @@ inline s32 try9245C0(O9245C0* self) {
     return 0;
 }
 extern "C" void func_009245C0(O9245C0* self) {
-    self->f9D0 = self->f9D0 - func_001F7DF0(self);
+    self->f9D0 = self->f9D0 - SetObjectCharacter_vfunc01(self);
     self->iCC0 = 0;
     self->fCC8 = self->f9F0;
     M9245C0 m;
@@ -92,7 +92,7 @@ extern "C" void func_009245C0(O9245C0* self) {
             if (self->iC8C || func_009270E0(self->v1730) || !try9245C0(self)) {
                 func_00922790(self);
             } else {
-                func_00921A40(self, 30.0f * func_001F7DF0(self));
+                func_00921A40(self, 30.0f * SetObjectCharacter_vfunc01(self));
                 if (self->f16B4 - self->f16C4 <= 2.0f) {
                     self->f16D4 = self->f16D4 - 4.0f;
                 }

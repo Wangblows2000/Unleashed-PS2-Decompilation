@@ -4,7 +4,7 @@ extern "C" void func_000D0230(void);
 extern "C" void func_000D2990(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_0033F850(void) {
+extern "C" asm void CConverse_vfunc02(void) {
     addiu sp, sp, -0x80
     sd ra, 0x50(sp)
     sq s4, 0x40(sp)
@@ -91,4 +91,4 @@ L0033F964:
     nop
 }
 #pragma schedule on
-
+/* CConverse_vfunc02 was func_0033F850 (address 0x0033F850); evidence: analysis/naming/names.csv */

@@ -33,6 +33,7 @@ public:
     virtual void v28();
     virtual void v29(f32 x);
 };
-extern "C" void func_0041D870(B16D870* self) {
+extern "C" void GimRing_vfunc03(B16D870* self) {
     self->v29(self->v1());
 }
+/* GimRing_vfunc03 was func_0041D870 (address 0x0041D870); evidence: analysis/naming/names.csv */

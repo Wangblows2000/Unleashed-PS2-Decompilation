@@ -9,7 +9,7 @@ extern "C" void TMainTask_Construct(W19M* m);
 extern "C" void TMainTask_Destruct();
 extern "C" void func_00539F80(W19M* m, void (*d)(), W19B* b);
 
-extern "C" void func_000E4C00() {
+extern "C" void TObject_vfunc01() {
     
     if (!D_00872CD8) {
         if (!D_00872C48) {
@@ -21,3 +21,4 @@ extern "C" void func_000E4C00() {
     }
     D_00872CD8->v1();
 }
+/* TObject_vfunc01 was func_000E4C00 (address 0x000E4C00); evidence: analysis/naming/names.csv */

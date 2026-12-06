@@ -122,7 +122,7 @@ extern "C" void* D_00872F48;
 extern "C" u8 D_009449D0[];
 extern "C" s32 func_00920030(S925560* s, s32 a, s32 b);
 extern "C" void func_00926350(S925560* s, s32 n);
-extern "C" f32 func_001F7DF0(S925560* s);
+extern "C" f32 SetObjectCharacter_vfunc01(S925560* s);
 extern "C" void func_00921910(S925560* s, f32 t, C_008621F8* a, C_008621F8* b, s32 c, s32 d, f32 u);
 extern "C" f32 func_00238420(void* p);
 extern "C" void func_0039C9E0(void* p, s32 a, s32 b, s32 c, f32 t);
@@ -134,7 +134,7 @@ extern "C" s32 func_002C5D30(s32 id, V3* p, s32 a, s32 b, f32 c);
 inline void Start(S925560* s) {
     C_008621F8 a(2.0f, 0.5f, 15.0f);
     C_008621F8 b(0.0f, 1.0f, 0.0f);
-    func_00921910(s, 30.0f * func_001F7DF0(s), &a, &b, 0, 0, 1.0f);
+    func_00921910(s, 30.0f * SetObjectCharacter_vfunc01(s), &a, &b, 0, 0, 1.0f);
 }
 extern "C" void func_00925560(S925560* s) {
     s->u9A0 = func_00920030(s, 4, 10000);
@@ -145,7 +145,7 @@ extern "C" void func_00925560(S925560* s) {
     {
         C_008621F8 a(2.0f, 0.5f, 15.0f);
         C_008621F8 b(0.0f, 1.0f, 0.0f);
-        func_00921910(s, 30.0f * func_001F7DF0(s), &a, &b, 0, 0, 1.0f);
+        func_00921910(s, 30.0f * SetObjectCharacter_vfunc01(s), &a, &b, 0, 0, 1.0f);
     }
     s->uA20 = s->entry(s->u9A0)->t8;
     s->uA14 = func_00238420(s->uA80);

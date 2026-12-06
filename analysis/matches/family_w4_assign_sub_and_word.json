@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_assign_sub_and_word.cpp",
  "template_sha256": "03f8fec64c8e9c28485bb27f36b00d4dabafdf7ac6936f0db6aa37a17c9cb0ed",
  "generated_source": "src/families/w4_assign_sub_and_word.cpp",
- "generated_source_sha256": "7db4b847b2747cd1855693d6b34010eeca99a2e12237f3dcc06367138f640ba7",
+ "generated_source_sha256": "48fb06b1acfa9f894c70fc32967f1c888a6fe657afb6af659ca1a14984a9ee1e",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -26,7 +26,8 @@
    },
    "original_bytes_sha256": "518c57094c2d0e080a2bc98454c164c5874a380387a63ea769459001c63c3daa",
    "compiled_function_sha256": "a8a32c0b4ca4a7b95ca1e45f24a58399c15fa8fe8a2f670f4bb9270a9839c599",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CSDLIB_CResourceBase_CSDLIB_Project_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -42,7 +43,8 @@
    },
    "original_bytes_sha256": "518c57094c2d0e080a2bc98454c164c5874a380387a63ea769459001c63c3daa",
    "compiled_function_sha256": "a8a32c0b4ca4a7b95ca1e45f24a58399c15fa8fe8a2f670f4bb9270a9839c599",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CSDLIB_CResourceBase_CSDLIB_Scene_vfunc01"
   },
   {
    "module": "SLUS_218.46",
@@ -58,7 +60,8 @@
    },
    "original_bytes_sha256": "518c57094c2d0e080a2bc98454c164c5874a380387a63ea769459001c63c3daa",
    "compiled_function_sha256": "a8a32c0b4ca4a7b95ca1e45f24a58399c15fa8fe8a2f670f4bb9270a9839c599",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00280510"
   },
   {
    "module": "SLUS_218.46",
@@ -74,13 +77,14 @@
    },
    "original_bytes_sha256": "518c57094c2d0e080a2bc98454c164c5874a380387a63ea769459001c63c3daa",
    "compiled_function_sha256": "a8a32c0b4ca4a7b95ca1e45f24a58399c15fa8fe8a2f670f4bb9270a9839c599",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "CSDLIB_CResourceBase_CSDLIB_MotionPattern_vfunc01"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00280A00",
    "size": 64,
-   "symbol": "func_00280A00",
+   "symbol": "CSDLIB_CResourceBase_CSDLIB_MotionPalette_vfunc01",
    "instance": 4,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -90,13 +94,14 @@
    },
    "original_bytes_sha256": "518c57094c2d0e080a2bc98454c164c5874a380387a63ea769459001c63c3daa",
    "compiled_function_sha256": "a8a32c0b4ca4a7b95ca1e45f24a58399c15fa8fe8a2f670f4bb9270a9839c599",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00280A00"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x002822C0",
    "size": 64,
-   "symbol": "func_002822C0",
+   "symbol": "CSDLIB_CResourceBase_CSDLIB_FontList_vfunc01",
    "instance": 5,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -106,13 +111,14 @@
    },
    "original_bytes_sha256": "518c57094c2d0e080a2bc98454c164c5874a380387a63ea769459001c63c3daa",
    "compiled_function_sha256": "a8a32c0b4ca4a7b95ca1e45f24a58399c15fa8fe8a2f670f4bb9270a9839c599",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_002822C0"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00283140",
    "size": 64,
-   "symbol": "func_00283140",
+   "symbol": "CSDLIB_CResourceBase_CSDLIB_Node_vfunc01",
    "instance": 6,
    "category": "NORMALIZED",
    "symbols_verified": true,
@@ -122,7 +128,8 @@
    },
    "original_bytes_sha256": "518c57094c2d0e080a2bc98454c164c5874a380387a63ea769459001c63c3daa",
    "compiled_function_sha256": "a8a32c0b4ca4a7b95ca1e45f24a58399c15fa8fe8a2f670f4bb9270a9839c599",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00283140"
   }
  ],
  "date": "2026-11-25",

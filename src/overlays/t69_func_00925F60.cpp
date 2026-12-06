@@ -66,7 +66,7 @@ void func_0039CCF0(void* a, void* b, M925F60* m, void* c);
 void func_001FA090(M925F60* m, f32 x, f32 y, f32 z);
 void func_00922790(O925F60* s);
 s32 func_009270E0(void* p);
-f32 func_001F7DF0(O925F60* s);
+f32 SetObjectCharacter_vfunc01(O925F60* s);
 void func_00921A40(O925F60* s, f32 f);
 }
 inline void* GetMgr() {
@@ -115,7 +115,7 @@ extern "C" void func_00925F60(O925F60* s) {
         PlaySe(s, 0x432AE);
         func_00922790(s);
         if (!func_009270E0(s->unk1730)) {
-            func_00921A40(s, 60.0f * func_001F7DF0(s));
+            func_00921A40(s, 60.0f * SetObjectCharacter_vfunc01(s));
         }
     }
 }

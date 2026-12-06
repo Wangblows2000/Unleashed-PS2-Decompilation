@@ -1,8 +1,8 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
-extern "C" void func_000D3380(void);
-extern "C" void func_000D3460(void);
-extern "C" void func_000D3470(void);
+extern "C" void FadeAdaptor_vfunc02(void);
+extern "C" void FadeAdaptor_vfunc05(void);
+extern "C" void FadeAdaptor_vfunc06(void);
 extern "C" void func_001ED9C0(void);
 extern "C" void func_00217920(void);
 extern "C" void func_002194A0(void);
@@ -79,14 +79,14 @@ L0046C30C:
     or v0, v0, v1
     sb v0, 0x8D8(s0)
     lwc1 $f0, -0x5BE4(gp)
-    jal func_000D3380
+    jal FadeAdaptor_vfunc02
     swc1 $f0, 0xAC(sp)
     lui a0, 0x89
-    jal func_000D3460
+    jal FadeAdaptor_vfunc05
     addiu a0, a0, 0x7ED0
     lwc1 $f12, -0x5BE8(gp)
     lui a0, 0x89
-    jal func_000D3470
+    jal FadeAdaptor_vfunc06
     addiu a0, a0, 0x7ED0
     lbu a1, 0xAE(sp)
     lui v1, 0x89

@@ -2,7 +2,7 @@
  "template": "/home/claude/unleashed-ps2-decompilation/src/templates/w4_vcall_f32_into_vcall_vptr1c.cpp",
  "template_sha256": "f096e895a962c712138d61ba4addf74924962b47f529bcdac5996af22675aafb",
  "generated_source": "src/families/w4_vcall_f32_into_vcall_vptr1c.cpp",
- "generated_source_sha256": "bc13f02fd95c838f624d66a67fd3e84290154c6569293b36474e588f6a939359",
+ "generated_source_sha256": "07824ad606870e5d291b9de07be189f030aa8ad5b25f35058cc93d6954b8cd16",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -16,7 +16,7 @@
    "module": "SLUS_218.46",
    "function": "0x003EA000",
    "size": 64,
-   "symbol": "func_003EA000",
+   "symbol": "GimEvilColumn2_vfunc03",
    "instance": 0,
    "category": "EXACT",
    "symbols_verified": true,
@@ -24,7 +24,8 @@
    "symbols": {},
    "original_bytes_sha256": "0464c77fd763ee861452cebd8cfc62b033a5ef576b5ac78384332379e9840b7e",
    "compiled_function_sha256": "0464c77fd763ee861452cebd8cfc62b033a5ef576b5ac78384332379e9840b7e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_003EA000"
   },
   {
    "module": "SLUS_218.46",
@@ -38,13 +39,14 @@
    "symbols": {},
    "original_bytes_sha256": "0464c77fd763ee861452cebd8cfc62b033a5ef576b5ac78384332379e9840b7e",
    "compiled_function_sha256": "0464c77fd763ee861452cebd8cfc62b033a5ef576b5ac78384332379e9840b7e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "GimCommonSwitch_vfunc03"
   },
   {
    "module": "SLUS_218.46",
    "function": "0x00415CF0",
    "size": 64,
-   "symbol": "func_00415CF0",
+   "symbol": "GimSonicReel_vfunc03",
    "instance": 2,
    "category": "EXACT",
    "symbols_verified": true,
@@ -52,7 +54,8 @@
    "symbols": {},
    "original_bytes_sha256": "0464c77fd763ee861452cebd8cfc62b033a5ef576b5ac78384332379e9840b7e",
    "compiled_function_sha256": "0464c77fd763ee861452cebd8cfc62b033a5ef576b5ac78384332379e9840b7e",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00415CF0"
   }
  ],
  "date": "2026-11-25",
