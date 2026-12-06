@@ -1,5 +1,5 @@
 #include "common.h"
-// -O0. Lua-glue binding (TENTATIVE names): guard{func_00119AD0(L), L}; on v != 1 report error with string
+// -O0. Squirrel-glue binding (TENTATIVE names): guard{func_00119AD0(L), L}; on v != 1 report error with string
 // D_007FA130; otherwise push boolean func_0036CE50(func_00364F90()) != 0. The result local is declared first
 // (register order) and the boolean is written as a ternary (branch polarity).
 extern "C" int func_00119AD0(void* L);

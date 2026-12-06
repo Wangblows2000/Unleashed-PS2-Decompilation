@@ -1,4 +1,4 @@
-// Lua-glue setter: reads one integer argument and sets the byte at offset 0x20 plus that value to 1; returns -1 when the argument count is not 2.
+// Squirrel-glue setter: reads one integer argument and sets the byte at offset 0x20 plus that value to 1; returns -1 when the argument count is not 2.
 // Names unknown.
 #include "common.h"
 extern "C" int func_00119AD0(void* L);

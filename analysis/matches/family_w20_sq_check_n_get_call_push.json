@@ -1,0 +1,59 @@
+{
+ "template": "src/templates/w20_sq_check_n_get_call_push.cpp",
+ "template_sha256": "270f589761cfaec55e885eafce6c46052a1c43778bc41677b1585ebd78a4bb60",
+ "generated_source": "src/families/w20_sq_check_n_get_call_push.cpp",
+ "generated_source_sha256": "52663537dca2834234a17defe78f8425f4731340a4d3a2d66a3b0159053150af",
+ "compiler": "mwcps2-3.0.1b210-060308",
+ "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
+ "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
+ "separate_tu": true,
+ "family_seed": "SLUS_218.46@0x00356240",
+ "members_in_group": 2,
+ "members_source": "structural scan of the inventory",
+ "skipped": [],
+ "results": [
+  {
+   "module": "SLUS_218.46",
+   "function": "0x00356240",
+   "size": 120,
+   "symbol": "func_00356240",
+   "instance": 0,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_00116CB0": "0x00116CB0",
+    "func_00119AD0": "0x00119AD0",
+    "func_0030A6E0": "0x0030A6E0",
+    "func_00346560": "0x00346560"
+   },
+   "original_bytes_sha256": "0e32c49ae7f7317efe512110805d08a632fa2ab18df9086e9d2174a10914b447",
+   "compiled_function_sha256": "ea3298a608208597158233ff3cb87a935b264df94b34c16733b4629053cd4df4",
+   "reasons": [],
+   "symbol_addr": "func_00356240"
+  },
+  {
+   "module": "SLUS_218.46",
+   "function": "0x003562C0",
+   "size": 120,
+   "symbol": "func_003562C0",
+   "instance": 1,
+   "category": "NORMALIZED",
+   "symbols_verified": true,
+   "counts_as_match": true,
+   "symbols": {
+    "func_00116CB0": "0x00116CB0",
+    "func_00119AD0": "0x00119AD0",
+    "func_0030A6E0": "0x0030A6E0",
+    "func_00346640": "0x00346640"
+   },
+   "original_bytes_sha256": "c3d0228b9f33040026c6aa85027bcb5fc0fdc6f7452fde18e0c4c17de1a7e006",
+   "compiled_function_sha256": "ea3298a608208597158233ff3cb87a935b264df94b34c16733b4629053cd4df4",
+   "reasons": [],
+   "symbol_addr": "func_003562C0"
+  }
+ ],
+ "date": "2026-11-28",
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
+}

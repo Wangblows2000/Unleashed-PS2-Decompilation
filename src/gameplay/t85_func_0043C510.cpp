@@ -1,5 +1,5 @@
 #include "common.h"
-// -O0. Lua-glue binding (TENTATIVE): guard{func_00119AD0(L), L}; needs 2 args; arg 2 fetched through
+// -O0. Squirrel-glue binding (TENTATIVE): guard{func_00119AD0(L), L}; needs 2 args; arg 2 fetched through
 // func_002A2720/func_00224C90, converted by func_002E2A80 and passed to func_0043B1C0(self, ...).
 extern "C" int func_00119AD0(void* L);
 extern "C" int sq_throwerror(void* L, void* s);

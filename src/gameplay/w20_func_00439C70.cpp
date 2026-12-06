@@ -1,5 +1,5 @@
 #include "common.h"
-// -O0. Lua-glue binding (TENTATIVE names): guard{func_00119AD0(L), L}; on v != 1 report error with string
+// -O0. Squirrel-glue binding (TENTATIVE names): guard{func_00119AD0(L), L}; on v != 1 report error with string
 // D_007FA190; otherwise func_00116CB0(L, func_00324B20(4) != 0).
 extern "C" int func_00119AD0(void* L);
 extern "C" int sq_throwerror(void* L, void* s);

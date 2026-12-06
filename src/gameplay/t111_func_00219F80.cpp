@@ -1,13 +1,13 @@
 #include "common.h"
 #ifndef DEF_W12_LUA_NEW
 #define DEF_W12_LUA_NEW
-struct lua_State;
+struct SQVM;
 struct TObj { u32 tt; u32 v; TObj& operator=(const TObj& o) { v = o.v; tt = o.tt; return *this; } };
 struct LObj { void* vt; TObj o; };
 extern "C" {
-s32 func_00119AD0(lua_State* L);
+s32 func_00119AD0(SQVM* L);
 void func_0011AB60(TObj* o);
-s32 func_0011A930(lua_State* L, s32 idx, TObj* o);
+s32 func_0011A930(SQVM* L, s32 idx, TObj* o);
 void SquirrelObject_ConstructFromHandle(LObj* self, TObj o);
 void SquirrelObject_Destruct(LObj* self, s32 flags);
 void func_001F5340(LObj* ret, LObj* self, const char* name);
@@ -17,13 +17,13 @@ void SqObject_RawSetIntUserPointer(LObj* self, void* key, void* value);
 void SqObject_RawSetStringObject(LObj* self, const char* name, LObj* value);
 s32 SqObject_GetSize(LObj* self);
 void SquirrelObject_GetValueInt(LObj* ret, LObj* self, s32 index);
-void sq_pushobject(lua_State* L, TObj v);
-void sq_gettypetag(lua_State* L, s32 idx, void** out);
-void func_00119B70(lua_State* L);
-void sq_setinstanceup(lua_State* L, s32 idx, void* p);
-void sq_setreleasehook(lua_State* L, s32 idx, s32 (*fn)(lua_State*));
+void sq_pushobject(SQVM* L, TObj v);
+void sq_gettypetag(SQVM* L, s32 idx, void** out);
+void func_00119B70(SQVM* L);
+void sq_setinstanceup(SQVM* L, s32 idx, void* p);
+void sq_setreleasehook(SQVM* L, s32 idx, s32 (*fn)(SQVM*));
 }
-struct Args { lua_State* L; s32 top; };
+struct Args { SQVM* L; s32 top; };
 static inline TObj GetObj(Args& a, s32 idx) {
     TObj t;
     TObj r;
@@ -50,11 +50,11 @@ static inline void InitObj(Obj* o) {
     o->f0 = 0;
     func_00286560(o->s4, 0);
 }
-extern "C" s32 func_0021A250(lua_State* L);
+extern "C" s32 func_0021A250(SQVM* L);
 extern "C" char D_007C5B40[];
 extern "C" char D_007C5B38[];
-extern "C" s32 CSDLIB_RCPtr_CSDLIB_CTexList_Destruct2(lua_State* L);
-static inline void RegisterTags_00219F80(lua_State* L, LObj& o, void* obj) {
+extern "C" s32 CSDLIB_RCPtr_CSDLIB_CTexList_Destruct2(SQVM* L);
+static inline void RegisterTags_00219F80(SQVM* L, LObj& o, void* obj) {
     LObj t;
     LObj list;
     func_001F5B10(&t);
@@ -75,7 +75,7 @@ static inline void RegisterTags_00219F80(lua_State* L, LObj& o, void* obj) {
     SquirrelObject_Destruct(&list, -1);
     SquirrelObject_Destruct(&t, -1);
 }
-extern "C" s32 func_00219F80(lua_State* L) {
+extern "C" s32 func_00219F80(SQVM* L) {
     Obj* obj;
     if ((obj = (Obj*)func_000D6BD0(0x18)) != 0) InitObj(obj);
     Args a;

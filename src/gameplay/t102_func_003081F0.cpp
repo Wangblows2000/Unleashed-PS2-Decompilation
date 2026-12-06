@@ -1,4 +1,4 @@
-// Lua binding (TENTATIVE): same shape as t105_func_0021DD30 with a 0x20-byte object built by SquirrelObject_Construct.
+// Squirrel binding (TENTATIVE): same shape as t105_func_0021DD30 with a 0x20-byte object built by SquirrelObject_Construct.
 #include "common.h"
 struct S8 { s32 x, y; };
 class CD_001F4700 { public: s32 a; S8 b; s32 pad; CD_001F4700(const CD_001F4700&); ~CD_001F4700(); };

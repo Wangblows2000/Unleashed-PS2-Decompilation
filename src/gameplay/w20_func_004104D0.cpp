@@ -1,4 +1,4 @@
-// Lua n>=2 getter, call, call with saved value
+// Squirrel n>=2 getter, call, call with saved value
 // Names unknown.
 #include "common.h"
 extern "C" int func_00119AD0(void* L);

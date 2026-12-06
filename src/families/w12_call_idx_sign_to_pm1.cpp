@@ -3,7 +3,7 @@
 
 /* SLUS_218.46 0x00120D40 (40 bytes) */
 #if FAMILY_INSTANCE == 0
-// Family template: `if (func_0011BD50(a, n) >= 0) return 1; return -1;` with n = (s16)N0 (e.g. -2: a Lua stack index). Real names unknown.
+// Family template: `if (func_0011BD50(a, n) >= 0) return 1; return -1;` with n = (s16)N0 (e.g. -2: a Squirrel stack index). Real names unknown.
 // SYMBOL: func_00120D40
 #include "common.h"
 extern "C" s32 func_0011BD50(void* a, s32 n);
@@ -15,7 +15,7 @@ extern "C" s32 func_00120D40(void* a) {
 
 /* SLUS_218.46 0x00120D70 (40 bytes) */
 #if FAMILY_INSTANCE == 1
-// Family template: `if (func_0011B920(a, n) >= 0) return 1; return -1;` with n = (s16)N0 (e.g. -2: a Lua stack index). Real names unknown.
+// Family template: `if (func_0011B920(a, n) >= 0) return 1; return -1;` with n = (s16)N0 (e.g. -2: a Squirrel stack index). Real names unknown.
 // SYMBOL: func_00120D70
 #include "common.h"
 extern "C" s32 func_0011B920(void* a, s32 n);
@@ -27,7 +27,7 @@ extern "C" s32 func_00120D70(void* a) {
 
 /* SLUS_218.46 0x00120DA0 (40 bytes) */
 #if FAMILY_INSTANCE == 2
-// Family template: `if (func_0011C250(a, n) >= 0) return 1; return -1;` with n = (s16)N0 (e.g. -2: a Lua stack index). Real names unknown.
+// Family template: `if (func_0011C250(a, n) >= 0) return 1; return -1;` with n = (s16)N0 (e.g. -2: a Squirrel stack index). Real names unknown.
 // SYMBOL: func_00120DA0
 #include "common.h"
 extern "C" s32 func_0011C250(void* a, s32 n);
@@ -39,7 +39,7 @@ extern "C" s32 func_00120DA0(void* a) {
 
 /* SLUS_218.46 0x00120DD0 (40 bytes) */
 #if FAMILY_INSTANCE == 3
-// Family template: `if (func_0011C0D0(a, n) >= 0) return 1; return -1;` with n = (s16)N0 (e.g. -2: a Lua stack index). Real names unknown.
+// Family template: `if (func_0011C0D0(a, n) >= 0) return 1; return -1;` with n = (s16)N0 (e.g. -2: a Squirrel stack index). Real names unknown.
 // SYMBOL: func_00120DD0
 #include "common.h"
 extern "C" s32 func_0011C0D0(void* a, s32 n);

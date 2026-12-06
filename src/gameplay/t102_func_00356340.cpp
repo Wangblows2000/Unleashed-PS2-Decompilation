@@ -1,5 +1,5 @@
 #include "common.h"
-// Lua-glue binding (TENTATIVE): 3, 4 or 5 arguments forwarded to func_003462C0 or func_00344CB0.
+// Squirrel-glue binding (TENTATIVE): 3, 4 or 5 arguments forwarded to func_003462C0 or func_00344CB0.
 extern "C" int func_00119AD0(void* L);
 extern "C" int func_0030A6E0(int* out, void* L, int i);
 extern "C" int func_0030A6F0(int* out, void* L, int i);

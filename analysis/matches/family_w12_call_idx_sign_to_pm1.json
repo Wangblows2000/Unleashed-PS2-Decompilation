@@ -1,8 +1,8 @@
 {
  "template": "src/templates/w12_call_idx_sign_to_pm1.cpp",
- "template_sha256": "0c17f42c5812a7e21c8f44797fff274507c6111f51794a957c110abc499fbd2a",
+ "template_sha256": "b01ee1d99577b23ea2928ea84579a9dd9c3b8e2d884147997eec7a7c0c56b12a",
  "generated_source": "src/families/w12_call_idx_sign_to_pm1.cpp",
- "generated_source_sha256": "7edc1ef312c3e6a38a95f0474a3d99f3b7c0efa5fad1de532ca9c082734259c5",
+ "generated_source_sha256": "496a6f54776e330a183c3f2f968866a416361c267777f75727b97c99e59c6442",
  "compiler": "mwcps2-3.0.1b210-060308",
  "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
  "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -26,7 +26,8 @@
    },
    "original_bytes_sha256": "44c0e578f40cdf278d0b1fbe08a4e8bcb314199ab21d435a010a47c8033096d4",
    "compiled_function_sha256": "eb3b6345197eaf09e36d322406524496004b8e2c8a22c0c05e1fa70ed68d3bc9",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00120D40"
   },
   {
    "module": "SLUS_218.46",
@@ -42,7 +43,8 @@
    },
    "original_bytes_sha256": "b4278d68ee8e915613b3eb92daea609be02366e66783f0f6381e515d9abdca5a",
    "compiled_function_sha256": "946a32bc051e62b737d8a60751a35cbfe4df03a2826d123c0c365782a00b00de",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00120D70"
   },
   {
    "module": "SLUS_218.46",
@@ -58,7 +60,8 @@
    },
    "original_bytes_sha256": "de75b9a3ebdbc80110de75364743cd2dd8389b3c5f6b9fe2239e28fe502e7189",
    "compiled_function_sha256": "5ce30d5c6ff26a426b76a6ae59a41a40907a691d50d7113b669ae73b884af45a",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00120DA0"
   },
   {
    "module": "SLUS_218.46",
@@ -74,9 +77,11 @@
    },
    "original_bytes_sha256": "ccc0181451bbcf85406ff0c7c6a8f558f892382b2734e848ec9f684d279c38b9",
    "compiled_function_sha256": "9b2003cd3afa1f72585515aa95c08e177e3c829c635f31bc9c6c00de5af5f627",
-   "reasons": []
+   "reasons": [],
+   "symbol_addr": "func_00120DD0"
   }
  ],
  "date": "2026-11-25",
- "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)"
+ "tool": "tools/scripts/match_family.py (mwmatch rules R1-R6)",
+ "renamed_by": "tools/naming/apply.py (re-verified by tools/naming/famverify.py)"
 }

@@ -1,4 +1,4 @@
-// -O0. Lua-glue binding with five arguments: reads one integer and three more values, calls func_0043D130 on the func_0043CDC0 instance and pushes the byte result.
+// -O0. Squirrel-glue binding with five arguments: reads one integer and three more values, calls func_0043D130 on the func_0043CDC0 instance and pushes the byte result.
 // Names unknown.
 #include "common.h"
 extern "C" int func_00119AD0(void* L);

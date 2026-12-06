@@ -1,4 +1,4 @@
-// Lua getter n>=2 form
+// Squirrel getter n>=2 form
 // Names unknown.
 #include "common.h"
 extern "C" int func_00119AD0(void* L);

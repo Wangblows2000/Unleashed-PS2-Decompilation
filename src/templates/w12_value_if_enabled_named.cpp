@@ -1,6 +1,6 @@
 // Family template: `int Value(const char* s)`: 0 when the `enabled` byte at +0 is clear, or when s is
 // non-null and differs from the name at +0x48 (func_00681890, strcmp-like); otherwise `obj (+4) ?
-// func_@A0@(obj) : 0`. Field meanings TENTATIVE (same object as the Lua getter at 0x0023ED10).
+// func_@A0@(obj) : 0`. Field meanings TENTATIVE (same object as the Squirrel getter at 0x0023ED10).
 // SYMBOL: func_@SELF@
 #include "common.h"
 #ifndef DEF_W12_ISACT

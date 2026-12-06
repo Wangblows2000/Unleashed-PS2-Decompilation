@@ -5,7 +5,7 @@
 #if FAMILY_INSTANCE == 0
 // Family template: `int Value(const char* s)`: 0 when the `enabled` byte at +0 is clear, or when s is
 // non-null and differs from the name at +0x48 (func_00681890, strcmp-like); otherwise `obj (+4) ?
-// func_00240C70(obj) : 0`. Field meanings TENTATIVE (same object as the Lua getter at 0x0023ED10).
+// func_00240C70(obj) : 0`. Field meanings TENTATIVE (same object as the Squirrel getter at 0x0023ED10).
 // SYMBOL: func_0023BFE0
 #include "common.h"
 #ifndef DEF_W12_ISACT
@@ -32,7 +32,7 @@ extern "C" s32 func_0023BFE0(W12IsActSelf* self, const char* s) {
 #if FAMILY_INSTANCE == 1
 // Family template: `int Value(const char* s)`: 0 when the `enabled` byte at +0 is clear, or when s is
 // non-null and differs from the name at +0x48 (func_00681890, strcmp-like); otherwise `obj (+4) ?
-// func_00240CD0(obj) : 0`. Field meanings TENTATIVE (same object as the Lua getter at 0x0023ED10).
+// func_00240CD0(obj) : 0`. Field meanings TENTATIVE (same object as the Squirrel getter at 0x0023ED10).
 // SYMBOL: func_0023C050
 #include "common.h"
 #ifndef DEF_W12_ISACT
@@ -59,7 +59,7 @@ extern "C" s32 func_0023C050(W12IsActSelf* self, const char* s) {
 #if FAMILY_INSTANCE == 2
 // Family template: `int Value(const char* s)`: 0 when the `enabled` byte at +0 is clear, or when s is
 // non-null and differs from the name at +0x48 (func_00681890, strcmp-like); otherwise `obj (+4) ?
-// func_00240D20(obj) : 0`. Field meanings TENTATIVE (same object as the Lua getter at 0x0023ED10).
+// func_00240D20(obj) : 0`. Field meanings TENTATIVE (same object as the Squirrel getter at 0x0023ED10).
 // SYMBOL: func_0023C0C0
 #include "common.h"
 #ifndef DEF_W12_ISACT

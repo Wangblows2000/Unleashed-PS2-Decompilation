@@ -1,5 +1,5 @@
 #include "common.h"
-// Lua binding (TENTATIVE): builds a result table with three named fields and a list of strings.
+// Squirrel binding (TENTATIVE): builds a result table with three named fields and a list of strings.
 extern "C" char D_007AADF8[];
 extern "C" char D_007AAE00[];
 extern "C" char D_007AAE08[];
