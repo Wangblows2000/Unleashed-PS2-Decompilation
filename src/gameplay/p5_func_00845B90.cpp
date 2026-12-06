@@ -1,4 +1,3 @@
-// near miss: 5/19 with -Cpp_exceptions on, original stores use $at (not MW C)
 #include "common.h"
 struct G00845B90 {
     void* vt;
