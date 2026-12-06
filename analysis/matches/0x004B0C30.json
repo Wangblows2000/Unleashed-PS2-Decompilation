@@ -73,8 +73,8 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3aed218dd148d7bab5b6b4bb117b5c804a0c1c68d6894437a378953d77a19468",
-    "source": "src/asm/asm_func_004B0C30.cpp",
-    "source_sha256": "cf7cf67dee34c2c9746f410679953c747472070480325160af4880ce1119f365",
+    "source": "src/gameplay/p5_func_004B0C30.cpp",
+    "source_sha256": "a3f74ceb4f3b3e1824b5ddb0ba183b688c46edb25146add758e08a1c4f55c002",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
@@ -82,5 +82,5 @@
     "compiled_function_sha256": "65d4ae7b41760819396e748847bb9bb807f42da8858b5fa3e42447bf13bef786"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }
