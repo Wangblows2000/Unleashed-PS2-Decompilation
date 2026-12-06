@@ -165,6 +165,31 @@ def apply_names(s: str) -> str:
     return s
 
 
+_OVL: dict[tuple[str, str], str] | None = None
+
+
+def overlay_names() -> dict[tuple[str, str], str]:
+    """(module stem, func_<ADDR>) -> name, from config/symbols.txt lines written by tools/naming/apply_overlays.py."""
+    global _OVL
+    m = _OVL
+    if m is None:
+        m = {}
+        for line in (REPO / "config" / "symbols.txt").read_text().splitlines():
+            x = re.match(r"\s*([A-Za-z_]\w*)\s*=\s*0x([0-9A-Fa-f]{8});.*overlay naming \((\w+)\)", line)
+            if x:
+                m[(x.group(3), f"func_{x.group(2).upper()}")] = x.group(1)
+        _OVL = m
+    return m
+
+
+def apply_module_names(s: str, module: str) -> str:
+    """Overlay function names are module-scoped (overlay addresses are reused by other overlays)."""
+    if module == "SLUS_218.46":
+        return s
+    stem, om = Path(module).stem, overlay_names()
+    return re.sub(r"\bfunc_[0-9A-F]{8}\b", lambda x: om.get((stem, x.group(0)), x.group(0)), s) if om else s
+
+
 def render(tpl: str, self_addr: str, values: dict[int, str], ints: dict[int, int] | None = None) -> str:
     s = tpl.replace("@SELF@", self_addr)
     s = re.sub(r"@A(\d+)@", lambda m: values[int(m.group(1))], s)
@@ -336,7 +361,7 @@ def main() -> int:
                  f" * {len(cands)} instances; compiler {a.compiler} {a.flags}. */\n"
         parts = [header]
         for k, (mod, addr, size, vals, ints) in enumerate(cands):
-            body = render(tpl, f"{addr:08X}", vals, ints)
+            body = apply_module_names(render(tpl, f"{addr:08X}", vals, ints), mod)
             if a.separate:
                 body = f"#if FAMILY_INSTANCE == {k}\n{body}#endif\n"
             parts.append(f"/* {mod} 0x{addr:08X} ({size} bytes) */\n" + body)
@@ -353,7 +378,7 @@ def main() -> int:
         # 5. verify each instance
         results = []
         for k, (mod, addr, size, vals, ints) in enumerate(cands):
-            sym = sym_or_only(render(sym_tpl, f"{addr:08X}", vals, ints))
+            sym = sym_or_only(apply_module_names(render(sym_tpl, f"{addr:08X}", vals, ints), mod))
             if sym is None and not a.separate:
                 raise SystemExit("// SYMBOL: * needs --separate")
             obj = td / "family.o"
