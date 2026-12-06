@@ -4,7 +4,7 @@ extern "C" void func_000D2930(void);
 extern "C" void func_000DA1A0(void);
 extern "C" void func_000DA330(void);
 extern "C" void func_000DAC00(void);
-extern "C" void func_000E4520(void);
+extern "C" void TObject_Construct(void);
 extern "C" void func_000FD090(void);
 extern "C" void func_000FD0C0(void);
 extern "C" void func_000FDA10(void);
@@ -18,7 +18,7 @@ extern "C" asm void func_00417A60(void) {
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
     sq s0, 0x0(sp)
-    jal func_000E4520
+    jal TObject_Construct
     daddu s0, a0, zero
     lui v0, 0x86
     lui a1, 0x42

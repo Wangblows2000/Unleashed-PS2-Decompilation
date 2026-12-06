@@ -114,7 +114,7 @@ C_00866548 func_00922820(Owner_00958C00* o);
 C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
 char* func_002EF490();
 void func_009217F0(Owner_00958C00* o, const C_00866548& v, s32 a);
-void func_001F9440(C_00866548& v);
+void Vec3_Normalize(C_00866548& v);
 f32 func_001F96E0(const C_00866548& a, const C_00866548& b);
 s32 func_00922910(Owner_00958C00* o);
 void func_00932160(Owner_00958C00* o, s32 a, s32 b, s32 c, s32 d, f32 f);
@@ -149,7 +149,7 @@ extern "C" void func_00958C00(T_00958C00* s) {
         c.y = 0.0f;
         b.y = 0.0f;
         C_00866548 d = func_008D2A00(b, c);
-        func_001F9440(d);
+        Vec3_Normalize(d);
         d.y = 0.0f;
         a.y = 0.0f;
         if (func_001F96E0(a, d) > 0.8f && func_00922910(o)) {

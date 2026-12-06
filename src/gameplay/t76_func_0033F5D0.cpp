@@ -1,13 +1,13 @@
 #include "common.h"
 extern "C" u8 D_00854910[];
-extern "C" void func_000E4520(void* p, s32 a);
+extern "C" void TObject_Construct(void* p, s32 a);
 extern "C" void func_002FB670(void* p);
 extern "C" void func_002FC770(void* p);
 extern "C" void func_000D2930(void* p);
 extern "C" void func_00345430(void* p);
 extern "C" void func_0033F990(void* p, s32 a);
 extern "C" char* func_0033F5D0(char* t, s32 a, s32 b) {
-    func_000E4520(t, b);
+    TObject_Construct(t, b);
     *(void**)(t + 0x1C) = D_00854910;
     func_002FB670(t + 0x20);
     func_002FC770(t + 0x38);

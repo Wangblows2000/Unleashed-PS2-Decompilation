@@ -1,7 +1,7 @@
 #include "common.h"
 extern "C" void func_002F1A10(void* p, short f);
 extern "C" void func_002A34F0(void* p, int f);
-extern "C" void func_000E45D0(void* p, int f);
+extern "C" void TObject_Destruct(void* p, int f);
 extern "C" void func_000D6BF0(void* p);
 extern "C" u8 D_00853C40[];
 extern "C" u8 D_00853C70[];
@@ -26,7 +26,7 @@ extern "C" void* func_002F3090(char* t, short fl) {
             chain(t);
             func_002A34F0(t + 0x20, 0);
         }
-        func_000E45D0(t, 0);
+        TObject_Destruct(t, 0);
         if (fl > 0) func_000D6BF0(t);
     }
     return t;

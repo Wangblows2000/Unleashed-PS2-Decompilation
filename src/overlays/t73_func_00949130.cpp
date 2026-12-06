@@ -79,7 +79,7 @@ CC_001FA490 func_001FA490(const void* src);
 C_00866548 func_001F9C90(const void* m);
 C_00866548 func_001F9CA0(const void* m);
 C_00866548 func_008D0250(C_00866548& d, const C_00866548& s);
-void func_001F9440(C_00866548& v);
+void Vec3_Normalize(C_00866548& v);
 void func_001F94D0(C_00866548& v, f32 f);
 C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
 C_00866548 func_008D29C0(const C_00866548& v);
@@ -164,10 +164,10 @@ extern "C" void func_00949130(T_00949130* s) {
         } else {
             func_008D0250(e, func_001F9CA0(o->v24()));
         }
-        func_001F9440(e);
+        Vec3_Normalize(e);
         func_001F94D0(e, 5.0f);
         func_008D0250(d, func_008D1D10(d, e));
-        func_001F9440(d);
+        Vec3_Normalize(d);
         f32 sp = *(f32*)(func_002EF9B0() + 0xC);
         o->vCD0.x = d.x * sp;
         o->vCD0.z = d.z * sp;

@@ -13,7 +13,7 @@ extern "C" C_0084A2C0 func_001F9C80(void* p);
 extern "C" C_0084A2C0 func_001F9CF0(void* p);
 extern "C" C_0084A2C0 func_001F9D00(void* p);
 extern "C" void func_001F94D0(C_0084A2C0* v, f32 s);
-extern "C" void func_001F9440(C_0084A2C0* v);
+extern "C" void Vec3_Normalize(C_0084A2C0* v);
 extern "C" void func_0040CB50(S* s);
 extern "C" void func_0040CBE0(S* s);
 extern "C" Q func_001F8AC0(const C_0084A2C0& a, int n);
@@ -32,7 +32,7 @@ extern "C" void func_0040BD70(S* self) {
         C_0084A2C0 e = func_001F9CF0(self->v290);
         C_0084A2C0 p = func_001F9D00(self->v290);
         func_001F94D0(&e, 0.5f);
-        func_001F9440(&c);
+        Vec3_Normalize(&c);
         func_001F94D0(&c, 0.1f);
         if (self->b28C) {
             func_0040CB50(self);

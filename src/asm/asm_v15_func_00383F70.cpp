@@ -7,7 +7,7 @@ extern "C" void func_00164070(void);
 extern "C" void func_0016F6D0(void);
 extern "C" void func_0016F6E0(void);
 extern "C" void func_001DA790(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9CF0(void);
 extern "C" void func_001F9D00(void);
@@ -238,7 +238,7 @@ L00384190:
     addiu a0, s1, 0x80
     addiu v0, v0, -0x5D40
     sw v0, 0xBC(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0xCC(sp)
     lwc1 $f12, 0x94(s1)
     addiu a0, sp, 0x60

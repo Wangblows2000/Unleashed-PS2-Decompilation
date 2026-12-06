@@ -5,10 +5,10 @@
 #include "common.h"
 extern "C" u8 D_00850DE0[];
 extern "C" u8 D_00850E10[];
-extern "C" void func_000E4520(void*);
+extern "C" void TObject_Construct(void*);
 extern "C" void func_0010BA30(void*);
 extern "C" u8* func_0023ABD0(u8* p0) {
-    func_000E4520(p0);
+    TObject_Construct(p0);
     func_0010BA30(p0 + 0x20);
     *(void**)(p0 + 0x1C) = D_00850DE0;
     *(void**)(p0 + 0x48) = D_00850E10;

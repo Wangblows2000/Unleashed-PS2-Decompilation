@@ -4,7 +4,7 @@ extern "C" void func_001F8A30(void);
 extern "C" void func_001F8BE0(void);
 extern "C" void func_001F9290(void);
 extern "C" void func_001F93C0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F94D0(void);
 extern "C" void func_001F94F0(void);
@@ -403,7 +403,7 @@ L00989578:
     sw v0, 0xACC(sp)
     sw v0, 0xADC(sp)
     sw v0, 0xAEC(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0xAFC(sp)
     lui v0, 0x87
     addiu a0, sp, 0xD50
@@ -441,7 +441,7 @@ L00989578:
     addiu a0, sp, 0xDF0
     addiu v0, v0, -0x4588
     sw v0, 0xA4C(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0xA5C(sp)
     lui v0, 0x4148
     mtc1 v0, $f12
@@ -559,7 +559,7 @@ L009898C0:
     sw v0, 0x94C(sp)
     sw v0, 0x95C(sp)
     sw v0, 0x96C(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x97C(sp)
     addiu a0, sp, 0x930
     jal func_00987570
@@ -704,7 +704,7 @@ L00989AF8:
     addiu a0, sp, 0xDF0
     addiu v0, v0, -0x4588
     sw v0, 0x84C(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x85C(sp)
     lui v0, 0x87
     addiu a0, sp, 0xD40
@@ -742,7 +742,7 @@ L00989AF8:
     addiu a0, sp, 0xDF0
     addiu v0, v0, -0x4588
     sw v0, 0x7CC(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x7DC(sp)
     lui v0, 0x4120
     mtc1 v0, $f12
@@ -1370,7 +1370,7 @@ L00989E7C:
     sw v0, 0x26C(sp)
     sw v0, 0x27C(sp)
     sw v0, 0x28C(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x29C(sp)
     addiu a0, sp, 0x220
     jal func_001F8A30
@@ -1378,7 +1378,7 @@ L00989E7C:
     addiu a0, sp, 0xD30
     jal func_001F9C80
     addiu a1, sp, 0x220
-    jal func_001F9440
+    jal Vec3_Normalize
     addiu a0, sp, 0xD30
     lui v0, 0x87
     addiu a0, sp, 0xD20
@@ -1416,7 +1416,7 @@ L00989E7C:
     addiu a0, sp, 0xDF0
     addiu v0, v0, -0x4588
     sw v0, 0x1AC(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x1BC(sp)
     lui v0, 0x4148
     mtc1 v0, $f12

@@ -34,7 +34,7 @@ void* func_000DECC0();
 void func_0029DFE0(void*, char*);
 void func_000D9180(S*);
 void* func_000E59B0();
-void func_000D3030(void*);
+void DisplayerListArray_Create(void*);
 s32 func_000FC820();
 void* func_000E5920();
 void func_000E5300(void*);
@@ -58,7 +58,7 @@ extern "C" void func_0040D150(S* self) {
     func_0029DFE0(func_000DECC0(), D_007A6CD8);
     func_000D9180(self);
     self->w40 = 0;
-    func_000D3030(func_000E59B0());
+    DisplayerListArray_Create(func_000E59B0());
     self->w38 = func_000FC820();
     func_000E5300(func_000E5920());
     func_000E52F0(func_000E5920(), 2);

@@ -7,7 +7,7 @@ extern "C" void func_000D91A0(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_00119B60(void);
 extern "C" void func_0011AAD0(void);
-extern "C" void func_0011AD00(void);
+extern "C" void sq_call(void);
 extern "C" void func_001ED970(void);
 extern "C" void func_001F4550(void);
 extern "C" void func_001F46C0(void);
@@ -197,7 +197,7 @@ L004E0810:
     lw a0, 0x60(sp)
     addiu a1, zero, 0x1
     daddu a2, a1, zero
-    jal func_0011AD00
+    jal sq_call
     daddu a3, a1, zero
     daddu v0, zero, zero
     lw a1, 0x60(sp)
@@ -257,7 +257,7 @@ L004E0A28:
     lw a0, 0x40(sp)
     addiu a1, zero, 0x1
     daddu a2, a1, zero
-    jal func_0011AD00
+    jal sq_call
     daddu a3, a1, zero
     daddu v0, zero, zero
     lw a1, 0x40(sp)

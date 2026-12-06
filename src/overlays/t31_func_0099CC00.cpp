@@ -55,7 +55,7 @@ extern "C" C_0086F090 func_001F9D00(const void*);
 extern "C" void func_001F92F0(C_0086F090*, const C_0086F090&);
 extern "C" void func_001F9E20(M*, const M*);
 extern "C" void func_001F94E0(C_0086F090*, const M*);
-extern "C" void func_001F9440(C_0086F090*);
+extern "C" void Vec3_Normalize(C_0086F090*);
 struct S { char p0[4]; u16 x4; char p6[0x4D0 - 6]; u8 mtx[0x40]; char p510[0x594 - 0x510]; void* x594; };
 struct P { char p0[0x1C]; char name[1]; };
 extern "C" s32 func_0099CC00(S* s, P* p) {
@@ -77,11 +77,11 @@ extern "C" s32 func_0099CC00(S* s, P* p) {
     func_001F94E0(&d, &m2);
     d.z = 0.0f;
     if (d.x == 0.0f && d.y == 0.0f) d.x = 1.0f;
-    func_001F9440(&d);
+    Vec3_Normalize(&d);
     d.z = -0.5f;
-    func_001F9440(&d);
+    Vec3_Normalize(&d);
     func_001F94E0(&d, &o.m);
-    func_001F9440(&d);
+    Vec3_Normalize(&d);
     C_0086F5E8 o2(d);
     g->v170(&o2);
     func_00985870(s->x594);

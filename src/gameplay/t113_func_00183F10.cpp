@@ -13,7 +13,7 @@ Q func_0016DF10(S* s);
 M func_001FA1B0(const Q* q);
 V func_001FA620(const M* m, const V* v);
 V func_000DB420(void* d, const V* s);
-void func_001F9440(V* v);
+void Vec3_Normalize(V* v);
 V func_00182EA0(S* s, const V* v);
 V func_0016F6D0(const V* v, f32 f);
 }
@@ -31,7 +31,7 @@ extern "C" void func_00183F10(S* self) {
         func_000DB420(&na, &func_001FA620(&inv, &fwd));
         func_000DB420(&na, &func_00182E90(self, &na));
         na.y = 0.0f;
-        func_001F9440(&na);
+        Vec3_Normalize(&na);
     }
     if (lb < D_0087008C) {
         nb.x = 0.0f;

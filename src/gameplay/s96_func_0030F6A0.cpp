@@ -5,7 +5,7 @@ extern "C" void func_00116C00(void* L, const char* s, s32 n);
 extern "C" s32 func_0011A5C0(void* L, s32 i);
 extern "C" void func_00119AE0(void* L, s32 v);
 extern "C" void func_00119B80(void* L, s32 i);
-extern "C" s32 func_0011AD00(void* L, s32 a, s32 b, s32 c);
+extern "C" s32 sq_call(void* L, s32 a, s32 b, s32 c);
 extern "C" void func_001199F0(void* L, s32 i, void* out, void* fn);
 extern "C" void func_0011A930(void* L, s32 i, void* out);
 extern "C" void func_001F47C0(void* s, s64 v);
@@ -26,7 +26,7 @@ extern "C" s32 func_0030F6A0(void* out, void* L, const char* name, void* arg) {
     } else {
         func_00119B80(L, -2);
         func_00118F20(L);
-        if (func_0011AD00(L, 1, 1, 1) < 0) {
+        if (sq_call(L, 1, 1, 1) < 0) {
             func_00119AE0(L, top);
             ok = 0;
         } else {

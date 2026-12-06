@@ -10,7 +10,7 @@ extern "C" void func_00406220(void* p, int f);
 extern "C" void func_0043A480(void* p, int f);
 extern "C" void func_000D2850(void* p, int f);
 extern "C" void func_000E2C20(void* p, int f);
-extern "C" void func_000E45D0(void* p, int f);
+extern "C" void TObject_Destruct(void* p, int f);
 extern "C" void func_005396D0(void* p, void (*d)(), int sz, int n);
 extern "C" void func_000DB3D0();
 extern "C" void func_000D6BF0(void* p);
@@ -50,7 +50,7 @@ extern "C" char* func_00478900(char* self, s16 flags) {
         func_000D2850(self + 0x154, -1);
         func_00222E30(self + 0x144, -1);
         func_000E2C20(self + 0x20, -1);
-        func_000E45D0(self, 0);
+        TObject_Destruct(self, 0);
         if (flags > 0) func_000D6BF0(self);
     }
     return self;

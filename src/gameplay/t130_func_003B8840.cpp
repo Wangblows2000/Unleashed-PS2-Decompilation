@@ -51,7 +51,7 @@ static inline Inst3B8840* inst() {
     }
     return (Inst3B8840*)D_00873264;
 }
-extern "C" void func_003B8840(char* self) {
+extern "C" void PauseMenu_ConfirmSelection(char* self) {
     Str3B8840 s(D_007F18F0);
     func_00312420(&s, (s8)(*(s32*)(self + 0xD1C) + 0x31));
     switch (*(s32*)(self + 0xD1C)) {
@@ -81,3 +81,4 @@ extern "C" void func_003B8840(char* self) {
         break;
     }
 }
+/* PauseMenu_ConfirmSelection was func_003B8840 (address 0x003B8840); evidence: analysis/naming/names.csv */

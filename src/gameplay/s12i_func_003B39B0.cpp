@@ -24,7 +24,7 @@ extern "C" int func_003654E0(void*);
 extern "C" int func_003653E0(void*);
 extern "C" void func_00365470(void*, int);
 extern "C" void func_003DF3A0(Obj_003B39B0*);
-extern "C" void func_003E4B70(Obj_003B39B0*, void*);
+extern "C" void Mainframe_PlayAnimation(Obj_003B39B0*, void*);
 extern "C" void func_003E4880(Obj_003B39B0*, void*);
 extern "C" void func_0046C2B0(Obj_003B39B0*);
 extern "C" void func_003B3320(Obj_003B39B0*);
@@ -65,7 +65,7 @@ extern "C" void func_003B39B0(Obj_003B39B0* self) {
         switch (st) {
         case 0x2E: case 0x2F: case 0x30: case 0x31: case 0x32: case 0x33: case 0x34: case 0x35:
             if (self->state == 2) {
-                func_003E4B70(self, D_007F1088);
+                Mainframe_PlayAnimation(self, D_007F1088);
                 func_003E4880(self, D_007F1088);
             }
             if (self->state == 0) func_0046C2B0(self);
@@ -107,7 +107,7 @@ extern "C" void func_003B39B0(Obj_003B39B0* self) {
         }
         if (mode == 2) {
             if (self->state == 2) {
-                func_003E4B70(self, D_007F1088);
+                Mainframe_PlayAnimation(self, D_007F1088);
                 func_003E4880(self, D_007F1088);
             }
             if (self->state == 0) func_0046C2B0(self);

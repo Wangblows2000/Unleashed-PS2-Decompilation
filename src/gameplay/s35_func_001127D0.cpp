@@ -1,5 +1,5 @@
 #include "common.h"
-extern "C" void func_000E4520(void* t);
+extern "C" void TObject_Construct(void* t);
 extern "C" void func_000D2930(void* t);
 extern "C" void func_000DA100(void* t);
 extern "C" void func_0020EDC0(void* t);
@@ -9,7 +9,7 @@ extern "C" u8 D_0084B070[];
 extern s32 D_00870A5C;
 extern char* D_00872D94;
 extern "C" char* func_001127D0(char* t, int a1, int a2, int a3, int a4, int a5, int a6, int a7) {
-    func_000E4520(t);
+    TObject_Construct(t);
     *(void**)(t + 0x1C) = D_0084B070;
     *(s16*)(t + 0x34) = 0;
     *(s32*)(t + 0x40) = -1;

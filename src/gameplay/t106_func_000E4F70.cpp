@@ -29,7 +29,7 @@ extern "C" u16 D_00873330;
 extern "C" void* D_00872F48;
 extern "C" void func_000E3020(void*, s32);
 extern "C" s16 func_000E3060(void*, s32);
-extern "C" void func_000E4520(void*, s32);
+extern "C" void TObject_Construct(void*, s32);
 extern "C" void func_000E4CE0(void*, s32);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void* func_000E5540(void*, s32);
@@ -38,7 +38,7 @@ extern "C" void func_001ED3A0(void*);
 static inline MgrE4* mgr() {
     if (!D_00872CD8) {
         if (!D_00872C48) {
-            func_000E4520((MgrE4*)D_00877120, 0);
+            TObject_Construct((MgrE4*)D_00877120, 0);
             D_0087713C[0] = D_0084A4F0;
             D_00877120[0] = D_008709D0;
             D_00877144[0] = 0;

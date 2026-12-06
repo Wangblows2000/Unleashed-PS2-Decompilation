@@ -6,7 +6,7 @@ extern "C" void func_00164070(void);
 extern "C" void func_0016F6D0(void);
 extern "C" void func_001F8BE0(void);
 extern "C" void func_001F92E0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9510(void);
 extern "C" void func_001F9D70(void);
@@ -70,7 +70,7 @@ extern "C" asm void func_004A6A40(void) {
     addiu a0, sp, 0xE0
     addiu v0, v0, -0x5D40
     sw v0, 0x7C(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x8C(sp)
     lwc1 f2, 0xA10(s0)
     lwc1 f1, 0xB30(s0)

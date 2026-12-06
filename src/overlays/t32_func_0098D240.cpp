@@ -26,7 +26,7 @@ extern G D_0099EB40[];
 extern G D_0099EC30[];
 extern "C" C_0086BA78 func_00984190(C_0086BA78& a, const C_0086BA78& b);
 extern "C" C_0086BA78 func_00984D10(const C_0086BA78& a, const C_0086BA78& b);
-extern "C" void func_001F9440(C_0086BA78*);
+extern "C" void Vec3_Normalize(C_0086BA78*);
 extern "C" void func_001F94D0(C_0086BA78*, f32);
 extern "C" s32 func_001ECFA0(void*);
 extern "C" void func_00201E80(R*, s32);
@@ -44,7 +44,7 @@ extern "C" void func_0098D240(O* s) {
     func_00984190(s->uAF0, s->u520);
     C_0086BA78 dir(s->uCC0);
     dir.y = 0.0f;
-    func_001F9440(&dir);
+    Vec3_Normalize(&dir);
     func_001F94D0(&dir, 50.0f);
     func_00984190(D_009A0130, C_0086BA78(s->uAF0.x + dir.x, -50.0f, s->uAF0.z + dir.z));
     C_0086BA78 a;

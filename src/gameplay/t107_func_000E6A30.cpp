@@ -32,7 +32,7 @@ void func_000E1BB0(void* p, s32 a);
 void func_000D61D0(s32 a);
 void func_0029DFE0(void* p, const char* s);
 void func_000D9180(void* p);
-void func_000D3030(void* p);
+void DisplayerListArray_Create(void* p);
 void func_000E5300(void* p);
 void func_000E52E0(void* p);
 }
@@ -75,7 +75,7 @@ extern "C" void func_000E6A30(void* p) {
     func_000D61D0(1);
     func_0029DFE0(D_00872CAC->v10(), D_007A6CD8);
     func_000D9180(p);
-    func_000D3030(Get2());
+    DisplayerListArray_Create(Get2());
     func_000E5300(Get3());
     func_000E52E0(Get3());
 }

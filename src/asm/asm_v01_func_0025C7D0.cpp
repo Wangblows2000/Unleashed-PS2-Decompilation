@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_000D2F60(void);
-extern "C" void func_000D3030(void);
+extern "C" void DisplayerListArray_Create(void);
 extern "C" void func_000D3160(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000D85D0(void);
@@ -112,7 +112,7 @@ L0025C914:
     sw v0, -0x530C(gp)
     lw a0, -0x530C(gp)
 L0025C924:
-    jal func_000D3030
+    jal DisplayerListArray_Create
     nop
     lw v0, -0x5298(gp)
     bnel v0, zero, L0025C984

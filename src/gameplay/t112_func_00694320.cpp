@@ -137,7 +137,7 @@ extern "C" f32 func_00207090(W21S* s);
 extern "C" C_0084A2C0 func_00694780(W21S* s, f32 f);
 extern "C" void func_001832D0(void* e, const C_0084A2C0& v);
 extern "C" void func_00188860(void* e, f32* p);
-extern "C" void func_001F9440(C_0084A2C0& v);
+extern "C" void Vec3_Normalize(C_0084A2C0& v);
 extern "C" void func_001859B0(void* e, const C_0084A2C0& v);
 extern "C" void func_00188DC0(void* e, u32 a);
 extern "C" void func_002D62C0(void* p, s32 a);
@@ -156,7 +156,7 @@ extern "C" void func_00694320(W21S* self) {
     C_0084A2C0 v = func_00694780(self, self->unkB8);
     func_001832D0(e, v);
     f32 z = 0.0f; if (!(D_008B40A0[0] == z && D_008B40A0[1] == z && D_008B40A0[2] == z)) func_00188860(e, D_008B40A0);
-    func_001F9440(v);
+    Vec3_Normalize(v);
     if (fabsf(v.y) < D_0087028C) func_001859B0(e, v);
     e->unk_v35(CO_000DCC90_000D2760(D_0082FCA8));
     func_00188DC0(e, D_008731D0);

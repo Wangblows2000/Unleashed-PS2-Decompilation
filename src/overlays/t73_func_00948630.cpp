@@ -83,7 +83,7 @@ C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
 C_00866548 func_008D0240(const CC_001FA490& m, const C_00866548& v);
 C_00866548 func_008D0250(C_00866548& d, const C_00866548& v);
 C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-void func_001F9440(C_00866548& v);
+void Vec3_Normalize(C_00866548& v);
 CC_001FA490 func_001FA410(const C_00866548& v);
 void func_0091CB80(Owner_00948630* o, const char* n);
 }
@@ -131,7 +131,7 @@ extern "C" void func_00948630(T_00948630* s) {
         func_001F9D70(&m, func_008D1D10(func_001F9D00(m), func_008D29B0(func_001F9CF0(m), 0.5f)));
         func_008D0250(s->v60, func_008D0240(m, C_00866548(0.0f, 0.0f, 0.0f)));
         func_008D0250(s->v70, func_008D2A00(b, s->v60));
-        func_001F9440(s->v70);
+        Vec3_Normalize(s->v70);
         m = func_001FA410(func_008D1D10(s->v60, func_008D29A0(s->v70, s->f8C)));
         s->h84 = func_002AF780(GetMgr_00948630(), 0x34, &m, 0, 0);
         func_00922D30(o, 0x1CAE, 0, -1);

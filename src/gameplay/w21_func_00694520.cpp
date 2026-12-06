@@ -126,7 +126,7 @@ extern "C" s32 func_00182E50(void* e);
 extern "C" C_0084A2C0 func_00694780(W21S* s, f32 f);
 extern "C" void func_001832D0(void* e, const C_0084A2C0& v);
 extern "C" void func_00188860(void* e, f32* p);
-extern "C" void func_001F9440(C_0084A2C0& v);
+extern "C" void Vec3_Normalize(C_0084A2C0& v);
 extern "C" void func_001859B0(void* e, const C_0084A2C0& v);
 extern "C" UnkSharedPtr func_00163F10(void* p, const CO_000DCC90_000D2760& a, f32 f);
 extern "C" void func_00694520(W21S* self) {
@@ -137,7 +137,7 @@ extern "C" void func_00694520(W21S* self) {
         C_0084A2C0 v = func_00694780(self, self->unkB8);
         func_001832D0(e, v);
         f32 z = 0.0f; if (!(D_008B40A0[0] == z && D_008B40A0[1] == z && D_008B40A0[2] == z)) func_00188860(e, D_008B40A0);
-        func_001F9440(v);
+        Vec3_Normalize(v);
         if (fabsf(v.y) < D_0087028C) func_001859B0(e, v);
     }
 }

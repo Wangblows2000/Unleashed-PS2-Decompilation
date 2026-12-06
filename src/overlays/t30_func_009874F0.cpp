@@ -32,7 +32,7 @@ extern "C" s32 func_002AF860(void* mgr, s32);
 extern "C" s32 func_0039CCB0(void*, s32, M*, void*);
 extern "C" C_0086FC70 func_001F9D00(const M&);
 extern "C" C_0086FC70 func_00984C20(const C_0086FC70&, const C_0086FC70&);
-extern "C" void func_001F9440(C_0086FC70*);
+extern "C" void Vec3_Normalize(C_0086FC70*);
 extern "C" C_0086FC70 func_00985F60(const C_0086FC70&, const C_0086FC70&);
 extern "C" void func_001F9D70(M*, const C_0086FC70&);
 extern "C" C_0086FC70 func_009848E0(O*);
@@ -76,7 +76,7 @@ extern "C" void func_009874F0(O* s) {
         }
         C_0086FC70 a = func_001F9D00(q);
         C_0086FC70 b = func_00984C20(a, s->u1190);
-        func_001F9440(&b);
+        Vec3_Normalize(&b);
         func_001F9D70(&q, func_00985F60(a, b));
         s->u12D8 = func_002AF780(Mgr(), 0xA5, &q, 0, 1);
         s->u12DC = 1;

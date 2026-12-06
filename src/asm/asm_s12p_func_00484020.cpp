@@ -24,7 +24,7 @@ extern "C" void func_00391000(void);
 extern "C" void func_00484AD0(void);
 extern "C" void func_00484C60(void);
 #pragma schedule off
-extern "C" asm void func_00484020(void) {
+extern "C" asm void CSonicStateHangOnIvy_VFunc04(void) {
     addiu sp, sp, -0x140
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -348,4 +348,4 @@ L004844A0:
     addiu sp, sp, 0x140
 }
 #pragma schedule on
-
+/* CSonicStateHangOnIvy_VFunc04 was func_00484020 (address 0x00484020); evidence: analysis/naming/names.csv */

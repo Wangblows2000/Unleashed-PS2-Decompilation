@@ -10,7 +10,7 @@ extern "C" void func_00182E40(void);
 extern "C" void func_00184920(void);
 extern "C" void func_001E6A50(void);
 extern "C" void func_001F93B0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_001F9C80(void);
@@ -71,7 +71,7 @@ L001E0E30:
     sw zero, 0x84(sp)
     sw v0, 0x5C(sp)
     sw v0, 0x6C(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x7C(sp)
     b L001E0EE8
     nop
@@ -97,7 +97,7 @@ L001E0E90:
     b L001E0EE8
     sw v0, 0x4C(sp)
 L001E0EE0:
-    jal func_001F9440
+    jal Vec3_Normalize
     nop
 L001E0EE8:
     lui v0, 0x85

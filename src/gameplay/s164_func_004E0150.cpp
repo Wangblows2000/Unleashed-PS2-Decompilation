@@ -30,7 +30,7 @@ extern "C" void func_000E4C90(void* p);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(void* p, void (*f)(), void* o);
 extern "C" void* func_000E5540(void* p, s32 n);
-extern "C" void func_000E4520(Self* s, void* b);
+extern "C" void TObject_Construct(Self* s, void* b);
 extern "C" void func_000D2930(void* p);
 extern "C" void func_000FD090(void* p);
 extern "C" void func_002E4BF0(void* p);
@@ -53,7 +53,7 @@ extern "C" Self* func_004E0150(Self* self, s32 a, s32 b, s32 c) {
         }
         D_00872CD8 = D_00877120;
     }
-    func_000E4520(self, func_000E5540(D_00872CD8, 3));
+    TObject_Construct(self, func_000E5540(D_00872CD8, 3));
     self->vt1C = D_0085CF20;
     func_000D2930(self->a20);
     self->n4C = a;

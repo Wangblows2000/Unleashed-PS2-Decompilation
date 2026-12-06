@@ -6,7 +6,7 @@ extern "C" u8 D_0084A1E0[];
 extern "C" u8 D_0084A1C0[];
 extern "C" u8 D_007A63B0[];
 extern u32 D_00870990;
-extern "C" void func_000D3030(u32* self) {
+extern "C" void DisplayerListArray_Create(u32* self) {
     func_000D6480(1);
     u32 i = 0;
     goto test;
@@ -35,3 +35,4 @@ extern "C" void func_000D3030(u32* self) {
     if (i < 0x12) goto body;
     func_000D64A0();
 }
+/* DisplayerListArray_Create was func_000D3030 (address 0x000D3030); evidence: analysis/naming/names.csv */

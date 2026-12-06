@@ -19,7 +19,7 @@ extern "C" Vec func_0016F6D0(const Vec& v, f32 f);
 extern "C" Vec func_001FA620(void* m, const Vec& v);
 extern "C" Vec func_001DA7A0(const Vec& a, const Vec& b);
 extern "C" Vec func_000DB420(Vec& d, const Vec& s);
-extern "C" void func_001F9440(Vec* v);
+extern "C" void Vec3_Normalize(Vec* v);
 extern "C" void func_001F94F0(Vec* a, const Vec* b);
 extern "C" f32 func_0067AFC8(f32 f);
 extern "C" s32 func_00226D00(Arr* self, Arr* other, void* m) {
@@ -36,7 +36,7 @@ extern "C" s32 func_00226D00(Arr* self, Arr* other, void* m) {
         Vec c = func_000ED2F0(b, a);
         Vec d = func_001FA620(m, func_000ED2F0(pj->v, qj->v));
         func_000DB420(n, func_001DA7A0(d, c));
-        func_001F9440(&n);
+        Vec3_Normalize(&n);
         if (i == 0) {
             Vec u(pi->v);
             Vec w(qi->v);

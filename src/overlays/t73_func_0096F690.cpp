@@ -57,7 +57,7 @@ f32* func_00164090(T_0096F690* s);
 C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
 f32 func_001F93B0(const C_00866548& v);
 f32 func_001F93A0(const C_00866548& v);
-void func_001F9440(C_00866548& v);
+void Vec3_Normalize(C_00866548& v);
 void func_001F94D0(C_00866548& v, f32 f);
 f32 func_001F96E0(const C_00866548& a, const C_00866548& b);
 s32 func_0039CC40(P594_0096F690* p);
@@ -95,7 +95,7 @@ extern "C" void func_0096F690(T_0096F690* s) {
             if (s->i80) {
                 C_00866548 w(o->vA70);
                 w.y = 0.0f;
-                func_001F9440(w);
+                Vec3_Normalize(w);
                 o->vA70.x = w.x * o->fC7C;
                 o->vA70.z = w.z * o->fC7C;
             } else if (func_00969840(o)) {

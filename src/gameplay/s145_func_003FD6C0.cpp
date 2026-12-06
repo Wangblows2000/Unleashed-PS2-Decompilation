@@ -20,7 +20,7 @@ extern "C" void func_000DA100(void*);
 extern "C" void func_003D7E60(void*);
 extern "C" void func_001F9760(void*, void*);
 extern "C" void* func_000D6BD0(int);
-extern "C" void func_000E4520(void*, int);
+extern "C" void TObject_Construct(void*, int);
 extern "C" char* func_00552A30(void*, int, int);
 extern "C" char* func_0059DE20(char*, f32);
 static inline SB* getB() {
@@ -52,7 +52,7 @@ extern "C" char* func_003FD6C0(char* t, char* src) {
     if (!D_008735BC) {
         char* s0;
         if ((s0 = (char*)func_000D6BD0(0x24)) != 0) {
-            func_000E4520(s0, func_000E5540(getB(), 3));
+            TObject_Construct(s0, func_000E5540(getB(), 3));
             *(void**)(s0 + 0x1C) = D_00857A30;
             *(int*)(s0 + 0x20) = 0;
             char* a = func_00552A30(D_00872F58, 0x20, 0x26);

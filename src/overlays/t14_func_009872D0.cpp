@@ -49,7 +49,7 @@ extern "C" void func_001FA490(Q*, void*);
 extern "C" C_0086FC70 func_001F9D00(const C_0086FC70&);
 extern "C" C_0086FC70 func_00984890(void*, const C_0086FC70&);
 extern "C" C_0086FC70 func_00984C20(const C_0086FC70&, void*);
-extern "C" void func_001F9440(C_0086FC70*);
+extern "C" void Vec3_Normalize(C_0086FC70*);
 extern "C" C_0086FC70 func_00985F60(const C_0086FC70&, const C_0086FC70&);
 extern "C" void func_001F9D70(Q*, const C_0086FC70&);
 extern "C" s32 func_002C5D30(s32, const void*, f32, s32, s32);
@@ -72,7 +72,7 @@ extern "C" void func_009872D0(O* s) {
         func_00984890(s->uD80, func_001F9D00(*(C_0086FC70*)&q));
         C_0086FC70 t60 = func_001F9D00(*(C_0086FC70*)&q);
         C_0086FC70 t50 = func_00984C20(t60, s->u1260);
-        func_001F9440(&t50);
+        Vec3_Normalize(&t50);
         func_001F9D70(&q, func_00985F60(t60, t50));
         if (!D_00873234) {
             if (!D_008744BC) {

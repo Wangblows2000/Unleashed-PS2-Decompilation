@@ -8,7 +8,7 @@ extern "C" void func_000E4C90(void* p);
 extern "C" void func_000E4CE0(void* p, int n);
 extern "C" void func_00539F80(void* o, void* d, void* l);
 extern "C" void* func_000E5540(void* p, int n);
-extern "C" void func_000E4520(void* p, void* q);
+extern "C" void TObject_Construct(void* p, void* q);
 extern "C" void func_000D2930(void* p);
 extern "C" void* func_000D6BD0(unsigned int n);
 struct CC_00420EC0 {
@@ -28,7 +28,7 @@ static inline void* getPool() {
     return D_00872CD8;
 }
 extern "C" char* func_00422060(char* self, void* a) {
-    func_000E4520(self, func_000E5540(getPool(), 0xC));
+    TObject_Construct(self, func_000E5540(getPool(), 0xC));
     *(void**)(self + 0x1C) = D_00858B00;
     func_000D2930(self + 0x20);
     CC_00420EC0* p = new CC_00420EC0(a);

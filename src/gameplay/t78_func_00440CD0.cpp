@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" void* func_000D6BD0(unsigned int n);
-extern "C" void func_000E4520(void* p, void* a);
+extern "C" void TObject_Construct(void* p, void* a);
 extern "C" void func_00539740(void* p, void* ctor, void* dtor, int size, int n);
 extern "C" void func_00440B80();
 extern "C" void func_004408D0();
@@ -16,7 +16,7 @@ extern "C" S_00440CD0* func_00440CD0(void* a) {
     if (D_008736C4) return D_008736C4;
     S_00440CD0* p;
     if ((p = (S_00440CD0*)func_000D6BD0(0x2C8)) != 0) {
-        func_000E4520(p, a);
+        TObject_Construct(p, a);
         p->vt1C = D_00859420;
         p->a20 = 0;
         p->a24 = 0;

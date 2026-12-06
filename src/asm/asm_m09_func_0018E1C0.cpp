@@ -14,7 +14,7 @@ extern "C" void func_001F92E0(void);
 extern "C" void func_001F92F0(void);
 extern "C" void func_001F9300(void);
 extern "C" void func_001F9310(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_0067AFC8(void);
@@ -107,7 +107,7 @@ L0018E2FC:
     daddu a1, s1, zero
     jal func_001F9310
     daddu a2, s0, zero
-    jal func_001F9440
+    jal Vec3_Normalize
     addiu a0, sp, 0x220
     lui v0, 0x85
     daddu a1, s5, zero

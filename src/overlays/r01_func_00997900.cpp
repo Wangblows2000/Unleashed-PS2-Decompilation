@@ -50,7 +50,7 @@ extern "C" C_0086F090 func_009853F0(C_0086F090*, const C_0086F090&);
 extern "C" void func_0098A670(void*);
 extern "C" void func_0098A690(void*, C_0086F090*);
 extern "C" C_0086F090 func_009866C0(C_0086F090*, const C_0086F090&);
-extern "C" void func_001F9440(C_0086F090*);
+extern "C" void Vec3_Normalize(C_0086F090*);
 extern "C" C_0086F090 func_00997CB0(C_0086F090*, f32);
 extern "C" void func_001F92F0(C_0086F090*, const C_0086F090&);
 extern "C" void func_001F94D0(C_0086F090*, f32);
@@ -91,7 +91,7 @@ extern "C" void func_00997900(P* t, O* o) {
     func_0098A690(o, &w);
     C_0086F090 c(q.v);
     func_009853F0(&t->v10, func_009866C0(&w, c));
-    func_001F9440(&t->v10);
+    Vec3_Normalize(&t->v10);
     func_001F92F0(&c, func_00997CB0(&t->v10, o->f1060));
     Set(&s2->v50, c);
     C_0086F410 r;

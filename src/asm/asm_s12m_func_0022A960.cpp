@@ -5,7 +5,7 @@ extern "C" void func_000DB420(void);
 extern "C" void func_000ED2F0(void);
 extern "C" void func_000ED300(void);
 extern "C" void func_001DA7A0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94D0(void);
 extern "C" void func_001FA590(void);
 extern "C" void func_001FA620(void);
@@ -200,7 +200,7 @@ L0022AB10:
     addiu a0, sp, 0x170
     addiu v0, v0, -0x5D40
     sw v0, 0xFC(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x10C(sp)
     addiu a0, sp, 0x170
     jal func_001F94D0

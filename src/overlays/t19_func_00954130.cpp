@@ -19,7 +19,7 @@ extern "C" UnkVirt_00954130* func_00164070(void* a);
 extern "C" C_00866548 func_008D0250(C_00866548* a, const C_00866548& b);
 extern "C" C_00866548 func_001F9C90(void* m);
 extern "C" C_00866548 func_001F9CA0(void* m);
-extern "C" void func_001F9440(C_00866548* v);
+extern "C" void Vec3_Normalize(C_00866548* v);
 extern "C" void func_001F94D0(C_00866548* v, f32 k);
 extern "C" C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
 extern "C" char* func_002EF2E0();
@@ -32,10 +32,10 @@ extern "C" void func_00954130(char* self, C_00866548* p) {
     } else {
         func_008D0250(&v, func_001F9CA0(s->v24()));
     }
-    func_001F9440(&v);
+    Vec3_Normalize(&v);
     func_001F94D0(&v, 20.0f);
     func_008D0250(p, func_008D1D10(*p, v));
-    func_001F9440(p);
+    Vec3_Normalize(p);
     f32 f = *(f32*)(func_002EF2E0() + 0xC);
     *(f32*)(b + 0xCD0) = p->x * f;
     *(f32*)(b + 0xCD8) = p->z * f;

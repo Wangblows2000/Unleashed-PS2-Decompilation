@@ -17,7 +17,7 @@ C_0084A2C0 func_000DB420(C_0084A2C0& a, const C_0084A2C0& b);
 C_0084A2C0 func_001FA620(const M& m, const C_0084A2C0& v);
 C_0084A2C0 func_001DA7A0(const C_0084A2C0& a, const C_0084A2C0& b);
 f32 func_001F93A0(C_0084A2C0* v);
-f32 func_001F9440(C_0084A2C0* v);
+f32 Vec3_Normalize(C_0084A2C0* v);
 }
 extern "C" void func_00226AB0(Out* out, const C_0084A2C0* p1, const C_0084A2C0* p2, const C_0084A2C0* p3,
                               C_0084A2C0* up, const M* m, f32* acc, s32 flat, f32 b, C_0084A2C0* dir) {
@@ -34,15 +34,15 @@ extern "C" void func_00226AB0(Out* out, const C_0084A2C0* p1, const C_0084A2C0* 
         if (func_001F93A0(&v130) < 0.01f) {
             func_000DB420(v130, *dir);
         } else {
-            len = func_001F9440(&v130);
+            len = Vec3_Normalize(&v130);
             func_000DB420(*dir, v130);
         }
     } else {
-        len = func_001F9440(&v130);
+        len = Vec3_Normalize(&v130);
     }
     C_0084A2C0 v120 = func_001FA620(*m, func_000ED2F0(*p2, *p3));
     C_0084A2C0 v110 = func_001DA7A0(v120, v130);
-    func_001F9440(&v110);
+    Vec3_Normalize(&v110);
     out->a = *acc;
     out->b = b;
     out->px = v140.x;

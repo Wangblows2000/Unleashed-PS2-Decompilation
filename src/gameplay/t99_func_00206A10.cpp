@@ -65,7 +65,7 @@ extern "C" void func_001856E0(P*, s32);
 extern "C" void func_001856D0(P*, s32);
 extern "C" void func_00183660(P*);
 extern "C" void func_00185AB0(P*, f32);
-extern "C" void func_001F9440(V*);
+extern "C" void Vec3_Normalize(V*);
 extern "C" void func_001859B0(P*, const V&);
 extern "C" void func_000DCC90(void*, void*);
 extern "C" void func_000D2760(void*, s32);
@@ -92,7 +92,7 @@ extern "C" void func_00206A10(S20* s) {
     func_001856D0(pl, 4);
     func_00183660(pl);
     func_00185AB0(pl, -1.0f);
-    func_001F9440(&d);
+    Vec3_Normalize(&d);
     if (fabsf(d.y) < 0.9f) func_001859B0(pl, d);
     s->b90 = 0;
     func_000DCC90(&tmp, D_007C4040);

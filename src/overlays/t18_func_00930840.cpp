@@ -8,7 +8,7 @@ extern "C" void* D_00872D88;
 extern "C" s8 D_00873F8C;
 extern "C" u8 D_00948130[];
 extern "C" u8 D_00948BE0[];
-extern "C" void func_000E4520(void* self, void* h);
+extern "C" void TObject_Construct(void* self, void* h);
 extern "C" void func_0010BA30(void* p);
 extern "C" void func_001FA490(void* out, const void* in);
 extern "C" void func_001F94C0(void* p);
@@ -29,7 +29,7 @@ static inline void* Reg() {
     return D_00872D88;
 }
 extern "C" u8* func_00930840(u8* self, void* h) {
-    func_000E4520(self, h);
+    TObject_Construct(self, h);
     func_0010BA30(self + 0x20);
     *(void**)(self + 0x1C) = D_00865D10;
     *(void**)(self + 0x48) = D_00865D40;

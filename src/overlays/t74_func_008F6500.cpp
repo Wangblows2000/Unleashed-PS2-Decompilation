@@ -68,7 +68,7 @@ s32 func_00279020(O* o, const C_00866548& v);
 s32 func_008F1C20(O* o, s32 a, s32 b, s32 c);
 void func_008F1C70(O* o);
 Prm* func_002EE230();
-f32 func_001F9440(C_00866548& v);
+f32 Vec3_Normalize(C_00866548& v);
 void func_008F0970(O* o, void* p);
 s32 func_008F2460(O* o, f32 k);
 void func_008F1B80(O* o, s32 a);
@@ -96,7 +96,7 @@ extern "C" void func_008F6500(T* s) {
     o->iA60 += func_008F1C20(o, o->iA60, func_00279020(o, d), 0x71C);
     func_008F1C70(o);
     f32 k = func_002EE230()->fC;
-    f32 len = func_001F9440(d);
+    f32 len = Vec3_Normalize(d);
     if (o->iB0C == 2) {
         func_008F0970(o, D_009764E0);
         return;

@@ -49,13 +49,13 @@ extern "C" void* func_0016B850(void*);
 extern "C" s32 func_009941A0(void*, s32);
 extern "C" void func_003A2060(void*, C_0086EFB8*);
 extern "C" C_0086F090 func_009866C0(C_0086F090*, void*);
-extern "C" void func_001F9440(C_0086F090*);
+extern "C" void Vec3_Normalize(C_0086F090*);
 extern "C" f32 func_001F9300(C_0086F090*, C_0086F090*);
 extern "C" void func_001F94D0(C_0086F090*, f32);
 extern "C" void func_001F92F0(C_0086F090*, C_0086F090*);
 extern "C" f32 func_001F93A0(C_0086F090*);
 static inline bool check(C_0086F090& a, C_0086F090& b) {
-    func_001F9440(&a);
+    Vec3_Normalize(&a);
     f32 dot = func_001F9300(&a, &b);
     if (dot > 75.0f) return false;
     if (dot < 30.0f) return false;
@@ -74,7 +74,7 @@ extern "C" void func_0099A210(O_0099A210* o) {
     bool ok = true;
     C_0086F090 a(o->vecEA0);
     C_0086F090 b(d);
-    func_001F9440(&a);
+    Vec3_Normalize(&a);
     f32 dot = func_001F9300(&a, &b);
     if (dot > 75.0f || dot < 30.0f) {
         ok = false;

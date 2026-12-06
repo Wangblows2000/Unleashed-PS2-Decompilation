@@ -66,7 +66,7 @@ s32 func_008D2A30(Owner_008DAAF0* o, const C_00866548& v);
 char* func_002ED320();
 s32 func_008D2D30(Owner_008DAAF0* o, s32 a, s32 b, s32 c);
 void func_008D2DD0(Owner_008DAAF0* o);
-f32 func_001F9440(C_00866548& v);
+f32 Vec3_Normalize(C_00866548& v);
 f32 func_001F93A0(const C_00866548& v);
 s32 func_008D2A10(Owner_008DAAF0* o);
 s32 func_008D4C40(Owner_008DAAF0* o);
@@ -117,7 +117,7 @@ extern "C" void func_008DAAF0(T_008DAAF0* s, Owner_008DAAF0* o) {
     func_002ED320();
     C_00866548 dir = func_008D2A00(o->vD10, o->v520);
     dir.y = 0.0f;
-    f32 dl = func_001F9440(dir);
+    f32 dl = Vec3_Normalize(dir);
     s32 b2 = 1;
     f32 len = func_001F93A0(d);
     s32 b1 = 0;

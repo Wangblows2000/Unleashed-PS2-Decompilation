@@ -13,7 +13,7 @@ extern "C" void func_00116C00(L* l, const char* s, int n);
 extern "C" int func_0011A5C0(L* l, int n);
 extern "C" void func_00119AE0(L* l, int n);
 extern "C" void func_00119B80(L* l, int n);
-extern "C" int func_0011AD00(L* l, int a, int b, int c);
+extern "C" int sq_call(L* l, int a, int b, int c);
 extern "C" void func_003173C0(void* d, R* s);
 struct Tag {};
 static inline void* get(L* l, int i) {
@@ -33,7 +33,7 @@ static inline int push(L* l) {
     if (func_0011A5C0(l, -2) < 0) { func_00119AE0(l, top); return 0; }
     func_00119B80(l, -2);
     func_00118F20(l);
-    if (func_0011AD00(l, 1, 1, 1) < 0) { func_00119AE0(l, top); return 0; }
+    if (sq_call(l, 1, 1, 1) < 0) { func_00119AE0(l, top); return 0; }
     func_00119B80(l, -2);
     return 1;
 }

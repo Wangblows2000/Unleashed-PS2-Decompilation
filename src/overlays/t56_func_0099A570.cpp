@@ -185,7 +185,7 @@ extern "C" UnkVirt_0099A570* func_001ED790(void*, s32, s32);
 extern "C" void* func_0016B850(void*);
 extern "C" C_0086F090 func_009866C0(const C_0086F090*, const C_0086F090*);
 extern "C" C_0086F090 func_009853F0(const C_0086F090&, const C_0086F090&);
-extern "C" void func_001F9440(C_0086F090*);
+extern "C" void Vec3_Normalize(C_0086F090*);
 extern "C" void func_001F94D0(C_0086F090*, f32);
 extern "C" void func_001F92F0(C_0086F090*, const C_0086F090*);
 extern "C" void func_001F92E0(C_0086F090*, const C_0086F090*);
@@ -225,7 +225,7 @@ extern "C" s32 func_0099A570(O* s, Msg* m) {
         p->v63(&q);
         func_009853F0(s->v5A0, func_009866C0(&s->pE70->v520, &s->v520));
         s->v5A0.y = -20.0f;
-        func_001F9440(&s->v5A0);
+        Vec3_Normalize(&s->v5A0);
         func_001F94D0(&s->v5A0, s->pE70->f1354);
         func_0023AF60(s, s->uEF0);
         void* sh = func_001FEE70(CC_001FE730(0x13), CC_001FE960(0x13));

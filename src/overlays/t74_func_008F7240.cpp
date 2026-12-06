@@ -77,7 +77,7 @@ void func_002AFA30(void* m, s32 h, Mtx* mtx);
 void func_002AFBD0(void* m, s32 h);
 void func_001F9D70(Mtx* m, const C_00866548& v);
 void func_001F9F00(Mtx* m, f32 k);
-f32 func_001F9440(C_00866548& v);
+f32 Vec3_Normalize(C_00866548& v);
 f32 func_001F93A0(const C_00866548& v);
 void func_001F94D0(C_00866548* v, f32 k);
 f32 func_001F96E0(const C_00866548& a, const C_00866548& b);
@@ -132,7 +132,7 @@ extern "C" void func_008F7240(T* s) {
             o->iA40 = 0;
             if (dot > 0.0f) {
                 C_00866548 e = func_008D2A00(func_008F0CC0(o), o->v520);
-                if ((s->f70 = func_001F9440(e)) < 1.5f) {
+                if ((s->f70 = Vec3_Normalize(e)) < 1.5f) {
                     func_008F1960(o, 0xB, 1, 0, 0.2f);
                     s->i7C = 4;
                 }

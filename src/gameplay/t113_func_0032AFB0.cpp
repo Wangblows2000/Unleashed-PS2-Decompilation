@@ -25,7 +25,7 @@ V func_001FA590(const M* m, const V* v);
 V func_001FA620(const M* m, const V* v);
 V func_000DB420(void* d, const V* s);
 V func_001F9510(const V* a, void* b, f32 f);
-void func_001F9440(void* p);
+void Vec3_Normalize(void* p);
 V func_000ED2F0(void* a, void* b);
 f32 func_0067B4B8(f32 a, f32 b);
 }
@@ -41,7 +41,7 @@ extern "C" void func_0032AFB0(u8* self) {
     func_000DB420(self + 0x90, &func_001FA590(&m.m, &V(self + 0x64)));
     func_000DB420(self + 0xA0, &func_001FA620(&m.m, &V(self + 0x70)));
     func_000DB420(self + 0xA0, &func_001F9510(&V(0.0f, 1.0f, 0.0f), self + 0xA0, D_008719E8));
-    func_001F9440(self + 0xA0);
+    Vec3_Normalize(self + 0xA0);
     func_000DB420(self + 0xB0, &func_001FA590(&m.m, &V(self + 0x7C)));
     if (res == 0) *(f32*)(self + 0xC0) = D_008719FC; else *(f32*)(self + 0xC0) = D_00871A00;
     V g = func_000ED2F0(self + 0xB0, self + 0x90);

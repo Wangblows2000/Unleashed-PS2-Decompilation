@@ -14,7 +14,7 @@ extern "C" void func_001EF220(void);
 extern "C" void func_001EF2D0(void);
 extern "C" void func_001F8A30(void);
 extern "C" void func_001F93A0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F96E0(void);
 extern "C" void func_001F9760(void);
@@ -400,7 +400,7 @@ L0031E6C4:
     addiu a1, sp, 0x370
     jal func_000ED2F0
     addiu a2, sp, 0x2D0
-    jal func_001F9440
+    jal Vec3_Normalize
     addiu a0, sp, 0x2A0
     lui v0, 0x85
     addiu a0, sp, 0x290

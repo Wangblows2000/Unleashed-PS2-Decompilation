@@ -8,7 +8,7 @@ extern "C" void func_000E4C90(void* p);
 extern "C" void func_000E4CE0(void* p, s32 f);
 extern "C" void func_00539F80(void* obj, void* dtor, void* chain);
 extern "C" int func_000E5540(void* p, int n);
-extern "C" void func_000E4520(void* t, int a);
+extern "C" void TObject_Construct(void* t, int a);
 extern "C" void func_000FD090(void* p);
 extern "C" void* func_000D6BD0(int n);
 extern "C" void* func_0068E220(void* p);
@@ -21,7 +21,7 @@ extern "C" void* func_0068EEF0(char* t) {
         }
         D_00872CD8 = D_00877120;
     }
-    func_000E4520(t, func_000E5540(D_00872CD8, 0xC));
+    TObject_Construct(t, func_000E5540(D_00872CD8, 0xC));
     *(void**)(t + 0x1C) = D_00861CB0;
     *(int*)(t + 0x24) = 0;
     *(int*)(t + 0x28) = 3;

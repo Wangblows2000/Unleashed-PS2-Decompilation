@@ -9,7 +9,7 @@ extern "C" void* D_00872D88;
 extern s8 D_00872D50;
 extern u8 D_0087C7C0[];
 extern u8 D_00890C60[];
-extern "C" void func_000E4520(void*, void*);
+extern "C" void TObject_Construct(void*, void*);
 extern "C" void func_0010BA30(void*);
 extern "C" void func_001F94C0(void*);
 extern "C" void func_002DAB00(char*, void*);
@@ -35,7 +35,7 @@ static inline void* Mgr() {
     return D_00872D88;
 }
 extern "C" O_00379180* func_00379180(O_00379180* s, s32 a, void* b) {
-    func_000E4520(s, b);
+    TObject_Construct(s, b);
     func_0010BA30(s->m20);
     s->vt1C = D_00855170;
     s->vt48 = D_008551A0;

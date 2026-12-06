@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000E3020(void);
 extern "C" void func_000E3060(void);
-extern "C" void func_000E4520(void);
+extern "C" void TObject_Construct(void);
 extern "C" void func_000E48A0(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_00539F80(void);
@@ -29,7 +29,7 @@ extern "C" asm void func_000E5140(void) {
     nop
     lui a0, 0x87
     daddu a1, zero, zero
-    jal func_000E4520
+    jal TObject_Construct
     addiu a0, a0, 0x7120
     lui v1, 0x85
     lui a0, 0x87
@@ -70,7 +70,7 @@ L000E51FC:
     nop
     lui a0, 0x87
     daddu a1, zero, zero
-    jal func_000E4520
+    jal TObject_Construct
     addiu a0, a0, 0x7120
     lui v1, 0x85
     lui a0, 0x87

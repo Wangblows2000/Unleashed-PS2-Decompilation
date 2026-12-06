@@ -18,7 +18,7 @@ extern "C" V func_001F9D00(const void*);
 extern "C" V func_001F9C90(const void*);
 extern "C" V func_00985B10(const V*, const V*);
 extern "C" V func_00984220(V*, const V*);
-extern "C" f32 func_001F9440(V*);
+extern "C" f32 Vec3_Normalize(V*);
 extern "C" M func_001F8A30(const void*);
 extern "C" V func_001F9C80(const M*);
 extern "C" f32 func_0067B4B8(f32, f32);
@@ -35,7 +35,7 @@ extern "C" void func_00985DD0(S* s) {
     V dir = func_001F9C90(s->uC40);
     if (s->uA7C == 1) {
         V d = func_00985B10(&s->u9F0, &pos);
-        func_001F9440(&d);
+        Vec3_Normalize(&d);
         const M& mm = func_001F8A30(s->u530);
         V f = func_001F9C80(&mm);
         f32 h = func_00278F40(s, deg(func_0067B4B8(f.x, f.z))); f32 cur = h + s->fA68;
@@ -56,7 +56,7 @@ extern "C" void func_00985DD0(S* s) {
             off = 0.0f;
             func_00984220(&v, &func_00985B10(&s->u9F0, &pos));
         }
-        func_001F9440(&v);
+        Vec3_Normalize(&v);
         M m;
         func_00987980(s, D_009A3720[0], &m);
         V t = func_001F9C90(&m);

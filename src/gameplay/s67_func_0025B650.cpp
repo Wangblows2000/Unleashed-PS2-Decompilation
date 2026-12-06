@@ -12,7 +12,7 @@ extern char D_007A6CD8[];
 extern "C" void func_0029DFE0(int, void*);
 extern "C" void func_000D9180(void*);
 extern "C" int func_000E59B0();
-extern "C" int func_000D3030(int);
+extern "C" int DisplayerListArray_Create(int);
 extern "C" int func_000FC820();
 extern "C" int func_000E5920();
 extern "C" void func_000E5300(int);
@@ -32,7 +32,7 @@ extern "C" void func_0025B650(int* p) {
     func_0029DFE0(func_000DECC0(), D_007A6CD8);
     func_000D9180(p);
     p[7] = 0;
-    func_000D3030(func_000E59B0());
+    DisplayerListArray_Create(func_000E59B0());
     p[1] = func_000FC820();
     func_000E5300(func_000E5920());
     func_000E52F0(func_000E5920(), 2);

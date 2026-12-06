@@ -6,7 +6,7 @@ extern "C" void func_000DCD20(void);
 extern "C" void func_000FEAD0(void);
 extern "C" void func_00100740(void);
 extern "C" void func_0011AAD0(void);
-extern "C" void func_0011AD00(void);
+extern "C" void sq_call(void);
 extern "C" void func_001F46B0(void);
 extern "C" void func_001F46C0(void);
 extern "C" void func_001F4700(void);
@@ -230,7 +230,7 @@ L002C8588:
     lw a0, 0x4D0(sp)
     addiu a1, zero, 0x1
     daddu a2, a1, zero
-    jal func_0011AD00
+    jal sq_call
     daddu a3, a1, zero
     daddu v0, zero, zero
     lw a1, 0x4D0(sp)

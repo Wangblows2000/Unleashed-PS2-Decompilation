@@ -19,7 +19,7 @@ extern "C" V func_00987970(const V*, f32);
 extern "C" V func_00984220(V*, const V*);
 extern "C" s32 func_0098D000(S*);
 extern "C" f32 func_001F93A0(const V*);
-extern "C" f32 func_001F9440(V*);
+extern "C" f32 Vec3_Normalize(V*);
 extern "C" V func_001F7E60();
 extern "C" double func_00688688(f32);
 extern "C" double func_00688B18(double, double);
@@ -48,7 +48,7 @@ extern "C" void func_0098AA70(S* s) {
             V d = func_00985B10(&w, &s->u9E0);
             d.y = 0.0f;
             if (func_001F93A0(&d) < 4.5f) {
-                func_001F9440(&d);
+                Vec3_Normalize(&d);
                 func_00984220(&w, &func_00987960(&s->u9E0, &func_00987970(&d, 4.5f)));
                 w.y = s->uCA0.y;
             }
@@ -61,7 +61,7 @@ extern "C" void func_0098AA70(S* s) {
         double b = func_00688B18(0.5, func_00688688(g * (tt * tt)));
         double c = func_00688A58(a, b);
         u.y = func_00689188(func_00688D68(c, func_00688688(1.5f)));
-        s->uDA8 = func_001F9440(&u);
+        s->uDA8 = Vec3_Normalize(&u);
         func_00984220(&s->uD90, &u);
         break;
     }

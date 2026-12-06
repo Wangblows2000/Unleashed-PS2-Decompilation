@@ -2,7 +2,7 @@
 extern "C" void func_000E4C90(void* p);
 extern "C" void func_000E4CE0(void* p, int f);
 extern "C" void* func_000E5540(void* p, int k);
-extern "C" void func_000E4520(void* p, void* q);
+extern "C" void TObject_Construct(void* p, void* q);
 extern "C" void func_00430430(void* p);
 extern "C" void* __register_global_object(void* obj, void* dtor, void* node);
 extern "C" char D_00877120[];
@@ -20,7 +20,7 @@ extern "C" S* func_00430310(S* s) {
         }
         D_00872CD8 = D_00877120;
     }
-    func_000E4520(s, func_000E5540(D_00872CD8, 3));
+    TObject_Construct(s, func_000E5540(D_00872CD8, 3));
     s->vt = D_00859230;
     s->f20 = 0;
     s->f24 = 0;

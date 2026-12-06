@@ -20,7 +20,7 @@ C_0084A2C0 func_001F9C80(M*);
 Q func_001F8AC0(C_0084A2C0*, s32);
 void func_001FA1B0(M*, Q*);
 C_0084A2C0 func_0016FF70(C_0084A2C0*);
-void func_001F9440(C_0084A2C0*);
+void Vec3_Normalize(C_0084A2C0*);
 extern u8 D_00874C40[]; extern u8 D_008802D0[];
 extern void* D_00872CC0;
 extern s8 D_00872C34;
@@ -61,7 +61,7 @@ extern "C" void func_001EF530(O* self) {
     M m2;
     func_001FA1B0(&m2, &func_001F8AC0(&a, (s32)(182.04443359375f * D_00872F4C)));
     C_0084A2C0 r = func_0016FF70(&func_001F9C80(&m2));
-    func_001F9440(&r);
+    Vec3_Normalize(&r);
     self->f190 = pos.x + r.x * D_00872F50;
     self->f194 = pos.y + h;
     self->f198 = pos.z + r.z * D_00872F50;

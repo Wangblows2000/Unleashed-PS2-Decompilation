@@ -20,7 +20,7 @@ extern "C" UnkVirt_00170090* func_00170A40();
 extern "C" V func_001835D0(UnkVirt_00170090* o);
 extern "C" f32 func_001F9300(const V* a, const V* b);
 extern "C" V func_001F9310(const V* a, const V* b);
-extern "C" void func_001F9440(V* a);
+extern "C" void Vec3_Normalize(V* a);
 extern "C" void func_001F9B80(M* m, const V* a, const V* b, const V* c);
 extern "C" void func_001FA0E0(M* m);
 extern "C" void func_00183ED0(UnkVirt_00170090* o, M* a, M* b);
@@ -34,12 +34,12 @@ extern "C" void func_00170090() {
     M m2;
     if (fabsf(func_001F9300(&b, &c)) > 0.9f) {
         V n = func_001F9310(&a, &c);
-        func_001F9440(&n);
+        Vec3_Normalize(&n);
         V u = func_001F9310(&c, &n);
         func_001F9B80(&m, &u, &c, &n);
     } else {
         V n = func_001F9310(&b, &c);
-        func_001F9440(&n);
+        Vec3_Normalize(&n);
         V u = func_001F9310(&n, &c);
         func_001F9B80(&m, &n, &c, &u);
     }

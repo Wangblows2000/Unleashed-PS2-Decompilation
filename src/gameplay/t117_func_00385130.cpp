@@ -33,7 +33,7 @@ extern "C" s32 func_0037E5C0(O*, C_0084A2C0*);
 extern "C" G* func_002EDED0();
 extern "C" s32 func_0037F210(O*, s32, s32, s32);
 extern "C" void func_0037F260(O*);
-extern "C" f32 func_001F9440(C_0084A2C0*);
+extern "C" f32 Vec3_Normalize(C_0084A2C0*);
 extern "C" f32* func_00164090(S*);
 extern "C" double func_00688688(f32);
 extern "C" int func_00539600(double, double);
@@ -51,7 +51,7 @@ extern "C" void func_00385130(S* self) {
     func_0037F260(o);
     f32 sp = func_002EDED0()->mC;
     C_0084A2C0 dir = func_000ED2F0(o->mA70, o->m520);
-    if (func_001F9440(&dir) > 1.0f) {
+    if (Vec3_Normalize(&dir) > 1.0f) {
         self->m60 = self->m60 + D_0087006C * *func_00164090(self);
         if (func_00539600(func_00688688(self->m60), 1.5)) self->m60 = 1.5f;
         o->mA80 = dir.x * (sp * self->m60);

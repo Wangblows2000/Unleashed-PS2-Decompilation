@@ -1,6 +1,6 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original */
 #include "common.h"
-extern "C" void func_000E4520(void);
+extern "C" void TObject_Construct(void);
 extern "C" void func_000E5580(void);
 extern "C" void func_000E5FA0(void);
 extern "C" void func_000E5FD0(void);
@@ -30,7 +30,7 @@ extern "C" asm void func_00290A20(void) {
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
     sq s0, 0x0(sp)
-    jal func_000E4520
+    jal TObject_Construct
     daddu s0, a0, zero
     lui v0, 0x85
     addiu s1, s0, 0x40

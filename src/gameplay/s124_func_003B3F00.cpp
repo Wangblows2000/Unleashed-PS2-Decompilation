@@ -4,7 +4,7 @@ void func_000E4C90(void* p);
 void func_000E4CE0();
 void func_00539F80(void* p, void* a, void* b);
 int func_000E5540(void* p, int n);
-void func_000E4520(void* p, int v);
+void TObject_Construct(void* p, int v);
 void func_0010BA30(void* p);
 void* func_000D6BD0(unsigned int);
 void* func_003A6E80(void* p, void* self, void* a);
@@ -31,7 +31,7 @@ extern "C" char* func_003B3F00(char* self, void* a) {
         }
         D_00872CD8 = D_00877120;
     }
-    func_000E4520(self, func_000E5540(D_00872CD8, 0xC));
+    TObject_Construct(self, func_000E5540(D_00872CD8, 0xC));
     func_0010BA30(self + 0x20);
     *(void**)(self + 0x1C) = D_008562B0;
     *(void**)(self + 0x48) = D_008562E0;

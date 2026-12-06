@@ -14,7 +14,7 @@ extern "C" void func_003E83D0(void*);
 extern "C" void func_003E84E0(void*);
 extern "C" void func_0046E9B0(void*, s32);
 extern "C" void func_0046EA20(void*, s32);
-extern "C" void func_003E4B70(void*, void*);
+extern "C" void Mainframe_PlayAnimation(void*, void*);
 struct W { char pad[0x98]; s32 mode; char pad2[0x101 - 0x9C]; u8 flag; };
 struct O { char pad[0x50]; W* w; };
 extern "C" void func_0050A290(O* o, s32 mode) {
@@ -34,7 +34,7 @@ extern "C" void func_0050A290(O* o, s32 mode) {
         func_003E83D0(o->w);
         func_0046E9B0(o->w, 9);
         func_0046EA20(o->w, 9);
-        func_003E4B70(o->w, D_00816580);
+        Mainframe_PlayAnimation(o->w, D_00816580);
         break;
     case 1:
         if (*func_004FA790()) {
@@ -42,14 +42,14 @@ extern "C" void func_0050A290(O* o, s32 mode) {
             func_005142D0(o->w, 0);
             func_0046E9B0(o->w, 1);
             func_0046EA20(o->w, 1);
-            func_003E4B70(o->w, D_00816580);
+            Mainframe_PlayAnimation(o->w, D_00816580);
         } else if (func_004FA9A0(0) || func_004FA9A0(1)) {
             func_00513B40(o->w, 0x17);
             func_005142D0(o->w, 9);
             func_003E84E0(o->w);
             func_0046E9B0(o->w, 1);
             func_0046EA20(o->w, 1);
-            func_003E4B70(o->w, D_00816580);
+            Mainframe_PlayAnimation(o->w, D_00816580);
         } else {
             func_00513B40(o->w, 0x18);
         }
@@ -60,14 +60,14 @@ extern "C" void func_0050A290(O* o, s32 mode) {
             func_005142D0(o->w, 0);
             func_0046E9B0(o->w, 1);
             func_0046EA20(o->w, 1);
-            func_003E4B70(o->w, D_00816580);
+            Mainframe_PlayAnimation(o->w, D_00816580);
         } else if (func_004FA9A0(0) || func_004FA9A0(1)) {
             func_00513B40(o->w, 0x17);
             func_005142D0(o->w, 9);
             func_003E84E0(o->w);
             func_0046E9B0(o->w, 1);
             func_0046EA20(o->w, 1);
-            func_003E4B70(o->w, D_00816580);
+            Mainframe_PlayAnimation(o->w, D_00816580);
         } else {
             func_00513B40(o->w, 0x18);
         }
@@ -77,7 +77,7 @@ extern "C" void func_0050A290(O* o, s32 mode) {
         func_005142D0(o->w, 0);
         func_0046E9B0(o->w, 1);
         func_0046EA20(o->w, 1);
-        func_003E4B70(o->w, D_00816580);
+        Mainframe_PlayAnimation(o->w, D_00816580);
         break;
     }
 }

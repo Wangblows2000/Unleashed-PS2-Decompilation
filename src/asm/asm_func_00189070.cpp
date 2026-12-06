@@ -9,7 +9,7 @@ extern "C" void func_001892F0(void);
 extern "C" void func_00189300(void);
 extern "C" void func_00189320(void);
 extern "C" void func_00189330(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 #pragma schedule off
 extern "C" asm void func_00189070(void) {
     addiu sp, sp, -0x40
@@ -23,7 +23,7 @@ extern "C" asm void func_00189070(void) {
     lui v0, 0x85
     addiu a0, s0, 0x3A0
     addiu v0, v0, -0x5D40
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x2C(sp)
     addiu v0, zero, 0x2
     addiu a0, sp, 0x34

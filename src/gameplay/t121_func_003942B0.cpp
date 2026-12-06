@@ -37,7 +37,7 @@ void func_003D7AB0(void*);
 void func_000DA100(void*);
 void func_00388D30(void*, int, int);
 void* func_000D6BD0(unsigned int);
-void func_000E4520(void*, s32);
+void TObject_Construct(void*, s32);
 void func_00394700(void*);
 void func_003947C0(void*);
 void func_003949D0(void*);
@@ -70,7 +70,7 @@ extern "C" char* func_003942B0(char* s, B68* a) {
     if (!D_00873418) {
         M* m;
         if ((m = (M*)func_000D6BD0(0x28)) != 0) {
-            func_000E4520(m, func_000E5540(Mgr(), 3));
+            TObject_Construct(m, func_000E5540(Mgr(), 3));
             m->vt = D_00855FF0;
             m->a = 0;
             m->b = 0;

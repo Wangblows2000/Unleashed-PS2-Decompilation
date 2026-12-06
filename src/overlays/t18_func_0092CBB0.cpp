@@ -31,7 +31,7 @@ struct O92CBB0 {
     P92CBB0* unkB10;
 };
 extern "C" C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
-extern "C" void func_001F9440(C_008621F8* v);
+extern "C" void Vec3_Normalize(C_008621F8* v);
 extern "C" s32 func_00279020(O92CBB0* o, C_008621F8* v);
 extern "C" s32 func_00279060(O92CBB0* o, s32 a, s32 b, s32 c);
 extern "C" void func_0092CAF0(O92CBB0* o);
@@ -43,7 +43,7 @@ static inline bool IsNear(const C_008621F8& a, O92CBB0* self) {
 extern "C" void func_0092CBB0(O92CBB0* self) {
     C_008621F8 v = func_008D0AE0(self->unkAC0, self->unk520);
     v.y = 0.0f;
-    func_001F9440(&v);
+    Vec3_Normalize(&v);
     self->unk548 += func_00279060(self, self->unk548, func_00279020(self, &v), 0x222);
     func_0092CAF0(self);
     {

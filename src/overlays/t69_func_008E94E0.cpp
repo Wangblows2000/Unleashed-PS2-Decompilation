@@ -116,7 +116,7 @@ C_008621F8 func_001F9D00(const M8E94E0* m);
 M8E94E0 func_005182E0(void* p);
 void func_001F9E60(M8E94E0* m);
 C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
-void func_001F9440(C_008621F8* v);
+void Vec3_Normalize(C_008621F8* v);
 void func_001F94D0(C_008621F8* v, f32 f);
 C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
 void func_001F9D70(M8E94E0* m, const C_008621F8& v);
@@ -183,7 +183,7 @@ extern "C" void func_008E94E0(S8E94E0* self) {
     M8E94E0 r = func_005182E0(D_00872CAC->v7());
     func_001F9E60(&r);
     C_008621F8 d = func_008D0AE0(func_001F9D00(&r), pos);
-    func_001F9440(&d);
+    Vec3_Normalize(&d);
     func_001F94D0(&d, 1.0f);
     func_001F9D70(&m, func_008D0870(pos, d));
     func_001FA090(&m, 1.0f, 1.0f, 1.0f);

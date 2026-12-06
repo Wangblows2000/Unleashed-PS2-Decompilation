@@ -24,7 +24,7 @@ struct G { char pad[0xC]; f32 fC; };
 extern "C" {
 O* func_00164070();
 G* func_002EF490();
-void func_001F9440(C_00866548* v);
+void Vec3_Normalize(C_00866548* v);
 void func_001F94D0(C_00866548* v, f32 f);
 }
 extern "C" C_00866548 func_008D0250(const C_00866548& a, const C_00866548& b);
@@ -39,10 +39,10 @@ extern "C" void func_009589E0(Self* self, C_00866548* p) {
     } else {
         func_008D0250(v, func_001F9CA0(o->v24()));
     }
-    func_001F9440(&v);
+    Vec3_Normalize(&v);
     func_001F94D0(&v, 20.0f);
     func_008D0250(*p, func_008D1D10(*p, v));
-    func_001F9440(p);
+    Vec3_Normalize(p);
     f32 k = func_002EF490()->fC;
     o->fCD0 = p->x * k;
     o->fCD8 = p->z * k;

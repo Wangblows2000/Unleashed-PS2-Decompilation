@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000DA100(void);
-extern "C" void func_000E4520(void);
+extern "C" void TObject_Construct(void);
 extern "C" void func_000E4C90(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_00108940(void);
@@ -253,7 +253,7 @@ L004CF474:
     jal func_000E5540
     addiu a1, zero, 0x3
     daddu a1, v0, zero
-    jal func_000E4520
+    jal TObject_Construct
     daddu a0, s0, zero
     lui v0, 0x86
     daddu a0, s0, zero

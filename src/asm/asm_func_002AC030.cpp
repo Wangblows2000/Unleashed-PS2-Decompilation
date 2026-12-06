@@ -11,7 +11,7 @@ extern "C" void func_0016F6D0(void);
 extern "C" void func_0016F6F0(void);
 extern "C" void func_001F92E0(void);
 extern "C" void func_001F93A0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F94D0(void);
 extern "C" void func_001F94F0(void);
@@ -351,7 +351,7 @@ L002AC484:
     addiu a0, sp, 0x160
     addiu v0, v0, -0x5D40
     sw v0, 0x5C(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x6C(sp)
     mov.s $f12, $f20
     jal func_001F94D0

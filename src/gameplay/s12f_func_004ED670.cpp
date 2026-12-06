@@ -14,7 +14,7 @@ struct Q { f32 x, y, z, w; };
 struct M { f32 m[16]; };
 extern "C" V func_000ED2F0(const V*, const V*);
 extern "C" V func_000DB420(V*, const V*);
-extern "C" void func_001F9440(V*);
+extern "C" void Vec3_Normalize(V*);
 extern "C" V* func_001EF220(void*);
 extern "C" V func_001F9310(const V*, const V*);
 extern "C" f32 func_001F93B0(const V*);
@@ -37,13 +37,13 @@ extern "C" void func_004ED670(S* s, V* from, V* to) {
         V r;
         V t;
         func_000DB420(&p, &func_000ED2F0(to, from));
-        func_001F9440(&p);
+        Vec3_Normalize(&p);
         func_000DB420(&r, &func_000ED2F0(from, func_001EF220(s->a)));
-        func_001F9440(&r);
+        Vec3_Normalize(&r);
         func_000DB420(&t, &func_001F9310(&r, &p));
-        func_001F9440(&t);
+        Vec3_Normalize(&t);
         func_000DB420(&q, &func_001F9310(&p, &t));
-        func_001F9440(&q);
+        Vec3_Normalize(&q);
     }
     Q n;
     Q m = D_007C2DC0;

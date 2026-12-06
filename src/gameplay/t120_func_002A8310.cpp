@@ -19,7 +19,7 @@ s32 func_00167510(u32 a, u32* out, f32* scale, s32 id);
 f32 func_00167660(u32 a);
 f32 func_00184230(void* e);
 s32 func_001856C0(void* e, s32 n);
-void func_001F9440(V& v);
+void Vec3_Normalize(V& v);
 V func_00184270(void* e);
 f32 func_001646F0(void* self);
 void func_0016E840(void* e, const V& v);
@@ -44,7 +44,7 @@ extern "C" void func_002A8310(void* self) {
     if (func_00184230(e) < lim) {
         func_000DB420(&c, func_0016E680(e));
     } else {
-        if (func_001856C0(e, 0x14)) func_001F9440(b);
+        if (func_001856C0(e, 0x14)) Vec3_Normalize(b);
         func_000DB420(&c, func_0016F6E0(atleast(func_001F9300(c, func_00184270(e)), 0.25f), func_00184270(e)));
     }
     func_000DB420(&b, func_000ED300(c, d));

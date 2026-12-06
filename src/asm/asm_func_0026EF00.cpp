@@ -10,7 +10,7 @@ extern "C" void func_0016F6F0(void);
 extern "C" void func_001EF220(void);
 extern "C" void func_001F92E0(void);
 extern "C" void func_001F93C0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F96E0(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_001FA490(void);
@@ -141,7 +141,7 @@ L0026F050:
     addiu a1, s3, 0x1DD0
     jal func_001F9760
     sw v0, 0x19C(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     addiu a0, sp, 0x190
     lwc1 $f2, 0x194(sp)
     lwc1 $f1, -0x7C24(gp)
@@ -204,7 +204,7 @@ L0026F138:
     addiu a1, s4, 0x140
     jal func_001F9760
     sw v0, 0x18C(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     addiu a0, sp, 0x180
     lwc1 $f1, 0x180(sp)
     lui v0, 0x85

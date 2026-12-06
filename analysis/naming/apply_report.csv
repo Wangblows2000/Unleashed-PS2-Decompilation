@@ -1,23 +1,129 @@
 addr,name,result,detail
+0x000D3030,DisplayerListArray_Create,applied,29 files re-verified
+0x000D6480,HeapStack_Push,skipped,referenced from a family template
+0x000D64A0,HeapStack_Pop,skipped,referenced from a family template
+0x000D6550,Heap_Alloc,skipped,referenced from a family template
 0x000D6BD0,__nw__FUi,skipped,already in config/symbols.txt
 0x000D6BF0,__dl__FPv,skipped,already in config/symbols.txt
 0x000D6C10,__dla__FPv,skipped,already in config/symbols.txt
+0x000DA100,Class0084A2B0_Construct,skipped,confidence TENTATIVE
+0x000DCD20,BasicString_AssignCStr,skipped,referenced from a family template
 0x000DCE20,basic_string,skipped,confidence TENTATIVE
+0x000E4520,TObject_Construct,applied,74 files re-verified
+0x000E45D0,TObject_Destruct,applied,26 files re-verified
+0x000E4C90,TMainTask_Construct,skipped,referenced from a family template
+0x000E5140,TMainTask_RunPhasesTimed,skipped,confidence TENTATIVE
+0x000EBE40,ModeActionSonic_UpdateState7,skipped,confidence TENTATIVE
+0x000EEE70,ModeActionSonic_State10,skipped,confidence TENTATIVE
+0x000F2950,CreateCameraFactoryTable,skipped,confidence TENTATIVE
+0x000FD190,FileRequest_Reset,skipped,confidence TENTATIVE
+0x000FD460,FileRequest_Start,skipped,confidence TENTATIVE
+0x000FD610,FileRequest_PollOneArchive,skipped,confidence TENTATIVE
+0x000FDA10,Node_GetChildOrSelf,skipped,confidence TENTATIVE
+0x001089E0,Class0084AEA0_DeletingDtor,skipped,confidence TENTATIVE
+0x001090D0,GetListNodeValueAt,skipped,confidence TENTATIVE
+0x00109540,List_GetAt,skipped,confidence TENTATIVE
+0x0010BBF0,InvokeTargetByIdWithFileLine,skipped,referenced from a family template
+0x0010C1A0,MapLookup_InvokeHandler,skipped,confidence TENTATIVE
+0x0010E680,CStageDisplay_Construct,applied,1 files re-verified
+0x00116C00,sq_pushstring,skipped,referenced from a family template
+0x00119170,sq_getinteger,skipped,referenced from a family template
+0x001192E0,sq_getstring,skipped,referenced from a family template
+0x001194F0,sq_getuserdata,skipped,collides with an existing identifier
+0x00119760,sq_gettypetag,skipped,referenced from a family template
+0x00119960,sq_setinstanceup,skipped,referenced from a family template
+0x001199F0,sq_getinstanceup,skipped,referenced from a family template
+0x00119AE0,sq_settop,skipped,referenced from a family template
+0x00119B90,sq_newslot,skipped,referenced from a family template
+0x0011A930,sq_getstackobj,skipped,confidence TENTATIVE
+0x0011AAD0,sq_pushobject,skipped,referenced from a family template
+0x0011AB80,sq_throwerror,skipped,collides with an existing identifier
+0x0011AD00,sq_call,applied,47 files re-verified
+0x0011B2B0,sq_setreleasehook,skipped,referenced from a family template
+0x00129F30,SQCompiler_Statement,applied,9 files re-verified
+0x0013EAE0,sq_vm_realloc,skipped,confidence TENTATIVE
 0x0013EB70,__dla__FPv_thunk,skipped,referenced from a family template
-0x001F3690,getVarInfo,applied,3 files re-verified
-0x001F37D0,getInstanceVarInfo,applied,3 files re-verified
-0x001F39C0,setVar,applied,3 files re-verified
-0x001F3CE0,getVar,applied,3 files re-verified
+0x001576B0,SQVM_Push,skipped,referenced from a family template
+0x00163E30,CStateMachineBase_CStateBase_Construct,skipped,referenced from a family template
+0x0019E000,CSonicStatePluginBoost_func_0019E000,skipped,confidence TENTATIVE
+0x001BB320,CSonicStateHomingAttack_func_001BB320,skipped,confidence TENTATIVE
+0x001F3690,getVarInfo,skipped,already applied
+0x001F37D0,getInstanceVarInfo,skipped,already applied
+0x001F39C0,setVar,skipped,already applied
+0x001F3CE0,getVar,skipped,already applied
+0x001F46C0,SquirrelObject_Construct,skipped,confidence TENTATIVE
+0x001F4770,SquirrelObject_CopyConstruct,skipped,referenced from a family template
+0x001F47C0,SquirrelObject_ConstructFromHandle,skipped,referenced from a family template
+0x001F4810,SquirrelObject_OperatorAssign,skipped,referenced from a family template
+0x001F4B60,SqObject_GetSize,skipped,referenced from a family template
+0x001F4C90,SqObject_RawSetStringObject,skipped,referenced from a family template
+0x001F4D40,SqObject_RawSetIntUserPointer,skipped,referenced from a family template
+0x001F4DF0,SqObject_GetUserPointerByKey,skipped,confidence TENTATIVE
+0x001F5080,SquirrelObject_GetValueInt,skipped,referenced from a family template
+0x001F5230,SquirrelObject_Exists,skipped,confidence TENTATIVE
+0x001F5340,SquirrelObject_GetValue,skipped,confidence TENTATIVE
+0x001F5720,SquirrelObject_GetTypeTag,skipped,confidence TENTATIVE
+0x001F5B10,SqObject_CreateTable,skipped,confidence TENTATIVE
 0x001F5C10,CreateFunction,skipped,collides with an existing identifier
+0x001F5D40,CreateFunction_InObject,skipped,referenced from a family template
+0x001F93C0,CVector_GetNormalized,skipped,confidence TENTATIVE
+0x001F9440,Vec3_Normalize,applied,175 files re-verified
+0x001FA1B0,Matrix44_FromQuaternion,skipped,confidence TENTATIVE
+0x001FE960,Bitset128_ConstructWithBit,skipped,referenced from a family template
+0x001FEE70,KeyTable_FindOrAddIndex,skipped,confidence TENTATIVE
+0x002152F0,SetObjectTransformLocked,skipped,confidence TENTATIVE
+0x00216E00,AttachOwnedPointer,skipped,confidence TENTATIVE
+0x002178B0,CsdmProject_SetSceneFlagOnByName,skipped,confidence TENTATIVE
+0x00218A70,CsdmProject_ApplyToSceneNodeByName,skipped,confidence TENTATIVE
+0x00223130,LoadNcpFilesFromArchive,skipped,referenced from a family template
 0x00224CF0,basic_string,skipped,confidence TENTATIVE
+0x00245460,CEvilSonic_Construct,applied,1 files re-verified
+0x0025D6A0,LoadMovieScreenResources,skipped,confidence TENTATIVE
+0x00265B20,Message_InitHeader,skipped,confidence TENTATIVE
+0x00286410,CsdmRCPtr_ConstructNull,skipped,confidence TENTATIVE
+0x00286620,CsdmRCPtr_Assign,skipped,referenced from a family template
+0x00287870,GetNodeRCPtr,skipped,confidence TENTATIVE
+0x00297310,CameraChanger_SetCamera,skipped,confidence TENTATIVE
+0x002AFBD0,PtrMap_EraseAndDeleteByKey,skipped,confidence TENTATIVE
+0x002B1570,Player2DNormalCamera_func_002B1570,skipped,confidence TENTATIVE
+0x002C5C30,PlaySoundById,skipped,confidence TENTATIVE
+0x002C8350,UpdateWorldMapScreen,skipped,confidence TENTATIVE
 0x002CE8A0,basic_string,skipped,confidence TENTATIVE
+0x00329160,SonicHorizonCamera_func_00329160,skipped,confidence TENTATIVE
+0x0033DC80,AdventureScript_Update,applied,4 files re-verified
 0x0034F530,basic_string,skipped,confidence TENTATIVE
+0x003910F0,CPlayerSpeedStateHangOnBase_EnterExternalTakeObject,skipped,confidence TENTATIVE
+0x003B8840,PauseMenu_ConfirmSelection,applied,2 files re-verified
+0x003BD010,CSonicPosture3DBobsleigh_Update,skipped,confidence TENTATIVE
+0x003C7440,Attract_Update,skipped,confidence TENTATIVE
+0x003E4B70,Mainframe_PlayAnimation,applied,11 files re-verified
+0x003E5100,ExtraMenu_SwitchMlGallery,skipped,confidence TENTATIVE
+0x003E8900,ExtraMenu_UpdateTopState,skipped,confidence TENTATIVE
+0x003FB310,MovieScript_Update,skipped,referenced from a family template
+0x0044F100,TItemGet_VFunc03,applied,1 files re-verified
+0x0046BE50,UiCapTime_Setup,skipped,confidence TENTATIVE
+0x0046EDC0,ExtraMenu_UpdateTimeState,skipped,confidence TENTATIVE
+0x0046FEB0,CSonicStateHangOnFerrisWheel_Update,skipped,confidence TENTATIVE
+0x00484020,CSonicStateHangOnIvy_VFunc04,applied,1 files re-verified
+0x004A9F20,UpdateMedalListScreen,skipped,confidence TENTATIVE
+0x004B8240,UiMvBgm_Setup,skipped,confidence TENTATIVE
+0x004BC870,MediaViewer_Update,skipped,confidence TENTATIVE
 0x004DA030,CNutsDarkGaiaEye__stcDGShakeCam,skipped,confidence TENTATIVE
 0x004DB4A0,CNutsDarkGaiaEye__stcDGShakeCam,skipped,confidence TENTATIVE
+0x004DC3B0,CSonicStateAirBoostLinear_func_004DC3B0,skipped,confidence TENTATIVE
+0x004E0770,AdventureMovieScript_Update,skipped,confidence TENTATIVE
+0x004EA370,TornadoModel_Load,skipped,confidence TENTATIVE
+0x004EAEC0,WorldControlUi_Load,skipped,confidence TENTATIVE
+0x004F0240,BootMenuUi_Proc,skipped,confidence TENTATIVE
+0x004F1860,WorldMap_UpdateSequence,skipped,confidence TENTATIVE
 0x004F6F90,LoadObject,skipped,confidence TENTATIVE
 0x004F70C0,LoadObject,skipped,confidence TENTATIVE
+0x004FE6E0,InitializeSystem,skipped,confidence TENTATIVE
+0x005182E0,Matrix44_Copy,skipped,confidence TENTATIVE
+0x005184C0,Matrix4_Multiply,skipped,referenced from a family template
 0x00539630,__destroy_new_array,skipped,already in config/symbols.txt
 0x005396D0,__destroy_arr,skipped,already in config/symbols.txt
+0x00539740,__construct_array,skipped,referenced from a family template
 0x00539F80,__register_global_object,skipped,already in config/symbols.txt
 0x0053A030,__ptmf_scall,skipped,already in config/symbols.txt
 0x0053A070,__ptmf_scall4,skipped,already in config/symbols.txt
@@ -30,7 +136,7 @@ addr,name,result,detail
 0x00671340,sceCdChgSys,skipped,no source references it (function outside the in-scope inventory)
 0x00671F28,sceGsDefDispEnv,skipped,no source references it (function outside the in-scope inventory)
 0x00672718,sceGsPutDrawEnv,skipped,no source references it (function outside the in-scope inventory)
-0x00672898,sceGsSyncPath,applied,5 files re-verified
+0x00672898,sceGsSyncPath,skipped,already applied
 0x006A01F0,adxf_ChkPrmPt,skipped,no source references it (function outside the in-scope inventory)
 0x006A0DC8,adxf_GetPtStat,skipped,no source references it (function outside the in-scope inventory)
 0x006A1310,adxf_CreateAdxFs,skipped,no source references it (function outside the in-scope inventory)

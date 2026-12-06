@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
 extern "C" void func_000D6BD0(void);
-extern "C" void func_000E4520(void);
+extern "C" void TObject_Construct(void);
 extern "C" void func_000E4C90(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_002D5010(void);
@@ -91,7 +91,7 @@ L002D5B7C:
     jal func_000E5540
     addiu a1, zero, 0x11
     daddu a1, v0, zero
-    jal func_000E4520
+    jal TObject_Construct
     daddu a0, s1, zero
     lui v1, 0x85
     lui v0, 0x85
@@ -142,7 +142,7 @@ L002D5C3C:
     jal func_000E5540
     addiu a1, zero, 0x11
     daddu a1, v0, zero
-    jal func_000E4520
+    jal TObject_Construct
     daddu a0, s1, zero
     lui v1, 0x85
     lui v0, 0x85
@@ -403,7 +403,7 @@ L002D600C:
     jal func_000E5540
     addiu a1, zero, 0x11
     daddu a1, v0, zero
-    jal func_000E4520
+    jal TObject_Construct
     daddu a0, s1, zero
     lui v1, 0x85
     lui v0, 0x86
@@ -469,7 +469,7 @@ L002D6104:
     jal func_000E5540
     addiu a1, zero, 0x11
     daddu a1, v0, zero
-    jal func_000E4520
+    jal TObject_Construct
     daddu a0, s1, zero
     lui v1, 0x85
     lui v0, 0x86
@@ -520,7 +520,7 @@ L002D61C4:
     jal func_000E5540
     addiu a1, zero, 0x11
     daddu a1, v0, zero
-    jal func_000E4520
+    jal TObject_Construct
     daddu a0, s1, zero
     lui v1, 0x85
     lui v0, 0x86

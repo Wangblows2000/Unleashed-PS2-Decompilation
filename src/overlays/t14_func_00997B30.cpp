@@ -23,12 +23,12 @@ extern "C" X64 func_001F8A30(const Q4&);
 extern "C" C_0086FC70 func_001F9C80(const X64&);
 extern "C" void func_00984210(O*, u32, s32, s32, f32);
 extern "C" C_0086FC70 func_002791F0(O*);
-extern "C" void func_001F9440(C_0086FC70*);
+extern "C" void Vec3_Normalize(C_0086FC70*);
 extern "C" void func_00997B30(O* s) {
     func_00984210(s, 0x11, 0, 1, 0.2f);
     if (s->u1224 != 1) {
         C_0086FC70 b = func_00984C20(func_002791F0(s), s->u520);
-        func_001F9440(&b);
+        Vec3_Normalize(&b);
         Q4 d = func_001F90B0(s->uD70, b, C_0086FC70(0.0f, 1.0f, 0.0f));
         s->q530 = func_001F8840(s->q530, d);
         func_00984890(s->uD70, func_001F9C80(func_001F8A30(s->q530)));

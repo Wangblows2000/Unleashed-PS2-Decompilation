@@ -38,7 +38,7 @@ extern "C" R4 func_00201E80(s32);
 extern "C" s32 func_00201E90(R4*, V*, V*, V*, V*, s32);
 extern "C" char* D_00872F48;
 extern "C" s32 D_00872FAC;
-extern "C" void func_001F9440(V*);
+extern "C" void Vec3_Normalize(V*);
 extern "C" V func_00985F60(const V&, const V&);
 extern "C" V func_00985F50(const V&, f32);
 extern "C" V func_009849B0(O*);
@@ -83,7 +83,7 @@ extern "C" void func_009853F0(O* s) {
         if (mode == 4 && hit(&r2, &r3, &c4, &r1)) {
             func_00984890(&c1, V(r2.x, r2.y + 6.0f, r2.z));
             V d = func_00984C20(s->u520, s->u1190);
-            func_001F9440(&d);
+            Vec3_Normalize(&d);
             func_00984890(&c4, func_00985F60(s->u1190, d));
         } else {
             func_00984890(&c1, V(s->u1190.x - c5.x, s->u1190.y + c5.y + 1.5f, s->u1190.z - c5.z));
@@ -110,7 +110,7 @@ extern "C" void func_009853F0(O* s) {
         V e5 = func_009849B0(s);
         V d5 = func_009848E0(s);
         func_00984890(&c5, func_00984C20(d5, b5));
-        func_001F9440(&c5);
+        Vec3_Normalize(&c5);
         func_001F94D0(&c5, 10.0f);
         func_00984890(&c4, V(b5.x, s->u520.y + 1.5f, b5.z));
         func_00984890(&c1, V(b5.x + c5.x, e5.y + 1.5f, b5.z + c5.z));

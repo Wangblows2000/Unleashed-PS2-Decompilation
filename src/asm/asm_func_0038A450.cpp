@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
 extern "C" void func_000D6BF0(void);
-extern "C" void func_000E45D0(void);
+extern "C" void TObject_Destruct(void);
 extern "C" void func_000EFA30(void);
 extern "C" void func_000FAF80(void);
 extern "C" void func_000FD0C0(void);
@@ -266,7 +266,7 @@ L0038A790:
     jal func_0010BA90
     daddu a1, zero, zero
     daddu a0, s2, zero
-    jal func_000E45D0
+    jal TObject_Destruct
     daddu a1, zero, zero
     dsll32 v0, s1, 16
     dsra32 v0, v0, 16

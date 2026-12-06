@@ -4,7 +4,7 @@ extern "C" void func_00109540(void);
 extern "C" void func_0010BB70(void);
 extern "C" void func_0010BBF0(void);
 extern "C" void func_0010BD30(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9D00(void);
 extern "C" void func_001FD0F0(void);
@@ -142,7 +142,7 @@ L0093781C:
     addiu v0, v0, 0x6548
     sw zero, 0x74(sp)
     sw v0, 0x4C(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x5C(sp)
     addiu a0, sp, 0xA0
     addiu a1, sp, 0xDC

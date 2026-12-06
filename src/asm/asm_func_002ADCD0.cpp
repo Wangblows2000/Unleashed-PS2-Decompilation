@@ -4,7 +4,7 @@ extern "C" void func_000DB420(void);
 extern "C" void func_000ED2F0(void);
 extern "C" void func_000ED300(void);
 extern "C" void func_0016F6D0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F96E0(void);
 #pragma schedule off
 extern "C" asm void func_002ADCD0(void) {
@@ -30,7 +30,7 @@ L002ADD10:
     addiu a2, s4, 0x190
     jal func_000ED2F0
     sb zero, 0x1A4(s4)
-    jal func_001F9440
+    jal Vec3_Normalize
     addiu a0, sp, 0xF0
     addiu a0, sp, 0xE0
     daddu a1, s2, zero

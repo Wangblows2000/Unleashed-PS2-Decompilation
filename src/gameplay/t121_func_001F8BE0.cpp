@@ -6,7 +6,7 @@ struct Q { f32 x, y, z, w; Q(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d
 extern "C" const Q D_007C2DC0;
 extern "C" C_0084A2C0 func_001F93C0(const C_0084A2C0&);
 extern "C" C_0084A2C0 func_001DA7A0(const C_0084A2C0&, const C_0084A2C0&);
-extern "C" f32 func_001F9440(const C_0084A2C0*);
+extern "C" f32 Vec3_Normalize(const C_0084A2C0*);
 extern "C" f32 func_001F96E0(const C_0084A2C0*, const C_0084A2C0&);
 extern "C" f32 func_00516E00(f32);
 extern "C" double func_00688688(f32);
@@ -23,7 +23,7 @@ extern "C" Q func_001F8BE0(const C_0084A2C0& a, const C_0084A2C0& b) {
     C_0084A2C0 nb = func_001F93C0(b);
     if (na == nb) return D_007C2DC0;
     C_0084A2C0 c = func_001DA7A0(na, nb);
-    f32 len = func_001F9440(&c);
+    f32 len = Vec3_Normalize(&c);
     f32 d = func_001F96E0(&na, nb);
     f32 t = (d < -1.0f) ? -1.0f : d;
     f32 u = (t > 1.0f) ? 1.0f : t;

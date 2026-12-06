@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
 extern "C" void func_000D2F60(void);
-extern "C" void func_000D3030(void);
+extern "C" void DisplayerListArray_Create(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000D8FB0(void);
 extern "C" void func_000E1670(void);
@@ -176,7 +176,7 @@ L0044D954:
     sw v0, -0x530C(gp)
     lw a0, -0x530C(gp)
 L0044D964:
-    jal func_000D3030
+    jal DisplayerListArray_Create
     nop
     jal func_000FC820
     nop

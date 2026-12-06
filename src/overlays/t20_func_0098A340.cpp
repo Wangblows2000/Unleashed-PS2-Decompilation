@@ -26,7 +26,7 @@ public:
 extern "C" char D_007C2DE0[];
 extern "C" void func_001FA490(M*, const void*);
 extern "C" void func_001F92F0(C_0086F090*, const C_0086F090&);
-extern "C" void func_001F9440(C_0086F090*);
+extern "C" void Vec3_Normalize(C_0086F090*);
 extern "C" void func_001F94D0(C_0086F090*, f32);
 extern "C" void func_001FA0B0(M*, const C_0086F090&);
 extern "C" M func_001F9E20(const M&);
@@ -38,7 +38,7 @@ extern "C" void func_0098A340(T* s, M* out, f32* rot, f32* range) {
     C_0086F090 a(s->uA00);
     C_0086F090 d(s->x9E0, a.y, s->z9E8);
     func_001F92F0(&d, a);
-    func_001F9440(&d);
+    Vec3_Normalize(&d);
     func_001F94D0(&d, 5.0f);
     func_001FA0B0(out, d);
     M m;

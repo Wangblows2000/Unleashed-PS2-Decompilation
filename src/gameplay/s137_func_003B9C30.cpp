@@ -10,7 +10,7 @@ extern "C" void func_00343AC0(void*, f32);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
 extern "C" void func_00286430(void* p, int f);
 extern "C" void func_003B94B0(void*);
-extern "C" void func_003B8840(void*);
+extern "C" void PauseMenu_ConfirmSelection(void*);
 struct Bs { Bs(void* s, void* a, void* b) { func_002194A0(this, s, a, b, 1); } };
 class C_00850390 : public Bs { public: C_00850390(void* s, void* a, void* b) : Bs(s, a, b) {} virtual void v0(); char pad[0x4]; };
 extern "C" void func_003B9C30(char* self) {
@@ -41,7 +41,7 @@ extern "C" void func_003B9C30(char* self) {
         if (i == *(int*)(self + 0xD24)) {
             if (func_00217530(self + 0x3A8, a[i], D_007F1968)) {
                 if (*(int*)(self + 0xD24)) func_003B94B0(self);
-                else func_003B8840(self);
+                else PauseMenu_ConfirmSelection(self);
             }
         }
     }

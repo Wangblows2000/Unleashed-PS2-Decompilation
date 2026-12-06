@@ -1,6 +1,6 @@
 #include "common.h"
 extern "C" u8 D_00850EF0[];
-extern "C" void func_000E4520(void* s, int a);
+extern "C" void TObject_Construct(void* s, int a);
 extern "C" void func_00107A30(void* s);
 extern "C" void func_000D2930(void* s);
 extern "C" void func_00242C80(void* s, void* a, void* b, void* c, u8 d, int e);
@@ -8,7 +8,7 @@ extern "C" void func_000E5580(void* s, int a);
 extern int D_0087131C;
 extern char* D_00872D68;
 extern "C" char* func_00242B80(char* s, int a1, int a2, int a3, void* t0, void* t1, u8 t2, int t3) {
-    func_000E4520(s, a2);
+    TObject_Construct(s, a2);
     *(void**)(s + 0x1C) = D_00850EF0;
     func_00107A30(s + 0xD0);
     func_000D2930(s + 0x140);

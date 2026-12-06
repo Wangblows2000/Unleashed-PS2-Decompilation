@@ -20,7 +20,7 @@ extern "C" f32 func_0098CB20(S*);
 extern "C" f32 func_0098CCA0(S*);
 extern "C" C_0086CAC8 func_00984220(C_0086CAC8*, const C_0086CAC8*);
 extern "C" C_0086CAC8 func_00985B10(const C_0086CAC8*, const C_0086CAC8*);
-extern "C" void func_001F9440(C_0086CAC8*);
+extern "C" void Vec3_Normalize(C_0086CAC8*);
 extern "C" void func_001F94D0(C_0086CAC8*, f32);
 extern "C" void func_00989980(S*, C_0086CAC8*);
 extern "C" void func_00989870(S* s) {
@@ -32,7 +32,7 @@ extern "C" void func_00989870(S* s) {
         s->wA78 = 1;
         C_0086CAC8 b = func_00985B10(&s->vCA0, &s->vD30);
         b.y = 0.0f;
-        func_001F9440(&b);
+        Vec3_Normalize(&b);
         f32 f = func_0098CCA0(s);
         func_001F94D0(&b, f * s->v1());
         func_00989980(s, &b);

@@ -8,7 +8,7 @@ extern "C" void func_000E4C90(char*);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(char*, void*, char*);
 extern "C" char* func_000E5540(char*, int);
-extern "C" void func_000E4520(char*, char*);
+extern "C" void TObject_Construct(char*, char*);
 extern "C" void func_00448ED0(char*);
 extern "C" char* func_00448DB0(char* self) {
     if (D_00872CD8 == 0) {
@@ -19,7 +19,7 @@ extern "C" char* func_00448DB0(char* self) {
         }
         D_00872CD8 = D_00877120;
     }
-    func_000E4520(self, func_000E5540(D_00872CD8, 3));
+    TObject_Construct(self, func_000E5540(D_00872CD8, 3));
     *(void**)(self + 0x1C) = D_008595C0;
     *(int*)(self + 0x20) = 0;
     func_00448ED0(self);

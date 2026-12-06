@@ -78,7 +78,7 @@ extern "C" u8* func_00164070(void* s);
 extern "C" f32 func_001640A0(void* s);
 extern "C" f32 func_001EC4E0(f32 f);
 extern "C" C_008621F8 func_008D0AE0(void* a, void* b);
-extern "C" void func_001F9440(C_008621F8* v);
+extern "C" void Vec3_Normalize(C_008621F8* v);
 extern "C" s32 func_00279020(void* o, C_008621F8* v);
 extern "C" s32 func_00909410(void* s);
 extern "C" void func_008F2D70(void* o, s32 a);
@@ -95,7 +95,7 @@ extern "C" void func_009091F0(u8* self) {
     u8* o = func_00164070(self);
     C_008621F8 v = func_008D0AE0(self + 0x60, o + 0x520);
     v.y = 0.0f;
-    func_001F9440(&v);
+    Vec3_Normalize(&v);
     func_00279020(o, &v);
     if (*(s32*)(self + 0x88) == 0) {
         if ((*(s32*)(self + 0x88) = func_00909410(self)) != 0) {

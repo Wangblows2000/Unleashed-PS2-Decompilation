@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000D2850(void);
 extern "C" void func_000D6BF0(void);
-extern "C" void func_000E45D0(void);
+extern "C" void TObject_Destruct(void);
 extern "C" void func_000FAF80(void);
 extern "C" void func_00109CD0(void);
 extern "C" void func_00109FD0(void);
@@ -213,7 +213,7 @@ L0010ED88:
     jal func_0010BA90
     daddu a1, zero, zero
     daddu a0, s1, zero
-    jal func_000E45D0
+    jal TObject_Destruct
     daddu a1, zero, zero
     dsll32 v0, s0, 16
     dsra32 v0, v0, 16

@@ -3,7 +3,7 @@ extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void func_000E4C90(void*);
 extern "C" void func_000E4CE0();
 extern "C" int func_000E5540(void*, int);
-extern "C" void func_000E4520(void*, int);
+extern "C" void TObject_Construct(void*, int);
 extern "C" void func_000D2930(void*);
 extern "C" void func_00406110(void*);
 extern "C" void func_000DCD20(void*, void*);
@@ -21,7 +21,7 @@ static inline int getv() {
 }
 extern "C" void* func_004074D0(char* self) {
     char* s0;
-    func_000E4520(self, getv());
+    TObject_Construct(self, getv());
     *(void**)(self + 0x1C) = D_00857D10;
     func_000D2930(self + 0x20);
     func_00406110(self + 0x50);

@@ -93,7 +93,7 @@ void func_00278BB0(void* o, const Q8F72B0& q);
 M8F72B0 func_001F8A30(const void* p);
 C_008621F8 func_008D5DE0(const M8F72B0& m, const void* p);
 s32 func_008F2160(void* o, void* p, f32 f);
-void func_001F9440(C_008621F8* v);
+void Vec3_Normalize(C_008621F8* v);
 C_008621F8 func_008CF260(void* d, const C_008621F8& s);
 void func_008F2FF0(void* o, s32 a, f32 b, f32 c);
 UnkSharedPtr func_001620C0(void* p, const CO_008D2510_008D3660& a, f32 f);
@@ -135,7 +135,7 @@ extern "C" void func_008F72B0(A8F72B0* arg) {
         o->fB00 = o->fB10 * arg->f5C;
         o->fB08 = o->fB18 * arg->f5C;
     } else {
-        func_001F9440(&v);
+        Vec3_Normalize(&v);
         o->fB00 = v.x * arg->f5C;
         o->fB08 = v.z * arg->f5C;
     }

@@ -17,7 +17,7 @@ extern "C" void func_00108940(void*, void*, void*);
 extern "C" void func_003D7AB0(void*);
 extern "C" void func_000DA100(void*);
 extern "C" void* func_000D6BD0(u32);
-extern "C" void func_000E4520(void*, void*);
+extern "C" void TObject_Construct(void*, void*);
 extern "C" void* func_00552A30(void*, u32, s32);
 
 extern "C" void func_004418D0(void*);
@@ -76,7 +76,7 @@ inline void mk() {
     if (!D_008736C8) {
         X* x;
         if ((x = (X*)func_000D6BD0(0x24)) != 0) {
-            func_000E4520(x, func_000E5540(instB(), 3));
+            TObject_Construct(x, func_000E5540(instB(), 3));
             x->vt = D_00859510;
             x->m20 = 0;
             void* q = func_00552A30(D_00872F58, 0x20, 0x26);

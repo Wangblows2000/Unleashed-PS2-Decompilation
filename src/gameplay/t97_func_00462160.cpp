@@ -17,7 +17,7 @@ void func_00109CD0(void* p);
 void func_00109D60(void* p);
 void func_00539F80(void* o, void* d, void* l);
 void* func_000E5540(void* p, s32 n);
-void func_000E4520(void* p, void* x);
+void TObject_Construct(void* p, void* x);
 void func_0010BA30(void* p);
 void func_000FD090(void* p);
 void func_000E5580(void* p, s32 n);
@@ -44,7 +44,7 @@ O* func_00462160(O* self) {
         }
         D_00872CD8 = D_00877120;
     }
-    func_000E4520(self, func_000E5540(D_00872CD8, 1));
+    TObject_Construct(self, func_000E5540(D_00872CD8, 1));
     func_0010BA30((char*)self + 0x20);
     *(void**)((char*)self + 0x1C) = D_00859DD0;
     *(void**)((char*)self + 0x48) = D_00859E00;

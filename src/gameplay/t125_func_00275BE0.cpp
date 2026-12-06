@@ -70,7 +70,7 @@ extern "C" void func_0030A4A0(void* p);
 extern "C" void func_000D8FB0(void* p);
 extern "C" void func_000E1BB0(void* m, s32 a);
 extern "C" void func_0029DFE0(void* p, const char* s);
-extern "C" void func_000D3030(void* m);
+extern "C" void DisplayerListArray_Create(void* m);
 extern "C" s32 func_000FC820();
 extern "C" void func_000E5300(void* m);
 extern "C" void func_000E52F0(void* m, s32 a);
@@ -94,7 +94,7 @@ extern "C" Obj* func_00275BE0(Obj* self, UnkVirt_00275BE0* a) {
     func_000E1BB0(Mgr1(), 0);
     func_0029DFE0(self->p0->v10(), D_007A6CD8);
     self->h4 = 0;
-    func_000D3030(Mgr2());
+    DisplayerListArray_Create(Mgr2());
     self->n30 = func_000FC820();
     func_000E5300(Mgr3());
     func_000E52F0(Mgr3(), 2);

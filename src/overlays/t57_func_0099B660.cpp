@@ -60,7 +60,7 @@ struct B1 { char pad[0x1C];
 struct B2 { char pad[0x28]; virtual void w0(); };
 struct CC_0023ABD0 : B1, B2 { CC_0023ABD0(void*); };
 extern "C" C_0086DC28 func_00985EE0(const C_0086DC28&, const C_0086DC28&);
-extern "C" void func_001F9440(C_0086DC28*);
+extern "C" void Vec3_Normalize(C_0086DC28*);
 extern "C" s32 func_00680488();
 extern "C" double func_00689008(s32);
 extern "C" double func_00688A58(double, double);
@@ -89,7 +89,7 @@ C_0086E0F0::C_0086E0F0(const C_0086DC28& p, const M* m, s32 a, s32 b, s32 c, con
     if (q) {
         func_00985EE0(v230, *q);
         func_00985EE0(v280, *q);
-        func_001F9440(&v280);
+        Vec3_Normalize(&v280);
         double d;
         if (w290) {
             d = -0.1f;

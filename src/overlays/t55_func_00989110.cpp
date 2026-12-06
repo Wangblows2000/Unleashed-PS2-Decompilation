@@ -33,7 +33,7 @@ struct CC_0099C6F0 {
 struct R4 { s32 v; };
 extern "C" R4 func_002F3800(void*, s32);
 extern "C" s32 func_002F37E0(void*);
-extern "C" void func_001F9440(C_0086FC70*);
+extern "C" void Vec3_Normalize(C_0086FC70*);
 extern "C" void func_001F94D0(C_0086FC70*, f32);
 struct G { s32 a; s32 b; u8 c; };
 struct P { u8 p[0xC]; s32 uC; };
@@ -130,7 +130,7 @@ extern "C" void func_00989110(O* s) {
             func_00984890(&p.a, func_001F9D00(m));
             p.a.y = p.a.y - 0.75f;
             func_00984890(&p.b, func_00984C20(s->u1190, p.a));
-            func_001F9440(&p.b);
+            Vec3_Normalize(&p.b);
             func_001F94D0(&p.b, 3.0f);
             p.f20 = 1;
             p.f24 = func_002F37E0(s->uDBC);

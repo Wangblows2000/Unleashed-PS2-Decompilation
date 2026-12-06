@@ -2,7 +2,7 @@
 extern "C" void func_000E4C90(void*);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void* func_000E5540(void*, int);
-extern "C" void func_000E4520(void*, void*);
+extern "C" void TObject_Construct(void*, void*);
 extern "C" void* func_000D6BD0(unsigned int);
 void* operator new(unsigned int n) { return func_000D6BD0(n); }
 extern "C" void func_000E4CE0();
@@ -22,7 +22,7 @@ extern "C" char* func_004F24B0(char* self, void* a, void* b, void* c, void* d) {
         }
         D_00872CD8 = D_00877120;
     }
-    func_000E4520(self, func_000E5540(D_00872CD8, 14));
+    TObject_Construct(self, func_000E5540(D_00872CD8, 14));
     *(void**)(self + 0x1C) = D_0085D1B0;
     *(void**)self = (void*)D_00872824;
     *(void**)(self + 0x20) = new CC_004E6970(self, a, b, c, d);

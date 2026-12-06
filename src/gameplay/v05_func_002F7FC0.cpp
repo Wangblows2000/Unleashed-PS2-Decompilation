@@ -5,7 +5,7 @@ struct R { s32 a, b; f32 f0, f1, f2, f3, f4, f5; f32 q[2]; f32 r[2]; f32 t[2]; f
 struct S { s32 x0; char pad[0x1C - 4]; void* vt1C; char p20[0x48 - 0x20]; void* vt48; u8 b4C; char p4D[3]; char m50[0xC]; void* vt5C;
     char m60[0x250 * 4]; s32 x9A0, x9A4, x9A8, x9AC, x9B0, x9B4, x9B8, x9BC; char m9C0[4]; R r; char mA00[0x60]; char mA60[0x1270 - 0xA60];
     char m1270[0x137C - 0x1270]; s32 x137C[4]; char p138C[4]; s32 x1390, x1394, x1398; char m139C[4]; };
-extern "C" void func_000E4520(S* s, void* a);
+extern "C" void TObject_Construct(S* s, void* a);
 extern "C" void func_0010BA30(void* p);
 extern "C" char D_00853D30[], D_00853D60[], D_0084A2C0[];
 extern "C" void func_001F94C0(void* p);
@@ -41,7 +41,7 @@ extern "C" void func_002F8970(S* s);
 extern "C" void func_002F93E0(S* s);
 extern "C" void func_002F9380(S* s);
 extern "C" S* func_002F7FC0(S* s, void* a1) {
-    func_000E4520(s, a1);
+    TObject_Construct(s, a1);
     func_0010BA30(s->p20);
     s->vt1C = D_00853D30;
     s->vt48 = D_00853D60;

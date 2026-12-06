@@ -19,10 +19,10 @@
     "func_00119AE0": "0x00119AE0",
     "func_00119B80": "0x00119B80",
     "func_0011A5C0": "0x0011A5C0",
-    "func_0011AD00": "0x0011AD00",
     "func_002A2710": "0x002A2710",
     "func_00312490": "0x00312490",
-    "func_00312550": "0x00312550"
+    "func_00312550": "0x00312550",
+    "sq_call": "0x0011AD00"
   },
   "relocations": [
     {
@@ -78,7 +78,7 @@
     {
       "offset": "0xac",
       "type": "R_MIPS_26",
-      "symbol": "func_0011AD00"
+      "symbol": "sq_call"
     },
     {
       "offset": "0xc0",
@@ -213,13 +213,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a933cce860fa7890b19591d26ff89b4168ad673cad647f8c86a1986e9e3008f8",
     "source": "src/twins/t_SLUS_218_func_002A2A90.cpp",
-    "source_sha256": "b0b728954702a5190c426245282772acde5d00ed4206856e56131ac7883a2691",
+    "source_sha256": "70ae75b7c247d0dcb2d46aae00f087d580134a599e0a4356506613d56b6d56f0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "e76fb80389699024a6b6d10c8455ea92641e63330181a32d598abb1ae7641152",
+    "object_sha256": "5480bbcf331ae3d69899263b195429954371339bbc568692830191ab8aebaacc",
     "compiled_function_sha256": "54ac571c781ae04896ca817957fe5d3a79457c11a86c520a9453c4b063a53f9d"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-29"
+  "date": "2026-12-06"
 }

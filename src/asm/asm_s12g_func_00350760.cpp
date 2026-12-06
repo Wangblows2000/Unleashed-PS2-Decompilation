@@ -12,7 +12,7 @@ extern "C" void func_00192810(void);
 extern "C" void func_00193B70(void);
 extern "C" void func_00193BA0(void);
 extern "C" void func_001E9100(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9D00(void);
 extern "C" void func_001FD0F0(void);
@@ -202,7 +202,7 @@ L003509CC:
     addiu v0, v0, -0x5D40
     sw v0, 0x8C(sp)
     sw v0, 0x9C(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0xAC(sp)
     addiu a0, sp, 0xF0
     addiu a1, sp, 0x134

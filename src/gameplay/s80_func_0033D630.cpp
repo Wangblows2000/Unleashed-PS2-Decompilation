@@ -11,7 +11,7 @@ extern "C" void func_000E4C90(void* a);
 extern "C" void func_000E4CE0(void* a);
 extern "C" void func_00539F80(void* a, void* b, void* c);
 extern "C" void func_000E5140(void* a, f32 f);
-extern "C" s8 func_0033DC80(void* a, f32 f);
+extern "C" s8 AdventureScript_Update(void* a, f32 f);
 extern "C" int func_0033D630(void* self) {
     func_001EC8F0(D_00872F48, D_008709A8);
     if (!D_00872CD8) {
@@ -24,7 +24,7 @@ extern "C" int func_0033D630(void* self) {
     }
     func_000E5140(D_00872CD8, D_008709A8);
     int r = 0;
-    if (func_0033DC80(self, D_008709A8) >= 2) r = 2;
+    if (AdventureScript_Update(self, D_008709A8) >= 2) r = 2;
     func_001EC990(D_00872F48, D_008709A8);
     return r;
 }

@@ -59,7 +59,7 @@ extern "C" C_0086E170 func_001F9D00(const M&);
 extern "C" C_0086E170 func_00985890(C_0086E170*, const C_0086E170&);
 extern "C" C_0086E170 func_00995DC0(PE74*);
 extern "C" C_0086E170 func_009858E0(const C_0086E170&, const C_0086E170&);
-extern "C" void func_001F9440(C_0086E170*);
+extern "C" void Vec3_Normalize(C_0086E170*);
 extern "C" C_0086E170 func_00986D20(const C_0086E170&, f32);
 extern "C" void func_0023AD20(S*);
 extern "C" s32 func_0023AD70(S*, const CO_0098B680_0098C4C0&, CC_00595780*, s32, M*);
@@ -80,7 +80,7 @@ extern "C" void func_009959F0(S* s) {
     v.z += rnd(w);
     v.y += s->fE88;
     func_00985890(&s->v5C0, func_009858E0(v, s->v520));
-    func_001F9440(&s->v5C0);
+    Vec3_Normalize(&s->v5C0);
     func_00985890(&s->v5A0, func_00986D20(s->v5C0, s->pE74->fC84));
     func_0023AD20(s);
     s->pE78 = new CC_00595780(0.3f, V4(0.0f, -0.075f, 0.0f, 0.0f), V4(0.0f, 0.075f, 0.0f, 0.0f));

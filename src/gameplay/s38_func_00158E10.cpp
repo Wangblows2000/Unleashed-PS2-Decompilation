@@ -8,7 +8,7 @@ extern "C" void func_00119B80(void* a, s32 b);
 extern "C" void func_00116E00(void* a, s32 b);
 extern "C" void func_00116CB0(void* a, s32 b);
 extern "C" void func_00116BF0(void* a);
-extern "C" s32 func_0011AD00(void* a, s32 b, s32 c, s32 d);
+extern "C" s32 sq_call(void* a, s32 b, s32 c, s32 d);
 extern "C" void func_00119AE0(void* a, s32 b);
 extern "C" char D_007ACAD8[];
 extern "C" s32 func_00158E10(void* a, s32 x, s32 flag) {
@@ -21,7 +21,7 @@ extern "C" s32 func_00158E10(void* a, s32 x, s32 flag) {
         func_00116E00(a, x);
         if (flag) func_00116CB0(a, 1);
         else func_00116BF0(a);
-        if (func_0011AD00(a, 3, 1, 0) >= 0) {
+        if (sq_call(a, 3, 1, 0) >= 0) {
             func_00119B80(a, -2);
             return 0;
         }

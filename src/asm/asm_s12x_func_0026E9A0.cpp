@@ -3,7 +3,7 @@
 extern "C" void func_000DB420(void);
 extern "C" void func_001DA790(void);
 extern "C" void func_001EF220(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001FA2C0(void);
 extern "C" void func_002485E0(void);
@@ -153,7 +153,7 @@ L0026EB24:
     lwc1 $f0, 0x140(s3)
     swc1 $f0, 0xC0(sp)
     swc1 $f2, 0xC4(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     swc1 $f1, 0xC8(sp)
     b L0026EBD0
     lwc1 $f6, 0x1434(s2)

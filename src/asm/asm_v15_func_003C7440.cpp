@@ -9,7 +9,7 @@ extern "C" void func_000E1670(void);
 extern "C" void func_000E1950(void);
 extern "C" void func_000E19A0(void);
 extern "C" void func_000E1C60(void);
-extern "C" void func_000E4520(void);
+extern "C" void TObject_Construct(void);
 extern "C" void func_000E4C90(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000FD0C0(void);
@@ -17,7 +17,7 @@ extern "C" void func_000FE1A0(void);
 extern "C" void func_00100740(void);
 extern "C" void func_00119B60(void);
 extern "C" void func_0011AAD0(void);
-extern "C" void func_0011AD00(void);
+extern "C" void sq_call(void);
 extern "C" void func_001F4550(void);
 extern "C" void func_001F46C0(void);
 extern "C" void func_001F4700(void);
@@ -373,7 +373,7 @@ L003C78E8:
     jal func_000E5540
     addiu a1, zero, 0xE
     daddu a1, v0, zero
-    jal func_000E4520
+    jal TObject_Construct
     daddu a0, s0, zero
     lui v0, 0x85
     addiu a0, s0, 0x20
@@ -446,7 +446,7 @@ L003C7994:
     lw a0, 0x60(sp)
     addiu a1, zero, 0x1
     daddu a2, a1, zero
-    jal func_0011AD00
+    jal sq_call
     daddu a3, a1, zero
     daddu v0, zero, zero
     lw a1, 0x60(sp)

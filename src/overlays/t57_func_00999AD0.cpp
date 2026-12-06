@@ -25,7 +25,7 @@ struct S : T0 {
 };
 extern "C" void func_001F92E0(void*, const void*);
 extern "C" C_0086DC28 func_009865E0(const C_0086DC28&, const void*);
-extern "C" void func_001F9440(C_0086DC28*);
+extern "C" void Vec3_Normalize(C_0086DC28*);
 extern "C" Q func_001F8BE0(const C_0086DC28&, const C_0086DC28&);
 extern "C" void func_00278B40(S*, const C_0086DC28*);
 extern "C" void func_00278BB0(S*, const Q*);
@@ -52,7 +52,7 @@ extern "C" void func_00999AD0(S* s) {
         v.y = s->v5F0[1] + s->v630[1] * s->f5EC;
         v.z = s->v5F0[2] + s->v630[2] * s->f5EC;
         C_0086DC28 d = func_009865E0(v, s->u660);
-        func_001F9440(&d);
+        Vec3_Normalize(&d);
         q = func_001F8BE0(C_0086DC28(0.0f, 0.0f, 1.0f), d);
         func_00278B40(s, &v);
         func_00278BB0(s, &q);

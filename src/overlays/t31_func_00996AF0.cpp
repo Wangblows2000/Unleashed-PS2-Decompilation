@@ -37,7 +37,7 @@ extern "C" void func_001F97A0(V*, const C_0086F090*);
 extern "C" void func_00298CE0(f32, int, int, V*, V*, V*);
 extern "C" void func_001F92F0(C_0086F090*, const C_0086F090&);
 extern "C" void func_001F92E0(C_0086F090*, const C_0086F090&);
-extern "C" void func_001F9440(C_0086F090*);
+extern "C" void Vec3_Normalize(C_0086F090*);
 extern "C" void func_001F94D0(C_0086F090*, f32);
 struct Sub { f32 a; f32 b; int id; int pad; C_0086F090 v10; C_0086F090 v20; char p30[0x40]; C_0086F090 v70; C_0086F090 v80; u8 flag; };
 struct O { char pad[0x9E0]; C_0086F090 p; Sub s; char pad2[0x104C - 0xA84]; f32 x104C; f32 x1050; };
@@ -61,7 +61,7 @@ extern "C" void func_00996AF0(void*, O* o) {
             f32 y = o->x1050;
             C_0086F090 a(dir.x, y, dir.z);
             func_001F92F0(&a, C_0086F090(o->p.x, y, o->p.z));
-            func_001F9440(&a);
+            Vec3_Normalize(&a);
             func_001F94D0(&a, o->x104C);
             func_001F92E0(&a, dir);
             a.y = o->x1050;

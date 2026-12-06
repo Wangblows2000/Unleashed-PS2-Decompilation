@@ -14,7 +14,7 @@ extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" void func_00109FD0(S509*, void*);
 extern "C" void func_003637F0(void*, s32);
 extern "C" void func_0010BA90(void*, s32);
-extern "C" void func_000E45D0(void*, s32);
+extern "C" void TObject_Destruct(void*, s32);
 extern "C" void func_000D6BF0(void*);
 extern "C" char* func_003617A0(char* t, s16 flag) {
     if (t) {
@@ -34,7 +34,7 @@ extern "C" char* func_003617A0(char* t, s16 flag) {
         D_008733B4 = 0;
         func_003637F0(t + 0x4C, -1);
         func_0010BA90(t + 0x20, 0);
-        func_000E45D0(t, 0);
+        TObject_Destruct(t, 0);
         if (flag > 0) func_000D6BF0(t);
     }
     return t;

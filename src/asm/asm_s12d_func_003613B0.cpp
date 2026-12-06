@@ -2,7 +2,7 @@
 #include "common.h"
 extern "C" void func_000DB420(void);
 extern "C" void func_001F92E0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001FF1D0(void);
 extern "C" void func_00212E80(void);
@@ -162,7 +162,7 @@ L003615F4:
     addiu a0, v0, 0xF0
     swc1 $f20, 0x0(a0)
     sw zero, 0x4(a0)
-    jal func_001F9440
+    jal Vec3_Normalize
     swc1 $f22, 0x8(a0)
     lw v0, 0x0(s2)
     addiu s0, s0, 0x1
@@ -183,7 +183,7 @@ L00361620:
     addiu a0, v0, 0xF0
     swc1 $f20, 0x0(a0)
     sw zero, 0x4(a0)
-    jal func_001F9440
+    jal Vec3_Normalize
     swc1 $f22, 0x8(a0)
     lw v0, 0x0(s2)
     addiu s0, s0, 0x1
@@ -226,7 +226,7 @@ L003616DC:
     slt v0, s1, s0
     bnel v0, zero, L003616C8
     sll v0, s1, 4
-    jal func_001F9440
+    jal Vec3_Normalize
     addiu a0, sp, 0xE0
     lui v0, 0x3F80
     mtc1 v0, $f1

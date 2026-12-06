@@ -18,7 +18,7 @@ extern "C" void func_005F4430(char* o);
 extern "C" V func_00214E20(void* o);
 extern "C" V func_000DB420(void* d, const V& s);
 extern "C" Q func_00214EA0(void* o);
-extern "C" void func_001F9440(V* v);
+extern "C" void Vec3_Normalize(V* v);
 extern "C" void func_001F8A30(M* m, void* q);
 extern "C" V func_002BEEC0(char* s, M* m, int a);
 extern "C" f32 func_001F96E0(V* a, V* b);
@@ -37,7 +37,7 @@ extern "C" f32 func_002BF4F0(f32 dt, char* self, f32* tgt, void* unused, void* o
     *(Q*)(self + 0x140) = func_00214EA0(obj);
     f32 best = 1.0f;
     V d(*(f32*)(self + 0x130) - tgt[0], 0.0f, *(f32*)(self + 0x138) - tgt[2]);
-    func_001F9440(&d);
+    Vec3_Normalize(&d);
     V cur;
     M m;
     func_001F8A30(&m, self + 0x140);

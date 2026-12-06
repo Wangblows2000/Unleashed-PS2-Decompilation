@@ -19,7 +19,7 @@ extern "C" void func_001283F0(void);
 extern "C" void func_00128410(void);
 extern "C" void func_00128830(void);
 extern "C" void func_00128840(void);
-extern "C" void func_00129F30(void);
+extern "C" void SQCompiler_Statement(void);
 extern "C" void func_0012CA00(void);
 extern "C" void func_0012D420(void);
 extern "C" void func_0012D490(void);
@@ -900,7 +900,7 @@ L0012BE34:
     jal func_00137200
     daddu s1, v0, zero
     daddu s2, v0, zero
-    jal func_00129F30
+    jal SQCompiler_Statement
     daddu a0, s4, zero
     lw a0, 0x4(s4)
     jal func_00137210
@@ -935,7 +935,7 @@ L0012BEA0:
     jal func_00137200
     lw a0, 0x4(s4)
     daddu s0, v0, zero
-    jal func_00129F30
+    jal SQCompiler_Statement
     daddu a0, s4, zero
     lw a0, 0x4(s4)
     jal func_00137210

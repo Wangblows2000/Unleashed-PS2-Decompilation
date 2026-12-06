@@ -16,7 +16,7 @@ extern "C" void func_00287870(void);
 extern "C" void func_003448A0(void);
 extern "C" void func_00346C30(void);
 extern "C" void func_0034E140(void);
-extern "C" void func_003E4B70(void);
+extern "C" void Mainframe_PlayAnimation(void);
 extern "C" void func_003E7D60(void);
 extern "C" void func_003E83D0(void);
 extern "C" void func_00445C80(void);
@@ -518,7 +518,7 @@ L0050D1F0:
     daddu a0, s3, zero
     lui a1, 0x81
     daddu a0, s3, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
     jal func_003E7D60
     daddu a0, s3, zero
@@ -970,7 +970,7 @@ L0050D84C:
     daddu a0, s3, zero
     lui a1, 0x81
     daddu a0, s3, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
     jal func_003E7D60
     daddu a0, s3, zero

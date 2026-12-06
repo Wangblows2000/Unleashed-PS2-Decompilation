@@ -12,7 +12,7 @@ extern "C" void func_00365470(void);
 extern "C" void func_00365570(void);
 extern "C" void func_0036A100(void);
 extern "C" void func_003AEBA0(void);
-extern "C" void func_003E4B70(void);
+extern "C" void Mainframe_PlayAnimation(void);
 extern "C" void func_003E58F0(void);
 extern "C" void func_003E59A0(void);
 extern "C" void func_003E5CF0(void);
@@ -159,7 +159,7 @@ L003E5294:
     addiu a2, a2, 0x4E60
     lui a1, 0x7F
     daddu a0, s4, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x4E70
     b L003E5470
     nop
@@ -270,7 +270,7 @@ L003E5420:
     addiu a2, a2, 0x4E60
     lui a1, 0x7F
     daddu a0, s4, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x4BE8
 L003E5470:
     beql s0, s3, L003E58C4

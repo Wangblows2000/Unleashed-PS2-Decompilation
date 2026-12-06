@@ -6,7 +6,7 @@ extern "C" int D_00872CDC;
 struct N {
     int w0; s16 h4; s16 h6; N* n8; N* nC; N* p10; N* c14; s16 h18; s16 h1A; void* vt;
 };
-extern "C" N* func_000E4520(N* self, N* parent) {
+extern "C" N* TObject_Construct(N* self, N* parent) {
     self->vt = D_0084A520;
     self->h4 = 0;
     self->h1A = func_003248E0(1);
@@ -33,3 +33,4 @@ extern "C" N* func_000E4520(N* self, N* parent) {
     D_00872CDC++;
     return self;
 }
+/* TObject_Construct was func_000E4520 (address 0x000E4520); evidence: analysis/naming/names.csv */

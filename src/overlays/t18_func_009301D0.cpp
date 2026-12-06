@@ -12,7 +12,7 @@ extern "C" void func_00109D60(void* p, s32 f);
 extern "C" void func_00539F80(void* o, void* d, void* m);
 extern "C" void func_00109FD0(void* reg, void* p);
 extern "C" void func_0010BA90(void* p, s32 f);
-extern "C" void func_000E45D0(void* p, s32 f);
+extern "C" void TObject_Destruct(void* p, s32 f);
 extern "C" void func_000D6BF0(void* p);
 static inline void* Reg() {
     if (!D_00872D88) {
@@ -35,7 +35,7 @@ extern "C" u8* func_009301D0(u8* self, s16 flag) {
         D_008740F8 = 0;
         if (self + 0xB0) *(void**)(self + 0xBC) = D_008621F8;
         func_0010BA90(self + 0x20, 0);
-        func_000E45D0(self, 0);
+        TObject_Destruct(self, 0);
         if (flag > 0) func_000D6BF0(self);
     }
     return self;

@@ -1,7 +1,7 @@
 /* ASM FALLBACK: no C attempt: >1500 B, skipped by user policy (session 12) */
 #include "common.h"
 extern "C" void func_000D6BF0(void);
-extern "C" void func_000E45D0(void);
+extern "C" void TObject_Destruct(void);
 #pragma schedule off
 extern "C" asm void func_002EBEB0(void) {
     addiu sp, sp, -0x40
@@ -853,7 +853,7 @@ L002ECA98:
 L002ECAF8:
     daddu a0, s1, zero
 L002ECAFC:
-    jal func_000E45D0
+    jal TObject_Destruct
     daddu a1, zero, zero
     dsll32 v0, s0, 16
     dsra32 v0, v0, 16

@@ -128,7 +128,7 @@ extern "C" s32 D_00874438;
 extern "C" void* D_00872F48;
 extern "C" char D_0099BCA0[];
 extern "C" C_0086E170 func_009858E0(void*, void*);
-extern "C" void func_001F9440(C_0086E170*);
+extern "C" void Vec3_Normalize(C_0086E170*);
 extern "C" void func_001F94D0(C_0086E170*, f32);
 extern "C" s32 func_002A5FC0(const CC_0098D1D0&);
 extern "C" s32 func_002A64D0(s32);
@@ -159,7 +159,7 @@ extern "C" s32 func_00997750(S* s, A1* a) {
     x = func_002A61B0(D_008731B8, Bits(Idx(D_008731D0), Idx(D_008731D4)).m);
     x = func_002A61B0(x, Bits(Idx(D_008731D8), Idx(D_008731FC)).m);
     C_0086E170 v = func_009858E0(s->pE74->u1040, s->u520);
-    func_001F9440(&v);
+    Vec3_Normalize(&v);
     v.y = 0.0f;
     func_001F94D0(&v, s->pE74->fBE8);
     {

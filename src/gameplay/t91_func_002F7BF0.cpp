@@ -5,11 +5,11 @@ struct O { char pad[0x10]; f32 f10; char pad2[0xC]; V4 p0; V4 p1; };
 struct Self { char pad[8]; s32 f8; f32 fC; f32 f10; f32 f14; s32 f18; char pad2[0xC]; O* f28; };
 class C_0084A2C0 { public: f32 x, y, z; virtual ~C_0084A2C0() {} };
 extern "C" C_0084A2C0 func_000ED2F0(const V3& a, const V3& b);
-extern "C" void func_001F9440(C_0084A2C0* v);
+extern "C" void Vec3_Normalize(C_0084A2C0* v);
 extern "C" void func_0059AC00(O* o, f32 t);
 extern "C" void func_002F7BF0(Self* s, const V3& a, const V3& b) {
     C_0084A2C0 n = func_000ED2F0(a, b);
-    func_001F9440(&n);
+    Vec3_Normalize(&n);
     f32 k = s->fC;
     f32 x;
     f32 z = a.z + n.z * k;

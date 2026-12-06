@@ -10,7 +10,7 @@ extern "C" void func_000E4C90(S509*);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" int func_000E5540(S509*, int);
-extern "C" void func_000E4520(void*, int);
+extern "C" void TObject_Construct(void*, int);
 extern "C" void func_000D2930(void*);
 extern "C" void func_00539740(void*, void*, void*, int, int);
 extern "C" void func_003D7AB0();
@@ -32,7 +32,7 @@ extern "C" void* func_0041C0B0(char* t) {
         }
         D_00872CD8 = &D_00877120;
     }
-    func_000E4520(t, func_000E5540(D_00872CD8, 3));
+    TObject_Construct(t, func_000E5540(D_00872CD8, 3));
     *(void**)(t + 0x1C) = D_00858A40;
     func_000D2930(t + 0x20);
     func_00539740(t + 0x4C, (void*)func_003D7AB0, (void*)func_003D7AE0, 0x20, 7);

@@ -63,7 +63,7 @@ void func_008DC400(S* s, O* o, s32 k);
 void func_008D4CB0(O* o);
 void func_008D4DF0(O* o);
 f32 func_0067B4B8(f32 y, f32 x);
-f32 func_001F9440(C_00866548& v);
+f32 Vec3_Normalize(C_00866548& v);
 }
 extern "C" C_00866548 func_00214E20(s32 a);
 extern "C" Q func_00214EA0(s32 a);
@@ -90,7 +90,7 @@ extern "C" void func_008DBBC0(S* s, O* o) {
     s32 st = o->iA38;
     if (st == 0) {
         C_00866548 w = func_00215030(o->iD0);
-        func_001F9440(w);
+        Vec3_Normalize(w);
         if (w.y < -0.9f) {
             s->f4 += o->fA54;
             if (s->f4 > 0.5f) o->iA38 = 1;

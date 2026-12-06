@@ -38,7 +38,7 @@ extern "C" void func_003B3050(void);
 extern "C" void func_003E4880(void);
 extern "C" void func_003E4940(void);
 extern "C" void func_003E4AA0(void);
-extern "C" void func_003E4B70(void);
+extern "C" void Mainframe_PlayAnimation(void);
 extern "C" void func_003E7FD0(void);
 extern "C" void func_003E8700(void);
 extern "C" void func_003E8750(void);
@@ -430,7 +430,7 @@ L0046F274:
     nop
     lui a1, 0x80
     daddu a0, s0, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, -0x32A0
     lui a1, 0x80
     daddu a0, s0, zero

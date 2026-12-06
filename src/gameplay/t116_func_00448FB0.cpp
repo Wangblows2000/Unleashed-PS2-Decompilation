@@ -6,7 +6,7 @@ extern "C" int func_000E5540(void*, int);
 extern "C" void func_00108840(void*, int);
 extern "C" void func_000DA100(void*);
 extern "C" void* func_000D6BD0(unsigned int);
-extern "C" void func_000E4520(void*, int);
+extern "C" void TObject_Construct(void*, int);
 extern "C" char* func_00552A30(int, unsigned int, int);
 extern "C" int func_00449360(void*, int);
 extern "C" void func_004494F0(void*, int, int);
@@ -39,7 +39,7 @@ struct CC_00594890 {
 };
 static inline void initX(char* pad) {
     {
-        func_000E4520(pad, func_000E5540(inst(), 3));
+        TObject_Construct(pad, func_000E5540(inst(), 3));
         *(void**)(pad + 0x1C) = D_008595C0;
         *(void**)(pad + 0x20) = 0;
         *(void**)(pad + 0x20) = new CC_00594890(V4(0.1f, 0.1f, 0.1f, 0.0f), 0.05f);

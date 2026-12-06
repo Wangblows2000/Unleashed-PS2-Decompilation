@@ -12,7 +12,7 @@ void func_00116C00(void* L, const char* s, s32 n);
 s32 func_0011A5C0(void* L, s32 n);
 void func_00119AE0(void* L, s32 n);
 void func_00119B80(void* L, s32 n);
-s32 func_0011AD00(void* L, s32 a, s32 b, s32 c);
+s32 sq_call(void* L, s32 a, s32 b, s32 c);
 void func_001199F0(void* L, s32 n, void** p, void* f);
 void func_0021FF90(void);
 void func_003173C0(void* p, R* r);
@@ -27,7 +27,7 @@ inline s32 prep(void* L, s32 top) {
     }
     func_00119B80(L, -2);
     func_00118F20(L);
-    if (func_0011AD00(L, 1, 1, 1) < 0) {
+    if (sq_call(L, 1, 1, 1) < 0) {
         func_00119AE0(L, top);
         return 0;
     }

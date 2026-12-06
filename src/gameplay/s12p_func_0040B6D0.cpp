@@ -68,7 +68,7 @@ extern "C" V func_001F9D00(const M* m);
 extern "C" Q func_001F8B90(const M* m);
 extern "C" V func_000DB420(V& a, const V& b);
 extern "C" void func_001F94D0(V* v, f32 f);
-extern "C" void func_001F9440(V* v);
+extern "C" void Vec3_Normalize(V* v);
 extern "C" V func_000ED300(const V& a, const V& b);
 extern "C" void func_001F9D70(M* m, const V& v);
 extern "C" void func_00212DD0(X* h, const V& v);
@@ -115,7 +115,7 @@ extern "C" void func_0040B6D0(S* self) {
     func_000DB420(b, func_001F9CF0(&self->m290));
     func_001F94D0(&b, 0.5f);
     func_000DB420(a, func_001F9C80(&self->mC0));
-    func_001F9440(&a);
+    Vec3_Normalize(&a);
     func_001F94D0(&a, D_008707F4);
     func_00109540(self, 0)->v3(f);
     func_001F9D70(&self->m2D0, func_000ED300(func_000ED300(func_001F9D00(&self->m290), b), a));

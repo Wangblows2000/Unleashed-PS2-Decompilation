@@ -7,7 +7,7 @@ extern "C" void func_00109CA0(void);
 extern "C" void func_0010BB70(void);
 extern "C" void func_0010BBF0(void);
 extern "C" void func_001E9100(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F96E0(void);
 extern "C" void func_001F9D00(void);
@@ -189,7 +189,7 @@ L0035DE10:
     addiu a0, sp, 0x140
     addiu v0, v0, -0x5D40
     sw v0, 0xEC(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0xFC(sp)
     addiu a0, sp, 0x140
     jal func_001F96E0

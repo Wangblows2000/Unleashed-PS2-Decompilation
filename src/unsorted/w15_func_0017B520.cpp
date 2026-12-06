@@ -4,9 +4,9 @@
 // roles UNKNOWN.
 #include "common.h"
 extern "C" u8 D_0084BF50[];
-extern "C" void func_000E4520(void*);
+extern "C" void TObject_Construct(void*);
 extern "C" u8* func_0017B520(u8* p0, s32 p1, s32 p2) {
-    func_000E4520(p0);
+    TObject_Construct(p0);
     *(void**)(p0 + 0x1C) = D_0084BF50;
     *(u32*)(p0 + 0x20) = p2;
     return p0;

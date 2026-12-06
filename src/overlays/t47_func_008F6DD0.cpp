@@ -82,7 +82,7 @@ s32 func_00279020(void* o, C_008621F8* v);
 s32 func_00279060(void* o, s32 a, s32 b, s32 c);
 void func_008F3430(void* o);
 s32 func_008F2160(void* o, void* p, f32 f);
-void func_001F9440(C_008621F8* v);
+void Vec3_Normalize(C_008621F8* v);
 C_008621F8 func_008CF260(void* d, const void* s);
 s32 func_008F2350(void* o);
 s32 func_008F24D0(void* o);
@@ -126,7 +126,7 @@ extern "C" void func_008F6DD0(A8F6DD0* arg) {
         o->fB00 = o->fB10 * arg->f5C;
         o->fB08 = o->fB18 * arg->f5C;
     } else {
-        func_001F9440(&v);
+        Vec3_Normalize(&v);
         o->fB00 = v.x * arg->f5C;
         o->fB08 = v.z * arg->f5C;
     }

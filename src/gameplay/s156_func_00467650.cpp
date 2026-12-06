@@ -11,7 +11,7 @@ extern "C" char D_007FCA98[];
 extern "C" char D_007FCAA8[];
 extern "C" char D_007FCAB0[];
 extern "C" int func_0046DA20(void* s);
-extern "C" void func_003E4B70(void* s, char* a);
+extern "C" void Mainframe_PlayAnimation(void* s, char* a);
 extern "C" void func_00467540(void* s, char* a);
 extern "C" void func_00217920(void* a, char* s);
 extern "C" void func_002194A0(void* d, void* s, void* a, void* b, int n);
@@ -23,7 +23,7 @@ struct Obj { char pad0[0x2C]; unsigned f0:6; unsigned f:1; char pad1[0x3EC - 0x2
 extern "C" void func_00467650(Obj* self) {
     if (self->f) {
         if (!(u8)func_0046DA20(self)) {
-            func_003E4B70(self, D_007FCA68);
+            Mainframe_PlayAnimation(self, D_007FCA68);
             func_00467540(self, D_007FCA68);
         } else {
             C_00850390 a(self->s3ec, D_007FC9D0, D_007FCA78);
@@ -44,7 +44,7 @@ extern "C" void func_00467650(Obj* self) {
         }
         func_00218A70(self->s430, D_007FC9D0, D_007FCA98, 10);
     } else {
-        func_003E4B70(self, D_007FCAA8);
+        Mainframe_PlayAnimation(self, D_007FCAA8);
         func_00467540(self, D_007FCAB0);
     }
 }

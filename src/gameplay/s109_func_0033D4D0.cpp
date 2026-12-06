@@ -18,7 +18,7 @@ extern "C" void func_00539F80(S509* m, void (*d)(), W19B* b);
 extern "C" void func_001EC8F0(void*, f32);
 extern "C" f32 func_001ECB90(void*, f32);
 extern "C" void func_001EC990(void*, f32);
-extern "C" s8 func_0033DC80(void*, f32);
+extern "C" s8 AdventureScript_Update(void*, f32);
 extern "C" s32 func_0033D4D0(char* t) {
     func_001EC8F0(D_00872F48, D_008709A8);
     f32 f = func_001ECB90(D_00872F48, D_008709A8);
@@ -43,7 +43,7 @@ extern "C" s32 func_0033D4D0(char* t) {
     s32 n = g->f24 + 1;
     s32 s = 0;
     g->f24 = n;
-    s8 r = func_0033DC80(t, f);
+    s8 r = AdventureScript_Update(t, f);
     if (r >= 2) s = 2;
     if (*(s32*)(t + 0x3F8)) s = 7;
     func_001EC990(D_00872F48, D_008709A8);

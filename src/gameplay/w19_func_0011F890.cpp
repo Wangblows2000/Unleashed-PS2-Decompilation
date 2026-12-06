@@ -1,8 +1,8 @@
 #include "common.h"
 extern "C" s32 func_00119AD0(void* vm);
-extern "C" s32 func_0011AD00(void* vm, s32 a, s32 b, s32 c);
+extern "C" s32 sq_call(void* vm, s32 a, s32 b, s32 c);
 extern "C" s32 func_0011F890(void* vm) {
-    s32 r = func_0011AD00(vm, func_00119AD0(vm) - 1, 1, 1);
+    s32 r = sq_call(vm, func_00119AD0(vm) - 1, 1, 1);
     if (r >= 0) return 1;
     return -1;
 }

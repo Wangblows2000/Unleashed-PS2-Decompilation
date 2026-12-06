@@ -37,7 +37,7 @@ extern "C" C_0084A2C0 func_001FA590(const Mtx& m, const C_0084A2C0& v);
 extern "C" C_0084A2C0 func_0016F6D0(void* v, f32 s);
 extern "C" C_0084A2C0 func_000ED300(const C_0084A2C0& a, const C_0084A2C0& b);
 extern "C" C_0084A2C0 func_000DB420(void* a, const C_0084A2C0& b);
-extern "C" void func_001F9440(C_0084A2C0* v);
+extern "C" void Vec3_Normalize(C_0084A2C0* v);
 extern "C" void func_003883F0(Obj* o, int idx, f32 t) {
     Key* k = &o->keys[idx];
     Sub* sb = &k->s;
@@ -51,7 +51,7 @@ extern "C" void func_003883F0(Obj* o, int idx, f32 t) {
     if (sb->mode0 == 2) func_000DB420(&b, func_001FA590(mat, b));
     func_000DB420(o->v10, b);
     C_0084A2C0 c = func_000ED300(func_0016F6D0(sb->q0, w), func_0016F6D0(sb->q1, u));
-    func_001F9440(&c);
+    Vec3_Normalize(&c);
     func_000DB420(o->v20, c);
     C_0084A2C0 d = func_000ED300(func_0016F6D0(sb->r0, w), func_0016F6D0(sb->r1, u));
     if (sb->mode2 == 1) func_000DB420(&d, func_000ED300(d, a));

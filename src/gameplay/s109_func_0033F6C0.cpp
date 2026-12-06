@@ -7,7 +7,7 @@ extern "C" void func_0034C2C0(void*, int);
 extern "C" void func_000D2850(void*, int);
 extern "C" void func_002FC7D0(void*, int);
 extern "C" void func_002FC570(void*, int);
-extern "C" void func_000E45D0(void*, int);
+extern "C" void TObject_Destruct(void*, int);
 extern "C" void func_000D6BF0(void*);
 extern "C" char* func_0033F6C0(char* t, short flag) {
     if (t) {
@@ -29,7 +29,7 @@ extern "C" char* func_0033F6C0(char* t, short flag) {
             }
             if (t + 0x20) *(void**)(t + 0x20) = D_00853DD0;
         }
-        func_000E45D0(t, 0);
+        TObject_Destruct(t, 0);
         if (flag > 0) func_000D6BF0(t);
     }
     return t;

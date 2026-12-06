@@ -8,7 +8,7 @@ void func_000E1750(void*);
 void func_000E1BB0(void*, s32);
 void func_000D2F60(void*);
 void func_000D2F90(void*, s32);
-void func_000D3030(void*);
+void DisplayerListArray_Create(void*);
 void func_000E4C90(void*);
 void func_000E4CE0(void*, s32);
 void func_000E5300(void*);

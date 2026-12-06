@@ -9,7 +9,7 @@ extern "C" void func_001F9F50(M*, int);
 extern "C" C_0084A2C0 func_001FA620(M*, const C_0084A2C0&);
 extern "C" C_0084A2C0 func_000DB420(const C_0084A2C0&, const C_0084A2C0&);
 extern "C" void func_00517E30(C_0084A2C0*, void*);
-extern "C" void func_001F9440(C_0084A2C0*);
+extern "C" void Vec3_Normalize(C_0084A2C0*);
 extern "C" int func_000D76A0(C_0084A2C0*, C_0084A2C0*, void*);
 extern "C" f32 func_00516E00(f32);
 extern "C" void func_004D4F10(char* self) {
@@ -26,7 +26,7 @@ extern "C" void func_004D4F10(char* self) {
     func_000DB420(a, func_001FA620(&m, a));
     C_0084A2C0 b;
     func_00517E30(&b, self + 0xC);
-    func_001F9440(&b);
+    Vec3_Normalize(&b);
     *(int*)(self + 0x3C) = func_000D76A0(&b, &a, self + 0x28);
     }
     f32 y = *(f32*)(self + 0x2C);

@@ -27,7 +27,7 @@ extern "C" void func_00137210(void);
 extern "C" void func_00138130(void);
 extern "C" void func_0013C050(void);
 #pragma schedule off
-extern "C" asm void func_00129F30(void) {
+extern "C" asm void SQCompiler_Statement(void) {
     addiu sp, sp, -0x50
     sd ra, 0x30(sp)
     sq s2, 0x20(sp)
@@ -316,7 +316,7 @@ L0012A330:
     daddu s0, v0, zero
     jal func_00126AE0
     daddu a0, s1, zero
-    jal func_00129F30
+    jal SQCompiler_Statement
     daddu a0, s1, zero
     addiu a0, sp, 0x40
     daddu a1, s1, zero
@@ -417,4 +417,4 @@ L0012A488:
     addiu sp, sp, 0x50
 }
 #pragma schedule on
-
+/* SQCompiler_Statement was func_00129F30 (address 0x00129F30); evidence: analysis/naming/names.csv */

@@ -6,7 +6,7 @@ extern "C" void func_0016F6D0(void);
 extern "C" void func_0016F6F0(void);
 extern "C" void func_0016FF70(void);
 extern "C" void func_001EF220(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F96E0(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_001FA620(void);
@@ -267,7 +267,7 @@ L0026A194:
     b L0026A1AC
     sw zero, 0x148(sp)
 L0026A1A4:
-    jal func_001F9440
+    jal Vec3_Normalize
     sw zero, 0x148(sp)
 L0026A1AC:
     addiu a0, s4, 0x720
@@ -327,7 +327,7 @@ L0026A258:
 L0026A270:
     addiu a0, sp, 0x120
 L0026A274:
-    jal func_001F9440
+    jal Vec3_Normalize
     nop
     lbu v0, 0x3B(s4)
     lbu a0, 0x3C(s4)

@@ -4,7 +4,7 @@ extern "C" void func_000D2760(void);
 extern "C" void func_000D2850(void);
 extern "C" void func_000D6BF0(void);
 extern "C" void func_000D6C10(void);
-extern "C" void func_000E45D0(void);
+extern "C" void TObject_Destruct(void);
 extern "C" void func_00216D00(void);
 extern "C" void func_00222E30(void);
 #pragma schedule off
@@ -74,7 +74,7 @@ L0044EFF4:
     jal func_00222E30
     addiu a1, zero, -0x1
     daddu a0, s1, zero
-    jal func_000E45D0
+    jal TObject_Destruct
     daddu a1, zero, zero
     dsll32 v0, s0, 16
     dsra32 v0, v0, 16

@@ -5,9 +5,9 @@
 #include "common.h"
 extern "C" u8 D_0084A4F0[];
 extern "C" u32 D_008709D0;
-extern "C" void func_000E4520(void*, s32);
+extern "C" void TObject_Construct(void*, s32);
 extern "C" u8* func_000E4C90(u8* p0) {
-    func_000E4520(p0, 0);
+    TObject_Construct(p0, 0);
     *(void**)(p0 + 0x1C) = D_0084A4F0;
     *(u32*)p0 = D_008709D0;
     *(u32*)(p0 + 0x24) = 0;

@@ -48,7 +48,7 @@ V func_008D1D10(const V& a, const V& b);
 V func_008D0240(const M40& m, const V& v);
 V func_008D0250(void* a, const void* b);
 V func_008D2A00(const V& a, const V& b);
-void func_001F9440(void* v);
+void Vec3_Normalize(void* v);
 V func_008D29A0(const V& a, f32 k);
 M40 func_001FA410(const V& v);
 void func_008E00F0(u8* o, s32 a);
@@ -84,7 +84,7 @@ extern "C" void func_00901110(u8* self) {
             func_001F9D70(&m, func_008D1D10(func_001F9D00(&m), func_008D29B0(func_001F9CF0(&m), 0.5f)));
             func_008D0250(self + 0x60, &func_008D0240(m, V(0.0f)));
             func_008D0250(self + 0x70, &func_008D2A00(b, *(V*)(self + 0x60)));
-            func_001F9440(self + 0x70);
+            Vec3_Normalize(self + 0x70);
             m = func_001FA410(func_008D1D10(*(V*)(self + 0x60), func_008D29A0(*(V*)(self + 0x70), *(f32*)(self + 0x8C))));
             *(s32*)(self + 0x84) = func_002AF780(GetMgr(), 0x34, &m, 0, 0);
             func_008E00F0(o, 0x1CAE);

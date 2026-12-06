@@ -3,7 +3,7 @@
 extern "C" void func_000D0230(void);
 extern "C" void func_000D0890(void);
 extern "C" void func_000D2F60(void);
-extern "C" void func_000D3030(void);
+extern "C" void DisplayerListArray_Create(void);
 extern "C" void func_000D46D0(void);
 extern "C" void func_000D6480(void);
 extern "C" void func_000D64A0(void);
@@ -260,7 +260,7 @@ L000D11FC:
     sw v0, -0x530C(gp)
     lw a0, -0x530C(gp)
 L000D120C:
-    jal func_000D3030
+    jal DisplayerListArray_Create
     nop
     jal func_004620D0
     nop

@@ -5,7 +5,7 @@ extern "C" void func_000ED2F0(void);
 extern "C" void func_000ED300(void);
 extern "C" void func_0016F6E0(void);
 extern "C" void func_001DA790(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F9D70(void);
 extern "C" void func_001FA490(void);
@@ -229,7 +229,7 @@ L003EBFAC:
     addiu a0, sp, 0x150
     addiu v0, v0, -0x5D40
     sw v0, 0xFC(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x10C(sp)
     lui v0, 0x3F00
     addiu a0, sp, 0xE0

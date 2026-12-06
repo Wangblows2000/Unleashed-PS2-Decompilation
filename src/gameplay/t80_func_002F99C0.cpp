@@ -14,7 +14,7 @@ struct S2F99C0 {
 };
 extern "C" C_0084A2C0 func_000DB420(void* a, const C_0084A2C0& b);
 extern "C" C_0084A2C0 func_000ED2F0(void* a, const V3F99C0* b);
-extern "C" void func_001F9440(C_0084A2C0* v);
+extern "C" void Vec3_Normalize(C_0084A2C0* v);
 extern "C" s32 func_002F99C0(S2F99C0* self, char* key, V3F99C0* out, const V3F99C0* pos) {
     if (self->x0 < 2) {
         E2F99C0* f = self->find(key);
@@ -26,7 +26,7 @@ extern "C" s32 func_002F99C0(S2F99C0* self, char* key, V3F99C0* out, const V3F99
     }
     C_0084A2C0 t = func_000ED2F0(key + 0x520, pos);
     t.y = 0.0f;
-    func_001F9440(&t);
+    Vec3_Normalize(&t);
     f32 z = pos->z + t.z * self->f4;
     f32 x = pos->x + t.x * self->f4;
     f32 y = pos->y;

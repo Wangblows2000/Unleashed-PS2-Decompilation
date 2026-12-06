@@ -8,7 +8,7 @@ void func_000E1750(void*);
 void func_000E1BB0(void*, s32);
 void func_000D2F60(void*);
 void func_000D2F90(void*, s32);
-void func_000D3030(void*);
+void DisplayerListArray_Create(void*);
 void func_000E4C90(void*);
 void func_000E4CE0(void*, s32);
 void func_000E5300(void*);
@@ -88,7 +88,7 @@ C_00854750::C_00854750() {
     func_000E1BB0(Mgr1(), 0);
     func_0029DFE0(v10(), D_007A6CD8);
     m4->m38 = 0;
-    func_000D3030(Mgr2());
+    DisplayerListArray_Create(Mgr2());
     func_000E5300(Mgr3());
     func_000E52F0(Mgr3(), 2);
     func_000E52E0(Mgr3());

@@ -1,7 +1,7 @@
 /* ASM FALLBACK: 4 C attempts did not reproduce the original */
 #include "common.h"
 extern "C" void func_000D2930(void);
-extern "C" void func_000E4520(void);
+extern "C" void TObject_Construct(void);
 extern "C" void func_000F0110(void);
 extern "C" void func_000FD0C0(void);
 extern "C" void func_000FDA10(void);
@@ -36,7 +36,7 @@ extern "C" void func_00389480(void);
 extern "C" void func_00539740(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_0010E680(void) {
+extern "C" asm void CStageDisplay_Construct(void) {
     addiu sp, sp, -0x140
     sd ra, 0x40(sp)
     sq s3, 0x30(sp)
@@ -44,7 +44,7 @@ extern "C" asm void func_0010E680(void) {
     daddu s3, a0, zero
     sq s1, 0x10(sp)
     sq s0, 0x0(sp)
-    jal func_000E4520
+    jal TObject_Construct
     daddu s0, a1, zero
     jal func_0010BA30
     addiu a0, s3, 0x20
@@ -392,4 +392,4 @@ L0010EB54:
     addiu sp, sp, 0x140
 }
 #pragma schedule on
-
+/* CStageDisplay_Construct was func_0010E680 (address 0x0010E680); evidence: analysis/naming/names.csv */

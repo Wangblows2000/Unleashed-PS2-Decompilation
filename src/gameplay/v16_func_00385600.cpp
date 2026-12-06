@@ -21,7 +21,7 @@ f32* func_00164090(S*);
 V func_000ED2F0(const V&, const V&);
 f32 func_001F93B0(const V*);
 f32 func_001F93A0(const V*);
-void func_001F9440(V*);
+void Vec3_Normalize(V*);
 s32 func_0037F170(O*);
 s32 func_00278A50(O*);
 void func_00380570(O*, s32, s32);
@@ -48,7 +48,7 @@ extern "C" void func_00385600(S* self) {
         if (self->u68) {
             V c(o->vA80);
             c.y = 0.0f;
-            func_001F9440(&c);
+            Vec3_Normalize(&c);
             o->vA80.x = c.x * o->fDAC;
             o->vA80.z = c.z * o->fDAC;
         }

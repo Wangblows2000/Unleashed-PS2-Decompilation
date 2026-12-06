@@ -13,7 +13,7 @@ u8* func_00164070(void* p);
 f32* func_00164090(void* p);
 C_00866548 func_008D2A00(void* a, void* b);
 f32 func_001F93B0(C_00866548* v);
-void func_001F9440(C_00866548* v);
+void Vec3_Normalize(C_00866548* v);
 s32 func_008DFF30(void* o);
 s32 func_00278A50(void* o);
 void func_008FBF00(void* o, s32 a, s32 b, s32 c, f32 k);
@@ -34,7 +34,7 @@ extern "C" void func_00903560(u8* self) {
         if (*(s32*)(self + 0x64)) {
             C_00866548 v(*(C_00866548*)(o + 0xB10));
             v.y = 0.0f;
-            func_001F9440(&v);
+            Vec3_Normalize(&v);
             *(f32*)(o + 0xB10) = v.x * *(f32*)(o + 0xA7C);
             *(f32*)(o + 0xB18) = v.z * *(f32*)(o + 0xA7C);
         }

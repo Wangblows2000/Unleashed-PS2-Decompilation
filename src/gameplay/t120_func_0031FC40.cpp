@@ -31,7 +31,7 @@ void func_000E1BB0(void* p, s32 n);
 void func_0029DFE0(void* p, const char* s);
 void func_000D2F60(void* p);
 void func_000D2F90(void* p, s32 n);
-void func_000D3030(void* p);
+void DisplayerListArray_Create(void* p);
 s32 func_000FC820();
 void func_000E4C90(void* p);
 void func_000E4CE0(void* p, s32 n);
@@ -82,7 +82,7 @@ extern "C" S31* func_0031FC40(S31* self, UnkVirt_0031FC40* o) {
     func_000E1BB0(inst1(), 0);
     func_0029DFE0(self->m0->v10(), D_007A6CD8);
     self->h4 = 0;
-    func_000D3030(inst2());
+    DisplayerListArray_Create(inst2());
     self->m1C = func_000FC820();
     func_000E5300(inst3());
     func_000E52F0(inst3(), 2);

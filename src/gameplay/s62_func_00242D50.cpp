@@ -11,7 +11,7 @@ extern "C" void func_00539F80(S5*, void (*)(), void*);
 extern "C" void func_002AFD50(S5*, int);
 extern "C" void func_000D2850(void*, int);
 extern "C" void func_00107970(void*, int);
-extern "C" void func_000E45D0(void*, int);
+extern "C" void TObject_Destruct(void*, int);
 extern "C" void func_000D6BF0(void*);
 extern u8 D_00880F10[];
 inline S5* getS() {
@@ -34,7 +34,7 @@ extern "C" char* func_00242D50(char* s, s16 f) {
         }
         func_000D2850(s + 0x140, -1);
         func_00107970(s + 0xD0, -1);
-        func_000E45D0(s, 0);
+        TObject_Destruct(s, 0);
         if (f > 0) func_000D6BF0(s);
     }
     return s;

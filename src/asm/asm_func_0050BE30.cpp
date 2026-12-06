@@ -1,7 +1,7 @@
 /* ASM FALLBACK: C attempts by session 11 workers did not reproduce the original */
 #include "common.h"
 extern "C" void func_001ED970(void);
-extern "C" void func_003E4B70(void);
+extern "C" void Mainframe_PlayAnimation(void);
 extern "C" void func_004F9150(void);
 extern "C" void func_004F9340(void);
 extern "C" void func_004FD200(void);
@@ -470,7 +470,7 @@ L0050C488:
     addiu a1, zero, 0x18
     lui a1, 0x81
     daddu a0, s4, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
     b L0050C560
     nop
@@ -520,7 +520,7 @@ L0050C548:
     addiu a1, zero, 0x18
     lui a1, 0x81
     daddu a0, s4, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
 L0050C560:
     ld ra, 0x60(sp)

@@ -3,7 +3,7 @@
 extern "C" void func_000D0230(void);
 extern "C" void func_001ED970(void);
 extern "C" void func_0034E2A0(void);
-extern "C" void func_003E4B70(void);
+extern "C" void Mainframe_PlayAnimation(void);
 extern "C" void func_003E7D60(void);
 extern "C" void func_003E83D0(void);
 extern "C" void func_003E84E0(void);
@@ -163,7 +163,7 @@ L0050C784:
     daddu a0, s1, zero
     lui a1, 0x81
     daddu a0, s1, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
     jal func_003E7D60
     daddu a0, s1, zero
@@ -179,7 +179,7 @@ L0050C7B4:
     daddu a0, s1, zero
     lui a1, 0x81
     daddu a0, s1, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
     jal func_003E7D60
     daddu a0, s1, zero
@@ -200,7 +200,7 @@ L0050C814:
     addiu a1, zero, 0x18
     lui a1, 0x81
     daddu a0, s1, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
     b L0050CA68
     nop
@@ -211,7 +211,7 @@ L0050C834:
     daddu a0, s1, zero
     lui a1, 0x81
     daddu a0, s1, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
     jal func_003E7D60
     daddu a0, s1, zero
@@ -244,7 +244,7 @@ L0050C8B0:
     daddu a0, s1, zero
     lui a1, 0x81
     daddu a0, s1, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
     jal func_003E7D60
     daddu a0, s1, zero
@@ -293,7 +293,7 @@ L0050C948:
     daddu a0, s1, zero
     lui a1, 0x81
     daddu a0, s1, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
     jal func_003E7D60
     daddu a0, s1, zero
@@ -309,7 +309,7 @@ L0050C998:
     daddu a0, s1, zero
     lui a1, 0x81
     daddu a0, s1, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
     jal func_003E7D60
     daddu a0, s1, zero
@@ -332,7 +332,7 @@ L0050C9F8:
     daddu a0, s1, zero
     lui a1, 0x81
     daddu a0, s1, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
     jal func_003E7D60
     daddu a0, s1, zero

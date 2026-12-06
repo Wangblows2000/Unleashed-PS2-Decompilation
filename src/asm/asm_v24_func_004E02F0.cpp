@@ -4,7 +4,7 @@ extern "C" void func_000D2850(void);
 extern "C" void func_000D2F60(void);
 extern "C" void func_000D3110(void);
 extern "C" void func_000D6BF0(void);
-extern "C" void func_000E45D0(void);
+extern "C" void TObject_Destruct(void);
 extern "C" void func_000FD0C0(void);
 extern "C" void func_0023B970(void);
 extern "C" void func_0023BC40(void);
@@ -244,7 +244,7 @@ L004E061C:
     jal func_000D2850
     addiu a1, zero, -0x1
     daddu a0, s1, zero
-    jal func_000E45D0
+    jal TObject_Destruct
     daddu a1, zero, zero
     dsll32 v0, s0, 16
     dsra32 v0, v0, 16

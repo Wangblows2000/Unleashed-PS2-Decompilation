@@ -4,7 +4,7 @@ extern "C" void func_00109540(void);
 extern "C" void func_0010BB70(void);
 extern "C" void func_0010BBF0(void);
 extern "C" void func_001F93C0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94D0(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_001F9C80(void);
@@ -97,7 +97,7 @@ L0099C168:
     addiu a0, sp, 0x110
     addiu v0, v0, -0x3538
     sw zero, 0x114(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0xCC(sp)
     lui v0, 0x40A0
     mtc1 v0, $f12

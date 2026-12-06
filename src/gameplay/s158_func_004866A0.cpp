@@ -8,7 +8,7 @@ extern "C" void func_00108940(void*, void*, void*);
 extern "C" void func_003D7AB0(void*);
 extern "C" void func_000DA100(void*);
 extern "C" void* func_000D6BD0(unsigned int);
-extern "C" void func_000E4520(void*, void*);
+extern "C" void TObject_Construct(void*, void*);
 extern "C" void* func_00552A30(void*, int, int);
 extern "C" void* func_0059DE20(void*, f32);
 extern "C" void func_00486A60(void*);
@@ -52,7 +52,7 @@ extern "C" Obj* func_004866A0(Obj* so, S48* src) {
     if (!D_00873828) {
         char* p;
         if ((p = (char*)func_000D6BD0(0x24)) != 0) {
-            func_000E4520(p, func_000E5540(G(), 3));
+            TObject_Construct(p, func_000E5540(G(), 3));
             *(void**)(p + 0x1C) = D_0085AA60;
             *(void**)(p + 0x20) = 0;
             char* q = (char*)func_00552A30(D_00872F58, 0x20, 0x26);

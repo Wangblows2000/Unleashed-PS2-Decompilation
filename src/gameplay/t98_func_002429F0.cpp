@@ -15,7 +15,7 @@ extern "C" s32 func_001856C0(void*, s32);
 extern "C" f32 func_001F93B0(const V*);
 extern "C" V func_0016E680(void*);
 extern "C" V func_000DB420(const V&, const V&);
-extern "C" void func_001F9440(V*);
+extern "C" void Vec3_Normalize(V*);
 extern "C" V func_00182EA0(void*, const V&);
 extern "C" f32 func_001646F0(S*);
 extern "C" V func_0016F6D0(f32, const V&);
@@ -29,7 +29,7 @@ extern "C" void func_002429F0(S* s) {
         if (func_001F93B0(&v) < 0.01f) {
             func_000DB420(v, func_0016E680(p));
         } else {
-            func_001F9440(&v);
+            Vec3_Normalize(&v);
             func_000DB420(v, func_00182EA0(p, v));
         }
     } else {

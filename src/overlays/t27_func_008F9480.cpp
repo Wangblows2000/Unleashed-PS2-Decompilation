@@ -16,7 +16,7 @@ extern "C" V func_008F0CC0(u8* o);
 extern "C" s32 func_008F0C70(u8* o, const V& v, f32 r);
 extern "C" V func_008D0250(void* a, const void* b);
 extern "C" V func_008D2A00(const V& a, const V& b);
-extern "C" void func_001F9440(V* v);
+extern "C" void Vec3_Normalize(V* v);
 extern "C" void func_001F94D0(V* v, f32 s);
 extern "C" G8F9480* func_002EE230();
 extern "C" void func_008F2480(u8* o, V* v, s32 n, f32 f);
@@ -33,7 +33,7 @@ extern "C" void func_008F9480(u8* self) {
             *(s32*)(self + 0x5C) = 1;
         } else {
             V v = func_008D2A00(*(V*)(o + 0x520), func_008F0CC0(o));
-            func_001F9440(&v);
+            Vec3_Normalize(&v);
             func_001F94D0(&v, 10.0f);
             s32 n = (s32)func_002EE230()->u10;
             func_008F2480(o, &v, n, func_002EE230()->uC);

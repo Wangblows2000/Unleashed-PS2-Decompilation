@@ -4,11 +4,11 @@
 // roles UNKNOWN.
 #include "common.h"
 extern "C" u8 D_0085CA10[];
-extern "C" void func_000E4520(void*);
+extern "C" void TObject_Construct(void*);
 extern "C" void func_000D2930(void*);
 extern "C" void func_000E5580(void*, s32);
 extern "C" u8* func_004D6AC0(u8* p0) {
-    func_000E4520(p0);
+    TObject_Construct(p0);
     *(void**)(p0 + 0x1C) = D_0085CA10;
     func_000D2930(p0 + 0x20);
     *(u8*)(p0 + 0x60) = 0;

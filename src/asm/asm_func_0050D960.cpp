@@ -4,7 +4,7 @@ extern "C" void func_002194A0(void);
 extern "C" void func_00286430(void);
 extern "C" void func_0034E260(void);
 extern "C" void func_0034E2E0(void);
-extern "C" void func_003E4B70(void);
+extern "C" void Mainframe_PlayAnimation(void);
 extern "C" void func_003E7D60(void);
 extern "C" void func_00445C80(void);
 extern "C" void func_00445DB0(void);
@@ -180,7 +180,7 @@ L0050DB68:
     daddu a0, s0, zero
     lui a1, 0x81
     daddu a0, s0, zero
-    jal func_003E4B70
+    jal Mainframe_PlayAnimation
     addiu a1, a1, 0x66F8
     jal func_003E7D60
     daddu a0, s0, zero

@@ -5,7 +5,7 @@
 #include "common.h"
 extern "C" void func_000D9180(void*);
 extern "C" s32 func_000E59B0();
-extern "C" void func_000D3030(s32);
+extern "C" void DisplayerListArray_Create(s32);
 extern "C" s32 func_000FC820();
 extern "C" s32 func_000E5920();
 extern "C" void func_000E5300(s32);
@@ -16,7 +16,7 @@ extern "C" s32 func_0040DEA0(u8* p0) {
     func_000D9180(p0);
     *(u32*)(p0 + 0x14) = 0;
     s32 r1 = func_000E59B0();
-    func_000D3030(r1);
+    DisplayerListArray_Create(r1);
     s32 r3 = func_000FC820();
     *(u32*)(p0 + 0xC) = r3;
     s32 r4 = func_000E5920();

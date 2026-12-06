@@ -29,7 +29,7 @@ extern "C" void func_001F9310(void);
 extern "C" void func_001F93A0(void);
 extern "C" void func_001F93B0(void);
 extern "C" void func_001F93C0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F94D0(void);
 extern "C" void func_001FA1B0(void);
@@ -310,7 +310,7 @@ L0048351C:
     lui v0, 0x85
     addiu a0, sp, 0x4F0
     addiu v0, v0, -0x5D40
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x2CC(sp)
     addiu a0, sp, 0x2B0
     jal func_001835D0

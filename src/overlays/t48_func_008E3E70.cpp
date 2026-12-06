@@ -118,7 +118,7 @@ extern "C" u32 D_0093DE40[];
 extern "C" C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
 extern "C" C_008621F8 func_008CF260(const C_008621F8& a, const C_008621F8& b);
 extern "C" C_008621F8 func_008CF250(const C_008621F8& a, f32 f);
-extern "C" void func_001F9440(C_008621F8* v);
+extern "C" void Vec3_Normalize(C_008621F8* v);
 extern "C" s32 func_00279020(Obj* o, C_008621F8* v);
 extern "C" s32 func_00279060(Obj* o, s32 a, s32 b, s32 c);
 extern "C" Q4 func_001F8AC0(const C_008621F8& axis, s32 a);
@@ -135,7 +135,7 @@ inline void Rot(Obj* o) {
 extern "C" void func_008E3E70(O8E3E70* self) {
     Obj* o = func_00164070(self);
     func_008CF260(self->unk60, func_008D0AE0(self->unkA0, o->unk520));
-    func_001F9440(&self->unk60);
+    Vec3_Normalize(&self->unk60);
     s32 r = func_00279020(o, &self->unk60);
     s32 n = (s32)(self->unk88 * (f32)o->unkB00);
     if (self->unk60 != D_007C2DD0 && !self->unk90) {

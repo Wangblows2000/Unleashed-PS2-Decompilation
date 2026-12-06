@@ -23,7 +23,7 @@ public:
 };
 struct S { u8 p0[0x1C]; void* vt; CC_002C72F0* f20; };
 extern "C" void* func_000E5540(void* m, s32 n);
-extern "C" void func_000E4520(S* s, void* p);
+extern "C" void TObject_Construct(S* s, void* p);
 extern "C" void func_001FF310();
 extern "C" void func_002A67A0();
 extern "C" void func_001ECE10(void* p, s32 n, const C_0084A2C0& v);
@@ -40,7 +40,7 @@ static inline void* inst() {
     return D_00872CD8;
 }
 extern "C" S* func_002CAFF0(S* s, void* p) {
-    func_000E4520(s, func_000E5540(inst(), 0xE));
+    TObject_Construct(s, func_000E5540(inst(), 0xE));
     s->vt = D_00852DE0;
     s->f20 = new CC_002C72F0(s, p);
     func_001FF310();

@@ -6,7 +6,7 @@ struct O { char pad[0x1C]; void* v1; char pad2[0x48 - 0x20]; void* v2; u8 f4c; c
 extern "C" void func_003A7730(void* p, int n);
 extern "C" void func_000FAF80(void* p);
 extern "C" void func_0010BA90(void* p, int n);
-extern "C" void func_000E45D0(void* p, int n);
+extern "C" void TObject_Destruct(void* p, int n);
 extern "C" void func_000D6BF0(void* p);
 extern "C" O* func_003B4060(O* o, short f) {
     if (o) {
@@ -24,7 +24,7 @@ extern "C" O* func_003B4060(O* o, short f) {
             }
         }
         func_0010BA90((char*)o + 0x20, 0);
-        func_000E45D0(o, 0);
+        TObject_Destruct(o, 0);
         if (f > 0) func_000D6BF0(o);
     }
     return o;

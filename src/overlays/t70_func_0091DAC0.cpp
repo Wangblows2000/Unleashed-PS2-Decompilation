@@ -214,7 +214,7 @@ s32 func_00921080(void* s);
 C_008621F8 func_00923390(void* s, f32 a, f32 b, s32 c);
 C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
 C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
-void func_001F9440(C_008621F8* v);
+void Vec3_Normalize(C_008621F8* v);
 f32 func_001F93A0(const C_008621F8* v);
 C_008621F8 func_001F9510(const C_008621F8& a, const C_008621F8& b, f32 f);
 void func_002382F0(void* p, C_008621F8* v);
@@ -263,13 +263,13 @@ extern "C" void func_0091DAC0(S_0091DAC0* s, f32 dt) {
         func_008CF260(&c, func_00923390(s, 10.0f, 10.0f, 2));
         func_008CF260(&d, func_008D0AE0(c, b));
         d.y = 0.0f;
-        func_001F9440(&d);
+        Vec3_Normalize(&d);
         if (func_001F93A0(&d)) {
             func_008CF260(&s->vCA0, func_001F9510(s->vCA0, d, 0.5f));
-            func_001F9440(&s->vCA0);
+            Vec3_Normalize(&s->vCA0);
         }
         func_002382F0(s->pA80, &s->vCB0);
-        func_001F9440(&s->vCB0);
+        Vec3_Normalize(&s->vCB0);
     }
     func_00921BC0(s);
     if (s->iC80 != 0) func_0091E400(s);

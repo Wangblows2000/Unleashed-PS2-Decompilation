@@ -2,7 +2,7 @@
 extern "C" void func_000E4C90(void*);
 extern "C" void func_00539F80(void*, void*, void*);
 extern "C" void* func_000E5540(void*, int);
-extern "C" void func_000E4520(void*, void*);
+extern "C" void TObject_Construct(void*, void*);
 extern "C" void func_000E4CE0();
 extern char D_00877120[];
 extern char D_00890D20[];
@@ -22,7 +22,7 @@ static inline void* getS() {
 }
 struct T { char p[4]; unsigned short h4; char q[0x16]; void* vt; int f20; int f24; char b28; char r[3]; int f2c; int f30; };
 extern "C" T* func_00387A10(T* t, int a) {
-    func_000E4520(t, getS());
+    TObject_Construct(t, getS());
     t->vt = D_00853060;
     t->f20 = a;
     t->h4 |= 8;

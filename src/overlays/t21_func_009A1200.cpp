@@ -9,7 +9,7 @@ extern "C" void func_000E4C90(void* p);
 extern "C" void func_000E4CE0(void* p, s32 f);
 extern "C" void func_00539F80(void* o, void* d, void* m);
 extern "C" void* func_000E5540(void* h, s32 n);
-extern "C" void func_000E4520(void* p, void* h);
+extern "C" void TObject_Construct(void* p, void* h);
 extern "C" void func_0067ECC8(void* p, s32 v, s32 n);
 static inline void* Heap() {
     if (!D_00872CD8) {
@@ -23,7 +23,7 @@ static inline void* Heap() {
     return D_00872CD8;
 }
 extern "C" char* func_009A1200(char* p) {
-    func_000E4520(p, func_000E5540(Heap(), 8));
+    TObject_Construct(p, func_000E5540(Heap(), 8));
     *(void**)(p + 0x1C) = D_0086D420;
     *(s32*)(p + 0x80) = 0;
     *(char**)p = D_009A5938[0];

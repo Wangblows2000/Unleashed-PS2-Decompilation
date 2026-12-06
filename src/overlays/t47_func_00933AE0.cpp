@@ -52,7 +52,7 @@ C_008621F8 func_008CF260(C_008621F8* d, const C_008621F8& s);
 s32 func_00680488();
 M933AE0 func_001FA2C0(s32 a);
 C_008621F8 func_008D0AE0(const void* a, const void* b);
-void func_001F9440(C_008621F8* v);
+void Vec3_Normalize(C_008621F8* v);
 C_008621F8 func_008D5DE0(const M933AE0& m, const C_008621F8& v);
 }
 extern "C" void func_00933AE0(A933AE0* arg) {
@@ -78,7 +78,7 @@ extern "C" void func_00933AE0(A933AE0* arg) {
         M933AE0 m = func_001FA2C0((s32)(182.04445f * ang));
         C_008621F8 v = func_008D0AE0(o->v520, o->vAB0);
         v.y = 0.0f;
-        func_001F9440(&v);
+        Vec3_Normalize(&v);
         if (v == D_007C2DD0) {
             func_008CF260(&v, func_001F9C80(func_001F8A30(o->v530)));
         }

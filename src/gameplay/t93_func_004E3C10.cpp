@@ -12,7 +12,7 @@ extern "C" void func_000E4C90(void* p);
 extern "C" void func_000E4CE0(void* p);
 extern "C" void func_00539F80(void* o, void (*d)(void*), void* c);
 extern "C" int func_000E5540(void* m, int k);
-extern "C" void func_000E4520(void* p, int v);
+extern "C" void TObject_Construct(void* p, int v);
 extern "C" void func_000D2930(void* p);
 extern "C" void func_000DA100(void* p);
 extern "C" void func_004E3DD0(void* p);
@@ -44,7 +44,7 @@ static inline void* mgr1() {
     return D_00872CD8;
 }
 extern "C" char* func_004E3C10(char* self) {
-    func_000E4520(self, func_000E5540(mgr1(), 0xE));
+    TObject_Construct(self, func_000E5540(mgr1(), 0xE));
     *(void**)(self + 0x1C) = D_0085D110;
     func_000D2930(self + 0x20);
     func_000DA100(self + 0x4C);

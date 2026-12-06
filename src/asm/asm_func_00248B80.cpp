@@ -8,7 +8,7 @@ extern "C" void func_000E18A0(void);
 extern "C" void func_001DA790(void);
 extern "C" void func_001F8A30(void);
 extern "C" void func_001F93A0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F96E0(void);
 extern "C" void func_001FA2C0(void);
@@ -125,7 +125,7 @@ L00248CC8:
     sw v0, 0x3DC(sp)
     swc1 $f0, 0x3D0(sp)
     swc1 $f1, 0x3D8(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw zero, 0x3D4(sp)
     lwc1 $f0, 0x3D8(sp)
     lwc1 $f13, 0x3D0(sp)

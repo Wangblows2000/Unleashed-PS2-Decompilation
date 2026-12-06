@@ -439,10 +439,25 @@
 ## 2026-12-06 — X31: Phase 2, scripted evidence-based naming
 - tools/naming/propose.py -> analysis/naming/names.csv (94 rows: 71 STRONG HYPOTHESIS, 23 TENTATIVE, 0 CONFIRMED).
   Evidence: config/symbols.txt, `Func:` prefix strings (SDK convention), `(Func)` suffix strings (CRI convention),
-  `Class::Method` strings (TENTATIVE only), `j X; nop` thunks. No RTTI in the executable; no SDK signature database.
+  `Class::Method` strings (TENTATIVE only), `j X; nop` thunks. No SDK signature database. (Correction from X32:
+  the first RTTI scan looked for mangled strings and missed MW RTTI; it is present.)
 - Conflicts kept TENTATIVE: basic_string (16 copies across main and overlays), LoadObject (2), TtWatchDog (2),
   qualified-name strings (4).
 - tools/naming/apply.py applied 5 names (getVarInfo, getInstanceVarInfo, setVar, getVar, sceGsSyncPath); every
   source that references them was recompiled and re-recorded (17 evidence files, all still EXACT/NORMALIZED with
   symbols verified). 52 STRONG HYPOTHESIS names are library functions outside the in-scope inventory (no source):
   they stay in names.csv only. 3 skipped (family templates), 1 collision.
+
+## 2026-12-06 — X32: Phase 3, model-assisted naming (first pass)
+- tools/naming/centrality.py ranks main-ELF functions by jal in/out degree (analysis/naming/centrality.tsv).
+- 6 Opus workers reviewed 150 functions (top 100 by centrality + 50 with subsystem strings), about 100k tokens each:
+  47 STRONG HYPOTHESIS, 59 TENTATIVE, 44 skipped (analysis/naming/model_names.csv, merged into names.csv as S6;
+  model rows never override script rows and are never CONFIRMED). names.csv now 200 rows (118 STRONG, 82 TENTATIVE).
+- Finding: MW RTTI is present. vtable word 0 -> type_info, type_info word 0 -> class name. tools/naming/rtti.py
+  resolves 1,835 of the 3,289 `C_<vtable>` classes used in src/ (analysis/naming/rtti_classes.tsv), e.g.
+  0x0084A2C0 CVector, 0x0084A4F0 TMainTask. The scripting VM is Squirrel 2.1.2 with SqPlus ("Squirrel 2.1.2 stable"
+  at 0x007AAF40); templates w12_lua_* / w15_lpcd_* call it Lua, which is wrong.
+- apply.py applied 13 names (e.g. TObject_Construct, Vec3_Normalize, sq_call, DisplayerListArray_Create), 400+
+  evidence files re-recorded, no verification failures. 33 STRONG names are blocked because family templates
+  (src/templates, generated src/families) emit address-based names; supporting them needs a name map in
+  match_family.py rendering. 3 blocked by identifier collisions (sq_getuserdata, sq_throwerror, CreateFunction).

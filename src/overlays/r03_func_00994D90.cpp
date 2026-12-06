@@ -94,7 +94,7 @@ extern "C" s32 D_009A42D8[];
 extern "C" s32 D_009A42F8[];
 struct S { u8 p0[4]; u16 h4; u8 p6[0x610 - 6]; C_0086CAC8 v610; u8 p620[0x640 - 0x620]; s32 w640; s32 w644; u8 p648[0x658 - 0x648]; s32 w658; s32 w65C; };
 struct Msg { u32 w0; u8 p4[0xC]; u8 u10[4]; };
-extern "C" void func_001F9440(C_0086CAC8*);
+extern "C" void Vec3_Normalize(C_0086CAC8*);
 extern "C" void func_001F94D0(C_0086CAC8*, f32);
 extern "C" C_0086CAC8 func_00987960(const C_0086CAC8*, const C_0086CAC8*);
 extern "C" C_0086CAC8 func_00984220(C_0086CAC8*, const C_0086CAC8*);
@@ -112,7 +112,7 @@ extern "C" s32 func_00994D90(S* self, Msg* m) {
     if (self->w65C == 1) return 1;
     C_0086CAC8 a(D_00872F48->vD0);
     C_0086CAC8 b(a);
-    func_001F9440(&b);
+    Vec3_Normalize(&b);
     func_00984220(&b, &func_00987960(&a, &b));
     C_0086CAC8 c(self->v610);
     func_001F94D0(&c, 1.0f);

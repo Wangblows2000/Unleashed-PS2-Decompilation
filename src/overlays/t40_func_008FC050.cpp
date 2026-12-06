@@ -37,7 +37,7 @@ M40 func_001FA500(const M40& a, const M40& b);
 C_00866548 func_008D0240(const M40& m, const C_00866548& v);
 C_00866548 func_008D0250(C_00866548* a, const C_00866548& b);
 C_00866548 func_008D2A00(const C_00866548& a, const C_00866548& b);
-void func_001F9440(C_00866548* v);
+void Vec3_Normalize(C_00866548* v);
 C_00866548 func_008D29A0(const C_00866548& a, f32 k);
 C_00866548 func_008D1D10(const C_00866548& a, const C_00866548& b);
 M40 func_001FA410(const C_00866548& v);
@@ -54,6 +54,6 @@ extern "C" void func_008FC050(UnkVirt_008FC050* self, M40* out) {
     func_001F9E80(&m, Q(-45.0f, 90.0f, -45.0f, 0.0f));
     func_008D0250(&b, func_008D0240(func_001FA500(self->v24(), m), C_00866548(0.0f, 0.0f, 0.0f)));
     func_008D0250(&c, func_008D2A00(a, b));
-    func_001F9440(&c);
+    Vec3_Normalize(&c);
     *out = func_001FA410(func_008D1D10(b, func_008D29A0(c, 1.0f)));
 }

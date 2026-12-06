@@ -11,7 +11,7 @@ extern "C" void func_00183F10(void);
 extern "C" void func_00184270(void);
 extern "C" void func_001F9300(void);
 extern "C" void func_001F93A0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F94D0(void);
 extern "C" void func_001F9760(void);
@@ -130,7 +130,7 @@ L00186AF0:
     sw v0, 0xCC(sp)
     sw v0, 0xDC(sp)
     sw v0, 0xEC(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0xFC(sp)
     beql s1, zero, L00186BE8
     daddu a0, s2, zero

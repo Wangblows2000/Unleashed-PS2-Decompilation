@@ -48,7 +48,7 @@ extern "C" void func_00298CE0(f32, int, int, V*, V*, V*);
 extern "C" C_0086F090 func_009853F0(C_0086F090*, const C_0086F090&);
 extern "C" void func_001F92F0(C_0086F090*, const C_0086F090&);
 extern "C" void func_001F92E0(C_0086F090*, const C_0086F090&);
-extern "C" void func_001F9440(C_0086F090*);
+extern "C" void Vec3_Normalize(C_0086F090*);
 extern "C" void func_001F94D0(C_0086F090*, f32);
 extern "C" f32 func_001F9300(const C_0086F090&, const C_0086F090&);
 extern "C" void func_005182E0(M40*, const void*);
@@ -81,8 +81,8 @@ extern "C" void func_00996D30(void*, O* o) {
     C_0086F090 d(b);
     c.y = 0.0f;
     d.y = 0.0f;
-    func_001F9440(&c);
-    func_001F9440(&d);
+    Vec3_Normalize(&c);
+    Vec3_Normalize(&d);
     f32 dot = func_001F9300(d, c);
     M40 m;
     func_005182E0(&m, D_00872CAC->v10() + 0x100);
@@ -99,7 +99,7 @@ extern "C" void func_00996D30(void*, O* o) {
         func_001F92F0(&e, o->p);
         e.y = 0.0f;
         C_0086F090 f(e);
-        func_001F9440(&f);
+        Vec3_Normalize(&f);
         func_001F94D0(&f, o->f104C);
         func_001F92E0(&e, f);
         M40 m2;

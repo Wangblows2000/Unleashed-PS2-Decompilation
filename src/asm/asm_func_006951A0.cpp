@@ -13,7 +13,7 @@ extern "C" void func_001859B0(void);
 extern "C" void func_00188860(void);
 extern "C" void func_001F92E0(void);
 extern "C" void func_001F92F0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F9760(void);
 extern "C" void func_006959A0(void);
 #pragma schedule off
@@ -177,7 +177,7 @@ L006953EC:
     addiu a1, s1, 0xD0
     jal func_001F9760
     sw v0, 0xCC(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     addiu a0, sp, 0xC0
     lwc1 $f1, 0xC4(sp)
     lwc1 $f0, -0x7CE4(gp)

@@ -5,7 +5,7 @@ extern "C" void func_000D2930(void);
 extern "C" void func_000D6550(void);
 extern "C" void func_000D6BD0(void);
 extern "C" void func_000E2BC0(void);
-extern "C" void func_000E4520(void);
+extern "C" void TObject_Construct(void);
 extern "C" void func_000E4C90(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000E5580(void);
@@ -214,7 +214,7 @@ L004A9C68:
     jal func_000E5540
     addiu a1, zero, 0xC
     daddu a1, v0, zero
-    jal func_000E4520
+    jal TObject_Construct
     daddu a0, s2, zero
     lui v0, 0x86
     addiu a0, s2, 0x20

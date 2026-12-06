@@ -21,10 +21,10 @@ static inline int getv() {
     }
     return func_000E5540(D_00872CD8, 0xD);
 }
-extern "C" void func_000E4520(void*, int);
+extern "C" void TObject_Construct(void*, int);
 extern "C" u8 D_00857CA0[];
 extern "C" void* func_00403270(char* self, void* a) {
-    func_000E4520(self, getv());
+    TObject_Construct(self, getv());
     func_0010BA30(self + 0x20);
     *(void**)(self + 0x1C) = D_00857CA0;
     *(void**)(self + 0x48) = D_00857CD0;

@@ -74,7 +74,7 @@ struct C_008621F8 {
 };
 extern "C" u8* func_00164070(void* s);
 extern "C" C_008621F8 func_008D0AE0(void* a, void* b);
-extern "C" void func_001F9440(C_008621F8* v);
+extern "C" void Vec3_Normalize(C_008621F8* v);
 extern "C" s32 func_00279020(void* o, C_008621F8* v);
 extern "C" s32 func_00279060(void* o, s32 a, s32 b, s32 c);
 extern "C" void func_008F3430(void* o);
@@ -86,7 +86,7 @@ extern "C" void func_008FC9D0(u8* self) {
     u8* o = func_00164070(self);
     C_008621F8 v = func_008D0AE0(self + 0x60, o + 0x520);
     v.y = 0.0f;
-    func_001F9440(&v);
+    Vec3_Normalize(&v);
     *(s32*)(o + 0x548) += func_00279060(o, *(s32*)(o + 0x548), func_00279020(o, &v), *(s32*)(*(u8**)(o + 0xC34) + 0x28));
     func_008F3430(o);
     if (func_008FCB60(self)) {

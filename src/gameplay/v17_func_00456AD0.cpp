@@ -31,7 +31,7 @@ extern "C" void func_000E1750(void* p);
 extern "C" void func_000E1BB0(void* p, int a);
 extern "C" void func_0029DFE0(void* p, void* s);
 extern "C" char D_007A6CD8[];
-extern "C" void func_000D3030(void* p);
+extern "C" void DisplayerListArray_Create(void* p);
 extern "C" void func_000E5300(void* p);
 extern "C" void func_000E52F0(void* p, int a);
 extern "C" void func_000E52E0(void* p);
@@ -101,7 +101,7 @@ C_008599F0::C_008599F0() {
     func_000E1BB0(instA(), 0);
     func_0029DFE0(v10(), D_007A6CD8);
     f108->h100 = 0;
-    func_000D3030(instB());
+    DisplayerListArray_Create(instB());
     func_000E5300(instC());
     func_000E52F0(instC(), 2);
     func_000E52E0(instC());

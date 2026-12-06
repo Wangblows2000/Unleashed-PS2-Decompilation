@@ -7,7 +7,7 @@ extern "C" void func_000D6BD0(void);
 extern "C" void func_000DCC90(void);
 extern "C" void func_000E1670(void);
 extern "C" void func_000E19A0(void);
-extern "C" void func_000E4520(void);
+extern "C" void TObject_Construct(void);
 extern "C" void func_000E4C90(void);
 extern "C" void func_000E5540(void);
 extern "C" void func_000FD0C0(void);
@@ -18,7 +18,7 @@ extern "C" void func_000FD720(void);
 extern "C" void func_000FDBD0(void);
 extern "C" void func_000FE1A0(void);
 extern "C" void func_0011AAD0(void);
-extern "C" void func_0011AD00(void);
+extern "C" void sq_call(void);
 extern "C" void func_001ED9C0(void);
 extern "C" void func_001F46B0(void);
 extern "C" void func_001F46C0(void);
@@ -51,7 +51,7 @@ extern "C" void func_004632F0(void);
 extern "C" void func_004F24B0(void);
 extern "C" void func_00539F80(void);
 #pragma schedule off
-extern "C" asm void func_0033DC80(void) {
+extern "C" asm void AdventureScript_Update(void) {
     addiu sp, sp, -0x130
     sd ra, 0x20(sp)
     sq s1, 0x10(sp)
@@ -306,7 +306,7 @@ L0033E024:
     jal func_000E5540
     addiu a1, zero, 0xE
     daddu a1, v0, zero
-    jal func_000E4520
+    jal TObject_Construct
     daddu a0, s0, zero
     lui v0, 0x85
     addiu a0, s0, 0x20
@@ -358,7 +358,7 @@ L0033E078:
     lw a0, 0x70(sp)
     addiu a1, zero, 0x1
     daddu a2, a1, zero
-    jal func_0011AD00
+    jal sq_call
     daddu a3, a1, zero
     daddu v0, zero, zero
     lw a1, 0x70(sp)
@@ -653,4 +653,4 @@ L0033E510:
     addiu sp, sp, 0x130
 }
 #pragma schedule on
-
+/* AdventureScript_Update was func_0033DC80 (address 0x0033DC80); evidence: analysis/naming/names.csv */

@@ -10,6 +10,7 @@
   "words_total": 936,
   "reasons": [],
   "symbols": {
+    "Vec3_Normalize": "0x001F9440",
     "func_000DB420": "0x000DB420",
     "func_000ED2F0": "0x000ED2F0",
     "func_000ED300": "0x000ED300",
@@ -24,7 +25,6 @@
     "func_001F8A30": "0x001F8A30",
     "func_001F92F0": "0x001F92F0",
     "func_001F9310": "0x001F9310",
-    "func_001F9440": "0x001F9440",
     "func_001F94C0": "0x001F94C0",
     "func_001F96E0": "0x001F96E0",
     "func_001F9760": "0x001F9760",
@@ -265,7 +265,7 @@
     {
       "offset": "0x8ec",
       "type": "R_MIPS_26",
-      "symbol": "func_001F9440"
+      "symbol": "Vec3_Normalize"
     },
     {
       "offset": "0x8fc",
@@ -290,7 +290,7 @@
     {
       "offset": "0x968",
       "type": "R_MIPS_26",
-      "symbol": "func_001F9440"
+      "symbol": "Vec3_Normalize"
     },
     {
       "offset": "0x978",
@@ -315,7 +315,7 @@
     {
       "offset": "0x9d0",
       "type": "R_MIPS_26",
-      "symbol": "func_001F9440"
+      "symbol": "Vec3_Normalize"
     },
     {
       "offset": "0x9e0",
@@ -770,13 +770,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "711e6a72188913e0439caa7ece82313d5ec7114851bcea9e70e68f364f8f17b8",
     "source": "src/asm/asm_func_002AC900.cpp",
-    "source_sha256": "5f4ff1e8a5f805673704d9159654c6e3030b8f7d28257cf193d96ca24860628b",
+    "source_sha256": "8c5e40af1066bcfe2f42fbc8fab10a35ae10fa88cc1cd504074d56db8898e24c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "6019b94d054006a9958c33aa472c74c532a23548b06e51da0630d968d254c44c",
+    "object_sha256": "decfb0ee9e7733e6653c7a05773b42d603b7a9295eca4fe5e94b017d01d5f176",
     "compiled_function_sha256": "cd598b3cf459bb8ac7de4e7c38441beaced6d3d1d3b7eba4d34ceb15ee76703f"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-12-05"
+  "date": "2026-12-06"
 }

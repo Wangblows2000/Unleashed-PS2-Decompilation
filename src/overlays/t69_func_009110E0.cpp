@@ -40,7 +40,7 @@ void func_00238560(void* p, f32 t, C_008621F8* v);
 C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
 C_008621F8 func_008D0870(const C_008621F8& a, const C_008621F8& b);
 C_008621F8 func_008CF260(C_008621F8* a, const C_008621F8& b);
-void func_001F9440(C_008621F8* v);
+void Vec3_Normalize(C_008621F8* v);
 f32 func_001F9300(const C_008621F8* a, const C_008621F8* b);
 C_008621F8 func_001F93C0(const C_008621F8* a);
 C_008621F8 func_008CF250(const C_008621F8& a, f32 f);
@@ -65,7 +65,7 @@ extern "C" void func_009110E0(O_009110E0* self) {
             func_008CF260(&d, func_008D0AE0(p, q));
         }
         d.y = 0.0f;
-        func_001F9440(&d);
+        Vec3_Normalize(&d);
         {
             f32 e = d.x - self->vB00.x;
             if (fabsf_(e) <= 0.02f) self->vB00.x = d.x;
@@ -81,7 +81,7 @@ extern "C" void func_009110E0(O_009110E0* self) {
             if (fabsf_(e) <= 0.02f) self->vB00.z = d.z;
             else self->vB00.z = self->vB00.z + 0.5f * e;
         }
-        func_001F9440(&self->vB00);
+        Vec3_Normalize(&self->vB00);
     }
     C_008621F8 c = func_00911040(self, self->vB20);
     func_008CF260(&self->vB70, func_008D0AE0(c, a));

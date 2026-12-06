@@ -104,7 +104,7 @@ extern "C" T49Sp008D8A80 func_008D9E20(C_008621F8* v);
 extern "C" void* func_001ED750(void* p, s32 a, s32 b);
 extern "C" void func_0010BBF0(void* p, const void* a, u32 b, void* c, T49SpB008D8A80 sp);
 extern "C" void func_001F94D0(C_008621F8* v, f32 s);
-extern "C" void func_001F9440(C_008621F8* v);
+extern "C" void Vec3_Normalize(C_008621F8* v);
 extern "C" void func_001F92E0(C_008621F8* d, const C_008621F8* s);
 extern "C" C_008621F8 func_008CF260(C_008621F8* a, const C_008621F8& b);
 extern "C" s32 func_00680488();
@@ -126,7 +126,7 @@ extern "C" void func_008D8A80(O_008D8A80* self) {
         break;
     }
     case 1:
-        func_001F9440(&v);
+        Vec3_Normalize(&v);
         func_001F94D0(&v, 10.0f);
         func_008CF260(&self->vAC0, v);
         break;

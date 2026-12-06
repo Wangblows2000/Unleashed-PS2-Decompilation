@@ -7,7 +7,7 @@ public:
     virtual ~C_0084A2C0() {}
 };
 extern "C" C_0084A2C0 func_001F93C0(const C_0084A2C0&);
-extern "C" void func_001F9440(C_0084A2C0*);
+extern "C" void Vec3_Normalize(C_0084A2C0*);
 extern "C" C_0084A2C0 func_001F9310(const C_0084A2C0&, const C_0084A2C0&);
 extern "C" C_0084A2C0 func_000DB420(C_0084A2C0*, const C_0084A2C0&);
 extern "C" C_0084A2C0 func_003782D0(void* self, const C_0084A2C0& p, const C_0084A2C0& q) {
@@ -15,8 +15,8 @@ extern "C" C_0084A2C0 func_003782D0(void* self, const C_0084A2C0& p, const C_008
     C_0084A2C0 b = func_001F93C0(q);
     b.y = 0.0f;
     a.y = 0.0f;
-    func_001F9440(&a);
-    func_001F9440(&b);
+    Vec3_Normalize(&a);
+    Vec3_Normalize(&b);
     C_0084A2C0 c = func_001F93C0(func_001F9310(a, b));
     func_000DB420(&c, func_001F93C0(func_001F9310(c, a)));
     return c;

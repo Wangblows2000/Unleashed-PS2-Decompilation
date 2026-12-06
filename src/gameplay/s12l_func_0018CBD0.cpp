@@ -29,7 +29,7 @@ extern "C" f32 func_001F9300(const V*, const V*);
 extern "C" V func_0016E680(char*);
 extern "C" V func_001F9310(const V*, const V*);
 extern "C" V func_001F93C0(V*);
-extern "C" void func_001F9440(V*);
+extern "C" void Vec3_Normalize(V*);
 extern "C" V func_000DB420(V*, const V*);
 extern "C" void func_001F9B10(M*, const V*, const V*, const V*);
 extern "C" M func_001FA0F0(M*);
@@ -61,7 +61,7 @@ extern "C" void func_0018CBD0(char* self, V* p, V* dir, f32 f) {
         func_001FA0F0(&m);
     } else {
         V b = func_001F9310(dir, &V(0.0f, 1.0f, 0.0f));
-        func_001F9440(&b);
+        Vec3_Normalize(&b);
         V a;
         func_000DB420(&a, &func_001F9310(dir, &b));
         func_001F9B10(&m, &b, dir, &a);

@@ -15,7 +15,7 @@ void func_002E4BF0(void* p);
 void func_000D8FB0(void* p);
 void func_000E1BB0(void* m, s32 a);
 void func_0029DFE0(void* p, char* s);
-void func_000D3030(void* m);
+void DisplayerListArray_Create(void* m);
 s32 func_000FC820();
 void func_000E5300(void* m);
 void func_000E52F0(void* m, s32 a);
@@ -61,7 +61,7 @@ extern "C" Self* func_003FA960(Self* self, UnkVirt_003FA960* a) {
     func_000E1BB0(Mgr1(), 0);
     func_0029DFE0(self->m0->v10(), D_007A6CD8);
     self->m4 = 0;
-    func_000D3030(Mgr2());
+    DisplayerListArray_Create(Mgr2());
     self->m10 = func_000FC820();
     func_000E5300(Mgr3());
     func_000E52F0(Mgr3(), 2);

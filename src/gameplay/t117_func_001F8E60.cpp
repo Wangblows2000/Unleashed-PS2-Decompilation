@@ -5,7 +5,7 @@ extern "C" Q D_007C2DC0;
 extern "C" double D_0086FF90;
 extern "C" C_0084A2C0 func_001DA7A0(const void*, const void*);
 extern "C" C_0084A2C0 func_001F93C0(const void*);
-extern "C" f32 func_001F9440(const void*);
+extern "C" f32 Vec3_Normalize(const void*);
 extern "C" f32 func_001F96E0(const void*, const void*);
 extern "C" f32 func_00516E00(f32);
 extern "C" double func_00688688(f32);
@@ -28,7 +28,7 @@ extern "C" int func_001F8E60(f32* out, void* from, void* to, void* up) {
         return 0;
     }
     C_0084A2C0 w = func_001DA7A0(&u, &v);
-    f32 len = func_001F9440(&w);
+    f32 len = Vec3_Normalize(&w);
     f32 d = func_001F96E0(&u, &v);
     f32 h = 0.5f * mn(mx(d, -1.0f), 1.0f);
     f32 s = func_00516E00(0.5f - h);

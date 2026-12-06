@@ -15,7 +15,7 @@ inline u8 chk(char* s) {
     if (*(s32*)(s + 0xBF0) == 3) b = func_0046DA20(s);
     return b;
 }
-extern "C" void func_003E4B70(char* s, const char* name) {
+extern "C" void Mainframe_PlayAnimation(char* s, const char* name) {
     char buf[0x28];
     if (!chk(s)) {
         func_00681230(buf, D_007F4DE0, name);
@@ -32,3 +32,4 @@ extern "C" void func_003E4B70(char* s, const char* name) {
     C_00850390 z(s + 0x3EC, D_007F4D80, buf);
     func_00286430(&z, 0);
 }
+/* Mainframe_PlayAnimation was func_003E4B70 (address 0x003E4B70); evidence: analysis/naming/names.csv */

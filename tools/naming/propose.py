@@ -8,8 +8,10 @@ Sources of evidence (nothing else is used; no model guesses):
   S3 suffix    a string ends with `(Ident)` (CRI middleware convention, e.g. "...(adxf_GetPtStat)").
   S4 qualified a string that is exactly `Class::Method` (TENTATIVE only: may be a table entry, not the function).
   S5 thunk     a function whose whole body is `j X; nop` where X has an applied name -> X_thunk.
-RTTI/vtable names: a scan of SLUS_218.46 (session 12) found no MW RTTI type-name strings (the game was built
-without RTTI) and vtables carry no names, so this source gives 0 names.
+  S6 model     Phase 3 worker proposals (analysis/naming/model_names.csv), each with cited evidence; never
+               overrides S1-S5 and is never CONFIRMED.
+RTTI/vtable names: vtable word 0 -> type_info -> class name (tools/naming/rtti.py writes
+analysis/naming/rtti_classes.tsv). Class names are used as evidence by Phase 3 reviews; method names are not derivable.
 Sony SDK byte signatures: no signature database exists in this repo, so only S2/S3 string conventions are used.
 
 Confidence rules:
@@ -46,7 +48,7 @@ def main():
     # S1
     for l in open(R / 'config/symbols.txt'):
         m = re.match(r'\s*(\S+)\s*=\s*0x([0-9A-Fa-f]+);\s*//\s*(.*)', l)
-        if m:
+        if m and 'tools/naming' not in m.group(3):     # names written back by apply.py are not new evidence
             conf = 'STRONG HYPOTHESIS' if 'STRONG HYPOTHESIS' in m.group(3) else ('CONFIRMED' if 'CONFIRMED' in m.group(3) else 'TENTATIVE')
             rows.append(('MAIN', int(m.group(2), 16), m.group(1), 'S1 config/symbols.txt: ' + m.group(3)[:160], conf, 'symbols'))
     # S2-S4
@@ -111,6 +113,27 @@ def main():
             if t in named:
                 n = named[t]
                 rows.append(('MAIN', a, n[2] + '_thunk', 'S5 body is `j 0x%08X; nop` (%s)' % (t, n[2]), n[4], 'thunk'))
+    # S6 model-assisted proposals (Phase 3): analysis/naming/model_names.csv, same columns. They never override a
+    # script name: an address or name already claimed by S1-S5 demotes the model row to TENTATIVE.
+    mp = R / 'analysis/naming/model_names.csv'
+    if mp.exists():
+        have_addr = {(r[0], r[1]) for r in rows if r[4] != 'TENTATIVE'}
+        have_name = {r[2] for r in rows if r[4] != 'TENTATIVE'}
+        seen = defaultdict(list)
+        mrows = [m for m in csv.DictReader(open(mp)) if m.get('addr')]
+        for m in mrows:
+            seen[m['proposed_name']].append(m['addr'])
+        for m in mrows:
+            a = int(m['addr'], 16); conf = m['confidence'].strip(); ev = m['evidence']
+            if conf not in ('CONFIRMED', 'STRONG HYPOTHESIS', 'TENTATIVE'):
+                conf = 'TENTATIVE'
+            if conf != 'TENTATIVE' and (('MAIN', a) in have_addr or m['proposed_name'] in have_name):
+                conf, ev = 'TENTATIVE', ev + ' | CONFLICT: address or name already named by script evidence'
+            elif conf != 'TENTATIVE' and len(set(seen[m['proposed_name']])) > 1:
+                conf, ev = 'TENTATIVE', ev + ' | CONFLICT: same name proposed for ' + ', '.join(sorted(set(seen[m['proposed_name']])))
+            if conf == 'CONFIRMED':
+                conf = 'STRONG HYPOTHESIS'      # model review alone never yields CONFIRMED
+            rows.append(('MAIN', a, m['proposed_name'], 'S6 model review: ' + ev, conf, 'model'))
     rows.sort(key=lambda r: (r[0] != 'MAIN', r[0], r[1], r[2]))
     out = R / 'analysis/naming/names.csv'
     with open(out, 'w', newline='') as fh:

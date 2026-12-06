@@ -11,15 +11,15 @@
   "reasons": [],
   "symbols": {
     "D_0085CA10": "0x0085CA10",
+    "TObject_Construct": "0x000E4520",
     "func_000D2930": "0x000D2930",
-    "func_000E4520": "0x000E4520",
     "func_000E5580": "0x000E5580"
   },
   "relocations": [
     {
       "offset": "0xc",
       "type": "R_MIPS_26",
-      "symbol": "func_000E4520"
+      "symbol": "TObject_Construct"
     },
     {
       "offset": "0x14",
@@ -74,13 +74,13 @@
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f547f94b8b320250e959e8a91b314ce813f1d590d72693d783d7ad7222bd1b1f",
     "source": "src/unsorted/w15_func_004D6AC0.cpp",
-    "source_sha256": "b965a4610c40a411c63732e118eb6eae30cd401c717a171b2d5e751996f85952",
+    "source_sha256": "eb4efb03bc4ead6f98ba47406324b4580fdf8f44e4fa3163f67a65383ebaf779",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
     "flags": "-O4,s -inline level=8 -Cpp_exceptions off",
-    "object_sha256": "7d609a14dcb16e9181011b2b7eacf853405eb47436298be12ca3f18970b96764",
+    "object_sha256": "bcd86debb3c560355b5af2a4b6aeee2ceef7c4f484e21a92bc65e91e3280d09e",
     "compiled_function_sha256": "f5536033ba763555757496eed425c4381f03bbd81f57391866c689ff57ff58f3"
   },
   "tool": "tools/scripts/match_function.py (mwmatch rules R1-R6)",
-  "date": "2026-11-28"
+  "date": "2026-12-06"
 }

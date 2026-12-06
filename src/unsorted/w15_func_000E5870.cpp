@@ -13,7 +13,7 @@ extern "C" s32 func_000DECC0();
 extern "C" void func_0029DFE0(s32, void*);
 extern "C" void func_000D9180(void*);
 extern "C" s32 func_000E59B0();
-extern "C" void func_000D3030(s32);
+extern "C" void DisplayerListArray_Create(s32);
 extern "C" s32 func_000FC820();
 extern "C" s32 func_000E5920();
 extern "C" void func_000E5300(s32);
@@ -30,7 +30,7 @@ extern "C" s32 func_000E5870(u8* p0) {
     func_000D9180(p0);
     *(u32*)(p0 + 0xC) = 0;
     s32 r9 = func_000E59B0();
-    func_000D3030(r9);
+    DisplayerListArray_Create(r9);
     s32 r11 = func_000FC820();
     *(u32*)(p0 + 0x4) = r11;
     s32 r12 = func_000E5920();

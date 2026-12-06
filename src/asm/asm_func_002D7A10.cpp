@@ -24,7 +24,7 @@ extern "C" void func_001F9310(void);
 extern "C" void func_001F93A0(void);
 extern "C" void func_001F93B0(void);
 extern "C" void func_001F93C0(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_001F94D0(void);
 extern "C" void func_001F9510(void);
@@ -673,7 +673,7 @@ L002D8268:
     addiu a1, sp, 0x630
     jal func_001F9310
     addiu a2, sp, 0x620
-    jal func_001F9440
+    jal Vec3_Normalize
     addiu a0, sp, 0x610
     addiu a0, sp, 0x710
     jal func_001F9300
@@ -904,7 +904,7 @@ L002D8620:
     addiu a0, sp, 0x5F0
     addiu v0, v0, -0x5D40
     sw v0, 0x24C(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x25C(sp)
     lui v0, 0x85
     addiu a0, sp, 0x5E0
@@ -912,13 +912,13 @@ L002D8620:
     addiu a1, s0, 0x158
     jal func_00517E30
     sw v0, 0x5EC(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     addiu a0, sp, 0x5E0
     addiu a0, sp, 0x5D0
     addiu a1, sp, 0x5F0
     jal func_001F9310
     addiu a2, sp, 0x5E0
-    jal func_001F9440
+    jal Vec3_Normalize
     addiu a0, sp, 0x5D0
     addiu a0, sp, 0x5C0
     addiu a1, sp, 0x670
@@ -1097,7 +1097,7 @@ L002D8950:
     addiu a0, s1, 0x80
     addiu v0, v0, -0x5D40
     sw v0, 0x1DC(sp)
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x1EC(sp)
     lui v0, 0x85
     addiu a0, sp, 0x1C0
@@ -1186,7 +1186,7 @@ L002D8A98:
     sw v0, 0x19C(sp)
 L002D8AC4:
     addiu a0, sp, 0x5B0
-    jal func_001F9440
+    jal Vec3_Normalize
     swc1 $f20, 0x74(s1)
     mtc1 zero, $f21
     addiu v0, zero, 0x1
@@ -1379,7 +1379,7 @@ L002D8D74:
     lui v0, 0x85
     addiu a0, sp, 0x520
     addiu v0, v0, -0x5D40
-    jal func_001F9440
+    jal Vec3_Normalize
     sw v0, 0x14C(sp)
     addiu a0, sp, 0x510
     addiu a1, sp, 0x670

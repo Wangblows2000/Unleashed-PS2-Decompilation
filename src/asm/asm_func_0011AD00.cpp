@@ -5,7 +5,7 @@ extern "C" void func_001575E0(void);
 extern "C" void func_001576B0(void);
 extern "C" void func_00157770(void);
 #pragma schedule off
-extern "C" asm void func_0011AD00(void) {
+extern "C" asm void sq_call(void) {
     addiu sp, sp, -0x60
     lui v0, 0x100
     sd ra, 0x40(sp)
@@ -109,4 +109,4 @@ L0011AE60:
     addiu sp, sp, 0x60
 }
 #pragma schedule on
-
+/* sq_call was func_0011AD00 (address 0x0011AD00); evidence: analysis/naming/names.csv */

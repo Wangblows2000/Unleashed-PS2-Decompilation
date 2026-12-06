@@ -1,14 +1,14 @@
 #include "common.h"
 extern "C" void func_002E93B0(void* p, int f);
 extern "C" void func_002E9EE0(void* p, int f);
-extern "C" void func_000E45D0(void* p, int f);
+extern "C" void TObject_Destruct(void* p, int f);
 extern "C" void func_000D6BF0(void* p);
 extern "C" u8 D_008537A0[];
 extern "C" u8 D_00853060[];
 class V { public: char pad[0x1C]; virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); };
 static inline void mm(void* m) { if (m) func_002E9EE0(m, 0); }
 static inline void bb(char* t) {
-    if (t) { *(void**)(t + 0x1C) = D_00853060; ((V*)t)->v12(); func_000E45D0(t, 0); }
+    if (t) { *(void**)(t + 0x1C) = D_00853060; ((V*)t)->v12(); TObject_Destruct(t, 0); }
 }
 extern "C" void* func_002E8EA0(char* t, short fl) {
     if (t) {

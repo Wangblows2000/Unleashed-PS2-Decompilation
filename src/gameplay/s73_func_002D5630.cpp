@@ -3,7 +3,7 @@ extern "C" void func_000E4C90(void* p);
 extern "C" void func_000E4CE0();
 extern "C" void func_00539F80(void* p, void* f, void* g);
 extern "C" s32 func_000E5540(void* p, s32 a);
-extern "C" void func_000E4520(void* p, s32 a);
+extern "C" void TObject_Construct(void* p, s32 a);
 extern "C" char D_00877120[];
 extern "C" char D_00885AF0[];
 extern "C" char D_00853060[];
@@ -20,7 +20,7 @@ extern "C" O5630* func_002D5630(O5630* t, s32 a) {
         }
         D_00872CD8 = D_00877120;
     }
-    func_000E4520(t, func_000E5540(D_00872CD8, 0x11));
+    TObject_Construct(t, func_000E5540(D_00872CD8, 0x11));
     t->vt1C = D_00853060;
     t->w20 = a;
     t->h4 |= 8;

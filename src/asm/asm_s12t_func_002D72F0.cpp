@@ -11,7 +11,7 @@ extern "C" void func_001D1710(void);
 extern "C" void func_001ED790(void);
 extern "C" void func_001F9300(void);
 extern "C" void func_001F9310(void);
-extern "C" void func_001F9440(void);
+extern "C" void Vec3_Normalize(void);
 extern "C" void func_001F94C0(void);
 extern "C" void func_0020EFE0(void);
 extern "C" void func_0025BDC0(void);
@@ -307,7 +307,7 @@ L002D766C:
     addiu a1, sp, 0xF0
     jal func_001F9310
     addiu a2, sp, 0xE0
-    jal func_001F9440
+    jal Vec3_Normalize
     addiu a0, sp, 0xD0
     addiu a0, sp, 0x150
     jal func_001F9300

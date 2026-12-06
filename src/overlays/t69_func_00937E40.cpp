@@ -73,7 +73,7 @@ C_008621F8 func_008CF250(const C_008621F8& a, f32 f);
 C_008621F8 func_008D0AE0(const C_008621F8& a, const C_008621F8& b);
 C_008621F8 func_001F93C0(const C_008621F8& a);
 void func_001F94D0(C_008621F8* v, f32 f);
-void func_001F9440(C_008621F8* v);
+void Vec3_Normalize(C_008621F8* v);
 void func_009382F0(O937E40* s);
 }
 inline CC_00595780* Make() {
@@ -113,7 +113,7 @@ extern "C" void func_00937E40(O937E40* s) {
             }
         } else if (1.0f + D_00946A90[0] == (f32)k) {
                 C_008621F8 c = func_001F9C80(s->m5A0);
-                func_001F9440(&c);
+                Vec3_Normalize(&c);
                 func_008CF260(&s->v6A0, c);
                 func_001F94D0(&s->v6A0, s->f6D8);
                 s->f6D8 = s->f6D8 + 0.01f;

@@ -8,7 +8,7 @@ extern "C" char D_00813E10[];
 extern "C" void* func_001F5C00();
 extern "C" void func_001F4810(void* d, const void* s);
 extern "C" void func_0011AAD0(void* o, P8 p);
-extern "C" s32 func_0011AD00(void* o, s32 a, s32 b, s32 c);
+extern "C" s32 sq_call(void* o, s32 a, s32 b, s32 c);
 extern "C" s32 func_001F46B0(T t, void* o, s32 i);
 inline void assign(CO_001F46C0_001F4700* d, const CO_001F5340_001F4700& s) { func_001F4810(d, &s); }
 struct S {
@@ -23,7 +23,7 @@ struct S {
     void call() {
         func_0011AAD0(L, b.v);
         func_0011AAD0(L, a.v);
-        func_0011AD00(L, 1, 1, 1);
+        sq_call(L, 1, 1, 1);
         func_001F46B0(T(), L, -1);
     }
 };

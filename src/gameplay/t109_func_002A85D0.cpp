@@ -15,7 +15,7 @@ extern "C" V func_00184270(P2A* p);
 extern "C" V func_0016F6E0(const V* v, f32 f);
 extern "C" V func_0016F6D0(const V* v, f32 f);
 extern "C" int func_001856C0(P2A* p, int i);
-extern "C" void func_001F9440(V* v);
+extern "C" void Vec3_Normalize(V* v);
 extern "C" f32 func_001646F0(void* s);
 extern "C" void func_0016E840(P2A* p, const V* v);
 extern "C" void func_002A85D0(void* s) {
@@ -38,7 +38,7 @@ extern "C" void func_002A85D0(void* s) {
         } else {
             func_000DB420(&dir, func_0016F6E0(&func_00184270(p), 0.16f));
         }
-        if (func_001856C0(p, 0x14)) func_001F9440(&dir);
+        if (func_001856C0(p, 0x14)) Vec3_Normalize(&dir);
     }
     func_0016E840(p, &func_0016F6D0(&dir, func_001646F0(s)));
 }

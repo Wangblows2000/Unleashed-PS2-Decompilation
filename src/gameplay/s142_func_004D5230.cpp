@@ -11,7 +11,7 @@ extern "C" void func_000DA130(void*, int);
 extern "C" void func_0039BD80(void*, int);
 extern "C" void func_000DAD50(void*, int);
 extern "C" void func_000D2850(void*, int);
-extern "C" void func_000E45D0(void*, int);
+extern "C" void TObject_Destruct(void*, int);
 extern "C" void* func_004D5230(char* t, s16 f) {
     if (t) {
         *(void**)(t + 0x1C) = D_0085C9E0;
@@ -51,7 +51,7 @@ extern "C" void* func_004D5230(char* t, s16 f) {
         func_000D2850(t + 0x78, -1);
         func_000D2850(t + 0x4C, -1);
         func_000D2850(t + 0x20, -1);
-        func_000E45D0(t, 0);
+        TObject_Destruct(t, 0);
         if (f > 0) func_000D6BF0(t);
     }
     return t;
