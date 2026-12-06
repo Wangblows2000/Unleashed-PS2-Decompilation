@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.dirname(HERE);
 SRC = os.path.join(REPO, 'src'); OUT = os.path.join(PORT, 'build', 'game')
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
 FLAGS = ['-c', '-O2', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w', '-I' + os.path.join(REPO, 'include')]
+MARK_RE = re.compile(r'^/\* SLUS_218\.46 0x([0-9A-F]{8})', re.M)
 ADDR_RE = re.compile(r'_([0-9A-F]{8})\.(cpp|c)$')
 
 def index():
@@ -15,7 +16,12 @@ def index():
     for d, _, fs in os.walk(SRC):
         for f in fs:
             m = ADDR_RE.search(f)
-            if m: by_addr.setdefault(int(m.group(1), 16), []).append(os.path.join(d, f))
+            p = os.path.join(d, f)
+            if m: by_addr.setdefault(int(m.group(1), 16), []).append((p, None)); continue
+            if '/families' in d and f.endswith('.cpp'):   # multi-instance family files
+                t = open(p, errors='replace').read(); per = '#if FAMILY_INSTANCE' in t
+                for k, mm in enumerate(MARK_RE.finditer(t)):
+                    by_addr.setdefault(int(mm.group(1), 16), []).append((p, k if per else None))
     names = {}
     for l in open(os.path.join(REPO, 'config', 'symbols.txt')):
         m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)', l)
@@ -30,11 +36,20 @@ def addr_of(sym, names):
     m = re.match(r'^(?:func|sym)_([0-9A-F]{8})$', sym)
     return int(m.group(1), 16) if m else names.get(sym)
 
-def compile_one(path):
-    rel = os.path.relpath(path, SRC); obj = os.path.join(OUT, 'obj', rel + '.o')
+def compile_one(path, inst):
+    rel = os.path.relpath(path, SRC); tag = '' if inst is None else f'.{inst}'
+    obj = os.path.join(OUT, 'obj', rel + tag + '.o')
+    defs = [] if inst is None else [f'-DFAMILY_INSTANCE={inst}']
     if not os.path.exists(obj) or os.path.getmtime(obj) < os.path.getmtime(path):
         os.makedirs(os.path.dirname(obj), exist_ok=True)
-        r = subprocess.run([CXX] + FLAGS + [path, '-o', obj], capture_output=True, text=True)
+        src = path
+        if 'virtual' in open(path, errors='replace').read():   # MWCC C++ ABI rewrite (tools/mwabi.py)
+            src = os.path.join(OUT, 'mwabi', rel.replace('.cpp', tag + '.cpp'))
+            os.makedirs(os.path.dirname(src), exist_ok=True)
+            r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'mwabi.py'), path, src] + defs,
+                               capture_output=True, text=True)
+            if r.returncode: return None, 'mwabi: ' + r.stderr.strip()[-160:]
+        r = subprocess.run([CXX] + FLAGS + defs + [src, '-o', obj], capture_output=True, text=True)
         if r.returncode: return None, r.stderr.strip().splitlines()[-1] if r.stderr else 'error'
     return obj, None
 
@@ -44,7 +59,7 @@ def nm(obj, flag):
 
 def main(roots):
     by_addr, names, sdk = index()
-    want = list(roots); seen = set(); objs = []; addr_sym = {}; defined = set(); undef = set(); fails = []; aliases = {}
+    want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}
     while want:
         s = want.pop()
         if s in seen: continue
@@ -52,8 +67,10 @@ def main(roots):
         a = addr_of(s, names)
         if a is None: continue
         if a in sdk: aliases[s] = sdk[a]; continue
-        for path in by_addr.get(a, [])[:1]:
-            obj, err = compile_one(path)
+        for path, inst in by_addr.get(a, [])[:1]:
+            if (path, inst) in done_src: continue
+            done_src.add((path, inst))
+            obj, err = compile_one(path, inst)
             if not obj: fails.append((s, os.path.relpath(path, REPO), err)); continue
             objs.append(obj); dd = nm(obj, '--defined-only'); defined |= dd
             if s in dd: addr_sym[a] = s
