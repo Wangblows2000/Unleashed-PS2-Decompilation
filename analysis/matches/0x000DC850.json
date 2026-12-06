@@ -242,7 +242,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c53d2f68c117bb6a75e3509dce24352f770b70cc73046b97b70e6b68e74b6111",
-    "source": "src/gameplay/t104_func_000DC850.cpp",
+    "source": "src/gameplay/NepsTexture_vfunc01_000DC850.cpp",
     "source_sha256": "1658a3eea7ef96bc34c17ce8b2864ae8fd0c078a7a20372d072cf3494508beeb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -161,7 +161,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4b9609b10ed687c7e60d12490ec8e666633452005692f4c06fca961dd151827b",
-    "source": "src/gameplay/t66_func_004761B0.cpp",
+    "source": "src/gameplay/GimSonicShrineRobo_vfunc02_004761B0.cpp",
     "source_sha256": "81fa40df574af18c27ca7c36b466cbb6ee4e94ec6a1035230614182728bad424",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

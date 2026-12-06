@@ -276,7 +276,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e795d1b16c56d7f456eedab7071a87bb94c677b69f1f109c8e91a2944ba37fdb",
-    "source": "src/gameplay/s63_func_000F56F0.cpp",
+    "source": "src/gameplay/TObjCamera_Destruct_000F56F0.cpp",
     "source_sha256": "b4b8e585d19029bbe815a64e0223793594a5346b4b7328b151cecc108dbe4b61",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

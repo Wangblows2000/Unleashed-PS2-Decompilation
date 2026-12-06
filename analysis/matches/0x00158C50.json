@@ -293,7 +293,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "119b04b58fadd64f54109ef247745da29cd358759cdc8972577fc31872067551",
-    "source": "src/gameplay/t104_func_00158C50.cpp",
+    "source": "src/gameplay/sqstd_file_constructor_00158C50.cpp",
     "source_sha256": "a70807b461cf647ffb74d8cbeb694e2a035b68a4335951dea626a4fbc2c553f0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

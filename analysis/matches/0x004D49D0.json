@@ -233,7 +233,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "347835ebfcfdc0694cdb36d173c099193180e62474a49fcd8fd85a26290fcba3",
-    "source": "src/gameplay/s142_func_004D49D0.cpp",
+    "source": "src/gameplay/CSSonicContext_CStateFlyReflect_vfunc07_004D49D0.cpp",
     "source_sha256": "a14291af9f68d479f13f953b0a43beeebca0aae115a629bb9c98f24d31cf8ef6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

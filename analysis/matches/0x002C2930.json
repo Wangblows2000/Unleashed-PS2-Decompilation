@@ -62,7 +62,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4eefb19319541351ff1cc14c265b1ee52bc3bee546f95d9e3a02295ab78bfd53",
-    "source": "src/gameplay/s72_func_002C2930.cpp",
+    "source": "src/gameplay/ADXPlayer_vfunc01_002C2930.cpp",
     "source_sha256": "29e7a63fc498846fb6e65f0b95b667840ad31558d92e380164b5d7568e7d0243",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

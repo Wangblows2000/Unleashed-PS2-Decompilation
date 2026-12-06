@@ -410,7 +410,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9440eea31cdecce9018c02cf7d7abe558098dcd1ac618437d100fbd9b7c26286",
-    "source": "src/asm/asm_func_002C76F0.cpp",
+    "source": "src/asm/WorldMap_SqCtor_002C76F0.cpp",
     "source_sha256": "db1d6003224ac8e5cf687a1643a8132ccf9e64c298a36232253bc3ef37eedbcf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

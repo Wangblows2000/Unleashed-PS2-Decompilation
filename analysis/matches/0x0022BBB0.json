@@ -155,7 +155,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1e89c24e124d3cf8dbb137b4a9786581f8eda7a2f73298979c4210b430c6a2d2",
-    "source": "src/gameplay/t88_func_0022BBB0.cpp",
+    "source": "src/gameplay/Vector44_ConstructFill_0022BBB0.cpp",
     "source_sha256": "5e915bec320b7103adcd190b38532f808da0208d212f76e06bef93703c6a3417",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

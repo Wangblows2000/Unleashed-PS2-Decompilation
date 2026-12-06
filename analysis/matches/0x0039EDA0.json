@@ -612,7 +612,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6ae254c2291a25f5d1b8bc6eb191b294b124b970ed83132b65227f5d03951f72",
-    "source": "src/gameplay/t122_func_0039EDA0.cpp",
+    "source": "src/gameplay/CsdDisp_HandleLockonEvent_0039EDA0.cpp",
     "source_sha256": "683adb7e4fa29faf6ffb0f09039c7553bf0d98d53a3530e34b8cc07b8114ef8d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

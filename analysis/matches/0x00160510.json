@@ -105,7 +105,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4bf4d557b86be801844b654d3a0e57924ecf950b2e445cb09fb1d99a1297aba8",
-    "source": "src/gameplay/s10_func_00160510.cpp",
+    "source": "src/gameplay/RefCountedPtr_ConstructFromRaw_00160510.cpp",
     "source_sha256": "c7dab0d1399fee3ac5d05b79df72402edf7d4a2b121e6730d4bfa8eb0ff9a310",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

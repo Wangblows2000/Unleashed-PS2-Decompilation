@@ -574,7 +574,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e509fc7c6f5145c537df630b6f4a52460bc7a6db0e101f565a287889e59a5818",
-    "source": "src/gameplay/t100_func_0033AED0.cpp",
+    "source": "src/gameplay/TResult_Construct_0033AED0.cpp",
     "source_sha256": "788b6ed1ba5466799a8fc757e97d607525a8e495006c6baf3c114adc490a3384",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

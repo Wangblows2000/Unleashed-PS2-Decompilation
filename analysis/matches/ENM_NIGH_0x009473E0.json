@@ -51,7 +51,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "d398cb0d6376bbfe538cf78a37adcd3b405ec2671ee6fe7950e3aea05771115a",
-    "source": "src/overlays/t19_func_009473E0.cpp",
+    "source": "src/overlays/EnmEggTyphoonNight_CStateReleased_vfunc04_ENM_NIGH_009473E0.cpp",
     "source_sha256": "b7d564eb74e61e5e285f8b2268274d62b8652e35af7c3f5f4fca7817693c4ca0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

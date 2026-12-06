@@ -295,7 +295,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c11b78acf11a875989bce87342518f7c56c7d1abcc2ded19033fe12d348afb36",
-    "source": "src/asm/asm_func_0038A450.cpp",
+    "source": "src/asm/CScenarioPlay_Destruct_0038A450.cpp",
     "source_sha256": "553403712146ac9f730ee9a6382fd0a1c4c6f9e86aa7bae2a46c41e814fa7278",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

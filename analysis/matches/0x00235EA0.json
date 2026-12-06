@@ -62,7 +62,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e27b5241f7d7bfb07ab8dff91599808079d2f16b66efea4723dcba8b56718533",
-    "source": "src/gameplay/h5_func_00235EA0.cpp",
+    "source": "src/gameplay/boost_detail_sp_counted_impl_p_SplinePath_Spline3D_vfunc01_00235EA0.cpp",
     "source_sha256": "401ca0e5dc81b8fa79b530ce9ae33b7f34ed77b780f57cad33743828df7796e8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

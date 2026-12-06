@@ -126,7 +126,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "93f564ef524f9099864564d495c600539298595b736f5dfe67cf0f10a20b2d00",
-    "source": "src/gameplay/s78_func_00309640.cpp",
+    "source": "src/gameplay/Standard_SqAtanf_00309640.cpp",
     "source_sha256": "bd21c68b90865dac9376ad6fe678b2d0a3dc327b956f4925c4f9cdbd664dcc2a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

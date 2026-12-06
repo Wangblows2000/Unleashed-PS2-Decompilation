@@ -890,7 +890,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "72b2ecd1ffbed8fe5ff790dd03bfd6edd85420cfc229f48a0ad02502c2b190df",
-    "source": "src/overlays/t69_func_00931040.cpp",
+    "source": "src/overlays/EnmEggFighterMissile_Construct_ENM_DAY_00931040.cpp",
     "source_sha256": "68dfe904501776b9869af68dc7eba55d55aa437bc33c62cdf2e9790e04bac766",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

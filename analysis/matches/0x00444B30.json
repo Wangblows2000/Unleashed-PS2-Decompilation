@@ -179,7 +179,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a2603f95e8f29059b2fc1fc562b5dac4ef5cc6a9cd861826511c2c8284b072a7",
-    "source": "src/gameplay/s44_func_00444B30.cpp",
+    "source": "src/gameplay/Hud_LoadSonicCountdownScenes_00444B30.cpp",
     "source_sha256": "5d8e5e949f067afac69e491cde112ee6c6d49b35e4e7c42dd9b0a9d9e8c734e0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

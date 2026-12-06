@@ -429,7 +429,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "880adf22936fe9828d599d351579dd4833a665ca4ce24bf303f40ee76090e6b5",
-    "source": "src/gameplay/t124_func_003E1DB0.cpp",
+    "source": "src/gameplay/WmWindow_UpdatePageInput_003E1DB0.cpp",
     "source_sha256": "3088b8d95f6909266df975ac29f98a7a2f44bc57e546769bf3c0bc6b2835f49a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

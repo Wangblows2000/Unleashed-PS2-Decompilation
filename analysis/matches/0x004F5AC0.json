@@ -303,7 +303,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0fd5781df6f7e95e97c8d9fd1d5712aeddb5b1d22544c33add430c30af965627",
-    "source": "src/gameplay/s114_func_004F5AC0.cpp",
+    "source": "src/gameplay/GimCommonRestartCollision_Construct_004F5AC0.cpp",
     "source_sha256": "1e4639263eabbb2d768c0d42f223a6d5f310183b85601f37fdb8d72d7fd3dc6f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -166,7 +166,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "842880d1a4981f0616391f0d7276436c0b1322f8e6757bdcf042a77dcba7761d",
-    "source": "src/gameplay/t88_func_0010CCD0.cpp",
+    "source": "src/gameplay/RbTree_InsertNode_S32KeySharedPtr_3_0010CCD0.cpp",
     "source_sha256": "e0bfabdb9a657feaa3313c906712c9dafae5020f897b264d26fa9e8973abc712",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

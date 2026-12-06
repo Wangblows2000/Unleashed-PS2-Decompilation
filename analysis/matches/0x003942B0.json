@@ -743,7 +743,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3a6e65a3a55049d9fa91d7d05cb6f57c2061e685360f3f9c600abf6206622d59",
-    "source": "src/gameplay/t121_func_003942B0.cpp",
+    "source": "src/gameplay/GimSonicBobsleigh_Construct_003942B0.cpp",
     "source_sha256": "5d41a07a8f28d6bdcb055451fe5c3fd73924e9f105ac2b4553f82c80012e50b9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

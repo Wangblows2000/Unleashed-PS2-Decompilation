@@ -94,7 +94,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2236b302895849406200562eb8ff9657b9bbab1fd89ae438cbb56336c80fa6aa",
-    "source": "src/gameplay/s59_func_001FAD00.cpp",
+    "source": "src/gameplay/CAabbAndCastUnit_vfunc01_001FAD00.cpp",
     "source_sha256": "d04c306413f27438807f37d1a2f1267e5b8e49be15f1164e73867706750e4fb8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

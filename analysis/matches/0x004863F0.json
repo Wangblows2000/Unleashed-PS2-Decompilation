@@ -514,7 +514,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0ab0b027ee6641615908067172ca16564c1ef749b8c499c891b22b4087dbd529",
-    "source": "src/unsorted/w3_func_004863F0.cpp",
+    "source": "src/unsorted/GimSonicBar_RegisterMessageHandlers_004863F0.cpp",
     "source_sha256": "4ed3fef9ec5f00d52a409236106cf64e216d4b14e700dcc1dc603777d93b64c6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

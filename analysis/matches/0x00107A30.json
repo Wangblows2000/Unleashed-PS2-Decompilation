@@ -51,7 +51,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "babf1461370df314222f2bfb2465a3a543fdeda42ecbbb2b9151ff8c5fbf7490",
-    "source": "src/gameplay/s8_func_00107A30.cpp",
+    "source": "src/gameplay/NeParticle_CPlayEffect_Construct_00107A30.cpp",
     "source_sha256": "b107124658b5614687f84a9fceebc339792f0a966bd95b4e21bdf80477c1b992",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

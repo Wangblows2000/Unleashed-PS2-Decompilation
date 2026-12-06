@@ -259,7 +259,7 @@
     "executable": "PS2ROOT/BIN/LANCER.BIN",
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "ec346c4b528b4d6533190daaf4bf66c5d4f5d25cfa216f868e0e8d889a83f972",
-    "source": "src/overlays/r07_func_0098FAA0.cpp",
+    "source": "src/overlays/BossEggLancer_CStateDamage_vfunc05_LANCER_0098FAA0.cpp",
     "source_sha256": "caa51753df544375d9a105ed56431757791e9f63eafb88dc6d50e7f0470ebeee",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

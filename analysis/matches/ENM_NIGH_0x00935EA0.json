@@ -566,7 +566,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "12147045b0cd9d45a6381078a29d96267610434f85de0548257b10deb3866c1b",
-    "source": "src/overlays/t50_func_00935EA0.cpp",
+    "source": "src/overlays/EnmEggFlameCycloneNight_Construct_ENM_NIGH_00935EA0.cpp",
     "source_sha256": "6e7652ade08a495e4850544cfb9dab0ef3b583c0b4f702a3921196bd36efb4cf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

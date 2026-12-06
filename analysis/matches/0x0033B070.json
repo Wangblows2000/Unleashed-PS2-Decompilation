@@ -221,7 +221,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "104d55a54728f701fac1308eb7ccdcf64891adce3cbc2c1c501855c2fa19aebb",
-    "source": "src/gameplay/s109_func_0033B070.cpp",
+    "source": "src/gameplay/TResult_Destruct_0033B070.cpp",
     "source_sha256": "960c951afeea01a3ab35ba06c76236cba414050e968f6cfc833e3b0cdceabe6c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -244,7 +244,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9889f5ee0fb9f30539531f8208328c1458accd5d97aeeae01ee3c924cd25f297",
-    "source": "src/gameplay/t93_func_00220260.cpp",
+    "source": "src/gameplay/SqPlus_CallMethodReturningCAnim2dScene_00220260.cpp",
     "source_sha256": "3c86e20b7e5e63de4f0fa667133832394daa4aa7bc614320f20bc04b9e685d7f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -239,7 +239,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "abc1aa4d35e596595734db437395235724bf76fe6088dd4ec404218d59301055",
-    "source": "src/gameplay/s93_func_003C7C80.cpp",
+    "source": "src/gameplay/MAttract_vfunc01_003C7C80.cpp",
     "source_sha256": "4cd0fc724dfc17c867c99509cc2a9d05aaedc9242688b217a6950ce2c8392aee",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -54,7 +54,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "fad1bda173c3032ec53e03ee87f50adb354d9fc925a3f35b65e69a18539d3630",
-    "source": "src/overlays/ENM_NIGH/w15_func_009185D0.cpp",
+    "source": "src/overlays/ENM_NIGH/EnmTitan_CStateWalk_vfunc04_ENM_NIGH_009185D0.cpp",
     "source_sha256": "60ef5ae67f9e37aac9a039c110d56e71ca68e2ac71db704bb00b9a2f58ba1c93",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

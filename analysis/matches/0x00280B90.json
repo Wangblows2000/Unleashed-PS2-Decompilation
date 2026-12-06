@@ -323,7 +323,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d57a73b265f5a343893c6c478573fc9a34c98394f6ab686436234c142b508c04",
-    "source": "src/gameplay/t92_func_00280B90.cpp",
+    "source": "src/gameplay/CSDLIB_CMotionPattern_Construct_00280B90.cpp",
     "source_sha256": "3c154aa26ecd5af24d8380757121bed85f8e832b33a5e5ffffe4e6254c4a76dd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -433,7 +433,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b1f3721a6ba21ba6dd38112db822dece7d68a4c1091d0f736d959e97f5865590",
-    "source": "src/gameplay/t112_func_00694320.cpp",
+    "source": "src/gameplay/CPlayerSpeedStateReactionAttack_vfunc04_00694320.cpp",
     "source_sha256": "6500066167c292869d3abc31aec7080d73bc5276f5950c5137a0860011f1cc17",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

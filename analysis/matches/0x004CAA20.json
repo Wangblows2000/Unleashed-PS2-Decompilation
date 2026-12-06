@@ -96,7 +96,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "701d1b8a6ff86183d32325f4d4f2d11db6dda52a5305a67a85136f57b059f5d3",
-    "source": "src/unsorted/w15_func_004CAA20.cpp",
+    "source": "src/unsorted/CPlayerSpeedStateStop_vfunc06_004CAA20.cpp",
     "source_sha256": "a1ef8d562875149f544e2a2504c2b04666aebdd864451047d373744c55e20561",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

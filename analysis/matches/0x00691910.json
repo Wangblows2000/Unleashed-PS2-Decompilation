@@ -313,7 +313,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "bdc75807f5a19926bfc2f28e1b3cc27bd7e6033ae2413fdf213836662189d1dd",
-    "source": "src/gameplay/t82_func_00691910.cpp",
+    "source": "src/gameplay/GimSonicCollision2_Construct_00691910.cpp",
     "source_sha256": "d079f3bf9fcea4917504ca5f29debc788abc9d9aa968b70a938842c66b876c9a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

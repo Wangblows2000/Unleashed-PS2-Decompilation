@@ -1297,7 +1297,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "db14b2c70dd01969dd4bc0d4fcf34e9beeddb87bad8c2fe9e695a6df81f33059",
-    "source": "src/gameplay/s12c_func_004C65A0.cpp",
+    "source": "src/gameplay/GimEntrWarpGate_vfunc03_004C65A0.cpp",
     "source_sha256": "54bb073cee6d562f6dade869cedddedd9e699c87b70e9e20e43849cb328c04e2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

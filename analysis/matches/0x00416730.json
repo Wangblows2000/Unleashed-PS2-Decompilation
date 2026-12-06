@@ -351,7 +351,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b4d90898e5178ff7eee71c34acb596e278b328413b2672903c1c2b5300bc5232",
-    "source": "src/gameplay/t110_func_00416730.cpp",
+    "source": "src/gameplay/GimSonicReel_SendSpringImpulse_00416730.cpp",
     "source_sha256": "4a5169dd3be779a9d81f08f8b90655ce7711e04b54a452f5879d52bae2d4add8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

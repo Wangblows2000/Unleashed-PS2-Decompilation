@@ -485,7 +485,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "23e107a13842a2ca265d6e37aa7c8a10f6e2ddb5b33b852026e2a1ca4968dd91",
-    "source": "src/overlays/t48_func_008DD050.cpp",
+    "source": "src/overlays/EnmEggFlameCyclone_vfunc05_ENM_DAY_008DD050.cpp",
     "source_sha256": "a18d307708ea825d75d9550390eb2062c6a69c4b37fa33bd66bd29a89fdbd7fb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

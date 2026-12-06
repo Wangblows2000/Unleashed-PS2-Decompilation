@@ -62,7 +62,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7eec0a2fedaa31812041a104d0fde60a78901fbd74d873fe8d534804408ca328",
-    "source": "src/gameplay/s3_func_001F47C0.cpp",
+    "source": "src/gameplay/SquirrelObject_ConstructFromHandle_001F47C0.cpp",
     "source_sha256": "79aeb59cda6ec5df24359acc9171963c114bb1d9f5d508689f98616051a280a4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

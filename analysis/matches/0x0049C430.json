@@ -146,7 +146,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d2485522bcc61fa747d5d0842ac37305339a25a64f420afe5058fceeb8d4dc5d",
-    "source": "src/asm/asm_func_0049C430.cpp",
+    "source": "src/asm/CSSonicContext_Construct_0049C430.cpp",
     "source_sha256": "3e4547b91cb0c00ae05e1444fa19dadf1aa4fead79de857fdfe98152f70b99d3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

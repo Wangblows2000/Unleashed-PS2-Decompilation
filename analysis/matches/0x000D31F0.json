@@ -52,7 +52,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5dd7461f96a59ada6bb75ccda33841100aeb034ab7b8c70b24cea6b7753ebb95",
-    "source": "src/asm/asm_func_000D31F0.cpp",
+    "source": "src/asm/FadeAdaptor_vfunc01_000D31F0.cpp",
     "source_sha256": "751c0e27fb25fa43e9f5ad0f3f6271623b7c4abf45e8bcae414e2509e89d6378",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -85,7 +85,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1cd768fbe018807b91494e4f965d26e0b738e3cf65d0a12664efcaf61f599135",
-    "source": "src/gameplay/s9_func_00112BF0.cpp",
+    "source": "src/gameplay/CStageChip_vfunc03_00112BF0.cpp",
     "source_sha256": "0899f35ae86c1cd7da0d46aca0a7fdd2b6d2033d05b29410324a6f0148615e47",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -93,7 +93,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "29e8c255ab6e1c7236db1bf18244b0abacf3c454ac127a5b6fdda74220d97845",
-    "source": "src/gameplay/s153_func_00176CF0.cpp",
+    "source": "src/gameplay/CPlayerSpeedContext_CStateBaseOnGround_Construct_00176CF0.cpp",
     "source_sha256": "b4c69d0b4d3170a740a5a715e3fb33e569810258e64307952eddd74c0c7b9aa5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

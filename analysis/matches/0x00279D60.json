@@ -222,7 +222,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cbe562f70441e62baa5cdafd93821462bdecf721cca13bf647b0c64fe76a004d",
-    "source": "src/asm/asm_v06_func_00279D60.cpp",
+    "source": "src/asm/ChkaBoneSpring_vfunc00_00279D60.cpp",
     "source_sha256": "b574a89199efdbda142e6524951ce219de740f4b2cf40e85142095b639b20094",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

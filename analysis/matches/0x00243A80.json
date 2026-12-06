@@ -1101,7 +1101,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "37942e6bda991cc55a0b8f77d331d1e60fd234236da48ebad9f82690e4080d9c",
-    "source": "src/asm/asm_func_00243A80.cpp",
+    "source": "src/asm/CEvilSonic_BuildMessageTable_00243A80.cpp",
     "source_sha256": "86ef63f477395eb4f5aca11c43afee0b23e115dcfbed6b42fede7eccd906443d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

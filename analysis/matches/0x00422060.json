@@ -272,7 +272,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "60f3ee4ac99522e58be6290a1a88de4656d8c63e8a52c97374b0a42b350f1db2",
-    "source": "src/gameplay/t68_func_00422060.cpp",
+    "source": "src/gameplay/CsdCursor_Construct_00422060.cpp",
     "source_sha256": "0d14a779f0c3921a0105f76645094f79c3a2829354d5d03b9b8c76551935c08e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -94,7 +94,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6969ca271d546217e2c4abd50fd32f41fbc3bb3181b65bc2e20557eb2d00d7d3",
-    "source": "src/asm/asm_func_00290600.cpp",
+    "source": "src/asm/ScriptTable_GetIntIfNotNull_00290600.cpp",
     "source_sha256": "2a8d8403c1cdfe8ae8eaf6836f35430507acd950f1b045299208b16ed7d4c4c6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -146,7 +146,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f743bfea73934aa4f17913856d3d6657fd04785fe35016fcfccbc93c3772f338",
-    "source": "src/gameplay/t125_func_001209D0.cpp",
+    "source": "src/gameplay/_thread_wakeup_001209D0.cpp",
     "source_sha256": "6614eaeea8f5a364232ee9e33174f06c6e596b1d896d63d75b3c9ad9a1f35e97",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

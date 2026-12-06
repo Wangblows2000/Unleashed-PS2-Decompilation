@@ -679,7 +679,7 @@
     "executable": "PS2ROOT/BIN/PHOENIX.BIN",
     "executable_sha256": "d2de0284bc1783e04b1fa55aff130d5ae72cc461acc9fbf7bf5e640e323e45fa",
     "original_bytes_sha256": "55293183ec3f70ad32056e611fb532d94bf800416996951301c15f1bdfa62511",
-    "source": "src/overlays/t32_func_00991C40.cpp",
+    "source": "src/overlays/BossPhoenix_Destruct_00991C40.cpp",
     "source_sha256": "ce9c9bbeaea31dc2bc30f69fdc207b7187784917867806ba4f7e1727f631afe2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

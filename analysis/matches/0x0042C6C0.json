@@ -394,7 +394,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b9ad83761c5715c85659ea653222cb4211ffc075a1b31244b0931d2fbdd1e8fc",
-    "source": "src/asm/asm_func_0042C6C0.cpp",
+    "source": "src/asm/clNPCScreenEffect_SqRegisterClass_0042C6C0.cpp",
     "source_sha256": "4aa6ac1acbf6e9718688ac90f29472d7997226aaa3ed0d05dfe4cde49bdb487e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

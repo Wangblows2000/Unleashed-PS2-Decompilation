@@ -135,7 +135,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a60e39599f3046b35bbbc162a755c886e113759b53824ef8282e171661ed2b47",
-    "source": "src/gameplay/t83_func_003BB5A0.cpp",
+    "source": "src/gameplay/CSonicEffectTraceLine_Destruct_003BB5A0.cpp",
     "source_sha256": "c0f52a998dcfa481e21f88da07c6ef07831a2672f3f5b49e0622cf9d943365b5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

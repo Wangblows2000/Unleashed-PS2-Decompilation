@@ -282,7 +282,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "b87e53593a1c28d4265602d9cc791f28514259d69d1fb72e7a3dea6f767705fc",
-    "source": "src/overlays/t24_func_008E4140.cpp",
+    "source": "src/overlays/EnmSpinnerBase_CStateMoveWander_vfunc04_ENM_DAY_008E4140.cpp",
     "source_sha256": "31dc637fbc6db3cd1ff78a574fc0cb790ce050f1b0905f1fa3ee8365ca880e69",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

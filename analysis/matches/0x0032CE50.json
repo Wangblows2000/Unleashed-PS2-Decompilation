@@ -273,7 +273,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "49f189fd958320df61ba9af74797447ab218610c0fb2591934477e1286897cbd",
-    "source": "src/gameplay/t101_func_0032CE50.cpp",
+    "source": "src/gameplay/GimSonicJumpPole_SendSpringImpulse_0032CE50.cpp",
     "source_sha256": "6cb0d8da3cdd56540c894a051e0e13751b141b094130cda67a0f3589b9726b46",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

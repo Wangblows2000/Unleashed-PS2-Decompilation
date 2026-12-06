@@ -387,7 +387,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e884f5f59554aaebb8000ac216d179233754e6c24b441e525657304e282e4a67",
-    "source": "src/gameplay/s109_func_0033BC80.cpp",
+    "source": "src/gameplay/ResultUi_LoadProject_0033BC80.cpp",
     "source_sha256": "c271755231eeff3fa47a7f170f528a2be9e2f3c7ff89e001f5820c3a54a44456",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -637,7 +637,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "98395143aa8869943460b44df2999d0380b5d1e4f113ba81930ba4d4e765038c",
-    "source": "src/unsorted/w3_func_00449D90.cpp",
+    "source": "src/unsorted/GimSonicBox_RegisterMessageHandlers_00449D90.cpp",
     "source_sha256": "557d30aaa39436b9d24acaea0c7098a1c2d7c36cd2121feac96b42e4dd408068",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -409,7 +409,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "30ce3f58a45628e20de577cf0d87b4844b74655b66c49f25991c0d9a80006282",
-    "source": "src/gameplay/s97_func_00324F10.cpp",
+    "source": "src/gameplay/StaticGimEvilSpew_Construct_00324F10.cpp",
     "source_sha256": "79ca6d3512b2a8abe16e96589283f5078b460465635cec5e2105c26d03ea435c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

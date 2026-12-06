@@ -311,7 +311,7 @@
     "executable": "PS2ROOT/BIN/DRAGOON.BIN",
     "executable_sha256": "d92b121e4d49570d3cc3b7d21c2e06268f9212e3dd815dee132cea03956b9988",
     "original_bytes_sha256": "7f581d4254e5a9aef8c97f30935d7478b972b6413356ea1e6d070dd428352be7",
-    "source": "src/asm/asm_DRAGOON_func_009884C0.cpp",
+    "source": "src/asm/BossEggDragoon_Destruct_DRAGOON_009884C0.cpp",
     "source_sha256": "8f3fe31629629d6b8614ba9b29dd96b99b97ebbc3fd05a1a39cbf2f384b1cf50",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

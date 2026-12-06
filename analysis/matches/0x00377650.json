@@ -474,7 +474,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "201d1018dc6205e12c39e3dc9750c1570f4dcd31188ff022884cb516d95f4d7f",
-    "source": "src/gameplay/t123_func_00377650.cpp",
+    "source": "src/gameplay/CSonicStateBoostBlunder_vfunc06_00377650.cpp",
     "source_sha256": "0711a409a2e4c96df3fefdd34b3f4556db9ff5e33e32a93c5396d6d512431aae",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

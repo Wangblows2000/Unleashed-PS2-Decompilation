@@ -16,7 +16,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "bf29aeb61010d2924be01456363e55f0548a9c78af09b6b05aee03d6e6ef7cce",
-    "source": "src/gameplay/u01_func_0053A030.cpp",
+    "source": "src/gameplay/__ptmf_scall_0053A030.cpp",
     "source_sha256": "847a49c26d22716c37fd3ae83ad428f1363504b077d7a8e4cb073f1c4542228d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

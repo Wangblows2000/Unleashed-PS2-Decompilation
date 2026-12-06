@@ -494,7 +494,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a1297cfeced26bc07d4c251a52d2ab1ad9ac79112086766f1e10d5c79b18d25a",
-    "source": "src/gameplay/s58_func_000DC6F0.cpp",
+    "source": "src/gameplay/NepsTexture_Destruct_000DC6F0.cpp",
     "source_sha256": "278a3a2d8179bbb1e72cb481445bf9ee0473127cf97fcebe85e09f14cc74b07f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

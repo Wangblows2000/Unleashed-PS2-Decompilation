@@ -170,7 +170,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "61128f2d852eed67453603ae14095b36e701a9def4ebb0c907762afb6737155e",
-    "source": "src/gameplay/t97_func_003C1170.cpp",
+    "source": "src/gameplay/GimEvilShutter_BeginEndEvilAction_003C1170.cpp",
     "source_sha256": "faf6e41dca85c3bc80d8b554457891bff75f5bf2af7f65ad8fc719c45e4c1ebe",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

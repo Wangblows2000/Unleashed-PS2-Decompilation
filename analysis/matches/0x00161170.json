@@ -104,7 +104,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9ba0408d05e1058ad2660a119f84e5973fb7b90d8e0b07cada9a29e68996e9d8",
-    "source": "src/unsorted/w15_func_00161170.cpp",
+    "source": "src/unsorted/CSonicMotionExtend_Construct_00161170.cpp",
     "source_sha256": "9269c92217f6aecc2c5c3f432a77ca1f67f53885461d70cab966c84d63c1642a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

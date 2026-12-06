@@ -336,7 +336,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5a8b70b79a1ac4f1e33da0301e7e8241d8b87b3b95a344cbd76ba3435c96a55c",
-    "source": "src/gameplay/s129_func_004074D0.cpp",
+    "source": "src/gameplay/TNPCModel_Construct_004074D0.cpp",
     "source_sha256": "02a61475263b23f7d23d70f053c6e611f8fa227f7dfb645eca161d3a8b5ade8f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

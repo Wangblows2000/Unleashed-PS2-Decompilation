@@ -1658,7 +1658,7 @@
     "executable": "PS2ROOT/BIN/MORAY.BIN",
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "7ea979c342f76c987a3036a960dfc52651c1f1b2677553be3432fb5d7db7a0ed",
-    "source": "src/overlays/MORAY/w15_func_009A1800.cpp",
+    "source": "src/overlays/MORAY/CNutsMoray_vfunc00_MORAY_009A1800.cpp",
     "source_sha256": "7a6e217d985768dde0fcf8e4ef7241370ac9ef607aa40b79f2e01621b77bebeb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

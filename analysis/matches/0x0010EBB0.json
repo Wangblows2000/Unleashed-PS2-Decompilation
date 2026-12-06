@@ -361,7 +361,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "52959ca276915e895e08fe753a996d1adbe0ab976950479c62a6001553236019",
-    "source": "src/asm/asm_v04_func_0010EBB0.cpp",
+    "source": "src/asm/CStageDisplay_Destruct_0010EBB0.cpp",
     "source_sha256": "4f2c3c72e6583ef11ebc886b0a382dec4189556237c4e42a38d98c280dd778d0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

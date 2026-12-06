@@ -148,7 +148,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "28ec09b72a9ef73cfd112a32cf2a507e8c26a7c6ffb6fd6aae0a95b571cb7461",
-    "source": "src/gameplay/s35_func_001126D0.cpp",
+    "source": "src/gameplay/CStageChip_Construct_001126D0.cpp",
     "source_sha256": "c919a50f542f4e1206d4dd1b189bf576ace71794141d74ecca5de8f1f8609000",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -254,7 +254,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4e5c54cde63061349847a2831b9486c6eb2a8c51f7d6f46ad93ec1c445231f40",
-    "source": "src/gameplay/s75_func_001B9DB0.cpp",
+    "source": "src/gameplay/CSonicStateStomping_Enter_001B9DB0.cpp",
     "source_sha256": "aabca708c8598d56b4a4d240cc43bf47d8a2877e7e794c435eec5d04376a1972",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

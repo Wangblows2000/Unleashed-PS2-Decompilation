@@ -84,7 +84,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c6b58928b2d345fed284b940778367f514b50c7abe84075c43364220c800c52c",
-    "source": "src/gameplay/m04_func_00331B20.cpp",
+    "source": "src/gameplay/SendMsgScenarioStageFinishAction_00331B20.cpp",
     "source_sha256": "ed4b6433a9d07bf6375092a43aa9cc7702e2bda45036d2f87978c4b88578e583",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

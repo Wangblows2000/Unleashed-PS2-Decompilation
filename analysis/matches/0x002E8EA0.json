@@ -105,7 +105,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ed3f56009c1d9e3ed27e719a990dc5e1cc6c38c6c3da93bee9bf1c9039f0ab4d",
-    "source": "src/gameplay/s77_func_002E8EA0.cpp",
+    "source": "src/gameplay/CParticleState_Destruct8_002E8EA0.cpp",
     "source_sha256": "11619bd302972236e4710c499b22ba32fa20b26931b099d607f61dd036df8e2e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

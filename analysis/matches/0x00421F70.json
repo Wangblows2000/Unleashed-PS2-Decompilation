@@ -126,7 +126,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "424473cc55b3ccb8c567c23d47947d8b02b516548c76c4ff8648263d97dae2f2",
-    "source": "src/gameplay/s101_func_00421F70.cpp",
+    "source": "src/gameplay/CsdCursor_Destruct_00421F70.cpp",
     "source_sha256": "b5dd2d50847026a5b5d3404bb88b1a2db4b419e3b8afc6763fcd836d8f1c9318",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

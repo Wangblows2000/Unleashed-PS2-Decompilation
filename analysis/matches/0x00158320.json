@@ -62,7 +62,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b258c55fb7467874270e63a54373dfc35959905a538f5c350ec55af5edd59684",
-    "source": "src/gameplay/p5_func_00158320.cpp",
+    "source": "src/gameplay/SQBlob_Destruct_00158320.cpp",
     "source_sha256": "dd31d4aa4c9620fcad3789974ce542f375e5a44b8cb3b1305ab7f24e5563b5c7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

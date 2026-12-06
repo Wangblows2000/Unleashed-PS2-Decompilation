@@ -861,7 +861,7 @@
     "executable": "PS2ROOT/BIN/LANCER.BIN",
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "9c9ae9d65306281d0519a33bd9b940520898e5bfd8a9c471985441246f643128",
-    "source": "src/overlays/t57_func_00991DF0.cpp",
+    "source": "src/overlays/BossEggLancer_WarpObject_Construct_00991DF0.cpp",
     "source_sha256": "9e0aad21c9851121ec38f74bd2ef39cefb913f613172ed80d28111bad9ffe442",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -505,7 +505,7 @@
     "executable": "PS2ROOT/BIN/MORAY.BIN",
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "e14820962d06aa67f5121fa321d63aaf117e35f21b119408b207dbd9410ca2e4",
-    "source": "src/overlays/t21_func_0099DAF0.cpp",
+    "source": "src/overlays/BossMoray_CStateDie_vfunc04_MORAY_0099DAF0.cpp",
     "source_sha256": "28df696ef404e6990ec31dcfc55d1022e28f4737c3f829a71352236b249d51cf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

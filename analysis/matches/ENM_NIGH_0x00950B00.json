@@ -640,7 +640,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "f4ddc60e18521190cc382a61ab23ed9be3d6aca000c0759c0ee51bebeea664a7",
-    "source": "src/overlays/t40_func_00950B00.cpp",
+    "source": "src/overlays/EnmFireMaster_CStateAvoid_vfunc04_ENM_NIGH_00950B00.cpp",
     "source_sha256": "421d2a296ada3a8c4b7c27fca01c1fca626c60d0721457e4c92cc3fa8a3358fb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -158,7 +158,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4615e8a28d8ab90a89da9081ea762d92e61e84079c3b190da89d3b80e72db986",
-    "source": "src/gameplay/s80_func_0033ED40.cpp",
+    "source": "src/gameplay/SharedPtr_ConstructFromRawPtr_B_0033ED40.cpp",
     "source_sha256": "852e3ef35ace085000dfe99fc9b344f07d56532e74c82bcf82fac865c52c7c68",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

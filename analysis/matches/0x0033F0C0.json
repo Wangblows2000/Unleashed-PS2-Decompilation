@@ -498,7 +498,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "122332ecc4bd02e9cb78776802fc6550d9727437f610f3c3cf8430f024207535",
-    "source": "src/gameplay/s109_func_0033F0C0.cpp",
+    "source": "src/gameplay/MAdventure_vfunc03_0033F0C0.cpp",
     "source_sha256": "e3f189802f2872b9a117d378aa22feb83be3d8b0aeab3153e77dca8349357666",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

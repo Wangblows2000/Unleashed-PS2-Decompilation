@@ -525,7 +525,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2c275db5fcff534c0e46ca8ad4d44ca1d165db320df5550faa06fa3c31cbcca0",
-    "source": "src/gameplay/t124_func_00410710.cpp",
+    "source": "src/gameplay/SqPlus_RegisterInstanceVar_CMainSeqManager_00410710.cpp",
     "source_sha256": "6245a115d0e720247a69820eb25618020a6e66da10860d96db7d8e49f72f992a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

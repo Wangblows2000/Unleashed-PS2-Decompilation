@@ -532,7 +532,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d8c8a8d144e3c9714d4d3823382f0db58dcd1e905818bd109bdb1f31ef8f8a2d",
-    "source": "src/gameplay/t106_func_000E7DC0.cpp",
+    "source": "src/gameplay/MActionSonic_vfunc02_000E7DC0.cpp",
     "source_sha256": "d5c6c37a96c18f9653f839e285861ca7c89f4e9a850011506aa5d342f79412fe",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

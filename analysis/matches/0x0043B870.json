@@ -394,7 +394,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1309078f2422f2da4f0ca8250f53f153c9920c942d7a194fb6875477bee7dbf2",
-    "source": "src/asm/asm_func_0043B870.cpp",
+    "source": "src/asm/clNPCBg_SqRegisterClass_0043B870.cpp",
     "source_sha256": "1c32370b19cbcb7a6cfbf5bf6cd35c310809ede336d13c1154a3791152726d2f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

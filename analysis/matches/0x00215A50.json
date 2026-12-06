@@ -170,7 +170,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2aa550ced4d645eb7e1e063dd37d8e537af1e341a8d3c0059c2224a50b1dc1c2",
-    "source": "src/gameplay/s60_func_00215A50.cpp",
+    "source": "src/gameplay/MTitle_Destruct_00215A50.cpp",
     "source_sha256": "3c5f50215ca80a4b9871993516421a169ac5c155a361d0b18e394b3721ed1e04",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

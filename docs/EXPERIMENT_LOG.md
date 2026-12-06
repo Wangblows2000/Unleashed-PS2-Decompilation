@@ -151,7 +151,7 @@
   Build sweep at `-O4,s -inline level=8`: only b198/b205/b210 match (third independent discriminating shape).
 - Phase 3: template `src/templates/boost_function0_from_fnptr.cpp` (placeholders: guard, static vtable, invoker,
   manager, stored function), `--separate`; 546/546 verified individually, 0 rejected. Hand-written representative
-  `src/unsorted/func_000F7580.cpp` recorded separately.
+  `src/unsorted/CFreeCamera_MakeSharedPtr_MakeFunction0_000F7580.cpp` recorded separately.
 - Confidence: construct STRONG HYPOTHESIS; matches CONFIRMED. Kind: library-template (boost) used by game code.
 
 ## 2026-11-25 — X15: Overlay gameplay functions; -sdatathreshold bounds; R7
@@ -505,3 +505,26 @@ classes renamed. 24,611/24,611 still matched; every renamed source/family re-rec
   names). Yield per wave of 320 functions (about 0.8-1.0M tokens): 151, 98, 111, 108, 88, then 52 applied names.
   Stopped at that point as low yield; remaining candidates have no strings and at most one named callee.
 - Coverage (tools/naming/coverage.py): 8,799 of 25,120 matched functions carry evidence-backed names (was 7,985).
+
+## X36. Naming audit and source file renames (session 13)
+- Targeted audit of unapplied proposals (no new model review):
+  - 9 GAIA_2ND classes had been reverted together because `t56_func_009897D0.cpp` built class names by token
+    pasting (`C_##V`); the macro now takes the full class name. Applied and re-verified.
+  - CVector overlay copies (ENM_DAY, ENM_NIGH, MORAY) failed because mangled references `RC10C_<V>` in other
+    symbols.txt lines were not rewritten; classes.py now rewrites them. Applied.
+  - 7 Squirrel classes (SQVM, SQString, SQRefCounted, SQWeakRef, SQArray, SQClosure, SQFunctionProto) were
+    skipped as identifier collisions; no file uses both the existing identifier and `C_<V>`, so they are applied.
+  - 5 MW runtime routines named in config/symbols.txt now carry the name in their defining source
+    (__destroy_new_array, __destroy_arr, __ptmf_scall, __ptmf_scall4, __ptmf_test). Other files still call them
+    by func_<ADDR>; both names map to the same address.
+  - 3 main names had been reverted because pointer-to-member tables emit `NAME__<class>F...`. mwmatch now
+    verifies that form for tools/naming names, as it already did for `func_<ADDR>__...`. Applied.
+  - apply_overlays.py now skips a name proposed for several addresses in one module (116 rows, sub-object
+    vtables). 15 overlay names that had been reverted with them are applied.
+  - coverage.py counts global operator and C names that contain `__` (6) as named.
+  - Result: 8,841 named (+42). Cross-module and family-pattern checks found nothing new. Phase 3 is exhausted.
+- tools/naming/rename_files.py renamed 2,120 single-function sources to `<Name>_<ADDR>.<ext>`.
+  - Every evidence entry of each renamed file was recompiled and compared: 0 failures.
+  - It rewrote 2,129 references (evidence inputs.source, docs, tools, the p5 queue).
+  - Families, address-named functions and `__sinit_*` files keep their names.
+- Matching: 24,611/24,611 in-scope.

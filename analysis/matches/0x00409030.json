@@ -179,7 +179,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f878beafdc2fe7ae13ecf936eb23509673010556eb6b8ee78b238293a5292fc6",
-    "source": "src/asm/asm_func_00409030.cpp",
+    "source": "src/asm/TNPCModel_SqSetMotionData_00409030.cpp",
     "source_sha256": "182405a4249d48b0acd382980ba1b974082fadaccb628dad06cb4724ed0e8534",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

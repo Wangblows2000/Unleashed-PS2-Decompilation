@@ -424,7 +424,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "42184de9f12b05b9614b9aa9964ca490360c869047a8d0018f813b115ff864fd",
-    "source": "src/gameplay/t109_func_0035FD10.cpp",
+    "source": "src/gameplay/CSoundSq_SqSeCall_0035FD10.cpp",
     "source_sha256": "772d2e89e1b130bb06622b4ea962d3f06745d752a12b7f93d686c86f51085d1b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -166,7 +166,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9592dfaac2415b9cfb99abcb8b7653b0d334a0d39664e052dbe514995f338689",
-    "source": "src/gameplay/t111_func_00315B90.cpp",
+    "source": "src/gameplay/CQuaternionSq_SqSet_00315B90.cpp",
     "source_sha256": "502e00d6d1d5181168d414f8e855e5ceac06fda52c656d000ed161a094a55c34",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

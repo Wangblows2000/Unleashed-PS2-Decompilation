@@ -1676,7 +1676,7 @@
     "executable": "PS2ROOT/BIN/BEETLE.BIN",
     "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
     "original_bytes_sha256": "ac0c7f0c85e976629d59c219c4ff74c68b498048f3325a8af8f99bea6dcea1ca",
-    "source": "src/asm/asm_BEETLE_func_00984C90.cpp",
+    "source": "src/asm/BossEggBeetle_Construct_BEETLE_00984C90.cpp",
     "source_sha256": "fb192332bf14943d99b3a917b4111039b7a1022fa17af7f5df2cd48699186b08",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

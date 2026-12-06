@@ -210,7 +210,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d15cf20904d24d473affdc7be6ddc37bc56073b3d4c3f088f6273e1e9f2f861a",
-    "source": "src/asm/asm_v24_func_002866A0.cpp",
+    "source": "src/asm/CSDLIB_CResourceBase_CSDLIB_Scene_Construct2_002866A0.cpp",
     "source_sha256": "f761369f2bd8ca86f8ef79e06bd3d4f1d472edbf1398a88b4ecd92ac91de506f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -570,7 +570,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "67b3a0e6077b635439a5a23f21d773d2fb15835f9a43f5caa41478a127c5003a",
-    "source": "src/asm/asm_s12r_func_0031BCB0.cpp",
+    "source": "src/asm/CPadInfo_SqRegisterClass_0031BCB0.cpp",
     "source_sha256": "70e717811498ca7838c29d290e3d9708b1c4ff39ebffe12cb13812ed62d7120a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

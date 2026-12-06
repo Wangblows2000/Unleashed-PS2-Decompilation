@@ -116,7 +116,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "23e78a4074140e22286e51b98232c13a7f55957365c685e2c9baa04e8b8c1a26",
-    "source": "src/asm/asm_s12e_func_003CC740.cpp",
+    "source": "src/asm/CSonicFovAnimPlugin_vfunc00_003CC740.cpp",
     "source_sha256": "557bdce3ac9ab0e8b0c17ab3dc07ac21456603fb74f773a0fa0e1fb6ee71680b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

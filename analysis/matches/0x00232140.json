@@ -411,7 +411,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "56c7056ff66cf7ace7a913a832f2be3ec26dc69246d02f5a5694b3f699735d8e",
-    "source": "src/gameplay/t124_func_00232140.cpp",
+    "source": "src/gameplay/CObjGrindPath_Construct_00232140.cpp",
     "source_sha256": "974c5a189a8bece235ee8f1f186a94c4d3b65d98e4b80e4123e77d0c23723bf8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

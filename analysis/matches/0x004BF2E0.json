@@ -400,7 +400,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "219d0d89b489906aeb269d6dd1886dc00b1e379ac0e83a4492ad9f0e900f9cfc",
-    "source": "src/gameplay/s141_func_004BF2E0.cpp",
+    "source": "src/gameplay/GimEntrDoor_Construct_004BF2E0.cpp",
     "source_sha256": "f961e5d0452e4ae87b41015b56c2e24348e922569c899514356d6d1e82314602",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

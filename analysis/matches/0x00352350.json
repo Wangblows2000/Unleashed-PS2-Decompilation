@@ -2594,7 +2594,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "80afa663a6c1c25a80687c796640904bb49a3c831ead7d875ac6cd9df2315035",
-    "source": "src/asm/asm_v23_func_00352350.cpp",
+    "source": "src/asm/CConverse_SqRegisterClass_00352350.cpp",
     "source_sha256": "b9bd65cec461ffc596d63b4c2c7165e171efafcad23580b70f9ddaf639aab55d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -62,7 +62,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a7f510fe2e89ed01e4c5d86e8d310a3b8053840ab0fb4e166d3f8429e2d36110",
-    "source": "src/unsorted/w15_func_0048CE70.cpp",
+    "source": "src/unsorted/CSonicBossBatteryController_Construct_0048CE70.cpp",
     "source_sha256": "65d4a476e54040f7f9d453d202550714fe0c10b30a9af36210f8a28476bc5287",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

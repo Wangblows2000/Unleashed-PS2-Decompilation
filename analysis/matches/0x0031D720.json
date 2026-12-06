@@ -194,7 +194,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "16d9b8ff5e6c62d51dd922bb41d8d6a3cd432748be298bfa7fc7f603a2aa13c7",
-    "source": "src/asm/asm_func_0031D720.cpp",
+    "source": "src/asm/CPyramidCatch_Construct_0031D720.cpp",
     "source_sha256": "86315afa7f50848fb4a9d7d2897cc74b7e3ff9c75ce9bea6164f078a46db2d77",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

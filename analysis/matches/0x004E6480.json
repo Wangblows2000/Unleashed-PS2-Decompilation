@@ -492,7 +492,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c3f8a93089c94ce7b7edfe1d9b79cf6bf8124e5245159961dc615e45eb4cde8a",
-    "source": "src/gameplay/t128_func_004E6480.cpp",
+    "source": "src/gameplay/CSonicStateDamageFreeze_vfunc07_004E6480.cpp",
     "source_sha256": "b9d1071e43d32941f9d821258a78ff1e112d2a469001b7be34dc578cb95d06f3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -767,7 +767,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d92cf91e56eee2918b037958a1845569aa1db199833bcc9f39816caf3d69310a",
-    "source": "src/gameplay/v06_func_00300560.cpp",
+    "source": "src/gameplay/CSonicPathCamera_BuildMessageTable_00300560.cpp",
     "source_sha256": "4892ee3d3ce39b5cc7a4bf43104f6dcb03a37c34d9e34177ebd9f4bf9164bd0b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

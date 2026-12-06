@@ -107,7 +107,7 @@
     "executable": "PS2ROOT/BIN/BEETLE.BIN",
     "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
     "original_bytes_sha256": "319cf03f3a4fd2981f61c8ddb5dceb207fc38ed4904264e510c1803989eeb89c",
-    "source": "src/overlays/t29_func_0098ADF0.cpp",
+    "source": "src/overlays/BossEggBeetle_CStateMissile2D_vfunc04_BEETLE_0098ADF0.cpp",
     "source_sha256": "ea1a953c7bd5e586314d19d993465604feffcc9c2c2f9b027a7db0075b73fc13",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

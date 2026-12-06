@@ -114,7 +114,7 @@
     "executable": "PS2ROOT/BIN/GAIA_2ND.BIN",
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "3be3cb6fe2f62b81940fd07e759dcf228803a8a9e79f203f8656725e0548738b",
-    "source": "src/asm/asm_GAIA_2ND_func_0098B210.cpp",
+    "source": "src/asm/BossDarkGaiaSecond_CStateWait_vfunc05_GAIA_2ND_0098B210.cpp",
     "source_sha256": "bde94923419091b3adc0082292fea2982431f1612f971184ce7576edd43d2600",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

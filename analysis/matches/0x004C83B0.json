@@ -922,7 +922,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "26f06f37c4399aefe295e293a1b741381bc05c40ecaaceeed98b88c3e514422f",
-    "source": "src/gameplay/v22_func_004C83B0.cpp",
+    "source": "src/gameplay/FlyAttack_Update_004C83B0.cpp",
     "source_sha256": "07f9432506845f3abfc81388146915cc19e901d0fc2106a58fc23d744b16b62b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

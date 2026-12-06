@@ -41,7 +41,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "de47e53aed1e85986f02865f459602bb9d009faf3a3325938280f327449c8798",
-    "source": "src/gameplay/s20_func_002223F0.cpp",
+    "source": "src/gameplay/CSDLIB_RCPtr_CSDLIB_CSceneList_RCObjectImp_vfunc01_002223F0.cpp",
     "source_sha256": "7d2367e51aa329f4657b94b3d0c7a4ace5150df3f31fec8fa706f038d1e1a85c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

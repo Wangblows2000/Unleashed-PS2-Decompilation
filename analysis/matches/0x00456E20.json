@@ -1248,7 +1248,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7c3e4cb0923c867ef662dedaea2517a95212f89e000f5ec621372fdf44f4622c",
-    "source": "src/gameplay/v19_func_00456E20.cpp",
+    "source": "src/gameplay/MEvilResult3_Destruct_00456E20.cpp",
     "source_sha256": "360ede46f77306e41dd3a7e628b34f4102aad3a1a09be957a3dc2695ae0894fc",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

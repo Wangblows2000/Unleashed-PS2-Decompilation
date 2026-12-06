@@ -97,7 +97,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0382b75686c4937b04e5cc5dceb6e6c7f1beb3b0383b6b9b38a3e377cb12893f",
-    "source": "src/gameplay/t67_func_001D0270.cpp",
+    "source": "src/gameplay/CVector_Construct9_001D0270.cpp",
     "source_sha256": "6be2e62cbce06ee2a50116d67bad7b52a865cdc8c152b06dd6c330afefb2b9d8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

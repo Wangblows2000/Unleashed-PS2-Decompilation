@@ -16,7 +16,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "055336e4b473b96c914184156077ac59b342b242f0734b98b4202bfd1822efa4",
-    "source": "src/gameplay/t60_func_00266760.cpp",
+    "source": "src/gameplay/S60_266760_Construct_00266760.cpp",
     "source_sha256": "54275fc314f1d32b5938d89aac2d86729245275465a067889b73b81245191afa",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

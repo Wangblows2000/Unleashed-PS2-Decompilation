@@ -358,7 +358,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "913fe7c87c30fd6b51b6dce50a27d637fd1d28e0223b7f009e26f4f44463b8f2",
-    "source": "src/gameplay/s125_func_003D0C40.cpp",
+    "source": "src/gameplay/GimSonicST2Wall_Construct_003D0C40.cpp",
     "source_sha256": "48f6d5bf1a184dde2958b72f55dc0b972c2a6b50fcc967ebf39aebd6475945ad",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

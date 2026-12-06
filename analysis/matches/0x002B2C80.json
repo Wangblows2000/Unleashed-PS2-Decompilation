@@ -268,7 +268,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "379b47be438f4b80e94bc3769b25fc0662f19a680ac771a73438ec4b5de870bf",
-    "source": "src/gameplay/t84_func_002B2C80.cpp",
+    "source": "src/gameplay/CPlayer3DNormalCamera3_BuildMessageTable_002B2C80.cpp",
     "source_sha256": "daa7b6db2007da53dc80cac1315d78958509ea6cdaaf36f0a02cd85b5c27429d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

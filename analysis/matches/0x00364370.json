@@ -93,7 +93,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2e53d9781b181fd6d4e826cb8d4bd63601aab2941405631c4b1c767617f1d926",
-    "source": "src/unsorted/w3_func_00364370.cpp",
+    "source": "src/unsorted/CSonicRestartCamera_Construct_00364370.cpp",
     "source_sha256": "50d2f9e33c9788c2316c71a341f405bb1184f82a7996489ad614528f400a627f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

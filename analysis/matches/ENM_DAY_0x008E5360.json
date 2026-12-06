@@ -1069,7 +1069,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "1c5ac85aa1e1834b1c1406d0bef4ac0ca6e15b7b9e718485d10487f0841866d7",
-    "source": "src/overlays/t69_func_008E5360.cpp",
+    "source": "src/overlays/EnmSpinnerBase_CStateAttack_vfunc05_ENM_DAY_008E5360.cpp",
     "source_sha256": "da873ebc524d2431e5954188fb24e01431c9baaa345f48755a7ba007a8587073",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

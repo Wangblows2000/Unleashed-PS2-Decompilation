@@ -246,7 +246,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "98adf0a626f4a0e18de83a9e2bd49cc40870b9f2395230bc353aed5c78ca52ac",
-    "source": "src/gameplay/s117_func_0037D7D0.cpp",
+    "source": "src/gameplay/EnmBraveHeart_vfunc02_0037D7D0.cpp",
     "source_sha256": "338eb5d33e10ebaa38b62b740fcc513624df27a33b284d5d3be865ecac9765cd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -63,7 +63,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "10d7b932ed8e9a75461f59bb758bc8b953a4574b90412450023d6bee99e6301b",
-    "source": "src/gameplay/s20_func_00222B20.cpp",
+    "source": "src/gameplay/CProjReadFile_vfunc01_00222B20.cpp",
     "source_sha256": "62a319d6cdc5de0bed20777fd2c217187348968fa2abbbb4cdcb6adb270b11db",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

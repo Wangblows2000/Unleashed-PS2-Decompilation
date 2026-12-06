@@ -790,7 +790,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "d374da5406135b4b50f1a4a1d6ef13d41e7c0821e36d18a30dc0146125ec9953",
-    "source": "src/overlays/t52_func_008E9B50.cpp",
+    "source": "src/overlays/EnmDarkFloatCannonShot_Destruct_ENM_NIGH_008E9B50.cpp",
     "source_sha256": "13c558a5545b6be26f3312d8836dc9df841bb0aba038ef11d229c1d455220c93",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -40,7 +40,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d571df8fb1e55c12af24d454ba1068956e31b643ad0ea2038115037f59c30c09",
-    "source": "src/unsorted/w3_func_0022A7D0.cpp",
+    "source": "src/unsorted/CPathCollisionBase_Construct_0022A7D0.cpp",
     "source_sha256": "24d870f05f63abf975bb070a04a650042557b974ca2423578d3b8f89b903871c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

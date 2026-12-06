@@ -62,7 +62,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8c8e76f892fc6cd504d8bc6ae79c90d338084188c2920f26ecc30cb35e52273a",
-    "source": "src/gameplay/s17_func_001FD810.cpp",
+    "source": "src/gameplay/hkpCdPointCollector_Destruct_001FD810.cpp",
     "source_sha256": "c3942996104385a56b3c795445fd31b2bd89c06b98c8395b2cc8b352d9605d40",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

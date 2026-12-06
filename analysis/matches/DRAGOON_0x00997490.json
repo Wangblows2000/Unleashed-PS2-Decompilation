@@ -410,7 +410,7 @@
     "executable": "PS2ROOT/BIN/DRAGOON.BIN",
     "executable_sha256": "d92b121e4d49570d3cc3b7d21c2e06268f9212e3dd815dee132cea03956b9988",
     "original_bytes_sha256": "d90acae8ab79e687180e6ffdbbc1889788449b5f41845bd97f8ef9dbd0d620be",
-    "source": "src/overlays/t23_func_00997490.cpp",
+    "source": "src/overlays/clsBossEggDragoonIceWall_Construct_00997490.cpp",
     "source_sha256": "f92a8c03a5462fdcb0c9b3efa0dabe41c1058a22fe4024518a9cde529846951a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

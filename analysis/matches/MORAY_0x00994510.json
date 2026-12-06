@@ -30,7 +30,7 @@
     "executable": "PS2ROOT/BIN/MORAY.BIN",
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "32447d0d0279bd03c7267ebec6a153ca2716352d4eabfda2ab1f186803e9ee68",
-    "source": "src/overlays/MORAY/func_00994510.cpp",
+    "source": "src/overlays/MORAY/BossIceBall_vfunc05_MORAY_00994510.cpp",
     "source_sha256": "848ba9ff6d6db0dc5cd25546e687b83f9c10cb28036c2106368c4fdbd82d40c6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

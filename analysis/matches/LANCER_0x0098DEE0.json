@@ -63,7 +63,7 @@
     "executable": "PS2ROOT/BIN/LANCER.BIN",
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "c7dbea1d7d0c2283ba7737f5cc913a647315c0bff89c486fb0591208450289d6",
-    "source": "src/overlays/LANCER/func_0098DEE0.cpp",
+    "source": "src/overlays/LANCER/BossEggLancer_CStateDrillAttack_vfunc06_LANCER_0098DEE0.cpp",
     "source_sha256": "3853c8a803346cfe7fb6f51df431111adcc51ee63a7c19f6101a18c62c8aae4c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

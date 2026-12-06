@@ -409,7 +409,7 @@
     "executable": "PS2ROOT/BIN/MORAY.BIN",
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "77bb5c251103cedfdb8c2ae92610a64a9e3036efd62e52020f18111e5179cbfc",
-    "source": "src/overlays/t21_func_0099FE60.cpp",
+    "source": "src/overlays/BossResetAttack_Construct_MORAY_0099FE60.cpp",
     "source_sha256": "87f5109cf7f2215bae899be433582b1fee1ff79c2fb3051aa60fc6c2e950d775",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

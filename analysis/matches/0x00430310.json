@@ -250,7 +250,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6a7d8379a191a4c4c5dfd2132c7222da3c1152d595fca6f03b4103dad1e17789",
-    "source": "src/gameplay/t63_func_00430310.cpp",
+    "source": "src/gameplay/StaticGimSonicCannon_Construct_00430310.cpp",
     "source_sha256": "73241f9bb574a527650399fb9af6967f3fd3074839ac40e82e2883c93f7be3bd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

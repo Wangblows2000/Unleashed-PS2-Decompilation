@@ -51,7 +51,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6a3119ceeeedb04593770915542e5a6e5f9c7177baf7beeef892812d8deb18ac",
-    "source": "src/unsorted/w3_func_0047D6E0.cpp",
+    "source": "src/unsorted/CSonicStateHangOnFerrisWheelJump_Construct_0047D6E0.cpp",
     "source_sha256": "1194a9b7025752e7cd7e4a4fe95a7690b274a6946e3ac07f7ae56c565ffe2af4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

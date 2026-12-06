@@ -422,7 +422,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "1e1ff8cc60e1c51b9f3f0b4fe7f51e8a9941577e04bc8ca7d1eca104a0ecf6ab",
-    "source": "src/overlays/t52_func_0093CBB0.cpp",
+    "source": "src/overlays/EnmEggBlizzardNight_CStatePreAttack_vfunc05_ENM_NIGH_0093CBB0.cpp",
     "source_sha256": "850e928082188af92870b77ada16017fd8440dcda72f9cd9b3ad493eeacc32c3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

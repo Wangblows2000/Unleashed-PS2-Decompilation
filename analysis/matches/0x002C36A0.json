@@ -166,7 +166,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f2862922f0e277ea78a26e5221e5f4cf16888b4109a8a566839d926f8598285e",
-    "source": "src/gameplay/t88_func_002C36A0.cpp",
+    "source": "src/gameplay/TObjBGM_Destruct_002C36A0.cpp",
     "source_sha256": "dfb2a9432f093f28fb3f8abc541217c74d6cfd0644d5278b1e329af4116c38b6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

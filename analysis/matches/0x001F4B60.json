@@ -83,7 +83,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "12d163b74e662608bd2874e2750b443a11d49078b1d389268e4416c458410c51",
-    "source": "src/gameplay/s16_func_001F4B60.cpp",
+    "source": "src/gameplay/SqObject_GetSize_001F4B60.cpp",
     "source_sha256": "1b7409c5f49d570eab2d556140fc59a5d21bdb102f770fbb88255ec1b00af241",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

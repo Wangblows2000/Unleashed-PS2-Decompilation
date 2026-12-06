@@ -51,7 +51,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f6597de4b5ccc1d8979ea8fe4b654cd961430f6a62a745587e3bfb804aa5b97c",
-    "source": "src/gameplay/s6_func_000E2000.cpp",
+    "source": "src/gameplay/CPadAttachBase_Construct_000E2000.cpp",
     "source_sha256": "7dd471914f04f445342c0c67673aa119c74fa15f5725f35cbd6a365c65d22a56",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

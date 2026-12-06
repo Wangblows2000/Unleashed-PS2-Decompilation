@@ -270,7 +270,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c4d573bb9eb00ddea087525d09b33cddc9e780c6bc42a163d17ca111837ff6c4",
-    "source": "src/gameplay/t84_func_00114C90.cpp",
+    "source": "src/gameplay/CSoundNodeInfo_Destruct_00114C90.cpp",
     "source_sha256": "8eb6ab0638b07a0bc5c26875f9c366f404175b41f0e7638aabe17eb923f82c25",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

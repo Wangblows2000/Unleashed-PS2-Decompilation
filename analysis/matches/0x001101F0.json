@@ -239,7 +239,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "75742d8fe4a5dc3dea6183152f99ab09eb209665c87878f35baf38f7827b78c3",
-    "source": "src/gameplay/s8_func_001101F0.cpp",
+    "source": "src/gameplay/CStageDisplay_Create_001101F0.cpp",
     "source_sha256": "84c2b83d6747333473926b4e7555ea77d08a53bc273cb919164b16691c447ec6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

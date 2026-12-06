@@ -352,7 +352,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "095b9b1208debaea2624cb2cbadd5cb1be32db59fcfa9dd080a597a48003d2d3",
-    "source": "src/gameplay/s81_func_001EC750.cpp",
+    "source": "src/gameplay/CGameDocument_Destruct_001EC750.cpp",
     "source_sha256": "007ddd274eac0b86808f4a8d2e412cf0e9a9044ee26aa7659a1c0367040611b1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

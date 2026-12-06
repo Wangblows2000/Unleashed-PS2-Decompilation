@@ -118,7 +118,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "bcaa1dcae70d69f89a8d1516c48f172d86da4def842cae1e300dff5b936ecd47",
-    "source": "src/asm/asm_func_0019EB60.cpp",
+    "source": "src/asm/CSonicStatePluginBoost_EndBoost_0019EB60.cpp",
     "source_sha256": "6c789aa5b76797f6b5a80f164eeac262b2170840aa0f55c475a02f4fd7ccae9b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

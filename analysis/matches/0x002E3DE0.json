@@ -520,7 +520,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b7bbb33152c9423173353e22abebc9e325932ce8d3fb7f675a0adf79da3c9bb8",
-    "source": "src/asm/asm_s12j_func_002E3DE0.cpp",
+    "source": "src/asm/clOneFileSp_SqCtor_002E3DE0.cpp",
     "source_sha256": "473259e73ad1b1d0e4f422801f196e71e2ede0aabb63bd4d2deabbb53744a5cb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

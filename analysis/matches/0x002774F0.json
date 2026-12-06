@@ -530,7 +530,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cf618014d1dced1ea28da8f7396e65a73bd896e3a74bf1bc69895dedffa34d11",
-    "source": "src/gameplay/t121_func_002774F0.cpp",
+    "source": "src/gameplay/Enemy_Construct_002774F0.cpp",
     "source_sha256": "71059304e49195bb07e881e4cd0b4a6c5e95730f07d996c5c45f75beb9f22f16",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

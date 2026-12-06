@@ -4952,7 +4952,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a91037e5252c56a49e8b6496729e641b8be5f8738527f5ccf9e17b9789f7de38",
-    "source": "src/gameplay/v23_func_0038E010.cpp",
+    "source": "src/gameplay/CNutsScenario_vfunc00_0038E010.cpp",
     "source_sha256": "0ed264373a4d8f793d72e0cf3a651115c45806ae3bbd236b70550338e0fd989f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

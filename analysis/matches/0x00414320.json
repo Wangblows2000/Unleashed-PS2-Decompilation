@@ -211,7 +211,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c9947345f737ac8be7b79be35b3c2e6cc4fa5f3353216df9a27199ecc976f69b",
-    "source": "src/gameplay/t103_func_00414320.cpp",
+    "source": "src/gameplay/GimSonicPulley_SendExternalTakeOnVelocity_00414320.cpp",
     "source_sha256": "23d159a05a746389a396855fa1abe24273f73aede40e2e968bea9ab06fcc68f8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

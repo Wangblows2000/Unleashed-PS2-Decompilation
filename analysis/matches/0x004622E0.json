@@ -222,7 +222,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0b008c72ae0ee76b35e74ec091ddfd5effd7316d33f4c52daf73e520568f2b59",
-    "source": "src/gameplay/s104_func_004622E0.cpp",
+    "source": "src/gameplay/CsdNowLoading_Destruct_004622E0.cpp",
     "source_sha256": "27b200f45e6ddcd1e0a5c3cc70bd0c34f87ac4b09e28fe09d81c0ae9c2672e4f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -105,7 +105,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e65aaf24e5b408c4c9048402e0cdd043b63e72b5336763bbae46dd00e7101b78",
-    "source": "src/gameplay/s78_func_002FC7D0.cpp",
+    "source": "src/gameplay/CFontDataBase_Destruct3_002FC7D0.cpp",
     "source_sha256": "06943b94800258e1329bd8362198ef4326a4e025668723e24a0b36708fcfe6f9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -82,7 +82,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "08939ed68bbdb690f9bf7deb27176f22fcfdb7db4591efa4bf13c1385fd4c73d",
-    "source": "src/gameplay/s67_func_0025EC80.cpp",
+    "source": "src/gameplay/NNhkMotionObject_vfunc03_0025EC80.cpp",
     "source_sha256": "20a6b7c650b0df17c230161486ec5b750ccc0a1754db54cd271bcfd21901daf3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

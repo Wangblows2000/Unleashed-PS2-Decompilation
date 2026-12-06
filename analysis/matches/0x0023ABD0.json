@@ -83,7 +83,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f2c31bf28e4400ca30ce2f68e6210f53946e2e100a10e182a67475b9bb36f684",
-    "source": "src/unsorted/w15_func_0023ABD0.cpp",
+    "source": "src/unsorted/CGameObject3D_Construct_0023ABD0.cpp",
     "source_sha256": "8f48b4647673e78cf82bea2ee1b6b13c5b2cbf43a375c24dbbb4add2b932eaee",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

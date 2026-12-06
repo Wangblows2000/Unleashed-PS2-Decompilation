@@ -137,7 +137,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9c69ae8afd227abfb3f0a098dde95209cbeb66bf271809f192c221f0c9782614",
-    "source": "src/gameplay/s79_func_003213C0.cpp",
+    "source": "src/gameplay/MObject_SqRegisterClassType_003213C0.cpp",
     "source_sha256": "083d1f545300671a3246eaf072fa75e734c5e3564bf640672a5402008982be71",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -146,7 +146,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "86a7daaf0f1122e1207a8248fc02448f188d5756a18eca9a2465f868ec0a6b87",
-    "source": "src/gameplay/s98_func_003F70D0.cpp",
+    "source": "src/gameplay/TChipTalk_SQ_SetTalkData_003F70D0.cpp",
     "source_sha256": "0dfc06bf8b000bfd30950c726c736c7bcfc152c001de61852f9588d0af893b38",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

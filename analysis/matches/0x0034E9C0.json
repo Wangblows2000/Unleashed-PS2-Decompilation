@@ -448,7 +448,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e90e1bef5a2f0eccde72fc4bb33c364ff065bce85ccdb33a4b221e475d7b1803",
-    "source": "src/gameplay/t126_func_0034E9C0.cpp",
+    "source": "src/gameplay/CPlayerSpeedPostureExternalTakeObject_ApplyTakeOnInfoTransform_0034E9C0.cpp",
     "source_sha256": "fdfe98cd37f0d5b402066358e866216f25f206c030e704f4d1b99a426b15fc6b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -128,7 +128,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f5ba9197d0f20b5a131bc06b6278a64f3f2ffa4f5b493485c5dfce98d74577dd",
-    "source": "src/asm/asm_func_00415A50.cpp",
+    "source": "src/asm/GimSonicReel_Destruct_00415A50.cpp",
     "source_sha256": "b35efeb451aca5780c2414f2ecb9e317c84509d4d5458a25ec8f888f5754b325",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

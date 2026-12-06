@@ -477,7 +477,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "be64092782d116fb123c2770ca5d7323338dfca433404ce6da5557acac1d12a3",
-    "source": "src/overlays/t40_func_00966A20.cpp",
+    "source": "src/overlays/CNutsRedReckLess_vfunc00_ENM_NIGH_00966A20.cpp",
     "source_sha256": "399de62aaae796a8433baee8ff0eb3c4b70f1099d8edefd5f792d292a1abd805",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

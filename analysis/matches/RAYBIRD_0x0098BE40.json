@@ -114,7 +114,7 @@
     "executable": "PS2ROOT/BIN/RAYBIRD.BIN",
     "executable_sha256": "e8e05e01f6202febae7f7c9b18c97f0f7bada5190aeb033ad1e24ba3a24fdf55",
     "original_bytes_sha256": "8b16a653886c6607dd1e3f6217c6613a77bdbf47e1b043524d274252a35b88ca",
-    "source": "src/overlays/RAYBIRD/w15_func_0098BE40.cpp",
+    "source": "src/overlays/RAYBIRD/Message_MsgDamageSuccess_Construct_RAYBIRD_0098BE40.cpp",
     "source_sha256": "d2d1eb293d3361af933b0946a02a51b6bd9ba4d5f901e9967fcfd54acd2d77e3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

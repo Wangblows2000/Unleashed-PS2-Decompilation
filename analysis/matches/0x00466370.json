@@ -212,7 +212,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "eabc5203d3fe7a0cfdc9fef079408ec42a9b103af723ba1441db3e4cdd5af93e",
-    "source": "src/gameplay/p4_func_00466370.cpp",
+    "source": "src/gameplay/GimEvilBreakable2_Destruct_00466370.cpp",
     "source_sha256": "769d54adbc092685e667f43320ff4c5f492d0c9cddeb754637eeb8c472f03526",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

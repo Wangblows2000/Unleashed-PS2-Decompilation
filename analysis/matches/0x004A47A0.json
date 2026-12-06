@@ -96,7 +96,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c74daf51fbb4858e19b72226a45ae32790b77932de94025bccbcf39ef1c9118e",
-    "source": "src/asm/asm_func_004A47A0.cpp",
+    "source": "src/asm/MCredit_Construct_004A47A0.cpp",
     "source_sha256": "2658673dcda5ff7a52cbfbcb0571baba82f9491e46c94f8592020836fee33ec1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

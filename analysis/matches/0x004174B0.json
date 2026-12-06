@@ -114,7 +114,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "19e284c269e4c83eb5d227f3b3df0fcea3dae7074092b1293578f177f2a96c49",
-    "source": "src/gameplay/s101_func_004174B0.cpp",
+    "source": "src/gameplay/EnemyOpt_Destruct_004174B0.cpp",
     "source_sha256": "95e2a9ed9c6405aff6d3242e74241978b0dabd25fff726e02b9067c918e7d3c6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

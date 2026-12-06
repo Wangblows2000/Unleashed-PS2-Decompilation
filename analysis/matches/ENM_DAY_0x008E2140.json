@@ -302,7 +302,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "b851f8fee5f171948e4959af01fb1bb7118faa7ac2a0d29ccb5c09f7dcbd6e77",
-    "source": "src/overlays/t25_func_008E2140.cpp",
+    "source": "src/overlays/CVector_Destruct2_ENM_DAY_008E2140.cpp",
     "source_sha256": "f272198142ff85f3718a85fdacad8dbadce536f59289970c37f2e86d7bff968b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

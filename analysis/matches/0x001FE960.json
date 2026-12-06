@@ -105,7 +105,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3c6af72d58b3d18d49f350dc027161241f4d5bf853646e3a813f7971f8fe8331",
-    "source": "src/gameplay/s17_func_001FE960.cpp",
+    "source": "src/gameplay/Bitset128_ConstructWithBit_001FE960.cpp",
     "source_sha256": "fda0ecf3a3d79e2455b9b11d96ec570e071eefb0e41eda38409091a6bc427c55",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

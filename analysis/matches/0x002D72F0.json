@@ -365,7 +365,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "38b21801b6acf8e7b51441e19218293a4a5f3efa47c996d4650b92ed2b4f1eab",
-    "source": "src/asm/asm_s12t_func_002D72F0.cpp",
+    "source": "src/asm/CPlayer3DForwardCamera_vfunc04_002D72F0.cpp",
     "source_sha256": "e3e37763be4e8569754c6bba0ed029455fa967c4cf50e2eec27753e64c56076d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -212,7 +212,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6ec9b5c850909e9a7539b77061a583c1a69e2d513158c5f2a51564bef9930057",
-    "source": "src/asm/asm_func_0048A190.cpp",
+    "source": "src/asm/CSonicBossLaser_Destruct_0048A190.cpp",
     "source_sha256": "66dc592057bd4b33dd53047f3b0d30b4de357abfdb9e6a05cc769633ee59cbc3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

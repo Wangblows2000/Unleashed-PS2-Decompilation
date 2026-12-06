@@ -418,7 +418,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ead50e67256d25d660422876a7bc12bc7e5d11d903617af45adcc8b3ddff3e60",
-    "source": "src/gameplay/s128_func_003EA750.cpp",
+    "source": "src/gameplay/GimEvilColumn2Line_Construct_003EA750.cpp",
     "source_sha256": "0d758e67a16cd3e680a3c10b9e41b8875ff49af20b4452e8edcaf605041b66e5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

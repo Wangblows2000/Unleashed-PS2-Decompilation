@@ -166,7 +166,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "97f43b03040f5d7baae9b0f05fc7b8e667f629576d0460d55753b1a5068a8a33",
-    "source": "src/gameplay/t62_func_0047D5D0.cpp",
+    "source": "src/gameplay/CSonicStateHangOnFerrisWheelJump_vfunc01_0047D5D0.cpp",
     "source_sha256": "b75dc40157b776fe9eb94a946272271948461686e6ad82262e90dd9e439360b6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

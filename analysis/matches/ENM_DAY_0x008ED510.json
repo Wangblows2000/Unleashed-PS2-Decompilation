@@ -43,7 +43,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "6c0597151f9f322d139ef8f937992dc524aecefc131603fab91790db274f4dd4",
-    "source": "src/overlays/ENM_DAY/w15_func_008ED510.cpp",
+    "source": "src/overlays/ENM_DAY/EnmMoleCannon_CStateOverheat_vfunc04_ENM_DAY_008ED510.cpp",
     "source_sha256": "c2fdebc52018502bdf572d5960c281fcd5ba63a27102366cd61d686fd3788bad",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -380,7 +380,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "88acbdaa03315b367f078c988b0c90723211660cc0bb78307fcb96520308eec6",
-    "source": "src/gameplay/s129_func_003FECC0.cpp",
+    "source": "src/gameplay/GimSonicJumpSelector_Construct_003FECC0.cpp",
     "source_sha256": "992e646f628532c68b96712666d25f50c33bbccdbf283650a24182f0bc402c8b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

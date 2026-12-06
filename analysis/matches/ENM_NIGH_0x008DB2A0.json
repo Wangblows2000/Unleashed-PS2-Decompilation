@@ -326,7 +326,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "dadd30be7c7d3adebe12f42d3316668b6afdcdaa15e93635bb5a958cb84c4f73",
-    "source": "src/overlays/t28_func_008DB2A0.cpp",
+    "source": "src/overlays/CStateRunaway_vfunc01_ENM_NIGH_008DB2A0.cpp",
     "source_sha256": "52e31b42e3cc2c349342afdd5bd178954584be39a7ba945b80442b1d3bb964f4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -136,7 +136,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d436b6a6a50504c51f4778c08afed31384828ea3d7b963a3487bd9f1509f0bbf",
-    "source": "src/asm/asm_func_00287BE0.cpp",
+    "source": "src/asm/CsdmScene_GetOrCreateMotionPattern_00287BE0.cpp",
     "source_sha256": "5fd4d6d5607f335459a9f8d561d9ddb0756407b28945cf0f34698ec259295649",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

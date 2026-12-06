@@ -200,7 +200,7 @@
     "executable": "PS2ROOT/BIN/PHOENIX.BIN",
     "executable_sha256": "d2de0284bc1783e04b1fa55aff130d5ae72cc461acc9fbf7bf5e640e323e45fa",
     "original_bytes_sha256": "bb578d76470c5abfa2e456dd0aad778743e9b412135cf1513748f21bba34cb63",
-    "source": "src/overlays/r06_func_0099C490.cpp",
+    "source": "src/overlays/BossShockWave_Destruct_0099C490.cpp",
     "source_sha256": "bc40451b4008e5fe6c4e39a6bb840a284e79c3e4bea5be932bbe13553c06c195",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

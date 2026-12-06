@@ -166,7 +166,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "db33c7d06d66ed6f0bd615e234d31cace63678278485e2415b2665d0bb26f296",
-    "source": "src/gameplay/t80_func_00166DC0.cpp",
+    "source": "src/gameplay/Vector_Reserve_00166DC0.cpp",
     "source_sha256": "79e2ff310e23a11e0f69d8a29777c5f0283c3aa0dffeee60066658bc66ec8b85",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

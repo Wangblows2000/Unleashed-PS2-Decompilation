@@ -124,7 +124,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "445d5911878e4845b56f923b0ca979d334d4cec462cd6443849fc14386723ae4",
-    "source": "src/gameplay/t123_func_003639D0.cpp",
+    "source": "src/gameplay/CIdPostOffice_NotifySwitchId_003639D0.cpp",
     "source_sha256": "7161b1e4b3c70f5756e351548b541cb4f451271f5158627c5b4f3009820a93f8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

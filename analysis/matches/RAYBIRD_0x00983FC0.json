@@ -1604,7 +1604,7 @@
     "executable": "PS2ROOT/BIN/RAYBIRD.BIN",
     "executable_sha256": "e8e05e01f6202febae7f7c9b18c97f0f7bada5190aeb033ad1e24ba3a24fdf55",
     "original_bytes_sha256": "fd1d3bdd4f9fea4b9ad6c02367e631551973ef0beda80d662b30160a1ce38940",
-    "source": "src/asm/asm_RAYBIRD_func_00983FC0.cpp",
+    "source": "src/asm/CVector_Construct_RAYBIRD_00983FC0.cpp",
     "source_sha256": "fac99079def776099b5a09b8d873620d1ff6d02596981a9e54004179fa199fa2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

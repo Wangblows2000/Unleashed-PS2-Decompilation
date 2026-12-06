@@ -118,7 +118,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e9b60013115b5f6bcaeb392b318df36285aa4e4f9012b4fca9639da3d6ff23e4",
-    "source": "src/asm/asm_func_0041E630.cpp",
+    "source": "src/asm/GimDroppedRing_Construct_0041E630.cpp",
     "source_sha256": "66e2fc50c88d114335d22faf98fe288b591ed04bf8832714591ebee09ec0f596",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

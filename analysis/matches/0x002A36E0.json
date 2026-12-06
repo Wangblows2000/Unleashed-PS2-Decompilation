@@ -135,7 +135,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c9a72e63a7c6e52f648b7b8f6f4d56da853363ddd6b221c3be52e3434f586915",
-    "source": "src/asm/asm_func_002A36E0.cpp",
+    "source": "src/asm/ScriptTable_GetFloatAtKeyKey_002A36E0.cpp",
     "source_sha256": "35174521e105cbd850ab6c275034cbb13e7b71b7c3865167433173cc7822d6fc",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -114,7 +114,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d511ebe6c59097d67d54f71ab323a48ea3b64620b72b21082d388a4288a15478",
-    "source": "src/gameplay/t76_func_002C01D0.cpp",
+    "source": "src/gameplay/SoundStreamManager_Construct_002C01D0.cpp",
     "source_sha256": "73ff0fe811eb0a7e1dacaad46c22b38de5e73165ad317f9c8f9d226c3f373cdd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -73,7 +73,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "176f5c1bfe341e78ecedab43e54adcdf080aeea353b4ec0902b71e6e362e198c",
-    "source": "src/library/w21_func_0031ED80.cpp",
+    "source": "src/library/GimPyramidCatch_SendMsgSetCatchingInfo_0031ED80.cpp",
     "source_sha256": "6f577ff177e3f1a46f9e31840e08e47c85d1a086a34931a10d07256fc8ba6be2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

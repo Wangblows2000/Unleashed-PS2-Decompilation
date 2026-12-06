@@ -51,7 +51,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d2d5a1280c4d43162fe46ae09f8e60597a6f565c28e7c45b9658959cd627ac38",
-    "source": "src/gameplay/s5_func_000D29F0.cpp",
+    "source": "src/gameplay/Displayer_Construct_000D29F0.cpp",
     "source_sha256": "297d332965939aa6ff9b85144a2bc73a703f6ef13885eb5487ec2369ce6a5d7a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

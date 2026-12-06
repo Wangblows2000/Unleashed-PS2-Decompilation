@@ -327,7 +327,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "469d8e185fd101793d6741fa0f125ed782178251d0af0265c3bfb46eb22d789b",
-    "source": "src/gameplay/t125_func_002E0B10.cpp",
+    "source": "src/gameplay/CPlayerSpeedPosturePluginOnWater_vfunc00_002E0B10.cpp",
     "source_sha256": "074ee57a690c944cc58b3ad71f1a546102e1d576be4a6356d57a5af5b434f35a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

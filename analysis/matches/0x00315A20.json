@@ -179,7 +179,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2d34fc84e0de0d28220784c90aad0d3363438503302b17811d5de2494de09797",
-    "source": "src/gameplay/s78_func_00315A20.cpp",
+    "source": "src/gameplay/Vec4_ToString_00315A20.cpp",
     "source_sha256": "0e05a399f605a1763d48cc9f56a66666a40fc693385cdcb8d597c04bbf2c03c8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

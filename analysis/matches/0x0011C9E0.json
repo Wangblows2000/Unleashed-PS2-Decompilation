@@ -333,7 +333,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3bc418ba89bbb4785f2aef8534066c8e4b0f91e9877ff5641087b7a7a425ef23",
-    "source": "src/gameplay/t102_func_0011C9E0.cpp",
+    "source": "src/gameplay/base_getstackinfos_0011C9E0.cpp",
     "source_sha256": "0a153d816f80c4a8264c1ba194d21eba9c06c6e915df1369c45519bb7192299d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

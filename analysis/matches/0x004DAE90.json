@@ -235,7 +235,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b0cac519e3ba6fddea017306c11c5a9b679d43082cb640fb6949628945caaec5",
-    "source": "src/gameplay/s164_func_004DAE90.cpp",
+    "source": "src/gameplay/CSonicStateHomingAttackDG_vfunc05_004DAE90.cpp",
     "source_sha256": "2ff82b920e1abf33652b994440330277410cd9966cd77d532920a0b9e3c2e7de",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

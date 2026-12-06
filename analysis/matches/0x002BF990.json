@@ -160,7 +160,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9199a40c87272e3227263e93bb875e98a6c95ffe2ef618d36fb7123693819c1e",
-    "source": "src/gameplay/s27_func_002BF990.cpp",
+    "source": "src/gameplay/CBoxCastColumn_Construct_002BF990.cpp",
     "source_sha256": "e3ab1db6a20d20e9a1e395d8a9a4e7edf357ce6063fc3c1653333998ba8382a7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

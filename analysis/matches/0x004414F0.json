@@ -687,7 +687,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9b593f3a5dcfd51786127b7ddb10e0777788e01e122308eef500219479f63aff",
-    "source": "src/gameplay/t117_func_004414F0.cpp",
+    "source": "src/gameplay/GimSonicFerrisWheel_Construct_004414F0.cpp",
     "source_sha256": "0d92de21157959be8962a65587d720c578f82ddd57b1a75aaf657a7dc78300b5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

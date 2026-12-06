@@ -71,7 +71,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "47e52b5d01105c20c133bcfb995498d63935ebfcbb2daeffaf99a66901c1e98e",
-    "source": "src/gameplay/t90_func_0014C040.cpp",
+    "source": "src/gameplay/SQTable_vfunc03_0014C040.cpp",
     "source_sha256": "a0573681d2195b58a78c8dd8826f1cc939b4c0b82ae4266416e7b10c6755050d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

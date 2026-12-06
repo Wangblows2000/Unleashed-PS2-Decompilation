@@ -268,7 +268,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3a8e2d92ffc240e22440ddd5ac764da6da89ac191c5ff8ab4675cbbeaa7704d5",
-    "source": "src/gameplay/t84_func_002F7EA0.cpp",
+    "source": "src/gameplay/CEvilEnemyMan_BuildMessageTable_002F7EA0.cpp",
     "source_sha256": "f98be4bbe4b4d9c1400eac7219fafd92b9ff151041c9f2eb2942d4f8a785e5ab",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

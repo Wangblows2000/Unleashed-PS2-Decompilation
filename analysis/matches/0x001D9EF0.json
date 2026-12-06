@@ -253,7 +253,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a60543954eaf8274a03fe051acfd6dd73cd9d99b2c9b2615e6817a9d9ffc1d61",
-    "source": "src/gameplay/t118_func_001D9EF0.cpp",
+    "source": "src/gameplay/CSonicContext_RingLevelDown_001D9EF0.cpp",
     "source_sha256": "498a4b10498b2f51dcae858525c2ea2f549c9ecc22a45670e47741b29af40da1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

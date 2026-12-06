@@ -51,7 +51,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "12e0ae65e0d410d328505f4d8dcda45f918e112d911bf2aad72f33ee43ad6e1e",
-    "source": "src/gameplay/s160_func_0027FFF0.cpp",
+    "source": "src/gameplay/CSDLIB_CPlatform_Destruct_0027FFF0.cpp",
     "source_sha256": "aff23057ad9aee569bbc6d420bfa92ab7a938e3c6997b5651ad3ff7eb7188299",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

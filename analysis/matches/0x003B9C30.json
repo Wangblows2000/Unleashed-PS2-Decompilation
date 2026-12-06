@@ -368,7 +368,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "27642fa94656a49ff150b59821bc4a8c25c271867421d76e179070455fc37d55",
-    "source": "src/gameplay/s137_func_003B9C30.cpp",
+    "source": "src/gameplay/PauseMenu_UpdateControlInfoSelection_003B9C30.cpp",
     "source_sha256": "92866128c0e3e0f598866f445458e51faf77a2c59a36f359f45907915a8e67e1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

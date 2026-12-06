@@ -250,7 +250,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "07267af4678ddc0f6d0ca3591b9b28f126379abb4cd075fe17ed9e1f93d421b1",
-    "source": "src/gameplay/s43_func_00424D50.cpp",
+    "source": "src/gameplay/StaticGimCommonFloor_Construct_00424D50.cpp",
     "source_sha256": "92c4f49b5bf4dcc924da41dfd24fe63a656794af9d36a4e5d4b6deafe2bc4603",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

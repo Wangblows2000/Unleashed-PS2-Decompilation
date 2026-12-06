@@ -113,7 +113,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "5393073b6b4a9a0e50d612aa08e0d2c58ad094e1c00e518ed6781cea3da52bec",
-    "source": "src/overlays/ENM_NIGH/w17_0091A810.cpp",
+    "source": "src/overlays/ENM_NIGH/CNutsTitanBattle_Construct_ENM_NIGH_0091A810.cpp",
     "source_sha256": "c4258cbbc6b2ee4d093e4a14ba106d965af976dc4b9c473ccc7d271237fd2b4c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

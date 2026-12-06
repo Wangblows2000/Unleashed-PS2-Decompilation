@@ -358,7 +358,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "dbc859ccfabf5efaf83d9bc4c6b25e3895cf71e9d1961d26084c1dee693b75cc",
-    "source": "src/gameplay/s142_func_004DE150.cpp",
+    "source": "src/gameplay/GimMissTreasureItem_Construct_004DE150.cpp",
     "source_sha256": "dea59260fd82d059af19f720a25455ea79a09a4e6bacde28d1eadcb6199d517a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

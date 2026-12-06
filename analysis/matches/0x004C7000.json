@@ -499,7 +499,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "628eb66d339e68482ca0bee93642cbe799044ff0fc15a7efcc67bb39dad49b17",
-    "source": "src/gameplay/s141_func_004C7000.cpp",
+    "source": "src/gameplay/GimEntrLight2_Construct_004C7000.cpp",
     "source_sha256": "743925856c9f62a3510c2700674c2599e0bcb8cc85549daa48b5db45d8f618bd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

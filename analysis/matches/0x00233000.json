@@ -127,7 +127,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ad3e37cd00fd1613018d5d6b1bf0551f285d2b36df4f7f1bd3806df378995ac7",
-    "source": "src/gameplay/t123_func_00233000.cpp",
+    "source": "src/gameplay/CObjPathBase_Construct_00233000.cpp",
     "source_sha256": "04d74459a97a26bad8f88848fc2eb5c620e4e84173cd747085ccb3d38175f18e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

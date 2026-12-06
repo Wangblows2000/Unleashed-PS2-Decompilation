@@ -769,7 +769,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3cf4e7eac51066dcb6a5d4daed6a16c61433dc0929624d4e5686cda5165dad2a",
-    "source": "src/gameplay/t126_func_004A58F0.cpp",
+    "source": "src/gameplay/EnmDarkGaiaFlyingHand_Destruct_004A58F0.cpp",
     "source_sha256": "64509212120fc42d533c08f04f1a498428a18567269cbb9f6cc8253bedba1cff",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -620,7 +620,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7a9f69602f16b7ba57096496a569b3554814339f555a72afa0b2b150ada03620",
-    "source": "src/gameplay/t104_func_002C6CB0.cpp",
+    "source": "src/gameplay/TObjVOICE_Destruct_002C6CB0.cpp",
     "source_sha256": "6bc7ab156b3bc6d9cde06f0556f85da752ffaf9f4cbaec40a4ab87f15fd38331",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

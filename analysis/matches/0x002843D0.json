@@ -125,7 +125,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "236751cfd4ef45ac28bdb83f1c7268e0d49bf8b7784dfb125f1963bff7dedbe0",
-    "source": "src/gameplay/t63_func_002843D0.cpp",
+    "source": "src/gameplay/CsdmProject_GetSceneByKey_002843D0.cpp",
     "source_sha256": "0ca4ccf260ca5a35767072f2b9800ef050794eb33ce69a9182b9395d24d4147d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

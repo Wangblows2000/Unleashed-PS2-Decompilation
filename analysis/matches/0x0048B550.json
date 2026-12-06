@@ -1290,7 +1290,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d4cce54762fa6919a6443cb724b7c80ab69bc375f436daa6afc6166e93ca2149",
-    "source": "src/asm/asm_func_0048B550.cpp",
+    "source": "src/asm/CSonicBossBattery_Construct_0048B550.cpp",
     "source_sha256": "be7b46b5d94dc07ed6ef59280f8eccbe36c7f3e3b76b5e91702f5e7e61e61a31",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

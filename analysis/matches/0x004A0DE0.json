@@ -408,7 +408,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6b438369d0684c3db5fd3fc3441d58d773d2decac4ed37ec0155f18a1a0c859d",
-    "source": "src/gameplay/t97_func_004A0DE0.cpp",
+    "source": "src/gameplay/TCredit_Construct_004A0DE0.cpp",
     "source_sha256": "026978052b123f8832c38050f2ea5d18e256d36f1139bc77aaed4a6d290fd888",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

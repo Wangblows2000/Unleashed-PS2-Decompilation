@@ -358,7 +358,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "fcc119250343c9b0dd54589864b8fef73c224dbeb2a5b8910be9c1acb3be4a36",
-    "source": "src/gameplay/t99_func_004F38D0.cpp",
+    "source": "src/gameplay/GimEvilCrank2_Construct_004F38D0.cpp",
     "source_sha256": "a3ce7218e490d95193ef653528c4032d455b01496b8ee27ed49d6137efdeac65",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

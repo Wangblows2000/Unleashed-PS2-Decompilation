@@ -303,7 +303,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ebc6384057189b8ac6d7c09e7c42ff9255d106ca0f3399846701e5b7953e138c",
-    "source": "src/gameplay/s108_func_004A93A0.cpp",
+    "source": "src/gameplay/GimEntrExit_Construct_004A93A0.cpp",
     "source_sha256": "6758bf115671b42d098075102fde1589d85f3421e8fc70ba32a3431c7674e738",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -54,7 +54,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "72e1845276b534f22cfa59931b33723f5950305684826927af77601e2933d2b3",
-    "source": "src/overlays/ENM_NIGH/w15_func_00946260.cpp",
+    "source": "src/overlays/ENM_NIGH/EnmEggTyphoonNight_CStateOverheat_vfunc04_ENM_NIGH_00946260.cpp",
     "source_sha256": "55e26c2668ca26354a2548fb9e2403256d12f2ae2a1d6a95aba37f5dab2cfb1e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -455,7 +455,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "96c5410617a6cbd10d5d3928b2aeef3fd1401140cf8a13906895d609bc4984c3",
-    "source": "src/asm/asm_func_00225430.cpp",
+    "source": "src/asm/RigidBodyList_LoadPackfile_00225430.cpp",
     "source_sha256": "1ccbf408df152fa3568eef82262fe4521f11de514260f9760741182a4c70f0d1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

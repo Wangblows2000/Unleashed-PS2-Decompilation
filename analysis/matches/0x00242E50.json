@@ -82,7 +82,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a1c54c0643ef1d3a661b2a8bea14107a220750a476069ec6ddafe559ef8d691c",
-    "source": "src/gameplay/p5_func_00242E50.cpp",
+    "source": "src/gameplay/NepsTask_vfunc02_00242E50.cpp",
     "source_sha256": "9677a42863582ed255973a147067d037f3115f6f96710900baa271eff13ae53f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -778,7 +778,7 @@
     "executable": "PS2ROOT/BIN/GAIA_2ND.BIN",
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "4adf4aed93bd6437a42e2f72f8338771819913cd080c7282a17f2fbd55b9e66e",
-    "source": "src/overlays/t56_func_0099C350.cpp",
+    "source": "src/overlays/CDarkGaiaSecondRock_Construct_0099C350.cpp",
     "source_sha256": "bfd5b3cf641a25aea424ccd9a982bc859ebee883086e7eafdb7d2a839790f717",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

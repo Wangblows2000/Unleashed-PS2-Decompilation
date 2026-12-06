@@ -51,7 +51,7 @@
     "executable": "PS2ROOT/BIN/LANCER.BIN",
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "7ec416f1ac9a170505b9462404c10397c446dc7bd472c481e96d0888fb1366cf",
-    "source": "src/overlays/LANCER/func_00987620.cpp",
+    "source": "src/overlays/LANCER/CVector_Construct_LANCER_00987620.cpp",
     "source_sha256": "4d21568849dcdafc7fc774457d9422f02aedd8685d57788c4dbe84f2c7fe4f77",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

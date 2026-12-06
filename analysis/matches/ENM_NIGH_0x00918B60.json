@@ -341,7 +341,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "4097375b25256ecd9ddba850f7e83ff4339a6e1ed1b33d549e80e45cd47d5b40",
-    "source": "src/asm/asm_ENM_NIGH_func_00918B60.cpp",
+    "source": "src/asm/EnmTitan_CStateRotation_vfunc05_ENM_NIGH_00918B60.cpp",
     "source_sha256": "b1c7e3b1a5af51fbae669ffc2d04e6b3c4d0ada18647c7e3650e09fad1aef5ea",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

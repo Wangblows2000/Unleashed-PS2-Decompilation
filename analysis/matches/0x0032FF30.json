@@ -223,7 +223,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2279c03646dca9171aeefdf18542762aa59b1a68675ef9c5a496b57fb852b6c3",
-    "source": "src/gameplay/t120_func_0032FF30.cpp",
+    "source": "src/gameplay/CSonicStateWallWalk_Update_0032FF30.cpp",
     "source_sha256": "7e54aae6437853801c1a79d2a4723dcccb9bc94e95ccca32b848faddafd6518a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

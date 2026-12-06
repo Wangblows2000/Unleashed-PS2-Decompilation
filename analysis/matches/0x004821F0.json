@@ -117,7 +117,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a41bed1038e2ac10edaece7ac920856ba2838074046b06f78193705e94770314",
-    "source": "src/gameplay/s45_func_004821F0.cpp",
+    "source": "src/gameplay/MAutoSave_vfunc03_004821F0.cpp",
     "source_sha256": "16deab0b7a0e012666d284b2217fbcae5348080ba08d6a62e65c24bb742f7eaa",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

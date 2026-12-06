@@ -85,7 +85,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "fe4edf9f8280960d82f9ec329e12d372572ccc18022d4edc8bf5e0b06944f1b3",
-    "source": "src/gameplay/t63_func_00288BD0.cpp",
+    "source": "src/gameplay/CSDLIB_CSceneMotionRepeat_vfunc02_00288BD0.cpp",
     "source_sha256": "c68e9582b54960a390dc3a91e1d6954a753250323fedb6b647500077b37f30e0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

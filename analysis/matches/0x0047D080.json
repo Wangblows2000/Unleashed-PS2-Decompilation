@@ -290,7 +290,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "217d17ccf5fa588c3c8d4d4f928147580f7d5df9625892886bd996028a16da81",
-    "source": "src/gameplay/s138_func_0047D080.cpp",
+    "source": "src/gameplay/TTalkQTE_SQ_SetBaseData_0047D080.cpp",
     "source_sha256": "cd9eafebc28806f8e946676d07ea9865344d87ff05ec802f8c670361f00f2ef3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

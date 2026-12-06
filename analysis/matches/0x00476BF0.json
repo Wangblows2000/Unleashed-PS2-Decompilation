@@ -359,7 +359,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6b73225c0a2958e00166927fe16471ba10c92ea157fb8052f831e0270f1965e6",
-    "source": "src/asm/asm_v15_func_00476BF0.cpp",
+    "source": "src/asm/GimSonicShrineRobo_HandleDamage_00476BF0.cpp",
     "source_sha256": "ab40a641f9fbe8bd26f3b936020a0518c525f4254d32974ceae0f9f6bed2057b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

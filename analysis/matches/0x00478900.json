@@ -384,7 +384,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "fd90d0363efa78a559968bc0b0f946d88d800440ba07d2205b7755505e07f6d4",
-    "source": "src/gameplay/s157_func_00478900.cpp",
+    "source": "src/gameplay/TTalkQTE_Destruct_00478900.cpp",
     "source_sha256": "c3e1d74fffe4dc276a1b13fbd6d0621f741b7d89535eb7d7545883ae9e7170e1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

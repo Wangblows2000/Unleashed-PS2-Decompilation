@@ -391,7 +391,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "60cee6b7ec4647b394567821ee073b3d1e28ad9d9169615b11d997487a2de1b7",
-    "source": "src/gameplay/s164_func_004D8250.cpp",
+    "source": "src/gameplay/EnmDarkGaiaEye_vfunc03_004D8250.cpp",
     "source_sha256": "d86696aca3a5800b4aef990b1e52570a953d4b742a28f1147aa9de77d6e7966c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

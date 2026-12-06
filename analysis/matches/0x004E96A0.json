@@ -374,7 +374,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "040ce4944ee9429953d5d23e1aefb8a19cb2b8a6b52b67f282650255240a017d",
-    "source": "src/gameplay/t117_func_004E96A0.cpp",
+    "source": "src/gameplay/WorldControlUi_InitAreaEntries_004E96A0.cpp",
     "source_sha256": "ca21ad66fb0cba6ec19a45bd038599b6df0bc9ec1d43748871c98c650dc120bc",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

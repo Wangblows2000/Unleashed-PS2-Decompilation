@@ -172,7 +172,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1fef90bfcf4bc6136f30c38c8d0556668d5a551f53e3db4c4a21a425485f4dc0",
-    "source": "src/gameplay/s67_func_0025B750.cpp",
+    "source": "src/gameplay/ModeSonicMotionViewer_vfunc02_0025B750.cpp",
     "source_sha256": "29e63752934ead3c6a9ef2cb367f5cafa3ef971994357935bbbb7bf263b00db7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

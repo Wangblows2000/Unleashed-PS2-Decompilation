@@ -158,7 +158,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "45c0be0e4f0d9a1e6c9cbfc0faf7534bb12999a312dbac68c199fefbac7c465b",
-    "source": "src/asm/asm_func_00304620.cpp",
+    "source": "src/asm/SFreeCameraParam_SqRegisterClass_00304620.cpp",
     "source_sha256": "5eb5380193cf96cc608223ddb1394efb35074955bea61632a203b85a3ada1e98",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

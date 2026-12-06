@@ -206,7 +206,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4da0ffc30a4fe894c24549151631ff7ddfe8ec50a604d933260be7bf1ed751a7",
-    "source": "src/gameplay/w19_func_000E4C00.cpp",
+    "source": "src/gameplay/TObject_vfunc01_000E4C00.cpp",
     "source_sha256": "f9c1c9c06144e8d31c7433046607e27125733dea4321b748f6b1be239e26957f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

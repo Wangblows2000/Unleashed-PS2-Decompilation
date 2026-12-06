@@ -117,7 +117,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d2cc9fceee98e01d1f2e9a59c23fa697cf0310707d5d6175dec1668baeab215b",
-    "source": "src/gameplay/s62_func_00242B80.cpp",
+    "source": "src/gameplay/NepsTask_Construct_00242B80.cpp",
     "source_sha256": "57cae50e35291ef7ba3bd2ca404f26f368f7015450c2ca17077de0ae5fc94660",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -261,7 +261,7 @@
     "executable": "PS2ROOT/BIN/GAIA_2ND.BIN",
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "735271e4fed9094fa36424afb3b1f5a794195bb024bb7e253854eb94a2c2852f",
-    "source": "src/overlays/GAIA_2ND/w15_func_009969A0.cpp",
+    "source": "src/overlays/GAIA_2ND/CVector_Construct_GAIA_2ND_009969A0.cpp",
     "source_sha256": "4649b58b10ad3e59cf335b61a4246fae1c3164590ea9ed558743a2205327e74c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

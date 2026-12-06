@@ -30,7 +30,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "767a46154ae70ab64a2cb5d77947d04204a6509bb0df875f5e69ac9c6d7a5a69",
-    "source": "src/overlays/ENM_DAY/w15_func_00934D20.cpp",
+    "source": "src/overlays/ENM_DAY/EnmEggFighterMissile_CStateBlow_vfunc04_ENM_DAY_00934D20.cpp",
     "source_sha256": "bdd996842e243260680e6bc05b9c75ce02bc3357fc271bd23fb29929d16e29eb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

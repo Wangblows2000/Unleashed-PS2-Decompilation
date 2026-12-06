@@ -51,7 +51,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "0208706bc8c35d5caa3b78f461bb012d4e05ce0f00d8550a9be66282cbd56de2",
-    "source": "src/overlays/t10_func_008DE0D0.cpp",
+    "source": "src/overlays/CNutsNightmareMotion_Construct_008DE0D0.cpp",
     "source_sha256": "23f07bdf6a593c74bd6403c9284ff0979776b37dbbead3f46970c44c8be91965",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

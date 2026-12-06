@@ -708,7 +708,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "4c68785e82b7f830160a8d347078d31ee66dae4bb1d978a3073f1cb2787422a8",
-    "source": "src/overlays/t71_func_009181B0.cpp",
+    "source": "src/overlays/EnmTitan_CStateIdle_vfunc05_ENM_NIGH_009181B0.cpp",
     "source_sha256": "eedcaaa5cea73ffc05e594a05f153fc69c4ade6f3bc44a93f65bc66aff1ac471",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

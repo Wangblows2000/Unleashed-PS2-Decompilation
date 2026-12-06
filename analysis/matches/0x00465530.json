@@ -95,7 +95,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cee1ba9c999cdb0d33b9ad0b11ab3ba5acfdef191cdfa6cf806f961feda158b5",
-    "source": "src/gameplay/s45_func_00465530.cpp",
+    "source": "src/gameplay/GimEvilDamagable_vfunc02_00465530.cpp",
     "source_sha256": "34be5d40dcfa657d9b88bd6162b08382aabc57f703d98d91cae0746d0582c9b8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

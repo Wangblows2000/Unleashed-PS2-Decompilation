@@ -114,7 +114,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c966d06955b9534b79b4eab6a604eddfb02a88060faed1edd0f34406f3a59038",
-    "source": "src/gameplay/u05_func_0053C810.cpp",
+    "source": "src/gameplay/hkBaseObject_Construct9_0053C810.cpp",
     "source_sha256": "70da41a13b92ca1615f4cc8c1542cd1a3488634216d9c35cafa8bd8bac09ea60",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

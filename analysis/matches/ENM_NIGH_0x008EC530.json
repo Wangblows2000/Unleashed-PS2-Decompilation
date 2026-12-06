@@ -65,7 +65,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "423a4d6314f7ffb3a5b10f269a41fef1fb5e085964fe6c8c594d046a066845eb",
-    "source": "src/overlays/t10_func_008EC530.cpp",
+    "source": "src/overlays/EnmDarkFloatCannon_CStateChase_vfunc04_ENM_NIGH_008EC530.cpp",
     "source_sha256": "031d7632a49dca03c48c88b0846248ff761e07025033d73be3505f0875a4a1e2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

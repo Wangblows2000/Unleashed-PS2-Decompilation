@@ -162,7 +162,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3876526f1e12f7d68c2497a5d9585ca0a6ab32a66265085decae321fceab0a0e",
-    "source": "src/asm/asm_func_0031ABA0.cpp",
+    "source": "src/asm/CVector_Destruct59_0031ABA0.cpp",
     "source_sha256": "3f1d34c9efe7a0a11e923aff989e77eccb2a0c4308f735a09e3b92ade5c86bf2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

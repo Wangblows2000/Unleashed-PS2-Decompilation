@@ -395,7 +395,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1c879e707e1a627ef04043e4b58f781bb2fdd275691fc16ba2c635abe4836f44",
-    "source": "src/gameplay/t100_func_0010E4E0.cpp",
+    "source": "src/gameplay/CStageDisplay_BuildMessageTable_0010E4E0.cpp",
     "source_sha256": "a7669d1a45f2f3d82f3a3962fdb7b72dd0993b0d812e1ceafe84d12f93fdc4a9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

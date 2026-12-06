@@ -244,7 +244,7 @@
     "executable": "PS2ROOT/BIN/LANCER.BIN",
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "a811b0924ec3e96bb53a73af3059e0d6f312af276b6a824e90c0a8fd1a2afbae",
-    "source": "src/overlays/t33_func_009935E0.cpp",
+    "source": "src/overlays/BossEggLancer_CStateSpawn_Destruct_009935E0.cpp",
     "source_sha256": "e9856c84fb9a7a5b296b61c64bd54562c5cf17744ac9d6509786ccf1873472c6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

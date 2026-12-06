@@ -316,7 +316,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "0792ff7c3f67a378076895a95726cfcb7ee8fe10c9ed2ab8719ef3de4b9184b5",
-    "source": "src/overlays/t22_func_00958020.cpp",
+    "source": "src/overlays/EnmThunderMaster_CStateChase_vfunc05_ENM_NIGH_00958020.cpp",
     "source_sha256": "f72825208060a880efe4201b1bffbdd11b9e568d57db7afd912e651c07222fb3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -339,7 +339,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "63f55354e250d3672c6cc52ec250fc42e3088d77615122e020d1cab3b55ab20c",
-    "source": "src/gameplay/s159_func_004A8910.cpp",
+    "source": "src/gameplay/GimSonicDGFeeler_CreateCollision_004A8910.cpp",
     "source_sha256": "2a85a1cee94dcd2df4324aef06fc76a49755e246c71f8bc838250bae42c39a46",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

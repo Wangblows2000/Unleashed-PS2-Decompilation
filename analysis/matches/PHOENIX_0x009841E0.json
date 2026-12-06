@@ -277,7 +277,7 @@
     "executable": "PS2ROOT/BIN/PHOENIX.BIN",
     "executable_sha256": "d2de0284bc1783e04b1fa55aff130d5ae72cc461acc9fbf7bf5e640e323e45fa",
     "original_bytes_sha256": "b535e26334a9024b49e3eb1d21e390d18831190743473c03f64b41d20c711ac1",
-    "source": "src/overlays/t16_func_009841E0.cpp",
+    "source": "src/overlays/BossHomingFeather_Destruct_009841E0.cpp",
     "source_sha256": "a8f702dd47dd46f405f64ac9ff12e78db38b23bbccea4e39461d1be9e5ac1279",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

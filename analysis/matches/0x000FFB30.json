@@ -74,7 +74,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ded6889dfd24f1b0272e15de0b0f8254f4612983514f070e4f763725ce17b840",
-    "source": "src/asm/asm_func_000FFB30.cpp",
+    "source": "src/asm/NeParticle_Model_vfunc04_000FFB30.cpp",
     "source_sha256": "64db8b0f83cead98da97421cfa94ff31266d9979cd9be23bfea196bb1a8b26f2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

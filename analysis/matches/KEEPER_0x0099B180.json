@@ -986,7 +986,7 @@
     "executable": "PS2ROOT/BIN/KEEPER.BIN",
     "executable_sha256": "fb0287538e53a2031a4c67eed7608f3a9f7383c1be63c0caacc3e4be23cfbd95",
     "original_bytes_sha256": "816f8c1f203312d8e07fbedbcfaa0783e76f09e39e42ea7219258705ed9965c1",
-    "source": "src/overlays/t30_func_0099B180.cpp",
+    "source": "src/overlays/BossDarkGaiaThonicThunder_Construct_0099B180.cpp",
     "source_sha256": "69b229b6c377a6b169be2493cb3e45a68f2fd1f62349c5f30818fd08a4e77c3a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

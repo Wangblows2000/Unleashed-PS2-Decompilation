@@ -454,7 +454,7 @@
     "executable": "PS2ROOT/BIN/MORAY.BIN",
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "080155af9d1fdaeb541255733801638afe8692e120830af44b47516036ef4d9d",
-    "source": "src/overlays/t21_func_0099B300.cpp",
+    "source": "src/overlays/BossMorayBarrier_Construct_0099B300.cpp",
     "source_sha256": "69f8dc13d10bd79ad76372f296a9b430a4826c2090f30250cfaf1b0d0d9ab528",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

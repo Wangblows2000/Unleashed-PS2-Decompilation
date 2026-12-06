@@ -181,7 +181,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "98754f3b89fc4fed2360ae9d953bd291f321e348300fc46594aa07a1a4ba68d7",
-    "source": "src/gameplay/s106_func_00480C10.cpp",
+    "source": "src/gameplay/MSaveMain_Construct_00480C10.cpp",
     "source_sha256": "4c675201c039554083c3f66e6009ecd94057c95027fc0e419a0777214c97c9f8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

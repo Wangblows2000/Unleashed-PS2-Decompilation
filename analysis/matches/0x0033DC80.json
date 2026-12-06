@@ -1009,7 +1009,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0bb226c1d8f48d20f6346fbb297a95c4aa9af34902e03ac021c93179eea95d5c",
-    "source": "src/asm/asm_func_0033DC80.cpp",
+    "source": "src/asm/AdventureScript_Update_0033DC80.cpp",
     "source_sha256": "b15258d86bb68b6338eb45241ca8edc160c3f4f4fc77bb7c522bbe905ec8360a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

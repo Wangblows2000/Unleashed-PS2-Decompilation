@@ -168,7 +168,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b4c88b78e70ebe42ef0986d29a6c0cdd815b93f0d95475c5a27e73e121e0064b",
-    "source": "src/gameplay/s122_func_00694250.cpp",
+    "source": "src/gameplay/CPlayerSpeedStateReactionAttack_Destruct_00694250.cpp",
     "source_sha256": "a7d67331105b05caa63c5b1992d81da9b837b33e322e6fc2bba6b17ec589b746",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

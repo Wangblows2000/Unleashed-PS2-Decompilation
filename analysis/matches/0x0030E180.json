@@ -519,7 +519,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8b40de06d4e3d85585f924b5d47ca498428c1df82da221a699b957568d8491f7",
-    "source": "src/asm/asm_v22_func_0030E180.cpp",
+    "source": "src/asm/CMatrix_SqCtor_0030E180.cpp",
     "source_sha256": "79775cff636c39ffb4a71928bf60c89bcf40b857c522f9772317c5b8cf6127ad",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

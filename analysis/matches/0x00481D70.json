@@ -148,7 +148,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9479ae22873a305cb9a289d469ac668676a503292057faafaf0df101b8a3f35a",
-    "source": "src/gameplay/s106_func_00481D70.cpp",
+    "source": "src/gameplay/MAutoSave_Destruct_00481D70.cpp",
     "source_sha256": "86b831985b6586bf2709728ebd9b3f0aff2c5f8cdf5a5eb811b1266328c0d8d0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

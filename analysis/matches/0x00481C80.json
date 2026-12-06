@@ -224,7 +224,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "aaffa6f3bd5c2ff08947df3e66c7d8ad1f7c7707cb20ee3d84f734366faa1092",
-    "source": "src/gameplay/t77_func_00481C80.cpp",
+    "source": "src/gameplay/MAutoSave_Construct_00481C80.cpp",
     "source_sha256": "fc965a5e2a9b64bf3d34312c5bbd8b0cff81d0d0162de36b2e620f7dbe560201",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

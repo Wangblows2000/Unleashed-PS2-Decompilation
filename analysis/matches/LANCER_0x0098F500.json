@@ -223,7 +223,7 @@
     "executable": "PS2ROOT/BIN/LANCER.BIN",
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "718155e2169e3179eb8a4f222338f7281d8cb5f20cc084ac2b48eb8bdbff7c52",
-    "source": "src/asm/asm_LANCER_func_0098F500.cpp",
+    "source": "src/asm/BossEggLancer_CStateWideRandom_vfunc05_LANCER_0098F500.cpp",
     "source_sha256": "a4198652ec756df5a30578853f6b0f0f2e83b6e41f6ea4d525dd3d46027c28fd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -105,7 +105,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a8c9251ffb61f2db4c1fa3abdd4aa378615389334d978a769451fe9ce0397bb1",
-    "source": "src/unsorted/w15_func_002FA1F0.cpp",
+    "source": "src/unsorted/CNutsBattleField_Construct_002FA1F0.cpp",
     "source_sha256": "bb79d5adec34293999a8e46f0480f3aaa0e705f625a5c8556ffd520312e9c15b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

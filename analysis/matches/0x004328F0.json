@@ -461,7 +461,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "89c64fd2f6f31698d9f56c028d2b30041e7d7a3af698a873d0840aec0b717916",
-    "source": "src/gameplay/t98_func_004328F0.cpp",
+    "source": "src/gameplay/GimSonicTrickStand_Construct_004328F0.cpp",
     "source_sha256": "ff6ce3d63d738b24ec56956e7b2a9e2ece0bcecd3c32ad0f7e28a8c80c2f4ddd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -436,7 +436,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2bab0ebcad50a569e92c86e8208633fa0f999149ab7176663b82c15e54a4e115",
-    "source": "src/gameplay/t111_func_00386D60.cpp",
+    "source": "src/gameplay/CNutsBraveHeart_vfunc00_00386D60.cpp",
     "source_sha256": "a1337afd2eebb89e86fb66cc922f04c95b325ca755ee3d94f82ae22d93872be8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

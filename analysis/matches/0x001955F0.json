@@ -220,7 +220,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7a82cde885cdc9083fcdd9f110d5cca48dfcf29cde0445a01deb306adcacc478",
-    "source": "src/gameplay/t79_func_001955F0.cpp",
+    "source": "src/gameplay/CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr_001955F0.cpp",
     "source_sha256": "2ab18a4022fc30c0abe9dd1664e2593cffae0c3fe4f7ad1453a3603ebf6da363",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

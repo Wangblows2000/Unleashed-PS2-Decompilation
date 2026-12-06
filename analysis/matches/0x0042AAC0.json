@@ -368,7 +368,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b2cca0adf58d60ec47e41d47024cca67f38fde13a3ea0528088d4a6180fc5473",
-    "source": "src/gameplay/s131_func_0042AAC0.cpp",
+    "source": "src/gameplay/GimCommonGoalRing_Construct_0042AAC0.cpp",
     "source_sha256": "bb03e6c69e1c51045bedae8f575e0e6e86c49e259cf6b9888bccbf07a78ea746",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

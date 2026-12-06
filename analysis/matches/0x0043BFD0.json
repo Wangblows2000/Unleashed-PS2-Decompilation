@@ -200,7 +200,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "50d3641e927fb1e946ccf8bcd884f73336eb62faf86e35fd8b6b0effaf35a111",
-    "source": "src/gameplay/s132_func_0043BFD0.cpp",
+    "source": "src/gameplay/clNPCBg_RegisterClassType_0043BFD0.cpp",
     "source_sha256": "83acf3d5b524a1cd9e1a213ce5f944b28ae6ebe716bda3e2706c1d6eb6803e5a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

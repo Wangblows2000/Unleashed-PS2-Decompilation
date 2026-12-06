@@ -362,7 +362,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9cf2a18ac773b8135e1ca4ea06cc91b77ea17b8ff78f53a75286f7ab423c1c92",
-    "source": "src/gameplay/t105_func_00378480.cpp",
+    "source": "src/gameplay/EnemyShotBase_Destruct_00378480.cpp",
     "source_sha256": "b92e2981e2e443720ea80af9e469c6945807f2dc040643a8befe5bd3e9a79096",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

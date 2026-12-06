@@ -160,7 +160,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "68d36539adef4bd5c4f3284d9be38a0e11969e57520062b34487170cba68891b",
-    "source": "src/asm/asm_func_002E4880.cpp",
+    "source": "src/asm/clOneFileSp_SqGetList_002E4880.cpp",
     "source_sha256": "5d34a61ab9f5e7f6557368fc5da1b97ce13c4efcc22d217be713095f04a8b0af",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

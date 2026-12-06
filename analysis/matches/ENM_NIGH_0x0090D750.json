@@ -311,7 +311,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "3abda2d97e05b9aeeb02c68bf0944a76c874c27255595ad0d21755297ef442a4",
-    "source": "src/asm/asm_ENM_NIGH_func_0090D750.cpp",
+    "source": "src/asm/EnmBigMother_CStateWalk_vfunc05_ENM_NIGH_0090D750.cpp",
     "source_sha256": "1631c08b7dd747981054f3155963fb25b06b6672ea56ac5626d44bea59fafc32",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

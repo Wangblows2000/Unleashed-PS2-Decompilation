@@ -4395,7 +4395,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8b0f63ab2bfde4b772e0c1dd24ea9a06a15821f70c2f70f6d2b50e4defac0c72",
-    "source": "src/gameplay/v10_func_003D8890.cpp",
+    "source": "src/gameplay/CNutsEvil_vfunc00_003D8890.cpp",
     "source_sha256": "80fea2477942f68d276861be2a20c529703f7efb208bf20c6ca4cad027e944b1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

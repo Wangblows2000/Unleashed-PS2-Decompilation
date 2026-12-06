@@ -105,7 +105,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "15ec0690e78f123dc48589cbc7f535f1064ad492fc5ddcb1601d4adc3162783f",
-    "source": "src/gameplay/t06_func_00109BB0.cpp",
+    "source": "src/gameplay/List_InsertPtr_00109BB0.cpp",
     "source_sha256": "3459292a21a116533892ee8becd8acb91ef18d14eb4de93cad1dd0fd7f26e8da",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

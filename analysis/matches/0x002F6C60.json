@@ -116,7 +116,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8f0227f9c35e7fbc171fa48f784993c840749e893a7bcfa5fe73d3f52ce2708d",
-    "source": "src/unsorted/w15_func_002F6C60.cpp",
+    "source": "src/unsorted/CSonicStatePluginPathKeepRun_vfunc00_002F6C60.cpp",
     "source_sha256": "a889b17314c89d4797e7928f517830a671477a2048346ed860a88a20016e73fb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

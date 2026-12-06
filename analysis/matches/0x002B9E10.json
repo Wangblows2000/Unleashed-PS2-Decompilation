@@ -1354,7 +1354,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0062d0b5761aea643334f8ff2a934d658e9a8679785715d93eed16c2f998be46",
-    "source": "src/asm/asm_func_002B9E10.cpp",
+    "source": "src/asm/FreeCursor_SqRegisterClass_002B9E10.cpp",
     "source_sha256": "4803a07f1c205b7483cb2a91e506853e0040b92130d03d3fc11bd4e68a513118",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

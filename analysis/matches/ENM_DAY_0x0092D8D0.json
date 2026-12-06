@@ -53,7 +53,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "9108ec3cbe81f9fa2d104a00f4c936fa7288524879369bbf0099c9496d9d56cd",
-    "source": "src/overlays/t18_func_0092D8D0.cpp",
+    "source": "src/overlays/EnmEggShackle_CStateStandby_vfunc04_ENM_DAY_0092D8D0.cpp",
     "source_sha256": "171cbbb2b030796abb193f3b8e2ed5442c37c14506373f98ddc20860c94bb78b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

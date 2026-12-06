@@ -275,7 +275,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6acf20229be199231aa409984b592ded8d665726fc442a77e4ad81b4de7ee34b",
-    "source": "src/gameplay/t81_func_002DC710.cpp",
+    "source": "src/gameplay/CEvilPathCamera_Construct_002DC710.cpp",
     "source_sha256": "e394579e8afe0615c4004f233b14ca351a274219f1b4891f8e4a9bbefd5c27e8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

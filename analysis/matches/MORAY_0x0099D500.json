@@ -30,7 +30,7 @@
     "executable": "PS2ROOT/BIN/MORAY.BIN",
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "c6ca2e6ff71a2bd05e52834562b7aa475dd44e127a2946ffa3fba947820e7fe8",
-    "source": "src/overlays/MORAY/func_0099D500.cpp",
+    "source": "src/overlays/MORAY/BossMoray_CStateFreeze_vfunc04_MORAY_0099D500.cpp",
     "source_sha256": "039dbd62409447261cd580a782bb9027a712a26015523f915a25050308426745",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

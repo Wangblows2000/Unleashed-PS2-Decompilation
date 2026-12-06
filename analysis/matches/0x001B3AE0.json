@@ -216,7 +216,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "56c80e3bfb00dcfe27ace6bff14acf777376ff75f8c70d43e1ae84eb82ddb40f",
-    "source": "src/gameplay/s75_func_001B3AE0.cpp",
+    "source": "src/gameplay/CSonicContext_CStateSliding_Enter_001B3AE0.cpp",
     "source_sha256": "a9c0a8690128ebb5e695d0341d3248f3be1f7bee8312c5e6810a930a73350eed",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

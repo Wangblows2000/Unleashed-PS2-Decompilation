@@ -74,7 +74,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "026b9e44e759fcda2856b1dba8e2bd52057c83869867fbcfbd73e249a0f375e7",
-    "source": "src/gameplay/s6_func_000F17E0.cpp",
+    "source": "src/gameplay/SendMsgSetStartTransform_000F17E0.cpp",
     "source_sha256": "d4b343df3e59e3a6bdf2d38322d0ff541386702eace9e1b2aff5c3690ad93943",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -30,7 +30,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7b9603a79df9e0d7c9896074204915a4b664baf2e545b1840299b76b23a8ce68",
-    "source": "src/gameplay/s153_func_000DCD20.cpp",
+    "source": "src/gameplay/BasicString_AssignCStr_000DCD20.cpp",
     "source_sha256": "ecf1cd55ca56fd55117fd6e703669682b2496afe7de31c9a9f6c0afd1025bc42",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

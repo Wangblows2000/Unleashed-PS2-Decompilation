@@ -202,7 +202,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "7cde3b75c0c0e9142fa77982a49d4d3181011d127801e8bbe9ce24badf32101a",
-    "source": "src/asm/asm_ENM_DAY_func_009170A0.cpp",
+    "source": "src/asm/EnmAirChaser_CAirChaserParam_vfunc00_ENM_DAY_009170A0.cpp",
     "source_sha256": "71b441d1ae31df37adec485f2e6849d044f6604ce9cd78589761f986a2458cd8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

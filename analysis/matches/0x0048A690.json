@@ -277,7 +277,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "afd25143a29b4980cf7de6174030f953f6f10c9dac4acdf52b131db8841c528e",
-    "source": "src/gameplay/t106_func_0048A690.cpp",
+    "source": "src/gameplay/BossLaser_RebuildCapsuleCollider_0048A690.cpp",
     "source_sha256": "c6c9d9e7cf670f741a18ce0813d65f9e49629f149487ac056e6b661dfb3f6927",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

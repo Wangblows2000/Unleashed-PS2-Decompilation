@@ -161,7 +161,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "15f86ae09a536d1f077bdfd8149f48e2c3f87622d86eeb8b93d962c4e1dfb2ea",
-    "source": "src/asm/asm_v04_func_004350B0.cpp",
+    "source": "src/asm/GimSonicIvy_SendExternalTakeOnAndOutOfControl_004350B0.cpp",
     "source_sha256": "54032c93bfdba17023967b53b7d2e98b86acd110d3e8ba316d091297bf14aa27",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

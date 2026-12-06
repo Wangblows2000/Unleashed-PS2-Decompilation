@@ -2104,7 +2104,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "db68056b77bbab3f9c523a60f7b3a9f768c2d507efa73a4323a854e06be04a83",
-    "source": "src/asm/asm_func_004369A0.cpp",
+    "source": "src/asm/clNPCTalk_SqRegisterClass_004369A0.cpp",
     "source_sha256": "831f32308ea92b3d4b4ca48c8aca31b9eddc227452ced264f6f7bcb94b48fc23",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

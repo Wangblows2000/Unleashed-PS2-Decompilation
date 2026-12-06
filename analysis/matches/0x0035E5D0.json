@@ -472,7 +472,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c50aa305ec873dfedfe505e51c2f11ac0d9614f39071f58cf9f98d80507235fa",
-    "source": "src/asm/asm_func_0035E5D0.cpp",
+    "source": "src/asm/GetSoundIdByCueName_0035E5D0.cpp",
     "source_sha256": "8400fe3fa02882fa7cd54400253f627739af9945c9ec0e92d4d9f5c870486caf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

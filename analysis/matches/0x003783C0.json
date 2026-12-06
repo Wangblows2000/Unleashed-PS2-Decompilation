@@ -205,7 +205,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ff2b40219998f797745221bc7bf3912598d537f9dd8a49d6f2e2bd26ae4df421",
-    "source": "src/unsorted/w15_func_003783C0.cpp",
+    "source": "src/unsorted/EnemyShotBase_Construct_003783C0.cpp",
     "source_sha256": "e075e8a8f72ca9c5825c920aa3d6d2e817ead4d186198fe893eb25960d0be12a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -164,7 +164,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c81b237bdcbbf2c44a9d30a87b2b4711b97aebc885876020124d4eb5253b2148",
-    "source": "src/unsorted/w15_func_00108940.cpp",
+    "source": "src/unsorted/Gimmick_Construct2_00108940.cpp",
     "source_sha256": "14be05a5815088db69e2f797044b03efd77af9bf5d312bb216bd74467f97ca05",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -135,7 +135,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b72d9cd302ac8c32ffb0fb0387a9fb34df1caff6863706b08496d4b5b135c342",
-    "source": "src/gameplay/t118_func_001450F0.cpp",
+    "source": "src/gameplay/SQGenerator_Destruct_001450F0.cpp",
     "source_sha256": "9d6f3f6cf0f9c131f2ae117b2a4570694f826dbac145e174583fecddfacbeba3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

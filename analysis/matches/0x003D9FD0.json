@@ -441,7 +441,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0308abab090a6f8490bf6ddbb2467d597c4b6c400dcff3f3263b34b39e73da25",
-    "source": "src/gameplay/s126_func_003D9FD0.cpp",
+    "source": "src/gameplay/GimEvilLever_Construct_003D9FD0.cpp",
     "source_sha256": "86a31627262158b40e430f31e21752f58b83ee622cb5dd0d343f3637d8e1eed7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

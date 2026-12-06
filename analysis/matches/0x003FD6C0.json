@@ -704,7 +704,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8efddf5e2ed507c73a528a969999618a920d26577b830acf7b8c770ed7bcc28d",
-    "source": "src/gameplay/s145_func_003FD6C0.cpp",
+    "source": "src/gameplay/GimSonicSpring_Construct_003FD6C0.cpp",
     "source_sha256": "d7587ae2c2e93e20f8f83dc53ccdaaa7d8bf0e17d3b3d8a2382b3836ce4202d2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

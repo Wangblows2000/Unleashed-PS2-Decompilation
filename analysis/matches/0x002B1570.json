@@ -778,7 +778,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0a78727f27e1168abc6e9fb8f7af61479785e6c2077265669d4b0cd24509ed21",
-    "source": "src/asm/asm_func_002B1570.cpp",
+    "source": "src/asm/CPlayer2DNormalCameraNew_vfunc05_002B1570.cpp",
     "source_sha256": "b25459e406db30903c8450692206e4cfac5d83800831750f3a43eb76950c74b1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

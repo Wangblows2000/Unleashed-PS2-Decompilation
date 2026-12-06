@@ -6324,7 +6324,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7f074504e0966d9cc9daee4a3f40915515cbbb74bedc792e6ccff9abae607824",
-    "source": "src/asm/asm_func_00372CC0.cpp",
+    "source": "src/asm/CScenarioManager_SqRegisterClass_00372CC0.cpp",
     "source_sha256": "8708b099ffaeee2e1bfdc70c7ea9bbb1db367bdfa93a2e2038a8bbc98a47357e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

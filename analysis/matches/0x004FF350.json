@@ -261,7 +261,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9c07f36645c04d509d465d575859c4aaef1784919560fdefadbdfae8e6a188ce",
-    "source": "src/gameplay/t68_func_004FF350.cpp",
+    "source": "src/gameplay/PS2Skeleton_vfunc04_004FF350.cpp",
     "source_sha256": "d24047781ff9a6b755832a3474ea59f7ba2a04691201f2dd54c928d4cecaf451",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

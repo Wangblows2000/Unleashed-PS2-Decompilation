@@ -239,7 +239,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a91de632bd67aefcadfd8e5dbd72ea6ec2e3265bdefb319abe0b16312eeb87a8",
-    "source": "src/gameplay/t63_func_00290970.cpp",
+    "source": "src/gameplay/CCameraChanger_Create_00290970.cpp",
     "source_sha256": "819f77d5112b7849c5a7712712dcc3e33f32c0a05412e2c5d7f06f03cafb69e8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

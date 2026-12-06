@@ -73,7 +73,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d2c2199a6ed6cd9c2aff9c62c8753bf2aebbb9496b1bbc24c6321785701b22ed",
-    "source": "src/gameplay/s51_func_004F2650.cpp",
+    "source": "src/gameplay/CNutsWorld_Construct_004F2650.cpp",
     "source_sha256": "7c34971c02f592b3d10705695ae15a93ae186b38d2d0c8bb820d035866f9770a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

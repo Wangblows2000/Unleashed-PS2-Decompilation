@@ -30,7 +30,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3c4960e5e85ec525160b0e5bbf277e7c32f395da4eb13bf9695d5a190f92de1d",
-    "source": "src/asm/asm_func_0053C750.cpp",
+    "source": "src/asm/hkDebugDisplay_Construct_0053C750.cpp",
     "source_sha256": "f52cf1626b0098d3e36f20a0b93071c0c9ef30fb388a80b0b335fbd4d23e15d5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

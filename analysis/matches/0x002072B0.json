@@ -146,7 +146,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "11003ccf46053a886d6634b5b25be67fb71b263c6627dec2ad082ac3f5f02064",
-    "source": "src/gameplay/s17_func_002072B0.cpp",
+    "source": "src/gameplay/CPlayerSpeedStateReactionLand_Construct_002072B0.cpp",
     "source_sha256": "613e346663fda60245b13db4eff45343039c670b80b6c760e2023df8f08584a8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

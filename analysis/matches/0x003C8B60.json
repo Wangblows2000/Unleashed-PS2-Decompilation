@@ -179,7 +179,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5844b6b03a8778f3738c423a75c9db2d5f4ccdf93b6d098e2ac0024314514dc9",
-    "source": "src/gameplay/s93_func_003C8B60.cpp",
+    "source": "src/gameplay/SqPlus_CallFunctionReturningModeSwitch_003C8B60.cpp",
     "source_sha256": "e72b590305d2dee770f2fb3f2f7d703720d8050e77b4297cd96c2279b1760242",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -41,7 +41,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "f0c4c69e772e87f928cb03f2bd1e417edecc9d1925ae7da8df87e0e02f2d03f3",
-    "source": "src/overlays/ENM_NIGH/w15_func_00954100.cpp",
+    "source": "src/overlays/ENM_NIGH/EnmSpookyMaster_CStateKamae_vfunc06_ENM_NIGH_00954100.cpp",
     "source_sha256": "ad2cd7661843c3d43cb1b65816fbf8d926041ca82de3b1be0ecda3ce428329b9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

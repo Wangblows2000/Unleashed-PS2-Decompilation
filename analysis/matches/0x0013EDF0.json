@@ -30,7 +30,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1cc25dad74c15c9b2bd31608d6f93b51c135e96ebf7eda0e1b094fb0de8592af",
-    "source": "src/gameplay/s4_func_0013EDF0.cpp",
+    "source": "src/gameplay/SQWeakRef_vfunc01_0013EDF0.cpp",
     "source_sha256": "2f8b36313d84ac18579e5e59b08671a2f965cb5b589dbe035292466e406078de",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

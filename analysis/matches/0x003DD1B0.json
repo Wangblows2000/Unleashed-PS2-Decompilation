@@ -260,7 +260,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "58bd09e73fb7113d9decf83ed6a90909e785d42de2b17633d0af88205bb67484",
-    "source": "src/gameplay/s94_func_003DD1B0.cpp",
+    "source": "src/gameplay/CSonicEffectWalk_Construct_003DD1B0.cpp",
     "source_sha256": "6ae4ff62be84775deaeaa52bf745b3fede1c08958dd1f06cf7b63ed952b541fa",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

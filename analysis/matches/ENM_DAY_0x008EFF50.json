@@ -770,7 +770,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "aab5663f8096f5176030889b509a530184cb144a591ae0f65e4ae196e938146d",
-    "source": "src/overlays/ENM_DAY/w15_func_008EFF50.cpp",
+    "source": "src/overlays/ENM_DAY/CNutsMoleCannon_vfunc00_ENM_DAY_008EFF50.cpp",
     "source_sha256": "797566464a3a37233945e47598277f05bfcb0d5c5f7e88a4d2aa0cbdaeaf3d1c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

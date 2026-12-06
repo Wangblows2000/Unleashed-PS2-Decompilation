@@ -223,7 +223,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8fcfeaf3202ec3832061acb5d0520bc7115729cbf739cadbf72278505c8f5fce",
-    "source": "src/gameplay/t86_func_00223730.cpp",
+    "source": "src/gameplay/SqPlus_PopulateAncestry_00223730.cpp",
     "source_sha256": "8e43b5f24fd96547105b5702f08787627c91f088af38a6d049e9c3b6bce818c9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

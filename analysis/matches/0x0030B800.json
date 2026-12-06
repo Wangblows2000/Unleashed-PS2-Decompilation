@@ -2254,7 +2254,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b16cffb9abb5a0e4bf32054ff6420985af6ee070ace3a52d032b7b4dcf72bbac",
-    "source": "src/asm/asm_v23_func_0030B800.cpp",
+    "source": "src/asm/CMatrix_SqRegisterClass_0030B800.cpp",
     "source_sha256": "6372eec9f7f01d79b7c1f8be769697ee2e5aa7a909e7a464b82badb3da479c04",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

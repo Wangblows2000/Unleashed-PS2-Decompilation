@@ -873,7 +873,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "b628ef3171189be8b38daceabb966e35d24479c41a82c6cc686058de39ac4f8d",
-    "source": "src/overlays/t73_func_009546B0.cpp",
+    "source": "src/overlays/EnmSpookyMaster_CStateDamage_vfunc05_ENM_NIGH_009546B0.cpp",
     "source_sha256": "3980c5179e3f4b8b2afe27dbc262015c59f780bfafb82b7c98873f3f596dac54",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

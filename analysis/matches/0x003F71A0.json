@@ -190,7 +190,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "aa1b4e6c795d56d93b00e4f59b18d21918115ff83d4d76631127ba86bce8db90",
-    "source": "src/gameplay/t75_func_003F71A0.cpp",
+    "source": "src/gameplay/TChipTalk_SQ_SetBaseData_003F71A0.cpp",
     "source_sha256": "d6db251104a865e37ebc5d14ea851c7170d8923495ddcf55fa1e4dd1f5b238da",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

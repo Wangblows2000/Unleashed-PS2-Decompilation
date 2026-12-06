@@ -95,7 +95,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b14a69a50f3cdfc84d84db501f86d8780241324f606035b81f2151e0947a03c2",
-    "source": "src/gameplay/p4_func_001EF8F0.cpp",
+    "source": "src/gameplay/CEntityUnit_Destruct_001EF8F0.cpp",
     "source_sha256": "3486d0b6575706dbd941be494d1f613201755536be22f97851e2e2a76491e0a6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

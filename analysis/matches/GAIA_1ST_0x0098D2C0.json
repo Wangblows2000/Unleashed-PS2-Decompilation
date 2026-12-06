@@ -51,7 +51,7 @@
     "executable": "PS2ROOT/BIN/GAIA_1ST.BIN",
     "executable_sha256": "c9b99debdd3f8bba8598335eb992057ce8e3bd040849d8a72ec51078dfbcdeed",
     "original_bytes_sha256": "147e8260a91dba281a2ce6ed1d45881a455c1be8fb4b056f146bd7fe426fea8a",
-    "source": "src/unsorted/w3_func_GAIA_1ST_0098D2C0.cpp",
+    "source": "src/unsorted/CNutsDarkGaiaFirst_Construct_0098D2C0.cpp",
     "source_sha256": "aa4a91762fdc10835cf1462888d645ea9eabb4fbf54d5e04d2acb9540eb184ec",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

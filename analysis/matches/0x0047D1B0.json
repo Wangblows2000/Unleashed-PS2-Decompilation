@@ -239,7 +239,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "02695164cedb680916a1642f779ebce1ae30e34a782d91019e669a4eddf8e019",
-    "source": "src/gameplay/s138_func_0047D1B0.cpp",
+    "source": "src/gameplay/TTalkQTE_SQ_SetEnemyData_0047D1B0.cpp",
     "source_sha256": "c800f4f93fb6e2d7d49101b1c5f2cba90ba729ff84ee1de2c57af68c85a8a216",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

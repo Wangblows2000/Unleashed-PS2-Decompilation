@@ -128,7 +128,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0f83e79425450059026dbb06e750a4037d7ef6ecd59ec16d01b961a5b83e8566",
-    "source": "src/asm/asm_func_002DA4D0.cpp",
+    "source": "src/asm/EnemyShot_SendDamageToTarget_002DA4D0.cpp",
     "source_sha256": "79c626a7e67ea7176da1fa5a5c520a24b0377ebffa42efaef386b55dd25e012c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

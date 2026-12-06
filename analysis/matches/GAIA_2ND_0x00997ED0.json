@@ -61,7 +61,7 @@
     "executable": "PS2ROOT/BIN/GAIA_2ND.BIN",
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "497f8b7458cbc82ed83fd2e9a4df82203bf95c541b6738f72b22cd153a3c44c6",
-    "source": "src/unsorted/w3_func_GAIA_2ND_00997ED0.cpp",
+    "source": "src/unsorted/CDarkGaiaSecondDamageCam_Construct_00997ED0.cpp",
     "source_sha256": "40e84225c4922298ca311b2e3588ba189bf7dcf0b199e1f902a0812387ba83cf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

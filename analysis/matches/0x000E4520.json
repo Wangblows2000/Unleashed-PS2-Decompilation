@@ -83,7 +83,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3b2f687b102a21d2c1dabed8c1ea6979836f5bf2c4cb6fbc9ce8a27a1d15c41d",
-    "source": "src/gameplay/s24_func_000E4520.cpp",
+    "source": "src/gameplay/TObject_Construct_000E4520.cpp",
     "source_sha256": "05c6af64d054de9bb69f0a83edbea17c4c810f7a8c5db9da18ef926c71c6d550",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

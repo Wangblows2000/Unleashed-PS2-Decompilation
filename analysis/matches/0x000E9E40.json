@@ -61,7 +61,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6945ab505097fb4da5102674222d7016e20a75b95b63f70b7666e1a967447a0c",
-    "source": "src/unsorted/w3_func_000E9E40.cpp",
+    "source": "src/unsorted/std_bad_alloc_Construct_000E9E40.cpp",
     "source_sha256": "35697d419df62ee96115e4812a8f10e5f4d7003c3a32a8a5acae7862f58ac3ec",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

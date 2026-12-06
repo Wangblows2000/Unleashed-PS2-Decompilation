@@ -52,7 +52,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2b7db4d3a14b1582b450b9bae9986cadedc97fa1e9b17c286f24ab9c216302bc",
-    "source": "src/gameplay/s30_func_0031B230.cpp",
+    "source": "src/gameplay/SqPlus_CallMethodReturningCVector_NoArgs_0031B230.cpp",
     "source_sha256": "1a670877f1b1a630f38875d6f84352a393a9e41684f81addd18f15196765c0f0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

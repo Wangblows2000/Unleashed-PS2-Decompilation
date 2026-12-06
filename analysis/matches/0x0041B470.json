@@ -221,7 +221,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "51edc2e4edb539b37ff9a2992cabca5294be979f10e120a8839d1141f48e2149",
-    "source": "src/gameplay/s101_func_0041B470.cpp",
+    "source": "src/gameplay/GimTriggerPlane_Construct_0041B470.cpp",
     "source_sha256": "5ce5b9d4c95dc0e2b22c391dad0f2b7fda27ae7bc01d26181036c7862507b1a0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

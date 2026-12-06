@@ -421,7 +421,7 @@
     "executable": "PS2ROOT/BIN/GAIA_1ST.BIN",
     "executable_sha256": "c9b99debdd3f8bba8598335eb992057ce8e3bd040849d8a72ec51078dfbcdeed",
     "original_bytes_sha256": "807db36d758273820ca0446eaca5a0208ac23129258f71e398e7637a6e944987",
-    "source": "src/asm/asm_GAIA_1ST_func_00983F50.cpp",
+    "source": "src/asm/BossDarkGaiaFirst_Construct_GAIA_1ST_00983F50.cpp",
     "source_sha256": "33dacafff0b1c19eee81ac9f321b067db7b480d8f741e398cd3f2307dfabcd9c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

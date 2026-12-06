@@ -168,7 +168,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "45f5952682f233530e85065c4af51ef90a4bb99f507ad9af98e8d2ffca88db67",
-    "source": "src/gameplay/p4_func_0047D720.cpp",
+    "source": "src/gameplay/CSonicStateJumpBall_Destruct2_0047D720.cpp",
     "source_sha256": "827ac87378f69fbebd558091ffb617f8f539f83de1c58af5d9c810fadcb608f5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

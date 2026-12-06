@@ -52,7 +52,7 @@
     "executable": "PS2ROOT/BIN/LANCER.BIN",
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "b9e805e734f6144e3818fb05f8247a0910e68e3975d2817d41f810b4475ef4ca",
-    "source": "src/overlays/t17_func_0098D390.cpp",
+    "source": "src/overlays/BossEggLancer_CStateWideLaserAttack_vfunc04_LANCER_0098D390.cpp",
     "source_sha256": "5a9a24bee0382e17080be77510235a3f4bdcedc89e72234e20656dddd130b3bf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

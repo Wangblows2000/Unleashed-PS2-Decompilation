@@ -696,7 +696,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "95b69ce877a80bb59e46a0f20ffc25e4f87f73c456a04e997bebcc074c99d307",
-    "source": "src/gameplay/t115_func_002BDC00.cpp",
+    "source": "src/gameplay/CPyramidBar_Construct_002BDC00.cpp",
     "source_sha256": "bb0013f0a8d04b10faea6d7b03afae1220fe688047cebadc20feb68917213abd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

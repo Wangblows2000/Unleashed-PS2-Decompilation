@@ -493,7 +493,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6d863ef95658a6bc6381611c1c5488b9fc94c0a4350cd6a01c563c91c7bc0668",
-    "source": "src/gameplay/s146_func_0040AD70.cpp",
+    "source": "src/gameplay/GimCommonBeltConveyer_Construct_0040AD70.cpp",
     "source_sha256": "652441825d1e765a4326d0d0133444ad18a5ebffc0b4a4aefba7f4e062af64fe",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

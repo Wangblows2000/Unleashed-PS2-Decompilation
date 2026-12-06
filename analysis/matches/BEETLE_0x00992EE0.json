@@ -569,7 +569,7 @@
     "executable": "PS2ROOT/BIN/BEETLE.BIN",
     "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
     "original_bytes_sha256": "a8d704e5b14d409c6d08fb69c7ef9b41e57aa7a1f8b0e6524dd61cbb32f22ae3",
-    "source": "src/overlays/t54_func_00992EE0.cpp",
+    "source": "src/overlays/BossEggBeetleDice_CStateShoot_vfunc05_BEETLE_00992EE0.cpp",
     "source_sha256": "841a9ca5b42d3a3fc2dd78bf0c8ab40f4538bd05e7dce066e120dd0d70eb4594",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

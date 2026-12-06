@@ -207,7 +207,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b113a61cf65b577b7f3f0e76e6aa026f30f353712ed095ef4b292b394648d247",
-    "source": "src/gameplay/s75_func_001A7A90.cpp",
+    "source": "src/gameplay/CPlayerSpeedStateTrickJump_Destruct_001A7A90.cpp",
     "source_sha256": "bfbb606a9f9092acb99af890019f5b34811f983d951115e1ba7eed10cd3c7b7a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

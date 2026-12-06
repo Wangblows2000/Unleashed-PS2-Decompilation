@@ -74,7 +74,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8af4db8167c94c96c7f340d4710aca2df6dec2b1900e4d73c7e915fb4f3fa8a4",
-    "source": "src/gameplay/p5_func_00211550.cpp",
+    "source": "src/gameplay/hkpAllCdPointCollector_Construct2_00211550.cpp",
     "source_sha256": "9d8b64127c00926cd40eb85bd8f23333babe5267c9935e028b54a18a348462da",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

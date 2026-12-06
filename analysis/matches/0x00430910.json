@@ -412,7 +412,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "aef0bb374f2c9df300668874dcb724692b9070f3b62a756bf3d334209afc9d7e",
-    "source": "src/gameplay/s131_func_00430910.cpp",
+    "source": "src/gameplay/GimSonicCannon_Construct_00430910.cpp",
     "source_sha256": "8f64c37fc565f4968ae8a00b8bd6bd41f1ebc64b0790e09e0603b98e3bebbe93",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

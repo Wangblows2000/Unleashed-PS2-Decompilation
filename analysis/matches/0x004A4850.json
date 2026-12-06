@@ -168,7 +168,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "db8b0271dd78f9e5574be88abb106e4d1f654db976659e36d6e68d062288deb1",
-    "source": "src/gameplay/s107_func_004A4850.cpp",
+    "source": "src/gameplay/MCredit_Destruct_004A4850.cpp",
     "source_sha256": "668425d487ad185c96beda90db174298d7a22bf07093c6bc087350bab5e5bd83",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

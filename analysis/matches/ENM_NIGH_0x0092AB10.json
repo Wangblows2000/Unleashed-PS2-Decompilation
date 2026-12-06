@@ -212,7 +212,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "074e9a632874c7195218b6f9ee6087c00e3eca5d1a7ecd2da78d054af7554021",
-    "source": "src/overlays/t13_func_0092AB10.cpp",
+    "source": "src/overlays/EnmFireMaster_vfunc05_ENM_NIGH_0092AB10.cpp",
     "source_sha256": "1ecb81f7a15e2a716e3c5637222a04cea069edbe2e98a0cc1d65044fbc0e015e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

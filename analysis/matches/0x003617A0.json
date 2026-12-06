@@ -314,7 +314,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5a3d52e18f279faa32c58a1cfd8ee9dafd7b19d6fa64275b31e773d6277abc45",
-    "source": "src/gameplay/t79_func_003617A0.cpp",
+    "source": "src/gameplay/CEvilFieldMan_Destruct_003617A0.cpp",
     "source_sha256": "9641cf4907a8c4a5ac15ae6ed495a42c13847cd83c06a5c347b25e0da18825f1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

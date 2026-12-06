@@ -131,7 +131,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "8e7a8cfa3203b025f57a457e83c2e896d83422355fa39fc99e4e0e197cf9784c",
-    "source": "src/overlays/t08_func_008D9400.cpp",
+    "source": "src/overlays/CStateCreepOut_vfunc01_ENM_NIGH_008D9400.cpp",
     "source_sha256": "cb0a5d13f1d2f6b9ab037f10106f59d9c0e1c70d4bfeed0d5c8bf40c6d3f3e86",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -252,7 +252,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b6f034ff36fb6016d32a8512e0cfb72f1cd9f887180560ae908f96cb4be5f548",
-    "source": "src/gameplay/s75_func_001A94F0.cpp",
+    "source": "src/gameplay/CPlayerSpeedStateGoal_MakeSharedPtr_001A94F0.cpp",
     "source_sha256": "e323c9e3ac5b80ed9c04f04a4119670971b10777040b2c27ec5df4f03d70b1d3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

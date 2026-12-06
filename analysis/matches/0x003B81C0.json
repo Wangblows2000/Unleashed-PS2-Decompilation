@@ -576,7 +576,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "422cf3c20eee65068ee19c66b7ed3a74e3f230e8ccaf43c817595287fb474d26",
-    "source": "src/gameplay/s137_func_003B81C0.cpp",
+    "source": "src/gameplay/PauseMenu_PlayCloseAnims_003B81C0.cpp",
     "source_sha256": "4c9facab0ca256383239fdd8a1226c4783c185475de88664255736612a10d9c2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

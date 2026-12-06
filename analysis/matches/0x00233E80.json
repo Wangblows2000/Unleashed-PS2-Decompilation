@@ -519,7 +519,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e7ca10645fc450fde69cc8da2f57d1fe02c943091ebaedc0314b92dbd976023c",
-    "source": "src/gameplay/t114_func_00233E80.cpp",
+    "source": "src/gameplay/CObjHangPath_BuildMessageTable_00233E80.cpp",
     "source_sha256": "4f34f475893263a789ae92eb1936eb298bc374ac6297181b304ac489db75efaf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

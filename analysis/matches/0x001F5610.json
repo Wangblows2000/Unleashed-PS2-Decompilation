@@ -155,7 +155,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0b411c4f89fb2aa0f8eb434c5dc89cf47178ce1cbded5b82e9f6a22450067c27",
-    "source": "src/gameplay/s16_func_001F5610.cpp",
+    "source": "src/gameplay/SquirrelObject_GetBoolByName_001F5610.cpp",
     "source_sha256": "38f0996da783b4796297a30560956a9fed142ff460875394b2907990a564a38a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

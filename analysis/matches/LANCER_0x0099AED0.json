@@ -1552,7 +1552,7 @@
     "executable": "PS2ROOT/BIN/LANCER.BIN",
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "ef66993536fb6bca25d8d5325e3c1dd396e64fa246c9e35dd9159286cac61872",
-    "source": "src/overlays/t57_func_0099AED0.cpp",
+    "source": "src/overlays/CNutsEggLancer_vfunc00_LANCER_0099AED0.cpp",
     "source_sha256": "17df88518adb61066e95d5cecb966f5a973731a09e1fab6dca9c4cbd5e28b931",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

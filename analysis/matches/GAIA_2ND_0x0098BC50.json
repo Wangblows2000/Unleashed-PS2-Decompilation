@@ -282,7 +282,7 @@
     "executable": "PS2ROOT/BIN/GAIA_2ND.BIN",
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "d15a718416ae88ad84f1cbd6efc586af2db64dfb19a377423489cdd1c5b755de",
-    "source": "src/overlays/t20_func_0098BC50.cpp",
+    "source": "src/overlays/BossDarkGaiaSecond_CStateDamage_vfunc05_GAIA_2ND_0098BC50.cpp",
     "source_sha256": "19558db06b93d1fd5ef34560be5dc4e71669ada6f80885be35af6f70000e321e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -308,7 +308,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "0d1a4d6fdb42f2071b54ed2d4aedba55a59dac316185ae093786e4a93d45fa92",
-    "source": "src/overlays/t26_func_008F55F0.cpp",
+    "source": "src/overlays/EnmKillerBee_CStateFindMoveJump_vfunc05_ENM_NIGH_008F55F0.cpp",
     "source_sha256": "258cabf9a7ad1424347e2a93dfda93ca424fe5c2d687318675e6bf611b880558",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

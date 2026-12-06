@@ -157,7 +157,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "dde2692213565675f1a8f484bcc11e96727c57b0d40affe36ff5df75a6f5fdce",
-    "source": "src/gameplay/w21_func_002005C0.cpp",
+    "source": "src/gameplay/CEventCollision_MakeSharedPtr_002005C0.cpp",
     "source_sha256": "ced9edfa17ed57190f7c81ac732f976954124e79ffa25451f3a5cdd73143ffe8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

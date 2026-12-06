@@ -396,7 +396,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "477bd2503b154b8a6645be37eb6ee9faffe8aff9de5141576ce1445412d1c049",
-    "source": "src/gameplay/s97_func_0032DAE0.cpp",
+    "source": "src/gameplay/GimSonicJumpStand_Construct_0032DAE0.cpp",
     "source_sha256": "cad29b5e69d5a1023b4b7c662518315cd019cbec813a2e15206bd2d8c82eca24",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

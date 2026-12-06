@@ -281,7 +281,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ae6db979b4a1ca542162fd62e21a48d8351bb74e62a22efbd8e233631653ad45",
-    "source": "src/gameplay/s80_func_0033E530.cpp",
+    "source": "src/gameplay/MAdventure_Construct_0033E530.cpp",
     "source_sha256": "02738789ac01cca64755a30eb2850e31ee25d6b3293e11d5335ce13ebfc260b2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

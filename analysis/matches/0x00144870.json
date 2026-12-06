@@ -125,7 +125,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "413283341e21592607c7f8733632ea7bec9f2aeb50e0226298aaba102272df79",
-    "source": "src/gameplay/t88_func_00144870.cpp",
+    "source": "src/gameplay/SQUserData_Destruct_00144870.cpp",
     "source_sha256": "7b3434e87d25f324d36043ca549f765f91acb7967bca5fcd606a78cc654bb022",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

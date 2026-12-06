@@ -92,7 +92,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5ae0c353281c19ccb95b4d5a243a3ad7e50b6332c83a97f02d40d1aeadfc4b21",
-    "source": "src/gameplay/s154_func_00197780.cpp",
+    "source": "src/gameplay/CSonicPosturePluginForwardAutoRunQuickStep_Destruct_00197780.cpp",
     "source_sha256": "ca41fcfc9aa0dfed53edbb41538f95aecae9980817bfbd2dc80e2415f4550388",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -448,7 +448,7 @@
     "executable": "PS2ROOT/BIN/GAIA_2ND.BIN",
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "a68fe73d7677bf12e3503284e9ee9357345bd89ef77aa6845f08004d87a8eec1",
-    "source": "src/overlays/t31_func_00996AF0.cpp",
+    "source": "src/overlays/CSSonicFlyCam_vfunc01_GAIA_2ND_00996AF0.cpp",
     "source_sha256": "639f37749fae33a55642c5096dc091be0a2d48b7908f6aa83475585bd7c32633",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

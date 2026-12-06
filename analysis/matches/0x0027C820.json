@@ -154,7 +154,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1af705c85c976b926af0c12d90266a004c228d54e07acef59e5c03bd906d3ebc",
-    "source": "src/gameplay/s68_func_0027C820.cpp",
+    "source": "src/gameplay/ChkaLookAtIKChain_Construct_0027C820.cpp",
     "source_sha256": "1f19f52a26bbbae55864c17d73bebfeb9c0faddefb7bb003ba9c16e90853c83b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

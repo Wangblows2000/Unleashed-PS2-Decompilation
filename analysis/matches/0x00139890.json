@@ -30,7 +30,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "bf9dc34722ec7a68a6b7fae46f5c6fd78e2087a26c8101718b8dc34996e31d28",
-    "source": "src/gameplay/t132_func_00139890.cpp",
+    "source": "src/gameplay/SQFunctionProto_vfunc01_00139890.cpp",
     "source_sha256": "c291f87761cd16b9df27471a0468dff267664016a205a4123e8a48bc7e784e4a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

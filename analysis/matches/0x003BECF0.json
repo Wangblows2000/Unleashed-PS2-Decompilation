@@ -308,7 +308,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5f2d80a5b8e0fcac22621e8839de90b85f98214efad1bb571cab9f8fac4b5ba2",
-    "source": "src/gameplay/t107_func_003BECF0.cpp",
+    "source": "src/gameplay/CSonicStateBobsleighJump_Update_003BECF0.cpp",
     "source_sha256": "11aad08c43f8336d8e66f8e22ee0a7843b37caa42976f06b7a43a1edee4b5b3b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

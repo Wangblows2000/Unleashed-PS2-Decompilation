@@ -189,7 +189,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6208bd295555c996a25aaac1bd9380a5c9785f3a62b4cbe7178474ccb13b48a9",
-    "source": "src/gameplay/t89_func_001128E0.cpp",
+    "source": "src/gameplay/CStageChip_Destruct_001128E0.cpp",
     "source_sha256": "5dcfd59d0c7f786fac232f64b10491960f1b7dcc73832663aad81851a1923e05",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

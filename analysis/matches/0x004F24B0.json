@@ -272,7 +272,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "22aec18d0efc8c21d870c6c64089b6665e64246851188f375547d14925f96784",
-    "source": "src/gameplay/s114_func_004F24B0.cpp",
+    "source": "src/gameplay/TWorld_Construct_004F24B0.cpp",
     "source_sha256": "346d0fcf71d7959bd6fb595d3089557f2b5bb8d0d82e920f3f43957fe572132f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

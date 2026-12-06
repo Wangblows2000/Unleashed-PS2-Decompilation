@@ -387,7 +387,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a8ddca37c60b2bb781013ea0c35c7c0289a85aa7eda7d31d222fab9a1e7e0ba0",
-    "source": "src/gameplay/t89_func_003792D0.cpp",
+    "source": "src/gameplay/CEntrance_Destruct_003792D0.cpp",
     "source_sha256": "e3d72d03abd53b78e862ced0f00cc6f919380238844753e09185a5fbd82bf492",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

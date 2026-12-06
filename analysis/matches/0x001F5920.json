@@ -198,7 +198,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "94ea67b34be5f0059ca780ba1a5d76fc873a7bd248860fee6b1fc53022831c1b",
-    "source": "src/gameplay/s81_func_001F5920.cpp",
+    "source": "src/gameplay/SquirrelObject_CompileScript_001F5920.cpp",
     "source_sha256": "e4befd65ba1e744373187a89bbb02a9a95849c2f6baba24ca395b0b2d26233ef",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

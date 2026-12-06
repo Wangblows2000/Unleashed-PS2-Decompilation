@@ -51,7 +51,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1c06b69b42335466dc372bc512a11f6a291ce6f33079babb5e479adb7965560a",
-    "source": "src/gameplay/s8_func_000FF080.cpp",
+    "source": "src/gameplay/NeParticle_ModelMan_vfunc01_000FF080.cpp",
     "source_sha256": "2764ac5dbc5a157a23e15485eaa1cf5b54dcf191517f818cd071c6f9cce0198c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

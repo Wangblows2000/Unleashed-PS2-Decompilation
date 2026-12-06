@@ -397,7 +397,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "cdccac18b232dac150a475a692cbc0c302b3a5f5af4843bcf4d1f4791ec22ac4",
-    "source": "src/asm/asm_ENM_NIGH_func_008EE990.cpp",
+    "source": "src/asm/EnmKillerBee_Construct_ENM_NIGH_008EE990.cpp",
     "source_sha256": "317bd87356d4349d020a2daf64033f9d846871ce2d5a6864c9464adc8f304498",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

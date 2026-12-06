@@ -76,7 +76,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a19c9f44f5e6a279838c9908c727071c6dad4b663b8aabe3b66b03f93310bbf0",
-    "source": "src/gameplay/s154_func_001FD0A0.cpp",
+    "source": "src/gameplay/CShapeCollision_Construct_001FD0A0.cpp",
     "source_sha256": "6ce3455356143f3479b2d19db644cfe0a2baa48b445cacaf4d6b999071ff1d33",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

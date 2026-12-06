@@ -780,7 +780,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3f8458ceaf882022c18c7e7b574eb41c6e5a8dca470145b1c3580b993cf3c6bf",
-    "source": "src/asm/asm_v08_func_00315400.cpp",
+    "source": "src/asm/CQuaternionSq_SqCtor_00315400.cpp",
     "source_sha256": "247d6c396ea408d03f8e907fc3e3f116699efbdaf714cb4a8718ec3f159d98d7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

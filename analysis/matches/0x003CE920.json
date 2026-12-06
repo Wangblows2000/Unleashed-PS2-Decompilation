@@ -84,7 +84,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b8ca281a206ee3a91b825082823128563406486f05401302fdd68d91ea63f3e2",
-    "source": "src/unsorted/w15_func_003CE920.cpp",
+    "source": "src/unsorted/CPlayerSpeedStatePluginInvincible_vfunc00_003CE920.cpp",
     "source_sha256": "ba3fe2e3a48bf3ba75580ca571d41ae8f4d7456f32d8d822775b8ffffa5ab126",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

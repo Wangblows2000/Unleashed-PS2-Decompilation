@@ -114,7 +114,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3452829e6c55e706f7fade9ebfe545d03cfdafbd8cb81a6c27a954488d7fa6e0",
-    "source": "src/unsorted/w3_func_00360070.cpp",
+    "source": "src/unsorted/CSonicStateJumpSelectorFront_Construct_00360070.cpp",
     "source_sha256": "53035c2eea9af0cc520beb8a69a1978ef6cbc02d5bb919135b630a3c0adb25a7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

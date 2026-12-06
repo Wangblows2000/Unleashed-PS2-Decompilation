@@ -808,7 +808,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f031c82b8ef149a4cf1306570dd14dfe93b7ad1bcdf8fad362c2144450c7c1d2",
-    "source": "src/gameplay/s12n_func_00490620.cpp",
+    "source": "src/gameplay/CSonicBossShotController_vfunc00_00490620.cpp",
     "source_sha256": "a2a42356f30a93ea6580285d7123ba66db0ea603b5d4213b3c62269f9f09e2b5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

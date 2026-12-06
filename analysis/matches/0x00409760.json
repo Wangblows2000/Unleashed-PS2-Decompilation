@@ -369,7 +369,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ae2a42dfc61b195b6fd589a88568747f00fe6d47f813bce96a8e4822ca867b24",
-    "source": "src/gameplay/s130_func_00409760.cpp",
+    "source": "src/gameplay/GimCommonDoor_Construct_00409760.cpp",
     "source_sha256": "437e480ee68169ef05898290c17eec58535e6e6938d0f92b496a06de73761da2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

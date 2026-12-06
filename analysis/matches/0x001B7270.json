@@ -279,7 +279,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b5eceb4d49f9afb3d7d33ebadd37fcabeb57e4d48a40298c7f6ea9e37412babc",
-    "source": "src/asm/asm_func_001B7270.cpp",
+    "source": "src/asm/CSonicStateJumpSelector_vfunc05_001B7270.cpp",
     "source_sha256": "2cba3003d3254b355f8dc32eb9ba68bb6ae01125b0e0b72ef1447e8678093a5c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

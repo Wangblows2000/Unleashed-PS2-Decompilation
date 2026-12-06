@@ -627,7 +627,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7adce2f90073d655d7c8842dbbd8418e06c8b220bfdbbd24cc5472972dbc222f",
-    "source": "src/gameplay/s126_func_003D44C0.cpp",
+    "source": "src/gameplay/MScenario_vfunc00_003D44C0.cpp",
     "source_sha256": "18483f2338382ce1f408c96bcf71e575638049e157377c92f1d57847e42124a5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

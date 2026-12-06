@@ -128,7 +128,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e6ce801564d21fdfdca34280e630a7a4ac381e581e17f44ff29c83692b990620",
-    "source": "src/asm/asm_func_00474FB0.cpp",
+    "source": "src/asm/GimSonicShrineRobo_SendDamage_00474FB0.cpp",
     "source_sha256": "3d9ff47cf50f6abd958d0128dd1bd4c3745e136b580bd8a9b85336ff1029ed23",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

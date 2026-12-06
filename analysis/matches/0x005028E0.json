@@ -85,7 +85,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "340b42b10f0a773fe5219f5fb006220934d13ca2bd9e1a6a24e651d5743e2af4",
-    "source": "src/gameplay/s52_func_005028E0.cpp",
+    "source": "src/gameplay/CAnalysisPad_vfunc01_005028E0.cpp",
     "source_sha256": "4e16c1d6fe3cc95b6363227586e0b3cb347d82afbab744952380e561f991e7c0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

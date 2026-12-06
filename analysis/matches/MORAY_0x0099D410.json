@@ -117,7 +117,7 @@
     "executable": "PS2ROOT/BIN/MORAY.BIN",
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "7bc7af28b1c8a2c0a48e7fbe0b9e6ee3a6254539a7c3503b4f4c4cd19646fe01",
-    "source": "src/overlays/MORAY/w21_func_0099D410.cpp",
+    "source": "src/overlays/MORAY/BossMoray_CStateDrop_vfunc05_MORAY_0099D410.cpp",
     "source_sha256": "0ffe8cf32acb19ff7efc1fe8131be30d12105253d629ac8f84fab31c5498d954",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

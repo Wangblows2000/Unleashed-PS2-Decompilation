@@ -30,7 +30,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2f9c857be5fac4082a0869e687a793df2f67d344cca99ef487c014f4d96c9105",
-    "source": "src/gameplay/p5_func_00539630.cpp",
+    "source": "src/gameplay/__destroy_new_array_00539630.cpp",
     "source_sha256": "b461742032492567e6c6e91f32c4d4b81b3df4f1a03570975902bd85ccbf6e93",
     "compiler": "mwcps2-3.0.1b198-051011",
     "compiler_sha256": "41983e892a7b4a34b3ba96c2dd9d45f6a52d96a5ac4120dc479246786b124184",

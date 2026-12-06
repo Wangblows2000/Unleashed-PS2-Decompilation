@@ -122,7 +122,7 @@
     "executable": "PS2ROOT/BIN/KEEPER.BIN",
     "executable_sha256": "fb0287538e53a2031a4c67eed7608f3a9f7383c1be63c0caacc3e4be23cfbd95",
     "original_bytes_sha256": "eff37cdcf30f7ad794decafb1bc60b6ae18d01e30e7390ae1f6d37360cede8ea",
-    "source": "src/overlays/KEEPER/func_0099AF40.cpp",
+    "source": "src/overlays/KEEPER/CVector_Construct2_KEEPER_0099AF40.cpp",
     "source_sha256": "932952738dcf97761d52b967cc65599091693ea1256796768ff939c0067c3aef",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

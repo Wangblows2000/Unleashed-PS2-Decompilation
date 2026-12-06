@@ -103,7 +103,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6f9a6e97e8528f8d167de12cdd4389c2343e84866a0b49f2cb3b9f99c8a49498",
-    "source": "src/asm/asm_func_00163B90.cpp",
+    "source": "src/asm/CStateMachineBase_vfunc00_00163B90.cpp",
     "source_sha256": "44aebb9b8fb0e287910ebcf8ff13e337301ad3438a568f3631a6616639084d4d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

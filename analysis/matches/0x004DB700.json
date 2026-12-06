@@ -319,7 +319,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "11883dbf0d288092563bf87ff71504c94e01fb05ecf621fb0f4b79594d77db5b",
-    "source": "src/gameplay/t121_func_004DB700.cpp",
+    "source": "src/gameplay/CSonicStateAirBoostLinear_EnterStateBegin_004DB700.cpp",
     "source_sha256": "5b224367d12776f08f0291f20c7ef60e683fd6c5a73a830616b291e41179c1cd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

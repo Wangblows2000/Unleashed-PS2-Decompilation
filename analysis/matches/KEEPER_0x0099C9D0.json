@@ -240,7 +240,7 @@
     "executable": "PS2ROOT/BIN/KEEPER.BIN",
     "executable_sha256": "fb0287538e53a2031a4c67eed7608f3a9f7383c1be63c0caacc3e4be23cfbd95",
     "original_bytes_sha256": "5ca3d978d1b2f2cf6f9d860e1d554e9705b8cd68efb48e502912ab589b513a44",
-    "source": "src/overlays/t14_func_0099C9D0.cpp",
+    "source": "src/overlays/BossDarkGaiaThonicShockWave_Destruct_0099C9D0.cpp",
     "source_sha256": "eb1a7b4ac5889f6c87e9bb604f966fe7ad8e9db3c2d01ecad0aa69a342044603",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

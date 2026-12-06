@@ -395,7 +395,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d7d13e38a939e702c7bdc8cbe41232d05ef09ade928564c1f4bc81510cd3549d",
-    "source": "src/unsorted/w15_func_002B2DC0.cpp",
+    "source": "src/unsorted/CPlayer3DNormalCamera3_Construct_002B2DC0.cpp",
     "source_sha256": "a408cf90f6f3e240519d3d7d2f44cafc2065e8ff5321fb3e9dc824e33d96006d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -61,7 +61,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "50e09c6d22df3da57e80cffe98095a4e9e96b89587708a1cb27133b5d167d8b1",
-    "source": "src/gameplay/t03_func_000DA100.cpp",
+    "source": "src/gameplay/NNTexList_Construct_000DA100.cpp",
     "source_sha256": "db4c33be61bfe601b32a77ad84e4ce637fd8d5fbe4e34aeffc9b70e3220c8884",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

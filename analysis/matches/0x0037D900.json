@@ -408,7 +408,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c15dd01344e55c662b7b6a2cfab548aa9209ef410eb96fd0c3f5c7bc24c4eb52",
-    "source": "src/asm/asm_func_0037D900.cpp",
+    "source": "src/asm/EnmBraveHeart_vfunc03_0037D900.cpp",
     "source_sha256": "e0f9b98437b41d10bca8fb1fceedf4724e9e0a2098f613d8fe250f7e96ffd1ee",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

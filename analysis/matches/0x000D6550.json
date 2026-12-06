@@ -195,7 +195,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "68f25a76f307e8801fbdf282edaaa2c35ef4dd354b8096adc4e9ffa5f3b6e565",
-    "source": "src/gameplay/s58_func_000D6550.cpp",
+    "source": "src/gameplay/Heap_Alloc_000D6550.cpp",
     "source_sha256": "f093f5262e0f67a8f37f265424379a95f473157583f1792a342f033fe521eb7d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

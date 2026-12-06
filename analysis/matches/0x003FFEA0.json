@@ -199,7 +199,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7c4dfce2282163e0b0ee819c052ac04788e9f38a86458f588f7c74e35337d71e",
-    "source": "src/gameplay/s145_func_003FFEA0.cpp",
+    "source": "src/gameplay/GimSonicJumpSelector_SendMsgHitJumpSelector_003FFEA0.cpp",
     "source_sha256": "8322c7345e7d0df5713c264796d5b871478f65ff2f383d5eec13c98119e26937",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

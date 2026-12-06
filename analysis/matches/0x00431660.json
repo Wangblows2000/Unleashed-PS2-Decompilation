@@ -203,7 +203,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d28dad1a6cc937d77da6226cc112731e28fa97b635201428588d5c9ff9a5ccd1",
-    "source": "src/asm/asm_v02_func_00431660.cpp",
+    "source": "src/asm/GimSonicCannon_SendHitTrickJump_00431660.cpp",
     "source_sha256": "48d7936f56d6b3f578d3f6d584758a3f6793ddd65c3ad3b52acf9bf699d1ef84",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

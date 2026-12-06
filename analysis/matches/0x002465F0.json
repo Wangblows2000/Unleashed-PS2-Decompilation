@@ -1509,7 +1509,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9a0daa47b64b487fb2364bae286add8e32dc2eaa2e7ebbb95e7d64c6251d802c",
-    "source": "src/asm/asm_func_002465F0.cpp",
+    "source": "src/asm/CEvilSonic_vfunc02_002465F0.cpp",
     "source_sha256": "9b0c582f071b5276d512aca160278ceb783d1a68fe0213464b38c158a43dfa26",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

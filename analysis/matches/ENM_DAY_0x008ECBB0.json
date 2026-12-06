@@ -168,7 +168,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "4841b135aa8700658ab26884ab1d47bae51a550b69daa4d7124815f6ad61f040",
-    "source": "src/overlays/ENM_DAY/w21_func_008ECBB0.cpp",
+    "source": "src/overlays/ENM_DAY/EnmMoleCannon_CStateSpawnIdle_vfunc05_ENM_DAY_008ECBB0.cpp",
     "source_sha256": "933b700a99a8295178faf04fb2d05a413af863e37a5db33db4a0ece8e7a9217d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -54,7 +54,7 @@
     "executable": "PS2ROOT/BIN/DRAGOON.BIN",
     "executable_sha256": "d92b121e4d49570d3cc3b7d21c2e06268f9212e3dd815dee132cea03956b9988",
     "original_bytes_sha256": "89ccf6e6536113c772f266c585cbf00eab5500e2b548846a48715c15eea36739",
-    "source": "src/overlays/DRAGOON/func_0098F2F0.cpp",
+    "source": "src/overlays/DRAGOON/BossEggDragoon_CState_Excite_vfunc04_DRAGOON_0098F2F0.cpp",
     "source_sha256": "ababdedc77eadf003adf632d4b5addd143c9b2d1cca60ee4ba77f57303beab7c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

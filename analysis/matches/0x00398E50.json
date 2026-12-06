@@ -250,7 +250,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2ecd720c263b469eefabdb2144c0ca8017cc673603e3c30343dd73718b7a30f7",
-    "source": "src/gameplay/s87_func_00398E50.cpp",
+    "source": "src/gameplay/StaticGimSonicRocket_Construct_00398E50.cpp",
     "source_sha256": "f3e47671b5d302f8aff7eae199c7c58ecad88bece0807e3121e0dc791f5a248e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

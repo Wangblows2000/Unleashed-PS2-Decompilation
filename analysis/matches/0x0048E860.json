@@ -520,7 +520,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cd6f6c1dd5c9a4f4d8df2dfa6fd941472bfab55ca8807796fa3b480d9a3634db",
-    "source": "src/gameplay/t124_func_0048E860.cpp",
+    "source": "src/gameplay/CSonicBossBatteryController_vfunc00_0048E860.cpp",
     "source_sha256": "d44097be3e4737811c9aa43e93e8b3eae4b8d8a990bb0b1dac4d21a919bf77bd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -93,7 +93,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d1c359e099191fb625856e7d067bfc80dc9122af1770a0f44dbbb951eaa17e03",
-    "source": "src/gameplay/t04_func_000F22B0.cpp",
+    "source": "src/gameplay/MDebugSelect_vfunc01_000F22B0.cpp",
     "source_sha256": "e6afe4dbc826fe5bd9e435db5beb2d100ee8d324c980268f3668e7e1957f2a24",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

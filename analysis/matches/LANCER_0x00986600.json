@@ -95,7 +95,7 @@
     "executable": "PS2ROOT/BIN/LANCER.BIN",
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "43049cc385820fecd1e06eeb83d33d9316842eba54a2cc09831347875763e4bc",
-    "source": "src/overlays/LANCER/func_00986600.cpp",
+    "source": "src/overlays/LANCER/BossEggLancer_vfunc05_LANCER_00986600.cpp",
     "source_sha256": "bf49edac4beed0487035e33f2999dfd438cf7d1e157f4a3d6173f8a77a5babca",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

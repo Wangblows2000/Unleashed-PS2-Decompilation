@@ -356,7 +356,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "26c79ebb5564ed4be3b14affbf447f4a169a1d17daf531a43878a47fbbcdc34c",
-    "source": "src/gameplay/s130_func_0041D5C0.cpp",
+    "source": "src/gameplay/GimRing_Construct2_0041D5C0.cpp",
     "source_sha256": "f331378b994997934790ef261544073ac386319cb5159385f5e6d9dc7b258eb3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

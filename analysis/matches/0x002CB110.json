@@ -279,7 +279,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "291919aba8a7715220a6f6533d1b941d85f9a43e7478de6bd98d41e15df3f66e",
-    "source": "src/gameplay/t89_func_002CB110.cpp",
+    "source": "src/gameplay/WorldMap_Destruct_002CB110.cpp",
     "source_sha256": "f34017fc016c8da2964938dc5a5f0411b1abad0037b14e061f256b4d39f0ef15",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

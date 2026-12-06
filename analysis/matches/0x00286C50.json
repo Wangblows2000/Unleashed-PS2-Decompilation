@@ -62,7 +62,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6a2b3b36e96a53c19b8f767636e6a461c38f838ef517908ed1860d1e0b0cde5e",
-    "source": "src/gameplay/s25_func_00286C50.cpp",
+    "source": "src/gameplay/CsdmScene_ResetState_00286C50.cpp",
     "source_sha256": "81896edc4b06a1eca71091f4a56d7c73b3eea8a49ef9f6cbc349946bf1188d53",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

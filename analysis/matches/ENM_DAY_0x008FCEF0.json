@@ -257,7 +257,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "c1678a6e63ef91baefe2636f08e20fd83ef5c8fc75911db4fef1f1061f47ec44",
-    "source": "src/overlays/t46_func_008FCEF0.cpp",
+    "source": "src/overlays/EnmEggFighterShield_CStateSideSlideAppear_vfunc05_ENM_DAY_008FCEF0.cpp",
     "source_sha256": "610ca0fe63b40b19ee7b9c9aa630314dbfeba11e1f9342a87ada08d3ff68341c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

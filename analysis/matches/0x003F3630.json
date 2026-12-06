@@ -484,7 +484,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e78778210194f3a2438a199efbba8bf0d22e42a1024e35a83c5030ecf4fb54d3",
-    "source": "src/gameplay/s128_func_003F3630.cpp",
+    "source": "src/gameplay/TChipTalk_Construct_003F3630.cpp",
     "source_sha256": "9349ebebcf7128e369228c68743eec388f39f487e4b37d3c6c1377638f1d33c0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -169,7 +169,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c7a1aa0106d868e0dad737e673528228443e7318831e905172a1d67ad1d8addd",
-    "source": "src/gameplay/s78_func_002FDB50.cpp",
+    "source": "src/gameplay/SharedPtr_CFontConverseGroup_Construct_002FDB50.cpp",
     "source_sha256": "d1743c154c83eb106eb343bb1aaa2e088b6ade80b7d4b9aa8a71281ac34caf41",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

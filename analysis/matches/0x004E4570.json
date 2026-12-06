@@ -615,7 +615,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f6121e48f2dcb44a7a996d3a05611e60242a98b5ba66d5bfd6830df40ee3d775",
-    "source": "src/gameplay/s170_func_004E4570.cpp",
+    "source": "src/gameplay/ClassRadarMap_Construct_004E4570.cpp",
     "source_sha256": "b677fb98a4d8c832eaf82dc83decb3074e6e4cb2f546963579ca1016926ea62d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

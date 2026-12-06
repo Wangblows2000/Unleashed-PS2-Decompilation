@@ -30,7 +30,7 @@
     "executable": "PS2ROOT/BIN/LANCER.BIN",
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "0f200453ed5a21c372aec088e2c566900e71e9170677491dfcd1a2593bece6e7",
-    "source": "src/overlays/LANCER/func_0098E870.cpp",
+    "source": "src/overlays/LANCER/BossEggLancer_CStateWallLaser_vfunc04_LANCER_0098E870.cpp",
     "source_sha256": "6fdfa594daaf77a7e5db18427fc8d039720463bd9f07b7be15d8bdf124fe9214",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

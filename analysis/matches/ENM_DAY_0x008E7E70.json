@@ -438,7 +438,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "2cae39cdb2968a0a320ca1d5a891dcfa30d63de392bfb9c9ce0f89bd000c0560",
-    "source": "src/overlays/t48_func_008E7E70.cpp",
+    "source": "src/overlays/EnmThunderBall_Destruct_008E7E70.cpp",
     "source_sha256": "4100f18f3958deea29ccb70b1902728b0466b8c36a42a66c442b3f0288fd18fb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

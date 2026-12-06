@@ -259,7 +259,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "df09f6cb1de22bf5c3d73c145b7e4100279f6aa5e94c67de0d20a751757db35a",
-    "source": "src/gameplay/t87_func_002BFAB0.cpp",
+    "source": "src/gameplay/CBoxCastColumn_vfunc00_002BFAB0.cpp",
     "source_sha256": "0d95124229a0a14c9d36697dcfe123bb2cadb360b24bc0ad9be14d71eb40133e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

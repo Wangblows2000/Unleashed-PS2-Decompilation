@@ -2234,7 +2234,7 @@
     "executable": "PS2ROOT/BIN/KEEPER.BIN",
     "executable_sha256": "fb0287538e53a2031a4c67eed7608f3a9f7383c1be63c0caacc3e4be23cfbd95",
     "original_bytes_sha256": "f52b112caaf9d4a41b1904dc7d08eb0976ed6bf7c4bdd6781938ef495c81fb44",
-    "source": "src/overlays/t55_func_0099A8A0.cpp",
+    "source": "src/overlays/CNutsDarkGaiaThonicParam_vfunc00_KEEPER_0099A8A0.cpp",
     "source_sha256": "7484e75714e9f46a69df0ea769e92bfe7307040aceb86bdc79dbfd063f8a61cb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

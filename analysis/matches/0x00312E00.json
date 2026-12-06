@@ -2274,7 +2274,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "dcd1b4d4a8834344c761ed81c56665c7f45d353a93d0b0a0017cf20348065f94",
-    "source": "src/asm/asm_v13_func_00312E00.cpp",
+    "source": "src/asm/CQuaternion_SqRegisterClass_00312E00.cpp",
     "source_sha256": "b33d8d8a74b3acdeca3d89b0b8f20631ab726f1329672c4d5659e84444c720c4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

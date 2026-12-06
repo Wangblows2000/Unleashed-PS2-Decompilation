@@ -282,7 +282,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "48cab8fc2e03201ecc041e0dee5cbd57ecda069c7214ae91723645c1ae5a6150",
-    "source": "src/gameplay/s149_func_004F70C0.cpp",
+    "source": "src/gameplay/CSDLIB_CReadFileDefaultPS2_vfunc01_004F70C0.cpp",
     "source_sha256": "8c54a4a03299702a8cddabbd77fe39cfbd12eae10b55d779221df5ff713aa964",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

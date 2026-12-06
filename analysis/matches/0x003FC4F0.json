@@ -343,7 +343,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "fccb5d5db5f7921f30e73b5da6785d965d2d96b5cfeb5251a8df23d6e5ce437d",
-    "source": "src/asm/asm_func_003FC4F0.cpp",
+    "source": "src/asm/CNutsMovie_SqRegisterClass_003FC4F0.cpp",
     "source_sha256": "cdd12a32710f1c6a382d3a80271dae1ebed3d36b330fd787bf8c7c29d16aadaa",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

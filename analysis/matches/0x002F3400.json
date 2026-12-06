@@ -149,7 +149,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "da43c8be28297672e493992a70acdbabff0f90a62648d354260b95c5b240d76e",
-    "source": "src/asm/asm_func_002F3400.cpp",
+    "source": "src/asm/CNutsEvilMotion_vfunc00_002F3400.cpp",
     "source_sha256": "6dd8b1921db39d38a44bf3abb988df9d1010d1a4fd11533c1aed3765c5d49a58",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

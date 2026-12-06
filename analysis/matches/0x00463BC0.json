@@ -380,7 +380,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8868674af451fc2a3807e6e6bbd2dc759a1c778bd99e18488737b928ee0942cd",
-    "source": "src/gameplay/s136_func_00463BC0.cpp",
+    "source": "src/gameplay/GimEvilCircleEdge_Construct_00463BC0.cpp",
     "source_sha256": "b25530cfc5e7497a8ba6f8b26e3e14de6caa67823c97f9018a6a043083a97490",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

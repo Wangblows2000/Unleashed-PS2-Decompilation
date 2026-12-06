@@ -380,7 +380,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0b982f9792d67bdd5b967908ca236162a4f4a071fa8cb86d3455dca8c00646c2",
-    "source": "src/gameplay/s138_func_0047F920.cpp",
+    "source": "src/gameplay/GimEvilElevator_Construct_0047F920.cpp",
     "source_sha256": "5688d5f329553474f3df60f94845d5dbb6c8b99f10c114b816ebc5fbd9e9a69c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -95,7 +95,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "2894918d43bc7a0c7919f27ed4bb86fb8973fcd68c8070c6db81a1962cdcf47f",
-    "source": "src/overlays/ENM_NIGH/w17_00963110.cpp",
+    "source": "src/overlays/ENM_NIGH/EnmReckLess_CStateSleep_vfunc05_ENM_NIGH_00963110.cpp",
     "source_sha256": "154caf0097995e2ecfaa697a0b7e466cabb4fb08147d7fca70aae0499f586abc",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

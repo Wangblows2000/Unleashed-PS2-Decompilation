@@ -1032,7 +1032,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b48e6dc72258c701001e27f3bf5967611994d67e2bbe942762cfd6d9a92297fa",
-    "source": "src/asm/asm_func_0035A1D0.cpp",
+    "source": "src/asm/HeapManager_SqRegisterClass_0035A1D0.cpp",
     "source_sha256": "25bc071733a4379b46c0391e2aeb4b5d2a7eed0768a4a7dc8a6d9a80ed417112",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

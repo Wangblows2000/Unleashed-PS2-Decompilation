@@ -282,7 +282,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b590ce0d7d66c3c9714bb2cd1557406dc0a9f939f823e968c53132f208f54b5f",
-    "source": "src/gameplay/s111_func_004CDDC0.cpp",
+    "source": "src/gameplay/GimEvilBoxGenerator_Construct_004CDDC0.cpp",
     "source_sha256": "91c9a951dc3f4fc3255e48e92b5fac1c74c6cc8104fb09594ed7e38ebb1b6f17",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

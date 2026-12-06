@@ -402,7 +402,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "32618ba88de55e66b9070179629e3b0ac16c3b1f50f805d47261426013a91908",
-    "source": "src/asm/asm_v16_func_003C8370.cpp",
+    "source": "src/asm/ModeSwitch_SqRegisterClass_003C8370.cpp",
     "source_sha256": "5aaa2a4faf8aff8f2557c61d19d1b74dba3582f3aee2a9389f0e694ebaae4326",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

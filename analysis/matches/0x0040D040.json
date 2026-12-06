@@ -126,7 +126,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4227e13e298b711ffd8bbe4f40800a3066d0059b158542c1d3a045ee5661a498",
-    "source": "src/gameplay/s42_func_0040D040.cpp",
+    "source": "src/gameplay/MLoad_Destruct_0040D040.cpp",
     "source_sha256": "bd454af812757c9e3f5f62c8a6a015a3f57b92b618be93e2230e5db0e9fef6c1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

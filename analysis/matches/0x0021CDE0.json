@@ -559,7 +559,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "aa71adfbcbd1a45d2c3445bc24f1d2bce730cf74af99bd30c301e57c743994ad",
-    "source": "src/gameplay/t127_func_0021CDE0.cpp",
+    "source": "src/gameplay/CAnim2dObject_SqPlay_0021CDE0.cpp",
     "source_sha256": "29cedc3414bb8504bdf1b6e8bbcddfec1f079914e41a6f89413cdcc68154e543",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

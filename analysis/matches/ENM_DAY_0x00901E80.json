@@ -657,7 +657,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "a9e9db71d4ef32151e5e629256641bb642d1db680480f74474beb6d2bb1a7305",
-    "source": "src/overlays/ENM_DAY/w15_func_00901E80.cpp",
+    "source": "src/overlays/ENM_DAY/CNutsEggFighterShield_vfunc00_ENM_DAY_00901E80.cpp",
     "source_sha256": "585a0b330b781a362687671af1194210eaa2503e37e1466c147bbaaea7210230",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -181,7 +181,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d44167eb74f0b47aec53aa718aa17083afeff5082b92cdc8444e8c2865eff149",
-    "source": "src/gameplay/s109_func_0033F6C0.cpp",
+    "source": "src/gameplay/CConverse_vfunc00_0033F6C0.cpp",
     "source_sha256": "7953208527a4e5974502be58f8aa4d919136c0b3e6c18b7cc0e195e45eabb404",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

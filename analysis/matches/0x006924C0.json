@@ -360,7 +360,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d790bd85f5773c56dfc3188e3829a8d4bd0760176f2a5dbb8fc53519ef893187",
-    "source": "src/gameplay/s12k_func_006924C0.cpp",
+    "source": "src/gameplay/GimSonicCollision2_SendQuickStepQTE_006924C0.cpp",
     "source_sha256": "bfefa53de8642ca48e4144d882aa0499ae3514754013975f76e83d316b616343",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

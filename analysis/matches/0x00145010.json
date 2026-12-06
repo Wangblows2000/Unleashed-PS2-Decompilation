@@ -16,7 +16,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0df42c4a510ef45e6e598ae583b2f3b3b3c4f5953bd2737a8d8aae83e5bd3dcc",
-    "source": "src/gameplay/s38_func_00145010.cpp",
+    "source": "src/gameplay/SQClosure_vfunc03_00145010.cpp",
     "source_sha256": "4af4600805fcf879fe4c756666f60891ee95e1082c224e95fc2e1766c87eedc5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

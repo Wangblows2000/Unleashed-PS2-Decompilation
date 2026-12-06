@@ -343,7 +343,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3bd5b9710283fab00146c3d421da3ce9a35c8d291c60d694375d33f569fe2893",
-    "source": "src/asm/asm_s12o_func_00476280.cpp",
+    "source": "src/asm/GimSonicShrineRobo_vfunc03_00476280.cpp",
     "source_sha256": "1e9560eb584e4637737adb96a0149159e2bf0143ea198a0a0d64adbddf47f091",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

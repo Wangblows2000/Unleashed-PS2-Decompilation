@@ -104,7 +104,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "48520f12dce98e7ff0201a4384cc859b6bd6c7dcf0b74914a640b0521d9027d4",
-    "source": "src/gameplay/s46_func_0015CCB0.cpp",
+    "source": "src/gameplay/_stream_tell_0015CCB0.cpp",
     "source_sha256": "ad831b0a97b55ae8b3264f15c36569f9c612e9c5bf25be55986d13a065ca6c05",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -297,7 +297,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9eb5eaca723bf1b51d5d63dacf6b3f81f1eae516067efcd4fa1b91b3b697a308",
-    "source": "src/gameplay/t91_func_00473D20.cpp",
+    "source": "src/gameplay/GimSonicShrineRobo_Destruct_00473D20.cpp",
     "source_sha256": "b01270de76c33c2d907cb8eaec7c72ad03bf35fbd77b0e5cdbd7fe9bac1a773e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

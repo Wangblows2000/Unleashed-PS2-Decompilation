@@ -226,7 +226,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2c899a2448d146d24d835fd40f64e0cae4099daa6bd291b3ba15e4ec9e342153",
-    "source": "src/gameplay/t125_func_002A1FD0.cpp",
+    "source": "src/gameplay/SimpleModel_SqChainPlay_002A1FD0.cpp",
     "source_sha256": "a4e3b5c60a315e3890a14a5d1f7dc594b084a3341a06db1b91786e745dbc894c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

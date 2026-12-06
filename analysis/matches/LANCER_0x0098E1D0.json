@@ -41,7 +41,7 @@
     "executable": "PS2ROOT/BIN/LANCER.BIN",
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "65f23e3b9031611e9965e78602c768018d39106b0abbd8fa1c218b157d3f23f6",
-    "source": "src/overlays/LANCER/func_0098E1D0.cpp",
+    "source": "src/overlays/LANCER/BossEggLancer_CStateNapalmAttack_vfunc04_LANCER_0098E1D0.cpp",
     "source_sha256": "36822c52ea67092c94ba86a27dcc473a6c63fe3e6de12af6a82788964814890a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

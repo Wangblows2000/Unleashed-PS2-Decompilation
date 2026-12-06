@@ -369,7 +369,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2d6814402b21a3049e3838c0378ad10c730ae04e790d3b7307894f80253f158d",
-    "source": "src/gameplay/t94_func_00358350.cpp",
+    "source": "src/gameplay/GimEvilPendulum_Construct_00358350.cpp",
     "source_sha256": "685a59c87b9033868fd9a17b4e591c5e967866f4f112d422492a4fe556b5a901",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

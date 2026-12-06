@@ -94,7 +94,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b419364b2823ab3952205595ad6f4866820fbbf34c511a88e3ba70c07f0d5528",
-    "source": "src/gameplay/s81_func_001F2440.cpp",
+    "source": "src/gameplay/CD_CVector_31_Destruct_001F2440.cpp",
     "source_sha256": "fa5ec67e7c9d70efba19bd1164197278d5237100c29b85d1982d0caeb32d3668",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

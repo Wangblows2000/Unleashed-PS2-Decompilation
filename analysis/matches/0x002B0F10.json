@@ -328,7 +328,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "23a466d2431c8037bff1250611d9d5321017ad35e0b4514a9c53a777208037e3",
-    "source": "src/gameplay/t100_func_002B0F10.cpp",
+    "source": "src/gameplay/CPlayer2DNormalCameraNew_Destruct_002B0F10.cpp",
     "source_sha256": "c2915ee02af236267419b6fd48e871f815410ba9d7d6f8b2dc3389690bef69b1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

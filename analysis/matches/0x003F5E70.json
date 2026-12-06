@@ -1114,7 +1114,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "23674426259c0ecfcf1ea74fe4532d0f68d85f48acff2329499b2b1d2f9fb388",
-    "source": "src/asm/asm_func_003F5E70.cpp",
+    "source": "src/asm/TChipTalk_SqBindMethods_003F5E70.cpp",
     "source_sha256": "8954ea2df64c9a3a83e1c95ebc5b4b5c5cbd0897d82d896d665205ddc1a3d03f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

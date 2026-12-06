@@ -151,7 +151,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ab7a4ab317dcbb2df99a4df1dc6ab2fe42f2b1093029a8eed8e971c11dfb1f43",
-    "source": "src/asm/asm_func_00326050.cpp",
+    "source": "src/asm/GimEvilSpew_Destruct_00326050.cpp",
     "source_sha256": "3853876c06be6e32da9ca6375c6d8933d898ebe875b7fa04ff04373bb64b3748",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -30,7 +30,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9ee26a726acdfc0c7b74133ac9645f07aa2f0b05710e6ea082f29f259b79f21b",
-    "source": "src/gameplay/s20_func_0023AA00.cpp",
+    "source": "src/gameplay/boost_detail_sp_counted_impl_p_CConvexShape_vfunc01_0023AA00.cpp",
     "source_sha256": "ef2512c4097cd5746ec816aa4cb650cc463f14b895ac917c9ac30cf220ece9e9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

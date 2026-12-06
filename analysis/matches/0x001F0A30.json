@@ -135,7 +135,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "64c95772ce9d9e08badd8965695d6c6466d2ee95471b4959232fc48bc7a0b664",
-    "source": "src/gameplay/s16_func_001F0A30.cpp",
+    "source": "src/gameplay/Message_MsgHitRigidBody_Construct_001F0A30.cpp",
     "source_sha256": "0f3be37842e13d36924f3a7bb6688cfe4684c8aed0e24504230c6719c0f98e46",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

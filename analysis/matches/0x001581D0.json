@@ -116,7 +116,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "195a6dd165cc366a7c63e0b858c685b06ee18409939f994e90e6559b95b7cc1d",
-    "source": "src/gameplay/s38_func_001581D0.cpp",
+    "source": "src/gameplay/_blob__nexti_001581D0.cpp",
     "source_sha256": "aa3915ccbdb373e3d94174111046108f504b8fc36c7056618187ffe088040137",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

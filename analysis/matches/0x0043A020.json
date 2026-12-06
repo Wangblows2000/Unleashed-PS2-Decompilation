@@ -257,7 +257,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d8c58b078d5aab991cb29436e5eab7a4618a6be9d860b7b59b2e93d306ad466f",
-    "source": "src/gameplay/w20_func_0043A020.cpp",
+    "source": "src/gameplay/clNPCTalk_SqLoadTalkPack_0043A020.cpp",
     "source_sha256": "d78bb86385d3360ab6b9c9ecd8d50eae663f96990eb21876fbf5be02c77ed251",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

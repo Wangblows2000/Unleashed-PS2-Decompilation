@@ -51,7 +51,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b8017ae40030ef01a22e093ffde5c2b801342c68160953972ed1985aebba4969",
-    "source": "src/unsorted/w15_func_00114310.cpp",
+    "source": "src/unsorted/CSfxNodeInfoTerrain_Construct_00114310.cpp",
     "source_sha256": "0532dfb99bed18cf378ef2d5edb98e079041f733f829141d04b7bed375ee8245",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

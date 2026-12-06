@@ -321,7 +321,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4500946b63c67dbf19f3951477ab251be40b885ab2e7af6617fa8d97a88263b8",
-    "source": "src/gameplay/t97_func_001FB890.cpp",
+    "source": "src/gameplay/CPhantomUnit_LoadPackfile_001FB890.cpp",
     "source_sha256": "06094304f2c468d8de1f281a5e884811442402aedf2dae21762e0b0ff28f9f1e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

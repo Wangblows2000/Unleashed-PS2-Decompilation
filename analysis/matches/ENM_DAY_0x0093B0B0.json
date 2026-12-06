@@ -212,7 +212,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "3516753c5c6829c62212dcb105dedd7c7f1d9c5cb64ab2648a528790ad7b67eb",
-    "source": "src/overlays/t25_func_0093B0B0.cpp",
+    "source": "src/overlays/EnmEggTyphoon_CStateAttack_vfunc05_ENM_DAY_0093B0B0.cpp",
     "source_sha256": "d2852b6ed2a5bb0cabbe3b7ac3f544994aa197dfdd0973f7504fd733903f4317",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

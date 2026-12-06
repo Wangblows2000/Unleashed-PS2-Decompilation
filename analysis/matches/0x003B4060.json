@@ -169,7 +169,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "096e2e2cb467831af8c8be4de0f073f9b98b94fc840faf7ddcd2b8521d2718d4",
-    "source": "src/gameplay/s92_func_003B4060.cpp",
+    "source": "src/gameplay/CsdDisp_Destruct_003B4060.cpp",
     "source_sha256": "4008efa9b0113ed676d06b7740cfd07a3be914c480636f274807de0c90a2e680",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

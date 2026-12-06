@@ -149,7 +149,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "eef5122f90cbe3dedeeff0b4f72c56cc61c2d28e87612d1bc17dea1a19684a9c",
-    "source": "src/asm/asm_func_004A82A0.cpp",
+    "source": "src/asm/GimSonicDGFeeler_SendMsgDamage_004A82A0.cpp",
     "source_sha256": "9fd1c5343e47d5e41938b1732483e66ec53e9adf1d5bddfd7bc7d93b19a87b04",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

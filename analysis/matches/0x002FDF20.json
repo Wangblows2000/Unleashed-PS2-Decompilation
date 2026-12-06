@@ -40,7 +40,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "605535b6cd76289a246b0c9305a106f2d400fb23dd46a9e67ebcc85dc4ef76f5",
-    "source": "src/gameplay/s30_func_002FDF20.cpp",
+    "source": "src/gameplay/boost_detail_sp_counted_impl_p_CFontConverseRuby_vfunc01_002FDF20.cpp",
     "source_sha256": "458fd164b7d77310eae393b5dc68fb680e3bdbc3276ea9b9ca6669d71158ff89",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

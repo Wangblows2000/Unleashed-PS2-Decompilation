@@ -84,7 +84,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "aaa5458fcf42e1b146c35f99bc604a323d6ddc3fa2a7b5957f63c622795e33c9",
-    "source": "src/gameplay/s8_func_00101060.cpp",
+    "source": "src/gameplay/NeParticle_Texture_Destruct_00101060.cpp",
     "source_sha256": "42d8d2f7d1214be345baf7ed25c5bdc39fc61d8ac22e9e634933aeab856d6a8e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

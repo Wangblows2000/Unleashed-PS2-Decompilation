@@ -192,7 +192,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "60dcdc670e4a0a716dba72d9884d9c2e09bcf23b3fd5fc83822fde3040b19860",
-    "source": "src/asm/asm_v02_func_00410FD0.cpp",
+    "source": "src/asm/GimEvilCrank_Destruct_00410FD0.cpp",
     "source_sha256": "945e80db10f44f40782881f2e921ba6c99e53359572e250557e4b4ca6256e763",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

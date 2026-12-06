@@ -124,7 +124,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f7e98ce46aba7d22427d91855c036726d3cb81cc92d025a709a2685e63a9105c",
-    "source": "src/gameplay/s23_func_00279620.cpp",
+    "source": "src/gameplay/ChkaBoneSpring_Construct_00279620.cpp",
     "source_sha256": "b0d456d495949db5706e8101399e055f4b4b6bc9b961196cb0a72e19b55ff064",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

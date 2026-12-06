@@ -1002,7 +1002,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "280f52d9c79bb4295f6f0d19b79a07c44a6f6cde9b73ce505d0fa40b1b14fef4",
-    "source": "src/gameplay/s12i_func_00489D50.cpp",
+    "source": "src/gameplay/CSonicBossLaser_Construct_00489D50.cpp",
     "source_sha256": "af1a48769535b986c4c49a9404895a6e15417e30f5ac41f7efbfedf554e51048",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

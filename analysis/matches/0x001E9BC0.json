@@ -281,7 +281,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7cdf8a67e7bd2c66837a10a2d0a2ef9cf0e930814d49f851a22c0e923248fb14",
-    "source": "src/gameplay/t113_func_001E9BC0.cpp",
+    "source": "src/gameplay/SqTable_ReadUCharToAnyMap_001E9BC0.cpp",
     "source_sha256": "a66ea71ff011c37c4ab913e3012b3a6393fd5beab9c935ae8f5b9a0a5923a868",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

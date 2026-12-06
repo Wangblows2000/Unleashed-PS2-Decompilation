@@ -209,7 +209,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5f69406e73edef56ef11ba1895186904ee06145144c1240d30fbbe9a3962f28a",
-    "source": "src/gameplay/t91_func_00288680.cpp",
+    "source": "src/gameplay/RbTree_InsertNode_U64KeyNodePtr_00288680.cpp",
     "source_sha256": "c7d32e3d7f971d8d044147dd9ee7dfa784d0545b34aaaa3aa43872fa665bd396",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

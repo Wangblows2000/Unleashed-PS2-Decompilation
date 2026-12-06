@@ -985,7 +985,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "20fc7ba84d07c26fb8ffd282581513fd944d8fe1a89d8b6ea23c0de2b5bf02ce",
-    "source": "src/overlays/t69_func_008E94E0.cpp",
+    "source": "src/overlays/EnmThunderBall_CStateAttack_vfunc05_ENM_DAY_008E94E0.cpp",
     "source_sha256": "9e306b41b7cda4a1026b635f0fa57407cb434933ec782f03fd8a9fa1e857e832",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

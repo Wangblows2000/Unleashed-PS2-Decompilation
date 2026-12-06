@@ -251,7 +251,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4ae6c529bd3dc0dedb5f9b9fd39d02c5c5e57cf2679f4a9f3e9a18321c4d7fd9",
-    "source": "src/gameplay/s111_func_004D5040.cpp",
+    "source": "src/gameplay/clConsoleModel_Construct_004D5040.cpp",
     "source_sha256": "fbf7714b4bb87e971c7109b99758d5513f1c1220c742ab6c17419cf328703b71",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

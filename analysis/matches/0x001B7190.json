@@ -170,7 +170,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7438a35ad4de9f2ad21fff3cb0147f7d96b38273990d5a70f14ff224d31b4976",
-    "source": "src/gameplay/s55_func_001B7190.cpp",
+    "source": "src/gameplay/CSonicStateJumpSelector_vfunc04_001B7190.cpp",
     "source_sha256": "485884f434d2acbb0523242ae55ccab9a0535222ee9a37c6ab0113571fd951b2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

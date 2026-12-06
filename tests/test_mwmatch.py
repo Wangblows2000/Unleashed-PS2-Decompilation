@@ -216,7 +216,7 @@ class RegressionTests(unittest.TestCase):
         self.assertIn("size differs: compiled 36 bytes, original 32 bytes", out)
 
     def test_002392E0_normalized_verified(self):
-        rc, out = run_match("src/unsorted/func_002392E0.c", "0x002392E0", "24")
+        rc, out = run_match("src/unsorted/CPathDatabaseWrapper_Construct_002392E0.c", "0x002392E0", "24")
         self.assertEqual(rc, 0, out)
         self.assertIn("NORMALIZED (symbols verified)", out)
 

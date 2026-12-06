@@ -116,7 +116,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ce8d37c2b3e21d943a426bc6dd7c27b140b23f8a9a7966c7f8d8ebb77ba3f851",
-    "source": "src/gameplay/t67_func_002B9280.cpp",
+    "source": "src/gameplay/FreeCursor_Destruct_002B9280.cpp",
     "source_sha256": "9d1868f9b48b764069b9229a9fa12dc5ff4d791a724529847bb2725562557f66",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

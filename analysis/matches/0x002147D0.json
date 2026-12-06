@@ -62,7 +62,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6d923a4a20b40a78192bb6997e115078c00d2d4b28fd4d20f0c08080b9c306a5",
-    "source": "src/unsorted/w15_func_002147D0.cpp",
+    "source": "src/unsorted/CRigidBody_Construct2_002147D0.cpp",
     "source_sha256": "980ec32d12512b37484f7e1e78414c8345feda886fe942830523ecc7dd2aee54",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

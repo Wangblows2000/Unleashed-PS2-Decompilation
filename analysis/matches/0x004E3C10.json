@@ -444,7 +444,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "60c736e4022412e4683910366b766121072c3e424599ea6326dc7d971b4ca019",
-    "source": "src/gameplay/t93_func_004E3C10.cpp",
+    "source": "src/gameplay/ClassLifeGaugeManage_Construct_004E3C10.cpp",
     "source_sha256": "36ec377121b09b0e1342a79f0cd22da8d6def47bc0c312c453a073b2d41eaeed",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

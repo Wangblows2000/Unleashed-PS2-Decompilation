@@ -291,7 +291,7 @@
     "executable": "PS2ROOT/BIN/GAIA_2ND.BIN",
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "6db3eae41c86b7364ecdde39b08d7de1e81a1f24b9975277c94f9f53918847f1",
-    "source": "src/overlays/t31_func_0099B280.cpp",
+    "source": "src/overlays/CDarkGaiaSecondShotOrb_Construct_0099B280.cpp",
     "source_sha256": "d229ab0d259ce75a4525790ecb163f2eeda9ec640c5672dc778cab7c9b32377a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

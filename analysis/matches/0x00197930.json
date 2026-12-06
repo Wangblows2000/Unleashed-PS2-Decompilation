@@ -1006,7 +1006,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "fb5d8e7fe46e2f280dd9f93cb6865ec6e476ac216ba8faf722bd0d68675abe26",
-    "source": "src/asm/asm_func_00197930.cpp",
+    "source": "src/asm/Sonic_RegisterPostures_00197930.cpp",
     "source_sha256": "72f5b7733f3d332f18fab65c3bcdc981a873320b12e7b320eb196494fe01bc88",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -284,7 +284,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1a105c107393a35ab8ae8db0e65ae610e60375531959344d978cc719cd223592",
-    "source": "src/gameplay/v20_func_00402370.cpp",
+    "source": "src/gameplay/GimSonicReactionPlate_SendMsgHitReactionPlate_00402370.cpp",
     "source_sha256": "0a066ef4324a0197648a4a13e4d8bf0d0969de34b70dfaab64e985843704f319",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

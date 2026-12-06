@@ -380,7 +380,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a9d3e58203e5e106bde03ec3297674430f819f8313922fba17d8825a50d3a5bf",
-    "source": "src/gameplay/t84_func_002CAFF0.cpp",
+    "source": "src/gameplay/WorldMap_Construct_002CAFF0.cpp",
     "source_sha256": "e252b7f62aa5721b0e2128d5caa883bb30f6a3d27b92cb2e0a74e5836f3aaa8d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -1813,7 +1813,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "20460289edc0c6cf85dca46c1e489ff225770edaf5c05a4ce4f2fc7f152957ab",
-    "source": "src/overlays/t73_func_00957730.cpp",
+    "source": "src/overlays/EnmThunderMaster_CStateSpawn_vfunc05_ENM_NIGH_00957730.cpp",
     "source_sha256": "3744e12396447951b9d0b2ec2aa221c743c9a9348d376b0fba2d589b7a2ea2cd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

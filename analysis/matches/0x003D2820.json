@@ -731,7 +731,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8e7f33e4335eda9d4598eda9145f71d8de94e90b677e85c16582c7ca33758a71",
-    "source": "src/gameplay/t120_func_003D2820.cpp",
+    "source": "src/gameplay/CExpOrb_Construct_003D2820.cpp",
     "source_sha256": "7bbe456ea0d94dfb0fc05053a6c1a10b7c5381cfdc6871c218142b7408042f23",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

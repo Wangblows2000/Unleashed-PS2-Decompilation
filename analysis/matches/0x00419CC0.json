@@ -103,7 +103,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1711e4c8fa97d0591ea88c4f4b332b1ce3fca04ae80d6fa07f461849158380c1",
-    "source": "src/gameplay/s147_func_00419CC0.cpp",
+    "source": "src/gameplay/GimTriggerPlaneControlSonic_SendPathKeepRunMessage_00419CC0.cpp",
     "source_sha256": "ac35321fefc279c511757096b60619e2c9780009a64a7a1fc749edf4aba9e499",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

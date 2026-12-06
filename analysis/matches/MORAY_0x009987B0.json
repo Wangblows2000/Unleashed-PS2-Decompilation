@@ -245,7 +245,7 @@
     "executable": "PS2ROOT/BIN/MORAY.BIN",
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "638cb448e8c5927a6919a2bac2e8ed85a8f7ecce990fa3baa744495e932a869b",
-    "source": "src/asm/asm_MORAY_func_009987B0.cpp",
+    "source": "src/asm/BossIceBreath_Construct_MORAY_009987B0.cpp",
     "source_sha256": "96ebe098abee425012c31f98baa17973bb87587e298d731e8d4ac29cc5eb7551",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

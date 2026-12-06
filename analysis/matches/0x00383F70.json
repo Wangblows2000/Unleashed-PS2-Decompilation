@@ -617,7 +617,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0078a84ad5c6f8aef6900968b333b5df01da570201423ab654a9ee23e99d5a73",
-    "source": "src/asm/asm_v15_func_00383F70.cpp",
+    "source": "src/asm/EnmBraveHeart_CStateSpawn_vfunc05_00383F70.cpp",
     "source_sha256": "f9ff948475eb8b65e9f6e71fff83887830d01840bf21c45936e430d30321e11b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

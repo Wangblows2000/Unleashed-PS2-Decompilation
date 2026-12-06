@@ -62,7 +62,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "46ec2afe6fab8527b4cdbb6b030488a5e60a6f0ae4b950d6ecd1dce3fded17ec",
-    "source": "src/gameplay/s17_func_001FD4E0.cpp",
+    "source": "src/gameplay/hkpCdBodyPairCollector_Destruct_001FD4E0.cpp",
     "source_sha256": "e2a859f002a700d4a6e93ba5e14deb1aae2ef5604ec8d88205ce82c1ab75fd9c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -30,7 +30,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b8bd2e2e00804eb744f4f08e057c7a5d7818c2b0279f81bce017fac443b173d3",
-    "source": "src/gameplay/s172_func_000D2F90.cpp",
+    "source": "src/gameplay/X172D2F90_Destruct_000D2F90.cpp",
     "source_sha256": "f8b56029a43dfaf2621d8e7964faff65f8274180e442929a80648a63ad766a4a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

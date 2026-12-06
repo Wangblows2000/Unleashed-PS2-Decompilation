@@ -117,7 +117,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9b04f67841cf524febe4617083340984d4350f396f7944ded3888b135e413d23",
-    "source": "src/gameplay/s65_func_0011C250.cpp",
+    "source": "src/gameplay/sq_createinstance_0011C250.cpp",
     "source_sha256": "2cfd665b33dffbda4db6fa1ce8de733c0a593080eddf8939f70eeb907cfaff36",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

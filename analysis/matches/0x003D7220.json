@@ -314,7 +314,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "41076968f3299f9e05d5f1abbef087d511a3104e5a886c34fbbd1957e7d13a9b",
-    "source": "src/gameplay/s126_func_003D7220.cpp",
+    "source": "src/gameplay/GimSonicDashPanel_Construct_003D7220.cpp",
     "source_sha256": "5cc1a0c3f7c7f795db5260e3e6732e4d3f0b6307196218ccfaad1f9b0ce76fcd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

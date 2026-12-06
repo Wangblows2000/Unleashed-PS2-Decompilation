@@ -250,7 +250,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0ad69d220bb529ada0d7da772a33d99706f5389809f282f7e3c0adc1b6b09858",
-    "source": "src/gameplay/s84_func_0034FCF0.cpp",
+    "source": "src/gameplay/StaticGimEvilFlame_Construct_0034FCF0.cpp",
     "source_sha256": "418fabeaec105c1391958df5f5c4bb446333be9800b434236fbbdc18d96d5938",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

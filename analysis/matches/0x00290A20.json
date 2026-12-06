@@ -1363,7 +1363,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "77030644d57e63387b3d4f9b3457c3a529a131f3c1fe2b10777cb441f486c20d",
-    "source": "src/asm/asm_s12r_func_00290A20.cpp",
+    "source": "src/asm/CCameraChanger_Construct_00290A20.cpp",
     "source_sha256": "b711347acd3f3f73880b0886c4ca1ca0e261cf1701b93bc3d295cbf530bfd7b0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -348,7 +348,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "1dd4cc37e4e7210da10aba0dd6fd34a3c80380e0b911a78ee1318be59308721d",
-    "source": "src/overlays/t71_func_00964990.cpp",
+    "source": "src/overlays/EnmReckLess_CStateDamage_vfunc04_ENM_NIGH_00964990.cpp",
     "source_sha256": "4d4cf189a39dd5d0a0142d1b00dbd21235afa5772f6a485cb60b0b89ee2573f2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

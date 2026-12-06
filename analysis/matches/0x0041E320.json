@@ -231,7 +231,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1a78649ec2b0527100f51caee965312a844bc5c5a7a6f1f71e2ab9a90b591c4d",
-    "source": "src/gameplay/s130_func_0041E320.cpp",
+    "source": "src/gameplay/GimAdsorbRing_Destruct_0041E320.cpp",
     "source_sha256": "718bcdc8dd4e3d0e95c4af44e0219c8ed29ac2a8096184140a9c24cbba13746d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

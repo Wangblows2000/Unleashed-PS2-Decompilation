@@ -41,7 +41,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "94d9c033a4127edd04718a2083d8a18d1d9551d07e4fc827a71cb8a279075403",
-    "source": "src/asm/asm_func_002EBEB0.cpp",
+    "source": "src/asm/CEnemiesNutsPool_Destruct_002EBEB0.cpp",
     "source_sha256": "3248a8f4d331e666f67aa111d20f051baec909216474910b7eddd8f44354e140",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -903,7 +903,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5cfd43f6c709ff49f06deb5c41f286e287d5cc9bc4de5051c9383cdd94270a36",
-    "source": "src/gameplay/s159_func_004AD4E0.cpp",
+    "source": "src/gameplay/MClearResult_Destruct_004AD4E0.cpp",
     "source_sha256": "ed6f262938e4ec25afe712ddadcc31e2db763fdf0d0dbcb112c21559383b53b2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

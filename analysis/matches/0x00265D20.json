@@ -84,7 +84,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "10ffd88f0280f572e4e2a0fad40898b843b49596527bd6e2af412942b9fc71d2",
-    "source": "src/gameplay/s23_func_00265D20.cpp",
+    "source": "src/gameplay/ChkaLookAtIK_vfunc00_00265D20.cpp",
     "source_sha256": "a1080f822e2ad073477dc2f6ff33f0d7b0b2b31c80515724469882814174b532",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

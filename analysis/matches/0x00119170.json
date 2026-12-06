@@ -41,7 +41,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b25a15089c5e2a342a48cd03624f4c603a165334213be0c0dd4bf534588e1f30",
-    "source": "src/gameplay/s9_func_00119170.cpp",
+    "source": "src/gameplay/sq_getinteger_00119170.cpp",
     "source_sha256": "e0888a9b5aeb6f8b000ed5c18716ce2515713997ad6b809a4d2692a190c6c64e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

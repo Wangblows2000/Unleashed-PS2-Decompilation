@@ -393,7 +393,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "55b05a87a6cbb54c2614fdc86c66300bce500a319cabce93ed750dddd37cb3f4",
-    "source": "src/gameplay/t115_func_002029C0.cpp",
+    "source": "src/gameplay/SqPlus_CreateNativeClassInstance_002029C0.cpp",
     "source_sha256": "214ede328bac1e6c8910ab8ad66c2d671c5ef02a278fd60174d9ec7b7f401624",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

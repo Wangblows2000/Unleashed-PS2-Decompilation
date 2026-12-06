@@ -322,7 +322,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4f74abebdb508c7407b4b4a376d5ebd7bc27691886d0f567c40d3fb1c4719214",
-    "source": "src/gameplay/s136_func_0046A0B0.cpp",
+    "source": "src/gameplay/UiCapTime_PlayAreaEggAnim_0046A0B0.cpp",
     "source_sha256": "5558e7df7b9201002bee5981a2e9ae47e9686121df95de3f2aa6f8936d0df3bf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

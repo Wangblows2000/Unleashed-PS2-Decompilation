@@ -1208,7 +1208,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "0df770805d2290edd31f76f998aadf7e4cd5ca28d35e055338517df3cc65fb12",
-    "source": "src/overlays/t53_func_00970220.cpp",
+    "source": "src/overlays/EnmSpooky_CStatePiyori_vfunc05_ENM_NIGH_00970220.cpp",
     "source_sha256": "01fce85417840db9b6e5753b9c5cdad620a071a9217cb8e83c016671a1f8b4e6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

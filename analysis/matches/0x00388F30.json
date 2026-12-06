@@ -61,7 +61,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8630d74b612110db88ce7912a1a17a18058dfc46f1651fcf8a8e135b6eccc4ef",
-    "source": "src/unsorted/w3_func_00388F30.cpp",
+    "source": "src/unsorted/CLCubeDefault_Construct_00388F30.cpp",
     "source_sha256": "db7b998d74b7435e8d061d80158a84018c2a4bfb19db7b9ef8a6469da6c99c66",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -167,7 +167,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "687c95cb3bcd86ba35608f3b7f18eb120d8d2883c1132249404a6b0176fc224f",
-    "source": "src/gameplay/p4_func_0044EF70.cpp",
+    "source": "src/gameplay/TItemGet_Destruct_0044EF70.cpp",
     "source_sha256": "601c9d501eaa6270aaf0c7bc5b7f9599a3eb24e49602812e92ec5dde2f1c2751",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

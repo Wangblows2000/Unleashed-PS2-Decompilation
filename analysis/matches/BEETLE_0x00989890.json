@@ -155,7 +155,7 @@
     "executable": "PS2ROOT/BIN/BEETLE.BIN",
     "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
     "original_bytes_sha256": "851b7a88d1378fecd3ea1059ba9549f74b592d21875ed3421980e47fe43708d1",
-    "source": "src/asm/asm_m05_func_00989890.cpp",
+    "source": "src/asm/BossEggBeetle_CStateDamage_vfunc05_BEETLE_00989890.cpp",
     "source_sha256": "befeeb88d3b63f360962fd76377a95c9ba894b9eae13143a61c4a19094759a3c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

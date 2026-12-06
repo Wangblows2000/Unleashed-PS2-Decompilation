@@ -360,7 +360,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "bfdb6821a13e3934635fd47c395a0c3cca8ba0265edce8d7b856c9c7ec3e1b3d",
-    "source": "src/gameplay/t81_func_00472EF0.cpp",
+    "source": "src/gameplay/CTransformGimmick_Construct_00472EF0.cpp",
     "source_sha256": "d0aac1171de206550ec9e5eba1d7c13004f36400f0cd4fb41e7687abf82477c7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -95,7 +95,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "edea6af532f0e1f5eaf750ff8731541ccc6eb60d307553dc0131fdcb7c3a7f78",
-    "source": "src/gameplay/t94_func_00441DB0.cpp",
+    "source": "src/gameplay/GimSonicFerrisWheel_StartExternalTakeOn_00441DB0.cpp",
     "source_sha256": "eaad4154fd61930c4dedf28792e680f154c826935edb049e9df4935b73004db1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

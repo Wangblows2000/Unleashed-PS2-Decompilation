@@ -749,7 +749,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "01c20a81a75f1e0565c79d94cc9711bd7e64711243beca0701f2b81046066ca8",
-    "source": "src/asm/asm_func_004F2780.cpp",
+    "source": "src/asm/CNutsWorld_vfunc00_004F2780.cpp",
     "source_sha256": "e1b20a191da7983d4c9555c8a34b1ba9ce6bc0f95592d1fc892e1bbd4691a090",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -398,7 +398,7 @@
     "executable": "PS2ROOT/BIN/MORAY.BIN",
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "3f6246a1a4dc4a718e009edeb188edcb52455a8bd6b59b721b24af707b9b22f4",
-    "source": "src/overlays/r03_func_0099FFC0.cpp",
+    "source": "src/overlays/BossResetAttack_Destruct_MORAY_0099FFC0.cpp",
     "source_sha256": "e38459e76995c78f771f3ee5e6386d373469e98f31c65e226a1f33794f0243ac",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

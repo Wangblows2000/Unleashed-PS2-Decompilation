@@ -665,7 +665,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "10565fc9611f0afcc1452776a443400412650cac93665a4d10ae98f1cec3064e",
-    "source": "src/overlays/t41_func_009483C0.cpp",
+    "source": "src/overlays/EnmCureMaster_CStateSpawn_vfunc04_ENM_NIGH_009483C0.cpp",
     "source_sha256": "7488c43f534a76ed03b53f531d135058166b532a869d17bc4451920a29d8cada",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -589,7 +589,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7d22666acb26addf317fa4dbbcc2a881205829ad168e7b1c5e9cf6187c49fa6e",
-    "source": "src/gameplay/s12b_func_001577E0.cpp",
+    "source": "src/gameplay/sqstd_printcallstack_001577E0.cpp",
     "source_sha256": "5e04ec10a15589a0ca95ca38c09fa531b073be3603b8f48c1a7ca5f0ab851309",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -1426,7 +1426,7 @@
     "executable": "PS2ROOT/BIN/BEETLE.BIN",
     "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
     "original_bytes_sha256": "c9d475fb1ca27be3f4d0874645b557ba193f0a0920d7485b8db7de0f60dcc916",
-    "source": "src/overlays/t54_func_0098A2F0.cpp",
+    "source": "src/overlays/BossEggBeetle_CStateDie_vfunc05_BEETLE_0098A2F0.cpp",
     "source_sha256": "2b2313aa5d2546900c474f9fab5d325ba57bb5db74e6536949fd53f5d691ddb6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

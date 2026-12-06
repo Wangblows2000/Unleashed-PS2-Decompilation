@@ -51,7 +51,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "51bac79a028cfec58821728f56571366f329a63fcba6df58ccb1c9e0518aa05f",
-    "source": "src/unsorted/w3_func_004045B0.cpp",
+    "source": "src/unsorted/CNutsEnemyLink_Construct_004045B0.cpp",
     "source_sha256": "dad7e792d4cb05c0bd83537964ab75abf76fa1dce38b12907f0370cd9a2642e6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

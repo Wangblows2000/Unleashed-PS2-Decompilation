@@ -177,7 +177,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b01f9ec05c6102fa02851a11e2ae9275d3264c42f43b04cdff2732988022d392",
-    "source": "src/asm/asm_func_0023B430.cpp",
+    "source": "src/asm/MovieInitializeParameter_SqRegisterClass_0023B430.cpp",
     "source_sha256": "02f332c4c5ca5de1b284d032aab42cf55a9916efe9e525122ea1b268b5b6f54b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -426,7 +426,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "52ba5d74c064d27a0d4ad4e21135f72faf0041ab63da221d53db771e8e1da684",
-    "source": "src/asm/asm_s12a_func_004CF120.cpp",
+    "source": "src/asm/GimEvilBox_Construct_004CF120.cpp",
     "source_sha256": "8543a89feb13be0aa76a53e91a4e737d624f6cba0bf68ee18edfb003a766ce21",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

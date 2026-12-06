@@ -51,7 +51,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "7e6c581f115302ab7d00b6ad4d7c810f4d1d5f0e30c4f1846040ad4fd13f441d",
-    "source": "src/unsorted/w15_func_0017B520.cpp",
+    "source": "src/unsorted/CPlayerSpeed_CPostPlayer_Construct_0017B520.cpp",
     "source_sha256": "c2818cb082f6d18cc1c7fe5cf7b6a7fd54d0985eba4ee9a4b95127f954885e26",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

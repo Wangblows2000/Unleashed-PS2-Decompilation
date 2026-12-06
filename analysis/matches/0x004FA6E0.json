@@ -53,7 +53,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c26f65ea7e656afe1e33a12ed984e3a5ed6de1df56b87665eaa350e4a643d614",
-    "source": "src/gameplay/m02_func_004FA6E0.cpp",
+    "source": "src/gameplay/SystemConfig_PS2_vfunc01_004FA6E0.cpp",
     "source_sha256": "eacb3ddb0d11b93bd3439c2c0690848b85b1d33dbc3cf400d107a09e26b278a7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

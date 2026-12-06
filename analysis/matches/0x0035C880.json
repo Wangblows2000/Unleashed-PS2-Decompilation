@@ -63,7 +63,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cc20a38b08b3f5d7944699bd73630300184bad4eccad2b705722c19dbfcfca69",
-    "source": "src/asm/asm_func_0035C880.cpp",
+    "source": "src/asm/MovePathSystem_vfunc01_0035C880.cpp",
     "source_sha256": "eca396dc437c5d8bd45c1ce9a6bee27a5b908d8381204b3cea1462b1f1e72392",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -62,7 +62,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6ca66c45439ff7183a0e581248f476492e38fa72331c448a0017ae07952b0e1e",
-    "source": "src/gameplay/s36_func_00139BB0.cpp",
+    "source": "src/gameplay/SQFunctionProto_Destruct_00139BB0.cpp",
     "source_sha256": "bd5657806dd0d98f8aeaf4a94d3be5392abbc5153da33f4d8ff263886b036212",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

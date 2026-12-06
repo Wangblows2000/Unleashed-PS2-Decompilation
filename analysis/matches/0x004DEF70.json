@@ -482,7 +482,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8815e0fc4b128108f8b2a411e1d04405e8e191174c9d23946a94401719fad679",
-    "source": "src/gameplay/s164_func_004DEF70.cpp",
+    "source": "src/gameplay/GimMissPointMarker_Construct_004DEF70.cpp",
     "source_sha256": "d881d06e854165a50fd1dd3d2de2550dc3fc898ccf901b684206d27af97737fc",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

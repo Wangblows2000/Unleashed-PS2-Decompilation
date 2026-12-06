@@ -51,7 +51,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "733935c640b49a6b38c49bcd3de10add2b64e1400a1cc22582158d68ddec6436",
-    "source": "src/unsorted/w3_func_00694210.cpp",
+    "source": "src/unsorted/CPlayerSpeedStateReactionAttack_Construct_00694210.cpp",
     "source_sha256": "1cd4ebf1f436aad4971eab1c8a532b04b45dc125fb326659b6e318be2b7613d4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

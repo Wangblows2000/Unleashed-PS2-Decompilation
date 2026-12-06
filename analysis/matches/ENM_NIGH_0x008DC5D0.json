@@ -125,7 +125,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "ec7b0573e693a5cbdb034fea652dcd446c8b80cfe825d9ff39bdeca8695c0ef3",
-    "source": "src/overlays/t10_func_008DC5D0.cpp",
+    "source": "src/overlays/CStateOrder_vfunc01_ENM_NIGH_008DC5D0.cpp",
     "source_sha256": "00d034129bd97c12eb8129e2644ae230a8d76d01451638783ba8928418caebc1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

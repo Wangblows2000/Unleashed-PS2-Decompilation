@@ -506,7 +506,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "c570ddf26f6dec4b301233a8b272d5ff8fafe38275068a37d759ee43ef56a35e",
-    "source": "src/overlays/t41_func_0090DB20.cpp",
+    "source": "src/overlays/EnmBigMother_CStateChase_vfunc05_ENM_NIGH_0090DB20.cpp",
     "source_sha256": "796e25ac61c9d8cb906b9e086d494fd97e9b8ba8af1deb33c281682261f3a26e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

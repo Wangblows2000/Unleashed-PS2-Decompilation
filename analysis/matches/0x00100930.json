@@ -51,7 +51,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "fd4b2cac37135673f6a219a2b1ba2407b7282e1d90d264b318a9a9b2c073d0b3",
-    "source": "src/gameplay/h4_func_00100930.cpp",
+    "source": "src/gameplay/NeParticle_TextureMan_vfunc01_00100930.cpp",
     "source_sha256": "a863ac978c24d5ed6ab929fa60f8555e7d077c2fe94de23a906611dc0cc9eeab",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

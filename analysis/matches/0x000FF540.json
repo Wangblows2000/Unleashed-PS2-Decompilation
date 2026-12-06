@@ -61,7 +61,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ebf3a285aa156ba453a7efc7b25bf41ddb876e37b5d02f4eb468cceee8dbffa1",
-    "source": "src/gameplay/t04_func_000FF540.cpp",
+    "source": "src/gameplay/NeParticle_ModelMan_Destruct_000FF540.cpp",
     "source_sha256": "dadc096e9fb3d97dc23bdc7785e5ea01d794f8a345d0416dde68debb73c453ad",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

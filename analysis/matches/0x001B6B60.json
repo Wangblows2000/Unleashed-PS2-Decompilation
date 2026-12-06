@@ -63,7 +63,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c9ffb6f58f92ab1e6902739246d25cae98077fc94e9ff8dcc066f01ce67676cc",
-    "source": "src/unsorted/w15_func_001B6B60.cpp",
+    "source": "src/unsorted/CSonicStateJumpBall_vfunc06_001B6B60.cpp",
     "source_sha256": "f166bc97c7eabca77ed815c7f9fe53fcdb542a354dcc96c168d2a9e702ebcddb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -115,7 +115,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cc0e3bb4423c7c9c11fa35c708ee880a57f6577dce38a3e4af28d99311d2450e",
-    "source": "src/gameplay/t90_func_0035BB30.cpp",
+    "source": "src/gameplay/CEvil2PosCamera_QueryEventChangeCameraInfo_0035BB30.cpp",
     "source_sha256": "f52571f4490eb6276e606382c56de6b38d345bcda36ac7afce9bc7f927a94326",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

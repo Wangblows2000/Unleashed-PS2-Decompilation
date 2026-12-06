@@ -265,7 +265,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0aaf1140ca6b2fa0c7f4763df7c6b994a41c61257c0457c43fa50b52dbc32656",
-    "source": "src/gameplay/s117_func_00377AF0.cpp",
+    "source": "src/gameplay/CPlayerSpeedPosture3DVerticalAir_Update_00377AF0.cpp",
     "source_sha256": "09c746a3d5814854d1cde7bc55e1a457ae67954241933bbf3299533521eb3d8b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

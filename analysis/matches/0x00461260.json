@@ -282,7 +282,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5ee5d1511e8c9f89aefeb5db52a9e8fa3730be2cafa957b0b6280c32c3de9c2e",
-    "source": "src/gameplay/s104_func_00461260.cpp",
+    "source": "src/gameplay/GimCommonDecoration_Construct_00461260.cpp",
     "source_sha256": "dae0e89e6f264ec61858b214904e2dbac7e914bd119a64328385ac6225111cef",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

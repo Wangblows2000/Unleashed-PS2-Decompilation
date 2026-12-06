@@ -222,7 +222,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "035b8aea8979844fcdc83c90007b1a1e554403e8616ea3ac74314c41cf1d6c48",
-    "source": "src/asm/asm_func_00316250.cpp",
+    "source": "src/asm/CQuaternionSq_SqDiv_00316250.cpp",
     "source_sha256": "4e7ec13283bca48a840e517da94c40039e746fab56f3010362001385c3863796",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

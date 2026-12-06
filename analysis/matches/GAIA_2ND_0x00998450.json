@@ -181,7 +181,7 @@
     "executable": "PS2ROOT/BIN/GAIA_2ND.BIN",
     "executable_sha256": "2e7fe453d1e08b219a25aa2966cde5c5d3ef58bce877ebbc82a3f013b6683332",
     "original_bytes_sha256": "7611feea19820e98451b625599f922169fe499033320ba3138f6840a54b251cb",
-    "source": "src/overlays/t31_func_00998450.cpp",
+    "source": "src/overlays/CDarkGaiaSecondRockHitCam_vfunc01_GAIA_2ND_00998450.cpp",
     "source_sha256": "d86699d68c4459f5d5e8a2f531f774bb127bdce029cac19e5099d17f6b5952df",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

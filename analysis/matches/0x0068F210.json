@@ -115,7 +115,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "50eccf52a7ecf2430cc7fddc0480a278bd6011d3d9d1c4056158c7afa1a72afa",
-    "source": "src/gameplay/s122_func_0068F210.cpp",
+    "source": "src/gameplay/IChangeScreen_Destruct2_0068F210.cpp",
     "source_sha256": "bd6de3444cea05e77fa2663c04ea9a9ed8c3e4912a87a4a1d0669dda7c199d58",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

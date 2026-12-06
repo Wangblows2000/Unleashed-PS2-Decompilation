@@ -231,7 +231,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f2a8354ced0083faa621091418dd7c2061e2597f4b0f72fe680ef8cfcf41beec",
-    "source": "src/gameplay/t87_func_00427E90.cpp",
+    "source": "src/gameplay/Message_MsgSetRotation_MakeSharedPtr_00427E90.cpp",
     "source_sha256": "9f78679dfc72a8940f872e8dec126561d11efeba69c919f66d362c1a8d27f36d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

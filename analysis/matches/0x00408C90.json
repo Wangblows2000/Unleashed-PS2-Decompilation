@@ -351,7 +351,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "faede5f670bfed11f234116808809e7211eef502b696ee18649a15aa97347827",
-    "source": "src/gameplay/s146_func_00408C90.cpp",
+    "source": "src/gameplay/TNPCModel_SqCtor_00408C90.cpp",
     "source_sha256": "326ceaf9c9321cc02881a1495f8b565e5a47d8ade826e426da404ec49e4bcf86",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

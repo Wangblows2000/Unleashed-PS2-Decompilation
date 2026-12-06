@@ -422,7 +422,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "ce646feb49db7fcceb463dc2e2f7592f4b2a6b3031644ecadd65b95779f04fc2",
-    "source": "src/overlays/t52_func_00939370.cpp",
+    "source": "src/overlays/EnmEggFlameNight_CStatePreAttack_vfunc05_ENM_NIGH_00939370.cpp",
     "source_sha256": "dd13e4b4881b5bc3e8bdccdcbb97b3aa598a70e5e8718559a1c2145c2fbdaf8c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

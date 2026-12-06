@@ -60,7 +60,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "86fed76a97cc9c74742fb1e27a32aa514c754b6ac619c5b1f2878a5864db6cc2",
-    "source": "src/asm/asm_func_004F9150.cpp",
+    "source": "src/asm/CMemoryCard_Construct_004F9150.cpp",
     "source_sha256": "3060f4d736155dff8ac31ca89bd94aa178a2473e00799bfd4fc6402e787b43f0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

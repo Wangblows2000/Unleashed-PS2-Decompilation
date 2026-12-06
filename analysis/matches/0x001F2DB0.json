@@ -291,7 +291,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ce0c326c3085585f68ac28487e87160ad17140ef7e04d273770c9a618e22c643",
-    "source": "src/gameplay/s81_func_001F2DB0.cpp",
+    "source": "src/gameplay/CPhysicsWorld_CRayHitCollector_vfunc00_001F2DB0.cpp",
     "source_sha256": "e404fdd461766a0d98775134efadefd54c214365c482bf220995df7215bc40e7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

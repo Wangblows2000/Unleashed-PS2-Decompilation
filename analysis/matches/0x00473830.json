@@ -993,7 +993,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1911f578532638de484440caeb205387cd46c9fc947f0599e6c6553e4b1e1528",
-    "source": "src/gameplay/s12j_func_00473830.cpp",
+    "source": "src/gameplay/GimSonicShrineRobo_Construct_00473830.cpp",
     "source_sha256": "a21352d24626ef24d3eb246c2271c5399f1afcb38696b5a8d0e054f10ad94629",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

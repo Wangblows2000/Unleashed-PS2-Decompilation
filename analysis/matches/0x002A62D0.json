@@ -16,7 +16,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "71b6206a411f57bfe6833efaf0eac9e381aecf174d5e7b11d2a6b04059d1d57d",
-    "source": "src/gameplay/t34_func_002A62D0.cpp",
+    "source": "src/gameplay/Q2A62D0_Construct_002A62D0.cpp",
     "source_sha256": "cab079b0fab0afcb6af04b8cf92401ddbf2576c96c3029acd5ae3ada936f39db",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

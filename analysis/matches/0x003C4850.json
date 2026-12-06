@@ -493,7 +493,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ccd4696d90b9be84651a9bf27213c7b49d8737744f749f3998a31f310ae6c336",
-    "source": "src/gameplay/s143_func_003C4850.cpp",
+    "source": "src/gameplay/GimEvilFieldWall_Construct_003C4850.cpp",
     "source_sha256": "db89b5c4d0f277da63bf57253467b43d2b8994522e8586c15c28b01898bfd446",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

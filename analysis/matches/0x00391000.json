@@ -284,7 +284,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2751c63e5231c3e56d2d7464d38431a6a8fc5c2652d89b09d99f0c08fbb2b591",
-    "source": "src/gameplay/s87_func_00391000.cpp",
+    "source": "src/gameplay/CPlayerSpeedStateHangOnBase_Enter_00391000.cpp",
     "source_sha256": "eafc99d351c2b26bcc081ddcf8debb69ac05ce1edcd6c90d3325f47bee0eeb93",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -166,7 +166,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1d6ea5e89dafc5a8af1df7db0bf9db456f98ee64e40ed191305c9b57d483ad4c",
-    "source": "src/gameplay/t81_func_002A53F0.cpp",
+    "source": "src/gameplay/ScriptTable_GetIntAtKeyKey_002A53F0.cpp",
     "source_sha256": "dfe0ec1eb2ac63eec0189c87486428b9c4926ab5a607822e9b910f53fecb0e83",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

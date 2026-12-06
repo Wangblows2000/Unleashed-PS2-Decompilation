@@ -156,7 +156,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a1188aa2d8bd1d9bd3b5b23235b4eb21933821796f8b860c5410b74232c112ef",
-    "source": "src/unsorted/w15_func_0042BB60.cpp",
+    "source": "src/unsorted/GimSonicSpring2_Construct_0042BB60.cpp",
     "source_sha256": "0b049057a5e04aaae4003dd77c04918bee175bee9c901043bc19ddaa1862ab50",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

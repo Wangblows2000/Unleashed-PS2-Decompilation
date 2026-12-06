@@ -305,7 +305,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "e19233741c9634f879f1043582f5a8ce9f7d9b85e9ba44354bfa93d2c4b6e851",
-    "source": "src/unsorted/w15_func_002D6FC0.cpp",
+    "source": "src/unsorted/CPlayer3DForwardCamera_Construct_002D6FC0.cpp",
     "source_sha256": "b82b7b02b0fec4708a0d2a2d8b92268762c39e387ff6fab4487f0af0440695b8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

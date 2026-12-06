@@ -467,7 +467,7 @@
     "executable": "PS2ROOT/BIN/GAIA_1ST.BIN",
     "executable_sha256": "c9b99debdd3f8bba8598335eb992057ce8e3bd040849d8a72ec51078dfbcdeed",
     "original_bytes_sha256": "856aa8742c7ea6004f511791f62c747ebe0f1ec464f09cf9a14c877446138e83",
-    "source": "src/overlays/t59_func_0098B290.cpp",
+    "source": "src/overlays/BossDarkGaiaFirst_CStateAttack_vfunc05_GAIA_1ST_0098B290.cpp",
     "source_sha256": "db79517a2ec687b8300fc6afa612325251d6a5e694e6112872fca5d82907074b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

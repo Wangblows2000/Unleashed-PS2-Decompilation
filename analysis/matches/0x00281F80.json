@@ -438,7 +438,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3e807cceb3abe46e945425f13d15cf559e1e9176d7914c22bd5dff5168661161",
-    "source": "src/gameplay/t116_func_00281F80.cpp",
+    "source": "src/gameplay/CSDLIB_CNode_Construct_00281F80.cpp",
     "source_sha256": "2bff2903851677cda776e9a71c327fed58f5dd9794185a516bc8af69e20dd14f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -147,7 +147,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "627d643e8393185861a18c3ce6736aa3f7e6f5419bb50e5a3e98aeffbcf2e715",
-    "source": "src/gameplay/t66_func_0047CEF0.cpp",
+    "source": "src/gameplay/TTalkQTE_SQ_SetTextData_0047CEF0.cpp",
     "source_sha256": "7de6e0b79d9de1bddfc00d1e42df732eb841060346dec7b550913b3b31f58dba",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

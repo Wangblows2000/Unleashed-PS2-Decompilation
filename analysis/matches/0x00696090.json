@@ -314,7 +314,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9897f1365a2a9520d00d4e88ec7cc5b6cd982a79e04e70fcad148c710e6bfaf1",
-    "source": "src/gameplay/t81_func_00696090.cpp",
+    "source": "src/gameplay/GimCommonCollision_Construct_00696090.cpp",
     "source_sha256": "8e15f61eecf61bd1e2b349c9a2672512b3cc84bec4f23ab465b9bc85cefc9600",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

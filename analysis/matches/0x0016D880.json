@@ -95,7 +95,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "22fc55fe253c31b11c64aea4e4baa923d193f340f711b1ce1d43d0ccb8d097f8",
-    "source": "src/asm/asm_func_0016D880.cpp",
+    "source": "src/asm/CPlayerContext_Construct_0016D880.cpp",
     "source_sha256": "5f7635d9379afdfd4597e99a8988f5ef7ed6a395c5070db40b6722f7b0aa2049",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

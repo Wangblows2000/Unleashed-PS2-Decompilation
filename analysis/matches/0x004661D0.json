@@ -379,7 +379,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0c03ebb952160b9a6cd766ca319cf263d2054a38c95a17de52a539fbb81985d6",
-    "source": "src/gameplay/s156_func_004661D0.cpp",
+    "source": "src/gameplay/GimEvilBreakable2_Construct_004661D0.cpp",
     "source_sha256": "dc488d2730da10331cfda4a7cec6fef9eee253423d68ed8fa554d16d725d4ac7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

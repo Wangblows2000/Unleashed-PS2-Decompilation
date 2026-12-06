@@ -30,7 +30,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b0ee4ba38b1248122f4823364ea1797ed3b9b28f63e1dcc25708fc36105d75c9",
-    "source": "src/gameplay/s18_func_0020ED40.cpp",
+    "source": "src/gameplay/CPadControl_vfunc02_0020ED40.cpp",
     "source_sha256": "6ddff187880610cb55f7beb71558db242e53eab27ef3437e7831c1a368e014f5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

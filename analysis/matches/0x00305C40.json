@@ -612,7 +612,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d6b2f9653ff172d3bf72ac456550478f16afc69dd2cb1e91044730496c2b0502",
-    "source": "src/asm/asm_func_00305C40.cpp",
+    "source": "src/asm/TObjCamera_SqRegisterClass_00305C40.cpp",
     "source_sha256": "4fe301ed1e9860cb2560205cb98731ce1d84042d0007d4199290a35426b84aa3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

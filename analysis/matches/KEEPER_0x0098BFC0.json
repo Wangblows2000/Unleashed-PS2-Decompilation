@@ -1047,7 +1047,7 @@
     "executable": "PS2ROOT/BIN/KEEPER.BIN",
     "executable_sha256": "fb0287538e53a2031a4c67eed7608f3a9f7383c1be63c0caacc3e4be23cfbd95",
     "original_bytes_sha256": "17e1f53b52f315be42b09b9d079c1208342c5e24f0b57d80195a8daa41ec50ad",
-    "source": "src/overlays/r05_func_0098BFC0.cpp",
+    "source": "src/overlays/BossDarkGaiaThonic_Destruct_0098BFC0.cpp",
     "source_sha256": "4ad1c655a0c8bd2edcf9efb2dafe66a56435a22b96fac441a48f59d8fe0bbaf4",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

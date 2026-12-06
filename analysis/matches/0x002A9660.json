@@ -157,7 +157,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9c8eef325663ff8aec9f4bc39a4b56174aef7fe5ad3050f97c8e899663af16ff",
-    "source": "src/gameplay/s26_func_002A9660.cpp",
+    "source": "src/gameplay/CBoostCameraPlugin_Construct_002A9660.cpp",
     "source_sha256": "8fcbb39cd46cbcf0030cee23fe63b5d081e3ed87e6fc02f3826858bf6ec9c80d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

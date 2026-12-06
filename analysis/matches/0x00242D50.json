@@ -282,7 +282,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6f657480ba980359117de9c02fc0bf4ec5f83935f16c9f02ef125d0f26979ae9",
-    "source": "src/gameplay/s62_func_00242D50.cpp",
+    "source": "src/gameplay/NepsTask_Destruct_00242D50.cpp",
     "source_sha256": "c54e68abd77f7795aa87e5ba01cfb2920515eecc9278f0f73749f3d95d344b1a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

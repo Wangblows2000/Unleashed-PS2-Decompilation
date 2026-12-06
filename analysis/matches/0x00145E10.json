@@ -1728,7 +1728,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b6999d33a147dbd372961c25a68deaee8e5076d6a732ecb5e993031143baea7a",
-    "source": "src/asm/asm_func_00145E10.cpp",
+    "source": "src/asm/SQSharedState_Init_00145E10.cpp",
     "source_sha256": "f9c046ca4617312d1d79e12ceec1f15326e0b760b7b093a8118fbfadcb5dae4d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -62,7 +62,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "907c2f15725a2d57f6e91e6dbc59c3a422d43d8990345c47620030963a7b7064",
-    "source": "src/unsorted/w15_func_00219C40.cpp",
+    "source": "src/unsorted/CSDLIB_RCPtr_CSDLIB_CScene_Construct2_00219C40.cpp",
     "source_sha256": "3b2f76a5d0be33bd70078794daf555ad377e1beff9ed641a42ae6ed23ca2bf07",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

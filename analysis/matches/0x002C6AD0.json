@@ -260,7 +260,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1879e49d4cad399810cf613ab14845ebcb8ddd5f5c392b009de07cb0d0f5a0e1",
-    "source": "src/gameplay/s73_func_002C6AD0.cpp",
+    "source": "src/gameplay/TObjVOICE_Construct_002C6AD0.cpp",
     "source_sha256": "ead11d7b76edefaa0581a7d5e86516468fee80fb8afe965846374242a28f9920",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

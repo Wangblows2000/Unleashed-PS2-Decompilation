@@ -30,7 +30,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c2fd84c94e4fdeca38b2464ed7cfe8483f42eb81a97d72f55f5f4b1137bb2678",
-    "source": "src/asm/asm_m02_func_0053CA20.cpp",
+    "source": "src/asm/hkProcessFactory_Construct_0053CA20.cpp",
     "source_sha256": "ce2838213ed3fd9377d36b8a08d44c8ba935587eba031c7d58adbcb80b9450be",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

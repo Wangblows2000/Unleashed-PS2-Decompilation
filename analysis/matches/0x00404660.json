@@ -1124,7 +1124,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5c34d73364a2e55e73693a73c5d84b5a995ce3d966380b9f378d510af4505fb1",
-    "source": "src/asm/asm_func_00404660.cpp",
+    "source": "src/asm/CNutsEnemyLink_vfunc00_00404660.cpp",
     "source_sha256": "9a8e69b6a4e037e4f090b68fbb08ac0d3aebc2fe0ebb6ac6e55bdbb6525e3c60",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -157,7 +157,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "eddd2c76d840013c23a6f5a75978400a778d0341072afa2c0b69d7623d7188ca",
-    "source": "src/overlays/ENM_NIGH/w17_0092F7F0.cpp",
+    "source": "src/overlays/ENM_NIGH/CNutsFireChargePosition_Construct_ENM_NIGH_0092F7F0.cpp",
     "source_sha256": "f8f6283f88992f92b3b9394d93eb36d778751423eaf8f2123b3ac4b597285d3f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

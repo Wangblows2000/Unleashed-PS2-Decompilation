@@ -150,7 +150,7 @@
     "executable": "PS2ROOT/BIN/BEETLE.BIN",
     "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
     "original_bytes_sha256": "f0cae234e8eac9a2a4cedcc728507bbf5fcfd3ded378a72a14a5392529d64e9d",
-    "source": "src/asm/asm_BEETLE_func_00985E50.cpp",
+    "source": "src/asm/BossEggBeetle_Destruct_BEETLE_00985E50.cpp",
     "source_sha256": "090f6dcfabbbcbda7e583078417ac1ce573c3f7f61ff7f49b8ea83974054fe21",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

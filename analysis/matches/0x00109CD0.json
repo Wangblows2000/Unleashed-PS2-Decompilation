@@ -95,7 +95,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4d8a13b69fadd193ce0e94eac85fe5aa57f6d02e18098baa3fc372bfab0d225b",
-    "source": "src/gameplay/s8_func_00109CD0.cpp",
+    "source": "src/gameplay/CMessageManager_Construct_00109CD0.cpp",
     "source_sha256": "15a1c5a08f1001615b2232a0bed6fb7afa21ea5774aa36cb8c60cc0078990cb8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

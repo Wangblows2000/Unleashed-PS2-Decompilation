@@ -204,7 +204,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "c0cb15a3eb96dc5994ae7e9ed1787ff8ae78179c070dc65dbef1d03e230debd5",
-    "source": "src/overlays/ENM_NIGH/w15_func_009354B0.cpp",
+    "source": "src/overlays/ENM_NIGH/CVector_Construct3_ENM_NIGH_009354B0.cpp",
     "source_sha256": "125a21b61858f8aafbe3830a149215496f6904e48c4b25d75b21fa39ae2c7565",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

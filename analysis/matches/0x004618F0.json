@@ -62,7 +62,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f7f5683304260d1192a6cc44829e64e8f88954c7264301bdb6eca6aefedba449",
-    "source": "src/gameplay/s44_func_004618F0.cpp",
+    "source": "src/gameplay/GimSonicDamagable_vfunc02_004618F0.cpp",
     "source_sha256": "f2a51eaaa44ebf33d11d254ede30e9e9990686f533f501fb733fc3537d41e518",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

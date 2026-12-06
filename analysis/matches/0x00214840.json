@@ -340,7 +340,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "31cb1747ec51417cafda97f9fe36ce62ce3c3fd83594f453046f27931b176764",
-    "source": "src/gameplay/t121_func_00214840.cpp",
+    "source": "src/gameplay/CRigidBody_Construct3_00214840.cpp",
     "source_sha256": "d67023d18fbd2639447615bf57772b4216cdd7b210fcb43775be41301ac8bc75",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

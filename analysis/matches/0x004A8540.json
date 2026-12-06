@@ -260,7 +260,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "274e09d07bb85ca7f1af7b7b170528158bf62a5754d664fffbcdbfd8b8ee78d6",
-    "source": "src/gameplay/s108_func_004A8540.cpp",
+    "source": "src/gameplay/GimSonicDGFeeler_Construct_004A8540.cpp",
     "source_sha256": "178321db42f21f99f385a4be0a3ec5f9570eaf67ab2f32757858294b4fccb400",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

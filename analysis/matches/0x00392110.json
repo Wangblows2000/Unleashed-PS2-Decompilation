@@ -271,7 +271,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "4a3a23f2b1c5b3c0674592541e57e3bc3312f637119a78d7a46b3b0544baf03f",
-    "source": "src/gameplay/s87_func_00392110.cpp",
+    "source": "src/gameplay/GimRestartObject_Construct_00392110.cpp",
     "source_sha256": "1f65f0e7f2a68534b65edb86d503b2f895976f91cc2d45824ff5a67a98fe149f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

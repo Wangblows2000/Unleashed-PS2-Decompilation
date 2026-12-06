@@ -160,7 +160,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8c9b84095b664232eae4a49ed61912a78b11e99af71aef7f76efa6ee8f8a1d49",
-    "source": "src/gameplay/t85_func_0010D020.cpp",
+    "source": "src/gameplay/StartupDump_UpdateLoad_0010D020.cpp",
     "source_sha256": "4481b18af8d9fac2950f5cdaa9c024b17075e06b4c5b2e0c91e3996ed6e09380",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

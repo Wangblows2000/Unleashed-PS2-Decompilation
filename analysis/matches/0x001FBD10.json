@@ -105,7 +105,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "9b0a38861ded645bdb1106af22248081b94b2dd7176d06d534bd67819df03dbc",
-    "source": "src/gameplay/s59_func_001FBD10.cpp",
+    "source": "src/gameplay/CPhantomUnit_vfunc02_001FBD10.cpp",
     "source_sha256": "f3be267d1ebad46d11ae2fa0f49a2003bbe76d43f1c195d7fac5db0bb922ab9f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

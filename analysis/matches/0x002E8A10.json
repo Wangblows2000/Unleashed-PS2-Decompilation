@@ -260,7 +260,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "696523fcb390dfd60afb7b2c01736a76dbf2814b3c61d2a00629c127b9c57ba1",
-    "source": "src/gameplay/s77_func_002E8A10.cpp",
+    "source": "src/gameplay/CSonicEffectBrakeS_Construct_002E8A10.cpp",
     "source_sha256": "d65ab790b071cc27dacec49ad763ce1f88860fffd32b7e1147ebd5a181f1d089",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

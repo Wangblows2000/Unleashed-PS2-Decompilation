@@ -297,7 +297,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "c3d9f7ee501f7a3c06696454de728d560b9b2d6f1e37b7f8eb7ac79a02aeb9e5",
-    "source": "src/overlays/t26_func_008E0D00.cpp",
+    "source": "src/overlays/EnmDarkFloatNormal_CStateWalk_vfunc04_ENM_NIGH_008E0D00.cpp",
     "source_sha256": "7ef4d691ed14ef828a9adc83d69bf4d297918830b6d175254fd42b28a0e33039",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

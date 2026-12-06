@@ -411,7 +411,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "aab242df9850ebfd0378f34dbdf0f0b66210df3c1c5aca316a07f306911c0873",
-    "source": "src/overlays/t47_func_008E0E40.cpp",
+    "source": "src/overlays/EnmEggBlizzard_CStateAttack_vfunc05_ENM_DAY_008E0E40.cpp",
     "source_sha256": "cc302f0684c1ab24d0371fd445ffa1ea82707b120eb9a1b776813d5247c3c1dc",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

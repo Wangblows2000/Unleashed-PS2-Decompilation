@@ -435,7 +435,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0bb6dee79c028bc3db8bfb6691461c54650bda520f281c12e6d80dcb3635a8f1",
-    "source": "src/gameplay/t82_func_0068E8E0.cpp",
+    "source": "src/gameplay/MChangeScreenModeSeq_vfunc02_0068E8E0.cpp",
     "source_sha256": "e25e2409d2c33a82028c8b72366f2b7254e8b59c4c793838b41683c650bb01b0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

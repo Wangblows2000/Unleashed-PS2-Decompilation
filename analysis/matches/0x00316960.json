@@ -179,7 +179,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "504576601da1a6f6bfec3d8cb1c30615c86e936df3de50fa77ccea156d14aad2",
-    "source": "src/gameplay/s96_func_00316960.cpp",
+    "source": "src/gameplay/SqPlus_PushNewCQuaternionCopy_00316960.cpp",
     "source_sha256": "1d8db44cc07761f632e7fd4ce67cd5cc1bbfb92864601bd752baccc421f8c08d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

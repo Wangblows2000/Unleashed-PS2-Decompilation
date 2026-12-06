@@ -190,7 +190,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6821c25bef6af31b5694ade42d028432a572ed744cb7fa675a28e14ab12e09e3",
-    "source": "src/gameplay/t75_func_0047D3F0.cpp",
+    "source": "src/gameplay/TTalkQTE_SqSetEffectData_0047D3F0.cpp",
     "source_sha256": "bb435ac2db15c34a079ce7003ad81149c34b1f2c4a2f3db7e0f4ad180315c70d",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -408,7 +408,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a2263cb419977027c0f5343043aa6a87349fac91a94122033bfee225b9494f8f",
-    "source": "src/gameplay/t106_func_0040AF30.cpp",
+    "source": "src/gameplay/GimCommonBeltConveyer_Destruct_0040AF30.cpp",
     "source_sha256": "4ff915fb7517ece4bd8321eccc0e25b54e362695d08c3e6bca771dfad61b5cf1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

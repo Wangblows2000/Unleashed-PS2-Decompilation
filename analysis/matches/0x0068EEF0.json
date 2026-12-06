@@ -282,7 +282,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3c4d5fcd3d728f7b9c42f5e0fbed87f80f0b079179db9567dd8fbc0ef3c18c4f",
-    "source": "src/gameplay/s122_func_0068EEF0.cpp",
+    "source": "src/gameplay/IChangeScreen_Construct_0068EEF0.cpp",
     "source_sha256": "f176a134c2bc3c9f90bffa8e83a88386ba11117485f7086e60b6ed2ddc46e628",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

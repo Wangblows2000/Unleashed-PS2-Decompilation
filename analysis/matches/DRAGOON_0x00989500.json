@@ -40,7 +40,7 @@
     "executable": "PS2ROOT/BIN/DRAGOON.BIN",
     "executable_sha256": "d92b121e4d49570d3cc3b7d21c2e06268f9212e3dd815dee132cea03956b9988",
     "original_bytes_sha256": "53e37fd4835978fb0e911212e9f4af63f86aeeb996798f930673871f6ee0bf59",
-    "source": "src/overlays/DRAGOON/func_00989500.cpp",
+    "source": "src/overlays/DRAGOON/CVector_Construct2_DRAGOON_00989500.cpp",
     "source_sha256": "1717060e20cace6c3d74a8ae075fefec3832e64049e2cc54a742dae5fdd8a9e0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

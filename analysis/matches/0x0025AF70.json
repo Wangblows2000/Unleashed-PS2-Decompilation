@@ -338,7 +338,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "58262931fa31898d15cdab29625138294aabfec8877e09fca373e0238dd8546f",
-    "source": "src/gameplay/s67_func_0025AF70.cpp",
+    "source": "src/gameplay/CTransformObject_Construct_0025AF70.cpp",
     "source_sha256": "b172f5abd8297fe5cd207882100dedbba3fd10c0d916fb42eb279eb703b34d25",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

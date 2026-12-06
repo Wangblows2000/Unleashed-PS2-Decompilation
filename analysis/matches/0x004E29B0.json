@@ -240,7 +240,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "313c9ca3ad94eac2b3bb9cb877ef45dc4a3aa2be0d2faf5678355da66f738dbe",
-    "source": "src/asm/asm_func_004E29B0.cpp",
+    "source": "src/asm/CSonicStateScenarioPlayMotion_vfunc04_004E29B0.cpp",
     "source_sha256": "cd1b5936f33a9e5e28ca0e58cfacd3ecbbc43c7540df4871c2f60fa2c6e80c83",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

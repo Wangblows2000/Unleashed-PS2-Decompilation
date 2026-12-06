@@ -62,7 +62,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ad2a441f0362ec3dcc6723e1c372e087cd178868e0d8357aa91c4ef563f9bbca",
-    "source": "src/gameplay/s34_func_00388D30.cpp",
+    "source": "src/gameplay/CLCube_ConstructByKind_00388D30.cpp",
     "source_sha256": "c6b17ff11fcfb3b915c17efd3d1e13914673f2242f7a56e484a8e0dedd83f7cc",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

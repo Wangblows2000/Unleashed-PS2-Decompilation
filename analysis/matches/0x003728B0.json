@@ -341,7 +341,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "b8969f7c5b90b60402c837be6e0c4ad5578fba2d71f838a32921a7441eafbd50",
-    "source": "src/gameplay/t103_func_003728B0.cpp",
+    "source": "src/gameplay/CScenarioManager_SqDefaultConstruct_003728B0.cpp",
     "source_sha256": "c0270d158eeba843cc8eb27a6c140f6c93e974537a41c6b8edcd12b0a634a237",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

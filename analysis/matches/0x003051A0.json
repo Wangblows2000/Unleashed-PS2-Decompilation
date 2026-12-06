@@ -149,7 +149,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8eb55d3cbb4ee46700686fcdac5b208990d3059417c25f8ad68589fa0a4fe106",
-    "source": "src/asm/asm_func_003051A0.cpp",
+    "source": "src/asm/CameraControlParameter_SqRegisterClass_003051A0.cpp",
     "source_sha256": "499f191c928e4a55ba10b0c59b7bccfdbe13e216a6ecffcce048175aa1c873fb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

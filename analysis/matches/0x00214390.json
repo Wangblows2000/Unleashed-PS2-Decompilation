@@ -94,7 +94,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "141ab5d57929dc5bdfb34d1739b7d3c3ad1f7f4231e3a89cf0536899269b665d",
-    "source": "src/gameplay/t88_func_00214390.cpp",
+    "source": "src/gameplay/CMatrixNode_Destruct_00214390.cpp",
     "source_sha256": "7606f41ed5b518b2c21106ab550686e25312a09a6f5d6b12437a8d937344771e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -106,7 +106,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d9e34ee199f3a2a39e9a63469db803fc0ab57093ec9586d17fa8aa44b18e69c5",
-    "source": "src/gameplay/t113_func_0035C410.cpp",
+    "source": "src/gameplay/MoveLineSystem_vfunc01_0035C410.cpp",
     "source_sha256": "0ae3a62f5efb7c342fa34dfff49496498e52776fb751de99d4c7e9ea910bb2b8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

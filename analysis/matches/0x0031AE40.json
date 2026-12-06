@@ -211,7 +211,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "23854587ed48f0cc1ab183f327d451895af0a8f75a5c357b448c87bd809f93e5",
-    "source": "src/gameplay/s96_func_0031AE40.cpp",
+    "source": "src/gameplay/Sq_PushCVectorInstance_0031AE40.cpp",
     "source_sha256": "02fc0565c38a254ac5df213c557bf7d0ae971273c0de73303bd3bcba886ea5c9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

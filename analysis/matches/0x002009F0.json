@@ -73,7 +73,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f210b97fc7da1a5326c1e05eeea3843633e77d15d34502e6c1929f0712692a27",
-    "source": "src/gameplay/s17_func_002009F0.cpp",
+    "source": "src/gameplay/CEventCollision_Construct_002009F0.cpp",
     "source_sha256": "dcb3e770793dd778f5a809095b836125da7623a1a9a2ad9deb3f2753269782f3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

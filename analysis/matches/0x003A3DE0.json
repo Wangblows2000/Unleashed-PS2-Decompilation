@@ -695,7 +695,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "c39f10311c0ba10ce33b4efe09486961b46488d1fe6b22d7a0f720092459e76d",
-    "source": "src/gameplay/t118_func_003A3DE0.cpp",
+    "source": "src/gameplay/CockpitHud_PlayVitalMpOpen_003A3DE0.cpp",
     "source_sha256": "5ea9838b704c3a4964c568d73ba303af06971cc56f0dc974f4d637fc358ec913",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

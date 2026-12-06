@@ -116,7 +116,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "342a47d10c73a68aa73342d3c2ae66bc8e1a85e37c3f0f498f8c4e4eafb90707",
-    "source": "src/asm/asm_func_002F64B0.cpp",
+    "source": "src/asm/CNutsStartPoint_vfunc00_002F64B0.cpp",
     "source_sha256": "d93bcdde38a7aadd18735b19b9e002a3a2d73ddc5125a57724a842f9d5283e33",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -347,7 +347,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "bb69e3ff844e905be5a8ffbd05eac958479634e35859c7275b9b9fe15dc51777",
-    "source": "src/gameplay/s142_func_004D3380.cpp",
+    "source": "src/gameplay/GimEvilDamagable2_Construct_004D3380.cpp",
     "source_sha256": "ca7210ae170edf385da08287831b63e8dd1bd30ab503152864fb06954df39f50",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

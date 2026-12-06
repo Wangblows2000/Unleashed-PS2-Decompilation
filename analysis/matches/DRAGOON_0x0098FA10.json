@@ -349,7 +349,7 @@
     "executable": "PS2ROOT/BIN/DRAGOON.BIN",
     "executable_sha256": "d92b121e4d49570d3cc3b7d21c2e06268f9212e3dd815dee132cea03956b9988",
     "original_bytes_sha256": "1d21ca827a1f6513374365f0d30acb24004214090c1616c260bfe4dcb16cc7f3",
-    "source": "src/overlays/t39_func_0098FA10.cpp",
+    "source": "src/overlays/BossEggDragoon_CState_DrillCrush_vfunc05_DRAGOON_0098FA10.cpp",
     "source_sha256": "b788358892ea6f71fe8651c832245f92b733ea6dee683c8dd8fc5b9c2927f13b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

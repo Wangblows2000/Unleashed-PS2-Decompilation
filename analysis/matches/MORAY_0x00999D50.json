@@ -400,7 +400,7 @@
     "executable": "PS2ROOT/BIN/MORAY.BIN",
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "aef54e701356e396ebfdeae23e85f02151c2d6e101ef0383ab1c9859b1a31c7c",
-    "source": "src/overlays/t21_func_00999D50.cpp",
+    "source": "src/overlays/BossIceWall_Construct_MORAY_00999D50.cpp",
     "source_sha256": "ce4b24e2c20032496ce01362dc4e6efc7531c99486a674400f73a0f679a4500f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

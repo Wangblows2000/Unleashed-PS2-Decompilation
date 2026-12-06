@@ -184,7 +184,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "cce51de7a0bf8bcf2e19d2a4c9b787cde4400a5a4175ceaaf412326f1296599d",
-    "source": "src/gameplay/s122_func_00694F50.cpp",
+    "source": "src/gameplay/CVector_Destruct96_00694F50.cpp",
     "source_sha256": "7e2c50ba58276f1020900b828cfd19fc8fbe3b9fed463baddde2b99dea2ccc63",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

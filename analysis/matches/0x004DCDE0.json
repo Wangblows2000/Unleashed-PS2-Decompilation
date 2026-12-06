@@ -1321,7 +1321,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "679c0dd35118c7b02cc9882bb8509be2d0716b0473940dd1b6a92e8fcb9b2e0c",
-    "source": "src/gameplay/v09_func_004DCDE0.cpp",
+    "source": "src/gameplay/CSonicStateAirBoostLinear_CStateFinish_vfunc05_004DCDE0.cpp",
     "source_sha256": "94e6e25d5205cbdb4dcf57a9a7f0ca9d8b208d703a0dc9d54ccce5c8b88774fe",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

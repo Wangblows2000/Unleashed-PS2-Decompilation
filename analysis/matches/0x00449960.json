@@ -250,7 +250,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2ae22ea46e2b2306d539e52b932c90a55eda9236e7d38abba3d741c687a1debf",
-    "source": "src/gameplay/s44_func_00449960.cpp",
+    "source": "src/gameplay/StaticGimSonicBox_Construct_00449960.cpp",
     "source_sha256": "05fefcbb23bd236741af7cbf40a00c31b762e9d7134bc3662ad4018f95170519",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

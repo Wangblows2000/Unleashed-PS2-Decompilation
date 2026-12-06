@@ -257,7 +257,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "6ed1eb098017dcdd9c16028e247081882c0798e7c77d28cea438a5f8514f1077",
-    "source": "src/overlays/t24_func_008DA570.cpp",
+    "source": "src/overlays/EnmAirCannonShot_Destruct_008DA570.cpp",
     "source_sha256": "9751bc39248f7cfdf5916c3bdb08d3b9c8a9282a2ee300bef4046175869b204a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

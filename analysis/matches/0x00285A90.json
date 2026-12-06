@@ -148,7 +148,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "5a5afb51e1d99e618d0f83ed35dd9d767d558510ba077c1bdb5aef013969a021",
-    "source": "src/gameplay/t80_func_00285A90.cpp",
+    "source": "src/gameplay/CsdmSceneList_InsertNode_00285A90.cpp",
     "source_sha256": "f644925f92393aace417f7221e7f50ee4fecb903d913c2eb75c592e5dc625d92",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

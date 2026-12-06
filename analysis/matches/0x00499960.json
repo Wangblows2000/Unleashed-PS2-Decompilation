@@ -401,7 +401,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a103363cfae17c7e0a1272082acd1142a0d8320331864a6797e855082aa91931",
-    "source": "src/asm/asm_func_00499960.cpp",
+    "source": "src/asm/CSuperSonic_BuildMessageTable_00499960.cpp",
     "source_sha256": "5f0d794e3fc5e0819c11a86cc169da2d1d57edb8bbd71b7bc6e7434d9b429735",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

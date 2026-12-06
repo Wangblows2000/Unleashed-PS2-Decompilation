@@ -233,7 +233,7 @@
     "executable": "PS2ROOT/BIN/KEEPER.BIN",
     "executable_sha256": "fb0287538e53a2031a4c67eed7608f3a9f7383c1be63c0caacc3e4be23cfbd95",
     "original_bytes_sha256": "0329add16717af9b579e756b994affdc709da7157215b35f6453e0236d05379e",
-    "source": "src/asm/asm_KEEPER_func_0099C6F0.cpp",
+    "source": "src/asm/BossDarkGaiaThonicShockWave_Construct_KEEPER_0099C6F0.cpp",
     "source_sha256": "5a84501facd58435026f993f47e862f005dfa174f20b650806f339ba5200c148",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

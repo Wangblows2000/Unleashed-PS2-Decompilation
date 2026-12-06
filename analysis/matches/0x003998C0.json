@@ -159,7 +159,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "31ecedb9da63db6c089cfed436dcb7a4965f4f76aabb8176ec17c38023312a81",
-    "source": "src/gameplay/t113_func_003998C0.cpp",
+    "source": "src/gameplay/GimSonicRocketWall_BreakOnDamage_003998C0.cpp",
     "source_sha256": "c1a566deb1b2c1d7ed1b8231e15a51e9e54292c2c3be2a53c3e5ff569096fbb2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

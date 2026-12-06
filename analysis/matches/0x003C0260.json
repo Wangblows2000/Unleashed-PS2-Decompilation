@@ -503,7 +503,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "76c65a8c97b9deed50a89d70dae73f4fa707a1de3516337f2df37393b21eda87",
-    "source": "src/gameplay/s143_func_003C0260.cpp",
+    "source": "src/gameplay/GimEvilShutter_Construct_003C0260.cpp",
     "source_sha256": "07b700b495449d7bb85b91335e342af703980a843afe925bf653470cab4cd9f9",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

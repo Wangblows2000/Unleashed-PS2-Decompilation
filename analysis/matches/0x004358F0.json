@@ -105,7 +105,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "32c199ce357c02768e15a23db86fa6323d440c1fdb1986cda25e19a8e96c4c2c",
-    "source": "src/gameplay/t94_func_004358F0.cpp",
+    "source": "src/gameplay/GimSonicIvy_AdvanceIndexAndSetOutOfControl_004358F0.cpp",
     "source_sha256": "825312431af6b48c035ee85573f506b3aef58ec8219d3e4055e248109abc4476",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

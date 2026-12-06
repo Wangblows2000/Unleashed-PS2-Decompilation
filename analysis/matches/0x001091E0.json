@@ -85,7 +85,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "bad6092df7c10923cd16df5ee8dc3a39caa2c11546eded04c9f82fbd5ba44408",
-    "source": "src/gameplay/s8_func_001091E0.cpp",
+    "source": "src/gameplay/AddShapeCollision_001091E0.cpp",
     "source_sha256": "60c6d7aa35456347017083817290dc2bb46548e647cfd45b489faf6e8af3834e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

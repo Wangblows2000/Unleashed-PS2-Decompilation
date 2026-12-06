@@ -72,7 +72,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "153d7bed8d74ce1d05eb6f6a94a9de9c1f03fc270ea1e5736ef1f963a13b106c",
-    "source": "src/gameplay/s42_func_0041AC70.cpp",
+    "source": "src/gameplay/GimTriggerSolid_Construct_0041AC70.cpp",
     "source_sha256": "3c9cc2fe9f051b4ad1cb09d02717e99e5cc977e9de1cda45eff6d0f623fa448e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

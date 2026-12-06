@@ -222,7 +222,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1cdda83aca77e3483f090cd8d6cd5307c9af2755556081bf559de9fce57b1b01",
-    "source": "src/gameplay/v01_func_0042BD70.cpp",
+    "source": "src/gameplay/GimSonicSpring2_SendSpringImpulse_0042BD70.cpp",
     "source_sha256": "6043426b989b6b6c73ba1a7ba146d2240f4a4d1d8b5e1d57956d371e89dbe0fb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

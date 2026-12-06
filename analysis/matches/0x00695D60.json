@@ -314,7 +314,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "1ac3aeee02a148bf2e545ed80662e37157e0d389d99db08367d790c7013f1f88",
-    "source": "src/gameplay/t81_func_00695D60.cpp",
+    "source": "src/gameplay/GimCommonTalk2_Construct_00695D60.cpp",
     "source_sha256": "d461ae8968f2ae2fb82816e6b5047e7ace5b3be19f07496b1d55ab1f818d6707",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

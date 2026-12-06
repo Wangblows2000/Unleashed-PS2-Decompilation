@@ -286,7 +286,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "99037a0c06020b4144da8f779af4a27ea2fbe34ca690af5d2a1b4a8126ca407c",
-    "source": "src/gameplay/s104_func_00459FC0.cpp",
+    "source": "src/gameplay/MoveUpDownScenes_PlayIdle_00459FC0.cpp",
     "source_sha256": "74d633e842c4d0799f0ab075762350c0a02e12aebb5b9e518ecc93436497e15e",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

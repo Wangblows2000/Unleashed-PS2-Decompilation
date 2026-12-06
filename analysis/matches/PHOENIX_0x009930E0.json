@@ -41,7 +41,7 @@
     "executable": "PS2ROOT/BIN/PHOENIX.BIN",
     "executable_sha256": "d2de0284bc1783e04b1fa55aff130d5ae72cc461acc9fbf7bf5e640e323e45fa",
     "original_bytes_sha256": "4ab65e1fbbd45e077c4aa4605eab140ab071f2eb963086cc6e3a449221bb7f88",
-    "source": "src/overlays/PHOENIX/func_009930E0.cpp",
+    "source": "src/overlays/PHOENIX/BossPhoenix_vfunc05_PHOENIX_009930E0.cpp",
     "source_sha256": "c21c131b593362a825e59d7545f084efdd68f61ab36491a0cf3039fa92eec074",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

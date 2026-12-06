@@ -190,7 +190,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "db8da33ac73e0fee0ab813d2ef3174917cc304f0dd00b95e7df65df3bb11a96a",
-    "source": "src/gameplay/t116_func_001F0030.cpp",
+    "source": "src/gameplay/EntityUnit_SendMsgHitRigidBody_001F0030.cpp",
     "source_sha256": "82402e6bffa567a25fe49f7805de1b6641e8d00a0ae7e7d52f328036fefc8863",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

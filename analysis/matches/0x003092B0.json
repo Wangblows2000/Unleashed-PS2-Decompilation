@@ -126,7 +126,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "da423f2a88e5a49876716849546c6fb5563f02c9cbd045faef5f8996a1e67b51",
-    "source": "src/gameplay/s78_func_003092B0.cpp",
+    "source": "src/gameplay/Standard_SqMax_003092B0.cpp",
     "source_sha256": "785ec09eb6d07839c7bd6b152390fd0df5eabed3b3c0ff20a804d11b3e98bab1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

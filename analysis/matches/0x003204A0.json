@@ -893,7 +893,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d8173ae43e90d21c3be568b1650dbb677b0a227b25aa67372547400c76d45dbe",
-    "source": "src/gameplay/t117_func_003204A0.cpp",
+    "source": "src/gameplay/MObjectSq_DeletingDestruct_003204A0.cpp",
     "source_sha256": "d241e9cef447c7e75562a8bb3ed940da5e1035a8d9e6ab84bb84d332c881b2c0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

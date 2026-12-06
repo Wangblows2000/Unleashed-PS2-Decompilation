@@ -16,7 +16,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2e0b9822ff81b3fab5cef77d11281d5a0cbf8cfb831a0823e4ecbe145f82dc4d",
-    "source": "src/gameplay/s38_func_00145640.cpp",
+    "source": "src/gameplay/SQArray_vfunc03_00145640.cpp",
     "source_sha256": "49fbd5094dd15ec956cec57c007ef9427d35d2122e5829a059647ec621eba03c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -219,7 +219,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "11785a8fb82ff2133f0d08603ee1a80284b63ab8c703dceae1eab6c1c29b92d9",
-    "source": "src/gameplay/s133_func_00450A00.cpp",
+    "source": "src/gameplay/CPyramidHandle_vfunc01_00450A00.cpp",
     "source_sha256": "40b69ef2ee4a6d274b59a1620a3b408b6cb931b02d8a71d95e936aad0c378015",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

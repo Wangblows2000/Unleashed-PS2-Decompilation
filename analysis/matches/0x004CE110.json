@@ -250,7 +250,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f9847a5e8740e0698b729090ad7c85e33663e274dc5ba2cf12ad7043cc1c05e7",
-    "source": "src/gameplay/s50_func_004CE110.cpp",
+    "source": "src/gameplay/StaticGimEvilBox_Construct_004CE110.cpp",
     "source_sha256": "bf012c3be09ccfe81f89deaa854e271522f2c2f67aafa92b034f4b5a15d96100",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

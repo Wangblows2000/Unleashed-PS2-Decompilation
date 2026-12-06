@@ -305,7 +305,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "48b02e3bdbb94be5a2a410419fd76182c9ce162df6739111a1c0933f9257682b",
-    "source": "src/gameplay/s142_func_004CF500.cpp",
+    "source": "src/gameplay/GimEvilBox_Destruct_004CF500.cpp",
     "source_sha256": "f42d9bfc6d7b28466e30780f83fbccbc4d355cec626375aae90b6d7999b269c7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

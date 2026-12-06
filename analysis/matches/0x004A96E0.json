@@ -303,7 +303,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "daaa156f27341251c0d763e165d8963f7dddda86466d9f0a6246d9c96edde661",
-    "source": "src/gameplay/t80_func_004A96E0.cpp",
+    "source": "src/gameplay/GimEntrLight_Construct_004A96E0.cpp",
     "source_sha256": "0eba76046084a9f20838e87c54e7ccb97a40136aec0f68c8030e37c5f7e184f0",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

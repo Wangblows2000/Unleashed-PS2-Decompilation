@@ -696,7 +696,7 @@
     "executable": "PS2ROOT/BIN/LANCER.BIN",
     "executable_sha256": "aa93c1f533b95c8a26994472e419d5cd623af45df9ee5586e693eabfec89b086",
     "original_bytes_sha256": "528338697bcfff90d4e6eb65b0bad5e490f9476dc29dc63a11b7e87345b529d8",
-    "source": "src/asm/asm_LANCER_func_00990020.cpp",
+    "source": "src/asm/BossEggLancer_CStateDie_vfunc05_LANCER_00990020.cpp",
     "source_sha256": "90b2348b58d1e65636285f49d0eb6a95526204d7e325f93e4c0e42bad993baeb",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

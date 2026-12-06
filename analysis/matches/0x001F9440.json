@@ -96,7 +96,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "029b9f0f61e9f3c960c7a639553a03a9288049b0ba52f0449811976226a9bf4f",
-    "source": "src/gameplay/s17_func_001F9440.cpp",
+    "source": "src/gameplay/Vec3_Normalize_001F9440.cpp",
     "source_sha256": "200e24a3eb9b15ca808ec3546616973d7264fa7e439f0a468789525e1ff849e5",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

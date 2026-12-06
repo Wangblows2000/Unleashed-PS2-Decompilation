@@ -239,7 +239,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "2aacff1868bdc354fd4e618d52bcc70de35f63506e7ac3a4f5de485cab74876f",
-    "source": "src/gameplay/t110_func_00286A50.cpp",
+    "source": "src/gameplay/CSDLIB_CScene_vfunc01_00286A50.cpp",
     "source_sha256": "5837c3aaf9722e5a3b1e67390c1a80e76fbf610513c11d77b0c1d09764593f19",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

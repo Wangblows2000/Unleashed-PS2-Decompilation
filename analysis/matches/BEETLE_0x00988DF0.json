@@ -52,7 +52,7 @@
     "executable": "PS2ROOT/BIN/BEETLE.BIN",
     "executable_sha256": "37b31e79cdfc6e159983df2a3edf213685cd5ff3c787626dd858d38f3ac0ffce",
     "original_bytes_sha256": "d188de786555cf47670db268fc1c7e96945a5dee2dcbf280dd764b68b9c4840c",
-    "source": "src/overlays/BEETLE/func_00988DF0.cpp",
+    "source": "src/overlays/BEETLE/BossEggBeetle_CStateScissor_vfunc04_BEETLE_00988DF0.cpp",
     "source_sha256": "7670a5ba89fa05cc52316a3d71ea4fef5a1eb76451a5fe7020e742dd52062010",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

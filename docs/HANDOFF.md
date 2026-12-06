@@ -150,7 +150,15 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
 
-## 17-s15. State after X35 — start here
+## 17-s16. State after X36 — start here
+Naming: 8,841 / 25,120 named after the X36 audit (+42); Phase 3 declared exhausted. Single-function sources whose
+function has a verified name are now named `<Name>_<ADDR>.<ext>` (2,120 files renamed, map in
+`analysis/naming/file_renames.tsv`). Run `tools/naming/rename_files.py` after any naming run (step 8 of the
+pipeline in 17-s13) and after asm-to-C chunks; it re-verifies every renamed file and rewrites evidence and doc
+references. Family sources keep their family names. Phase 4b (asm-to-C) resumes at queue cursor 250
+(/home/claude/vtool/p5; queue paths already rewritten; finish.sh runs the rename step).
+
+## 17-s15. State after X35
 Naming: 8,799 / 25,120 named; automated sources exhausted (RTTI incl. overlays and module copies, vtables,
 ctors/dtors, CD_/CC_, thunks/wrappers, strings, 400+ template patterns); Sonnet review yield fell to about one
 applied name per 16k tokens (X35). Remaining unnamed: 12,800 main + 2,900 overlay functions without strings, RTTI
@@ -176,6 +184,7 @@ Matching unchanged: 24,611/24,611 in-scope (100 %). Naming coverage (`python3 to
    wrappers, S7 RTTI, S8 templates, S6 model rows from `analysis/naming/model_names.csv`)
 7. `tools/naming/apply.py` (main) and `apply_overlays.py` (module-scoped); both rename, write config/symbols.txt
    and re-verify every changed source/family (famverify.py), reverting names in failing files.
+8. `tools/naming/rename_files.py` (file names follow verified names: `<Name>_<ADDR>.cpp`; re-verified).
 Repeat 5-7 until nothing new applies (names enable more template names). `match_family.py` maps applied names,
 classes and CD_/CC_ names when rendering, so regenerated families keep names (overlay function names excepted).
 **Remaining:** unnamed functions are mostly non-virtual code without strings, RTTI or named callees. Model review

@@ -424,7 +424,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8f96e94f4bd95eb1a87403869ddc00936d2304c3867802c39351e51a4ec86b02",
-    "source": "src/gameplay/s164_func_004E0150.cpp",
+    "source": "src/gameplay/CScenarioMovie_Construct_004E0150.cpp",
     "source_sha256": "3aa244ef094cc1a025c8c8c9f78516158fff9fb68bfa6f72fdcb85a7ef2999d3",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

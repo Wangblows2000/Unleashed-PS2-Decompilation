@@ -154,7 +154,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "988a649d3519bf624fda27fab959a4dd737c0e1eeec3c9a8b2c894f2d1c290f3",
-    "source": "src/overlays/ENM_DAY/w22_008E3D60.cpp",
+    "source": "src/overlays/ENM_DAY/EnmSpinnerBase_CStateMove2Points_vfunc04_ENM_DAY_008E3D60.cpp",
     "source_sha256": "943c199c8d69c0cfc8a4c6d60208bc8dd3a4ae7b5fb72ed784f89716eae58647",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -251,7 +251,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d355e80717664e89d68184a62c77a39790b47192af568b9601bf1e7d9e96d1ef",
-    "source": "src/gameplay/t119_func_00156B10.cpp",
+    "source": "src/gameplay/SQVM_NewSlot_00156B10.cpp",
     "source_sha256": "fb37817ec03ece5903c195af214d8ae99ee33ccf3c8071a918008285ac6a2e19",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

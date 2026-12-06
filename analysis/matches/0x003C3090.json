@@ -289,7 +289,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "45ba9dce0924decbc4c8ef7ba0f02a2478936b9b6a44ede5e626fdcf22da5fff",
-    "source": "src/gameplay/t123_func_003C3090.cpp",
+    "source": "src/gameplay/GimEvilGroundBox_CreateHangPaths_003C3090.cpp",
     "source_sha256": "4a1a32c6c3a6c19ccb99c20cf3b7c9d1e37757a59e57dd917cb8101b0e77ffa1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

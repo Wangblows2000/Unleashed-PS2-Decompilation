@@ -217,7 +217,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f38afd6e9bd89437aaf2b37547f43309fba12f13555e6dc9d911db60c8f8fe05",
-    "source": "src/asm/asm_func_003A4030.cpp",
+    "source": "src/asm/CockpitHud_PlayVitalMpDamage_003A4030.cpp",
     "source_sha256": "d9ae9e2d94612bb4ecb811b0a3cbab3448e9a190eab7ce01a6ca166699567dcc",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -180,7 +180,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a6b6f3920fe08fb0f739755ef97f7bcdcbcbe718c2a1e374c305716a7d5d20a3",
-    "source": "src/asm/asm_func_00230E60.cpp",
+    "source": "src/asm/CObj2DPath_Construct_00230E60.cpp",
     "source_sha256": "22bf0e7e1e1f855aa00d52d276d8c9a4b02256819f94ba800168dde8506a0a21",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -303,7 +303,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a487fa322a747a24d6f4986da88613d281ebe10bb45d52ec65f1621769bf09c1",
-    "source": "src/gameplay/t80_func_004A8F90.cpp",
+    "source": "src/gameplay/GimCommonTalk_Construct_004A8F90.cpp",
     "source_sha256": "313bf344f3c2cb83ee59cb74e2542d66874ce3f2c39482c4dc1481e583fdad26",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

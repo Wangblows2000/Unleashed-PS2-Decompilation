@@ -810,7 +810,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "4a3732575c111ed86ec0d29fa5305eca821da0378378035ac57cbcd8f4638db9",
-    "source": "src/overlays/t53_func_008FFD70.cpp",
+    "source": "src/overlays/EnmThunderFloatShot_Destruct_008FFD70.cpp",
     "source_sha256": "f5658b15e4cb70a2320d301258b6cdae46e03c8038fa203d4f509a94a388d0e7",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

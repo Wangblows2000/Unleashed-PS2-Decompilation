@@ -114,7 +114,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "72cd8cfa2ed26285e9769b69737f8c989dc0756137fbb2eaf2e4aee94a3697df",
-    "source": "src/gameplay/t99_func_00154A90.cpp",
+    "source": "src/gameplay/SQGenerator_Construct_00154A90.cpp",
     "source_sha256": "5851f83ed19a1ff5f5a826b780e334f695444b5cf028ddb25d95479f489e8c5b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

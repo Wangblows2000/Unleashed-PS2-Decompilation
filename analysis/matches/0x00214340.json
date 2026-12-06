@@ -62,7 +62,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "59846c0966a2511ae579812c1ff2316b778b427d79e48c03da79390f834c473a",
-    "source": "src/gameplay/s7_func_00214340.cpp",
+    "source": "src/gameplay/CMatrixNode_Construct_00214340.cpp",
     "source_sha256": "53c76e9089a19f14358b1a35d8d27e397c13c7fe57bd57431d315da6ba67e30a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

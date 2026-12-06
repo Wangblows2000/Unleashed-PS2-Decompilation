@@ -173,7 +173,7 @@
     "executable": "PS2ROOT/BIN/ENM_DAY.BIN",
     "executable_sha256": "d1aa47b4416ae96fc1d5ff1e54e568ba18fe544069731be23fe315f967a3e478",
     "original_bytes_sha256": "aae79c30d39d9d8b84658db9472704dbe2bfd4cf2c4e878bd495f6b440389849",
-    "source": "src/overlays/ENM_DAY/w15_func_00926E10.cpp",
+    "source": "src/overlays/ENM_DAY/EnmBigChaser_CBigChaserParam_Construct_ENM_DAY_00926E10.cpp",
     "source_sha256": "a6fb9ae181f3fa97783e24e0a971ecdd231197928cb0e18cf0007f7fa1ba9e30",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

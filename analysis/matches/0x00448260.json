@@ -411,7 +411,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "824b6808256bd17277c10424215687bd04a48eef9a08a70aeb3f8a38fcd4b94e",
-    "source": "src/gameplay/s133_func_00448260.cpp",
+    "source": "src/gameplay/GimSonicBreakable_Construct_00448260.cpp",
     "source_sha256": "1c55707f4d18733f72abd64ffb30fe6e79c38a67b7ca8077d02e5ecea3df0224",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -114,7 +114,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "3c15b2c6aa323aaf1d46fcf9f9a819586bd1b15c4c6115a08623768245b2c575",
-    "source": "src/gameplay/s70_func_0028FF60.cpp",
+    "source": "src/gameplay/CNNExtractMotion_vfunc01_0028FF60.cpp",
     "source_sha256": "a0f7a418df0a2819402c01b916f9203841854bc658932e8bf5fa2632e674058b",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -73,7 +73,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "265a457670236487ed1350fc966a833ade02d23b12d2d4481bc62af5eb28fe17",
-    "source": "src/asm/asm_func_00283E20.cpp",
+    "source": "src/asm/CSDLIB_CFontList_Construct_00283E20.cpp",
     "source_sha256": "d6e24d8cdab9eeafe5c4a94821c1a298e46aa7777a711d485b537beb14a22a7f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

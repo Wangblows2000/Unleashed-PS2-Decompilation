@@ -30,7 +30,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "a1bde5bf9820da93d2c151a47fe00f0fbe1f78870de8da194a0cbdd52dbadc86",
-    "source": "src/gameplay/p5_func_0053C240.cpp",
+    "source": "src/gameplay/hkVtableClassRegistry_vfunc04_0053C240.cpp",
     "source_sha256": "1ca93a94b9fac347da69422a41f8f5991c8d94e327c272257aa38e2b9b0d4ca1",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

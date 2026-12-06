@@ -227,7 +227,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0b3f68e835507ed5fd56f3c865f67578212c0429d306dfc63c37b627cfa53399",
-    "source": "src/asm/asm_func_00113070.cpp",
+    "source": "src/asm/CStageChip_Initialize_00113070.cpp",
     "source_sha256": "f0cbc5eea668fd964a0e6e4df61d1e20f755d0709d57af7913cb5175c20ebe54",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

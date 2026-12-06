@@ -677,7 +677,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "fd950d14b3b2f8b7ba9f82f45fe9a25d71058c236429aac52bb26a225dc115e7",
-    "source": "src/gameplay/t117_func_003C3CB0.cpp",
+    "source": "src/gameplay/GimEvilHandle_Construct_003C3CB0.cpp",
     "source_sha256": "f1f4803c4e6662911ca283dbe2f454dc2c699deec0ca8e48e417ab4e9ff42eb2",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -328,7 +328,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "32608961b255d694447e1df47a4452de04209b4e342a5006abb05bfa1cf107a8",
-    "source": "src/gameplay/t113_func_002A3970.cpp",
+    "source": "src/gameplay/ScriptTable_GetNestedFloat_002A3970.cpp",
     "source_sha256": "f31209f02ece7382df1b82548767694bfd3910a4be9384203d17698288afc2c6",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

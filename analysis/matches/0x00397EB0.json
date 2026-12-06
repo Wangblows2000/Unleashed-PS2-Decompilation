@@ -158,7 +158,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "d1ffb9cbb06020b3fe9647838435e6997fe873b97946bdd6d0284c58ffa892fe",
-    "source": "src/gameplay/s123_func_00397EB0.cpp",
+    "source": "src/gameplay/GimSonicRocketSideF_SendTakeOnVelocity_00397EB0.cpp",
     "source_sha256": "b66977b9baf6e9ec948c7eaac5701ce28fad670e363068f0ab3d080561b002ea",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

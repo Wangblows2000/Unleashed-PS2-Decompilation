@@ -970,7 +970,7 @@
     "executable": "PS2ROOT/BIN/MORAY.BIN",
     "executable_sha256": "04c01f1ef474b3bf07ce08b390dbed0ef31dbf49bd2855ea0ae17bc0285905df",
     "original_bytes_sha256": "c3d989fd5e366a53fbfa23b2d175e4a2c8349512fe069153e56d4d48dcfe5306",
-    "source": "src/asm/asm_MORAY_func_0098D870.cpp",
+    "source": "src/asm/BossMoray_Construct_MORAY_0098D870.cpp",
     "source_sha256": "84576683a6babaa6e0c4981f5a392a23261a8cffac208ffbbd4f7e66e6929eea",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -390,7 +390,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8aba4a7bd45d8709ad01aed2674715d733f055230e49e81a525664de0617bbe0",
-    "source": "src/gameplay/s97_func_0032BB80.cpp",
+    "source": "src/gameplay/GimSonicJumpPole_Construct_0032BB80.cpp",
     "source_sha256": "1309405af3b1c65a28c8701c6df28bdd5b22f6d95ef4f5f8534c35fcf8227588",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

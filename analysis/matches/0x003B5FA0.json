@@ -431,7 +431,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "8abada768a9594c0b77e48fee701fa185c88f058214e7b4522c8911c8d093f80",
-    "source": "src/gameplay/t95_func_003B5FA0.cpp",
+    "source": "src/gameplay/CsdDisp_vfunc03_003B5FA0.cpp",
     "source_sha256": "45329ba7eb2cf81da6d8a64fa10db3b0c96166247fa256d0d3692c2d2f17dd3a",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

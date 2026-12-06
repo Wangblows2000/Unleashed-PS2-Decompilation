@@ -105,7 +105,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "eeedad339810889a7ade5386ebddcd3fb2c909f26886852e34e8ae469275555a",
-    "source": "src/gameplay/s97_func_0031D8E0.cpp",
+    "source": "src/gameplay/CPyramidCatch_Destruct_0031D8E0.cpp",
     "source_sha256": "3a520f9578957e435706cf4c3931734848f27b8fa229dfcb3632e2c637484807",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

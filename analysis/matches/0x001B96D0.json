@@ -224,7 +224,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0b53a77f9b6a50a8533ce867c84e4322293183685f7d69db8bb108d870eba281",
-    "source": "src/gameplay/s75_func_001B96D0.cpp",
+    "source": "src/gameplay/CSonicStateSelectJump_Enter_001B96D0.cpp",
     "source_sha256": "eb98b98e1bc02a7db57ecb706eb2717f4b4be0f8c6a424f6efd7e5835db79217",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

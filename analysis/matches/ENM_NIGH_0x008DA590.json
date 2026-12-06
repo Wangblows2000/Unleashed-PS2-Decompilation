@@ -162,7 +162,7 @@
     "executable": "PS2ROOT/BIN/ENM_NIGH.BIN",
     "executable_sha256": "dbd8caa477b9112f3c060badafa1267a62ab87ce64b6363ccd4eb6d78dbf65e3",
     "original_bytes_sha256": "ad26b37223b5881f485f3fee92706ae5a0f99647a2c71ca51decf92850260a36",
-    "source": "src/overlays/t08_func_008DA590.cpp",
+    "source": "src/overlays/CStateJoy_vfunc01_ENM_NIGH_008DA590.cpp",
     "source_sha256": "38efd8359b450cce52af3cf1c08254e202118765446a25885e38e3af7714f3ab",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

@@ -136,7 +136,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "6cfd6a581e11838a93834d4d831723a827ae04660955f8ecacbaf0a6aa877d29",
-    "source": "src/gameplay/t96_func_00237A00.cpp",
+    "source": "src/gameplay/CPathController_SharedCountConstruct_00237A00.cpp",
     "source_sha256": "964b0189df63b470aa7bc9b557a0fda9ee670b2fb9c95f1701c8b11516990308",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

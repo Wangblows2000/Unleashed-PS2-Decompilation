@@ -84,7 +84,7 @@
     "executable": "PS2ROOT/BIN/RAYBIRD.BIN",
     "executable_sha256": "e8e05e01f6202febae7f7c9b18c97f0f7bada5190aeb033ad1e24ba3a24fdf55",
     "original_bytes_sha256": "034d412b38bcd11aa9120403b6cb13c05348cd7c0507d0d298d4c0bffbd2c7aa",
-    "source": "src/overlays/RAYBIRD/func_009861E0.cpp",
+    "source": "src/overlays/RAYBIRD/BossEggRaybird_vfunc05_RAYBIRD_009861E0.cpp",
     "source_sha256": "a6e829994b6d8a9f660be1af01503815a117db824e89d28833bd731c046beebe",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

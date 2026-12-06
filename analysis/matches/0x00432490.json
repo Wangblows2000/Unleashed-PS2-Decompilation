@@ -195,7 +195,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "56321e79bae150c721459d9046809eb28753036ef5bc863930a6f2e7cdf0d0ba",
-    "source": "src/gameplay/t82_func_00432490.cpp",
+    "source": "src/gameplay/Message_MsgHitTrickJump_Destruct_00432490.cpp",
     "source_sha256": "beceaeb929a6e0e8398898d55e38c95004402826dbc978d5d5dba117587a3a1c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

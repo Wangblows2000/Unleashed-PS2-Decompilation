@@ -103,7 +103,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "ffa248b9a68d418aaa655cc99ac8379863ba36c765bc3e4a7daa5690777e26a7",
-    "source": "src/unsorted/w15_func_00417440.cpp",
+    "source": "src/unsorted/EnemyOpt_Construct_00417440.cpp",
     "source_sha256": "71c00819ad3152e609110bb098e63fb04ce7a9cf4a40d54536a8561b03032bcc",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

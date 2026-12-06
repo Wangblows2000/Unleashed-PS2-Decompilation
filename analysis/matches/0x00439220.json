@@ -200,7 +200,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "84c02d479a6c17dd7ef2895ac63eae94079d4608eb1de5c68bbca9a627d5ed09",
-    "source": "src/gameplay/s132_func_00439220.cpp",
+    "source": "src/gameplay/clNPCTalk_RegisterClassType_00439220.cpp",
     "source_sha256": "bce6837a7630118b5154a76214ceb330b0e82bb1a36be73a6fad43f90f9f91fd",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

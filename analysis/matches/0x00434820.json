@@ -389,7 +389,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "10c3ad555da562f2a03c262a3d3975b01f5307851ca2c041dec8b3224d0bb418",
-    "source": "src/gameplay/t98_func_00434820.cpp",
+    "source": "src/gameplay/GimSonicIvy_Construct_00434820.cpp",
     "source_sha256": "d6039d123ec146b5074f883eace0c9b37404b9f673afb67382ac67c43ebd9a7f",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

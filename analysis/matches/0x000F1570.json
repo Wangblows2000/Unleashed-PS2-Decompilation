@@ -74,7 +74,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "f0433ddb63101238d95550611da38f0da3e9b828308170b9a785ade038b1545e",
-    "source": "src/gameplay/s6_func_000F1570.cpp",
+    "source": "src/gameplay/SendMsgResetForRestartStage_000F1570.cpp",
     "source_sha256": "fb41458e12255029ea218c1ffd768cd5512a49778f5d275a7a3d35c1cb450bc8",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

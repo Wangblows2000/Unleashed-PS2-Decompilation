@@ -188,7 +188,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "51e9530908d43d24d028a13d7381637ffc99f67c7f04d6356bb31ce2b2a48ceb",
-    "source": "src/gameplay/t76_func_001B70A0.cpp",
+    "source": "src/gameplay/CSonicStateJumpSelector_Destruct_001B70A0.cpp",
     "source_sha256": "b9a2a1034f4435fdf792cac31d8ddc165729bc658acb02a0f5332fa1900971bf",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

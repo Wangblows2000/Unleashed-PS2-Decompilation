@@ -850,7 +850,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "edc14d658d57294a8d5ad1fc4234374d95316ba157bda95236da5da16b8a5b73",
-    "source": "src/gameplay/s162_func_004C08D0.cpp",
+    "source": "src/gameplay/MNextStageSelect_Destruct_004C08D0.cpp",
     "source_sha256": "5cd86864e9af1ae0500340fba56c662871a423256d2d5112bf3b8ea0cdb634ad",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

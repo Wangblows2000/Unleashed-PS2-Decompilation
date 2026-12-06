@@ -336,7 +336,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "09e185cc50a8ae6df5d172d2dbdf3ce5b3de6e5ef3fddd00b30a71b2ed277d94",
-    "source": "src/gameplay/s112_func_003502A0.cpp",
+    "source": "src/gameplay/GimEvilFlame_Construct_003502A0.cpp",
     "source_sha256": "d5742dbc1537ce5e267cc3bfa1e5728e99bd3502d0821bbb9f059aaea005080c",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",

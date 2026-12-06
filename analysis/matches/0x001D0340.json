@@ -118,7 +118,7 @@
     "executable": "SLUS_218.46",
     "executable_sha256": "7caf9b160e18e0f0b838f4a54ec82764239ea1e709f5a01d93a194c2dcc4bf3d",
     "original_bytes_sha256": "0e0d9d7a607207e4400817df67b70d8dbf8995cc14d1983d5b904e69eb6f02a1",
-    "source": "src/asm/asm_func_001D0340.cpp",
+    "source": "src/asm/CSonicContext_Destruct_001D0340.cpp",
     "source_sha256": "3bf954e5dcbbbf9d4c8c7c545de21b494b4cab89a103046b781f7f2b1ef81303",
     "compiler": "mwcps2-3.0.1b210-060308",
     "compiler_sha256": "286548490e2e902cfef21dcf39cd5af23766731585d90dea747f8781eadcafd7",
