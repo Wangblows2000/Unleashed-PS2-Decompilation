@@ -160,8 +160,9 @@ header gives the reason and real attempt count). Details: EXPERIMENT_LOG X30.
    `analysis/naming/names.csv` (addr, name, evidence, confidence); apply only CONFIRMED and STRONG HYPOTHESIS, rebuild
    and re-verify every renamed function. Worker notes suggest part of the code is the Squirrel VM (SQVM::Return at
    0x0014EBD0, sqstd_printcallstack at 0x001577E0: STRONG HYPOTHESIS from code shape) and boost shared_ptr.
-2. FIRST PASS DONE (X32; 13 applied, 33 blocked by family templates; next: name map in match_family.py, apply
-   RTTI class names to C_<vtable> classes, review the next centrality ranks). Was: model-assisted naming of central subsystems (main loop, objects, player, camera, loaders, sound, UI).
+2. PHASE 3 COMPLETE for this round (X32; 13 applied, 33 blocked by family templates; next: name map in match_family.py, apply
+   RTTI class names to C_<vtable> classes, review the next centrality ranks; the family blocker makes more model review low-yield until the name map exists).
+   Next scheduled work: Phase 4. Was: model-assisted naming of central subsystems (main loop, objects, player, camera, loaders, sound, UI).
 3. Asm-to-C conversion: list `grep -l "ASM FALLBACK" -r src`, skip library code 0x0051xxxx-0x0053xxxx and
    VU0/COP2, ldl/ldr, MMI or hand-scheduled code; smallest first; at most 3 C attempts each; replace the asm file
    only on EXACT/NORMALIZED with --record. Several workers kept near-miss C drafts under /tmp (lost on restart).
