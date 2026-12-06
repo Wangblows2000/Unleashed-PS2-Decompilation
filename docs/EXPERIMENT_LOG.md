@@ -528,3 +528,27 @@ classes renamed. 24,611/24,611 still matched; every renamed source/family re-rec
   - It rewrote 2,129 references (evidence inputs.source, docs, tools, the p5 queue).
   - Families, address-named functions and `__sinit_*` files keep their names.
 - Matching: 24,611/24,611 in-scope.
+
+## X37. Phase 4b chunks 6-9 (asm-to-C, session 13)
+- Queue /home/claude/vtool/p5 (1,917 ASM FALLBACK sources by size), positions 250-449, 8 workers per chunk of 50,
+  up to 25 compile attempts per target.
+- Converted per chunk: 32, 20, 36, 36 (124 total); ASM FALLBACK sources 1,816 -> 1,692. Each conversion is
+  recorded EXACT/NORMALIZED with symbols verified; the old asm source was removed. Matching stays 24,611/24,611.
+- Builds other than b210 were needed for some targets: b198, b145, b119 and 3.0b38, mostly with -O4,p for library
+  code at 0x0051xxxx-0x0053xxxx.
+- 0x000E2350: the row spans two functions; recorded at its true size 16, with 0x000E2360 (312 B) recorded
+  separately and added to tools/session/extra_functions_s11.txt.
+- Idioms added to the worker prompt:
+  - placement `new (buf) char[N]()` for null-checked zero loops;
+  - goto loops to keep loop-invariant setup inside the loop;
+  - `#pragma inline_depth(N)` for recursive inlines;
+  - MW data-member pointers stored as offset+1;
+  - extra float parameters for unexplained `mov.s $f14`.
+- Recurring failures (drafts in near_miss/):
+  - beqz+nop vs bnel/beql;
+  - s-register choice at -O0;
+  - float load/store order;
+  - sqrt.s and rsqrt scheduling barriers;
+  - unreachable filler instructions;
+  - DRAGOON 0x00997DD0: NORMALIZED, but the soft-float helper calls (fptodp/dpmul/dptofp) have no verified symbols, so it is not recorded.
+- Named converted sources were renamed by rename_files.py after each chunk (16 files).

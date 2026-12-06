@@ -150,13 +150,15 @@ CONFIRMED: hashes; ELF/MWo3 layout; overlay ↔ segment mapping; MW `.comment`; 
 STRONG HYPOTHESIS: compiler build/flags; library ranges; static-initialiser area at `0x0083A0E0+`.
 TENTATIVE: class interpretations beyond destructors; source parameter order where ints and floats mix.
 
-## 17-s16. State after X36 — start here
-Naming: 8,841 / 25,120 named after the X36 audit (+42); Phase 3 declared exhausted. Single-function sources whose
-function has a verified name are now named `<Name>_<ADDR>.<ext>` (2,120 files renamed, map in
-`analysis/naming/file_renames.tsv`). Run `tools/naming/rename_files.py` after any naming run (step 8 of the
-pipeline in 17-s13) and after asm-to-C chunks; it re-verifies every renamed file and rewrites evidence and doc
-references. Family sources keep their family names. Phase 4b (asm-to-C) resumes at queue cursor 250
-(/home/claude/vtool/p5; queue paths already rewritten; finish.sh runs the rename step).
+## 17-s16. State after X37 — start here
+Naming: 8,841 / 25,120 named; Phase 3 exhausted (X36). Single-function sources with a verified name are named
+`<Name>_<ADDR>.<ext>` (`tools/naming/rename_files.py`, map `analysis/naming/file_renames.tsv`; run it after any
+naming run and after each asm-to-C chunk; it re-verifies and rewrites evidence/doc references). Family sources keep
+their family names.
+Phase 4b (asm-to-C): chunks 6-9 done (X37); ASM FALLBACK sources 1,692. Resume at queue cursor 450
+(/home/claude/vtool/p5: `python3 mkchunk.py 10`, 8 workers on prompt.txt with c010_<n>.txt, then
+`bash finish.sh "<message>"`, which commits, renames and pushes). Chunk 5 (cursor 200-249) was cut short by the
+usage limit: 41 of its targets are still asm and need a pass. Near-miss drafts accumulate in near_miss/.
 
 ## 17-s15. State after X35
 Naming: 8,799 / 25,120 named; automated sources exhausted (RTTI incl. overlays and module copies, vtables,
