@@ -57,10 +57,17 @@ def adx_meta(b):
 def main(game, assets):
     ex = os.path.join(assets, 'extracted', 'oneps2')
     rows = []
+    pm, lr = {}, collections.defaultdict(list)
+    if os.path.exists(os.path.join(assets, 'afs_pathmap.csv')):
+        pm = {r['afs_index']: r['logical_path'] for r in csv.DictReader(open(os.path.join(assets, 'afs_pathmap.csv')))}
+    if os.path.exists(os.path.join(assets, 'afs_langremap.csv')):
+        for r in csv.DictReader(open(os.path.join(assets, 'afs_langremap.csv'))):
+            lr[r['to_index']].append(f"lang{r['lang_code']}_of={r['from_index']}")
     fmt = collections.Counter(); fbytes = collections.Counter()
     for r in csv.DictReader(open(os.path.join(ex, 'afs_entries.csv'))):
         rows.append(['afs', r['afs_index'], r['raw_file'], 'extracted/oneps2/raw/' + r['raw_file'], r['size'],
-                     r['signature'], 'one_container', 'container', 'verified', f"one_entries={r['one_entries']}",
+                     r['signature'], 'one_container', 'container', 'verified',
+                     ' '.join([f"one_entries={r['one_entries']}"] + ([f"logical_path={pm[r['afs_index']]}"] if r['afs_index'] in pm else []) + lr.get(r['afs_index'], [])),
                      'extracted', 'not_converted', '', ''])
     for r in csv.DictReader(open(os.path.join(ex, 'one_tree.csv'))):
         if r['is_container'] == '1': continue
