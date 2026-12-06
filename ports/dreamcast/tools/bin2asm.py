@@ -38,6 +38,9 @@ def main():
         i = ins(a); name = i.getOpcodeName()
         if a in labels: lines.append(f'L{a:08X}:')
         txt = i.disassemble().replace('$', '')
+        if '#' in txt and txt.split()[1:2] and txt.split()[1].startswith('0x'):
+            txt = txt.split('#')[1].strip()   # EE-specific encodings: rabbitizer gives the decoded form as a comment
+            name = txt.split()[0]
         parts = txt.split(None, 1)
         ops = parts[1] if len(parts) > 1 else ''
         if i.isBranch() and not i.isJump():

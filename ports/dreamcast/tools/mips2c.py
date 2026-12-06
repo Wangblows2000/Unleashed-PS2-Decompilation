@@ -301,7 +301,10 @@ def translate_func(name, body, decls, ret_float):
                 f = f'func_{v:08X}'; calls.add(f)
                 out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); i += 1; continue
         if mn in ('addiu', 'ori') and FUNCS and i > 0:
-            prev = next((b for b in reversed(body[:i]) if b[0] == 'ins'), None)
+            prev = None   # last instruction (same basic block, <=8 back) writing the base register
+            for b in reversed(body[max(0, i - 8):i]):
+                if b[0] != 'ins' or b[1] in BRANCH: break
+                if b[2] and b[2][0] == ops[1] and b[1] not in ('sw', 'sd', 'sb', 'sh', 'sq', 'swc1'): prev = b; break
             if prev and prev[1] == 'lui' and prev[2][0] == ops[1]:
                 v = ((num(prev[2][1]) & 0xFFFF) << 16) + (num(ops[2]) if mn == 'addiu' else num(ops[2]) & 0xFFFF)
                 v &= 0xFFFFFFFF

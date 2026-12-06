@@ -113,6 +113,17 @@ def main(roots):
         c = l.split('\t')
         if c[0] == 'SLUS_218.46': inv.add(int(c[1], 16))
     inv |= {int(r[5:], 16) for r in roots if r.startswith('func_')}
+    # plus every jal target and every address right after a `jr ra` + delay slot (leaf functions such as
+    # trivial constructors are missing from the inventory but are referenced by address from code)
+    import struct
+    elf = open(os.path.join(REPO, 'orig', 'SLUS_218.46'), 'rb').read()
+    for off in range(0x200, 0x200 + 0x700000 - 0xD0000, 4):
+        w = struct.unpack_from('<I', elf, off)[0]
+        if w >> 26 == 3: inv.add((w & 0x3FFFFFF) << 2)
+        if w == 0x03E00008:   # function start = first non-nop word after the delay slot (alignment padding)
+            o2 = off + 8
+            while o2 < len(elf) - 4 and struct.unpack_from('<I', elf, o2)[0] == 0 and o2 < off + 72: o2 += 4
+            inv.add(o2 - 0x200 + 0xD0000)
     open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(inv) if 0x000D0000 <= a < 0x008CEA00))
     os.environ['MIPS2C_FUNCS'] = fa
     want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}
@@ -186,9 +197,9 @@ def main(roots):
         else: aliases[g] = addr_sym[a]
     # func_ADDR references to a function defined under another plain name (e.g. __construct_array)
     for u in sorted(undef - defined - set(aliases)):
-        m = re.match(r'^func_([0-9A-F]{8})$', u)
-        if m and int(m.group(1), 16) in addr_sym and addr_sym[int(m.group(1), 16)] in defined:
-            aliases[u] = addr_sym[int(m.group(1), 16)]
+        au = addr_of(u, names)   # func_ADDR or a symbols.txt name
+        if au is not None and au in addr_sym and addr_sym[au] in defined and addr_sym[au] != u:
+            aliases[u] = addr_sym[au]
     # extern "C" references (X_Construct / X_Destruct / func_ADDR) to members GCC defined under C++ names
     cwrap = []
     for u in sorted(undef - defined - set(aliases)):
